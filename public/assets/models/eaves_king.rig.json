@@ -1,0 +1,1229 @@
+{
+ "bones": [
+  {
+   "name": "root",
+   "parent": null
+  },
+  {
+   "name": "body",
+   "parent": "root"
+  },
+  {
+   "name": "head",
+   "parent": "body"
+  },
+  {
+   "name": "crown",
+   "parent": "head"
+  },
+  {
+   "name": "crown_mid_1",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_low_1",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_rim_1",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_mid_2",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_low_2",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_rim_2",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_mid_3",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_low_3",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_rim_3",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_mid_4",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_low_4",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_rim_4",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_mid_5",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_low_5",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_rim_5",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_mid_6",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_low_6",
+   "parent": "crown"
+  },
+  {
+   "name": "crown_rim_6",
+   "parent": "crown"
+  },
+  {
+   "name": "brow_m",
+   "parent": "head"
+  },
+  {
+   "name": "brow_l",
+   "parent": "head"
+  },
+  {
+   "name": "brow_r",
+   "parent": "head"
+  },
+  {
+   "name": "nerve",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l1",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l1_lid_up",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l1_lid_low",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l2",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l2_lid_up",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l2_lid_low",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l3",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l3_lid_up",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l3_lid_low",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l4",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l4_lid_up",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l4_lid_low",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l5",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l5_lid_up",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l5_lid_low",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l6",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l6_lid_up",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l6_lid_low",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r1",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r1_lid_up",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r1_lid_low",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r2",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r2_lid_up",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r2_lid_low",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r3",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r3_lid_up",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r3_lid_low",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r4",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r4_lid_up",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r4_lid_low",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r5",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r5_lid_up",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r5_lid_low",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r6",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r6_lid_up",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r6_lid_low",
+   "parent": "head"
+  },
+  {
+   "name": "jaw_1",
+   "parent": "head"
+  },
+  {
+   "name": "jaw_2",
+   "parent": "head"
+  },
+  {
+   "name": "jaw_3",
+   "parent": "head"
+  },
+  {
+   "name": "jaw_4",
+   "parent": "head"
+  },
+  {
+   "name": "jaw_5",
+   "parent": "head"
+  },
+  {
+   "name": "jaw_6",
+   "parent": "head"
+  },
+  {
+   "name": "jaw_7",
+   "parent": "head"
+  },
+  {
+   "name": "jaw_8",
+   "parent": "head"
+  },
+  {
+   "name": "sac",
+   "parent": "head"
+  },
+  {
+   "name": "funnel_01",
+   "parent": "head"
+  },
+  {
+   "name": "funnel_02",
+   "parent": "funnel_01"
+  },
+  {
+   "name": "funnel_tip",
+   "parent": "funnel_02"
+  },
+  {
+   "name": "feeler_l1_01",
+   "parent": "head"
+  },
+  {
+   "name": "feeler_l1_02",
+   "parent": "feeler_l1_01"
+  },
+  {
+   "name": "feeler_l1_03",
+   "parent": "feeler_l1_02"
+  },
+  {
+   "name": "feeler_l1_04",
+   "parent": "feeler_l1_03"
+  },
+  {
+   "name": "feeler_l1_05",
+   "parent": "feeler_l1_04"
+  },
+  {
+   "name": "feeler_l1_06",
+   "parent": "feeler_l1_05"
+  },
+  {
+   "name": "feeler_l1_tip",
+   "parent": "feeler_l1_06"
+  },
+  {
+   "name": "feeler_l2_01",
+   "parent": "head"
+  },
+  {
+   "name": "feeler_l2_02",
+   "parent": "feeler_l2_01"
+  },
+  {
+   "name": "feeler_l2_03",
+   "parent": "feeler_l2_02"
+  },
+  {
+   "name": "feeler_l2_04",
+   "parent": "feeler_l2_03"
+  },
+  {
+   "name": "feeler_l2_05",
+   "parent": "feeler_l2_04"
+  },
+  {
+   "name": "feeler_l2_06",
+   "parent": "feeler_l2_05"
+  },
+  {
+   "name": "feeler_l2_tip",
+   "parent": "feeler_l2_06"
+  },
+  {
+   "name": "feeler_r1_01",
+   "parent": "head"
+  },
+  {
+   "name": "feeler_r1_02",
+   "parent": "feeler_r1_01"
+  },
+  {
+   "name": "feeler_r1_03",
+   "parent": "feeler_r1_02"
+  },
+  {
+   "name": "feeler_r1_04",
+   "parent": "feeler_r1_03"
+  },
+  {
+   "name": "feeler_r1_05",
+   "parent": "feeler_r1_04"
+  },
+  {
+   "name": "feeler_r1_06",
+   "parent": "feeler_r1_05"
+  },
+  {
+   "name": "feeler_r1_tip",
+   "parent": "feeler_r1_06"
+  },
+  {
+   "name": "feeler_r2_01",
+   "parent": "head"
+  },
+  {
+   "name": "feeler_r2_02",
+   "parent": "feeler_r2_01"
+  },
+  {
+   "name": "feeler_r2_03",
+   "parent": "feeler_r2_02"
+  },
+  {
+   "name": "feeler_r2_04",
+   "parent": "feeler_r2_03"
+  },
+  {
+   "name": "feeler_r2_05",
+   "parent": "feeler_r2_04"
+  },
+  {
+   "name": "feeler_r2_06",
+   "parent": "feeler_r2_05"
+  },
+  {
+   "name": "feeler_r2_tip",
+   "parent": "feeler_r2_06"
+  },
+  {
+   "name": "arm_l1_01",
+   "parent": "head"
+  },
+  {
+   "name": "arm_l1_02",
+   "parent": "arm_l1_01"
+  },
+  {
+   "name": "arm_l1_03",
+   "parent": "arm_l1_02"
+  },
+  {
+   "name": "arm_l1_04",
+   "parent": "arm_l1_03"
+  },
+  {
+   "name": "arm_l1_05",
+   "parent": "arm_l1_04"
+  },
+  {
+   "name": "arm_l1_06",
+   "parent": "arm_l1_05"
+  },
+  {
+   "name": "arm_l1_07",
+   "parent": "arm_l1_06"
+  },
+  {
+   "name": "arm_l1_08",
+   "parent": "arm_l1_07"
+  },
+  {
+   "name": "arm_l1_09",
+   "parent": "arm_l1_08"
+  },
+  {
+   "name": "arm_l1_10",
+   "parent": "arm_l1_09"
+  },
+  {
+   "name": "arm_l1_11",
+   "parent": "arm_l1_10"
+  },
+  {
+   "name": "arm_l1_12",
+   "parent": "arm_l1_11"
+  },
+  {
+   "name": "arm_l1_13",
+   "parent": "arm_l1_12"
+  },
+  {
+   "name": "arm_l1_14",
+   "parent": "arm_l1_13"
+  },
+  {
+   "name": "arm_l1_15",
+   "parent": "arm_l1_14"
+  },
+  {
+   "name": "arm_l1_16",
+   "parent": "arm_l1_15"
+  },
+  {
+   "name": "arm_l1_tip",
+   "parent": "arm_l1_16"
+  },
+  {
+   "name": "arm_l2_01",
+   "parent": "head"
+  },
+  {
+   "name": "arm_l2_02",
+   "parent": "arm_l2_01"
+  },
+  {
+   "name": "arm_l2_03",
+   "parent": "arm_l2_02"
+  },
+  {
+   "name": "arm_l2_04",
+   "parent": "arm_l2_03"
+  },
+  {
+   "name": "arm_l2_05",
+   "parent": "arm_l2_04"
+  },
+  {
+   "name": "arm_l2_06",
+   "parent": "arm_l2_05"
+  },
+  {
+   "name": "arm_l2_07",
+   "parent": "arm_l2_06"
+  },
+  {
+   "name": "arm_l2_08",
+   "parent": "arm_l2_07"
+  },
+  {
+   "name": "arm_l2_09",
+   "parent": "arm_l2_08"
+  },
+  {
+   "name": "arm_l2_10",
+   "parent": "arm_l2_09"
+  },
+  {
+   "name": "arm_l2_11",
+   "parent": "arm_l2_10"
+  },
+  {
+   "name": "arm_l2_12",
+   "parent": "arm_l2_11"
+  },
+  {
+   "name": "arm_l2_13",
+   "parent": "arm_l2_12"
+  },
+  {
+   "name": "arm_l2_14",
+   "parent": "arm_l2_13"
+  },
+  {
+   "name": "arm_l2_15",
+   "parent": "arm_l2_14"
+  },
+  {
+   "name": "arm_l2_16",
+   "parent": "arm_l2_15"
+  },
+  {
+   "name": "arm_l2_tip",
+   "parent": "arm_l2_16"
+  },
+  {
+   "name": "arm_l3_01",
+   "parent": "head"
+  },
+  {
+   "name": "arm_l3_02",
+   "parent": "arm_l3_01"
+  },
+  {
+   "name": "arm_l3_03",
+   "parent": "arm_l3_02"
+  },
+  {
+   "name": "arm_l3_04",
+   "parent": "arm_l3_03"
+  },
+  {
+   "name": "arm_l3_05",
+   "parent": "arm_l3_04"
+  },
+  {
+   "name": "arm_l3_06",
+   "parent": "arm_l3_05"
+  },
+  {
+   "name": "arm_l3_07",
+   "parent": "arm_l3_06"
+  },
+  {
+   "name": "arm_l3_08",
+   "parent": "arm_l3_07"
+  },
+  {
+   "name": "arm_l3_09",
+   "parent": "arm_l3_08"
+  },
+  {
+   "name": "arm_l3_10",
+   "parent": "arm_l3_09"
+  },
+  {
+   "name": "arm_l3_11",
+   "parent": "arm_l3_10"
+  },
+  {
+   "name": "arm_l3_12",
+   "parent": "arm_l3_11"
+  },
+  {
+   "name": "arm_l3_13",
+   "parent": "arm_l3_12"
+  },
+  {
+   "name": "arm_l3_14",
+   "parent": "arm_l3_13"
+  },
+  {
+   "name": "arm_l3_tip",
+   "parent": "arm_l3_14"
+  },
+  {
+   "name": "arm_l4_01",
+   "parent": "head"
+  },
+  {
+   "name": "arm_l4_02",
+   "parent": "arm_l4_01"
+  },
+  {
+   "name": "arm_l4_03",
+   "parent": "arm_l4_02"
+  },
+  {
+   "name": "arm_l4_04",
+   "parent": "arm_l4_03"
+  },
+  {
+   "name": "arm_l4_05",
+   "parent": "arm_l4_04"
+  },
+  {
+   "name": "arm_l4_06",
+   "parent": "arm_l4_05"
+  },
+  {
+   "name": "arm_l4_07",
+   "parent": "arm_l4_06"
+  },
+  {
+   "name": "arm_l4_08",
+   "parent": "arm_l4_07"
+  },
+  {
+   "name": "arm_l4_09",
+   "parent": "arm_l4_08"
+  },
+  {
+   "name": "arm_l4_10",
+   "parent": "arm_l4_09"
+  },
+  {
+   "name": "arm_l4_11",
+   "parent": "arm_l4_10"
+  },
+  {
+   "name": "arm_l4_12",
+   "parent": "arm_l4_11"
+  },
+  {
+   "name": "arm_l4_13",
+   "parent": "arm_l4_12"
+  },
+  {
+   "name": "arm_l4_14",
+   "parent": "arm_l4_13"
+  },
+  {
+   "name": "arm_l4_tip",
+   "parent": "arm_l4_14"
+  },
+  {
+   "name": "arm_r1_01",
+   "parent": "head"
+  },
+  {
+   "name": "arm_r1_02",
+   "parent": "arm_r1_01"
+  },
+  {
+   "name": "arm_r1_03",
+   "parent": "arm_r1_02"
+  },
+  {
+   "name": "arm_r1_04",
+   "parent": "arm_r1_03"
+  },
+  {
+   "name": "arm_r1_05",
+   "parent": "arm_r1_04"
+  },
+  {
+   "name": "arm_r1_06",
+   "parent": "arm_r1_05"
+  },
+  {
+   "name": "arm_r1_07",
+   "parent": "arm_r1_06"
+  },
+  {
+   "name": "arm_r1_08",
+   "parent": "arm_r1_07"
+  },
+  {
+   "name": "arm_r1_09",
+   "parent": "arm_r1_08"
+  },
+  {
+   "name": "arm_r1_10",
+   "parent": "arm_r1_09"
+  },
+  {
+   "name": "arm_r1_11",
+   "parent": "arm_r1_10"
+  },
+  {
+   "name": "arm_r1_12",
+   "parent": "arm_r1_11"
+  },
+  {
+   "name": "arm_r1_13",
+   "parent": "arm_r1_12"
+  },
+  {
+   "name": "arm_r1_14",
+   "parent": "arm_r1_13"
+  },
+  {
+   "name": "arm_r1_15",
+   "parent": "arm_r1_14"
+  },
+  {
+   "name": "arm_r1_16",
+   "parent": "arm_r1_15"
+  },
+  {
+   "name": "arm_r1_tip",
+   "parent": "arm_r1_16"
+  },
+  {
+   "name": "arm_r2_01",
+   "parent": "head"
+  },
+  {
+   "name": "arm_r2_02",
+   "parent": "arm_r2_01"
+  },
+  {
+   "name": "arm_r2_03",
+   "parent": "arm_r2_02"
+  },
+  {
+   "name": "arm_r2_04",
+   "parent": "arm_r2_03"
+  },
+  {
+   "name": "arm_r2_05",
+   "parent": "arm_r2_04"
+  },
+  {
+   "name": "arm_r2_06",
+   "parent": "arm_r2_05"
+  },
+  {
+   "name": "arm_r2_07",
+   "parent": "arm_r2_06"
+  },
+  {
+   "name": "arm_r2_08",
+   "parent": "arm_r2_07"
+  },
+  {
+   "name": "arm_r2_09",
+   "parent": "arm_r2_08"
+  },
+  {
+   "name": "arm_r2_10",
+   "parent": "arm_r2_09"
+  },
+  {
+   "name": "arm_r2_11",
+   "parent": "arm_r2_10"
+  },
+  {
+   "name": "arm_r2_12",
+   "parent": "arm_r2_11"
+  },
+  {
+   "name": "arm_r2_13",
+   "parent": "arm_r2_12"
+  },
+  {
+   "name": "arm_r2_14",
+   "parent": "arm_r2_13"
+  },
+  {
+   "name": "arm_r2_15",
+   "parent": "arm_r2_14"
+  },
+  {
+   "name": "arm_r2_16",
+   "parent": "arm_r2_15"
+  },
+  {
+   "name": "arm_r2_tip",
+   "parent": "arm_r2_16"
+  },
+  {
+   "name": "arm_r3_01",
+   "parent": "head"
+  },
+  {
+   "name": "arm_r3_02",
+   "parent": "arm_r3_01"
+  },
+  {
+   "name": "arm_r3_03",
+   "parent": "arm_r3_02"
+  },
+  {
+   "name": "arm_r3_04",
+   "parent": "arm_r3_03"
+  },
+  {
+   "name": "arm_r3_05",
+   "parent": "arm_r3_04"
+  },
+  {
+   "name": "arm_r3_06",
+   "parent": "arm_r3_05"
+  },
+  {
+   "name": "arm_r3_07",
+   "parent": "arm_r3_06"
+  },
+  {
+   "name": "arm_r3_08",
+   "parent": "arm_r3_07"
+  },
+  {
+   "name": "arm_r3_09",
+   "parent": "arm_r3_08"
+  },
+  {
+   "name": "arm_r3_10",
+   "parent": "arm_r3_09"
+  },
+  {
+   "name": "arm_r3_11",
+   "parent": "arm_r3_10"
+  },
+  {
+   "name": "arm_r3_12",
+   "parent": "arm_r3_11"
+  },
+  {
+   "name": "arm_r3_13",
+   "parent": "arm_r3_12"
+  },
+  {
+   "name": "arm_r3_14",
+   "parent": "arm_r3_13"
+  },
+  {
+   "name": "arm_r3_tip",
+   "parent": "arm_r3_14"
+  },
+  {
+   "name": "arm_r4_01",
+   "parent": "head"
+  },
+  {
+   "name": "arm_r4_02",
+   "parent": "arm_r4_01"
+  },
+  {
+   "name": "arm_r4_03",
+   "parent": "arm_r4_02"
+  },
+  {
+   "name": "arm_r4_04",
+   "parent": "arm_r4_03"
+  },
+  {
+   "name": "arm_r4_05",
+   "parent": "arm_r4_04"
+  },
+  {
+   "name": "arm_r4_06",
+   "parent": "arm_r4_05"
+  },
+  {
+   "name": "arm_r4_07",
+   "parent": "arm_r4_06"
+  },
+  {
+   "name": "arm_r4_08",
+   "parent": "arm_r4_07"
+  },
+  {
+   "name": "arm_r4_09",
+   "parent": "arm_r4_08"
+  },
+  {
+   "name": "arm_r4_10",
+   "parent": "arm_r4_09"
+  },
+  {
+   "name": "arm_r4_11",
+   "parent": "arm_r4_10"
+  },
+  {
+   "name": "arm_r4_12",
+   "parent": "arm_r4_11"
+  },
+  {
+   "name": "arm_r4_13",
+   "parent": "arm_r4_12"
+  },
+  {
+   "name": "arm_r4_14",
+   "parent": "arm_r4_13"
+  },
+  {
+   "name": "arm_r4_tip",
+   "parent": "arm_r4_14"
+  }
+ ],
+ "sockets": {
+  "mouth": "head",
+  "funnel": "funnel_tip",
+  "sac": "sac",
+  "nerve": "nerve",
+  "crown_top": "crown"
+ },
+ "clips": {
+  "king_ref_stand": 4.0,
+  "king_ref_hang": 4.0
+ },
+ "chains": {
+  "feeler_l1": [
+   "feeler_l1_01",
+   "feeler_l1_02",
+   "feeler_l1_03",
+   "feeler_l1_04",
+   "feeler_l1_05",
+   "feeler_l1_06",
+   "feeler_l1_tip"
+  ],
+  "feeler_l2": [
+   "feeler_l2_01",
+   "feeler_l2_02",
+   "feeler_l2_03",
+   "feeler_l2_04",
+   "feeler_l2_05",
+   "feeler_l2_06",
+   "feeler_l2_tip"
+  ],
+  "feeler_r1": [
+   "feeler_r1_01",
+   "feeler_r1_02",
+   "feeler_r1_03",
+   "feeler_r1_04",
+   "feeler_r1_05",
+   "feeler_r1_06",
+   "feeler_r1_tip"
+  ],
+  "feeler_r2": [
+   "feeler_r2_01",
+   "feeler_r2_02",
+   "feeler_r2_03",
+   "feeler_r2_04",
+   "feeler_r2_05",
+   "feeler_r2_06",
+   "feeler_r2_tip"
+  ],
+  "arm_l1": [
+   "arm_l1_01",
+   "arm_l1_02",
+   "arm_l1_03",
+   "arm_l1_04",
+   "arm_l1_05",
+   "arm_l1_06",
+   "arm_l1_07",
+   "arm_l1_08",
+   "arm_l1_09",
+   "arm_l1_10",
+   "arm_l1_11",
+   "arm_l1_12",
+   "arm_l1_13",
+   "arm_l1_14",
+   "arm_l1_15",
+   "arm_l1_16",
+   "arm_l1_tip"
+  ],
+  "arm_l2": [
+   "arm_l2_01",
+   "arm_l2_02",
+   "arm_l2_03",
+   "arm_l2_04",
+   "arm_l2_05",
+   "arm_l2_06",
+   "arm_l2_07",
+   "arm_l2_08",
+   "arm_l2_09",
+   "arm_l2_10",
+   "arm_l2_11",
+   "arm_l2_12",
+   "arm_l2_13",
+   "arm_l2_14",
+   "arm_l2_15",
+   "arm_l2_16",
+   "arm_l2_tip"
+  ],
+  "arm_l3": [
+   "arm_l3_01",
+   "arm_l3_02",
+   "arm_l3_03",
+   "arm_l3_04",
+   "arm_l3_05",
+   "arm_l3_06",
+   "arm_l3_07",
+   "arm_l3_08",
+   "arm_l3_09",
+   "arm_l3_10",
+   "arm_l3_11",
+   "arm_l3_12",
+   "arm_l3_13",
+   "arm_l3_14",
+   "arm_l3_tip"
+  ],
+  "arm_l4": [
+   "arm_l4_01",
+   "arm_l4_02",
+   "arm_l4_03",
+   "arm_l4_04",
+   "arm_l4_05",
+   "arm_l4_06",
+   "arm_l4_07",
+   "arm_l4_08",
+   "arm_l4_09",
+   "arm_l4_10",
+   "arm_l4_11",
+   "arm_l4_12",
+   "arm_l4_13",
+   "arm_l4_14",
+   "arm_l4_tip"
+  ],
+  "arm_r1": [
+   "arm_r1_01",
+   "arm_r1_02",
+   "arm_r1_03",
+   "arm_r1_04",
+   "arm_r1_05",
+   "arm_r1_06",
+   "arm_r1_07",
+   "arm_r1_08",
+   "arm_r1_09",
+   "arm_r1_10",
+   "arm_r1_11",
+   "arm_r1_12",
+   "arm_r1_13",
+   "arm_r1_14",
+   "arm_r1_15",
+   "arm_r1_16",
+   "arm_r1_tip"
+  ],
+  "arm_r2": [
+   "arm_r2_01",
+   "arm_r2_02",
+   "arm_r2_03",
+   "arm_r2_04",
+   "arm_r2_05",
+   "arm_r2_06",
+   "arm_r2_07",
+   "arm_r2_08",
+   "arm_r2_09",
+   "arm_r2_10",
+   "arm_r2_11",
+   "arm_r2_12",
+   "arm_r2_13",
+   "arm_r2_14",
+   "arm_r2_15",
+   "arm_r2_16",
+   "arm_r2_tip"
+  ],
+  "arm_r3": [
+   "arm_r3_01",
+   "arm_r3_02",
+   "arm_r3_03",
+   "arm_r3_04",
+   "arm_r3_05",
+   "arm_r3_06",
+   "arm_r3_07",
+   "arm_r3_08",
+   "arm_r3_09",
+   "arm_r3_10",
+   "arm_r3_11",
+   "arm_r3_12",
+   "arm_r3_13",
+   "arm_r3_14",
+   "arm_r3_tip"
+  ],
+  "arm_r4": [
+   "arm_r4_01",
+   "arm_r4_02",
+   "arm_r4_03",
+   "arm_r4_04",
+   "arm_r4_05",
+   "arm_r4_06",
+   "arm_r4_07",
+   "arm_r4_08",
+   "arm_r4_09",
+   "arm_r4_10",
+   "arm_r4_11",
+   "arm_r4_12",
+   "arm_r4_13",
+   "arm_r4_14",
+   "arm_r4_tip"
+  ]
+ },
+ "bend_limit": {
+  "joint": 35,
+  "last5": 60
+ },
+ "sever": {
+  "arm_l3": [
+   "arm_l3_03",
+   "arm_l3_04"
+  ],
+  "arm_l4": [
+   "arm_l4_03",
+   "arm_l4_04"
+  ],
+  "arm_r3": [
+   "arm_r3_03",
+   "arm_r3_04"
+  ],
+  "arm_r4": [
+   "arm_r4_03",
+   "arm_r4_04"
+  ]
+ },
+ "eyes": {
+  "eye_l1": [
+   "eye_l1_lid_up",
+   "eye_l1_lid_low"
+  ],
+  "eye_l2": [
+   "eye_l2_lid_up",
+   "eye_l2_lid_low"
+  ],
+  "eye_l3": [
+   "eye_l3_lid_up",
+   "eye_l3_lid_low"
+  ],
+  "eye_l4": [
+   "eye_l4_lid_up",
+   "eye_l4_lid_low"
+  ],
+  "eye_l5": [
+   "eye_l5_lid_up",
+   "eye_l5_lid_low"
+  ],
+  "eye_l6": [
+   "eye_l6_lid_up",
+   "eye_l6_lid_low"
+  ],
+  "eye_r1": [
+   "eye_r1_lid_up",
+   "eye_r1_lid_low"
+  ],
+  "eye_r2": [
+   "eye_r2_lid_up",
+   "eye_r2_lid_low"
+  ],
+  "eye_r3": [
+   "eye_r3_lid_up",
+   "eye_r3_lid_low"
+  ],
+  "eye_r4": [
+   "eye_r4_lid_up",
+   "eye_r4_lid_low"
+  ],
+  "eye_r5": [
+   "eye_r5_lid_up",
+   "eye_r5_lid_low"
+  ],
+  "eye_r6": [
+   "eye_r6_lid_up",
+   "eye_r6_lid_low"
+  ]
+ },
+ "hang_root": 3.0,
+ "mouth_shut": {
+  "bones": [
+   "jaw_1",
+   "jaw_2",
+   "jaw_3",
+   "jaw_4",
+   "jaw_5",
+   "jaw_6",
+   "jaw_7",
+   "jaw_8"
+  ],
+  "local": [
+   [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.64279,
+    0.76604,
+    -0.12
+   ],
+   [
+    0.0,
+    -0.76604,
+    0.64279,
+    -0.21
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "clip": "king_ref_hang"
+ }
+}
