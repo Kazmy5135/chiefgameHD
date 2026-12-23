@@ -7,7 +7,7 @@ import type { Pose } from '../rig/pose.ts';
 import type { Rig } from '../rig/rig.ts';
 import { easeCorners, placeAt } from './curve.ts';
 import type { RootMotion } from './gait.ts';
-import { placeBone } from './strand.ts';
+import { placeBone } from './placeBone.ts';
 import { boneNames } from './tentacleSchema.ts';
 import { Trail } from './trail.ts';
 

@@ -58,7 +58,8 @@ if (count === 0) {
 } else {
   session.start(engine.weather, engine.clock.time);
   camera.start(engine);
-  if (spots.length === 0) plugin.pilot = new Pilot(session);
+  if (spots.length === 0) session.pilot = new Pilot(session);
+  else session.skipEntrance();
 }
 for (let i = 0; i < count; i++) {
   if (spots[i]) stand(spots[i]);

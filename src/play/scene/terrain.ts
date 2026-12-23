@@ -1,4 +1,5 @@
 import {
+  type Entity,
   findGround,
   isSheltered,
   type Levels,
@@ -22,6 +23,7 @@ const ROOF_THICKNESS = 0.3;
 
 /** 一个不动的盒子。 */
 interface Obstacle {
+  readonly entity: Entity;
   readonly half: ReadonlyVec3;
   readonly world: Float32Array;
   readonly inverse: Float32Array;
@@ -39,19 +41,24 @@ export class Terrain {
   /** 现在的水面，每步更新。 */
   levels: Levels;
   private readonly world: World;
-  private readonly solids: readonly Obstacle[];
+  private solids: readonly Obstacle[];
   private readonly roofs: readonly Obstacle[];
 
   constructor(world: World, levels: Levels) {
     this.world = world;
     this.levels = levels;
-    this.solids = [...world.query(Solid, WorldMatrix)].map(([, { size }, { current }]) =>
-      obstacle(size, current),
+    this.solids = [...world.query(Solid, WorldMatrix)].map(([entity, { size }, { current }]) =>
+      obstacle(entity, size, current),
     );
-    this.roofs = [...world.query(Shelter, WorldMatrix)].map(([, { size }, { current }]) => {
+    this.roofs = [...world.query(Shelter, WorldMatrix)].map(([entity, { size }, { current }]) => {
       const lift = mat4.translation([0, size[1] / 2 + ROOF_THICKNESS / 2, 0]);
-      return obstacle([size[0], ROOF_THICKNESS, size[2]], mat4.multiply(current, lift));
+      return obstacle(entity, [size[0], ROOF_THICKNESS, size[2]], mat4.multiply(current, lift));
     });
+  }
+
+  /** 这个实体不挡路了，比如门开了。 */
+  forget(entity: Entity): void {
+    this.solids = this.solids.filter((solid) => solid.entity !== entity);
   }
 
   /** 脚下能站的地方；没有就是深水。 */
@@ -105,8 +112,9 @@ export class Terrain {
   }
 }
 
-function obstacle(size: ReadonlyVec3, world: Float32Array): Obstacle {
+function obstacle(entity: Entity, size: ReadonlyVec3, world: Float32Array): Obstacle {
   return {
+    entity,
     half: scale(size, 0.5),
     world,
     inverse: mat4.inverse(world) as Float32Array,

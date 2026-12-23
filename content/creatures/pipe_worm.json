@@ -185,18 +185,21 @@
       },
       "segment_front": {
         "bone": "front_0*",
+        "armored": true,
         "offset": [0, 0, 0.135],
         "radius": 0.17,
         "multiplier": 0.3
       },
       "segment_back": {
         "bone": "back_0*",
+        "armored": true,
         "offset": [0, 0, -0.135],
         "radius": 0.17,
         "multiplier": 0.3
       },
       "segment_middle": {
         "bone": "middle",
+        "armored": true,
         "radius": 0.17,
         "multiplier": 0.3
       }

@@ -34,12 +34,14 @@ export class StepCheck {
   }
 
   /** 每个固定步之后调一次。 */
-  observe({ pose, mover, legs, definition }: Creature, time: number): void {
+  observe({ pose, mover, legs, definition, tags, emerging }: Creature, time: number): void {
+    // 躲在管子、墙里和正往外钻的，身子本来就在盒子里
+    const isInWall = emerging || tags.includes('hidden');
     pose.skeleton.names.forEach((bone, i) => {
       if (MARKER.test(bone)) return;
       const point = pose.worldPosition[i];
       raise(this.sunk, { amount: this.depthInGround(point, mover.position[1]), time, bone });
-      raise(this.blocked, { amount: this.depthInSolids(point), time, bone });
+      if (!isInWall) raise(this.blocked, { amount: this.depthInSolids(point), time, bone });
     });
     for (const { id, swing, airborne } of legs?.gait.feet ?? []) {
       const bone = definition.rig.legs.get(id)?.foot ?? id;

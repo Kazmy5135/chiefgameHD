@@ -6,6 +6,7 @@
  *   node tools/hunter/preview.ts --show all            # 剧本里的全部，一段一张
  *
  * --show 剧本名（scripts.ts）、动作表里的动作名，或逗号隔开的几个
+ * --formal 画正式模型，不写画方块人
  * --view 相机方位角，度，0 在正前方，180 是玩的时候看的背后；--distance --height 远近高低
  * --frames 格数；--from --seconds 从第几秒看、看多久
  */
@@ -18,6 +19,7 @@ import { type Pose, rotate, vec3 } from '../../src/plugins/creatures/kit.ts';
 import { hunterBlockout, loadHunter } from '../../src/plugins/hunter/definition.ts';
 import { type Color, Rasterizer } from '../creatures/rasterizer.ts';
 import { readContent } from '../creatures/stage.ts';
+import { Outfit } from './outfit.ts';
 import { scriptFor, SCRIPTS } from './scripts.ts';
 import { Track } from './track.ts';
 
@@ -33,6 +35,7 @@ const { values } = parseArgs({
     from: { type: 'string' },
     seconds: { type: 'string' },
     size: { type: 'string', default: '250x300' },
+    formal: { type: 'boolean', default: false },
   },
 });
 
@@ -44,6 +47,13 @@ const COLORS: Readonly<Record<string, Color>> = {
   rust: [60, 58, 64],
   wood: [120, 78, 50],
   flesh: [205, 150, 120],
+  'materials/brass_worn': [190, 145, 60],
+  'materials/human_skin': [205, 150, 120],
+  'materials/leather_dark': [60, 46, 40],
+  'materials/leather_brown': [120, 78, 50],
+  'materials/shirt_linen': [214, 200, 168],
+  'materials/work_cloth': [86, 88, 74],
+  'materials/steel_hook': [140, 144, 150],
 };
 const FLOOR: Color = [190, 190, 196];
 const OUTPUT = join(import.meta.dirname, '../../output/hunter');
@@ -54,6 +64,8 @@ const content = readContent();
 const path = `hunters/${values.hunter}/body`;
 const model = hunterBlockout(content, path);
 const definition = loadHunter(content, path, model);
+const assets = join(import.meta.dirname, '../../public/assets');
+const outfit = values.formal ? await Outfit.load(content, values.hunter, definition.rig, assets) : undefined;
 
 function draw(track: Track): Uint8Array {
   const { pose } = track.body;
@@ -71,7 +83,8 @@ function draw(track: Track): Uint8Array {
     canvas.line([cx + i, y, cz - 4], [cx + i, y, cz + 4], FLOOR);
     canvas.line([cx - 4, y, cz + i], [cx + 4, y, cz + i], FLOOR);
   }
-  drawModel(canvas, model, pose);
+  if (outfit) outfit.draw(pose, (corners, material) => paint(canvas, corners, material.split('#')[0]));
+  else drawModel(canvas, model, pose);
   return canvas.pixels;
 }
 
@@ -82,11 +95,16 @@ function drawModel(canvas: Rasterizer, { nodes }: ModelAsset, pose: Pose): void 
         const local = vec3.scale([...positions.subarray(index * 3, index * 3 + 3)], pose.worldScale[bone]);
         return vec3.add(rotate(local, pose.worldRotation[bone]), pose.worldPosition[bone]);
       });
-      for (let i = 0; i < corners.length; i += 3) {
-        canvas.triangle(corners[i], corners[i + 1], corners[i + 2], COLORS[material] ?? COLORS.iron);
-      }
+      paint(canvas, corners, material);
     }
   });
+}
+
+function paint(canvas: Rasterizer, corners: readonly (readonly number[])[], material: string): void {
+  const color = COLORS[material] ?? COLORS.iron;
+  for (let i = 0; i < corners.length; i += 3) {
+    canvas.triangle(corners[i], corners[i + 1], corners[i + 2], color);
+  }
 }
 
 mkdirSync(OUTPUT, { recursive: true });

@@ -5,6 +5,7 @@ import type { Surroundings, Target } from '../creature/surroundings.ts';
 import { ACTIVITIES } from './activities.ts';
 import type { BehaviorConfig, StateConfig, TransitionConfig } from './behaviorSchema.ts';
 import { compileCondition, type Condition } from './conditions.ts';
+import type { Pacing } from './pacing.ts';
 import { Prey } from './prey.ts';
 import { build } from './registry.ts';
 import { type Activity, type Actor, type Memory, type Peer, type Situation, STAY } from './situation.ts';
@@ -21,6 +22,8 @@ export interface Senses {
   readonly world: Surroundings;
   readonly slots: SlotBoard;
   readonly peers: readonly Peer[];
+  /** 轮到谁出手；不写就不用排队。 */
+  readonly pacing?: Pacing | undefined;
   /** 上一步以来发生的事。 */
   readonly signals: ReadonlySet<string>;
   /** 上一步以来掉了多少血。 */
@@ -122,11 +125,11 @@ export class Brain implements Driver {
     };
   }
 
-  private perceive({ world, slots, peers }: Senses, dt: number): Situation {
+  private perceive({ world, slots, peers, pacing }: Senses, dt: number): Situation {
     const { actor, memory, random } = this;
     const committed = this.state(memory.state).config.tags.includes('attack');
     const target = this.prey.choose(world.targets, actor.mover.position, committed);
-    return { actor, memory, world, slots, peers, target, random, dt };
+    return { actor, memory, world, slots, peers, pacing, target, random, dt };
   }
 
   private choose(situation: Situation): string | undefined {
@@ -147,10 +150,19 @@ export class Brain implements Driver {
   private pick(options: readonly Option[], situation: Situation): string | undefined {
     const possible = options.filter(
       ({ to, condition }) =>
-        (this.memory.cooldowns.get(this.cooldownKey(to)) ?? 0) <= 0 && condition.test(situation),
+        (this.memory.cooldowns.get(this.cooldownKey(to)) ?? 0) <= 0 &&
+        condition.test(situation) &&
+        this.mayEnter(to, situation),
     );
     let roll = this.random.next() * possible.reduce((sum, { weight }) => sum + weight, 0);
     return possible.find(({ weight }) => (roll -= weight) < 0)?.to;
+  }
+
+  /** 讲规矩的怪起手前看看轮没轮到自己；已经在出手的，后半招照样打完。 */
+  private mayEnter(name: string, { actor, target, peers, pacing, world }: Situation): boolean {
+    if (!pacing || !target || !this.config.polite) return true;
+    const attacks = (state: string): boolean => this.state(state).config.tags.includes('attack');
+    return !attacks(name) || attacks(this.memory.state) || pacing.allows(target, actor.id, peers, world);
   }
 
   private enter(name: string, situation: Situation): void {

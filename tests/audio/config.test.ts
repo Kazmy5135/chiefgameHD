@@ -13,6 +13,9 @@ const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSche
 const level = (sound: string, phase: number): number =>
   sampleTrack(soundscape.layers.find((layer) => layer.sound === sound)!.level, phase);
 
+/** 腕松了、快断、断了，不写在动作里，由 combat/limbs.ts 发。 */
+const LIMB_SIGNALS = ['loose', 'tearing', 'severed'];
+
 describe('声音的配置', () => {
   it('代码里直接写的名字，cues.json 里都有', () => {
     const source = readFileSync('src/plugins/audio/scene/hunterSounds.ts', 'utf8');
@@ -24,6 +27,17 @@ describe('声音的配置', () => {
     const events = ['creature_died', 'eaves_sovereign', 'false_eaves'];
     expect(cues.length).toBeGreaterThan(25);
     for (const name of cues) if (!events.includes(name)) expect(config.cues.has(name), name).toBe(true);
+  });
+
+  it('cues.json 里每一条都有人用', () => {
+    const users = [
+      'content/audio/soundscape.json',
+      'content/audio/creatures.json',
+      'src/plugins/audio/scene/hunterSounds.ts',
+    ].map((file) => readFileSync(file, 'utf8'));
+    const isUsed = (name: string): boolean =>
+      users.some((text) => text.includes(`"${name}"`) || text.includes(`'${name}'`));
+    expect([...config.cues.keys()].filter((name) => !isUsed(name))).toEqual([]);
   });
 
   it('素材都在，总量不超过 15 MB', () => {
@@ -60,7 +74,8 @@ describe('声音的配置', () => {
     for (const state of [...Object.keys(voice.states), ...Object.keys(voice.loops)])
       expect(Object.keys(states)).toContain(state);
     const motions = read('motions');
-    for (const signal of Object.keys(voice.signals)) expect(motions).toContain(`"${signal}"`);
+    for (const signal of Object.keys(voice.signals))
+      if (!LIMB_SIGNALS.includes(signal)) expect(motions).toContain(`"${signal}"`);
   });
 
   it('旧王战每一段，几层音乐都写了多响', () => {

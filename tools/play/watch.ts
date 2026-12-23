@@ -24,30 +24,34 @@ const { values } = parseArgs({
 const out = path.join(ROOT, 'output/watch');
 await mkdir(out, { recursive: true });
 
-await withBrowserPage(values.built ? serveBuilt : serveSource, async (page, url) => {
-  const problems: string[] = [];
-  page.on('pageerror', (error) => problems.push(error.message));
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto(`${url}?pilot&quality=${values.quality}`);
-  await page.waitForSelector('#loading.done, #loading.failed', {
-    state: 'attached',
-    timeout: LOAD_TIMEOUT_MS,
-  });
-  const failure = await page.evaluate(() => window.startupError);
-  if (failure) throw new Error(`页面启动失败：${failure}`);
-  await page.waitForSelector('#loading', { state: 'hidden' });
-  await page.screenshot({ path: path.join(out, '00_title.png') });
-  await page.click('button:has-text("推门进去")');
-  const every = Number(values.every);
-  for (let at = every; at <= Number(values.seconds); at += every) {
-    await page.waitForTimeout(every * 1000);
-    await page.screenshot({ path: path.join(out, `${String(at).padStart(3, '0')}.png`) });
-    const { mode, line } = await describe(page);
-    console.log(`${at} 秒：${line}`);
-    if (mode === 'settled') break;
-  }
-  if (problems.length > 0) throw new Error(`页面有问题：\n${problems.join('\n')}`);
-});
+await withBrowserPage(
+  values.built ? serveBuilt : serveSource,
+  async (page, url) => {
+    const problems: string[] = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(`${url}?pilot&quality=${values.quality}`);
+    await page.waitForSelector('#loading.done, #loading.failed', {
+      state: 'attached',
+      timeout: LOAD_TIMEOUT_MS,
+    });
+    const failure = await page.evaluate(() => window.startupError);
+    if (failure) throw new Error(`页面启动失败：${failure}`);
+    await page.waitForSelector('#loading', { state: 'hidden' });
+    await page.screenshot({ path: path.join(out, '00_title.png') });
+    await page.click('button:has-text("推门进去")');
+    const every = Number(values.every);
+    for (let at = every; at <= Number(values.seconds); at += every) {
+      await page.waitForTimeout(every * 1000);
+      await page.screenshot({ path: path.join(out, `${String(at).padStart(3, '0')}.png`) });
+      const { mode, line } = await describe(page);
+      console.log(`${at} 秒：${line}`);
+      if (mode === 'settled') break;
+    }
+    if (problems.length > 0) throw new Error(`页面有问题：\n${problems.join('\n')}`);
+  },
+  { job: 'check' },
+);
 console.log(`截图在 ${out}`);
 
 function describe(page: Page): Promise<{ mode: string; line: string }> {

@@ -93,7 +93,8 @@
 - **位置**：蟹在总表的 `slots` 里提供壳底的位置，铆钉用 `seekSlot`、`leapToSlot` 去占。墙上的钉眼、横梁、管口、棚顶由场景用 `simulation.slots.add` 提供；带 `rail` 的位置能沿着挪（`followRail`）。
 - **盘在别的怪身上**：位置带 `loop` 就是一圈，给长条的怪用。蟹的 `between_legs` 站着时在肚子底下，缩壳时摊到外面从腿上搭过去。头用 `root.forward` 往里绕，活动 `windToTarget` 绕到人那一侧；总是往宿主左边绕，所以动作里 `side_*` 写负数就是往外拐。
 - **几个人里盯谁**：文件开头的 `prey`，不写是最近的。`farthest` 只在 `within` 米内挑最远的；带 `attack` 标记的状态里不换人。
-- **弱点和破防**：部位的 `exposed` 写哪个通道张开到多少算露出来；`vital: false` 的部位伤害照算、能逼它松手，但不扣总血；韧性打光发 `broken` 信号。部位的 `plated` 写哪一面披甲、哪几节披甲，从那一面打用另一个倍率，结果里 `plated` 为真。
+- **弱点和破防**：部位的 `exposed` 写哪个通道张开到多少算露出来；`vital: false` 的部位伤害照算、能逼它松手，但不扣总血；韧性打光发 `broken` 信号。部位的 `plated` 写哪一面披甲、哪几节披甲，从那一面打用另一个倍率，结果里 `plated` 为真；整个都是硬壳的写 `armored`。打在露出来的弱点上，结果里 `weak` 为真。
+- **排队出手**：小怪的行为写 `polite: true`，一局里同时最多几只对一个人出手、残血时让不让，由「一局的怪」里的 `pacing` 定。大怪不写，但它出手也占一个名额。
 - **Boss 分阶段**：条件 `health` 加 `once`，或者数破防次数的 `meter`。
 - **挨打**：除了 `hit`、`broken`，还有带种类和部位的 `hit:hook:shell`、`broken:leg_l1`。
 
@@ -186,8 +187,8 @@ npx vitest run tests/creatures
 
 | 组件 | 写什么 |
 | :-- | :-- |
-| `Creature` | `definition` 总表；`slot` 出场就占着的位置，如 `throne`，不写或 `null` 是站在地上；`meters` 出场时各个量；`ambush` 见「埋伏」；`posture` 没被惊动时摆的站姿，要和效果图一样时用；`showcase` 见「展台」 |
-| `Hunter` | 怪物眼里的人，脚底在实体原点。`control`：`player` 位置由别处写，`still` 站着当靶子，`roam` 自己绕圈躲雨 |
+| `Creature` | `definition` 总表；`slot` 出场就占着的位置，如 `throne`，不写或 `null` 是站在地上；`meters` 出场时各个量；`ambush` 见「埋伏」；`posture` 没被惊动时摆的站姿，要和效果图一样时用；`isDormant` 一直睡着，谁来都不醒；`scaldFactor` 沸雨烫它的伤害乘几；`showcase` 见「展台」 |
+| `Hunter` | 怪物眼里的人，脚底在实体原点。`control`：`player` 位置由别处写，`still` 站着当靶子，`roam` 自己绕圈躲雨。玩家每步写 `health`（0–1，0 是倒下了，怪当他不在）和 `isEvading`（滚着，打不着也抓不住） |
 | `SlotRail` | 和 `Slot` 放在一起：挂灯的梁往一边能挪几米，管口往里有多深。梁不写就挪不了，管口不写按 3.4 |
 | `Vault` | 旧王吊着的桥拱，见下 |
 | `CreatureExhibit` | 展台，见下 |
@@ -197,7 +198,7 @@ npx vitest run tests/creatures
 要知道的几条：
 
 - `Shelter`、`Solid`、`Slot` 和 `Vault` 只在载入时读一次；`Walkable` 每次现查。
-- 走路不认墙：`Solid` 只挡断下来的触腕，围栏里的活动范围靠行为里的距离管。
+- 走路认 `Solid`：身子和脚都不进去，写了 `detour` 的会绕过去。
 - `lamp_hook` 标在梁底、`facing` 朝下，灯沿实体的 X 挪；`pipe_mouth` 的朝向是管口外面，墙里头等着的那一处（`pipe_exit`）自动配好。
 - 踩出栈道就落到水底。
 - 模型载完它才进场，因为身子长短要照模型来。
@@ -221,6 +222,20 @@ npx vitest run tests/creatures
 - 管口背后没地方藏的，`SlotRail` 写 `"travel": 0`，过路管就不钻也不从那里出来。
 - 哪种怪能埋伏，看行为里有没有写 `entrance`：借哪个状态的步态、多快、哪边朝前；`rouse` 是惊动后先进的状态（睡着的先醒、趴着的先站起来），`arrive` 是走到以后接着进的状态，不写就从头来过。
 
+### 一局的怪
+
+场景里摆的怪是给参观和对图用的。真玩的时候另有一份 `content/encounters/*.json`，开局、重来各调一次：
+
+```ts
+startEncounter(world, 'encounters/scald_eaves'); // 场上的怪全拿走，照这份从头放；下一个固定步就位
+```
+
+- `creatures`：每只的 `name`、`creature`（预制体名）、`position`、`yaw`，其余字段同 `Creature` 组件。
+- `pacing`（`behavior/pacing.ts`）：`strikers` 同时最多几只对一个人出手，`rest` 两招之间至少歇几秒；`weak` 是残血时换用的一套，`scalded` 是他淋着雨时的；`reserved` 这几块地方小怪不动手，留给 Boss。
+- `scaldFactor`：沸雨烫怪的伤害乘几，和玩法给人的伤害倍率写成一样。
+- `attention`：离人这么远以外的怪动得慢几拍，省主线程，米。
+- 一局里的怪平常每两个固定步走一次（每秒三十次），一次顶两步的时间，画面在两次之间插值；没事干又离人远的更稀，见 `simulation.ts` 的 `CALM_PACES`。没有 `Encounter` 的场合（展台、截图、测试）每步都走。
+
 ### 桥拱
 
 旧王要有地方抓。把 `Vault` 挂在拱正中的水面上，+Z 朝拱口，尺寸照石桥写，一次给出拱面上的抓点、正中能左右挪的位置，和触腕插不进去的石头。现成的例子是 `scenes/creature_arch`：
@@ -236,7 +251,7 @@ npx vitest run tests/creatures
 
 ### 玩法怎么碰它
 
-从 `src/plugins/creatures/index.ts` 引入，只有 `src/app/` 能用：
+从 `src/plugins/creatures/index.ts` 引入，只有 `src/app/` 和 `src/play/` 能用：
 
 ```ts
 hitCreature(world, entity, { position, direction, damage: 20, impact: 8, kind: 'bullet' });
@@ -251,7 +266,8 @@ for (const { entity, event } of creatureReports(world, lastTime)) … // strike�
 | `crash` | 添煤的冲撞时撞上柱子、墙 | 撞晕，露出背板 |
 | `drain` | 打开接雨的后腰的排水轮，`position` 给在轮子上 | 水漏掉，弯腰 |
 | `valve` | 拧上老汽包的侧阀，`position` 给在阀上 | 那只阀不再喷，它会伸手去掰回来 |
-| `cryo` `hook` `nail` `bullet` | 对应的武器 | 冻住、钩住、钉住、打碎水表 |
+| `hook` | 巴尔托的钩子 | 沸蟹掀翻；梁上的灯飞到人跟前摔晕；管子被扯出管口、绷成直棍。站在地上的，玩法可以直接挪 `mover.position` 往回拽，柱子和墙照样挡得住 |
+| `cryo` `nail` `bullet` | 对应的武器 | 冻住、钉住、打碎水表 |
 
 ### 展台
 

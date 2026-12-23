@@ -37,6 +37,8 @@ export class Layers {
   private action: ActionState | undefined;
   /** 状态层让开动作的程度；各状态层此刻盖上几成。 */
   private yielding = 0;
+  /** 摆出跑的架势几成。 */
+  private running = 0;
   private readonly covering: number[];
 
   constructor(definition: HunterDefinition) {
@@ -51,7 +53,7 @@ export class Layers {
     this.clock += dt;
     this.follow(state);
     this.target.set(rig.rest);
-    this.writePosture(beat);
+    this.writePosture(beat, dt);
     this.yielding = clamp(this.yielding + (state.action ? dt : -dt) / CUT_BLEND, 0, 1);
     config.overlays.forEach(({ motion, by }, i) => {
       this.covering[i] = moveTowards(this.covering[i], saturate(state[by]), dt / COVER);
@@ -76,17 +78,18 @@ export class Layers {
     this.action = action;
   }
 
-  private writePosture({ phase, moving, speed }: Beat): void {
-    const { postures, walkSpeed, runSpeed } = this.definition.config;
+  private writePosture({ phase, moving, speed }: Beat, dt: number): void {
+    const { postures, walkSpeed, runSpeed, gaitBlend } = this.definition.config;
     const { stand, walk, run } = postures[this.posture];
+    const goal = run ? moving * saturate((speed - walkSpeed) / (runSpeed - walkSpeed)) : 0;
+    this.running = moveTowards(this.running, goal, dt / gaitBlend);
     this.write(this.motion(stand), this.clock, 1);
     if (!walk) return;
     const pace = this.motion(walk);
     this.write(pace, phase * pace.config.duration, moving * saturate(speed / walkSpeed));
     if (!run) return;
-    const running = saturate((speed - walkSpeed) / (runSpeed - walkSpeed));
     const fast = this.motion(run);
-    this.write(fast, phase * fast.config.duration, moving * running);
+    this.write(fast, phase * fast.config.duration, smoothstep(this.running));
   }
 
   private write({ config, tracks }: Motion, time: number, weight: number): void {

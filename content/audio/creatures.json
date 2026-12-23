@@ -273,7 +273,8 @@
     "signals": {
       "spurt": "funnel_spray",
       "gush": "funnel_dump",
-      "shattered": "funnel_shatter"
+      "shattered": "funnel_shatter",
+      "impact": "funnel_fall"
     }
   },
   "stoker": {
@@ -384,10 +385,6 @@
     "height": 1.5,
     "hurt": "king_hurt",
     "states": {
-      "asleep": {
-        "cue": "king_breath",
-        "gain": -3
-      },
       "wake": "king_wake",
       "hang": {
         "cue": "king_breath",
@@ -477,7 +474,6 @@
         "after": 0.3,
         "gain": -3
       },
-      "severed": "king_sever",
       "drag": "king_drag",
       "crash": "king_roar",
       "grounded": {
@@ -490,17 +486,28 @@
       "dead": {
         "cue": "king_last_sucker",
         "after": 3.5
-      }
+      },
+      "landed": "king_crash",
+      "death_down": "king_death"
     },
     "loops": {
-      "exposed": "king_exposed"
+      "exposed": "king_exposed",
+      "tethered": "king_tethered",
+      "asleep": "king_asleep"
     },
     "signals": {
       "unstick": "king_unstick",
       "quake": "king_quake",
       "slip": "king_slip",
       "keystone": "king_keystone",
-      "impact": "king_pound"
+      "impact": "king_pound",
+      "loose": "king_slip",
+      "tearing": "king_tearing",
+      "severed": "king_sever",
+      "propped": {
+        "cue": "king_pound",
+        "gain": -5
+      }
     }
   }
 }

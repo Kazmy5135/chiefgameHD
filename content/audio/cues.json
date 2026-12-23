@@ -283,11 +283,6 @@
     "gain": -9,
     "limit": 2
   },
-  "ui_tick": {
-    "bus": "interface",
-    "gain": -14,
-    "limit": 3
-  },
   "crab_step": {
     "gain": -13,
     "reach": 3,
@@ -918,5 +913,35 @@
     "gain": -6,
     "reach": 10,
     "limit": 1
+  },
+  "king_tearing": {
+    "gain": 2,
+    "reach": 13,
+    "limit": 1,
+    "priority": 3,
+    "duck": 5,
+    "pitch": 0.4
+  },
+  "king_tethered": {
+    "gain": -2,
+    "reach": 13,
+    "limit": 1,
+    "priority": 2,
+    "pitch": 0.2
+  },
+  "king_asleep": {
+    "gain": -7,
+    "reach": 10,
+    "limit": 1,
+    "priority": 1,
+    "pitch": 0.2
+  },
+  "hammer_ready": {
+    "sounds": ["tin_cool"],
+    "gain": -2,
+    "limit": 1,
+    "pitch": 0.3,
+    "transpose": 3,
+    "priority": 2
   }
 }

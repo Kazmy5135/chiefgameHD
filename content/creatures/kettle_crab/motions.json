@@ -873,6 +873,72 @@
     ],
     "signals": [{ "at": 2.1, "name": "shut" }]
   },
+  "crab_death_flipped": {
+    "duration": 2.6,
+    "blend": 0.12,
+    "stagger": { "leg_*.out": 0.15, "leg_*.up": 0.15, "leg_*.flail": 0.15 },
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 2,
+          "body.flip": 180,
+          "body.y": -0.26,
+          "leg_*.grip": 0,
+          "leg_*.flail": 0.7,
+          "claw_*.lift": 70,
+          "claw_*.finger": 45
+        }
+      },
+      {
+        "at": 0.6,
+        "pose": { "body.roll": 7, "body.pitch": -5, "leg_*.flail": 0.3, "belly_*.slide": 0.04 }
+      },
+      { "at": 1.2, "pose": { "life": 0.6, "body.roll": -3, "leg_*.out": -0.7, "leg_*.up": 0.5 } },
+      { "at": 1.7, "ease": "in", "pose": { "claw_*.lift": 18, "claw_*.swing": 30, "claw_*.finger": 12 } },
+      { "at": 2, "ease": "snap", "pose": { "leg_r1.up": 0.3 } },
+      {
+        "at": 2.6,
+        "pose": {
+          "life": 0,
+          "eyes.focus": 0,
+          "body.roll": 0,
+          "body.pitch": 0,
+          "leg_*.flail": 0,
+          "leg_*.up": 0.5
+        }
+      }
+    ],
+    "emit": [{ "from": 0.2, "to": 1.6, "emitter": "shell_steam" }]
+  },
+  "crab_dead_flipped": {
+    "duration": 4,
+    "loop": true,
+    "blend": 0.2,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 0,
+          "eyes.focus": 0,
+          "body.flip": 180,
+          "body.y": -0.26,
+          "belly_*.slide": 0.04,
+          "claw_*.lift": 18,
+          "claw_*.swing": 30,
+          "claw_*.finger": 12,
+          "eye_*.retract": 0.12,
+          "leg_*.grip": 0,
+          "leg_*.out": -0.7,
+          "leg_*.up": 0.5
+        }
+      }
+    ]
+  },
   "crab_dead": {
     "duration": 4,
     "loop": true,

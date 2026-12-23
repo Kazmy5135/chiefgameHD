@@ -15,6 +15,8 @@ export interface FrameState {
   readonly dt: number;
   readonly frameIndex: number;
   readonly exposure: number;
+  /** 是上一帧的几倍。 */
+  readonly exposureChange: number;
   readonly weather: WeatherState;
   readonly levels: Levels;
 }
@@ -32,6 +34,7 @@ export class FrameUniforms {
   private readonly arena: UniformArena;
   private readonly layout: StructLayout;
   private readonly samplers: readonly GPUSampler[];
+  private readonly groups = new Map<GPUBufferBinding, GPUBindGroup>();
 
   constructor(device: GPUDevice, shaders: ShaderLibrary, pipelines: PipelineCache, arena: UniformArena) {
     this.device = device;
@@ -65,15 +68,26 @@ export class FrameUniforms {
       waterLevel: state.levels.water,
       lowestGround: state.levels.lowestGround,
       jitter: [jitterX, jitterY],
+      exposureChange: state.exposureChange,
     });
-    const resources: GPUBindingResource[] = [this.arena.push(data.bytes), ...this.samplers];
-    const frameGroup = this.device.createBindGroup({
-      layout: this.pipelines.frameLayout,
-      entries: resources.map((resource, binding) => ({ binding, resource })),
-    });
+    const frameGroup = this.groupFor(this.arena.push(data.bytes));
     const { position, reach } = camera;
     const within = reach === undefined ? undefined : [position[0], position[1], position[2], reach];
     return { ...camera, viewProjection: stable, frustum: new Frustum(stable, within), frameGroup };
+  }
+
+  /** 每帧各视角写在哪几段差不多是固定的，同一段的组留着用。 */
+  private groupFor(uniforms: GPUBufferBinding): GPUBindGroup {
+    let group = this.groups.get(uniforms);
+    if (!group) {
+      const resources: GPUBindingResource[] = [uniforms, ...this.samplers];
+      group = this.device.createBindGroup({
+        layout: this.pipelines.frameLayout,
+        entries: resources.map((resource, binding) => ({ binding, resource })),
+      });
+      this.groups.set(uniforms, group);
+    }
+    return group;
   }
 }
 

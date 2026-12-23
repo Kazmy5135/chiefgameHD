@@ -21,4 +21,4 @@ it('立着的大件都有碰撞盒，不然怪和人会从里面穿过去', asyn
       ({ model, bounds }) => `${model} 在 x ${bounds[0]}～${bounds[2]}、z ${bounds[1]}～${bounds[3]}`,
     ),
   ).toEqual([]);
-}, 60_000);
+});

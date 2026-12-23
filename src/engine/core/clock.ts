@@ -1,6 +1,6 @@
 export const FIXED_STEP = 1 / 60;
-/** 卡顿后最多补这么多步，避免越追越慢。 */
-const MAX_STEPS_PER_FRAME = 5;
+/** 一帧最多走这么多步，补不上的时间丢掉：游戏慢下来一点，不会越追越慢。低于 30 帧才会碰到。 */
+const MAX_STEPS_PER_FRAME = 2;
 
 /** 固定时间步：玩法和物理按 1/60 秒推进，画面在两步之间插值。 */
 export class Clock {

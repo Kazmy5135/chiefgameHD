@@ -1,12 +1,13 @@
 import type { Random } from '#engine';
+import type { Pacing } from '../behavior/pacing.ts';
 import type { Strike } from '../combat/strikes.ts';
-import { FORWARD, rotate, type Vec3, vec3 } from '../math/vector.ts';
+import { FORWARD, horizontalDistance, rotate, type Vec3, vec3 } from '../math/vector.ts';
 import type { Footfall } from '../modules/gait.ts';
-import { Creature, type DriverOptions } from './creature.ts';
+import { Creature, type CreatureOptions } from './creature.ts';
 import type { CreatureDefinition, SlotRing } from './definition.ts';
 import { LoopReader } from './loop.ts';
 import { type Slot, SlotBoard } from './slots.ts';
-import type { Surroundings } from './surroundings.ts';
+import type { Surroundings, Target } from './surroundings.ts';
 
 /** 模拟往外说的事：伤害给猎手，落脚给震动、水花和声音，状态给界面和调试。 */
 export type CreatureEvent =
@@ -15,7 +16,7 @@ export type CreatureEvent =
   | { readonly type: 'signal'; readonly creature: number; readonly name: string }
   | { readonly type: 'state'; readonly creature: number; readonly from: string; readonly to: string };
 
-export interface SpawnOptions extends DriverOptions {
+export interface SpawnOptions extends CreatureOptions {
   readonly position: Readonly<Vec3>;
   readonly yaw: number;
   /** 一出场就占着这一类位置里最近的一个，如嵌在墙上。 */
@@ -27,12 +28,35 @@ export interface SpawnOptions extends DriverOptions {
 /** 出场时找位置的范围，米。 */
 const SPAWN_REACH = 30;
 
+/** 隔几个固定步走一次，一次顶几步的时间。 */
+interface Pace {
+  readonly every: number;
+  readonly stretch: number;
+}
+
+/** 一局里平常也只走一半的次数，每秒三十次；画面在两次之间插值，看不出来。 */
+const PLAY_PACE: Pace = { every: 2, stretch: 2 };
+/** 离人 attention 以外还在忙的：不能一大步跨过去，脚会滑；远到看不清，就让它慢慢走。 */
+const FAR_PACE: Pace = { every: 4, stretch: 1 };
+/** 闲着的怪离人这么远以外，就几步并成一步走，看不出来，米。 */
+const CALM_PACES = [
+  { beyond: 25, every: 8, stretch: 8 },
+  { beyond: 12, every: 4, stretch: 4 },
+] as const;
+
+const FULL_PACE: Pace = { every: 1, stretch: 1 };
+
 /** 场上全部的怪。不依赖引擎，测试和离线导出直接用它。 */
 export class CreatureSimulation {
   readonly creatures = new Map<number, Creature>();
   readonly slots = new SlotBoard();
+  /** 几只小怪一起上时谁先谁后；不写就各打各的。 */
+  pacing: Pacing | undefined;
+  /** 离最近的人比这还远的，隔几步才走一步，省主线程；不写就全走满，米。 */
+  attention: number | undefined;
   private readonly random: Random;
   private nextId = 1;
+  private tick = 0;
 
   constructor(random: Random) {
     this.random = random;
@@ -60,10 +84,23 @@ export class CreatureSimulation {
     const order = [...this.creatures.values()].sort(
       (a, b) => Number(a.mover.mode !== 'walk') - Number(b.mover.mode !== 'walk'),
     );
+    this.pacing?.update(world.targets, order, dt);
+    const { slots, pacing } = this;
+    this.tick++;
     for (const creature of order) {
       const { id } = creature;
+      const { every, stretch } = this.paceOf(creature, world.targets);
+      // 各只错开，不会挤在同一步里；待在别的怪身上的和它同一步，才贴得住
+      if ((this.tick + (creature.mover.host ?? id)) % every !== 0) {
+        creature.waited++;
+        continue;
+      }
+      creature.pace = every;
       const from = creature.stateName;
-      const { footfalls, strikes, signals } = creature.step(world, this.slots, order, dt);
+      const { footfalls, strikes, signals } = creature.step(
+        { world, slots, peers: order, pacing },
+        dt * stretch,
+      );
       const to = creature.stateName;
       if (to !== from) events.push({ type: 'state', creature: id, from, to });
       for (const footfall of footfalls) events.push({ type: 'footfall', creature: id, ...footfall });
@@ -72,6 +109,16 @@ export class CreatureSimulation {
     }
     this.separate();
     return events;
+  }
+
+  private paceOf({ mover, isCalm }: Creature, targets: readonly Target[]): Pace {
+    const { attention } = this;
+    if (attention === undefined) return FULL_PACE;
+    if (targets.length === 0 || mover.mode === 'leap') return PLAY_PACE;
+    const distance = Math.min(...targets.map(({ position }) => horizontalDistance(position, mover.position)));
+    const calm = isCalm ? CALM_PACES.find(({ beyond }) => distance > beyond) : undefined;
+    if (calm) return calm;
+    return distance > attention ? FAR_PACE : PLAY_PACE;
   }
 
   private settleInSlot(creature: Creature, kind: string): void {

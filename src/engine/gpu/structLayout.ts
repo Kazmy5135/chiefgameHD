@@ -4,7 +4,10 @@ export interface StructMember {
   readonly type: string;
 }
 
+type Scalar = 'f32' | 'u32' | 'i32';
+
 export interface StructField extends StructMember {
+  readonly scalar: Scalar;
   readonly offset: number;
   readonly size: number;
 }
@@ -24,7 +27,7 @@ interface TypeLayout {
   readonly align: number;
 }
 
-const SCALAR_SUFFIX: Readonly<Record<string, string>> = { f: 'f32', u: 'u32', i: 'i32' };
+const SCALAR_SUFFIX: Readonly<Record<string, Scalar>> = { f: 'f32', u: 'u32', i: 'i32' };
 
 export function roundUp(value: number, multiple: number): number {
   return Math.ceil(value / multiple) * multiple;
@@ -42,7 +45,7 @@ export function layoutStruct(
   for (const member of members) {
     const type = layoutType(member.type, struct, constants);
     offset = roundUp(offset, type.align);
-    fields.set(member.name, { ...member, offset, size: type.size });
+    fields.set(member.name, { ...member, scalar: scalarKind(member.type), offset, size: type.size });
     offset += type.size;
     align = Math.max(align, type.align);
   }
@@ -77,10 +80,10 @@ function layoutVector(components: number): TypeLayout {
 }
 
 /** 成员的标量类型决定按浮点还是整数写入。 */
-function scalarKind(type: string): 'f32' | 'u32' | 'i32' {
+function scalarKind(type: string): Scalar {
   const scalar =
     /\b([fui])32\b/.exec(type)?.[1] ?? /^(?:array<\s*)?(?:vec\d|mat\dx\d)([fui])/.exec(type)?.[1];
-  return SCALAR_SUFFIX[scalar ?? 'f'] as 'f32' | 'u32' | 'i32';
+  return SCALAR_SUFFIX[scalar ?? 'f'];
 }
 
 /** 与某个 WGSL 结构体一一对应的 CPU 侧缓冲。写错成员名、长度超出会立刻报错。 */
@@ -102,7 +105,7 @@ export class StructBuffer {
   set(name: string, value: UniformValue, index = 0): this {
     const field = this.layout.fields.get(name);
     if (!field) throw new Error(`结构体 ${this.layout.name} 没有成员 ${name}`);
-    const view = this.views[scalarKind(field.type)];
+    const view = this.views[field.scalar];
     const start = (index * this.layout.size + field.offset) / 4;
     if (typeof value === 'number') {
       view[start] = value;
@@ -112,6 +115,11 @@ export class StructBuffer {
       throw new Error(`${this.layout.name}.${name} 放得下 ${field.size / 4} 个数，给了 ${value.length} 个`);
     }
     view.set(value, start);
+    return this;
+  }
+
+  clear(): this {
+    this.views.u32.fill(0);
     return this;
   }
 

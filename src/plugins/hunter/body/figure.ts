@@ -48,6 +48,7 @@ export class Figure {
   private readonly recoil: Recoil;
   private readonly drag: Drag;
   private readonly gaze: Gaze;
+  private readonly neck: readonly { from: number; to: number; share: number }[];
   private readonly balance: Balance;
   private readonly balanced: readonly number[];
   private readonly hands: Hands;
@@ -73,6 +74,11 @@ export class Figure {
     this.recoil = new Recoil(config.recoil, channels);
     this.drag = new Drag(config.drag, channels);
     this.gaze = new Gaze(rig, random.fork());
+    this.neck = config.neck.map(({ from, to, share }) => ({
+      from: channels.indexOf(from),
+      to: channels.indexOf(to),
+      share,
+    }));
     this.balance = new Balance(config.weight);
     this.balanced = Balance.channels.map((name) => channels.indexOf(name));
     this.hands = new Hands(rig, config);
@@ -156,6 +162,10 @@ export class Figure {
     goal[aim] *= -state.aimPitch / DEGREES;
     this.drag.add(goal, this.values, dt);
     this.gaze.add(goal, this.pose, state.focus, dt);
+    for (const { from, to, share } of this.neck) {
+      goal[to] += goal[from] * share;
+      goal[from] *= 1 - share;
+    }
     return goal;
   }
 

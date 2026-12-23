@@ -10,7 +10,10 @@ fn liquidHeight(local: vec2f, particle: Particle, slenderness: f32) -> f32 {
   let isStuck = particle.contact == CONTACT_STUCK;
   // 飞着的时候被表面张力拉圆，粘上以后边缘才不规则
   let roughness = select(0.18, 0.55, isStuck);
-  let bumps = gradientNoise(vec3f(local * vec2f(1.1, 1.1 * min(slenderness, 3.0)), phase)) * roughness;
+  let shape = local * vec2f(1.1, 1.1 * min(slenderness, 3.0));
+  // 溅开的一摊伸出一个个小尖，不是圆片
+  let spikes = select(0.0, gradientNoise(vec3f(shape * 3.2, phase + 5.0)) * 0.9, isStuck);
+  let bumps = gradientNoise(vec3f(shape, phase)) * roughness + spikes;
   // 一头是鼓的滴头，一头是越来越细的尾巴。飞着时 +Y 是前进方向，粘着时 +Y 是来处
   let towardsTail = select(-local.y, local.y, isStuck);
   let tail = mix(1.0, 0.3, smoothstep(-0.3, 1.0, towardsTail) * saturate(slenderness - 1.0));
@@ -42,9 +45,10 @@ fn shadeLiquid(sprite: Sprite, particle: Particle, footprint: Footprint) -> vec4
   let heightPerPixel = abs(dot(gradient, footprint.dx)) + abs(dot(gradient, footprint.dy));
   let coverage = saturate(height / max(heightPerPixel, 1e-3)) * saturate(sprite.curves.y);
   let right = cross(sprite.axisUp, sprite.axisFront);
-  // 粘在面上的更扁；成片的水是一张薄膜，不是一根根圆的
+  // 成片的水是一张薄膜，不是一根根圆的；粘在面上的摊平了，只有边上一圈是弯的
   let film = select(layers[layer].look.y, 0.0, isStuck);
-  let bulge = select(0.8, 0.45, isStuck) * mix(1.0, 0.6, film) / sqrt(max(height, 0.05));
+  let curve = select(0.8 * mix(1.0, 0.6, film), 0.4 * smoothstep(0.5, 0.0, height), isStuck);
+  let bulge = curve / sqrt(max(height, 0.05));
   let slope = vec2f(gradient.x, gradient.y / slenderness) * bulge;
 
   let normal = normalize(sprite.axisFront - right * slope.x - sprite.axisUp * slope.y);

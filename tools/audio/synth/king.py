@@ -71,6 +71,15 @@ def king_breath(rng: Rng, i: int) -> np.ndarray:
     return arch(rng, x * env([(0, 0), (seconds * 0.35, 1), (seconds * 0.7, 0.4), (seconds, 0)], seconds))
 
 
+@looped("king", "king_asleep", 11.4, 1.0)
+def king_asleep(rng: Rng, seconds: float) -> np.ndarray:
+    """睡着：很久才喘一口，从桥拱深处滚出来，吸盘偶尔松一只又吸住。走近了才觉出是活的。"""
+    out = [(suckers(rng, seconds, 0.9), -12)]
+    for i, at in enumerate((0.6, 6.0)):
+        out.append((king_breath(rng, i), 0, at))
+    return fit(mix(*out), seconds)
+
+
 @shot("king", "king_wake", 1, fade_in=0.2)
 def king_wake(rng: Rng, i: int) -> np.ndarray:
     """醒：先是眼皮一只只湿着翻开，然后喉咙从最底下起来，四条腕垂下来滴水。"""
@@ -216,6 +225,27 @@ def king_slip(rng: Rng, i: int) -> np.ndarray:
     scrape = fit(through(slips(rng, seconds, [(0, 130), (seconds, 40)], 0.5), stone(rng)), seconds)
     fall = env([(0, 0.3), (0.2, 1), (seconds, 0)], seconds)
     return arch(rng, mix((suckers(rng, seconds, [(0, 130), (seconds, 10)]), 0), (scrape * fall, -4), (thump(50, 110, 0.3), -5, 0.1)), -14)
+
+
+@shot("king", "king_tearing", 2, fade_in=0.02)
+def king_tearing(rng: Rng, i: int) -> np.ndarray:
+    """支撑的腕要断了：筋绷到头，一股一股地崩，越来越密。"""
+    seconds = 0.95
+    rise = env([(0, 0.15), (seconds, 1)], seconds)
+    grip = fit(through(slips(rng, seconds, [(0, 26), (seconds, 120)], 0.5), stone(rng)), seconds)
+    fibre = squelch(rng, seconds, 160, 2400)
+    snaps = suckers(rng, seconds, [(0, 14), (seconds, 150)])
+    throat = voice(rng, seconds, [(0, 46), (seconds, 92)], [(0, 0.9), (seconds, 1.7)], 1.0, 0.5)
+    return mix((grip * rise, -2), (fibre * rise, -3), (snaps * rise, -5), (throat * rise, -1))
+
+
+@looped("king", "king_tethered", 6.4, 0.6)
+def king_tethered(rng: Rng, seconds: float) -> np.ndarray:
+    """被钢缆绷住，出不了招：钢缆一阵阵吃劲，喉咙里压着，腕抓着石头不放。"""
+    pull = 0.35 + 0.65 * np.abs(np.sin(np.pi * clock(seconds) / 1.7))
+    cable = fit(through(slips(rng, seconds, [(0, 24), (seconds, 24)], 0.7), body(rng, plate(rng, 120, 50, 2, 5000), 0.4, 0.6, -1.5)), seconds)
+    strain = voice(rng, seconds, [(0, 40), (seconds, 40)], [(0, 0.95), (seconds, 0.95)], 1.0, 0.8, 0.6)
+    return mix((strain * pull, 0), (cable * pull, -5), (suckers(rng, seconds, 12) * pull, -10))
 
 
 @shot("king", "king_drag", 1, fade_in=0.05)

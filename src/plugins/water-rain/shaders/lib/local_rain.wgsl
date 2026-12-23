@@ -19,7 +19,7 @@ fn localRain(position: vec3f) -> f32 {
   let past = dot(position.xz, rainFront.heading) - rainFront.reached;
   let rain = mix(rainFront.behind, rainFront.ahead, smoothstep(-rainFront.thickness, 0.0, past));
   let dry = rainFront.dryPatch;
-  return rain * smoothstep(dry.z, dry.z + 0.5, distance(position.xz, dry.xy) + 0.5 * step(dry.z, 0.0));
+  return rain * smoothstep(dry.z, dry.z + 0.9, distance(position.xz, dry.xy) + 0.9 * step(dry.z, 0.0));
 }
 
 /** 雨圈图案是按最大的雨强画的，墙还没到的地方按比例压低。 */
