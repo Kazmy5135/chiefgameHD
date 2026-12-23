@@ -6,6 +6,7 @@ import { BodySway } from '../../src/plugins/creatures/modules/bodySway.ts';
 import { Gait } from '../../src/plugins/creatures/modules/gait.ts';
 import { gaitSchema } from '../../src/plugins/creatures/modules/gaitSchema.ts';
 
+const FLAT = { ground: FLAT_GROUND, solids: [] };
 const FEET = [
   { id: 'fl', rest: [1, 0, 1], phase: 0 },
   { id: 'bl', rest: [1, 0, -1], phase: 0.75 },
@@ -54,7 +55,7 @@ function walk({ speed = 0.6, gait: extra, brace = 0 }: Options): { x: number; ro
   let from: Vec3 | undefined;
   for (let i = 0; i < 60 * 16; i++) {
     root.position[2] += speed * FIXED_STEP;
-    sway.update(root, gait.feet, gait.update(root, 1, FLAT_GROUND, FIXED_STEP), FIXED_STEP);
+    sway.update(root, gait.feet, gait.update(root, 1, FLAT, FIXED_STEP), FIXED_STEP);
     const [foot] = gait.feet;
     const lifted = foot.swing !== undefined;
     if (lifted && !swinging) {
@@ -82,7 +83,7 @@ describe('步态的可选项', () => {
     gait.reset(root, 1, FLAT_GROUND);
     const step = (locked: boolean): void => {
       root.position[2] += root.velocity[2] * FIXED_STEP;
-      gait.update(root, 1, FLAT_GROUND, FIXED_STEP, locked);
+      gait.update(root, 1, FLAT, FIXED_STEP, locked);
     };
     while (!gait.feet.some(({ swing }) => swing)) step(false);
     for (let i = 0; i < 60; i++) step(true);

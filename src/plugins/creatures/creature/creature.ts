@@ -22,12 +22,13 @@ import { MotionPlayer } from '../motion/motionPlayer.ts';
 import { Pose } from '../rig/pose.ts';
 import { boneNames } from '../modules/tentacleSchema.ts';
 import { Appendages } from './appendages.ts';
+import { confine } from './confine.ts';
 import type { CreatureDefinition } from './definition.ts';
 import { FLAT_GROUND } from './ground.ts';
 import { type AuthoredMove, type MoveIntent, Mover } from './mover.ts';
-import { keepLevel, keepOut, sidestep } from './obstacles.ts';
+import { sidestep } from './obstacles.ts';
 import type { SlotBoard } from './slots.ts';
-import { isSheltered, RAIN_THRESHOLD, type Surroundings, type Target } from './surroundings.ts';
+import { isNear, isSheltered, RAIN_THRESHOLD, type Surroundings, type Target } from './surroundings.ts';
 
 /** 这一步里发生的、别人可能关心的事。 */
 export interface StepReport {
@@ -38,6 +39,8 @@ export interface StepReport {
 
 /** 眼睛看人的哪个高度，占身高的比例。 */
 const EYE_LEVEL = 0.85;
+/** 占地半径以外这么远的柱子和墙，脚都可能踩到，米。 */
+const LEG_ROOM = 2;
 /** 没写 girth 的，身子占活动半径的几成：腿能跨、能收，只有身子会被挡住。 */
 const BODY_SHARE = 0.7;
 /** 离开雨以后每秒干掉几秒的量。 */
@@ -65,6 +68,7 @@ export class Creature implements Actor {
   readonly meters: Meters;
   readonly radius: number;
   readonly girth: number;
+  readonly ledge: number | undefined;
   readonly pose: Pose;
   /** 上一步的姿态，画面在两步之间插值。 */
   readonly previousPose: Pose;
@@ -114,6 +118,7 @@ export class Creature implements Actor {
     this.definition = definition;
     this.radius = config.radius;
     this.girth = config.girth ?? config.radius * BODY_SHARE;
+    this.ledge = config.ledge;
     this.mover = new Mover(config.move, hangingDrop(definition));
     this.player = new MotionPlayer(rig, motions, random.fork());
     this.vitals = new Vitals(config.vitals, rig);
@@ -126,7 +131,8 @@ export class Creature implements Actor {
     this.drag = new Drag(config.drag, rig.channels);
     this.gaze = new Gaze(rig, random.fork());
     this.appendages = new Appendages(definition, random);
-    this.legs = config.gait && new Legs(rig, config.gait, random.fork(), this.appendages.spine?.carriers);
+    const gait = config.gait && { ...config.gait, ledge: config.ledge };
+    this.legs = gait && new Legs(rig, gait, random.fork(), this.appendages.spine?.carriers);
     this.bumpers = config.bumpers && new Bumpers(config.bumpers, rig.skeleton);
     this.sway = config.sway && new BodySway(config.sway);
     this.swayChannels = this.sway ? SWAY_CHANNELS.map((name) => rig.channels.indexOf(name)) : [];
@@ -226,6 +232,11 @@ export class Creature implements Actor {
     this.legs?.gait.reverse();
   }
 
+  /** 刚从墙里、管子里钻出来，身子还有一截在里面。 */
+  get emerging(): boolean {
+    return this.appendages.emerging;
+  }
+
   /** 被抓着的人此刻该在哪。 */
   get held(): { target: string; position: Readonly<Vec3> } | undefined {
     if (!this.grabbed) return undefined;
@@ -300,27 +311,19 @@ export class Creature implements Actor {
     };
   }
 
-  /** 身子挪一步，柱子、墙和太高的台沿挡得住它。 */
-  private travel(
-    intent: MoveIntent,
-    { ground, solids = [] }: Surroundings,
-    focus: Target | undefined,
-    dt: number,
-  ): void {
+  /** 身子挪一步，柱子、墙和台沿挡得住它。 */
+  private travel(intent: MoveIntent, world: Surroundings, focus: Target | undefined, dt: number): void {
     const { mover, girth } = this;
-    const { ledge, feelers } = this.definition.config;
     const from = [...mover.position];
-    const walking = mover.mode === 'walk';
-    const footing = this.legs?.footing(mover, this.values, ground, dt);
-    mover.update(intent, this.authoredMove(), { ground, footing }, dt);
+    const walked = mover.mode === 'walk';
+    const footing = this.legs?.footing(mover, this.values, world.ground, dt);
+    mover.update(intent, this.authoredMove(), { ground: world.ground, footing }, dt);
     if (mover.mode !== 'walk') return;
-    sidestep(mover.position, feelers, { pose: this.pose, solids }, dt);
-    keepOut(mover.position, girth, solids);
-    if (!walking || ledge === undefined) return;
-    if (!keepLevel({ from, position: mover.position, goal: focus?.position[1] }, { girth, ledge }, ground))
-      return;
-    // 腿按实际走的快慢迈，不在台沿上原地跑
-    for (const axis of [0, 2]) mover.velocity[axis] = (mover.position[axis] - from[axis]) / dt;
+    const { feelers } = this.definition.config;
+    sidestep(mover.position, feelers, { pose: this.pose, solids: world.solids ?? [] }, dt);
+    // 刚落地的那一步还没走，不管台沿
+    const ledge = walked ? this.ledge : undefined;
+    confine(mover, { from, girth, ledge, goal: focus?.position[1] }, world, dt);
   }
 
   /** 动作目标加上各种叠加，再过弹簧。 */
@@ -348,11 +351,14 @@ export class Creature implements Actor {
 
   private moveBody(world: Surroundings, focus: Target | undefined, dt: number): Footfall[] {
     const { pose, mover, values, legs, appendages } = this;
-    const stepLegs = (): Footfall[] => legs?.step(pose, values, mover, world.ground, dt) ?? [];
+    const reach = this.radius + LEG_ROOM;
+    const solids = (world.solids ?? []).filter((box) => isNear(box, mover.position, reach));
+    const nearby = { ...world, solids };
+    const stepLegs = (): Footfall[] => legs?.step(pose, values, mover, nearby, dt) ?? [];
     let footfalls = this.settled ? stepLegs() : [];
     this.definition.rig.spin(values, this.turned, dt);
     this.definition.rig.apply(values, this.turned, pose);
-    appendages.placeBody(pose, mover, values, world, dt);
+    appendages.placeBody(pose, mover, values, nearby, dt);
     pose.updateWorld();
     if (mover.mode !== 'attached') this.bumpers?.apply(pose, world.ground);
     if (!this.settled) {
@@ -360,7 +366,7 @@ export class Creature implements Actor {
       footfalls = stepLegs();
     }
     const solveLegs = (): void => {
-      this.legError = legs?.solve(pose, values, world.ground, dt) ?? 0;
+      this.legError = legs?.solve(pose, values, nearby, dt) ?? 0;
     };
     // 长条身体的腿长在触腕上，触腕先动；别的怪触腕长在身上，腿先把身体撑住。
     if (!appendages.spine) solveLegs();
