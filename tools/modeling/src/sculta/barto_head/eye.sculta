@@ -1,0 +1,2 @@
+# 眼球；瞳孔朝 -Y
+head_eye = sphere(0.0155, segs=16 + HI*32, rings=10 + HI*22) | rot(90, 0, 0) | mat("human_eye")
