@@ -32,10 +32,11 @@ export async function loseThenRetry(page: Page, images: string): Promise<string[
     const name = `retry_${String(at).padStart(2, '0')}`;
     problems.push(...(await lookAt(page, images, name, { mustBeLit: true })));
   }
+  if (problems.length > 0) return problems;
+
   const end = await positionOf(page);
   const walked = Math.hypot(end[0] - start[0], end[2] - start[2]);
-  if (walked < LEAST_WALK) problems.push(`再来一趟走不动，只走了 ${walked.toFixed(1)} 米`);
-  return problems;
+  return walked < LEAST_WALK ? [`再来一趟走不动，只走了 ${walked.toFixed(1)} 米`] : [];
 }
 
 async function retry(page: Page): Promise<void> {
