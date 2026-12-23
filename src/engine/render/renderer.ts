@@ -29,6 +29,7 @@ import { NeutralInputs } from './passes/neutralInputs.ts';
 import { addSunShadows } from './passes/shadows.ts';
 import { addSkinning } from './passes/skinning.ts';
 import { addTemporal, createTemporalHistory } from './passes/temporal.ts';
+import type { Material } from './materials/materialLibrary.ts';
 import { ENGINE_QUALITY, type EngineQuality, type QualityTier } from './quality.ts';
 import { SceneRenderer } from './sceneRenderer.ts';
 import { CloudSky } from './sky/cloudSky.ts';
@@ -43,6 +44,13 @@ export interface FrameInput {
   readonly time: number;
   readonly dt: number;
   readonly accumulation: number | undefined;
+}
+
+/** 登记完 pass、还没交给显卡的一帧。 */
+interface RecordedFrame {
+  readonly graph: RenderGraph;
+  readonly frame: FrameContext;
+  readonly output: GraphTexture;
 }
 
 /** 抖动序列至少这么长；截图累积时每帧都用不同的位置。 */
@@ -68,6 +76,7 @@ export class Renderer {
   private readonly features: RenderFeature[] = [];
   private readonly localLights: LocalLights;
   private frameIndex = 0;
+  private hasRehearsed = false;
   private previousViewProjection: Mat4 | undefined;
 
   constructor(
@@ -122,7 +131,38 @@ export class Renderer {
     this.resetHistory();
   }
 
+  /** 缺的管线当场编，会卡住页面。 */
   render(input: FrameInput): void {
+    this.submit(this.record(input));
+  }
+
+  /** 缺的管线先在后台编好再画。等的时候页面照常响应，但不能插进别的帧。 */
+  async renderWhenReady(input: FrameInput): Promise<void> {
+    const recorded = this.record(input);
+    await Promise.all([recorded.graph.prepare(), this.rehearse(recorded)]);
+    // 等过之后，之前拿到的画布贴图已经过期
+    recorded.output.gpu = this.context.getCurrentTexture();
+    this.submit(recorded);
+  }
+
+  /** 新材质的管线都在后台编好再返回，第一次出现就能直接画。 */
+  prepareMaterial(material: Material): Promise<unknown> {
+    return this.scene.prepareMaterial(material, this.services.pipelines);
+  }
+
+  /** 各功能平时不登记的 pass，头一回也把管线编好。 */
+  private async rehearse({ graph, frame }: RecordedFrame): Promise<void> {
+    if (this.hasRehearsed) return;
+    this.hasRehearsed = true;
+    const building = this.features.map(({ rehearse }) => {
+      const extra = graph.fork();
+      rehearse?.(extra, frame);
+      return extra.prepareAll();
+    });
+    await Promise.all(building);
+  }
+
+  private record(input: FrameInput): RecordedFrame {
     const { device } = this.gpu;
     const canvas = this.context.getCurrentTexture();
     const width = Math.max(1, Math.round(canvas.width * this.quality.renderScale));
@@ -163,11 +203,11 @@ export class Renderer {
     graph.shared.previousHdr = history.previous;
     this.recordStages(graph, frame, this.engineStages(output, history));
     if (this.debugView) addDebugView(graph, output, this.debugView);
-    this.submit(graph);
 
     this.textureNames = graph.textureNames;
     this.previousViewProjection = view.viewProjection;
     this.frameIndex++;
+    return { graph, frame, output };
   }
 
   private recordStages(graph: RenderGraph, frame: FrameContext, engine: RenderFeature['stages']): void {
@@ -200,7 +240,7 @@ export class Renderer {
     };
   }
 
-  private submit(graph: RenderGraph): void {
+  private submit({ graph }: RecordedFrame): void {
     const { device } = this.gpu;
     const { uniforms, pool, history } = this.services;
     const encoder = device.createCommandEncoder({ label: 'frame' });

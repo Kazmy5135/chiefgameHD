@@ -25,6 +25,7 @@ export class ModelSpawner {
   private readonly meshes: MeshUploader;
   private readonly random: Random;
   private readonly baseUrl: string;
+  private readonly prepareMaterial: (material: Material) => Promise<unknown>;
   private readonly assets = new Map<string, Promise<ModelAsset>>();
   /** 扫一遍全部顶点才算得出，同一个模型只算一次。 */
   private readonly bounds = new WeakMap<ModelNode, Float32Array>();
@@ -36,12 +37,15 @@ export class ModelSpawner {
     meshes: MeshUploader;
     random: Random;
     baseUrl: string;
+    /** 编好画这个材质要的管线。 */
+    prepareMaterial: (material: Material) => Promise<unknown>;
   }) {
     this.generators = services.generators;
     this.materials = services.materials;
     this.meshes = services.meshes;
     this.random = services.random;
     this.baseUrl = services.baseUrl;
+    this.prepareMaterial = services.prepareMaterial;
   }
 
   /** 场景里现有的模型全部就绪后完成；有一个失败就抛出。 */
@@ -72,6 +76,8 @@ export class ModelSpawner {
       throw new Error(`模型 ${asset.name} 没有材质 ${unknown.join('、')}，它有：${names.join('、')}`);
     }
     const loaded = await Promise.all(names.map((name) => this.loadMaterial(asset, model, name)));
+    // 管线也好了才算就绪，第一次出现时不会顿一下
+    await Promise.all(loaded.map(this.prepareMaterial));
     const materials = new Map(names.map((name, i) => [name, loaded[i]]));
 
     const pose = createRestPose(asset);
