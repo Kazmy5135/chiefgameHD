@@ -57,14 +57,14 @@
       "name": "drum_rivets_low",
       "components": {
         "Transform": { "position": [0, 1.3, 0], "rotation": [0, 6.923, 0] },
-        "Slot": { "kind": "wall_rivet", "count": 26, "radius": 3.6, "facing": "out" }
+        "Slot": { "kind": "wall_rivet", "count": 26, "skip": [5], "radius": 3.6, "facing": "out" }
       }
     },
     {
       "name": "drum_rivets_high",
       "components": {
         "Transform": { "position": [0, 3.9, 0], "rotation": [0, 6.923, 0] },
-        "Slot": { "kind": "wall_rivet", "count": 26, "radius": 3.6, "facing": "out" }
+        "Slot": { "kind": "wall_rivet", "count": 26, "skip": [5], "radius": 3.6, "facing": "out" }
       }
     },
     {
