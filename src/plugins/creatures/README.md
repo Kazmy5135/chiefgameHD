@@ -1,6 +1,6 @@
 # 怪物的动作与行为
 
-**加一种怪只加配置和模型，不改代码。** 现在有伞背沸蟹（`kettle_crab`）、假铆钉（`false_rivet`）、借檐的（`false_eaves`）、接雨的（`rain_catcher`）、添煤的（`stoker`）和两个 Boss：湿檐旧王（`eaves_sovereign`）、老汽包（`old_boiler`），用方块骨架顶替正式模型。
+**加一种怪只加配置和模型，不改代码。** 现在有伞背沸蟹（`kettle_crab`）、假铆钉（`false_rivet`）、借檐的（`false_eaves`）、接雨的（`rain_catcher`）、添煤的（`stoker`）、挂檐灯（`roof_lamp`）、过路管（`pipe_worm`）和两个 Boss：湿檐旧王（`eaves_sovereign`）、老汽包（`old_boiler`），用方块骨架顶替正式模型。
 
 模拟本身不碰引擎：`CreatureSimulation` 只要一份 `Surroundings`（雨、地面、屋檐、猎手），每个固定步走一次，吐出事件。测试、离线出图和引擎用的是同一份代码。
 
@@ -25,6 +25,7 @@
 | `combat/` | 血、韧性、部位和弱点；攻击判定 |
 | `creature/` | 一只怪、整场模拟、移动、怪与怪共用的位置 |
 | `target/` `blockout/` | 占位猎手；方块骨架生成器 |
+| `bridge/` | 和引擎打交道的都在这：组件、系统、展台、给玩法用的函数 |
 
 ## 骨骼约定
 
@@ -124,13 +125,96 @@ npx vitest run tests/creatures
 
 `--meter pressure=90` 把某个量定住再看；`--walk 0.8` 让它一边往前走一边演，看步态用。不需要显卡，连环图和动图在 `output/creatures/`。`tools/creatures/stage.ts` 是不带引擎的小舞台，写测试直接用。
 
-## 接引擎
+## 放进场景
 
-现在插件只登记了模型生成器 `creature_blockout`。等引擎导出 `Transform`、`Model`、`Animator`、`Shelter`、`Emitter` 和天气实例后，再接这两个系统：
+每种怪有一份预制体 `content/prefabs/creatures/<名字>.json`，放在场景**最外层**，写上位置和朝向，之后它自己走：
+
+```json
+{ "prefab": "prefabs/creatures/old_boiler", "components": { "Transform": { "position": [30, 0.5, 16] } } }
+```
+
+| 组件 | 写什么 |
+| :-- | :-- |
+| `Creature` | `definition` 总表；`slot` 出场就占着的位置，如 `lamp_hook`；`meters` 出场时各个量；`showcase` 见「展台」 |
+| `Hunter` | 怪物眼里的人，脚底在实体原点。`control`：`player` 位置由别处写，`still` 站着当靶子，`roam` 自己绕圈躲雨 |
+| `CreatureExhibit` | 展台，见下 |
+
+怪物从引擎读这些，不用另外登记：`Walkable` 是地面，`Shelter` 是屋檐，world 的 `Slot` 是能待的位置，天气的 `rain` 决定躲不躲、喝不喝。
+
+要知道的几条：
+
+- `Shelter` 和 `Slot` 只在载入时读一次；`Walkable` 每次现查。
+- 怪物不认墙（`Solid`），围栏里的活动范围靠行为里的距离管。
+- 踩出栈道就落到水底。
+- 模型载完它才进场，因为身子长短要照模型来。
+
+### 玩法怎么碰它
+
+从 `src/plugins/creatures/index.ts` 引入，只有 `src/app/` 能用：
+
+```ts
+hitCreature(world, entity, { position, direction, damage: 20, impact: 8, kind: 'bullet' });
+signalCreature(world, entity, 'dragged');
+for (const { entity, event } of creatureReports(world, lastTime)) … // strike、footfall、signal、state
+```
+
+打一下，行为会收到 `hit`、`hit:<种类>`、`hit:<种类>:<部位>`，部位由 `position` 离哪块近决定。场景里的东西碰到它也走这里：
+
+| 种类 | 什么时候发 | 它怎么反应 |
+| :-- | :-- | :-- |
+| `crash` | 添煤的冲撞时撞上柱子、墙 | 撞晕，露出背板 |
+| `drain` | 打开接雨的后腰的排水轮，`position` 给在轮子上 | 水漏掉，弯腰 |
+| `valve` | 拧上老汽包的侧阀，`position` 给在阀上 | 那只阀不再喷，它会伸手去掰回来 |
+| `cryo` `hook` `nail` `bullet` | 对应的武器 | 冻住、钩住、钉住、打碎水表 |
+
+### 展台
+
+`CreatureExhibit` 让一只怪不想事情，反复演一个动作，给「挑一只怪看动作」用。清单在 `content/creatures/<名字>/showcase.json`，写了这份的怪才列出来。
+
+```ts
+const creatures = listExhibits(content);              // 每只：id、中文名、机位、动作清单
+showExhibit(world, creatures[0].items[2].exhibit);    // 换怪、换动作都是这一句，重复点会从头演
+engine.camera = { ...engine.camera, ...viewExhibit(world, creatures[0], { yaw: 35, pitch: 10 }) };
+```
+
+场景里要先有一个带 `CreatureExhibit` 的实体，现成的是 `scenes/creature_stage`。边演边走的，走出 10 米会回到展台。换怪要等新模型载完，中间台上是空的。
+
+## 换正式模型
+
+动作和配置一个字不改。模型的骨头同名、静止姿势也一样，就什么都不用写；不一样的，写一份对照表 `content/creatures/<名字>/models/<哪套>.json`（`rig/modelMap.ts`）：
+
+```json
+{
+  "gltf": "models/_local/old_drum.glb",
+  "rest": { "ring_*.gap": 0.34, "arm_*.slide": 4.2 },
+  "bones": { "gum_up": "jaw_up", "cap": "drum", "finger_l1_2": null },
+  "turnOnly": ["whistle_*"],
+  "carried": ["ash_*"]
+}
+```
+
+- `rest`：模型静止时的样子，用怪物的通道说。老汽包静止时环缝开着、手伸在外面。
+- `bones`：模型骨头 → 怪物骨头。同名的不写，`null` 是跟着自己的父骨头。
+- `turnOnly`：只学转动，位置跟自己的父骨头。模型里挂的地方和怪物不一样时用。
+- `carried`：整块挂在怪物的骨头上，用怪物的转轴。铰链装反了的盖子用。
+
+**怪物骨架的长短照模型调**：关节对上以后，腿多长、胯在哪都听模型的，IK 在新长短上算，所以脚踩得准、关节不会扯开。模型缺的骨头照方块骨架的。
+
+再在模型套装里把方块骨架换掉，键是方块骨架的配置路径：
+
+```json
+"replace": { "creatures/old_boiler/blockout": [{ "gltf": "models/_local/old_drum.glb" }] }
+```
+
+没定稿的模型和套装都用 `_` 开头，不进仓库。`pnpm record --exhibit old_boiler:走路,漏热灰 --models _sculta` 用真显卡录一段，存到 `output/clips/`。
+
+## 系统
 
 | 阶段 | 做什么 |
 | :-- | :-- |
-| `fixed` | 组件凑成 `Surroundings`，调 `simulation.step`，把 `strike` 交给猎手，把 `footfall` 交给水花和震动 |
-| `procedural` | `Pose.interpolate(previousPose, pose, alpha)`，再用 `nodeTransform` 写进 `Animator.pose`；特效强度写进 `Emitter` |
+| `fixed` | `ExhibitSystem` 换展台上的怪；`HerdSystem` 把场景和天气凑成 `Surroundings`，走一步，写回 `Transform`，`strike` 交给靶子 |
+| `procedural` | `bodySystem` 插出这一帧的姿态，写进 `ModelInstance.pose`，摆好每个喷口，开关 `Emitter` |
 
-随机一律来自 `context.random.fork()`；同一个种子，结果逐位相同。
+身上的特效在总表 `emitters` 里写骨头、偏移、方向和效果名。`content/effects/` 里没有的先跳过，vfx 加了同名文件就自动出来。
+
+随机一律来自 `context.random`；同一个种子，结果逐位相同。

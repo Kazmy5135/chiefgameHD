@@ -1,8 +1,6 @@
 import {
-  type ContentLibrary,
   Emitter,
   type Entity,
-  type ModelAsset,
   ModelInstance,
   Parent,
   type System,
@@ -10,58 +8,29 @@ import {
   Transform,
   type World,
 } from '#engine';
-import type { Creature as SimulatedCreature } from '../creature/creature.ts';
 import { perpendicular } from '../modules/curve.ts';
 import { orientation, quat, rotate, unrotate, vec3 } from '../math/vector.ts';
 import type { Pose } from '../rig/pose.ts';
-import { Retarget, retargetSchema, type RetargetTable } from '../rig/retarget.ts';
 import { Body, type CreatureBody } from './components.ts';
 
 /** 弱到看不见的就关掉。 */
 const FAINTEST = 0.01;
 
 /** 画面：把模拟出来的姿态插到这一帧，搬到模型骨骼上，再开关身上的特效。 */
-export class BodySystem implements System {
-  readonly name = 'creatures.body';
-  readonly phase = 'procedural';
-  private readonly content: ContentLibrary;
-
-  constructor(content: ContentLibrary) {
-    this.content = content;
-  }
-
+export const bodySystem: System = {
+  name: 'creatures.body',
+  phase: 'procedural',
   update({ world, alpha }: SystemContext): void {
-    for (const [entity, body] of world.query(Body)) {
-      const { creature, rendered } = body;
-      rendered.interpolate(creature.previousPose, creature.pose, alpha);
-      for (const { asset, pose } of modelsOf(world, entity)) this.retarget(body, asset).write(rendered, pose);
+    for (const [, body] of world.query(Body)) {
+      body.rendered.interpolate(body.creature.previousPose, body.creature.pose, alpha);
       driveEmitters(world, body);
     }
-  }
-
-  private retarget({ creature, retargets }: CreatureBody, model: ModelAsset): Retarget {
-    const known = retargets.get(model);
-    if (known) return known;
-    const retarget = new Retarget(model, creature.definition.rig, this.tableFor(creature, model.name));
-    retargets.set(model, retarget);
-    return retarget;
-  }
-
-  /** 方块骨架和怪物同名，不需要对照表。 */
-  private tableFor({ definition }: SimulatedCreature, gltf: string): RetargetTable | undefined {
-    const tables = this.content.list(`${definition.path}/models/`);
-    return tables.map((path) => this.content.load(path, retargetSchema)).find((table) => table.gltf === gltf);
-  }
-}
-
-/** 怪物身上的模型：自己的，或换模型套装时挂在下面的那几件。 */
-function* modelsOf(world: World, entity: Entity): Generator<{ asset: ModelAsset; pose: Writable }> {
-  const own = world.get(entity, ModelInstance);
-  if (own) yield own;
-  for (const [, parent, model] of world.query(Parent, ModelInstance)) if (parent === entity) yield model;
-}
-
-type Writable = Parameters<Retarget['write']>[1];
+    for (const [entity, { asset, pose }] of world.query(ModelInstance)) {
+      const body = world.get(entity, Body) ?? world.get(world.get(entity, Parent) ?? entity, Body);
+      body?.retargets.get(asset)?.write(body.rendered, pose);
+    }
+  },
+};
 
 function driveEmitters(world: World, { creature, rendered, emitters }: CreatureBody): void {
   for (const [name, entity] of emitters) {

@@ -12,14 +12,13 @@ import {
   type World,
 } from '#engine';
 import type { z } from 'zod';
-import { blockoutSchema } from '../blockout/blockoutSchema.ts';
-import { buildBlockout } from '../blockout/buildBlockout.ts';
 import type { Creature as SimulatedCreature } from '../creature/creature.ts';
-import { type CreatureDefinition, loadDefinition } from '../creature/definition.ts';
+import type { CreatureDefinition } from '../creature/definition.ts';
 import { type CreatureEvent, CreatureSimulation } from '../creature/simulation.ts';
 import type { Surroundings, Target } from '../creature/surroundings.ts';
 import { rotate, yawOf } from '../math/vector.ts';
 import { Pose } from '../rig/pose.ts';
+import { BodyPlans, wornModels } from './bodyPlans.ts';
 import { Body, Creature, Herd, type HerdData, Hunter } from './components.ts';
 import { HunterTargets } from './hunterTargets.ts';
 import { RainForecast } from './rainForecast.ts';
@@ -34,11 +33,12 @@ export class HerdSystem implements System {
   readonly phase = 'fixed';
   private readonly context: PluginContext;
   private readonly hunters = new HunterTargets();
-  private readonly definitions = new Map<string, CreatureDefinition>();
+  private readonly plans: BodyPlans;
   private readonly forecasts = new WeakMap<Weather, RainForecast>();
 
   constructor(context: PluginContext) {
     this.context = context;
+    this.plans = new BodyPlans(context.content);
   }
 
   update({ world, weather, time, dt }: SystemContext): void {
@@ -84,18 +84,21 @@ export class HerdSystem implements System {
     for (const [entity, config] of [...world.query(Creature)]) {
       if (members.has(entity)) continue;
       const creature = this.enter(world, entity, config, simulation);
-      members.set(entity, creature.id);
+      if (creature) members.set(entity, creature.id);
     }
   }
 
+  /** 身子长短要照模型来，模型没载完就等下一步再进场。 */
   private enter(
     world: World,
     entity: Entity,
     { definition: path, slot, meters, showcase }: z.output<typeof Creature.schema>,
     simulation: CreatureSimulation,
-  ): SimulatedCreature {
+  ): SimulatedCreature | undefined {
     if (world.get(entity, Parent) !== undefined) throw new Error(`${path} 要放在场景最外层，它自己会走`);
-    const definition = this.definition(path);
+    const models = wornModels(world, entity);
+    if (!models) return undefined;
+    const { definition, retargets } = this.plans.fit(path, models);
     const { position, rotation } = world.require(entity, Transform);
     const yaw = yawOf(rotate([0, 0, 1], [...rotation]));
     const creature = simulation.spawn(definition, { position: [...position], yaw, slot, meters, showcase });
@@ -104,19 +107,9 @@ export class HerdSystem implements System {
       creature,
       rendered: new Pose(definition.rig.skeleton),
       emitters: this.attachEmitters(entity, definition),
-      retargets: new Map(),
+      retargets,
     });
     return creature;
-  }
-
-  private definition(path: string): CreatureDefinition {
-    const known = this.definitions.get(path);
-    if (known) return known;
-    const { content } = this.context;
-    const skeleton = buildBlockout(content.load(`${path}/blockout`, blockoutSchema));
-    const definition = loadDefinition(content, path, skeleton);
-    this.definitions.set(path, definition);
-    return definition;
   }
 
   /** 每个喷口一个子实体，平时关着。vfx 还没做的特效先跳过。 */

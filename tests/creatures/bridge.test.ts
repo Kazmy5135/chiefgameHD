@@ -2,14 +2,25 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { SystemScheduler } from '../../src/engine/ecs/systems.ts';
 import { World, type Entity } from '../../src/engine/ecs/world.ts';
 import { Random } from '../../src/engine/core/random.ts';
+import { registerBasicShapes } from '../../src/engine/assets/basicShapes.ts';
 import { ModelGenerators } from '../../src/engine/assets/modelGenerators.ts';
+import { computeGlobals, createRestPose } from '../../src/engine/animation/pose.ts';
 import { FIXED_STEP } from '../../src/engine/core/clock.ts';
-import { Emitter, Parent, SCENE_COMPONENTS, Transform } from '../../src/engine/scene/components.ts';
+import {
+  Emitter,
+  Model,
+  ModelInstance,
+  type ModelInstanceData,
+  Parent,
+  SCENE_COMPONENTS,
+  Transform,
+} from '../../src/engine/scene/components.ts';
 import { EntityFactory } from '../../src/engine/scene/entityFactory.ts';
 import { sceneConfig } from '../../src/engine/scene/sceneConfig.ts';
 import { transformSystem } from '../../src/engine/scene/transformSystem.ts';
 import { Weather, weatherCycleSchema } from '../../src/engine/weather/weather.ts';
 import type { EntityInput, PluginContext } from '../../src/engine/plugin.ts';
+import { unrotate, vec3 } from '../../src/plugins/creatures/math/vector.ts';
 import { Body } from '../../src/plugins/creatures/bridge/components.ts';
 import {
   creatureReports,
@@ -34,6 +45,7 @@ class Bench {
   private time = 0;
 
   constructor() {
+    registerBasicShapes(this.generators);
     for (const component of SCENE_COMPONENTS) this.factory.registerComponent(component);
     void creaturesPlugin.setup({
       world: this.world,
@@ -55,9 +67,18 @@ class Bench {
     this.time = from;
     for (let i = 0; i < Math.round(seconds / FIXED_STEP); i++) {
       this.time += FIXED_STEP;
+      this.loadModels();
       const context = { world: this.world, weather, dt: FIXED_STEP, time: this.time, alpha: 1 };
       this.systems.run('fixed', context);
       this.systems.run('procedural', context);
+    }
+  }
+
+  /** 生成器做的模型当场就好；姿势每帧从静止姿势开始。 */
+  private loadModels(): void {
+    for (const [entity, { generator, params }] of [...this.world.query(Model)]) {
+      const asset = this.world.get(entity, ModelInstance)?.asset ?? this.generators.build(generator!, params);
+      this.world.set(entity, ModelInstance, { asset, pose: createRestPose(asset) } as ModelInstanceData);
     }
   }
 
@@ -108,6 +129,22 @@ describe('接进引擎', () => {
     expect(listCreatures(bench.world)).toEqual([crab]);
     const emitters = [...bench.world.query(Emitter, Parent)].filter(([, , parent]) => parent === crab);
     expect(emitters.length).toBe(bench.world.require(crab, Body).emitters.size);
+  });
+
+  it('模型骨骼跟着模拟走：脚在模型里也踩在同一处', () => {
+    const crab = bench.stage('kettle_crab');
+    bench.run(1, 20);
+    const { rendered } = bench.world.require(crab, Body);
+    const { asset, pose } = bench.world.require(crab, ModelInstance);
+    const globals = new Float32Array(asset.nodes.length * 16);
+    computeGlobals(asset, pose, globals);
+    const foot = rendered.skeleton.indexOf('leg_l1_foot');
+    const inModel = unrotate(
+      vec3.sub(rendered.worldPosition[foot], rendered.originPosition),
+      rendered.originRotation,
+    );
+    const drawn = globals.subarray(foot * 16 + 12, foot * 16 + 15);
+    inModel.forEach((value, axis) => expect(drawn[axis]).toBeCloseTo(value, 4));
   });
 
   it('不在最外层就说清楚', () => {

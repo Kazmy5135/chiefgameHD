@@ -52,7 +52,7 @@ export interface CreatureBody {
   readonly rendered: Pose;
   /** 特效名 → 挂在身上的子实体。 */
   readonly emitters: ReadonlyMap<string, Entity>;
-  readonly retargets: Map<ModelAsset, Retarget>;
+  readonly retargets: ReadonlyMap<ModelAsset, Retarget>;
 }
 
 export const Body = defineRuntimeComponent<CreatureBody>('Creature.Body');
