@@ -63,6 +63,8 @@ export interface Feel {
  */
 export class PlaySession {
   readonly controls = new Controls();
+  /** 替人玩的；换上以后每一步先由它按键。 */
+  pilot: { update(dt: number): void } | undefined;
   readonly events = new GameEventLog();
   /** 镜头在哪、朝哪；画面那边每帧写。 */
   readonly camera: { position: Vec3; forward: Vec3 } = { position: [0, 0, 0], forward: [0, 0, 1] };
@@ -187,6 +189,7 @@ export class PlaySession {
     if (this.mode !== 'playing') return;
     this.announceSky(sky);
     this.controls.update(dt);
+    this.pilot?.update(dt);
     const isStaged = cutscenes.update(dt);
     if (this.mode !== 'playing') return;
     wounds.update(sky, time, dt);
@@ -201,7 +204,8 @@ export class PlaySession {
     interactions.update(!isStaged && control.isAble && run.action.canCancel, dt);
     cargo.update(sky.isRaining, wounds.isSheltered, dt);
     boss.update(dt);
-    director.update(dt);
+    // 过秤时肉已经交了，目标别再往回跳
+    if (!cutscenes.isWeighing) director.update(dt);
     control.place();
     if (director.timeLeft <= 0) this.settle('collapsed');
   }
