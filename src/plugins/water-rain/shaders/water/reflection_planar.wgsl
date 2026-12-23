@@ -50,8 +50,11 @@ fn traceReflection(position: vec3f, direction: vec3f, level: f32) -> Reflection 
   }
   let uv = mirrorUv(position + direction * travel);
   let edge = smoothstep(vec2f(-0.02), vec2f(0.02), uv) * smoothstep(vec2f(1.02), vec2f(0.98), uv);
-  // 倒影图里已经铺好天空；查到图外时用没有云的天空接上。
+  // 倒影图里已经铺好天空；只有查到图外才现算。
   let seen = textureSampleLevel(mirrorColor, linearClamp, uv, level).rgb;
-  let outside = skyGradient(direction) * frame.exposure;
-  return Reflection(mix(outside, seen, edge.x * edge.y), travel);
+  let inside = edge.x * edge.y;
+  if (inside >= 1.0) {
+    return Reflection(seen, travel);
+  }
+  return Reflection(mix(skyRadiance(direction) * frame.exposure, seen, inside), travel);
 }
