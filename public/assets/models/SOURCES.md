@@ -15,6 +15,7 @@ LFS 历史删不掉，没定稿的先导到 `_local/`（不加 `--final`）。
 | `false_rivet`、`hanging_lamp`、`passing_pipe` | 怪：假铆钉、挂檐灯、过路管 |
 | `old_drum` | Boss：老汽包 |
 | `eaves_king` | Boss：湿檐旧王 |
+| `barto_hammer`、`barto_hook`、`barto_chain` | 巴尔托的蒸汽铆钉锤、钢钩、一节铁链 |
 | `scald_dome`、`round_deck` | 赤铜大穹顶和它底下的圆木台 |
 | `cauldron_lid`、`crab_husk` | 倒扣铁釜棚、空蟹壳 |
 | `boiler_belly` | 躺倒的大炉筒 |
