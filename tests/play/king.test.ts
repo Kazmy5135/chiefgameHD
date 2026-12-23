@@ -4,7 +4,7 @@ import { Pilot } from '../../src/play/pilot.ts';
 import { PlayBench } from '../../tools/play/bench.ts';
 
 describe('打旧王', () => {
-  it('断两条腕、钩住绕三圈拽下来、躲在干地里砸神经冠，割下主触腕扛走', () => {
+  it('断两条腕、钩住绕缆拽下来、躲在干地里砸神经冠，割下主触腕扛走', () => {
     const play = new PlayBench({ creatures: (name) => name === 'sovereign' });
     play.start();
     play.teleport(-20, -54);
@@ -25,8 +25,8 @@ describe('打旧王', () => {
     // 晴天拽下来它会爬回去，要再拽一次
     expect(phases.slice(0, 4)).toEqual(['woken', 'loosened', 'dragged', 'down']);
     expect(phases.slice(-2)).toEqual(['exposed', 'dead']);
-    // 绕三圈算一次，拽下来的路上不再多绕
-    expect(play.events('cable').length).toBe(3 * play.events('taut').length);
+    // 头一次绕三圈，往后两圈；拽下来的路上不再多绕
+    expect(play.events('cable').length).toBe(2 * play.events('taut').length + 1);
     expect(play.state.hunter.carrying?.kind).toBe('king_arm');
   });
 });

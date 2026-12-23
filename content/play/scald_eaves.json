@@ -274,6 +274,7 @@
   ],
   "rain": {
     "threshold": 0.29,
+    "warning": 8,
     "first": 4,
     "perSecond": 8,
     "hotWater": {
@@ -387,17 +388,24 @@
     "anchors": [
       {
         "entity": "anchor_east",
-        "post": "boiler_1"
+        "post": "boiler_1",
+        "view": { "position": [-13.5, 1.3, -44], "target": [-20.5, 4, -58], "fovY": 55 }
       },
       {
         "entity": "anchor_west",
-        "post": "boiler_0"
+        "post": "boiler_0",
+        "view": { "position": [-26.5, 1.3, -44], "target": [-19.5, 4, -58], "fovY": 55 }
       }
     ],
-    "anchorReach": 2,
-    "turns": 3,
+    "anchorReach": 2.6,
     "secondsPerTurn": 1,
-    "softSeconds": 18,
+    "turns": [3, 2],
+    "softSeconds": [18, 25, 32],
+    "ease": {
+      "mercyBelow": 0.4,
+      "rainShare": 0.5,
+      "checkpoint": "hut"
+    },
     "crown": "nerve",
     "canopy": {
       "signal": "propped",

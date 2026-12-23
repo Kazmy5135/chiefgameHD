@@ -191,8 +191,11 @@ export class PlaySession {
     this.announceSky(sky);
     this.controls.update(dt);
     this.pilot?.update(dt);
+    cutscenes.watchDrag(boss.dragView, dt);
     const isStaged = cutscenes.update(dt);
     if (this.mode !== 'playing') return;
+    wounds.isSpared = cutscenes.isDragging;
+    wounds.rainShare = boss.isFighting ? this.level.boss.ease.rainShare : 1;
     wounds.update(sky, time, dt);
     if (wounds.isDown) this.lie(dt);
     else {
@@ -204,7 +207,7 @@ export class PlaySession {
     hook.update(dt, this.camera.position);
     interactions.update(!isStaged && control.isAble && run.action.canCancel, dt);
     cargo.update(sky.isRaining, wounds.isSheltered, dt);
-    boss.update(dt);
+    boss.update(wounds.health / this.hunter.health, dt);
     // 过秤时肉已经交了，目标别再往回跳
     if (!cutscenes.isWeighing) director.update(dt);
     control.place();
@@ -300,7 +303,7 @@ export class PlaySession {
       spawn: (config, parent) => context.spawn(config, parent),
       despawn: (doomed) => context.despawn(doomed),
     };
-    const sky = new Sky(weather, level.rain.threshold);
+    const sky = new Sky(weather, level.rain);
     const wounds = new Wounds(run);
     const [hammer, hook, cargo] = [new Hammer(run), new Hook(run), new Cargo(run)];
     const boss = new BossFight(run, hook);

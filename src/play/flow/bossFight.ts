@@ -1,4 +1,5 @@
 import type { BossState } from '#game';
+import type { CutsceneConfig } from '../config/level.ts';
 import type { Vec3 } from '../math.ts';
 import type { Run } from '../run.ts';
 import type { Foe } from '../scene/creatures.ts';
@@ -12,6 +13,8 @@ type Stage = BossState['stage'];
 export interface Anchor {
   readonly position: Vec3;
   readonly post: string;
+  /** 从这里拽它下来时，镜头看哪。 */
+  readonly view: CutsceneConfig;
 }
 
 /** Boss 打到哪一步：读它自己的状态和标签，加上绕了几圈钢缆。 */
@@ -21,20 +24,26 @@ export class BossFight {
   private readonly hook: Hook;
   private readonly cable: Cable;
   private stage: Stage = 'legs';
+  private wasAsleep = false;
   private wasAwake = false;
   private wasDown = false;
   private turns = 0;
+  /** 露出软处露到第几次、拽下来过几次，都从 0 数起。 */
+  private exposures = 0;
+  private falls = 0;
   private softLeft = 0;
   /** 钢缆正绷着：开始绕了，还没把它拽下来。 */
   private isTaut = false;
+  private anchor: Anchor | undefined;
 
   constructor(run: Run, hook: Hook) {
     this.run = run;
     this.hook = hook;
     this.cable = new Cable(run);
-    this.anchors = run.level.boss.anchors.map(({ entity, post }) => ({
+    this.anchors = run.level.boss.anchors.map(({ entity, post, view }) => ({
       position: placeOf(run.world, findNamed(run.world, entity)),
       post,
+      view,
     }));
   }
 
@@ -51,9 +60,9 @@ export class BossFight {
       limbs: { severed: boss.severedLimbs, needed: level.boss.limbsNeeded },
       stage: this.stage,
       softLeft: this.softLeft,
-      softTotal: level.boss.softSeconds,
+      softTotal: nth(level.boss.softSeconds, this.exposures),
       dryPatch: boss.dryPatch,
-      cable: { turns: this.turns, needed: level.boss.turns },
+      cable: { turns: this.turns, needed: this.turnsNeeded },
     };
   }
 
@@ -61,10 +70,13 @@ export class BossFight {
     return this.wasAwake ? this.stage : undefined;
   }
 
+  /** 醒着，还没打死。 */
+  get isFighting(): boolean {
+    return this.wasAwake && this.stage !== 'dying';
+  }
+
   canWind(): boolean {
-    return (
-      this.hook.latched?.isBoss === true && this.stage === 'drag' && this.turns < this.run.level.boss.turns
-    );
+    return this.hook.latched?.isBoss === true && this.stage === 'drag' && this.turns < this.turnsNeeded;
   }
 
   /** 正在绕：钢缆绷住它，它就不出招。 */
@@ -73,39 +85,67 @@ export class BossFight {
   }
 
   /** 绕上一圈；绕够了就把它拽下来。 */
-  wind({ position, post }: Anchor): void {
-    const { level, emit } = this.run;
+  wind(anchor: Anchor): void {
+    const { emit } = this.run;
+    const { position, post } = anchor;
     this.turns++;
-    emit({ type: 'cable', turn: this.turns, turns: level.boss.turns, position });
+    emit({ type: 'cable', turn: this.turns, turns: this.turnsNeeded, position });
     this.cable.addLoop(post);
-    if (this.turns < level.boss.turns) return;
+    if (this.turns < this.turnsNeeded) return;
+    this.anchor = anchor;
     emit({ type: 'taut', position });
     emit({ type: 'boss', phase: 'dragged' });
     this.hook.stretch(DRAG_SECONDS);
   }
 
-  update(dt: number): void {
+  /** 正把它拽下来，还没落地：镜头该看哪。 */
+  get dragView(): CutsceneConfig | undefined {
+    const { boss } = this.run.foes;
+    return this.stage === 'drag' && boss?.tags.includes('dragged') ? this.anchor?.view : undefined;
+  }
+
+  /** healthShare 是人还剩几成血。 */
+  update(healthShare: number, dt: number): void {
     const { boss } = this.run.foes;
     if (!boss) return;
-    const { emit } = this.run;
-    if (!this.wasAwake && !boss.tags.includes('asleep')) {
-      this.wasAwake = true;
-      emit({ type: 'boss', phase: 'woken' });
-    }
+    this.wake(boss);
+    if (this.wasAwake && healthShare < this.run.level.boss.ease.mercyBelow) boss.signal('mercy');
     if (this.isTaut) this.haul(boss);
     const stage = this.read(boss);
     this.softLeft = stage === 'soft' ? Math.max(0, this.softLeft - dt) : 0;
-    if (stage === this.stage) return;
+    if (stage !== this.stage) this.enter(stage);
+    else if (stage === 'soft' && this.softLeft === 0) boss.signal('recover');
+  }
+
+  private enter(stage: Stage): void {
+    const { emit, level } = this.run;
     const from = this.stage;
     this.stage = stage;
+    if (from === 'soft') this.exposures++;
     if (stage === 'drag') {
       this.unwind();
       emit({ type: 'boss', phase: from === 'legs' ? 'loosened' : 'retreated' });
-    } else if (stage === 'hard') emit({ type: 'boss', phase: 'down' });
-    else if (stage === 'soft') {
-      this.softLeft = this.run.level.boss.softSeconds;
+    } else if (stage === 'hard') {
+      this.falls++;
+      emit({ type: 'boss', phase: 'down' });
+    } else if (stage === 'soft') {
+      this.softLeft = nth(level.boss.softSeconds, this.exposures);
       emit({ type: 'boss', phase: 'exposed' });
     } else if (stage === 'dying') emit({ type: 'boss', phase: 'dead' });
+  }
+
+  private get turnsNeeded(): number {
+    return nth(this.run.level.boss.turns, this.falls);
+  }
+
+  /** 刚放进场、一步还没走的时候什么标签都没有，见它睡着过才算得上醒。 */
+  private wake(boss: Foe): void {
+    if (this.wasAwake) return;
+    if (boss.tags.includes('asleep')) this.wasAsleep = true;
+    else if (this.wasAsleep) {
+      this.wasAwake = true;
+      this.run.emit({ type: 'boss', phase: 'woken' });
+    }
   }
 
   /** 它正忙着（断腕、换手）时听不见，所以每步都说一遍，直到它照做。 */
@@ -115,7 +155,7 @@ export class BossFight {
       this.isTaut = false;
       this.unwind();
       boss.signal('untether');
-    } else if (this.turns >= this.run.level.boss.turns) boss.signal('dragged');
+    } else if (this.turns >= this.turnsNeeded) boss.signal('dragged');
     else if (!boss.tags.includes('tethered')) boss.signal('tether');
   }
 
@@ -133,6 +173,11 @@ export class BossFight {
     if (this.wasDown) return 'hard';
     return boss.severedLimbs >= this.run.level.boss.limbsNeeded ? 'drag' : 'legs';
   }
+}
+
+/** 第几次用第几个，超过就一直用最后一个。 */
+function nth(values: readonly number[], index: number): number {
+  return values[Math.min(index, values.length - 1)];
 }
 
 /** 从绕满到摔下来，钢缆一直绷着，秒。 */
