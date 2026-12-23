@@ -1,0 +1,151 @@
+{
+  "name": "湿檐旧王",
+  "rig": "creatures/eaves_sovereign/rig",
+  "motions": "creatures/eaves_sovereign/motions",
+  "behavior": "creatures/eaves_sovereign/behavior",
+  "radius": 1.4,
+  "move": { "acceleration": 1.5, "braking": 2.5, "turnRate": 40, "turnAcceleration": 60 },
+  "support": { "hands": 4, "down": 2.4, "side": 1.8, "roll": 30 },
+  "life": [
+    { "kind": "breath", "channel": "body.y", "amplitude": 0.05, "period": 5.1 },
+    { "kind": "breath", "channel": "body.x", "amplitude": 0.07, "period": 7.3 },
+    { "kind": "breath", "channel": "crown_*.open", "amplitude": 4, "period": 5.1, "delay": 0.1 },
+    { "kind": "breath", "channel": "sac.swell", "amplitude": 0.05, "period": 5.1, "delay": 0.2 },
+    { "kind": "twitch", "channel": "jaw_*.open", "amplitude": 0.05, "every": [1.2, 4] },
+    { "kind": "twitch", "channel": "eye_*.lid_up", "amplitude": 16, "every": [2, 7], "decay": 0.1 },
+    { "kind": "drift", "channel": "crown.roll", "amplitude": 1.6, "frequency": 0.25 },
+    { "kind": "drift", "channel": "arm_*.side_c", "amplitude": 26, "frequency": 0.3 },
+    { "kind": "drift", "channel": "arm_*.bend_c", "amplitude": 30, "frequency": 0.27 },
+    { "kind": "drift", "channel": "feeler_*.bend_a", "amplitude": 24, "frequency": 0.5 },
+    { "kind": "drift", "channel": "feeler_*.side_b", "amplitude": 36, "frequency": 0.6 }
+  ],
+  "drag": [
+    { "channel": "crown.roll", "source": "body.roll", "amount": 0.6, "frequency": 0.9, "damping": 0.25 },
+    { "channel": "crown.roll", "source": "body.x", "amount": 4, "frequency": 0.9, "damping": 0.22 },
+    { "channel": "crown.pitch", "source": "body.pitch", "amount": 0.6, "frequency": 0.9, "damping": 0.25 },
+    { "channel": "crown.pitch", "source": "body.z", "amount": -4, "frequency": 0.9, "damping": 0.22 }
+  ],
+  "recoil": [
+    {
+      "channel": "crown.roll",
+      "part": "crown",
+      "from": "side",
+      "gain": -2,
+      "frequency": 2,
+      "damping": 0.25,
+      "limit": 5
+    },
+    { "channel": "body.y", "from": "any", "gain": -0.01, "frequency": 1.6, "damping": 0.4, "limit": 0.1 },
+    {
+      "channel": "arm_l1.bend_c",
+      "part": "arm_l1",
+      "from": "any",
+      "gain": -90,
+      "frequency": 0.8,
+      "damping": 0.6,
+      "limit": 300
+    },
+    {
+      "channel": "arm_l2.bend_c",
+      "part": "arm_l2",
+      "from": "any",
+      "gain": -90,
+      "frequency": 0.8,
+      "damping": 0.6,
+      "limit": 300
+    },
+    {
+      "channel": "arm_l3.bend_c",
+      "part": "arm_l3",
+      "from": "any",
+      "gain": -90,
+      "frequency": 0.8,
+      "damping": 0.6,
+      "limit": 300
+    },
+    {
+      "channel": "arm_l4.bend_c",
+      "part": "arm_l4",
+      "from": "any",
+      "gain": -90,
+      "frequency": 0.8,
+      "damping": 0.6,
+      "limit": 300
+    },
+    {
+      "channel": "arm_r1.bend_c",
+      "part": "arm_r1",
+      "from": "any",
+      "gain": -90,
+      "frequency": 0.8,
+      "damping": 0.6,
+      "limit": 300
+    },
+    {
+      "channel": "arm_r2.bend_c",
+      "part": "arm_r2",
+      "from": "any",
+      "gain": -90,
+      "frequency": 0.8,
+      "damping": 0.6,
+      "limit": 300
+    },
+    {
+      "channel": "arm_r3.bend_c",
+      "part": "arm_r3",
+      "from": "any",
+      "gain": -90,
+      "frequency": 0.8,
+      "damping": 0.6,
+      "limit": 300
+    },
+    {
+      "channel": "arm_r4.bend_c",
+      "part": "arm_r4",
+      "from": "any",
+      "gain": -90,
+      "frequency": 0.8,
+      "damping": 0.6,
+      "limit": 300
+    },
+    {
+      "channel": "eye_*.lid_up",
+      "part": "eyes",
+      "from": "any",
+      "gain": 22,
+      "frequency": 0.35,
+      "damping": 0.9,
+      "limit": 35
+    }
+  ],
+  "vitals": {
+    "health": 8000,
+    "poise": 100000,
+    "poiseRecovery": 1000,
+    "hurtboxes": {
+      "crown": { "bone": "crown", "radius": 1.75, "multiplier": 0.05, "offset": [0, 2, 0] },
+      "eyes": { "bone": "head", "radius": 0.75, "multiplier": 0.5, "offset": [0, -0.1, 1.2] },
+      "nerve": {
+        "bone": "nerve",
+        "radius": 0.4,
+        "multiplier": 0.05,
+        "exposed": { "channel": "brow_m.open", "min": 40, "multiplier": 2 }
+      },
+      "arm_l1": { "bone": "arm_l1_*", "radius": 0.3, "multiplier": 0.6 },
+      "arm_l2": { "bone": "arm_l2_*", "radius": 0.3, "multiplier": 0.6 },
+      "arm_l3": { "bone": "arm_l3_*", "radius": 0.34, "multiplier": 1 },
+      "arm_l4": { "bone": "arm_l4_*", "radius": 0.34, "multiplier": 1 }
+    },
+    "limbs": {
+      "arm_l3": { "health": 900, "loosen": { "damage": 300, "seconds": 4 }, "cut": 3 },
+      "arm_l4": { "health": 900, "loosen": { "damage": 300, "seconds": 4 }, "cut": 3 }
+    }
+  },
+  "emitters": {
+    "ink_jet": { "bone": "funnel_tip", "effect": "effects/ink_jet" },
+    "nerve_steam": { "bone": "nerve", "effect": "effects/nerve_steam" },
+    "crown_steam": { "bone": "crown", "offset": [0, 3.6, 0], "effect": "effects/creature_scald" },
+    "stump_l3": { "bone": "arm_l3_03", "offset": [0.844, 0.096, -0.341], "effect": "effects/stump_bleed" },
+    "splash": { "bone": "body", "effect": "effects/body_splash" }
+  }
+}

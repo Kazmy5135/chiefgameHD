@@ -1,0 +1,218 @@
+{
+  "initial": "sleep",
+  "interrupts": [
+    { "when": { "signal": "dead" }, "to": "death", "except": ["dead"] },
+    {
+      "when": { "signal": "hit:cryo", "meter": { "name": "heat", "min": 15 } },
+      "to": "crack",
+      "except": ["dead", "down"]
+    },
+    { "when": { "signal": "hit:crash" }, "to": "dazed", "except": ["dead", "down"] },
+    { "when": { "signal": "broken" }, "to": "stagger", "except": ["dead", "down"] },
+    {
+      "when": { "rain": "falling", "sheltered": false, "meter": { "name": "heat", "min": 10 } },
+      "to": "quench",
+      "except": ["dead", "down", "attack", "quench"]
+    }
+  ],
+  "states": {
+    "sleep": {
+      "posture": "stoker_sleep",
+      "look": "none",
+      "next": [
+        {
+          "when": { "any": [{ "distance": { "max": 6 } }, { "signal": "hit" }, { "rain": "falling" }] },
+          "to": "wake"
+        }
+      ]
+    },
+    "wake": {
+      "posture": "stoker_idle",
+      "enter": "stoker_wake",
+      "next": [{ "when": { "motionDone": true }, "to": "idle" }]
+    },
+    "idle": {
+      "posture": "stoker_idle",
+      "look": "none",
+      "do": { "wander": { "speed": 1.2, "radius": 3, "rest": [2, 5] } },
+      "next": [
+        { "when": { "distance": { "max": 12 } }, "to": "alert" },
+        { "when": { "time": [25, 35], "rain": "dry" }, "to": "sleep" }
+      ]
+    },
+    "alert": {
+      "posture": "stoker_idle",
+      "enter": "stoker_alert",
+      "do": { "face": {} },
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "stalk": {
+      "posture": "stoker_walk_cold",
+      "do": { "approach": { "speed": 3.2, "stop": 0.6 } },
+      "next": [
+        { "when": { "meter": { "name": "heat", "min": 15 } }, "to": "stalk_hot" },
+        { "when": { "distance": { "min": 18 } }, "to": "idle" },
+        {
+          "when": { "time": [0.35, 0.9] },
+          "to": [
+            {
+              "to": "ram",
+              "weight": 4,
+              "when": { "distance": { "min": 2.6, "max": 8.5 }, "bearing": { "abs": true, "max": 14 } }
+            },
+            {
+              "to": "shovel",
+              "weight": 3,
+              "when": { "distance": { "max": 1.1 }, "bearing": { "abs": true, "max": 55 } }
+            },
+            {
+              "to": "smash",
+              "weight": 2,
+              "when": { "distance": { "max": 1.2 }, "bearing": { "abs": true, "max": 30 } }
+            }
+          ]
+        }
+      ]
+    },
+    "stalk_hot": {
+      "posture": "stoker_walk_hot",
+      "do": { "approach": { "speed": 1.4, "stop": 0.5 } },
+      "next": [
+        { "when": { "rain": "falling", "sheltered": true }, "to": "seek_rain" },
+        { "when": { "meter": { "name": "heat", "max": 14 } }, "to": "stalk" },
+        { "when": { "meter": { "name": "heat", "min": 39 } }, "to": "overheat" },
+        { "when": { "distance": { "min": 18 } }, "to": "idle" },
+        {
+          "when": { "time": [0.6, 1.6] },
+          "to": [
+            {
+              "to": "breath",
+              "weight": 4,
+              "when": { "distance": { "max": 2.6 }, "bearing": { "abs": true, "max": 25 } }
+            },
+            {
+              "to": "ram",
+              "weight": 1,
+              "when": { "distance": { "min": 3, "max": 8 }, "bearing": { "abs": true, "max": 12 } }
+            },
+            {
+              "to": "shovel",
+              "weight": 2,
+              "when": { "distance": { "max": 1.1 }, "bearing": { "abs": true, "max": 55 } }
+            },
+            {
+              "to": "smash",
+              "weight": 2,
+              "when": { "distance": { "max": 1.2 }, "bearing": { "abs": true, "max": 30 } }
+            }
+          ]
+        }
+      ]
+    },
+    "overheat": {
+      "posture": "stoker_overheat",
+      "do": { "approach": { "speed": 0.9, "stop": 0.5 } },
+      "next": [
+        { "when": { "rain": "falling", "sheltered": true }, "to": "seek_rain" },
+        { "when": { "meter": { "name": "heat", "max": 36 } }, "to": "stalk_hot" },
+        { "when": { "distance": { "min": 18 } }, "to": "idle" },
+        {
+          "when": { "time": [1.2, 2.6] },
+          "to": [
+            {
+              "to": "breath",
+              "weight": 4,
+              "when": { "distance": { "max": 2.6 }, "bearing": { "abs": true, "max": 25 } }
+            },
+            {
+              "to": "shovel",
+              "weight": 2,
+              "when": { "distance": { "max": 1.1 }, "bearing": { "abs": true, "max": 55 } }
+            },
+            {
+              "to": "smash",
+              "weight": 2,
+              "when": { "distance": { "max": 1.2 }, "bearing": { "abs": true, "max": 30 } }
+            }
+          ]
+        }
+      ]
+    },
+    "seek_rain": {
+      "posture": "stoker_walk_hot",
+      "look": "none",
+      "do": { "seekExposure": { "speed": 2.4, "travel": 1, "clearance": 0.8 } },
+      "next": [{ "when": { "any": [{ "not": { "rain": "falling" } }, { "time": 10 }] }, "to": "stalk_hot" }]
+    },
+    "quench": {
+      "posture": "stoker_drench",
+      "enter": "stoker_quench",
+      "tags": ["quench"],
+      "look": "none",
+      "next": [
+        {
+          "when": {
+            "motionDone": true,
+            "any": [{ "meter": { "name": "heat", "max": 1 } }, { "not": { "rain": "falling" } }]
+          },
+          "to": "stalk"
+        }
+      ]
+    },
+    "ram": {
+      "posture": "stoker_walk_cold",
+      "enter": "stoker_ram",
+      "tags": ["attack"],
+      "do": { "face": {} },
+      "cooldown": [7, 9],
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "shovel": {
+      "posture": "stoker_idle",
+      "enter": "stoker_shovel",
+      "tags": ["attack"],
+      "do": { "face": {} },
+      "cooldown": [2.5, 3.5],
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "smash": {
+      "posture": "stoker_idle",
+      "enter": "stoker_smash",
+      "tags": ["attack"],
+      "do": { "face": {} },
+      "cooldown": [5, 7],
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "breath": {
+      "posture": "stoker_idle",
+      "enter": "stoker_breath",
+      "tags": ["attack"],
+      "do": { "face": {} },
+      "cooldown": [10, 14],
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "dazed": {
+      "posture": "stoker_idle",
+      "enter": "stoker_dazed",
+      "tags": ["down"],
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "stagger": {
+      "posture": "stoker_idle",
+      "enter": "stoker_stagger",
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "crack": {
+      "posture": "stoker_idle",
+      "enter": "stoker_crack",
+      "tags": ["down"],
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "death": {
+      "posture": "stoker_dead",
+      "enter": "stoker_death",
+      "look": "none",
+      "tags": ["dead"]
+    }
+  }
+}

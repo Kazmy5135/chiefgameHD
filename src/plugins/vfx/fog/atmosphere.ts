@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 /**
  * 空气的质感。浓度、高度、颜色、风随时刻变，由天气给；这里是不随时刻变的部分。
- * 字段名与 shaders/fog/medium.wgsl 的 `struct Atmosphere` 一致，直接当 uniform 用。
+ * 字段名与 shaders/fog/atmosphere.wgsl 的 `struct Atmosphere` 一致，直接当 uniform 用。
  */
 export const atmosphereSchema = z.strictObject({
   /** 乘在天气的雾色上：天气管随时刻怎么变，这里定雾有多亮、偏冷还是偏暖。 */
@@ -30,6 +30,8 @@ export const atmosphereSchema = z.strictObject({
   sunScattering: z.number().min(0),
   lampScattering: z.number().min(0),
   skyScattering: z.number().min(0),
+  /** 雾在天空上盖几成。天空自己带着远处的雾，盖满会把云糊掉。 */
+  skyFog: z.number().min(0).max(1),
 });
 
 export type Atmosphere = z.output<typeof atmosphereSchema>;

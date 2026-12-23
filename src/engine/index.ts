@@ -2,7 +2,6 @@
 export { Engine, type CameraPose, type EngineOptions } from './engine.ts';
 export { createGpu, type Gpu } from './gpu/device.ts';
 export { DebugPanel } from './debug/debugPanel.ts';
-export { FreeCamera } from './debug/freeCamera.ts';
 export {
   SHADER_HOOKS,
   type EntityInput,
@@ -24,13 +23,15 @@ export {
   Name,
   Parent,
   Shelter,
+  Slot,
+  Solid,
   Transform,
   Walkable,
   WorldMatrix,
   type ModelInstanceData,
   type WorldMatrixData,
 } from './scene/components.ts';
-export { findGround, isSheltered, type GroundHit } from './scene/volumes.ts';
+export { findGround, isSheltered, isSolid, type GroundHit } from './scene/volumes.ts';
 export { type System, type SystemContext, type SystemPhase } from './ecs/systems.ts';
 export { ContentLibrary } from './content/contentLibrary.ts';
 export { color, rotation, triple, type Triple } from './content/values.ts';

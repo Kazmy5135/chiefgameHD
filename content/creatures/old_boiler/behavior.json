@@ -1,0 +1,439 @@
+{
+  "initial": "disguise",
+  "interrupts": [
+    { "when": { "signal": "dead" }, "to": "death", "except": ["dead"] },
+    {
+      "when": { "meter": { "name": "pressure", "min": 100 } },
+      "to": "burst",
+      "except": ["dead", "down", "hidden"]
+    }
+  ],
+  "states": {
+    "disguise": {
+      "posture": "drum_disguise",
+      "look": "none",
+      "tags": ["hidden"],
+      "next": [
+        { "when": { "signal": "hit" }, "to": "wake" },
+        { "when": { "rain": "falling", "distance": { "max": -1 } }, "to": "felt" }
+      ]
+    },
+    "felt": {
+      "posture": "drum_disguise",
+      "look": "none",
+      "tags": ["hidden"],
+      "next": [
+        { "when": { "signal": "hit" }, "to": "wake" },
+        { "when": { "time": 5 }, "to": "wake" },
+        { "when": { "distance": { "min": -0.8 } }, "to": "disguise" }
+      ]
+    },
+    "wake": {
+      "posture": "drum_ready",
+      "enter": "drum_wake",
+      "next": [
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "idle": {
+      "posture": "drum_idle",
+      "next": [
+        { "when": { "rain": "falling" }, "to": "drink" },
+        { "when": { "rain": { "incoming": 6 } }, "to": "brace" },
+        { "when": { "distance": { "max": 20 } }, "to": "prowl" }
+      ]
+    },
+    "prowl": {
+      "posture": "drum_walk",
+      "do": { "approach": { "speed": 0.65, "stop": 2.6 } },
+      "next": [
+        { "when": { "rain": "falling" }, "to": "drink" },
+        { "when": { "rain": { "incoming": 6 } }, "to": "brace" },
+        { "when": { "distance": { "min": 26 } }, "to": "idle" },
+        {
+          "when": { "time": [1, 2.4] },
+          "to": [
+            {
+              "to": "grope_l",
+              "weight": 3,
+              "when": { "distance": { "min": 1.2, "max": 4.8 }, "bearing": { "min": -4, "max": 34 } }
+            },
+            {
+              "to": "grope_r",
+              "weight": 3,
+              "when": { "distance": { "min": 1.2, "max": 4.8 }, "bearing": { "min": -34, "max": 4 } }
+            },
+            {
+              "to": "pry_l",
+              "weight": 3,
+              "when": {
+                "meter": { "name": "valve_l1", "min": 1 },
+                "not": { "meter": { "name": "frost_l", "min": 0.01 } }
+              }
+            },
+            {
+              "to": "pry_r",
+              "weight": 3,
+              "when": {
+                "meter": { "name": "valve_r1", "min": 1 },
+                "not": { "meter": { "name": "frost_r", "min": 0.01 } }
+              }
+            },
+            {
+              "to": "ash",
+              "weight": 3,
+              "when": { "meter": { "name": "stage", "min": 1 }, "distance": { "max": -0.9 } }
+            },
+            {
+              "to": "vent",
+              "weight": 3,
+              "when": {
+                "meter": { "name": "stage", "min": 2 },
+                "distance": { "max": 2.2 },
+                "any": [
+                  { "meter": { "name": "valve_l1", "max": 0.5 } },
+                  { "meter": { "name": "valve_l2", "max": 0.5 } },
+                  { "meter": { "name": "valve_l3", "max": 0.5 } },
+                  { "meter": { "name": "valve_r1", "max": 0.5 } },
+                  { "meter": { "name": "valve_r2", "max": 0.5 } },
+                  { "meter": { "name": "valve_r3", "max": 0.5 } }
+                ]
+              }
+            },
+            {
+              "to": "stomp_l1",
+              "weight": 5,
+              "when": {
+                "distance": { "min": -1.9, "max": 0.9 },
+                "bearing": { "min": 0, "max": 90 },
+                "not": { "rain": { "incoming": 6 } }
+              }
+            },
+            {
+              "to": "stomp_r1",
+              "weight": 5,
+              "when": {
+                "distance": { "min": -1.9, "max": 0.9 },
+                "bearing": { "min": -90, "max": 0 },
+                "not": { "rain": { "incoming": 6 } }
+              }
+            },
+            {
+              "to": "stomp_l2",
+              "weight": 5,
+              "when": {
+                "distance": { "min": -1.9, "max": 0.9 },
+                "bearing": { "min": 90, "max": 180 },
+                "not": { "rain": { "incoming": 6 } }
+              }
+            },
+            {
+              "to": "stomp_r2",
+              "weight": 5,
+              "when": {
+                "distance": { "min": -1.9, "max": 0.9 },
+                "bearing": { "min": -180, "max": -90 },
+                "not": { "rain": { "incoming": 6 } }
+              }
+            },
+            {
+              "to": "sit",
+              "weight": 4,
+              "when": {
+                "meter": { "name": "stage", "min": 1 },
+                "distance": { "max": -1.7 },
+                "not": { "rain": { "incoming": 9 } }
+              }
+            },
+            {
+              "to": "charge",
+              "weight": 5,
+              "when": {
+                "meter": { "name": "stage", "min": 1 },
+                "distance": { "min": 3.4, "max": 11 },
+                "bearing": { "abs": true, "max": 16 },
+                "not": { "rain": { "incoming": 12 } }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "brace": {
+      "posture": "drum_brace",
+      "next": [
+        { "when": { "rain": { "incoming": 1.5 } }, "to": "rooted" },
+        { "when": { "rain": "falling" }, "to": "drink" },
+        { "when": { "not": { "rain": { "incoming": 6 } } }, "to": "prowl" },
+        {
+          "when": { "time": [1.6, 2.4] },
+          "to": [
+            {
+              "to": "grope_l",
+              "weight": 3,
+              "when": { "distance": { "min": 1.2, "max": 4.8 }, "bearing": { "min": -4, "max": 34 } }
+            },
+            {
+              "to": "grope_r",
+              "weight": 3,
+              "when": { "distance": { "min": 1.2, "max": 4.8 }, "bearing": { "min": -34, "max": 4 } }
+            },
+            {
+              "to": "ash",
+              "weight": 3,
+              "when": { "meter": { "name": "stage", "min": 1 }, "distance": { "max": -0.9 } }
+            }
+          ]
+        }
+      ]
+    },
+    "rooted": {
+      "posture": "drum_ready",
+      "tags": ["locked"],
+      "next": [
+        { "when": { "rain": "falling" }, "to": "drink" },
+        { "when": { "not": { "rain": { "incoming": 6 } } }, "to": "prowl" }
+      ]
+    },
+    "drink": {
+      "posture": "drum_drink",
+      "tags": ["locked"],
+      "next": [
+        { "when": { "not": { "rain": "falling" } }, "to": "prowl" },
+        {
+          "when": { "time": [2.6, 3.6] },
+          "to": [
+            {
+              "to": "grope_l",
+              "weight": 3,
+              "when": { "distance": { "min": 1.2, "max": 4.8 }, "bearing": { "min": -4, "max": 34 } }
+            },
+            {
+              "to": "grope_r",
+              "weight": 3,
+              "when": { "distance": { "min": 1.2, "max": 4.8 }, "bearing": { "min": -34, "max": 4 } }
+            },
+            {
+              "to": "pry_l",
+              "weight": 3,
+              "when": {
+                "meter": { "name": "valve_l1", "min": 1 },
+                "not": { "meter": { "name": "frost_l", "min": 0.01 } }
+              }
+            },
+            {
+              "to": "pry_r",
+              "weight": 3,
+              "when": {
+                "meter": { "name": "valve_r1", "min": 1 },
+                "not": { "meter": { "name": "frost_r", "min": 0.01 } }
+              }
+            },
+            {
+              "to": "ash",
+              "weight": 3,
+              "when": { "meter": { "name": "stage", "min": 1 }, "distance": { "max": -0.9 } }
+            },
+            {
+              "to": "vent",
+              "weight": 3,
+              "when": {
+                "meter": { "name": "stage", "min": 2 },
+                "distance": { "max": 2.2 },
+                "any": [
+                  { "meter": { "name": "valve_l1", "max": 0.5 } },
+                  { "meter": { "name": "valve_l2", "max": 0.5 } },
+                  { "meter": { "name": "valve_l3", "max": 0.5 } },
+                  { "meter": { "name": "valve_r1", "max": 0.5 } },
+                  { "meter": { "name": "valve_r2", "max": 0.5 } },
+                  { "meter": { "name": "valve_r3", "max": 0.5 } }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "grope_l": {
+      "posture": "drum_ready",
+      "enter": "drum_grope_l",
+      "tags": ["attack", "holding"],
+      "group": "grope",
+      "cooldown": [5.5, 6.5],
+      "next": [
+        { "when": { "signal": "landed:grab" }, "to": "chew_l" },
+        { "when": { "hurt": 250 }, "to": "flinch" },
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "chew_l": {
+      "posture": "drum_ready",
+      "enter": "drum_chew_l",
+      "tags": ["attack", "holding"],
+      "next": [
+        { "when": { "hurt": 250 }, "to": "flinch" },
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "pry_l": {
+      "posture": "drum_ready",
+      "enter": "drum_pry_l",
+      "tags": ["prying"],
+      "group": "pry",
+      "cooldown": [9, 13],
+      "next": [
+        { "when": { "any": [{ "hurt": 250 }, { "signal": "hit:cryo:valve_l1" }] }, "to": "flinch" },
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "stomp_l1": {
+      "posture": "drum_ready",
+      "enter": "drum_stomp_l1",
+      "tags": ["attack"],
+      "group": "stomp",
+      "cooldown": [3.6, 4.6],
+      "next": [
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "stomp_l2": {
+      "posture": "drum_ready",
+      "enter": "drum_stomp_l2",
+      "tags": ["attack"],
+      "group": "stomp",
+      "cooldown": [3.6, 4.6],
+      "next": [
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "grope_r": {
+      "posture": "drum_ready",
+      "enter": "drum_grope_r",
+      "tags": ["attack", "holding"],
+      "group": "grope",
+      "cooldown": [5.5, 6.5],
+      "next": [
+        { "when": { "signal": "landed:grab" }, "to": "chew_r" },
+        { "when": { "hurt": 250 }, "to": "flinch" },
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "chew_r": {
+      "posture": "drum_ready",
+      "enter": "drum_chew_r",
+      "tags": ["attack", "holding"],
+      "next": [
+        { "when": { "hurt": 250 }, "to": "flinch" },
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "pry_r": {
+      "posture": "drum_ready",
+      "enter": "drum_pry_r",
+      "tags": ["prying"],
+      "group": "pry",
+      "cooldown": [9, 13],
+      "next": [
+        { "when": { "any": [{ "hurt": 250 }, { "signal": "hit:cryo:valve_r1" }] }, "to": "flinch" },
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "stomp_r1": {
+      "posture": "drum_ready",
+      "enter": "drum_stomp_r1",
+      "tags": ["attack"],
+      "group": "stomp",
+      "cooldown": [3.6, 4.6],
+      "next": [
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "stomp_r2": {
+      "posture": "drum_ready",
+      "enter": "drum_stomp_r2",
+      "tags": ["attack"],
+      "group": "stomp",
+      "cooldown": [3.6, 4.6],
+      "next": [
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "flinch": {
+      "posture": "drum_ready",
+      "enter": "drum_flinch",
+      "tags": ["flinch"],
+      "next": [
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "charge": {
+      "posture": "drum_ready",
+      "enter": "drum_charge",
+      "tags": ["attack"],
+      "do": { "charge": { "speed": 4, "overshoot": 9 } },
+      "cooldown": [16, 20],
+      "next": [
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "sit": {
+      "posture": "drum_ready",
+      "enter": "drum_sit",
+      "tags": ["attack"],
+      "cooldown": [14, 18],
+      "next": [
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "ash": {
+      "posture": "drum_ready",
+      "enter": "drum_ash",
+      "tags": ["attack"],
+      "cooldown": [11, 13],
+      "next": [
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "vent": {
+      "posture": "drum_ready",
+      "enter": "drum_vent",
+      "tags": ["attack"],
+      "cooldown": [9, 11],
+      "next": [
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "burst": {
+      "posture": "drum_slump",
+      "enter": "drum_burst",
+      "tags": ["down"],
+      "next": [{ "when": { "time": 15.5 }, "to": "reseal" }]
+    },
+    "reseal": {
+      "posture": "drum_ready",
+      "enter": "drum_reseal",
+      "tags": ["down"],
+      "next": [
+        { "when": { "motionDone": true, "rain": "falling" }, "to": "drink" },
+        { "when": { "motionDone": true }, "to": "prowl" }
+      ]
+    },
+    "death": { "posture": "drum_dead", "enter": "drum_death", "look": "none", "tags": ["dead"] }
+  }
+}

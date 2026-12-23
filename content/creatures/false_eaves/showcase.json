@@ -1,0 +1,18 @@
+{
+  "view": { "height": 1.8, "distance": 13 },
+  "items": [
+    { "label": "装棚子", "show": "roof_disguise" },
+    { "label": "掀檐偷看", "show": "roof_alert", "from": "lurk" },
+    { "label": "雨里趴着晒雨", "show": "roof_rain" },
+    { "label": "站起来", "show": "roof_rise", "from": "disguise" },
+    { "label": "走路", "show": "roof_walk", "walk": 0.9, "from": "stalk" },
+    { "label": "踩一脚", "show": "roof_stomp_l1", "from": "rise" },
+    { "label": "压低咬人", "show": "roof_bite", "from": "rise" },
+    { "label": "卷走", "show": "roof_carry", "from": "rise" },
+    { "label": "抖瓦", "show": "roof_ruffle", "from": "rise" },
+    { "label": "跪倒", "show": "roof_kneel_l", "from": "rise" },
+    { "label": "被钉住挣扎", "show": "roof_struggle", "from": "nailed" },
+    { "label": "趴回去", "show": "roof_settle", "from": "rise" },
+    { "label": "死亡", "show": "roof_death", "rest": 2, "from": "rise" }
+  ]
+}
