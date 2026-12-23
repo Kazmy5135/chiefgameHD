@@ -23,7 +23,7 @@ const TAU = 2.0 * PI;
  * 取水波时把像素当成这么大，1 是原样。小一点，细波就留在倒影里切出一道道亮边，而不是全抹成模糊；
  * 剩下的闪动由时间累积压住。
  */
-const WAVE_FOOTPRINT = 0.45;
+const WAVE_FOOTPRINT = 0.3;
 
 struct WaterVertex {
   @builtin(position) position: vec4f,
@@ -42,17 +42,31 @@ fn vertexMain(@builtin(vertex_index) vertex: u32) -> WaterVertex {
   return WaterVertex(frame.viewProjection * vec4f(world, 1.0), world);
 }
 
-/** 炉门和灯火在画面上早就顶到最白，倒影照真的亮度只剩一两成，看着像灭了；很亮的东西按 lampGain 再提一提。 */
-fn brightenLamps(color: vec3f) -> vec3f {
-  return color * (1.0 + look.lampGain * smoothstep(1.5, 6.0, luminance(color)));
+/**
+ * 炉门和灯火在画面上早就顶到最白，倒影照真的亮度只剩一两成，看着像灭了；又亮又暖的东西按 gain 再提一提。
+ * 天光再亮也是冷的，不提。limit 封顶：火苗又小又刺眼，不封就抢过炉门，拖成一条条白的。
+ */
+fn brightenLamps(color: vec3f, gain: f32, limit: f32) -> vec3f {
+  let warmth = 1.0 - color.b / max(color.r, 1e-4);
+  let light = luminance(color);
+  let lifted = 1.0 + gain * smoothstep(0.2, 0.6, light) * smoothstep(0.4, 0.7, warmth);
+  return color * min(lifted, max(limit / max(light, 1e-4), 1e-4));
 }
 
 /** 像素里还藏着看不清的小波，沿视线方向多取几个朝向，倒影才会竖着拉长。 */
-fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32, noise: f32) -> Reflection {
-  const REACH = 3.0;
+fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32, rain: f32, noise: f32) -> Reflection {
+  const SPREAD = 3.0;
+  const LAMP_LIMIT = 2.2;
   let away = normalize(view.xz + vec2f(1e-5, 0.0));
+  // 左右歪的那部分在暴雨里减半，灯火拖成窄而连续的一条，不往两边散。
+  let along = away * dot(slope, away);
+  let facing = along + (slope - along) * mix(1.0, 0.5, rain);
+  let lampGain = look.lampGain * mix(0.15, 1.0, rain);
+  let lampLimit = mix(64.0, LAMP_LIMIT, rain);
   let deviation = sqrt(variance * 0.5);
   let start = beginReflection(position);
+  // 相邻两个样本的倒影方向差多少弧度：水面歪一点，倒影歪两倍。
+  let gap = 4.0 * SPREAD * deviation / f32(look.reflectionTaps);
   var color = vec3f(0.0);
   var unseen = vec4f(0.0); // 没查到的方向按权重累加，w 是权重
   var distance = 0.0;
@@ -60,12 +74,12 @@ fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32, noise
   for (var i = 0u; i < look.reflectionTaps; i++) {
     // 在坡度的 ±3 倍标准差里均匀铺开，再窄的话炉门那样很亮的东西倒影会拖到半路就断；每个像素错开一点，不然样本少时倒影会叠出两层硬边。
     let offset = (f32(i) + noise) / f32(look.reflectionTaps) * 2.0 - 1.0;
-    let weight = exp(-0.5 * REACH * REACH * offset * offset);
-    let tilted = rippleNormal(slope + away * offset * REACH * deviation);
+    let weight = exp(-0.5 * SPREAD * SPREAD * offset * offset);
+    let tilted = rippleNormal(facing + away * offset * SPREAD * deviation);
     var direction = reflect(-view, tilted);
     direction = normalize(vec3f(direction.x, max(direction.y, 0.015), direction.z));
-    let hit = traceReflection(start, direction, log2(1.0 + deviation * 22.0 * REACH / f32(look.reflectionTaps)));
-    color += brightenLamps(hit.color) * weight;
+    let hit = traceReflection(start, direction, gap);
+    color += brightenLamps(hit.color, lampGain, lampLimit) * weight;
     unseen += vec4f(direction, 1.0) * hit.missing * weight;
     distance += hit.distance * weight;
     total += weight;
@@ -182,7 +196,7 @@ fn fragmentMain(input: WaterVertex) -> WaterOutput {
   let surfaceLight = arriving.ambient + arriving.direct;
 
   let under = lookUnderwater(position, uv, view, normal, arriving);
-  var reflected = reflectWater(position, view, shape.ripples.slope, shape.ripples.variance, noise);
+  var reflected = reflectWater(position, view, shape.ripples.slope, shape.ripples.variance, shape.rain, noise);
   // 雨砸出的小坑朝哪个方向都有，映的不是对面的墙，是头顶四周的平均。
   reflected.color = mix(reflected.color, arriving.ambient, look.rainPits * shape.rain * shape.rain);
   let reflectance = waterFresnel(cosine, look.refractiveIndex + 0.13 * shape.film, shape.ripples.variance);

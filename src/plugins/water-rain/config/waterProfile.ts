@@ -26,7 +26,7 @@ export const waterProfileSchema = z.strictObject({
    * spread 是摊多开（当成多出来的坡度方差），beam 是还成一束的剩几成，晴天是 1。
    */
   sun: z.strictObject({ spread: z.number().positive(), beam: fraction }),
-  /** 炉门、灯火这样很亮的东西，倒影再亮几成；0 是照真的来。 */
+  /** 炉门、灯火这样又亮又暖的东西，暴雨里倒影再亮几倍，静水上只用一成半；0 是照真的来。 */
   lampGain: z.number().min(0),
   /** 停雨时也在的缓慢起伏。 */
   swell: z.strictObject({
