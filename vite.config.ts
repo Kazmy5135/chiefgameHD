@@ -38,7 +38,7 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     environment: 'node',
     maxWorkers: 4,
-    // 只用来发现卡死：怪物的测试一条要模拟几分钟，几个会话一起跑时得花二三十秒
-    testTimeout: 60_000,
+    // 只用来发现卡死：打一整场旧王要模拟几分钟，几个会话一起跑时得花一分钟
+    testTimeout: 180_000,
   },
 });
