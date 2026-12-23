@@ -73,7 +73,8 @@ fn sampleMotion(cell: FlipbookFrame, uv: vec2f) -> vec2f {
   return textureSampleLevel(flipbookMotion, linearClamp, atlasUv(cell, uv), cell.layer, 0.0).rg * 2.0 - 1.0;
 }
 
-fn shadeSmoke(sprite: Sprite, particle: Particle, footprint: Footprint) -> vec4f {
+// sceneDepth：身后不透明表面的观察深度
+fn shadeSmoke(sprite: Sprite, particle: Particle, footprint: Footprint, sceneDepth: f32) -> vec4f {
   let layer = particle.layer;
   let life = lifeFraction(particle);
   let uv = vec2f(sprite.local.x, -sprite.local.y) * 0.5 + 0.5;
@@ -91,7 +92,7 @@ fn shadeSmoke(sprite: Sprite, particle: Particle, footprint: Footprint) -> vec4f
   // 汽团当成一个球：只有露在表面前面、相机前面的那一截算数
   let edge = saturate(1.0 - dot(sprite.local, sprite.local));
   let halfThickness = sprite.extent.x * (0.25 + 0.75 * sqrt(edge));
-  let alpha = 1.0 - exp(-depth * exposedFraction(sprite.position.xy, viewDepthOf(sprite.worldPosition), halfThickness));
+  let alpha = 1.0 - exp(-depth * exposedFraction(sceneDepth, viewDepthOf(sprite.worldPosition), halfThickness));
 
   let light = &particleLights[sprite.slot].axes;
   let color = shape.positive.r * unpackSharedExponent((*light)[AXIS_RIGHT])
