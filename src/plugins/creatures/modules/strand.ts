@@ -1,5 +1,5 @@
 import type { Ground } from '../creature/ground.ts';
-import { clamp, DEGREES, lerp, moveTowards } from '../math/scalar.ts';
+import { clamp, DEGREES, lerp, moveTowards, wrapAngle } from '../math/scalar.ts';
 import { quat, type Quat, rotate, unrotate, type Vec3, vec3 } from '../math/vector.ts';
 import type { Pose } from '../rig/pose.ts';
 import type { Skeleton } from '../rig/skeleton.ts';
@@ -17,6 +17,8 @@ export interface StrandTuning {
   readonly drag: number;
   /** 每节相对上一节最多弯多少度；第一个数管根部那节。 */
   readonly maxBend: Taper;
+  /** 每节绕自己最多拧多少度；不写就不拧。 */
+  readonly maxTwist?: number;
   /** 粗细（半径），米；贴地和缠绕都按它留出距离。 */
   readonly radius: Taper;
   /** 腹面朝哪，静止姿态的模型轴。缠东西时把这一面转过去。 */
@@ -53,9 +55,14 @@ const MAX_TURN = 14 * DEGREES;
 const BEND_SLACK = 1.3;
 /** 瘫软时还剩多少硬度，赫兹：肉总归有一点弹性。 */
 const LIMP_STIFFNESS = 0.12;
-/** 每节最多拧多少度，以及每步拧多少度。 */
-const MAX_TWIST = 16;
+/** 离地多近算碰着，米。 */
+const CONTACT = 0.01;
+/** 掉在地上还在抽动的一截，自己弹起来最快多快，米/秒。 */
+const FLOP = 0.8;
+/** 每步拧多少度。 */
 const TWIST_STEP = 1.5;
+/** 多出来的拧每步放掉多少。 */
+const UNWIND = 6 * DEGREES;
 
 /**
  * 一条有惯性的节点链：触腕、颈链、管身、尾巴都是它。
@@ -73,10 +80,15 @@ export class Strand {
   private readonly links: readonly Vec3[];
   private readonly bellies: readonly Vec3[];
   private readonly omegas: readonly number[];
-  private readonly bends: readonly number[];
+  /** 每节相对上一节最多弯多少，弧度。 */
+  readonly bends: readonly number[];
   private readonly previous: Vec3[];
   private readonly goalBefore: Vec3[];
   private readonly twists: Float64Array;
+  /** 第一节此刻的中立方向。 */
+  private root: Vec3 | undefined;
+  /** 各节上一步在父骨头坐标里的朝向，不含为了贴合拧的那点。 */
+  private swings: (Quat | undefined)[] = [];
   /** 掉下来的一截自己记着朝向：跟原来的父骨头已经没关系了，不能再从它推。 */
   private looseRotation: Quat | undefined;
 
@@ -105,6 +117,8 @@ export class Strand {
 
   /** 放到目标形状上，不留速度。 */
   reset(shape: readonly Readonly<Vec3>[]): void {
+    this.swings = [];
+    this.root = undefined;
     shape.forEach((point, i) => {
       for (const list of [this.points, this.previous, this.goalBefore]) vec3.copy(point as Vec3, list[i]);
     });
@@ -126,22 +140,27 @@ export class Strand {
 
   /**
    * shape 是动作想要的形状，第一个点就是根部此刻的位置。
-   * rootDirection 是第一节的中立方向；不写表示根部自由，掉在地上的断腕就是这样。
+   * wantedRoot 是第一节的中立方向；不写表示根部自由，掉在地上的断腕就是这样。
    */
   update(
     shape: readonly Readonly<Vec3>[],
-    rootDirection: Readonly<Vec3> | undefined,
+    wantedRoot: Readonly<Vec3> | undefined,
     step: StrandStep,
     dt: number,
   ): void {
-    const fixed = rootDirection !== undefined;
+    const fixed = wantedRoot !== undefined;
+    // 松手、换抓点时中立方向会突变，直接用的话腕根会被夹角限制一帧掰过去。
+    const rootDirection = wantedRoot && withinCone(this.root ?? wantedRoot, wantedRoot as Vec3, MAX_TURN);
+    this.root = rootDirection;
     const before = this.points.slice(1).map((point, i) => vec3.normalize(vec3.sub(point, this.points[i])));
+    const [start, startBefore] = [this.points, this.previous].map(centroid);
     if (fixed) vec3.copy(shape[0] as Vec3, this.points[0]);
     for (let i = fixed ? 1 : 0; i < this.points.length; i++) this.integrate(i, shape[i], step, dt);
     const { pinned } = step;
     if (pinned !== undefined && fixed) this.pin(shape, pinned, before, step);
     this.constrain(rootDirection, before, step);
-    if (pinned === undefined || !fixed) return;
+    if (!rootDirection) this.settleFree(start, startBefore, step, dt);
+    if (pinned === undefined || !rootDirection) return;
     // 从根往梢定关节时会把钉住的一头带偏，来回修几遍，最后一遍以钉住的为准。
     for (let round = 0; round < SETTLE_ROUNDS; round++) {
       this.straighten(rootDirection, pinned, step.stretch);
@@ -161,7 +180,7 @@ export class Strand {
       const free = loose && i === 0 ? this.tumble(along, pose.worldRotation[bone]) : undefined;
       const swing = free
         ? quat.mul(quat.conjugate(parentRotation), free)
-        : shortestTurn(this.links[i], unrotate(along, parentRotation));
+        : this.swing(i, vec3.normalize(unrotate(along, parentRotation)));
       this.updateTwist(i, quat.mul(parentRotation, swing), vec3.normalize(along), bellies?.[i]);
       const twist = quat.fromAxisAngle(vec3.normalize(this.links[i]), this.twists[i]);
       quat.mul(swing, twist, pose.rotation[bone]);
@@ -170,6 +189,24 @@ export class Strand {
       pose.updateBone(bone);
       pose.updateBone(next);
     });
+  }
+
+  /**
+   * 这一节在父骨头坐标里转到 along。方向接近静止时的正反面时，最短的转法会突然换一边，
+   * 所以从上一步接着转，和最短转法差的那点拧每步放掉一些。
+   */
+  private swing(i: number, along: Readonly<Vec3>): Quat {
+    const shortest = shortestTurn(this.links[i], along);
+    const before = this.swings[i];
+    if (before) {
+      const carried = quat.mul(shortestTurn(rotate(this.links[i], before), along), before);
+      const [x, y, z, w] = quat.mul(shortest, quat.conjugate(carried));
+      const roll = wrapAngle(2 * Math.atan2(vec3.dot([x, y, z], along as Vec3), w));
+      const eased = quat.fromAxisAngle(along, clamp(roll, -UNWIND, UNWIND));
+      quat.normalize(quat.mul(eased, carried), shortest);
+    }
+    this.swings[i] = shortest;
+    return [...shortest] as Quat;
   }
 
   /** 从上一步的朝向转最少的角度到新方向，翻过去也不会突然拧半圈。 */
@@ -259,6 +296,34 @@ export class Strand {
     }
   }
 
+  /**
+   * 两头都不连着时，自己怎么卷都推不动自己：整条的重心只走抛物线，
+   * 碰着地时最多借力弹一下、滑一点。
+   */
+  private settleFree(from: Readonly<Vec3>, before: Readonly<Vec3>, step: StrandStep, dt: number): void {
+    const { ground, gravity } = step;
+    const travel = vec3.scale(vec3.sub(from as Vec3, before as Vec3), Math.exp(-this.tuning.drag * dt));
+    travel[1] -= gravity * dt * dt;
+    const touching = this.points.some(
+      (point, i) => ground && point[1] < ground.project(point).position[1] + this.radii[i] + CONTACT,
+    );
+    if (touching) {
+      // 地面托着的那头不动、别处接着往下倒，所以重心不还原，只封顶。
+      const moved = vec3.sub(centroid(this.points), from as Vec3);
+      const slide = Math.max(Math.hypot(travel[0], travel[2]), FLOP * dt);
+      const goal = [
+        clamp(moved[0], -slide, slide),
+        Math.min(moved[1], FLOP * dt),
+        clamp(moved[2], -slide, slide),
+      ];
+      recenter(this.points, vec3.add(from as Vec3, goal));
+      return;
+    }
+    const goal = vec3.add(from as Vec3, travel);
+    recenter(this.points, goal);
+    recenter(this.previous, from);
+  }
+
   private constrain(
     rootDirection: Readonly<Vec3> | undefined,
     last: readonly Vec3[],
@@ -308,10 +373,22 @@ export class Strand {
       const facing = rotate(this.bellies[i], rotation);
       const target = perpendicular(goal, along);
       wanted = Math.atan2(vec3.dot(along, vec3.cross(facing, target)), vec3.dot(facing, target));
-      wanted = clamp(wanted, -MAX_TWIST * DEGREES, MAX_TWIST * DEGREES);
+      const limit = (this.tuning.maxTwist ?? 0) * DEGREES;
+      wanted = clamp(wanted, -limit, limit);
     }
     this.twists[i] = moveTowards(this.twists[i], wanted, TWIST_STEP * DEGREES);
   }
+}
+
+function centroid(points: readonly Vec3[]): Vec3 {
+  const sum = points.reduce((total, point) => vec3.add(total, point), [0, 0, 0]);
+  return vec3.scale(sum, 1 / points.length);
+}
+
+/** 整条平移，让重心落在 goal。 */
+function recenter(points: readonly Vec3[], goal: Readonly<Vec3>): void {
+  const offset = vec3.sub(goal as Vec3, centroid(points));
+  for (const point of points) vec3.add(point, offset, point);
 }
 
 /** 让骨头的世界位置正好在 point，父骨头不动。 */

@@ -13,45 +13,46 @@
           "arm_*2.wave": 5,
           "arm_*3.wave": 4,
           "arm_*4.wave": 4,
-          "barbel_*.wave": 14,
-          "arm_l1.yaw": 20,
-          "arm_l1.pitch": -57,
-          "arm_l1.bend_a": 67,
-          "arm_l1.bend_b": 36,
-          "arm_l1.bend_c": 71,
-          "arm_l1.side_a": -50,
-          "arm_l1.side_b": -45,
-          "arm_l1.side_c": -21,
-          "arm_r1.yaw": 20,
-          "arm_r1.pitch": -57,
-          "arm_r1.bend_a": 67,
-          "arm_r1.bend_b": 36,
-          "arm_r1.bend_c": 71,
-          "arm_r1.side_a": -50,
-          "arm_r1.side_b": -45,
-          "arm_r1.side_c": -21,
-          "arm_l2.yaw": -52,
-          "arm_l2.pitch": -90,
-          "arm_l2.bend_a": 140,
-          "arm_l2.bend_b": 59,
-          "arm_l2.bend_c": -34,
-          "arm_l2.side_a": 65,
-          "arm_l2.side_b": 43,
-          "arm_l2.side_c": 8,
-          "arm_r2.yaw": -52,
-          "arm_r2.pitch": -90,
-          "arm_r2.bend_a": 140,
-          "arm_r2.bend_b": 59,
-          "arm_r2.bend_c": -34,
-          "arm_r2.side_a": 65,
-          "arm_r2.side_b": 43,
-          "arm_r2.side_c": 8,
+          "feeler_*.wave": 14,
+          "arm_l1.yaw": 77,
+          "arm_l1.pitch": -50,
+          "arm_l1.bend_a": 8,
+          "arm_l1.bend_b": 40,
+          "arm_l1.bend_c": 30,
+          "arm_l1.side_a": -101,
+          "arm_l1.side_b": -36,
+          "arm_l1.side_c": -61,
+          "arm_r1.yaw": 77,
+          "arm_r1.pitch": -50,
+          "arm_r1.bend_a": 8,
+          "arm_r1.bend_b": 40,
+          "arm_r1.bend_c": 30,
+          "arm_r1.side_a": -101,
+          "arm_r1.side_b": -36,
+          "arm_r1.side_c": -61,
+          "arm_l2.yaw": 52,
+          "arm_l2.pitch": -56,
+          "arm_l2.bend_a": 12,
+          "arm_l2.bend_b": 68,
+          "arm_l2.bend_c": -20,
+          "arm_l2.side_a": -129,
+          "arm_l2.side_b": -87,
+          "arm_l2.side_c": 39,
+          "arm_r2.yaw": 52,
+          "arm_r2.pitch": -56,
+          "arm_r2.bend_a": 12,
+          "arm_r2.bend_b": 68,
+          "arm_r2.bend_c": -20,
+          "arm_r2.side_a": -129,
+          "arm_r2.side_b": -87,
+          "arm_r2.side_c": 39,
           "arm_r2.reach": 0,
           "body.y": 0.5,
           "eyes.focus": 0,
           "crown.focus": 0,
           "life": 0.6,
-          "eye_*.lid": 104
+          "eye_*.lid_up": 28,
+          "eye_*.lid_low": 46
         }
       },
       {
@@ -63,46 +64,47 @@
           "arm_*2.wave": 5,
           "arm_*3.wave": 4,
           "arm_*4.wave": 4,
-          "barbel_*.wave": 14,
-          "arm_l1.yaw": 20,
-          "arm_l1.pitch": -57,
-          "arm_l1.bend_a": 67,
-          "arm_l1.bend_b": 36,
-          "arm_l1.bend_c": 71,
-          "arm_l1.side_a": -50,
-          "arm_l1.side_b": -45,
-          "arm_l1.side_c": -21,
-          "arm_r1.yaw": 20,
-          "arm_r1.pitch": -57,
-          "arm_r1.bend_a": 67,
-          "arm_r1.bend_b": 36,
-          "arm_r1.bend_c": 71,
-          "arm_r1.side_a": -50,
-          "arm_r1.side_b": -45,
-          "arm_r1.side_c": -21,
-          "arm_l2.yaw": -52,
-          "arm_l2.pitch": -90,
-          "arm_l2.bend_a": 140,
-          "arm_l2.bend_b": 59,
-          "arm_l2.bend_c": -34,
-          "arm_l2.side_a": 65,
-          "arm_l2.side_b": 43,
-          "arm_l2.side_c": 8,
-          "arm_r2.yaw": -52,
-          "arm_r2.pitch": -90,
-          "arm_r2.bend_a": 140,
-          "arm_r2.bend_b": 59,
-          "arm_r2.bend_c": -34,
-          "arm_r2.side_a": 65,
-          "arm_r2.side_b": 43,
-          "arm_r2.side_c": 8,
+          "feeler_*.wave": 14,
+          "arm_l1.yaw": 77,
+          "arm_l1.pitch": -50,
+          "arm_l1.bend_a": 8,
+          "arm_l1.bend_b": 40,
+          "arm_l1.bend_c": 30,
+          "arm_l1.side_a": -101,
+          "arm_l1.side_b": -36,
+          "arm_l1.side_c": -61,
+          "arm_r1.yaw": 77,
+          "arm_r1.pitch": -50,
+          "arm_r1.bend_a": 8,
+          "arm_r1.bend_b": 40,
+          "arm_r1.bend_c": 30,
+          "arm_r1.side_a": -101,
+          "arm_r1.side_b": -36,
+          "arm_r1.side_c": -61,
+          "arm_l2.yaw": 52,
+          "arm_l2.pitch": -56,
+          "arm_l2.bend_a": 12,
+          "arm_l2.bend_b": 68,
+          "arm_l2.bend_c": -20,
+          "arm_l2.side_a": -129,
+          "arm_l2.side_b": -87,
+          "arm_l2.side_c": 39,
+          "arm_r2.yaw": 52,
+          "arm_r2.pitch": -56,
+          "arm_r2.bend_a": 12,
+          "arm_r2.bend_b": 68,
+          "arm_r2.bend_c": -20,
+          "arm_r2.side_a": -129,
+          "arm_r2.side_b": -87,
+          "arm_r2.side_c": 39,
           "arm_r2.reach": 0,
           "body.y": 0.5,
           "eyes.focus": 0,
           "crown.focus": 0,
           "life": 0.6,
-          "eye_*.lid": 104,
-          "plate_*.open": 8,
+          "eye_*.lid_up": 28,
+          "eye_*.lid_low": 46,
+          "crown_*.open": 8,
           "arm_*1.side_c": 60,
           "arm_*2.side_c": -50
         }
@@ -116,53 +118,54 @@
           "arm_*2.wave": 5,
           "arm_*3.wave": 4,
           "arm_*4.wave": 4,
-          "barbel_*.wave": 14,
-          "arm_l1.yaw": 20,
-          "arm_l1.pitch": -57,
-          "arm_l1.bend_a": 67,
-          "arm_l1.bend_b": 36,
-          "arm_l1.bend_c": 71,
-          "arm_l1.side_a": -50,
-          "arm_l1.side_b": -45,
-          "arm_l1.side_c": -21,
-          "arm_r1.yaw": 20,
-          "arm_r1.pitch": -57,
-          "arm_r1.bend_a": 67,
-          "arm_r1.bend_b": 36,
-          "arm_r1.bend_c": 71,
-          "arm_r1.side_a": -50,
-          "arm_r1.side_b": -45,
-          "arm_r1.side_c": -21,
-          "arm_l2.yaw": -52,
-          "arm_l2.pitch": -90,
-          "arm_l2.bend_a": 140,
-          "arm_l2.bend_b": 59,
-          "arm_l2.bend_c": -34,
-          "arm_l2.side_a": 65,
-          "arm_l2.side_b": 43,
-          "arm_l2.side_c": 8,
-          "arm_r2.yaw": -52,
-          "arm_r2.pitch": -90,
-          "arm_r2.bend_a": 140,
-          "arm_r2.bend_b": 59,
-          "arm_r2.bend_c": -34,
-          "arm_r2.side_a": 65,
-          "arm_r2.side_b": 43,
-          "arm_r2.side_c": 8,
+          "feeler_*.wave": 14,
+          "arm_l1.yaw": 77,
+          "arm_l1.pitch": -50,
+          "arm_l1.bend_a": 8,
+          "arm_l1.bend_b": 40,
+          "arm_l1.bend_c": 30,
+          "arm_l1.side_a": -101,
+          "arm_l1.side_b": -36,
+          "arm_l1.side_c": -61,
+          "arm_r1.yaw": 77,
+          "arm_r1.pitch": -50,
+          "arm_r1.bend_a": 8,
+          "arm_r1.bend_b": 40,
+          "arm_r1.bend_c": 30,
+          "arm_r1.side_a": -101,
+          "arm_r1.side_b": -36,
+          "arm_r1.side_c": -61,
+          "arm_l2.yaw": 52,
+          "arm_l2.pitch": -56,
+          "arm_l2.bend_a": 12,
+          "arm_l2.bend_b": 68,
+          "arm_l2.bend_c": -20,
+          "arm_l2.side_a": -129,
+          "arm_l2.side_b": -87,
+          "arm_l2.side_c": 39,
+          "arm_r2.yaw": 52,
+          "arm_r2.pitch": -56,
+          "arm_r2.bend_a": 12,
+          "arm_r2.bend_b": 68,
+          "arm_r2.bend_c": -20,
+          "arm_r2.side_a": -129,
+          "arm_r2.side_b": -87,
+          "arm_r2.side_c": 39,
           "arm_r2.reach": 0,
           "body.y": 0.5,
           "eyes.focus": 0,
           "crown.focus": 0,
           "life": 0.6,
-          "eye_*.lid": 104,
-          "plate_*.open": 0,
+          "eye_*.lid_up": 28,
+          "eye_*.lid_low": 46,
+          "crown_*.open": 0,
           "arm_*1.side_c": -30,
           "arm_*2.side_c": 40
         }
       }
     ],
     "stagger": {
-      "plate_*.open": 0.1
+      "crown_*.open": 0.1
     }
   },
   "king_wake": {
@@ -173,40 +176,41 @@
       {
         "at": 0,
         "pose": {
-          "arm_l1.yaw": 20,
-          "arm_l1.pitch": -57,
-          "arm_l1.bend_a": 67,
-          "arm_l1.bend_b": 36,
-          "arm_l1.bend_c": 71,
-          "arm_l1.side_a": -50,
-          "arm_l1.side_b": -45,
-          "arm_l1.side_c": -21,
-          "arm_r1.yaw": 20,
-          "arm_r1.pitch": -57,
-          "arm_r1.bend_a": 67,
-          "arm_r1.bend_b": 36,
-          "arm_r1.bend_c": 71,
-          "arm_r1.side_a": -50,
-          "arm_r1.side_b": -45,
-          "arm_r1.side_c": -21,
-          "arm_l2.yaw": -52,
-          "arm_l2.pitch": -90,
-          "arm_l2.bend_a": 140,
-          "arm_l2.bend_b": 59,
-          "arm_l2.bend_c": -34,
-          "arm_l2.side_a": 65,
-          "arm_l2.side_b": 43,
-          "arm_l2.side_c": 8,
-          "arm_r2.yaw": -52,
-          "arm_r2.pitch": -90,
-          "arm_r2.bend_a": 140,
-          "arm_r2.bend_b": 59,
-          "arm_r2.bend_c": -34,
-          "arm_r2.side_a": 65,
-          "arm_r2.side_b": 43,
-          "arm_r2.side_c": 8,
+          "arm_l1.yaw": 77,
+          "arm_l1.pitch": -50,
+          "arm_l1.bend_a": 8,
+          "arm_l1.bend_b": 40,
+          "arm_l1.bend_c": 30,
+          "arm_l1.side_a": -101,
+          "arm_l1.side_b": -36,
+          "arm_l1.side_c": -61,
+          "arm_r1.yaw": 77,
+          "arm_r1.pitch": -50,
+          "arm_r1.bend_a": 8,
+          "arm_r1.bend_b": 40,
+          "arm_r1.bend_c": 30,
+          "arm_r1.side_a": -101,
+          "arm_r1.side_b": -36,
+          "arm_r1.side_c": -61,
+          "arm_l2.yaw": 52,
+          "arm_l2.pitch": -56,
+          "arm_l2.bend_a": 12,
+          "arm_l2.bend_b": 68,
+          "arm_l2.bend_c": -20,
+          "arm_l2.side_a": -129,
+          "arm_l2.side_b": -87,
+          "arm_l2.side_c": 39,
+          "arm_r2.yaw": 52,
+          "arm_r2.pitch": -56,
+          "arm_r2.bend_a": 12,
+          "arm_r2.bend_b": 68,
+          "arm_r2.bend_c": -20,
+          "arm_r2.side_a": -129,
+          "arm_r2.side_b": -87,
+          "arm_r2.side_c": 39,
           "arm_r2.reach": 0,
-          "eye_*.lid": 104,
+          "eye_*.lid_up": 28,
+          "eye_*.lid_low": 46,
           "body.y": 0.5,
           "eyes.focus": 0,
           "crown.focus": 0,
@@ -216,46 +220,53 @@
       {
         "at": 0.35,
         "pose": {
-          "eye_l1.lid": 104
+          "eye_l1.lid_up": 28,
+          "eye_l1.lid_low": 46
         }
       },
       {
         "at": 0.45,
         "pose": {
-          "eye_r1.lid": 104
+          "eye_r1.lid_up": 28,
+          "eye_r1.lid_low": 46
         }
       },
       {
         "at": 0.51,
         "ease": "out",
         "pose": {
-          "eye_l1.lid": -16
+          "eye_l1.lid_up": -25,
+          "eye_l1.lid_low": -16
         }
       },
       {
         "at": 0.61,
         "ease": "out",
         "pose": {
-          "eye_r1.lid": -16
+          "eye_r1.lid_up": -25,
+          "eye_r1.lid_low": -16
         }
       },
       {
         "at": 0.85,
         "pose": {
-          "eye_l2.lid": 104
+          "eye_l2.lid_up": 28,
+          "eye_l2.lid_low": 46
         }
       },
       {
         "at": 1,
         "pose": {
-          "eye_r3.lid": 104
+          "eye_r3.lid_up": 28,
+          "eye_r3.lid_low": 46
         }
       },
       {
         "at": 1.01,
         "ease": "out",
         "pose": {
-          "eye_l2.lid": -16
+          "eye_l2.lid_up": -25,
+          "eye_l2.lid_low": -16
         }
       },
       {
@@ -268,20 +279,21 @@
         "at": 1.16,
         "ease": "out",
         "pose": {
-          "eye_r3.lid": -16
+          "eye_r3.lid_up": -25,
+          "eye_r3.lid_low": -16
         }
       },
       {
         "at": 1.2,
         "pose": {
-          "arm_l1.yaw": 20,
-          "arm_l1.pitch": -57,
-          "arm_l1.bend_a": 67,
-          "arm_l1.bend_b": 36,
-          "arm_l1.bend_c": 71,
-          "arm_l1.side_a": -50,
-          "arm_l1.side_b": -45,
-          "arm_l1.side_c": -21
+          "arm_l1.yaw": 77,
+          "arm_l1.pitch": -50,
+          "arm_l1.bend_a": 8,
+          "arm_l1.bend_b": 40,
+          "arm_l1.bend_c": 30,
+          "arm_l1.side_a": -101,
+          "arm_l1.side_b": -36,
+          "arm_l1.side_c": -61
         }
       },
       {
@@ -294,13 +306,15 @@
       {
         "at": 1.25,
         "pose": {
-          "eye_r2.lid": 104
+          "eye_r2.lid_up": 28,
+          "eye_r2.lid_low": 46
         }
       },
       {
         "at": 1.35,
         "pose": {
-          "eye_l3.lid": 104
+          "eye_l3.lid_up": 28,
+          "eye_l3.lid_low": 46
         }
       },
       {
@@ -314,126 +328,139 @@
         "at": 1.41,
         "ease": "out",
         "pose": {
-          "eye_r2.lid": -16
+          "eye_r2.lid_up": -25,
+          "eye_r2.lid_low": -16
         }
       },
       {
         "at": 1.51,
         "ease": "out",
         "pose": {
-          "eye_l3.lid": -16
+          "eye_l3.lid_up": -25,
+          "eye_l3.lid_low": -16
         }
       },
       {
         "at": 1.6,
         "pose": {
-          "eye_l4.lid": 104
+          "eye_l4.lid_up": 28,
+          "eye_l4.lid_low": 46
         }
       },
       {
         "at": 1.7,
         "pose": {
-          "arm_r2.yaw": -52,
-          "arm_r2.pitch": -90,
-          "arm_r2.bend_a": 140,
-          "arm_r2.bend_b": 59,
-          "arm_r2.bend_c": -34,
-          "arm_r2.side_a": 65,
-          "arm_r2.side_b": 43,
-          "arm_r2.side_c": 8,
+          "arm_r2.yaw": 52,
+          "arm_r2.pitch": -56,
+          "arm_r2.bend_a": 12,
+          "arm_r2.bend_b": 68,
+          "arm_r2.bend_c": -20,
+          "arm_r2.side_a": -129,
+          "arm_r2.side_b": -87,
+          "arm_r2.side_c": 39,
           "arm_r2.reach": 0
         }
       },
       {
         "at": 1.75,
         "pose": {
-          "eye_r6.lid": 104
+          "eye_r6.lid_up": 28,
+          "eye_r6.lid_low": 46
         }
       },
       {
         "at": 1.76,
         "ease": "out",
         "pose": {
-          "eye_l4.lid": -16
+          "eye_l4.lid_up": -25,
+          "eye_l4.lid_low": -16
         }
       },
       {
         "at": 1.85,
         "pose": {
-          "eye_r5.lid": 104
+          "eye_r5.lid_up": 28,
+          "eye_r5.lid_low": 46
         }
       },
       {
         "at": 1.91,
         "ease": "out",
         "pose": {
-          "eye_r6.lid": -16
+          "eye_r6.lid_up": -25,
+          "eye_r6.lid_low": -16
         }
       },
       {
         "at": 2,
         "pose": {
-          "eye_l6.lid": 104
+          "eye_l6.lid_up": 28,
+          "eye_l6.lid_low": 46
         }
       },
       {
         "at": 2.0100000000000002,
         "ease": "out",
         "pose": {
-          "eye_r5.lid": -16
+          "eye_r5.lid_up": -25,
+          "eye_r5.lid_low": -16
         }
       },
       {
         "at": 2.15,
         "pose": {
-          "eye_r4.lid": 104
+          "eye_r4.lid_up": 28,
+          "eye_r4.lid_low": 46
         }
       },
       {
         "at": 2.15,
         "pose": {
-          "arm_r1.yaw": 20,
-          "arm_r1.pitch": -57,
-          "arm_r1.bend_a": 67,
-          "arm_r1.bend_b": 36,
-          "arm_r1.bend_c": 71,
-          "arm_r1.side_a": -50,
-          "arm_r1.side_b": -45,
-          "arm_r1.side_c": -21
+          "arm_r1.yaw": 77,
+          "arm_r1.pitch": -50,
+          "arm_r1.bend_a": 8,
+          "arm_r1.bend_b": 40,
+          "arm_r1.bend_c": 30,
+          "arm_r1.side_a": -101,
+          "arm_r1.side_b": -36,
+          "arm_r1.side_c": -61
         }
       },
       {
         "at": 2.16,
         "ease": "out",
         "pose": {
-          "eye_l6.lid": -16
+          "eye_l6.lid_up": -25,
+          "eye_l6.lid_low": -16
         }
       },
       {
         "at": 2.25,
         "ease": "inOut",
         "pose": {
-          "arm_l1.yaw": 15,
+          "arm_l1.yaw": 37,
           "arm_l1.pitch": -10,
-          "arm_l1.bend_a": -41,
-          "arm_l1.bend_b": -53,
-          "arm_l1.bend_c": -2,
-          "arm_l1.side_a": 5,
-          "arm_l1.side_b": -3,
-          "arm_l1.side_c": 33
+          "arm_l1.bend_a": -40,
+          "arm_l1.bend_b": -43,
+          "arm_l1.bend_c": -13,
+          "arm_l1.side_a": 3,
+          "arm_l1.side_b": -12,
+          "arm_l1.side_c": 47
         }
       },
       {
         "at": 2.3,
         "pose": {
-          "eye_l5.lid": 104
+          "eye_l5.lid_up": 28,
+          "eye_l5.lid_low": 46
         }
       },
       {
         "at": 2.31,
         "ease": "out",
         "pose": {
-          "eye_r4.lid": -16
+          "eye_r4.lid_up": -25,
+          "eye_r4.lid_low": -16
         }
       },
       {
@@ -447,34 +474,35 @@
         "at": 2.46,
         "ease": "out",
         "pose": {
-          "eye_l5.lid": -16
+          "eye_l5.lid_up": -25,
+          "eye_l5.lid_low": -16
         }
       },
       {
         "at": 2.7,
         "pose": {
-          "arm_l2.yaw": -52,
-          "arm_l2.pitch": -90,
-          "arm_l2.bend_a": 140,
-          "arm_l2.bend_b": 59,
-          "arm_l2.bend_c": -34,
-          "arm_l2.side_a": 65,
-          "arm_l2.side_b": 43,
-          "arm_l2.side_c": 8
+          "arm_l2.yaw": 52,
+          "arm_l2.pitch": -56,
+          "arm_l2.bend_a": 12,
+          "arm_l2.bend_b": 68,
+          "arm_l2.bend_c": -20,
+          "arm_l2.side_a": -129,
+          "arm_l2.side_b": -87,
+          "arm_l2.side_c": 39
         }
       },
       {
         "at": 2.75,
         "ease": "inOut",
         "pose": {
-          "arm_r2.yaw": 17,
-          "arm_r2.pitch": -24,
-          "arm_r2.bend_a": -28,
-          "arm_r2.bend_b": -63,
-          "arm_r2.bend_c": 31,
-          "arm_r2.side_a": -13,
-          "arm_r2.side_b": 23,
-          "arm_r2.side_c": 46,
+          "arm_r2.yaw": 34,
+          "arm_r2.pitch": -19,
+          "arm_r2.bend_a": -31,
+          "arm_r2.bend_b": -61,
+          "arm_r2.bend_c": 28,
+          "arm_r2.side_a": -23,
+          "arm_r2.side_b": 26,
+          "arm_r2.side_c": 44,
           "arm_r2.reach": 0.75,
           "arm_r2.turn": 180,
           "arm_r2.dist": 1.3,
@@ -486,42 +514,42 @@
         "at": 3.2,
         "ease": "inOut",
         "pose": {
-          "arm_r1.yaw": 6,
-          "arm_r1.pitch": -1,
-          "arm_r1.bend_a": -46,
-          "arm_r1.bend_b": -34,
-          "arm_r1.bend_c": -43,
-          "arm_r1.side_a": -12,
-          "arm_r1.side_b": 5,
-          "arm_r1.side_c": 29
+          "arm_r1.yaw": 40,
+          "arm_r1.pitch": -6,
+          "arm_r1.bend_a": -42,
+          "arm_r1.bend_b": -25,
+          "arm_r1.bend_c": -53,
+          "arm_r1.side_a": -40,
+          "arm_r1.side_b": 33,
+          "arm_r1.side_c": 2
         }
       },
       {
         "at": 3.2,
         "pose": {
-          "plate_*.open": 12,
-          "tooth_*.open": 0.2
+          "crown_*.open": 12,
+          "jaw_*.open": 0.2
         }
       },
       {
         "at": 3.6,
         "pose": {
-          "plate_*.open": 0,
-          "tooth_*.open": 0
+          "crown_*.open": 0,
+          "jaw_*.open": 0
         }
       },
       {
         "at": 3.75,
         "ease": "inOut",
         "pose": {
-          "arm_l2.yaw": -31,
-          "arm_l2.pitch": -24,
-          "arm_l2.bend_a": -56,
-          "arm_l2.bend_b": -28,
-          "arm_l2.bend_c": 94,
-          "arm_l2.side_a": 50,
-          "arm_l2.side_b": -45,
-          "arm_l2.side_c": -7
+          "arm_l2.yaw": -14,
+          "arm_l2.pitch": -13,
+          "arm_l2.bend_a": -66,
+          "arm_l2.bend_b": -20,
+          "arm_l2.bend_c": 67,
+          "arm_l2.side_a": 43,
+          "arm_l2.side_b": -25,
+          "arm_l2.side_c": -35
         }
       }
     ],
@@ -546,39 +574,39 @@
           "arm_*2.wave": 9,
           "arm_*3.wave": 4,
           "arm_*4.wave": 4,
-          "barbel_*.wave": 14,
-          "arm_l1.yaw": 15,
+          "feeler_*.wave": 14,
+          "arm_l1.yaw": 37,
           "arm_l1.pitch": -10,
-          "arm_l1.bend_a": -41,
-          "arm_l1.bend_b": -53,
-          "arm_l1.bend_c": -2,
-          "arm_l1.side_a": 5,
-          "arm_l1.side_b": -3,
-          "arm_l1.side_c": 33,
-          "arm_r1.yaw": 6,
-          "arm_r1.pitch": -1,
-          "arm_r1.bend_a": -46,
-          "arm_r1.bend_b": -34,
-          "arm_r1.bend_c": -43,
-          "arm_r1.side_a": -12,
-          "arm_r1.side_b": 5,
-          "arm_r1.side_c": 29,
-          "arm_l2.yaw": -31,
-          "arm_l2.pitch": -24,
-          "arm_l2.bend_a": -56,
-          "arm_l2.bend_b": -28,
-          "arm_l2.bend_c": 94,
-          "arm_l2.side_a": 50,
-          "arm_l2.side_b": -45,
-          "arm_l2.side_c": -7,
-          "arm_r2.yaw": 17,
-          "arm_r2.pitch": -24,
-          "arm_r2.bend_a": -28,
-          "arm_r2.bend_b": -63,
-          "arm_r2.bend_c": 31,
-          "arm_r2.side_a": -13,
-          "arm_r2.side_b": 23,
-          "arm_r2.side_c": 46,
+          "arm_l1.bend_a": -40,
+          "arm_l1.bend_b": -43,
+          "arm_l1.bend_c": -13,
+          "arm_l1.side_a": 3,
+          "arm_l1.side_b": -12,
+          "arm_l1.side_c": 47,
+          "arm_r1.yaw": 40,
+          "arm_r1.pitch": -6,
+          "arm_r1.bend_a": -42,
+          "arm_r1.bend_b": -25,
+          "arm_r1.bend_c": -53,
+          "arm_r1.side_a": -40,
+          "arm_r1.side_b": 33,
+          "arm_r1.side_c": 2,
+          "arm_l2.yaw": -14,
+          "arm_l2.pitch": -13,
+          "arm_l2.bend_a": -66,
+          "arm_l2.bend_b": -20,
+          "arm_l2.bend_c": 67,
+          "arm_l2.side_a": 43,
+          "arm_l2.side_b": -25,
+          "arm_l2.side_c": -35,
+          "arm_r2.yaw": 34,
+          "arm_r2.pitch": -19,
+          "arm_r2.bend_a": -31,
+          "arm_r2.bend_b": -61,
+          "arm_r2.bend_c": 28,
+          "arm_r2.side_a": -23,
+          "arm_r2.side_b": 26,
+          "arm_r2.side_c": 44,
           "arm_r2.reach": 0.75,
           "arm_r2.turn": 180,
           "arm_r2.dist": 1.3,
@@ -602,39 +630,39 @@
           "arm_*2.wave": 3,
           "arm_*3.wave": 4,
           "arm_*4.wave": 4,
-          "barbel_*.wave": 14,
-          "arm_l1.yaw": 15,
+          "feeler_*.wave": 14,
+          "arm_l1.yaw": 37,
           "arm_l1.pitch": -10,
-          "arm_l1.bend_a": -41,
-          "arm_l1.bend_b": -53,
-          "arm_l1.bend_c": -2,
-          "arm_l1.side_a": 5,
-          "arm_l1.side_b": -3,
-          "arm_l1.side_c": 33,
-          "arm_r1.yaw": 6,
-          "arm_r1.pitch": -1,
-          "arm_r1.bend_a": -46,
-          "arm_r1.bend_b": -34,
-          "arm_r1.bend_c": -43,
-          "arm_r1.side_a": -12,
-          "arm_r1.side_b": 5,
-          "arm_r1.side_c": 29,
-          "arm_l2.yaw": -31,
-          "arm_l2.pitch": -24,
-          "arm_l2.bend_a": -56,
-          "arm_l2.bend_b": -28,
-          "arm_l2.bend_c": 94,
-          "arm_l2.side_a": 50,
-          "arm_l2.side_b": -45,
-          "arm_l2.side_c": -7,
-          "arm_r2.yaw": 17,
-          "arm_r2.pitch": -24,
-          "arm_r2.bend_a": -28,
-          "arm_r2.bend_b": -63,
-          "arm_r2.bend_c": 31,
-          "arm_r2.side_a": -13,
-          "arm_r2.side_b": 23,
-          "arm_r2.side_c": 46,
+          "arm_l1.bend_a": -40,
+          "arm_l1.bend_b": -43,
+          "arm_l1.bend_c": -13,
+          "arm_l1.side_a": 3,
+          "arm_l1.side_b": -12,
+          "arm_l1.side_c": 47,
+          "arm_r1.yaw": 40,
+          "arm_r1.pitch": -6,
+          "arm_r1.bend_a": -42,
+          "arm_r1.bend_b": -25,
+          "arm_r1.bend_c": -53,
+          "arm_r1.side_a": -40,
+          "arm_r1.side_b": 33,
+          "arm_r1.side_c": 2,
+          "arm_l2.yaw": -14,
+          "arm_l2.pitch": -13,
+          "arm_l2.bend_a": -66,
+          "arm_l2.bend_b": -20,
+          "arm_l2.bend_c": 67,
+          "arm_l2.side_a": 43,
+          "arm_l2.side_b": -25,
+          "arm_l2.side_c": -35,
+          "arm_r2.yaw": 34,
+          "arm_r2.pitch": -19,
+          "arm_r2.bend_a": -31,
+          "arm_r2.bend_b": -61,
+          "arm_r2.bend_c": 28,
+          "arm_r2.side_a": -23,
+          "arm_r2.side_b": 26,
+          "arm_r2.side_c": 44,
           "arm_r2.reach": 0,
           "arm_r2.turn": 180,
           "arm_r2.dist": 1.3,
@@ -663,45 +691,46 @@
           "arm_*2.wave": 4,
           "arm_*3.wave": 4,
           "arm_*4.wave": 4,
-          "barbel_*.wave": 14,
-          "arm_l1.yaw": 39,
-          "arm_l1.pitch": -55,
-          "arm_l1.bend_a": 42,
-          "arm_l1.bend_b": 40,
-          "arm_l1.bend_c": 51,
-          "arm_l1.side_a": -51,
-          "arm_l1.side_b": -76,
-          "arm_l1.side_c": 7,
-          "arm_r1.yaw": 39,
-          "arm_r1.pitch": -55,
-          "arm_r1.bend_a": 42,
-          "arm_r1.bend_b": 40,
-          "arm_r1.bend_c": 51,
-          "arm_r1.side_a": -51,
-          "arm_r1.side_b": -76,
-          "arm_r1.side_c": 7,
-          "arm_l2.yaw": 64,
-          "arm_l2.pitch": -57,
-          "arm_l2.bend_a": -16,
-          "arm_l2.bend_b": 48,
-          "arm_l2.bend_c": 5,
-          "arm_l2.side_a": -119,
-          "arm_l2.side_b": -115,
-          "arm_l2.side_c": 38,
-          "arm_r2.yaw": 64,
-          "arm_r2.pitch": -57,
-          "arm_r2.bend_a": -16,
-          "arm_r2.bend_b": 48,
-          "arm_r2.bend_c": 5,
-          "arm_r2.side_a": -119,
-          "arm_r2.side_b": -115,
-          "arm_r2.side_c": 38,
+          "feeler_*.wave": 14,
+          "arm_l1.yaw": 41,
+          "arm_l1.pitch": -77,
+          "arm_l1.bend_a": 86,
+          "arm_l1.bend_b": 16,
+          "arm_l1.bend_c": 83,
+          "arm_l1.side_a": -18,
+          "arm_l1.side_b": -87,
+          "arm_l1.side_c": 31,
+          "arm_r1.yaw": 41,
+          "arm_r1.pitch": -77,
+          "arm_r1.bend_a": 86,
+          "arm_r1.bend_b": 16,
+          "arm_r1.bend_c": 83,
+          "arm_r1.side_a": -18,
+          "arm_r1.side_b": -87,
+          "arm_r1.side_c": 31,
+          "arm_l2.yaw": 80,
+          "arm_l2.pitch": -42,
+          "arm_l2.bend_a": -39,
+          "arm_l2.bend_b": 76,
+          "arm_l2.bend_c": -17,
+          "arm_l2.side_a": -120,
+          "arm_l2.side_b": -107,
+          "arm_l2.side_c": 14,
+          "arm_r2.yaw": 80,
+          "arm_r2.pitch": -42,
+          "arm_r2.bend_a": -39,
+          "arm_r2.bend_b": 76,
+          "arm_r2.bend_c": -17,
+          "arm_r2.side_a": -120,
+          "arm_r2.side_b": -107,
+          "arm_r2.side_c": 14,
           "arm_r2.reach": 0,
           "body.y": 0.9,
           "body.z": -0.6,
           "crown.focus": 0,
           "crown.pitch": -8,
-          "eye_*.lid": -14
+          "eye_*.lid_up": -24,
+          "eye_*.lid_low": -15
         }
       }
     ],
@@ -721,40 +750,41 @@
           "arm_*2.wave": 1,
           "arm_*3.wave": 1,
           "arm_*4.wave": 1,
-          "barbel_*.wave": 14,
+          "feeler_*.wave": 14,
+          "arm_*2.stretch": 0.9,
           "life": 0.35,
-          "arm_l1.yaw": -8,
-          "arm_l1.pitch": -50,
-          "arm_l1.bend_a": -5,
-          "arm_l1.bend_b": 34,
-          "arm_l1.bend_c": 188,
-          "arm_l1.side_a": 22,
-          "arm_l1.side_b": -44,
-          "arm_l1.side_c": -79,
-          "arm_r1.yaw": 20,
+          "arm_l1.yaw": 41,
+          "arm_l1.pitch": -26,
+          "arm_l1.bend_a": -43,
+          "arm_l1.bend_b": 30,
+          "arm_l1.bend_c": 96,
+          "arm_l1.side_a": -10,
+          "arm_l1.side_b": -30,
+          "arm_l1.side_c": -125,
+          "arm_r1.yaw": 41,
           "arm_r1.pitch": -38,
-          "arm_r1.bend_a": -13,
-          "arm_r1.bend_b": -49,
-          "arm_r1.bend_c": -55,
-          "arm_r1.side_a": -29,
-          "arm_r1.side_b": 48,
-          "arm_r1.side_c": 109,
+          "arm_r1.bend_a": -12,
+          "arm_r1.bend_b": -42,
+          "arm_r1.bend_c": -38,
+          "arm_r1.side_a": -28,
+          "arm_r1.side_b": 37,
+          "arm_r1.side_c": 92,
           "arm_l2.yaw": -77,
-          "arm_l2.pitch": -45,
-          "arm_l2.bend_a": -41,
-          "arm_l2.bend_b": -3,
-          "arm_l2.bend_c": 67,
-          "arm_l2.side_a": -40,
-          "arm_l2.side_b": 65,
-          "arm_l2.side_c": -41,
-          "arm_r2.yaw": 26,
-          "arm_r2.pitch": -35,
-          "arm_r2.bend_a": -65,
-          "arm_r2.bend_b": 32,
-          "arm_r2.bend_c": 5,
-          "arm_r2.side_a": 0,
-          "arm_r2.side_b": 10,
-          "arm_r2.side_c": 84
+          "arm_l2.pitch": -36,
+          "arm_l2.bend_a": -65,
+          "arm_l2.bend_b": 30,
+          "arm_l2.bend_c": 35,
+          "arm_l2.side_a": -15,
+          "arm_l2.side_b": 6,
+          "arm_l2.side_c": 39,
+          "arm_r2.yaw": 7,
+          "arm_r2.pitch": -48,
+          "arm_r2.bend_a": -32,
+          "arm_r2.bend_b": -16,
+          "arm_r2.bend_c": 25,
+          "arm_r2.side_a": 29,
+          "arm_r2.side_b": -44,
+          "arm_r2.side_c": 141
         }
       }
     ]
@@ -774,14 +804,15 @@
       {
         "at": 0.5,
         "pose": {
-          "eye_*.lid": -18,
-          "plate_*.open": 14
+          "eye_*.lid_up": -26,
+          "eye_*.lid_low": -17,
+          "crown_*.open": 14
         }
       },
       {
         "at": 0.8,
         "pose": {
-          "plate_*.open": 0
+          "crown_*.open": 0
         }
       }
     ]
@@ -795,21 +826,21 @@
         "at": 0.18,
         "ease": "out",
         "pose": {
-          "arm_l1.bend_c": -92,
+          "arm_l1.bend_c": -103,
           "arm_l1.lag": 1
         }
       },
       {
         "at": 0.75,
         "pose": {
-          "arm_l1.yaw": -40,
-          "arm_l1.pitch": 46,
-          "arm_l1.bend_a": -86,
-          "arm_l1.bend_b": 13,
-          "arm_l1.bend_c": -63,
-          "arm_l1.side_a": -1,
-          "arm_l1.side_b": -42,
-          "arm_l1.side_c": -10,
+          "arm_l1.yaw": -3,
+          "arm_l1.pitch": 23,
+          "arm_l1.bend_a": -50,
+          "arm_l1.bend_b": -10,
+          "arm_l1.bend_c": -38,
+          "arm_l1.side_a": -34,
+          "arm_l1.side_b": -36,
+          "arm_l1.side_c": -14,
           "body.x": 0.3,
           "body.y": -1.7,
           "body.z": 1,
@@ -824,14 +855,14 @@
       {
         "at": 1.16,
         "pose": {
-          "arm_l1.yaw": -44,
-          "arm_l1.pitch": 60,
-          "arm_l1.bend_a": -91,
-          "arm_l1.bend_b": 22,
-          "arm_l1.bend_c": -87,
-          "arm_l1.side_a": -6,
-          "arm_l1.side_b": -45,
-          "arm_l1.side_c": 2,
+          "arm_l1.yaw": -16,
+          "arm_l1.pitch": 46,
+          "arm_l1.bend_a": -71,
+          "arm_l1.bend_b": 12,
+          "arm_l1.bend_c": -77,
+          "arm_l1.side_a": -24,
+          "arm_l1.side_b": -48,
+          "arm_l1.side_c": -9,
           "body.x": 0.3,
           "body.y": -1.7,
           "body.z": 1,
@@ -843,14 +874,14 @@
       {
         "at": 1.42,
         "pose": {
-          "arm_l1.yaw": -4,
-          "arm_l1.pitch": -16,
-          "arm_l1.bend_a": -55,
-          "arm_l1.bend_b": 59,
-          "arm_l1.bend_c": -6,
-          "arm_l1.side_a": 25,
-          "arm_l1.side_b": -21,
-          "arm_l1.side_c": 39,
+          "arm_l1.yaw": 23,
+          "arm_l1.pitch": -22,
+          "arm_l1.bend_a": -43,
+          "arm_l1.bend_b": 44,
+          "arm_l1.bend_c": 9,
+          "arm_l1.side_a": 15,
+          "arm_l1.side_b": -24,
+          "arm_l1.side_c": 32,
           "body.yaw": 4,
           "arm_l1.tense": 1.8,
           "arm_l1.lag": 0.6,
@@ -860,14 +891,14 @@
       {
         "at": 1.6,
         "pose": {
-          "arm_l1.yaw": 36,
-          "arm_l1.pitch": -45,
-          "arm_l1.bend_a": -26,
-          "arm_l1.bend_b": 54,
-          "arm_l1.bend_c": 25,
-          "arm_l1.side_a": 25,
-          "arm_l1.side_b": -13,
-          "arm_l1.side_c": 36,
+          "arm_l1.yaw": 62,
+          "arm_l1.pitch": -41,
+          "arm_l1.bend_a": -24,
+          "arm_l1.bend_b": 38,
+          "arm_l1.bend_c": 39,
+          "arm_l1.side_a": 15,
+          "arm_l1.side_b": -20,
+          "arm_l1.side_c": 33,
           "body.yaw": -10,
           "body.roll": 4
         }
@@ -875,14 +906,14 @@
       {
         "at": 1.8,
         "pose": {
-          "arm_l1.yaw": 93,
+          "arm_l1.yaw": 106,
           "arm_l1.pitch": -26,
-          "arm_l1.bend_a": -40,
-          "arm_l1.bend_b": 62,
-          "arm_l1.bend_c": -31,
-          "arm_l1.side_a": 20,
-          "arm_l1.side_b": -2,
-          "arm_l1.side_c": 8,
+          "arm_l1.bend_a": -37,
+          "arm_l1.bend_b": 55,
+          "arm_l1.bend_c": -27,
+          "arm_l1.side_a": 12,
+          "arm_l1.side_b": 8,
+          "arm_l1.side_c": 3,
           "body.yaw": -18,
           "body.roll": 8,
           "arm_l1.lag": 0.6
@@ -892,14 +923,14 @@
         "at": 2.1,
         "ease": "out",
         "pose": {
-          "arm_l1.yaw": 82,
-          "arm_l1.pitch": -24,
-          "arm_l1.bend_a": -2,
-          "arm_l1.bend_b": -15,
-          "arm_l1.bend_c": 0,
-          "arm_l1.side_a": 69,
-          "arm_l1.side_b": -34,
-          "arm_l1.side_c": 118,
+          "arm_l1.yaw": 98,
+          "arm_l1.pitch": 15,
+          "arm_l1.bend_a": -74,
+          "arm_l1.bend_b": 71,
+          "arm_l1.bend_c": -74,
+          "arm_l1.side_a": 56,
+          "arm_l1.side_b": -12,
+          "arm_l1.side_c": 75,
           "arm_l1.tense": 1,
           "body.x": 0.3,
           "body.y": -1.7,
@@ -964,14 +995,14 @@
       {
         "at": 0.35,
         "pose": {
-          "arm_r1.yaw": 17,
-          "arm_r1.pitch": 14,
-          "arm_r1.bend_a": -23,
-          "arm_r1.bend_b": -140,
+          "arm_r1.yaw": 38,
+          "arm_r1.pitch": -14,
+          "arm_r1.bend_a": 25,
+          "arm_r1.bend_b": -170,
           "arm_r1.bend_c": 58,
-          "arm_r1.side_a": 35,
-          "arm_r1.side_b": 122,
-          "arm_r1.side_c": -87,
+          "arm_r1.side_a": 22,
+          "arm_r1.side_b": 104,
+          "arm_r1.side_c": -56,
           "arm_r1.wave": 14,
           "arm_r1.lag": 1.4,
           "arm_l1.lag": 1.2
@@ -980,14 +1011,14 @@
       {
         "at": 0.6,
         "pose": {
-          "arm_l1.yaw": -42,
-          "arm_l1.pitch": 24,
-          "arm_l1.bend_a": -49,
-          "arm_l1.bend_b": -17,
-          "arm_l1.bend_c": -15,
-          "arm_l1.side_a": 63,
-          "arm_l1.side_b": 0,
-          "arm_l1.side_c": 64,
+          "arm_l1.yaw": 13,
+          "arm_l1.pitch": 10,
+          "arm_l1.bend_a": -33,
+          "arm_l1.bend_b": -42,
+          "arm_l1.bend_c": 11,
+          "arm_l1.side_a": -4,
+          "arm_l1.side_b": 20,
+          "arm_l1.side_c": 56,
           "body.x": 0,
           "body.y": -2,
           "body.z": 1.3,
@@ -1003,14 +1034,14 @@
         "at": 0.95,
         "pose": {
           "arm_l1.tense": 1,
-          "arm_l1.yaw": -16,
-          "arm_l1.pitch": 4,
-          "arm_l1.bend_a": -39,
-          "arm_l1.bend_b": -39,
-          "arm_l1.bend_c": -16,
-          "arm_l1.side_a": 57,
-          "arm_l1.side_b": 31,
-          "arm_l1.side_c": 66,
+          "arm_l1.yaw": 30,
+          "arm_l1.pitch": -10,
+          "arm_l1.bend_a": -15,
+          "arm_l1.bend_b": -55,
+          "arm_l1.bend_c": 9,
+          "arm_l1.side_a": 0,
+          "arm_l1.side_b": 68,
+          "arm_l1.side_c": 26,
           "arm_l1.turn": 165,
           "arm_l1.dist": 0.6,
           "arm_l1.height": 1.15,
@@ -1051,14 +1082,14 @@
       {
         "at": 1.6,
         "pose": {
-          "arm_l1.yaw": -16,
-          "arm_l1.pitch": 4,
-          "arm_l1.bend_a": -39,
-          "arm_l1.bend_b": -39,
-          "arm_l1.bend_c": -16,
-          "arm_l1.side_a": 57,
-          "arm_l1.side_b": 31,
-          "arm_l1.side_c": 66,
+          "arm_l1.yaw": 30,
+          "arm_l1.pitch": -10,
+          "arm_l1.bend_a": -15,
+          "arm_l1.bend_b": -55,
+          "arm_l1.bend_c": 9,
+          "arm_l1.side_a": 0,
+          "arm_l1.side_b": 68,
+          "arm_l1.side_c": 26,
           "arm_l1.turn": 165,
           "arm_l1.dist": 0.45,
           "arm_l1.height": 1.15,
@@ -1121,14 +1152,14 @@
         "at": 0.75,
         "ease": "inOut",
         "pose": {
-          "arm_l1.yaw": -26,
-          "arm_l1.pitch": 31,
-          "arm_l1.bend_a": -21,
-          "arm_l1.bend_b": 17,
-          "arm_l1.bend_c": -60,
-          "arm_l1.side_a": 58,
-          "arm_l1.side_b": 53,
-          "arm_l1.side_c": 85,
+          "arm_l1.yaw": 24,
+          "arm_l1.pitch": 7,
+          "arm_l1.bend_a": 8,
+          "arm_l1.bend_b": -29,
+          "arm_l1.bend_c": -44,
+          "arm_l1.side_a": -1,
+          "arm_l1.side_b": 88,
+          "arm_l1.side_c": 37,
           "arm_l1.wrap": 1,
           "arm_l1.reach": 0,
           "body.y": -0.4,
@@ -1150,20 +1181,20 @@
           "crown.roll": 17,
           "body.roll": 7,
           "life": 0.3,
-          "plate_*.open": 10
+          "crown_*.open": 10
         }
       },
       {
         "at": 1.4,
         "pose": {
-          "arm_l1.yaw": -26,
-          "arm_l1.pitch": 31,
-          "arm_l1.bend_a": -21,
-          "arm_l1.bend_b": 17,
-          "arm_l1.bend_c": -60,
-          "arm_l1.side_a": 58,
-          "arm_l1.side_b": 53,
-          "arm_l1.side_c": 85,
+          "arm_l1.yaw": 24,
+          "arm_l1.pitch": 7,
+          "arm_l1.bend_a": 8,
+          "arm_l1.bend_b": -29,
+          "arm_l1.bend_c": -44,
+          "arm_l1.side_a": -1,
+          "arm_l1.side_b": 88,
+          "arm_l1.side_c": 37,
           "crown.roll": 17,
           "body.roll": 7
         }
@@ -1171,14 +1202,14 @@
       {
         "at": 1.68,
         "pose": {
-          "arm_l1.yaw": -32,
-          "arm_l1.pitch": 52,
-          "arm_l1.bend_a": -32,
-          "arm_l1.bend_b": -42,
-          "arm_l1.bend_c": -117,
-          "arm_l1.side_a": 33,
-          "arm_l1.side_b": 17,
-          "arm_l1.side_c": -26,
+          "arm_l1.yaw": -1,
+          "arm_l1.pitch": 36,
+          "arm_l1.bend_a": -15,
+          "arm_l1.bend_b": -57,
+          "arm_l1.bend_c": -103,
+          "arm_l1.side_a": 18,
+          "arm_l1.side_b": -1,
+          "arm_l1.side_c": -51,
           "crown.roll": 4,
           "body.roll": -6,
           "body.yaw": 14,
@@ -1189,14 +1220,14 @@
         "at": 1.86,
         "ease": "in",
         "pose": {
-          "arm_l1.yaw": 8,
-          "arm_l1.pitch": 4,
-          "arm_l1.bend_a": 8,
-          "arm_l1.bend_b": -60,
-          "arm_l1.bend_c": 27,
-          "arm_l1.side_a": 72,
-          "arm_l1.side_b": -14,
-          "arm_l1.side_c": 34,
+          "arm_l1.yaw": 38,
+          "arm_l1.pitch": -16,
+          "arm_l1.bend_a": 35,
+          "arm_l1.bend_b": -80,
+          "arm_l1.bend_c": 50,
+          "arm_l1.side_a": 46,
+          "arm_l1.side_b": -9,
+          "arm_l1.side_c": 29,
           "body.yaw": -12,
           "body.roll": 5,
           "body.z": 1.4,
@@ -1215,14 +1246,14 @@
         "at": 2.15,
         "ease": "out",
         "pose": {
-          "arm_l1.yaw": 61,
-          "arm_l1.pitch": -32,
-          "arm_l1.bend_a": 3,
-          "arm_l1.bend_b": -50,
-          "arm_l1.bend_c": -8,
-          "arm_l1.side_a": 26,
-          "arm_l1.side_b": 24,
-          "arm_l1.side_c": -12,
+          "arm_l1.yaw": 49,
+          "arm_l1.pitch": -52,
+          "arm_l1.bend_a": 27,
+          "arm_l1.bend_b": -71,
+          "arm_l1.bend_c": 7,
+          "arm_l1.side_a": 73,
+          "arm_l1.side_b": -55,
+          "arm_l1.side_c": 56,
           "body.yaw": -16,
           "body.y": -0.7,
           "arm_l1.lag": 1.4
@@ -1267,13 +1298,13 @@
         "at": 0.8,
         "ease": "out",
         "pose": {
-          "arm_l1.yaw": -14,
-          "arm_l1.pitch": 26,
-          "arm_l1.bend_a": 24,
-          "arm_l1.bend_b": 52,
-          "arm_l1.bend_c": 88,
-          "arm_l1.side_a": 36,
-          "arm_l1.side_b": -10,
+          "arm_l1.yaw": 12,
+          "arm_l1.pitch": 6,
+          "arm_l1.bend_a": 53,
+          "arm_l1.bend_b": 18,
+          "arm_l1.bend_c": 124,
+          "arm_l1.side_a": 29,
+          "arm_l1.side_b": 7,
           "arm_l1.side_c": 10,
           "arm_l1.tip": 1,
           "arm_l1.turn": 0,
@@ -1303,14 +1334,14 @@
       {
         "at": 1.28,
         "pose": {
-          "arm_l1.yaw": -30,
-          "arm_l1.pitch": 43,
-          "arm_l1.bend_a": 7,
-          "arm_l1.bend_b": 79,
-          "arm_l1.bend_c": 36,
-          "arm_l1.side_a": 33,
-          "arm_l1.side_b": -22,
-          "arm_l1.side_c": -18,
+          "arm_l1.yaw": 1,
+          "arm_l1.pitch": 23,
+          "arm_l1.bend_a": 38,
+          "arm_l1.bend_b": 40,
+          "arm_l1.bend_c": 115,
+          "arm_l1.side_a": 27,
+          "arm_l1.side_b": -13,
+          "arm_l1.side_c": 24,
           "body.y": -0.3999999999999999,
           "body.pitch": -6,
           "body.z": 0,
@@ -1324,14 +1355,14 @@
         "at": 1.45,
         "ease": "in",
         "pose": {
-          "arm_l1.yaw": 13,
-          "arm_l1.pitch": 42,
-          "arm_l1.bend_a": -92,
-          "arm_l1.bend_b": 22,
-          "arm_l1.bend_c": -89,
-          "arm_l1.side_a": 90,
-          "arm_l1.side_b": -24,
-          "arm_l1.side_c": 23,
+          "arm_l1.yaw": 47,
+          "arm_l1.pitch": -7,
+          "arm_l1.bend_a": -11,
+          "arm_l1.bend_b": -73,
+          "arm_l1.bend_c": -1,
+          "arm_l1.side_a": 26,
+          "arm_l1.side_b": 9,
+          "arm_l1.side_c": -32,
           "arm_l1.tip": 1,
           "arm_l1.turn": 0,
           "arm_l1.dist": 0,
@@ -1360,7 +1391,7 @@
           "body.y": -1.15,
           "body.roll": -5,
           "body.pitch": 0,
-          "arm_l1.bend_b": 72
+          "arm_l1.bend_b": -23
         }
       },
       {
@@ -1368,7 +1399,7 @@
         "pose": {
           "body.y": -1.5,
           "body.roll": 0,
-          "arm_l1.bend_b": 22
+          "arm_l1.bend_b": -73
         }
       },
       {
@@ -1377,7 +1408,7 @@
           "body.y": -0.95,
           "body.roll": -8,
           "body.pitch": -4,
-          "arm_l1.bend_b": 92
+          "arm_l1.bend_b": -3
         }
       },
       {
@@ -1385,20 +1416,20 @@
         "pose": {
           "body.y": -1.4,
           "body.roll": -2,
-          "arm_l1.bend_b": 22
+          "arm_l1.bend_b": -73
         }
       },
       {
         "at": 2.92,
         "pose": {
-          "arm_l1.yaw": 13,
-          "arm_l1.pitch": 42,
-          "arm_l1.bend_a": -92,
-          "arm_l1.bend_b": 22,
-          "arm_l1.bend_c": -89,
-          "arm_l1.side_a": 90,
-          "arm_l1.side_b": -24,
-          "arm_l1.side_c": 23,
+          "arm_l1.yaw": 47,
+          "arm_l1.pitch": -7,
+          "arm_l1.bend_a": -11,
+          "arm_l1.bend_b": -73,
+          "arm_l1.bend_c": -1,
+          "arm_l1.side_a": 26,
+          "arm_l1.side_b": 9,
+          "arm_l1.side_c": -32,
           "arm_l1.tip": 1,
           "arm_l1.turn": 0,
           "arm_l1.dist": 0,
@@ -1469,17 +1500,18 @@
       {
         "at": 0.6,
         "pose": {
-          "ink.swell": 0.1,
-          "tooth_*.open": -0.04,
-          "siphon.out": 0.1,
-          "siphon.yaw": -20
+          "sac.swell": 0.1,
+          "jaw_*.open": -0.04,
+          "funnel.out": 0.1,
+          "funnel.yaw": -20,
+          "funnel_0*.pitch": -13
         }
       },
       {
         "at": 1,
         "pose": {
-          "siphon.yaw": 24,
-          "siphon.out": 0.22,
+          "funnel.yaw": 24,
+          "funnel.out": 0.22,
           "body.z": 0.7,
           "body.y": -0.8
         }
@@ -1487,17 +1519,17 @@
       {
         "at": 1.35,
         "pose": {
-          "ink.swell": 0.25,
-          "siphon.yaw": -34,
-          "siphon.pitch": 4
+          "sac.swell": 0.25,
+          "funnel.yaw": -34,
+          "funnel_0*.pitch": -11
         }
       },
       {
         "at": 1.75,
         "pose": {
-          "ink.swell": 0.25,
-          "siphon.out": 0.3,
-          "siphon.yaw": -36,
+          "sac.swell": 0.25,
+          "funnel.out": 0.3,
+          "funnel.yaw": -36,
           "body.z": 0.9,
           "body.pitch": -7,
           "life": 0.3
@@ -1510,14 +1542,14 @@
           "body.z": -1.1,
           "body.pitch": 9,
           "body.y": -0.7,
-          "ink.swell": 0.16,
+          "sac.swell": 0.16,
           "crown.pitch": -10
         }
       },
       {
         "at": 2.6,
         "pose": {
-          "siphon.yaw": -18,
+          "funnel.yaw": -18,
           "body.yaw": -8,
           "body.z": -0.8
         }
@@ -1525,21 +1557,22 @@
       {
         "at": 3.4,
         "pose": {
-          "siphon.yaw": 8,
+          "funnel.yaw": 8,
           "body.yaw": 2,
-          "ink.swell": 0
+          "sac.swell": 0
         }
       },
       {
         "at": 4.7,
         "pose": {
-          "siphon.yaw": 36,
+          "funnel_0*.pitch": -13,
+          "funnel.yaw": 36,
           "body.yaw": 12,
           "body.z": -0.8,
           "body.pitch": 8,
           "body.y": -0.7,
-          "ink.swell": -0.22,
-          "siphon.out": 0.3
+          "sac.swell": -0.22,
+          "funnel.out": 0.3
         }
       },
       {
@@ -1548,15 +1581,15 @@
         "pose": {
           "body.z": 0.3,
           "body.pitch": -3,
-          "siphon.out": 0.15
+          "funnel.out": 0.15
         }
       },
       {
         "at": 5.6,
         "pose": {
-          "siphon.out": -0.2,
-          "siphon.yaw": 10,
-          "tooth_*.open": 0.12,
+          "funnel.out": -0.2,
+          "funnel.yaw": 10,
+          "jaw_*.open": 0.12,
           "life": 1.6
         }
       }
@@ -1565,8 +1598,8 @@
       {
         "from": 1.85,
         "to": 4.8,
-        "bone": "siphon_tip",
-        "offset": [0, -1.14, 1.64],
+        "bone": "funnel_tip",
+        "offset": [0, -1.732, 1],
         "radius": 0.6,
         "damage": 5,
         "kind": "ink",
@@ -1575,8 +1608,8 @@
       {
         "from": 1.85,
         "to": 4.8,
-        "bone": "siphon_tip",
-        "offset": [0, -2.052, 2.952],
+        "bone": "funnel_tip",
+        "offset": [0, -3.1176, 1.8],
         "radius": 1.15,
         "damage": 5,
         "kind": "ink",
@@ -1585,8 +1618,8 @@
       {
         "from": 1.85,
         "to": 4.8,
-        "bone": "siphon_tip",
-        "offset": [0, -3.078, 4.428],
+        "bone": "funnel_tip",
+        "offset": [0, -4.6764, 2.7],
         "radius": 1.7000000000000002,
         "damage": 5,
         "kind": "ink",
@@ -1595,8 +1628,8 @@
       {
         "from": 1.85,
         "to": 4.8,
-        "bone": "siphon_tip",
-        "offset": [0, -4.218, 6.068],
+        "bone": "funnel_tip",
+        "offset": [0, -6.4084, 3.7],
         "radius": 2.25,
         "damage": 5,
         "kind": "ink",
@@ -1605,8 +1638,8 @@
       {
         "from": 1.85,
         "to": 4.8,
-        "bone": "siphon_tip",
-        "offset": [0, -5.13, 7.38],
+        "bone": "funnel_tip",
+        "offset": [0, -7.794, 4.5],
         "radius": 2.8000000000000003,
         "damage": 5,
         "kind": "ink",
@@ -1617,9 +1650,9 @@
       {
         "from": 0.6,
         "to": 1.85,
-        "bone": "siphon_tip",
-        "offset": [0, -3.1, 4.4],
-        "end": [0, -5.1, 7.4],
+        "bone": "funnel_tip",
+        "offset": [0, -4.7, 2.7],
+        "end": [0, -7.8, 4.5],
         "drop": true,
         "radius": 2
       }
@@ -1675,8 +1708,8 @@
           "body.y": 1.15,
           "body.pitch": -6,
           "crown.pitch": 14,
-          "arm_*3.stretch": 0.94,
-          "arm_*4.stretch": 0.94
+          "arm_*3.stretch": 0.97,
+          "arm_*4.stretch": 1.03
         }
       },
       {
@@ -1733,9 +1766,10 @@
         "at": 0.06,
         "ease": "snap",
         "pose": {
-          "eye_*.lid": -20,
-          "tooth_*.open": 0.25,
-          "plate_*.open": 30,
+          "eye_*.lid_up": -27,
+          "eye_*.lid_low": -18,
+          "jaw_*.open": 0.25,
+          "crown_*.open": 30,
           "life": 0
         }
       },
@@ -1754,7 +1788,7 @@
         "pose": {
           "body.y": -0.5,
           "crown.pitch": 8,
-          "tooth_*.open": 0.2
+          "jaw_*.open": 0.2
         }
       },
       {
@@ -1762,8 +1796,9 @@
         "pose": {
           "body.y": 0.1,
           "arm_*1.bend_c": 180,
-          "plate_*.open": 10,
-          "eye_*.lid": 30,
+          "crown_*.open": 10,
+          "eye_*.lid_up": -5,
+          "eye_*.lid_low": 8,
           "life": 1.8
         }
       }
@@ -1777,9 +1812,10 @@
         "at": 0.06,
         "ease": "snap",
         "pose": {
-          "eye_*.lid": -20,
-          "tooth_*.open": 0.25,
-          "plate_*.open": 30,
+          "eye_*.lid_up": -27,
+          "eye_*.lid_low": -18,
+          "jaw_*.open": 0.25,
+          "crown_*.open": 30,
           "life": 0
         }
       },
@@ -1798,7 +1834,7 @@
         "pose": {
           "body.y": -0.5,
           "crown.pitch": 8,
-          "tooth_*.open": 0.2
+          "jaw_*.open": 0.2
         }
       },
       {
@@ -1806,8 +1842,9 @@
         "pose": {
           "body.y": 0.1,
           "arm_*1.bend_c": 180,
-          "plate_*.open": 10,
-          "eye_*.lid": 30,
+          "crown_*.open": 10,
+          "eye_*.lid_up": -5,
+          "eye_*.lid_low": 8,
           "life": 1.8
         }
       }
@@ -1850,7 +1887,8 @@
           "crown.roll": 20,
           "body.pitch": 14,
           "body.y": -0.8,
-          "eye_*.lid": -18
+          "eye_*.lid_up": -26,
+          "eye_*.lid_low": -17
         }
       },
       {
@@ -1997,78 +2035,78 @@
       {
         "at": 0,
         "pose": {
-          "arm_l1.yaw": 24,
-          "arm_l1.pitch": -16,
-          "arm_l1.bend_a": 1,
-          "arm_l1.bend_b": 1,
-          "arm_l1.bend_c": -2,
-          "arm_l1.side_a": -35,
-          "arm_l1.side_b": -48,
-          "arm_l1.side_c": -50,
-          "arm_r1.yaw": 20,
-          "arm_r1.pitch": -22,
-          "arm_r1.bend_a": 12,
-          "arm_r1.bend_b": -11,
-          "arm_r1.bend_c": 5,
-          "arm_r1.side_a": -40,
-          "arm_r1.side_b": -53,
-          "arm_r1.side_c": -25,
-          "arm_l2.yaw": 30,
-          "arm_l2.pitch": -12,
-          "arm_l2.bend_a": 1,
-          "arm_l2.bend_b": -2,
+          "arm_l1.yaw": 17,
+          "arm_l1.pitch": -9,
+          "arm_l1.bend_a": -16,
+          "arm_l1.bend_b": 22,
+          "arm_l1.bend_c": -6,
+          "arm_l1.side_a": 4,
+          "arm_l1.side_b": -88,
+          "arm_l1.side_c": -8,
+          "arm_r1.yaw": 27,
+          "arm_r1.pitch": -26,
+          "arm_r1.bend_a": 14,
+          "arm_r1.bend_b": -13,
+          "arm_r1.bend_c": 14,
+          "arm_r1.side_a": -32,
+          "arm_r1.side_b": -52,
+          "arm_r1.side_c": -42,
+          "arm_l2.yaw": 37,
+          "arm_l2.pitch": -17,
+          "arm_l2.bend_a": 7,
+          "arm_l2.bend_b": -7,
           "arm_l2.bend_c": 3,
-          "arm_l2.side_a": -42,
-          "arm_l2.side_b": -43,
-          "arm_l2.side_c": -48,
-          "arm_r2.yaw": 22,
-          "arm_r2.pitch": -13,
-          "arm_r2.bend_a": 3,
-          "arm_r2.bend_b": -5,
-          "arm_r2.bend_c": 4,
-          "arm_r2.side_a": -40,
-          "arm_r2.side_b": -49,
-          "arm_r2.side_c": -35,
-          "arm_l3.yaw": 0,
-          "arm_l3.pitch": -24,
-          "arm_l3.bend_a": 8,
-          "arm_l3.bend_b": 1,
-          "arm_l3.bend_c": -19,
-          "arm_l3.side_a": -26,
-          "arm_l3.side_b": -82,
-          "arm_l3.side_c": -29,
-          "arm_r3.yaw": -9,
-          "arm_r3.pitch": -35,
-          "arm_r3.bend_a": 29,
-          "arm_r3.bend_b": -21,
-          "arm_r3.bend_c": 0,
-          "arm_r3.side_a": -26,
-          "arm_r3.side_b": -83,
-          "arm_r3.side_c": -23,
-          "arm_l4.yaw": 162,
-          "arm_l4.pitch": -130,
-          "arm_l4.bend_a": -23,
-          "arm_l4.bend_b": 3,
-          "arm_l4.bend_c": 28,
-          "arm_l4.side_a": 33,
-          "arm_l4.side_b": 58,
-          "arm_l4.side_c": 40,
-          "arm_r4.yaw": -50,
-          "arm_r4.pitch": -25,
-          "arm_r4.bend_a": -11,
-          "arm_r4.bend_b": 25,
-          "arm_r4.bend_c": 0,
-          "arm_r4.side_a": 5,
-          "arm_r4.side_b": -90,
-          "arm_r4.side_c": -9,
+          "arm_l2.side_a": -37,
+          "arm_l2.side_b": -60,
+          "arm_l2.side_c": -12,
+          "arm_r2.yaw": 23,
+          "arm_r2.pitch": -14,
+          "arm_r2.bend_a": 4,
+          "arm_r2.bend_b": -6,
+          "arm_r2.bend_c": 15,
+          "arm_r2.side_a": -29,
+          "arm_r2.side_b": -58,
+          "arm_r2.side_c": -31,
+          "arm_l3.yaw": 44,
+          "arm_l3.pitch": -34,
+          "arm_l3.bend_a": 18,
+          "arm_l3.bend_b": -21,
+          "arm_l3.bend_c": -12,
+          "arm_l3.side_a": -50,
+          "arm_l3.side_b": -63,
+          "arm_l3.side_c": -41,
+          "arm_r3.yaw": 41,
+          "arm_r3.pitch": -28,
+          "arm_r3.bend_a": 6,
+          "arm_r3.bend_b": -10,
+          "arm_r3.bend_c": -25,
+          "arm_r3.side_a": -57,
+          "arm_r3.side_b": -57,
+          "arm_r3.side_c": -44,
+          "arm_l4.yaw": 34,
+          "arm_l4.pitch": -29,
+          "arm_l4.bend_a": 15,
+          "arm_l4.bend_b": -20,
+          "arm_l4.bend_c": 13,
+          "arm_l4.side_a": -44,
+          "arm_l4.side_b": -52,
+          "arm_l4.side_c": -42,
+          "arm_r4.yaw": 15,
+          "arm_r4.pitch": -23,
+          "arm_r4.bend_a": 4,
+          "arm_r4.bend_b": 3,
+          "arm_r4.bend_c": -8,
+          "arm_r4.side_a": -26,
+          "arm_r4.side_b": -70,
+          "arm_r4.side_c": -25,
           "arm_r2.reach": 0,
-          "body.y": -5.5,
+          "body.y": -2.5,
           "body.pitch": 14,
           "body.roll": 9,
           "crown.pitch": 6,
           "arm_*.limp": 0.35,
           "arm_*.wave": 5,
-          "barbel_*.wave": 10,
+          "feeler_*.wave": 10,
           "arm_*.grip": 0
         }
       }
@@ -2088,23 +2126,23 @@
         "at": 0.16,
         "ease": "out",
         "pose": {
-          "body.y": -6.1,
+          "body.y": -3.1,
           "body.pitch": 34,
           "crown.pitch": 20,
-          "plate_*.open": 24
+          "crown_*.open": 24
         }
       },
       {
         "at": 0.45,
         "pose": {
-          "body.y": -5.2,
+          "body.y": -2.2,
           "body.pitch": 8
         }
       },
       {
         "at": 0.8,
         "pose": {
-          "body.y": -5.6,
+          "body.y": -2.6,
           "body.pitch": 16
         }
       }
@@ -2144,41 +2182,41 @@
         "at": 0.5,
         "ease": "out",
         "pose": {
-          "arm_l1.yaw": -26,
-          "arm_l1.pitch": -35,
-          "arm_l1.bend_a": 96,
-          "arm_l1.bend_b": -10,
-          "arm_l1.bend_c": -8,
-          "arm_l1.side_a": 108,
-          "arm_l1.side_b": 157,
-          "arm_l1.side_c": -75,
-          "arm_r1.yaw": -26,
-          "arm_r1.pitch": -35,
-          "arm_r1.bend_a": 96,
-          "arm_r1.bend_b": -10,
-          "arm_r1.bend_c": -8,
-          "arm_r1.side_a": 108,
-          "arm_r1.side_b": 157,
-          "arm_r1.side_c": -75,
-          "arm_l2.yaw": -38,
-          "arm_l2.pitch": -40,
-          "arm_l2.bend_a": 120,
-          "arm_l2.bend_b": 41,
-          "arm_l2.bend_c": -40,
-          "arm_l2.side_a": 89,
-          "arm_l2.side_b": 90,
-          "arm_l2.side_c": -74,
-          "arm_r2.yaw": -38,
-          "arm_r2.pitch": -40,
-          "arm_r2.bend_a": 120,
-          "arm_r2.bend_b": 41,
-          "arm_r2.bend_c": -40,
-          "arm_r2.side_a": 89,
-          "arm_r2.side_b": 90,
-          "arm_r2.side_c": -74,
+          "arm_l1.yaw": 18,
+          "arm_l1.pitch": -54,
+          "arm_l1.bend_a": 127,
+          "arm_l1.bend_b": -12,
+          "arm_l1.bend_c": 2,
+          "arm_l1.side_a": 50,
+          "arm_l1.side_b": 194,
+          "arm_l1.side_c": -92,
+          "arm_r1.yaw": 18,
+          "arm_r1.pitch": -54,
+          "arm_r1.bend_a": 127,
+          "arm_r1.bend_b": -12,
+          "arm_r1.bend_c": 2,
+          "arm_r1.side_a": 50,
+          "arm_r1.side_b": 194,
+          "arm_r1.side_c": -92,
+          "arm_l2.yaw": -21,
+          "arm_l2.pitch": -49,
+          "arm_l2.bend_a": 126,
+          "arm_l2.bend_b": 39,
+          "arm_l2.bend_c": -27,
+          "arm_l2.side_a": 69,
+          "arm_l2.side_b": 105,
+          "arm_l2.side_c": -78,
+          "arm_r2.yaw": -21,
+          "arm_r2.pitch": -49,
+          "arm_r2.bend_a": 126,
+          "arm_r2.bend_b": 39,
+          "arm_r2.bend_c": -27,
+          "arm_r2.side_a": 69,
+          "arm_r2.side_b": 105,
+          "arm_r2.side_c": -78,
           "arm_*1.limp": 0,
           "arm_*2.limp": 0,
-          "body.y": -5.75,
+          "body.y": -2.75,
           "body.pitch": 30,
           "body.roll": 0,
           "arm_*3.bend_c": -160,
@@ -2186,47 +2224,48 @@
           "arm_*3.limp": 0.1,
           "arm_*4.limp": 0.1,
           "life": 2.6,
-          "eye_*.lid": 100
+          "eye_*.lid_up": 26,
+          "eye_*.lid_low": 44
         }
       },
       {
         "at": 1.8,
         "pose": {
-          "arm_l1.yaw": -26,
-          "arm_l1.pitch": -35,
-          "arm_l1.bend_a": 96,
-          "arm_l1.bend_b": -10,
-          "arm_l1.bend_c": -8,
-          "arm_l1.side_a": 108,
-          "arm_l1.side_b": 157,
-          "arm_l1.side_c": -75,
-          "arm_r1.yaw": -26,
-          "arm_r1.pitch": -35,
-          "arm_r1.bend_a": 96,
-          "arm_r1.bend_b": -10,
-          "arm_r1.bend_c": -8,
-          "arm_r1.side_a": 108,
-          "arm_r1.side_b": 157,
-          "arm_r1.side_c": -75,
-          "arm_l2.yaw": -38,
-          "arm_l2.pitch": -40,
-          "arm_l2.bend_a": 120,
-          "arm_l2.bend_b": 41,
-          "arm_l2.bend_c": -40,
-          "arm_l2.side_a": 89,
-          "arm_l2.side_b": 90,
-          "arm_l2.side_c": -74,
-          "arm_r2.yaw": -38,
-          "arm_r2.pitch": -40,
-          "arm_r2.bend_a": 120,
-          "arm_r2.bend_b": 41,
-          "arm_r2.bend_c": -40,
-          "arm_r2.side_a": 89,
-          "arm_r2.side_b": 90,
-          "arm_r2.side_c": -74,
+          "arm_l1.yaw": 18,
+          "arm_l1.pitch": -54,
+          "arm_l1.bend_a": 127,
+          "arm_l1.bend_b": -12,
+          "arm_l1.bend_c": 2,
+          "arm_l1.side_a": 50,
+          "arm_l1.side_b": 194,
+          "arm_l1.side_c": -92,
+          "arm_r1.yaw": 18,
+          "arm_r1.pitch": -54,
+          "arm_r1.bend_a": 127,
+          "arm_r1.bend_b": -12,
+          "arm_r1.bend_c": 2,
+          "arm_r1.side_a": 50,
+          "arm_r1.side_b": 194,
+          "arm_r1.side_c": -92,
+          "arm_l2.yaw": -21,
+          "arm_l2.pitch": -49,
+          "arm_l2.bend_a": 126,
+          "arm_l2.bend_b": 39,
+          "arm_l2.bend_c": -27,
+          "arm_l2.side_a": 69,
+          "arm_l2.side_b": 105,
+          "arm_l2.side_c": -78,
+          "arm_r2.yaw": -21,
+          "arm_r2.pitch": -49,
+          "arm_r2.bend_a": 126,
+          "arm_r2.bend_b": 39,
+          "arm_r2.bend_c": -27,
+          "arm_r2.side_a": 69,
+          "arm_r2.side_b": 105,
+          "arm_r2.side_c": -78,
           "body.pitch": 28,
           "life": 2.8,
-          "plate_*.open": 4,
+          "crown_*.open": 4,
           "arm_*1.limp": 0.1,
           "arm_*2.limp": 0.1
         }
@@ -2234,94 +2273,94 @@
       {
         "at": 2.2,
         "pose": {
-          "arm_r1.yaw": -26,
-          "arm_r1.pitch": -35,
-          "arm_r1.bend_a": 96,
-          "arm_r1.bend_b": -10,
-          "arm_r1.bend_c": -8,
-          "arm_r1.side_a": 108,
-          "arm_r1.side_b": 157,
-          "arm_r1.side_c": -75
+          "arm_r1.yaw": 18,
+          "arm_r1.pitch": -54,
+          "arm_r1.bend_a": 127,
+          "arm_r1.bend_b": -12,
+          "arm_r1.bend_c": 2,
+          "arm_r1.side_a": 50,
+          "arm_r1.side_b": 194,
+          "arm_r1.side_c": -92
         }
       },
       {
         "at": 2.6,
         "pose": {
-          "arm_l2.yaw": -38,
-          "arm_l2.pitch": -40,
-          "arm_l2.bend_a": 120,
-          "arm_l2.bend_b": 41,
-          "arm_l2.bend_c": -40,
-          "arm_l2.side_a": 89,
-          "arm_l2.side_b": 90,
-          "arm_l2.side_c": -74
+          "arm_l2.yaw": -21,
+          "arm_l2.pitch": -49,
+          "arm_l2.bend_a": 126,
+          "arm_l2.bend_b": 39,
+          "arm_l2.bend_c": -27,
+          "arm_l2.side_a": 69,
+          "arm_l2.side_b": 105,
+          "arm_l2.side_c": -78
         }
       },
       {
         "at": 3,
         "pose": {
-          "arm_r2.yaw": -38,
-          "arm_r2.pitch": -40,
-          "arm_r2.bend_a": 120,
-          "arm_r2.bend_b": 41,
-          "arm_r2.bend_c": -40,
-          "arm_r2.side_a": 89,
-          "arm_r2.side_b": 90,
-          "arm_r2.side_c": -74
+          "arm_r2.yaw": -21,
+          "arm_r2.pitch": -49,
+          "arm_r2.bend_a": 126,
+          "arm_r2.bend_b": 39,
+          "arm_r2.bend_c": -27,
+          "arm_r2.side_a": 69,
+          "arm_r2.side_b": 105,
+          "arm_r2.side_c": -78
         }
       },
       {
         "at": 3,
         "pose": {
-          "arm_r1.yaw": 20,
-          "arm_r1.pitch": -22,
-          "arm_r1.bend_a": 12,
-          "arm_r1.bend_b": -11,
-          "arm_r1.bend_c": 5,
-          "arm_r1.side_a": -40,
-          "arm_r1.side_b": -53,
-          "arm_r1.side_c": -25,
+          "arm_r1.yaw": 27,
+          "arm_r1.pitch": -26,
+          "arm_r1.bend_a": 14,
+          "arm_r1.bend_b": -13,
+          "arm_r1.bend_c": 14,
+          "arm_r1.side_a": -32,
+          "arm_r1.side_b": -52,
+          "arm_r1.side_c": -42,
           "arm_r1.limp": 0.93
         }
       },
       {
         "at": 3.4,
         "pose": {
-          "arm_l1.yaw": -26,
-          "arm_l1.pitch": -35,
-          "arm_l1.bend_a": 96,
-          "arm_l1.bend_b": -10,
-          "arm_l1.bend_c": -8,
-          "arm_l1.side_a": 108,
-          "arm_l1.side_b": 157,
-          "arm_l1.side_c": -75
+          "arm_l1.yaw": 18,
+          "arm_l1.pitch": -54,
+          "arm_l1.bend_a": 127,
+          "arm_l1.bend_b": -12,
+          "arm_l1.bend_c": 2,
+          "arm_l1.side_a": 50,
+          "arm_l1.side_b": 194,
+          "arm_l1.side_c": -92
         }
       },
       {
         "at": 3.5,
         "pose": {
-          "arm_l2.yaw": 30,
-          "arm_l2.pitch": -12,
-          "arm_l2.bend_a": 1,
-          "arm_l2.bend_b": -2,
+          "arm_l2.yaw": 37,
+          "arm_l2.pitch": -17,
+          "arm_l2.bend_a": 7,
+          "arm_l2.bend_b": -7,
           "arm_l2.bend_c": 3,
-          "arm_l2.side_a": -42,
-          "arm_l2.side_b": -43,
-          "arm_l2.side_c": -48,
+          "arm_l2.side_a": -37,
+          "arm_l2.side_b": -60,
+          "arm_l2.side_c": -12,
           "arm_l2.limp": 0.93
         }
       },
       {
         "at": 3.9,
         "pose": {
-          "arm_r2.yaw": 22,
-          "arm_r2.pitch": -13,
-          "arm_r2.bend_a": 3,
-          "arm_r2.bend_b": -5,
-          "arm_r2.bend_c": 4,
-          "arm_r2.side_a": -40,
-          "arm_r2.side_b": -49,
-          "arm_r2.side_c": -35,
+          "arm_r2.yaw": 23,
+          "arm_r2.pitch": -14,
+          "arm_r2.bend_a": 4,
+          "arm_r2.bend_b": -6,
+          "arm_r2.bend_c": 15,
+          "arm_r2.side_a": -29,
+          "arm_r2.side_b": -58,
+          "arm_r2.side_c": -31,
           "arm_r2.limp": 0.93
         }
       },
@@ -2334,16 +2373,16 @@
       {
         "at": 4.4,
         "pose": {
-          "arm_l1.yaw": 24,
-          "arm_l1.pitch": -16,
-          "arm_l1.bend_a": 1,
-          "arm_l1.bend_b": 1,
-          "arm_l1.bend_c": -2,
-          "arm_l1.side_a": -35,
-          "arm_l1.side_b": -48,
-          "arm_l1.side_c": -50,
+          "arm_l1.yaw": 17,
+          "arm_l1.pitch": -9,
+          "arm_l1.bend_a": -16,
+          "arm_l1.bend_b": 22,
+          "arm_l1.bend_c": -6,
+          "arm_l1.side_a": 4,
+          "arm_l1.side_b": -88,
+          "arm_l1.side_c": -8,
           "arm_l1.limp": 0.93,
-          "plate_*.open": 34,
+          "crown_*.open": 34,
           "body.pitch": 20
         }
       },
@@ -2370,7 +2409,7 @@
       {
         "at": 5.35,
         "pose": {
-          "brow_c.open": 0,
+          "brow_m.open": 0,
           "nerve.swell": 0
         }
       },
@@ -2378,7 +2417,7 @@
         "at": 5.6,
         "ease": "out",
         "pose": {
-          "brow_c.open": 66,
+          "brow_m.open": 66,
           "nerve.swell": 0.25
         }
       }
@@ -2399,84 +2438,85 @@
       {
         "at": 0,
         "pose": {
-          "arm_l1.yaw": 24,
-          "arm_l1.pitch": -16,
-          "arm_l1.bend_a": 1,
-          "arm_l1.bend_b": 1,
-          "arm_l1.bend_c": -2,
-          "arm_l1.side_a": -35,
-          "arm_l1.side_b": -48,
-          "arm_l1.side_c": -50,
-          "arm_r1.yaw": 20,
-          "arm_r1.pitch": -22,
-          "arm_r1.bend_a": 12,
-          "arm_r1.bend_b": -11,
-          "arm_r1.bend_c": 5,
-          "arm_r1.side_a": -40,
-          "arm_r1.side_b": -53,
-          "arm_r1.side_c": -25,
-          "arm_l2.yaw": 30,
-          "arm_l2.pitch": -12,
-          "arm_l2.bend_a": 1,
-          "arm_l2.bend_b": -2,
+          "arm_l1.yaw": 17,
+          "arm_l1.pitch": -9,
+          "arm_l1.bend_a": -16,
+          "arm_l1.bend_b": 22,
+          "arm_l1.bend_c": -6,
+          "arm_l1.side_a": 4,
+          "arm_l1.side_b": -88,
+          "arm_l1.side_c": -8,
+          "arm_r1.yaw": 27,
+          "arm_r1.pitch": -26,
+          "arm_r1.bend_a": 14,
+          "arm_r1.bend_b": -13,
+          "arm_r1.bend_c": 14,
+          "arm_r1.side_a": -32,
+          "arm_r1.side_b": -52,
+          "arm_r1.side_c": -42,
+          "arm_l2.yaw": 37,
+          "arm_l2.pitch": -17,
+          "arm_l2.bend_a": 7,
+          "arm_l2.bend_b": -7,
           "arm_l2.bend_c": 3,
-          "arm_l2.side_a": -42,
-          "arm_l2.side_b": -43,
-          "arm_l2.side_c": -48,
-          "arm_r2.yaw": 22,
-          "arm_r2.pitch": -13,
-          "arm_r2.bend_a": 3,
-          "arm_r2.bend_b": -5,
-          "arm_r2.bend_c": 4,
-          "arm_r2.side_a": -40,
-          "arm_r2.side_b": -49,
-          "arm_r2.side_c": -35,
-          "arm_l3.yaw": 0,
-          "arm_l3.pitch": -24,
-          "arm_l3.bend_a": 8,
-          "arm_l3.bend_b": 1,
-          "arm_l3.bend_c": -19,
-          "arm_l3.side_a": -26,
-          "arm_l3.side_b": -82,
-          "arm_l3.side_c": -29,
-          "arm_r3.yaw": -9,
-          "arm_r3.pitch": -35,
-          "arm_r3.bend_a": 29,
-          "arm_r3.bend_b": -21,
-          "arm_r3.bend_c": 0,
-          "arm_r3.side_a": -26,
-          "arm_r3.side_b": -83,
-          "arm_r3.side_c": -23,
-          "arm_l4.yaw": 162,
-          "arm_l4.pitch": -130,
-          "arm_l4.bend_a": -23,
-          "arm_l4.bend_b": 3,
-          "arm_l4.bend_c": 28,
-          "arm_l4.side_a": 33,
-          "arm_l4.side_b": 58,
-          "arm_l4.side_c": 40,
-          "arm_r4.yaw": -50,
-          "arm_r4.pitch": -25,
-          "arm_r4.bend_a": -11,
-          "arm_r4.bend_b": 25,
-          "arm_r4.bend_c": 0,
-          "arm_r4.side_a": 5,
-          "arm_r4.side_b": -90,
-          "arm_r4.side_c": -9,
+          "arm_l2.side_a": -37,
+          "arm_l2.side_b": -60,
+          "arm_l2.side_c": -12,
+          "arm_r2.yaw": 23,
+          "arm_r2.pitch": -14,
+          "arm_r2.bend_a": 4,
+          "arm_r2.bend_b": -6,
+          "arm_r2.bend_c": 15,
+          "arm_r2.side_a": -29,
+          "arm_r2.side_b": -58,
+          "arm_r2.side_c": -31,
+          "arm_l3.yaw": 44,
+          "arm_l3.pitch": -34,
+          "arm_l3.bend_a": 18,
+          "arm_l3.bend_b": -21,
+          "arm_l3.bend_c": -12,
+          "arm_l3.side_a": -50,
+          "arm_l3.side_b": -63,
+          "arm_l3.side_c": -41,
+          "arm_r3.yaw": 41,
+          "arm_r3.pitch": -28,
+          "arm_r3.bend_a": 6,
+          "arm_r3.bend_b": -10,
+          "arm_r3.bend_c": -25,
+          "arm_r3.side_a": -57,
+          "arm_r3.side_b": -57,
+          "arm_r3.side_c": -44,
+          "arm_l4.yaw": 34,
+          "arm_l4.pitch": -29,
+          "arm_l4.bend_a": 15,
+          "arm_l4.bend_b": -20,
+          "arm_l4.bend_c": 13,
+          "arm_l4.side_a": -44,
+          "arm_l4.side_b": -52,
+          "arm_l4.side_c": -42,
+          "arm_r4.yaw": 15,
+          "arm_r4.pitch": -23,
+          "arm_r4.bend_a": 4,
+          "arm_r4.bend_b": 3,
+          "arm_r4.bend_c": -8,
+          "arm_r4.side_a": -26,
+          "arm_r4.side_b": -70,
+          "arm_r4.side_c": -25,
           "arm_r2.reach": 0,
-          "body.y": -5.6,
+          "body.y": -2.6,
           "body.pitch": 22,
           "body.roll": 9,
           "crown.pitch": 6,
           "arm_*.limp": 0.93,
           "arm_*.wave": 3,
-          "barbel_*.wave": 10,
+          "feeler_*.wave": 10,
           "arm_*.grip": 0,
           "brow_*.open": 66,
-          "plate_*.open": 36,
+          "crown_*.open": 36,
           "nerve.swell": 0.18,
           "life": 1.8,
-          "eye_*.lid": 45,
+          "eye_*.lid_up": 2,
+          "eye_*.lid_low": 15,
           "eyes.focus": 0.3
         }
       }
@@ -2492,7 +2532,7 @@
         "pose": {
           "arm_*.grip": 0,
           "arm_*.limp": 0.2,
-          "body.y": -5.5
+          "body.y": -2.5
         }
       },
       {
@@ -2512,7 +2552,7 @@
       {
         "at": 1.4,
         "pose": {
-          "body.y": -5.3,
+          "body.y": -3.25,
           "body.pitch": 24,
           "body.roll": 8,
           "arm_*2.stretch": 1.15
@@ -2521,7 +2561,7 @@
       {
         "at": 2.2,
         "pose": {
-          "body.y": -4,
+          "body.y": -2.5,
           "body.pitch": 4,
           "body.roll": -8
         }
@@ -2543,7 +2583,7 @@
       {
         "at": 3.2,
         "pose": {
-          "body.y": -2.4,
+          "body.y": -1.6,
           "body.roll": 7
         }
       },
@@ -2574,7 +2614,7 @@
         "at": 4.6,
         "pose": {
           "crown.roll": -20,
-          "plate_*.open": 30
+          "crown_*.open": 30
         }
       },
       {
@@ -2587,7 +2627,7 @@
         "at": 4.96,
         "pose": {
           "crown.roll": -18,
-          "plate_*.open": 0
+          "crown_*.open": 0
         }
       },
       {
@@ -2629,13 +2669,15 @@
       {
         "at": 0.9,
         "pose": {
-          "eye_l1.lid": -10
+          "eye_l1.lid_up": -22,
+          "eye_l1.lid_low": -13
         }
       },
       {
         "at": 1.26,
         "pose": {
-          "eye_r1.lid": -10
+          "eye_r1.lid_up": -22,
+          "eye_r1.lid_low": -13
         }
       },
       {
@@ -2649,25 +2691,29 @@
       {
         "at": 1.6,
         "pose": {
-          "eye_l1.lid": 88
+          "eye_l1.lid_up": 21,
+          "eye_l1.lid_low": 38
         }
       },
       {
         "at": 1.62,
         "pose": {
-          "eye_l2.lid": -10
+          "eye_l2.lid_up": -22,
+          "eye_l2.lid_low": -13
         }
       },
       {
         "at": 1.96,
         "pose": {
-          "eye_r1.lid": 88
+          "eye_r1.lid_up": 21,
+          "eye_r1.lid_low": 38
         }
       },
       {
         "at": 1.98,
         "pose": {
-          "eye_r3.lid": -10
+          "eye_r3.lid_up": -22,
+          "eye_r3.lid_low": -13
         }
       },
       {
@@ -2683,25 +2729,29 @@
       {
         "at": 2.3200000000000003,
         "pose": {
-          "eye_l2.lid": 88
+          "eye_l2.lid_up": 21,
+          "eye_l2.lid_low": 38
         }
       },
       {
         "at": 2.34,
         "pose": {
-          "eye_r2.lid": -10
+          "eye_r2.lid_up": -22,
+          "eye_r2.lid_low": -13
         }
       },
       {
         "at": 2.68,
         "pose": {
-          "eye_r3.lid": 88
+          "eye_r3.lid_up": 21,
+          "eye_r3.lid_low": 38
         }
       },
       {
         "at": 2.6999999999999997,
         "pose": {
-          "eye_l3.lid": -10
+          "eye_l3.lid_up": -22,
+          "eye_l3.lid_low": -13
         }
       },
       {
@@ -2716,25 +2766,29 @@
       {
         "at": 3.04,
         "pose": {
-          "eye_r2.lid": 88
+          "eye_r2.lid_up": 21,
+          "eye_r2.lid_low": 38
         }
       },
       {
         "at": 3.06,
         "pose": {
-          "eye_l4.lid": -10
+          "eye_l4.lid_up": -22,
+          "eye_l4.lid_low": -13
         }
       },
       {
         "at": 3.4,
         "pose": {
-          "eye_l3.lid": 88
+          "eye_l3.lid_up": 21,
+          "eye_l3.lid_low": 38
         }
       },
       {
         "at": 3.42,
         "pose": {
-          "eye_r6.lid": -10
+          "eye_r6.lid_up": -22,
+          "eye_r6.lid_low": -13
         }
       },
       {
@@ -2748,37 +2802,43 @@
       {
         "at": 3.7600000000000002,
         "pose": {
-          "eye_l4.lid": 88
+          "eye_l4.lid_up": 21,
+          "eye_l4.lid_low": 38
         }
       },
       {
         "at": 3.78,
         "pose": {
-          "eye_r5.lid": -10
+          "eye_r5.lid_up": -22,
+          "eye_r5.lid_low": -13
         }
       },
       {
         "at": 4.12,
         "pose": {
-          "eye_r6.lid": 88
+          "eye_r6.lid_up": 21,
+          "eye_r6.lid_low": 38
         }
       },
       {
         "at": 4.14,
         "pose": {
-          "eye_l6.lid": -10
+          "eye_l6.lid_up": -22,
+          "eye_l6.lid_low": -13
         }
       },
       {
         "at": 4.48,
         "pose": {
-          "eye_r5.lid": 88
+          "eye_r5.lid_up": 21,
+          "eye_r5.lid_low": 38
         }
       },
       {
         "at": 4.5,
         "pose": {
-          "eye_r4.lid": -10
+          "eye_r4.lid_up": -22,
+          "eye_r4.lid_low": -13
         }
       },
       {
@@ -2794,25 +2854,29 @@
       {
         "at": 4.84,
         "pose": {
-          "eye_l6.lid": 88
+          "eye_l6.lid_up": 21,
+          "eye_l6.lid_low": 38
         }
       },
       {
         "at": 4.86,
         "pose": {
-          "eye_l5.lid": -10
+          "eye_l5.lid_up": -22,
+          "eye_l5.lid_low": -13
         }
       },
       {
         "at": 5.199999999999999,
         "pose": {
-          "eye_r4.lid": 88
+          "eye_r4.lid_up": 21,
+          "eye_r4.lid_low": 38
         }
       },
       {
         "at": 5.5600000000000005,
         "pose": {
-          "eye_l5.lid": 88
+          "eye_l5.lid_up": 21,
+          "eye_l5.lid_low": 38
         }
       },
       {
@@ -2842,7 +2906,8 @@
       {
         "at": 7.1,
         "pose": {
-          "eye_*.lid": 88
+          "eye_*.lid_up": 21,
+          "eye_*.lid_low": 38
         }
       }
     ],
@@ -2881,89 +2946,90 @@
       {
         "at": 0,
         "pose": {
-          "arm_l1.yaw": 24,
-          "arm_l1.pitch": -16,
-          "arm_l1.bend_a": 1,
-          "arm_l1.bend_b": 1,
-          "arm_l1.bend_c": -2,
-          "arm_l1.side_a": -35,
-          "arm_l1.side_b": -48,
-          "arm_l1.side_c": -50,
-          "arm_r1.yaw": 20,
-          "arm_r1.pitch": -22,
-          "arm_r1.bend_a": 12,
-          "arm_r1.bend_b": -11,
-          "arm_r1.bend_c": 5,
-          "arm_r1.side_a": -40,
-          "arm_r1.side_b": -53,
-          "arm_r1.side_c": -25,
-          "arm_l2.yaw": 30,
-          "arm_l2.pitch": -12,
-          "arm_l2.bend_a": 1,
-          "arm_l2.bend_b": -2,
+          "arm_l1.yaw": 17,
+          "arm_l1.pitch": -9,
+          "arm_l1.bend_a": -16,
+          "arm_l1.bend_b": 22,
+          "arm_l1.bend_c": -6,
+          "arm_l1.side_a": 4,
+          "arm_l1.side_b": -88,
+          "arm_l1.side_c": -8,
+          "arm_r1.yaw": 27,
+          "arm_r1.pitch": -26,
+          "arm_r1.bend_a": 14,
+          "arm_r1.bend_b": -13,
+          "arm_r1.bend_c": 14,
+          "arm_r1.side_a": -32,
+          "arm_r1.side_b": -52,
+          "arm_r1.side_c": -42,
+          "arm_l2.yaw": 37,
+          "arm_l2.pitch": -17,
+          "arm_l2.bend_a": 7,
+          "arm_l2.bend_b": -7,
           "arm_l2.bend_c": 3,
-          "arm_l2.side_a": -42,
-          "arm_l2.side_b": -43,
-          "arm_l2.side_c": -48,
-          "arm_r2.yaw": 22,
-          "arm_r2.pitch": -13,
-          "arm_r2.bend_a": 3,
-          "arm_r2.bend_b": -5,
-          "arm_r2.bend_c": 4,
-          "arm_r2.side_a": -40,
-          "arm_r2.side_b": -49,
-          "arm_r2.side_c": -35,
-          "arm_l3.yaw": 0,
-          "arm_l3.pitch": -24,
-          "arm_l3.bend_a": 8,
-          "arm_l3.bend_b": 1,
-          "arm_l3.bend_c": -19,
-          "arm_l3.side_a": -26,
-          "arm_l3.side_b": -82,
-          "arm_l3.side_c": -29,
-          "arm_r3.yaw": -9,
-          "arm_r3.pitch": -35,
-          "arm_r3.bend_a": 29,
-          "arm_r3.bend_b": -21,
-          "arm_r3.bend_c": 0,
-          "arm_r3.side_a": -26,
-          "arm_r3.side_b": -83,
-          "arm_r3.side_c": -23,
-          "arm_l4.yaw": 162,
-          "arm_l4.pitch": -130,
-          "arm_l4.bend_a": -23,
-          "arm_l4.bend_b": 3,
-          "arm_l4.bend_c": 28,
-          "arm_l4.side_a": 33,
-          "arm_l4.side_b": 58,
-          "arm_l4.side_c": 40,
-          "arm_r4.yaw": -50,
-          "arm_r4.pitch": -25,
-          "arm_r4.bend_a": -11,
-          "arm_r4.bend_b": 25,
-          "arm_r4.bend_c": 0,
-          "arm_r4.side_a": 5,
-          "arm_r4.side_b": -90,
-          "arm_r4.side_c": -9,
+          "arm_l2.side_a": -37,
+          "arm_l2.side_b": -60,
+          "arm_l2.side_c": -12,
+          "arm_r2.yaw": 23,
+          "arm_r2.pitch": -14,
+          "arm_r2.bend_a": 4,
+          "arm_r2.bend_b": -6,
+          "arm_r2.bend_c": 15,
+          "arm_r2.side_a": -29,
+          "arm_r2.side_b": -58,
+          "arm_r2.side_c": -31,
+          "arm_l3.yaw": 44,
+          "arm_l3.pitch": -34,
+          "arm_l3.bend_a": 18,
+          "arm_l3.bend_b": -21,
+          "arm_l3.bend_c": -12,
+          "arm_l3.side_a": -50,
+          "arm_l3.side_b": -63,
+          "arm_l3.side_c": -41,
+          "arm_r3.yaw": 41,
+          "arm_r3.pitch": -28,
+          "arm_r3.bend_a": 6,
+          "arm_r3.bend_b": -10,
+          "arm_r3.bend_c": -25,
+          "arm_r3.side_a": -57,
+          "arm_r3.side_b": -57,
+          "arm_r3.side_c": -44,
+          "arm_l4.yaw": 34,
+          "arm_l4.pitch": -29,
+          "arm_l4.bend_a": 15,
+          "arm_l4.bend_b": -20,
+          "arm_l4.bend_c": 13,
+          "arm_l4.side_a": -44,
+          "arm_l4.side_b": -52,
+          "arm_l4.side_c": -42,
+          "arm_r4.yaw": 15,
+          "arm_r4.pitch": -23,
+          "arm_r4.bend_a": 4,
+          "arm_r4.bend_b": 3,
+          "arm_r4.bend_c": -8,
+          "arm_r4.side_a": -26,
+          "arm_r4.side_b": -70,
+          "arm_r4.side_c": -25,
           "arm_r2.reach": 0,
-          "body.y": -5.8,
+          "body.y": -2.8,
           "body.pitch": 26,
           "body.roll": 24,
           "crown.pitch": 14,
           "arm_*.limp": 1,
           "arm_*.wave": 0,
-          "barbel_*.wave": 0,
+          "feeler_*.wave": 0,
           "arm_*.grip": 0,
-          "barbel_*.limp": 1,
+          "feeler_*.limp": 1,
           "brow_*.open": 50,
-          "plate_*.open": 14,
+          "crown_*.open": 14,
           "nerve.swell": -0.3,
           "crown.roll": 10,
           "life": 0,
-          "eye_*.lid": 82,
+          "eye_*.lid_up": 18,
+          "eye_*.lid_low": 35,
           "eyes.focus": 0,
           "crown.focus": 0,
-          "tooth_*.open": 0.15
+          "jaw_*.open": 0.15
         }
       }
     ]
@@ -2982,21 +3048,21 @@
         "at": 0.18,
         "ease": "out",
         "pose": {
-          "body.y": -6.2,
+          "body.y": -3.2,
           "crown.pitch": 24
         }
       },
       {
         "at": 0.6,
         "pose": {
-          "body.y": -5.6,
+          "body.y": -2.6,
           "crown.pitch": 8
         }
       },
       {
         "at": 1.1,
         "pose": {
-          "body.y": -5.8,
+          "body.y": -2.8,
           "crown.pitch": 14
         }
       },

@@ -7,6 +7,7 @@
   "move": { "acceleration": 3.2, "braking": 5, "turnRate": 125, "turnAcceleration": 340 },
   "gait": {
     "topSpeed": 6.5,
+    "stride": 1.2,
     "period": [0.86, 0.3],
     "duty": [0.62, 0.5],
     "lift": [0.2, 0.3],

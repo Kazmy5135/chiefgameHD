@@ -124,7 +124,8 @@ describe('触腕', () => {
   });
 });
 
-describe('湿檐旧王', () => {
+// 整场演完要模拟一两分钟，电脑忙时会超过默认的 5 秒。
+describe('湿檐旧王', { timeout: 20_000 }, () => {
   it('砍够 300 腕松开垂下来，4 秒后又抓回去；砍断就再也抓不住，断下的一截落到水里', () => {
     const [stage, king] = perform('king_idle');
     stage.run(2);

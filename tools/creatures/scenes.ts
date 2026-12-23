@@ -91,7 +91,8 @@ export const SCENES = {
     slots: [
       {
         kind: 'throne',
-        pose: { position: [0, 0, 0], up: [0, 1, 0], forward: [0, 0, 1], rail: [1.5, 0, 0] },
+        // 旧王的根在站姿的地面上，挂起来离水面 3 米。
+        pose: { position: [0, 3, 0], up: [0, 1, 0], forward: [0, 0, 1], rail: [1.5, 0, 0] },
       },
     ],
     holds: archHolds(),
