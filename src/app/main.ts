@@ -28,7 +28,6 @@ async function start(options: AppOptions): Promise<void> {
   } else {
     loading.show('正在点灯', MODELS_SHARE);
     await play(engine, canvas, options);
-    await engine.gpu.device.queue.onSubmittedWorkDone();
   }
   loading.finish();
 }

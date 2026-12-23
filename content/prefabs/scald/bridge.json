@@ -6,7 +6,9 @@
         "copper": "materials/copper_aged",
         "iron": "materials/iron_cast",
         "wood": "materials/wood_plank",
-        "wood2": "materials/wood_post"
+        "wood2": "materials/wood_post",
+        "stone": "materials/pier_stone",
+        "tin": "materials/corrugated_iron"
       }
     }
   },

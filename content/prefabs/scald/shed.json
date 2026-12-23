@@ -5,7 +5,8 @@
       "materials": {
         "wood": "materials/wood_plank",
         "wood2": "materials/wood_post",
-        "iron": "materials/iron_cast"
+        "iron": "materials/iron_cast",
+        "tin": "materials/corrugated_iron"
       }
     }
   },

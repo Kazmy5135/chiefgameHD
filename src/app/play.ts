@@ -8,16 +8,18 @@ import { WeatherControl } from './weatherControl.ts';
 
 /** 切到后台再回来时，一帧最多补这么久。 */
 const MAX_ELAPSED = 0.1;
+/** 揭幕前先在幕布后面播这么多帧：着色器编译完，光照和雾也稳定了。 */
+const WARMUP_FRAMES = 48;
 
-/** 给人看的模式：界面、操作、逐帧播放。返回时第一帧已经画好。 */
+/** 给人看的模式：界面、操作、逐帧播放。画面稳定、可以揭幕时完成。 */
 export async function play(engine: Engine, canvas: HTMLCanvasElement, options: AppOptions): Promise<void> {
   fitCanvas(canvas);
   const weather = new WeatherControl(engine);
   const view = new ViewController(engine, new ViewInput(canvas), engine.defaultShot);
   const selectShot = (name: string): void => weather.seek(view.selectShot(name));
 
-  const start = view.selectShot(options.shot ?? engine.defaultShot);
-  await engine.settleAt(options.weatherTime ?? start);
+  selectShot(options.shot ?? engine.defaultShot);
+  if (options.weatherTime !== undefined) weather.seek(options.weatherTime);
 
   const hud = new Hud(engine, view, weather, options.quality, {
     selectShot,
@@ -41,16 +43,25 @@ export async function play(engine: Engine, canvas: HTMLCanvasElement, options: A
   document.querySelector<HTMLElement>('#debug')!.hidden = true;
 
   let previous = performance.now();
-  const tick = (now: number): void => {
+  const step = (now: number): void => {
     const elapsed = Math.min((now - previous) / 1000, MAX_ELAPSED);
     previous = now;
     view.update(elapsed);
     weather.update();
     engine.frame(elapsed);
     hud.refresh();
-    requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
+  for (let i = 0; i < WARMUP_FRAMES; i++) step(await nextFrame());
+  await engine.gpu.device.queue.onSubmittedWorkDone();
+  const loop = (now: number): void => {
+    step(now);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+function nextFrame(): Promise<number> {
+  return new Promise(requestAnimationFrame);
 }
 
 function fitCanvas(canvas: HTMLCanvasElement): void {

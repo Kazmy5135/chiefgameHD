@@ -2,7 +2,11 @@
   "components": {
     "Model": {
       "gltf": "models/blockout/plaza.glb",
-      "materials": { "iron": "materials/iron_cast", "wood2": "materials/wood_post" }
+      "materials": {
+        "iron": "materials/iron_cast",
+        "wood2": "materials/wood_post",
+        "tin": "materials/corrugated_iron"
+      }
     }
   },
   "children": [

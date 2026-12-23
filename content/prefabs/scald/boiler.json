@@ -6,7 +6,7 @@
         "iron": "materials/iron_cast",
         "copper": "materials/copper_aged",
         "brass": "materials/brass_worn",
-        "lamp": "materials/lamp_glass"
+        "lamp": "materials/furnace_core"
       }
     }
   },

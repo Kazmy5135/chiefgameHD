@@ -7,7 +7,7 @@
         "wood2": "materials/wood_post",
         "copper": "materials/copper_aged",
         "iron": "materials/iron_cast",
-        "lamp": "materials/lamp_glass"
+        "lamp": "materials/furnace_core"
       }
     }
   },

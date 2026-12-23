@@ -2,19 +2,14 @@
   "components": {
     "Model": {
       "gltf": "models/blockout/lamp_red.glb",
-      "materials": {
-        "iron": "materials/iron_cast",
-        "red": "materials/lamp_glass_red"
-      }
+      "materials": { "iron": "materials/iron_cast", "red": "materials/lamp_glass_red" }
     }
   },
   "children": [
     {
       "name": "flame",
       "components": {
-        "Transform": {
-          "position": [0, -0.3, 0]
-        },
+        "Transform": { "position": [0, -0.3, 0] },
         "Light": {
           "kind": "point",
           "color": "#ff7a38",
