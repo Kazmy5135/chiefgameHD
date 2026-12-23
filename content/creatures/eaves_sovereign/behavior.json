@@ -17,6 +17,7 @@
       "to": "tethered",
       "except": ["dead", "dragged", "busy", "asleep"]
     },
+    { "when": { "signal": "tearing" }, "to": "tearing", "except": ["dead", "dragged", "busy"] },
     { "when": { "signal": "severed" }, "to": "severed", "except": ["dead", "dragged", "busy"] }
   ],
   "states": {
@@ -382,6 +383,11 @@
           ]
         }
       ]
+    },
+    "tearing": {
+      "posture": "king_idle",
+      "enter": "king_tearing",
+      "next": [{ "when": { "motionDone": true }, "to": "hang" }]
     },
     "severed": {
       "posture": "king_idle",

@@ -66,6 +66,10 @@
       "show": "king_rain"
     },
     {
+      "label": "快断了",
+      "show": "king_tearing"
+    },
+    {
       "label": "断腕",
       "show": "king_severed"
     },
