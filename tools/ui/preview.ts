@@ -12,7 +12,7 @@ canvas.style.backgroundImage = `url(${params.get('backdrop') ?? ''})`;
 class FakeGame implements GameControls {
   readonly log: string[] = [];
   state: GameState = PLAYING;
-  private events: readonly GameEvent[] = [];
+  events: readonly GameEvent[] = [];
 
   show(name: string): void {
     const sample = SAMPLES[name];

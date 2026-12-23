@@ -1,7 +1,7 @@
 /**
  * 打一个能玩的成品放进指定文件夹，双击里面的 start.cmd 就玩。例：
  *   pnpm package:demo ../demo
- * 先放到旁边的新文件夹，用里面自带的启动脚本和真显卡打开，让自动试玩从标题打到结账，没出错、画面一直正常才整个换过去；
+ * 先放到旁边的新文件夹，用里面自带的启动脚本和真显卡打开，让自动试玩从标题打到结账、输了再来一趟，没出错、画面一直正常才整个换过去；
  * 上一版留在「…-上一版」。
  * 打不开就报错，原来的文件夹一点不动。
  */
@@ -13,6 +13,7 @@ import path from 'node:path';
 import type { Page } from 'playwright-core';
 import { withBrowserPage, type SiteServer } from './lib/page.ts';
 import { ROOT } from './lib/paths.ts';
+import { loseThenRetry } from './play/secondTrip.ts';
 import { lookAt, playWholeGame } from './play/wholeGame.ts';
 
 /** 到标题最多等这么久，超过算打不开。 */
@@ -67,7 +68,7 @@ function addressFrom(server: ChildProcess): Promise<string> {
   });
 }
 
-/** 从新浏览器打开到标题，再让自动试玩推门进去打到结账：不报错，画面不黑不白。 */
+/** 从新浏览器打开到标题，再让自动试玩推门进去打到结账，输一趟，再来一趟：不报错，画面不黑不白。 */
 async function tryOut(page: Page, url: string): Promise<string> {
   const problems: string[] = [];
   const warnings: string[] = [];
@@ -88,6 +89,7 @@ async function tryOut(page: Page, url: string): Promise<string> {
   await page.click('button:has-text("推门进去")');
   const game = await playWholeGame(page, IMAGES);
   problems.push(...game.problems);
+  if (problems.length === 0) problems.push(...(await loseThenRetry(page, IMAGES)));
   const report = [
     `打开到标题 ${seconds.toFixed(1)} 秒`,
     ...game.report,

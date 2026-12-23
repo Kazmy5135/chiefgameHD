@@ -34,7 +34,6 @@ export class Tips {
     for (const [id, isLearned] of Object.entries(LEARNED))
       if (!this.learned.has(id) && isLearned(event, state)) this.learn(id);
     if (event.type === 'tip' && !this.learned.has(event.id)) this.open(event.id);
-    if (event.type === 'restarted') this.close();
   }
 
   update(elapsed: number): void {
