@@ -28,20 +28,21 @@ export async function play(
   document.querySelector<HTMLElement>('#debug')!.hidden = true;
 
   let previous = performance.now();
-  const step = (now: number): void => {
+  const step = async (): Promise<void> => {
+    const now = await nextFrame();
     const elapsed = Math.min((now - previous) / 1000, MAX_ELAPSED);
     previous = now;
     session.update(elapsed);
-    engine.frame(elapsed);
+    await engine.frameWhenReady(elapsed);
     session.refresh();
   };
-  for (let i = 0; i < WARMUP_FRAMES; i++) step(await nextFrame());
+  for (let i = 0; i < WARMUP_FRAMES; i++) await step();
   await engine.gpu.device.queue.onSubmittedWorkDone();
-  const loop = (now: number): void => {
-    step(now);
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
+  void repeat(step);
+}
+
+async function repeat(step: () => Promise<void>): Promise<never> {
+  for (;;) await step();
 }
 
 function nextFrame(): Promise<number> {

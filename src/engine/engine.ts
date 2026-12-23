@@ -17,7 +17,7 @@ import { MaterialModels, STANDARD_MODEL } from './render/materials/materialModel
 import { TextureCache } from './render/materials/textureCache.ts';
 import { MeshUploader } from './render/meshBuffers.ts';
 import { ENGINE_QUALITY, type QualityTier } from './render/quality.ts';
-import { Renderer } from './render/renderer.ts';
+import { Renderer, type FrameInput } from './render/renderer.ts';
 import { lookAt, perspective, type CameraState } from './render/view.ts';
 import { SCENE_COMPONENTS } from './scene/components.ts';
 import { EntityFactory } from './scene/entityFactory.ts';
@@ -101,6 +101,7 @@ export class Engine {
       meshes: new MeshUploader(device),
       random: this.random.fork(),
       baseUrl: assetUrl,
+      prepareMaterial: (material) => this.renderer.prepareMaterial(material),
     });
     this.factory = new EntityFactory(this.world, content);
     this.registerBuiltins();
@@ -177,7 +178,13 @@ export class Engine {
   /** 推进 elapsed 秒并渲染一帧。 */
   frame(elapsed: number): void {
     this.advance(elapsed);
-    this.render(elapsed);
+    this.renderer.render(this.frameInput(elapsed));
+  }
+
+  /** 同 frame，但缺的管线先在后台编好再画，页面不卡。完成之前不要推进下一帧。 */
+  async frameWhenReady(elapsed: number): Promise<void> {
+    this.advance(elapsed);
+    await this.renderer.renderWhenReady(this.frameInput(elapsed));
   }
 
   /**
@@ -193,9 +200,9 @@ export class Engine {
     await this.models.loadAll(this.world);
     await this.renderer.prepare();
     this.renderer.resetHistory();
-    for (let i = 0; i < warmupFrames; i++) this.frame(FIXED_STEP);
+    for (let i = 0; i < warmupFrames; i++) await this.frameWhenReady(FIXED_STEP);
     if (accumulatedFrames === 1) return;
-    for (let i = 0; i < accumulatedFrames; i++) this.render(0, i);
+    for (let i = 0; i < accumulatedFrames; i++) this.renderer.render(this.frameInput(0, i));
   }
 
   private advance(elapsed: number): void {
@@ -207,8 +214,8 @@ export class Engine {
     this.run('late', elapsed);
   }
 
-  private render(dt: number, accumulation?: number): void {
-    this.renderer.render({
+  private frameInput(dt: number, accumulation?: number): FrameInput {
+    return {
       world: this.world,
       weather: this.weather,
       camera: this.cameraState(),
@@ -216,7 +223,7 @@ export class Engine {
       time: this.clock.time,
       dt,
       accumulation,
-    });
+    };
   }
 
   private run(phase: SystemPhase, dt: number): void {

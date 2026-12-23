@@ -311,6 +311,25 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 
 表面算完后统一经过 `applyWeather` 钩子变湿，材质作者不用管雨。
 
+### 顶点自己会动
+
+草、布条这类随风动的材质，登记时写 `displaces: true`，WGSL 里多给一个函数，返回顶点在世界空间挪多少米：
+
+```wgsl
+#include "engine/shaders/wind.wgsl"
+
+fn displace(input: DisplaceInput) -> vec3f {
+  // 顶点色 b 是弯曲量，根部 0、尖上 1；a 是每片叶子的随机数
+  return windSway(input, input.color.b, input.color.a, material.swayReach, material.swayPeriod);
+}
+```
+
+- 主画面、阴影、反射都会调它，上一帧的位置也用它再算一遍，所以影子和运动矢量跟着动，TAA 不拖影。
+- 时间只能用 `input.time`，不能用 `frame.time`，否则上一帧的位置就错了。
+- `windSway` 读引擎的风向和风力，风大弯得多，挨着的东西先后弯。别的动法自己写。
+- 剔除用的包围球不含位移，挪几十厘米以上的要把模型的包围球做大。
+- 不登记 `displaces` 的材质，着色器和管线都不变。
+
 ### 烘焙贴图
 
 模型只烘形体带来的信息，颜色、锈、磨亮由材质现算。
