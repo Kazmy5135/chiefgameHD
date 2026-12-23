@@ -151,7 +151,7 @@ export class HunterDummy implements Target {
     return vec3.scale(offset, speed / distance);
   }
 
-  private refuge({ shelters }: Surroundings): Vec3 | undefined {
-    return nearestShelter(shelters, this.position, this.radius, () => 0);
+  private refuge(world: Surroundings): Vec3 | undefined {
+    return nearestShelter(world, this.position, this.radius, () => 0);
   }
 }

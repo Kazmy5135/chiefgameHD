@@ -11,6 +11,10 @@ export const TOTAL_PROBES = CASCADES * PROBES_PER_CASCADE;
 /** 最内层的间距，米。穹顶下、炉膛里都能摊到几层探针。 */
 const FINEST_SPACING = 0.8;
 
+/** 给雾和粒子用的辐照度体：以相机为中心，按体素对齐。 */
+export const VOLUME_COUNTS: Cell = [48, 20, 48];
+export const VOXEL_SIZE = 1.6;
+
 /** 图集里每个探针一格的边长，含一圈边框。 */
 export const IRRADIANCE_TILE = 8;
 export const VISIBILITY_TILE = 16;
@@ -24,11 +28,20 @@ export function probeSpacing(cascade: number): number {
 }
 
 /** 这一层最小角的格子坐标。只按整格移动，探针在世界里的位置因此不变。 */
-export function cascadeBase(cascade: number, camera: ArrayLike<number>): Cell {
-  const spacing = probeSpacing(cascade);
-  const centered = (axis: 0 | 1 | 2): number => Math.round(camera[axis] / spacing) - PROBE_COUNTS[axis] / 2;
-  // 水面以下没有东西可照，竖直方向最多只伸下去一格
-  return [centered(0), Math.max(centered(1), -1), centered(2)];
+export function cascadeBase(cascade: number, camera: ArrayLike<number>, lowestGround: number): Cell {
+  return lowestCorner(PROBE_COUNTS, probeSpacing(cascade), camera, lowestGround);
+}
+
+/** 辐照度体最小角在世界里的位置。 */
+export function volumeOrigin(camera: ArrayLike<number>, lowestGround: number): number[] {
+  return lowestCorner(VOLUME_COUNTS, VOXEL_SIZE, camera, lowestGround).map((cell) => cell * VOXEL_SIZE);
+}
+
+/** 套在相机周围的一块格子的最小角。地底下没有东西可照，竖直方向只伸到最低的地面下面一格。 */
+function lowestCorner(counts: Cell, spacing: number, camera: ArrayLike<number>, lowestGround: number): Cell {
+  const centered = (axis: 0 | 1 | 2): number => Math.round(camera[axis] / spacing) - counts[axis] / 2;
+  const belowGround = Math.ceil(lowestGround / spacing) - 1;
+  return [centered(0), Math.max(centered(1), belowGround), centered(2)];
 }
 
 /** 世界格子坐标 → 全局探针编号。 */

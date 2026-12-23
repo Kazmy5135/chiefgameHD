@@ -9,5 +9,73 @@
         "config": "creatures/kettle_crab/blockout"
       }
     }
-  }
+  },
+  "children": [
+    {
+      "name": "leg_l1_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "leg_l1_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.18
+        }
+      }
+    },
+    {
+      "name": "leg_r1_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "leg_r1_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.18
+        }
+      }
+    },
+    {
+      "name": "leg_l2_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "leg_l2_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.18
+        }
+      }
+    },
+    {
+      "name": "leg_r2_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "leg_r2_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.18
+        }
+      }
+    },
+    {
+      "name": "leg_l3_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "leg_l3_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.18
+        }
+      }
+    },
+    {
+      "name": "leg_r3_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "leg_r3_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.18
+        }
+      }
+    }
+  ]
 }
