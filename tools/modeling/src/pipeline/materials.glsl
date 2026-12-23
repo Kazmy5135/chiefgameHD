@@ -98,6 +98,8 @@ Surf matSurface(int m, vec3 p, vec3 N, float ao, float cav, float edge, float th
   } else if(m==24){ s.alb=mix(srgb(0x15161A),srgb(0x6E6C68),clamp(edge*.7*ss(.35,.7,mid)+.12*fine,0.,1.)); s.alb*=1.-.6*cav; s.metal=0.; s.rough=.8;
   } else if(m==25){ s.alb=mix(srgb(0x2E3216),srgb(0x7A7238),ss(.3,.75,mid)); s.metal=0.; s.rough=.55;      // 水草
   } else if(m==26){ s.alb=mix(srgb(0x1E2A18),srgb(0x36402A),mid); s.metal=0.; s.rough=.05;                  // 漏斗里的深茶绿水面
+  } else if(m==27){      // 铺地铁板：thin 是每块板的随机数，灰蓝和锈褐之间换
+    float r=clamp(ss(.35,.75,mid*.5+big*.5)*.35+thin*.75+cav*.3,0.,1.); s.alb=mix(srgb(0x50555A),srgb(0x74503E),r)*(.85+.3*fine); s.metal=mix(.5,.15,r); s.rough=mix(.48,.75,r);
   } else if(m==19){ s.alb=mix(srgb(0x0E0D0D),srgb(0x2A2624),mid); s.metal=0.; s.rough=.65;
   } else { s.alb=vec3(.4); s.metal=0.; s.rough=.6; }
   return s;

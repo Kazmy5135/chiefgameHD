@@ -243,9 +243,9 @@ def sample_mask(u, im):
 
 
 def vertex_masks(u, X, seed):
-    """顶点色。木石的 B 是每块料一个随机数，石头的 A 是离水线多近，随摆放变，只存在这里。"""
+    """顶点色。木石和铺地铁板的 B 是每块料一个随机数，石头的 A 是离水线多近，随摆放变，只存在这里。"""
     pl = u["place"]; k = surface.kind(u["mats"][0]); c = u["C"].copy()
-    if k in surface.PER_PIECE:
+    if surface.per_piece(u["mats"][0]):
         c[:, 2] = 0.9 * np.random.default_rng(seed).random(u["piece"].max() + 1)[u["piece"]]
     if k == "stone" and pl.near_y is not None:
         c[:, 3] = 1 - surface.ramp(0.05, 0.40, np.abs(xf.apply(X, u["P"])[:, 1] - pl.near_y))
@@ -331,7 +331,7 @@ def write_lod(asset, units, insts, lods, out, lod):
             uv0 = u["uv0"][vs]
             if surface.uv_mode(u["mats"][0], pl.uv) in surface.METRIC:      # 同一个部件摆成几种大小：米制 UV 是按第一次摆放算的，这里换到这次的大小
                 uv0 = uv0 * abs(np.linalg.det(M[:3, :3]) / np.linalg.det(u["M"][:3, :3])) ** (1 / 3)
-            if surface.kind(u["mats"][0]) in surface.PER_PIECE:      # 每块料的花纹错开
+            if surface.per_piece(u["mats"][0]):      # 每块料的花纹错开
                 uv0 = uv0 + np.random.default_rng(n_ + 7919).uniform(0, 7, (u["piece"].max() + 1, 2))[u["piece"][vs]]
             a["C"].append(pl.color(xf.apply(L, u["P"][vs])) if pl.color else vertex_masks(u, M if asset.skinned else asset.layout[pl.bone][0] @ M, n_)[vs]); a["uv0"].append(uv0); a["uv"].append(u["uv"][vs]); a["F"].append((F[:, ::-1] if flip else F) + nv[k]); nv[k] += len(vs); tris += len(F)
         prims = []
