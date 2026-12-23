@@ -14,7 +14,7 @@
       "name": "belly_gleam",
       "components": {
         "Transform": { "position": [15.6, 0, -27] },
-        "SunGleam": { "radius": 6, "spread": 8, "reach": 3.4, "strength": 4 }
+        "SunGleam": { "radius": 6, "spread": 8, "reach": 2.6, "strength": 5 }
       }
     },
     {
