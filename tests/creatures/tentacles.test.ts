@@ -41,15 +41,17 @@ describe('触腕', () => {
   it('横扫时根先走，中段后走，梢最后甩过来而且最快', () => {
     const [stage, king] = perform('king_sweep_l');
     stage.run(2.1);
-    const readers = [3, 8, 14].map((node) => bearings(() => node));
+    const tip = arm(king, 'arm_l1').strand.points.length - 1;
+    const nodes = [3, 8, tip];
+    const readers = nodes.map((node) => bearings(() => node));
     const crossed: number[] = [];
     const fastest = [0, 0, 0];
-    const before = [3, 8, 14].map((node) => [...arm(king, 'arm_l1').strand.points[node]]);
+    const before = nodes.map((node) => [...arm(king, 'arm_l1').strand.points[node]]);
     stage.run(1.2, () => {
       const tentacle = arm(king, 'arm_l1');
       readers.forEach((read, i) => {
         if (read(tentacle) < 0.35) crossed[i] ??= stage.time;
-        const point = tentacle.strand.points[[3, 8, 14][i]];
+        const point = tentacle.strand.points[nodes[i]];
         fastest[i] = Math.max(fastest[i], vec3.distance(point, before[i]) / FIXED_STEP);
         before[i] = [...point];
       });
@@ -173,6 +175,30 @@ describe('湿檐旧王', { timeout: 20_000 }, () => {
     expect(strike('arm_r2_14', 1)).toBeCloseTo(10);
   });
 
+  it('换手、松手时荡到石头跟前会提前拐，不冲进去', () => {
+    for (const [show, from, seconds] of [
+      ['king_ink', 'hang_2', 9],
+      ['king_drag', 'hang_2', 9],
+      ['king_grab_l', 'hang', 5],
+    ] as const) {
+      const stage = new Stage({ scene: SCENES.arch, hunter: [0.6, 0, 5], still: true });
+      const king = stage.spawn(KING, { showcase: { show, rest: 1, from } });
+      stage.run(1);
+      let deepest = 0;
+      stage.run(seconds - 1, () => {
+        for (const { strand } of king.appendages.tentacles.values()) {
+          for (const point of strand.points) {
+            const free = [...point];
+            SCENES.arch.walls!.forEach((wall) => wall.clear(free, 0));
+            deepest = Math.max(deepest, vec3.distance(point, free));
+          }
+        }
+      });
+      // 梢扫过去蹭一下看不出来，整节进去就看得出来了。
+      expect(deepest, show).toBeLessThan(0.3);
+    }
+  });
+
   it('断腕撞上桥墩会弹开，再滑下去，不插进石头', () => {
     const [stage, king] = perform('king_sweep_l');
     // 扫到一半，腕正往墩子那边甩。
@@ -198,7 +224,8 @@ describe('湿檐旧王', { timeout: 20_000 }, () => {
     expect(deepest).toBeLessThan(0.3);
     // 碰到墩子以后往拱里退开。
     expect(middles[0] - Math.min(...middles)).toBeGreaterThan(0.25);
-    expect((turned * 180) / Math.PI).toBeLessThan(20);
+    // 砍的时刻差一点，撞上那一下就在 14 到 20 度之间变；再大就是一下折过去了。
+    expect((turned * 180) / Math.PI).toBeLessThan(22);
     const { points, lengths } = king.appendages.severed.get('arm_l3')!.strand;
     expect(Math.max(...points.map(([, y]) => y))).toBeLessThan(1.6);
     // 躺下时还蜷着，不是一根直棍。
