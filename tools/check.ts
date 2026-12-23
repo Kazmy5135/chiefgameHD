@@ -1,9 +1,9 @@
 /**
- * 合进 main 前的检查，互不依赖的并行跑，最后汇总。
+ * 合进 main 前的检查，互不依赖的并行跑，跑完一项打印一项。
  *   pnpm check                     完整检查，含真显卡
  *   pnpm check --merged <提交>     这个提交做过完整检查、之后只合了 main：不重跑显卡，改看软件小图；
  *                                  不符合条件会说明原因，照样跑完整的
- * 提交好的内容和本机 24 小时内完整查过的一模一样时，直接认。
+ * 提交好的内容在本机 24 小时内查过，就不再重跑类型、规范、格式和单元测试；显卡检查自己也会认，见 checkGpu.ts。
  */
 import { spawn } from 'node:child_process';
 import { parseArgs } from 'node:util';
@@ -30,7 +30,6 @@ const SOFTWARE_CHECKS = {
 const VERBOSE = new Set(['显卡', ...Object.keys(SOFTWARE_CHECKS)]);
 
 interface Result {
-  readonly name: string;
   readonly ok: boolean;
   readonly seconds: number;
   readonly output: string;
@@ -39,28 +38,22 @@ interface Result {
 const { values } = parseArgs({ options: { merged: { type: 'string' } } });
 const passed = new PassedChecks();
 const tree = committedTree();
-const same = tree && passed.find('whole', { hash: () => tree });
-if (same) {
-  console.log(
-    `通过  内容和 ${same.where} 在 ${new Date(same.time).toLocaleTimeString('zh-CN')} 完整查过的一样`,
-  );
-  process.exit();
+const known = tree && passed.find('code', { hash: () => tree });
+if (known) {
+  const time = new Date(known.time).toLocaleTimeString('zh-CN');
+  console.log(`通过  ${Object.keys(CODE_CHECKS).join('、')}：同样的内容 ${known.where} 在 ${time} 查过`);
 }
 
-const renderChecks = chooseRenderChecks(values.merged);
-const checks: Record<string, string> = { ...CODE_CHECKS, ...renderChecks };
 const stamp = stampFiles();
-const results = await Promise.all(Object.entries(checks).map(([name, command]) => run(name, command)));
-for (const { name, ok, seconds, output } of results) {
-  console.log(`${ok ? '通过' : '失败'}  ${name}（${seconds.toFixed(1)} 秒）`);
-  if (!ok || VERBOSE.has(name)) console.log(output.trim().replace(/^/gm, '      '));
-}
+const [codeResults, renderResults] = await Promise.all([
+  runAll(known ? {} : CODE_CHECKS),
+  runAll(chooseRenderChecks(values.merged)),
+]);
 const isStale = stampFiles() !== stamp;
 if (isStale) console.log('失败  检查期间有文件改过，各项查的不是同一份，请重跑（没变的显卡检查会直接认）');
-const isPassed = !isStale && results.every(({ ok }) => ok);
-if (isPassed && renderChecks === GPU_CHECK && tree && tree === committedTree())
-  passed.add('whole', { inputs: { tree }, report: [], where: ROOT, time: Date.now() });
-process.exitCode = isPassed ? 0 : 1;
+if (!known && tree && tree === committedTree() && codeResults.every(({ ok }) => ok))
+  passed.add('code', { inputs: { tree }, report: [], where: ROOT, time: Date.now() });
+process.exitCode = !isStale && [...codeResults, ...renderResults].every(({ ok }) => ok) ? 0 : 1;
 
 /** 当前内容的摘要；有没提交的改动时没有。 */
 function committedTree(): string | undefined {
@@ -75,7 +68,20 @@ function chooseRenderChecks(checked: string | undefined): Record<string, string>
   return GPU_CHECK;
 }
 
-function run(name: string, command: string): Promise<Result> {
+/** 一起跑，每项跑完就打印。 */
+function runAll(checks: Readonly<Record<string, string>>): Promise<Result[]> {
+  return Promise.all(
+    Object.entries(checks).map(async ([name, command]) => {
+      const result = await run(command);
+      const { ok, seconds, output } = result;
+      console.log(`${ok ? '通过' : '失败'}  ${name}（${seconds.toFixed(1)} 秒）`);
+      if (!ok || VERBOSE.has(name)) console.log(output.trim().replace(/^/gm, '      '));
+      return result;
+    }),
+  );
+}
+
+function run(command: string): Promise<Result> {
   const started = performance.now();
   return new Promise((resolve) => {
     // 由 pnpm 启动时 node_modules/.bin 已在 PATH 里
@@ -84,7 +90,7 @@ function run(name: string, command: string): Promise<Result> {
     child.stdout.on('data', (chunk: Buffer) => (output += chunk.toString()));
     child.stderr.on('data', (chunk: Buffer) => (output += chunk.toString()));
     child.on('close', (code) => {
-      resolve({ name, ok: code === 0, seconds: (performance.now() - started) / 1000, output });
+      resolve({ ok: code === 0, seconds: (performance.now() - started) / 1000, output });
     });
   });
 }
