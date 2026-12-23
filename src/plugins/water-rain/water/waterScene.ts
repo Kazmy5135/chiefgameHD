@@ -68,13 +68,13 @@ export class WaterScene {
   }
 
   /** 每帧调用一次：和上一帧比出速度，算出各自推水的力。 */
-  pushes(eye: ArrayLike<number>, dt: number): WaterPush[] {
+  pushes(eye: ArrayLike<number>, waterLevel: number, dt: number): WaterPush[] {
     const positions = new Map<Entity, Point>();
     const pushes: WaterPush[] = [];
     for (const [entity, disturber] of this.world.query(WaterDisturber)) {
       const position = this.positionOf(entity);
       positions.set(entity, position);
-      const push = waterPush(position, this.lastPositions.get(entity), disturber, dt);
+      const push = waterPush(position, this.lastPositions.get(entity), disturber, waterLevel, dt);
       if (push) pushes.push(push);
     }
     this.lastPositions = positions;
@@ -102,10 +102,11 @@ export function waterPush(
   position: Point,
   previous: Point | undefined,
   { radius, reach, strength }: { readonly radius: number; readonly reach: number; readonly strength: number },
+  waterLevel: number,
   dt: number,
 ): WaterPush | undefined {
   if (!previous || dt <= 0) return undefined;
-  const immersion = Math.min(1, Math.max(0, 1 - position[1] / Math.max(reach, 1e-3)));
+  const immersion = Math.min(1, Math.max(0, 1 - (position[1] - waterLevel) / Math.max(reach, 1e-3)));
   const velocity = position.map((value, i) => (value - previous[i]) / dt);
   const speed = Math.hypot(...velocity);
   if (immersion === 0 || speed < 0.02 || speed > MAX_SPEED) return undefined;

@@ -25,7 +25,7 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) layer
   let angle = grid.x / f32(SEGMENTS) * TAU;
   let height = (grid.y / f32(ROWS) * 2.0 - 1.0) * radius * 1.1;
   let world = frame.cameraPosition + vec3f(cos(angle) * radius, height, sin(angle) * radius);
-  let light = scatteredLight(world, normalize(world - frame.cameraPosition));
+  let light = scatteredLight(world, normalize(world - frame.cameraPosition), 1.0);
   return Sheet(frame.viewProjection * vec4f(world, 1.0), world, light, angle * radius, layer);
 }
 

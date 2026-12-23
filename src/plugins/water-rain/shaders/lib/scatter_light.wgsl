@@ -15,8 +15,11 @@ fn dropPhase(cosine: f32) -> f32 {
   return mix(0.25 / PI, forward, 0.75);
 }
 
-/** viewDirection 从相机指向水珠。 */
-fn scatteredLight(position: vec3f, viewDirection: vec3f) -> vec3f {
+/**
+ * viewDirection 从相机指向水珠。lampShare 是直射的灯光算几成：单颗水珠是 1；
+ * 成片的水主要映着天，灯只在边上挑出一点亮，给小一些才不会整片染上灯的颜色。
+ */
+fn scatteredLight(position: vec3f, viewDirection: vec3f, lampShare: f32) -> vec3f {
   let up = vec3f(0.0, 1.0, 0.0);
   let ambient = (sampleIrradiance(position, up) + sampleIrradiance(position, -up)) * 0.5;
   let sun = shadowedSun(position, 0.5);
@@ -26,5 +29,5 @@ fn scatteredLight(position: vec3f, viewDirection: vec3f) -> vec3f {
     let arriving = shadowedLight(lights[cursor.light], position, DROP_CLOUD, 0.5);
     direct += arriving.irradiance * dropPhase(dot(arriving.direction, viewDirection));
   }
-  return ambient + direct * frame.exposure;
+  return ambient + direct * lampShare * frame.exposure;
 }
