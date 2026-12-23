@@ -17,6 +17,7 @@
 | `scene/weatherSounds.ts` | 一直垫着的几层、零星冒出来的、到点响一次的、待在一处的 |
 | `scene/hunterSounds.ts` `creatureSounds.ts` `music.ts` | 人、怪、音乐 |
 | `mix/voices.ts` | 一次性的声音：随机变化、距离、同时几个、不够时掐谁 |
+| `mix/strips.ts` | 一声走的通道：雾、音量、位置。用完收回再用，不每次现建 |
 | `mix/desk.ts` | 几条总线、屋檐下发闷、两种混响、要紧的一声响时环境声让开、暂停压低 |
 
 耳朵在镜头和人之间，偏向人；朝向是镜头的。
