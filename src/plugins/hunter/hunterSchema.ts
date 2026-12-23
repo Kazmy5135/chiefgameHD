@@ -51,6 +51,8 @@ export const hunterSchema = z.strictObject({
   /** 走、跑的姿势各在什么速度最足，米/秒。 */
   walkSpeed: z.number().positive(),
   runSpeed: z.number().positive(),
+  /** 走和跑两套架势换过去要几秒：武器上肩、下肩得有个过程。 */
+  gaitBlend: z.number().positive(),
   /** 盖在平常姿势上的一层，强度是这个状态量：淋雨抬手挡。做动作时让开。 */
   overlays: z.array(z.strictObject({ motion: z.string(), by: z.enum(['wet', 'tired']) })).default([]),
   /** 累到头时呼吸加深几倍。 */
