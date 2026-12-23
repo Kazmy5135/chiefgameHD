@@ -1,7 +1,7 @@
 .cache/
 __pycache__/
-out/
-review/
+/out/
+/review/
 tools/venv/
 tools/node/node_modules/
 tools/sculta/
