@@ -6,6 +6,16 @@ def surfz(x, y, r, o) = 0.055 + 0.675 * pow(max(0, 1 - pow(min(r, 1.19) / 1.21, 
 def sp(r, a, o=0) = (r * cos(a), r * sin(a), surfz(r * cos(a), r * sin(a), r, o))
 def radp(i, n, r0, r1) = r0 + (r1 - r0) * pow(i / n, 0.8)
 
+# 沿壳面的法线往外让 o，不是只往上抬：壳边那段很陡，只抬高会被壳板穿出来。q 方位角，r 离圆心多远，w 偏离中线多少
+def dz(r) = 33.75*(pow(max(0, 1 - pow(r/1.21, 2.3)), 0.72) - pow(max(0, 1 - pow((r - 0.02)/1.21, 2.3)), 0.72))
+def onn(q, r, w, o, s) = ((r - o*s/pow(1 + s*s, 0.5))*cos(q) - w*sin(q), (r - o*s/pow(1 + s*s, 0.5))*sin(q) + w*cos(q), surfz(r*cos(q) - w*sin(q), r*sin(q) + w*cos(q), pow(r*r + w*w, 0.5), o/pow(1 + s*s, 0.5)))
+def onsh(q, r, w, o) = onn(q, r, w, o, dz(r))
+# 陡壁底下（r = 1.19）那一点直着落到外翻的沿上；再往外翻，外让的点会折回来
+def onf(q, w, o) = ((1.19 + o*0.94)*cos(q) - w*sin(q), (1.19 + o*0.94)*sin(q) + w*cos(q), surfz(1.21*cos(q) - w*sin(q), 1.21*sin(q) + w*cos(q), 1.21, -0.004))
+# 背壳的一瓣
+def pt(r, c, s) = (r * c, r * s, surfz(r * c, r * s, r, 0))
+def plate(a0, na=14, nr=20) = sheet([[pt(0.54 + 0.75*pow(i/nr, 0.8), cos(a0 + 0.012 + 1.5468*j/na), sin(a0 + 0.012 + 1.5468*j/na)) for i in range(nr + 1)] for j in range(na + 1)], t=0.034) | subsurf(L-1+HI)
+
 # 躯干大碗，上口贴到壳沿底下；脸部也要拿它当底。kf 只给脸用：正中往前鼓、到两侧沉进碗里，接缝就看不出台阶
 def bsec(r, fy, kf=0) = [(r*cos(2*pi*i/24), r*sin(2*pi*i/24) * (1 - (1 - fy)*max(0, -sin(2*pi*i/24))) * (1 + kf*(1 - pow(r*cos(2*pi*i/24)/0.64, 4)))) for i in range(24)]
 def bowl(l, k=0) = loft([(-0.505, bsec(0.22, 1.0)), (-0.49, bsec(0.40, 1.0)), (-0.42, bsec(0.62, 0.98, -k*2)), (-0.31, bsec(0.80, 0.97, -k)), (-0.18, bsec(0.95, 0.96, k)), (-0.04, bsec(1.09, 0.97, k)), (0.05, bsec(1.175, 0.98, k)), (0.098, bsec(1.195, 0.98, k)), (0.118, bsec(1.150, 0.98, k)), (0.150, bsec(0.90, 0.98)), (0.175, bsec(0.55, 1.0)), (0.18, bsec(0.25, 1.0))], exact=true) | subsurf(l)

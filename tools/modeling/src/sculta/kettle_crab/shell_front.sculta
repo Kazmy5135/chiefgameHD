@@ -1,0 +1,2 @@
+# 背壳正前那瓣：眉弓在这里，横向加密。单独一个文件：Sculta 每个文件最多 2048 次宏调用
+shell_plate_front = plate(-3*pi/4, na=46) | mat("iron_cast")
