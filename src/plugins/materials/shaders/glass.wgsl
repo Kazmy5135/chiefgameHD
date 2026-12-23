@@ -8,6 +8,8 @@ struct MaterialParams {
   transmission: vec3f,
   // 厘米。
   thickness: f32,
+  // 自己带多少颜色：0 是清水，看着发黑；0.3 是旧玻璃，微微发浑。
+  bodyAmount: f32,
   roughness: f32,
   scaleColor: vec3f,
   scaleRoughness: f32,
@@ -26,6 +28,8 @@ struct MaterialParams {
   glowLuminance: f32,
   // 0 整片一样亮；1 只有正对着的中间亮，像里面有一朵火。
   glowFocus: f32,
+  // 光有多不匀：0 一片均匀。
+  glowRange: f32,
   interiorAmount: f32,
   // 米：里面的东西离玻璃多远。
   interiorDepth: f32,
@@ -95,7 +99,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
   let haze = saturate(deposit * (0.3 + 1.4 * innerGrunge.g));
   let scale = saturate(haze + crust * (0.3 + 0.5 * traces.speckle));
 
-  var interior = Interior(transmitted * 0.3, 0.0);
+  var interior = Interior(transmitted * m.bodyAmount, 0.0);
   if (m.interiorAmount > 0.0) {
     interior = paintedInterior(inner, drift);
     interior.color *= transmitted;
@@ -105,7 +109,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
   let facing = saturate(dot(input.normal, input.viewDirection));
   let focus = mix(1.0, 0.12 + 0.88 * pow(facing, 5.0), m.glowFocus);
   finish.emissive = m.glowColor * m.glowLuminance * glowState(input) * focus * transmitted * (1.0 - 0.6 * scale)
-    * (1.0 - 0.75 * interior.pressed) * (0.5 + 0.7 * traces.blotch);
+    * (1.0 - 0.75 * interior.pressed) * mix(1.0, 0.5 + 0.7 * traces.blotch, m.glowRange);
   finish = applyCoat(finish, Coat(m.scaleColor * (0.7 + 0.5 * traces.speckle), m.scaleRoughness, 0.0), scale * 0.8, 0.0);
   finish = applyRuns(finish, site, traces, Runs(vec3f(0.75), 0.18, m.runsAmount, m.flowTile));
   finish = applyGrime(finish, site, traces, 0.5, Grime(m.grimeColor, m.grimeRoughness, m.grimeAmount));
