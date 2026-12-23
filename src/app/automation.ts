@@ -17,10 +17,19 @@ export interface Automation {
   measure(frames: number): Promise<Record<string, number>>;
   /** 常驻贴图占的显存，从大到小。 */
   textures(): { readonly budget: number; readonly total: number; readonly records: readonly TextureRecord[] };
-  /** 编译全部 WGSL 文件的全部变体，返回变体数；错误从 errors 取。 */
-  compileShaders(): number;
+  /** 编译全部 WGSL 文件的全部变体，返回变体数和错误。 */
+  compileShaders(): Promise<{ readonly count: number; readonly errors: readonly string[] }>;
+  /** 打开页面到现在，场景真正用到了哪些配置和着色器。 */
+  usedFiles(): UsedFiles;
   /** 校验错误和着色器编译错误，应当为空。 */
   errors(): Promise<string[]>;
+}
+
+export interface UsedFiles {
+  readonly content: readonly string[];
+  /** 列过的目录：里面多一个少一个文件也会影响场景。 */
+  readonly listings: readonly string[];
+  readonly shaders: readonly string[];
 }
 
 export interface CaptureRequest {
@@ -111,10 +120,16 @@ export function createAutomation(
       const { budget, total, records } = engine.textures.usage;
       return { budget, total, records };
     },
-    compileShaders() {
+    async compileShaders() {
       const variants = listShaderVariants(shaderSources);
-      for (const variant of variants) engine.shaders.program(variant);
-      return variants.length;
+      // 另开一份来编译，不和场景真正用到的混在一起
+      const shaders = engine.shaders.fork();
+      for (const variant of variants) shaders.program(variant);
+      return { count: variants.length, errors: await shaders.collectErrors() };
+    },
+    usedFiles() {
+      const { files, listings } = content.used;
+      return { content: [...files], listings: [...listings], shaders: [...engine.shaders.usedFiles] };
     },
     errors: async () => [...engine.gpu.errors, ...(await engine.shaders.collectErrors())],
   };

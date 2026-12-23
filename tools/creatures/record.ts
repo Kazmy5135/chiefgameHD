@@ -10,7 +10,7 @@ import { parseArgs } from 'node:util';
 import type { ClipRequest } from '../../src/app/automation.ts';
 import { listExhibits } from '../../src/plugins/creatures/index.ts';
 import { readContent } from '../lib/content.ts';
-import { requireHardwareAdapter, requireNoErrors, withScenePage } from '../lib/page.ts';
+import { requireHardwareAdapter, requireNoErrors, withScenePageInTurns } from '../lib/page.ts';
 import { ROOT } from '../lib/paths.ts';
 import { VideoWriter } from '../lib/video.ts';
 
@@ -40,19 +40,20 @@ const listed = listExhibits(readContent()).find(({ id }) => id === creature);
 const shows = values.show?.split(',') ?? listed?.items.map(({ label }) => label) ?? [];
 
 await mkdir(out, { recursive: true });
-await withScenePage({ scene, quality, models, seed: 1 }, async (page) => {
-  console.log(`显卡：${await requireHardwareAdapter(page)}`);
-  for (const show of shows) {
-    const weatherTime = values.weather === undefined ? undefined : Number(values.weather);
-    const request: ClipRequest = { weatherTime, width, height, exhibit: { creature, show, ...view } };
-    await page.evaluate((options) => window.automation!.startClip(options), request);
-    const name = path.join(out, [creature, models?.replace(/^_/, ''), show].filter(Boolean).join('-'));
-    const video = new VideoWriter({ name, framesPerSecond: FRAMES_PER_SECOND, totalFrames });
-    for (let i = 0; i < totalFrames; i++) {
-      const elapsed = 1 / FRAMES_PER_SECOND;
-      await video.write(await page.evaluate((dt) => window.automation!.nextFrame(dt), elapsed));
-    }
-    console.log((await video.finish()).join('\n'));
+const videos: Promise<string[]>[] = [];
+await withScenePageInTurns({ scene, quality, models, seed: 1 }, shows, async (page, show) => {
+  await requireHardwareAdapter(page);
+  const weatherTime = values.weather === undefined ? undefined : Number(values.weather);
+  const request: ClipRequest = { weatherTime, width, height, exhibit: { creature, show, ...view } };
+  await page.evaluate((options) => window.automation!.startClip(options), request);
+  const name = path.join(out, [creature, models?.replace(/^_/, ''), show].filter(Boolean).join('-'));
+  const video = new VideoWriter({ name, framesPerSecond: FRAMES_PER_SECOND, totalFrames });
+  for (let i = 0; i < totalFrames; i++) {
+    const elapsed = 1 / FRAMES_PER_SECOND;
+    await video.write(await page.evaluate((dt) => window.automation!.nextFrame(dt), elapsed));
   }
+  videos.push(video.finish());
   await requireNoErrors(page);
 });
+// 压完视频、拼图不用显卡，让给别人以后再等
+for (const files of await Promise.all(videos)) console.log(files.join('\n'));

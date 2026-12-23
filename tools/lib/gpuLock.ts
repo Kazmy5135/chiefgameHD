@@ -4,17 +4,33 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { WaitingLine } from './waitingLine.ts';
 
-/** 整台机器同一时间只允许一个跑 WebGPU 的浏览器；并行的会话在这里排队，先到先得。 */
+/** 整台机器同一时间只允许一个跑 WebGPU 的浏览器；并行的会话在这里排队。 */
 const LOCK_DIRECTORY = path.join(tmpdir(), 'chiefgame-gpu.lock');
 const OWNER_FILE = path.join(LOCK_DIRECTORY, 'pid');
 const POLL_MS = 500;
 const WAIT_LIMIT_MS = 30 * 60 * 1000;
+/** 长活最多让晚来多久的短活插到前面。 */
+const LONG_JOB_PATIENCE_MS = 10 * 60 * 1000;
 
-const line = new WaitingLine(path.join(tmpdir(), 'chiefgame-gpu.queue'), isAlive);
+const QUEUE_DIRECTORY = path.join(tmpdir(), 'chiefgame-gpu.queue');
+const started = Date.now();
 
-export async function withGpuLock<T>(work: () => Promise<T>): Promise<T> {
+/** short：一两分钟内做完，先到先得。long：录像这类，给短活让位。 */
+export type GpuJob = 'short' | 'long';
+
+const LINES: Readonly<Record<GpuJob, WaitingLine>> = {
+  short: new WaitingLine(QUEUE_DIRECTORY, isAlive, started),
+  long: new WaitingLine(QUEUE_DIRECTORY, isAlive, started + LONG_JOB_PATIENCE_MS),
+};
+
+/** 占着显卡时问：有没有该排在自己前面的在等。长活每做完一段问一次，有就先让出来。 */
+export function shouldYieldGpu(job: GpuJob): boolean {
+  return LINES[job].countAhead() > 0;
+}
+
+export async function withGpuLock<T>(work: () => Promise<T>, job: GpuJob = 'short'): Promise<T> {
   const release = (): void => rmSync(LOCK_DIRECTORY, { recursive: true, force: true });
-  await acquire();
+  await acquire(LINES[job]);
   const releaseAndQuit = (): never => {
     release();
     process.exit(130);
@@ -28,7 +44,7 @@ export async function withGpuLock<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 
-async function acquire(): Promise<void> {
+async function acquire(line: WaitingLine): Promise<void> {
   const leave = line.join();
   try {
     const deadline = Date.now() + WAIT_LIMIT_MS;
