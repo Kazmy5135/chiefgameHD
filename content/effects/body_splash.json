@@ -9,9 +9,9 @@
           { "time": 0, "count": 150 },
           { "time": 0.1, "count": 100 }
         ],
-        "life": [0.8, 1.5],
-        "speed": [4.5, 8.2],
-        "spread": 24,
+        "life": [0.9, 1.7],
+        "speed": [5.5, 10],
+        "spread": 22,
         "prewarm": false
       },
       "motion": "effects/motions/water",
@@ -46,8 +46,8 @@
           { "time": 0.28, "count": 180 }
         ],
         "life": [1.2, 2.2],
-        "speed": [3.5, 9.2],
-        "spread": 34,
+        "speed": [4, 11],
+        "spread": 32,
         "prewarm": false
       },
       "motion": "effects/motions/water",

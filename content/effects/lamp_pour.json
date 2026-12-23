@@ -15,7 +15,7 @@
       "appearance": {
         "kind": "liquid",
         "size": [0.1, 0.17],
-        "color": "#5e3408",
+        "color": "#2a1908",
         "roughness": 0.06,
         "streak": 0.2,
         "opacityOverLife": [
@@ -23,7 +23,7 @@
           [0.85, 1],
           [1, 0]
         ],
-        "clarity": 0.2
+        "clarity": 0.45
       }
     },
     {
@@ -40,7 +40,7 @@
       "appearance": {
         "kind": "liquid",
         "size": [0.015, 0.045],
-        "color": "#5e3408",
+        "color": "#2a1908",
         "roughness": 0.08,
         "streak": 0.05,
         "opacityOverLife": [
@@ -48,7 +48,7 @@
           [0.85, 1],
           [1, 0]
         ],
-        "clarity": 0.2
+        "clarity": 0.45
       }
     },
     {

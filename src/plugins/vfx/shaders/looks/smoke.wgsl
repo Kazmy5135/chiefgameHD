@@ -5,6 +5,8 @@
 #include "plugins/vfx/shaders/lib/scene_depth.wgsl"
 
 const MAX_FLIPBOOKS = 8;
+// 胀大了的汽会碰到格子的边，离边这么近就开始变薄，不然会被直直切掉一块
+const BORDER_FADE = 0.22;
 
 struct FlipbookTable {
   // 列数、行数、运动矢量的倍数
@@ -99,7 +101,9 @@ fn shadeSmoke(sprite: Sprite, particle: Particle, footprint: Footprint, sceneDep
   let threshold = erosion * (1.0 - opacity) * (0.5 + 1.6 * detail.g);
   let firmness = erosion * smoothstep(0.0, 0.55, opacity);
   let torn = max(shape.opticalDepth - threshold, 0.0) * mix(opacity, 1.0, firmness);
-  let depth = torn * layers[layer].strength * mix(1.0, 0.4 + 1.2 * detail.a, 0.5);
+  let border = 1.0 - max(abs(sprite.local.x), abs(sprite.local.y));
+  let inside = smoothstep(0.0, BORDER_FADE, border);
+  let depth = torn * inside * layers[layer].strength * mix(1.0, 0.4 + 1.2 * detail.a, 0.5);
 
   // 汽团当成一个球：只有露在表面前面、相机前面的那一截算数
   let edge = saturate(1.0 - dot(sprite.local, sprite.local));

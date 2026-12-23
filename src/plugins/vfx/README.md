@@ -32,7 +32,7 @@
 | :-- | :-- |
 | 一直在的白汽 | `steam_vent` 阀门 · `steam_seam` 缝里 · `chimney_steam` 烟囱 · `roof_steam` 雨打热铜顶 · `water_steam` 水面 · `ground_steam` 木板地 · `steam_bank` 远处成片的亮汽 |
 | 一直在的别的 | `lamp_flame` 灯火 · `scald_heat` 热气 · `dust_motes` 光柱里的浮尘 |
-| 触发一次 | `rust_sparks` 铁锈火花 · `pressure_burst` 泄压爆开 · `steam_attack` 喷汽攻击 · `coal_spit` 喷煤 · `ink_burst` 喷墨 · `severed_limb` 断肢 · `scald_person` 人被烫 · `first_drops` 头几滴雨 · `bubble_pop` 水泡破 · `creature_deflate` 泄气（小怪）· `creature_deflate_large` 泄气（大怪） |
+| 触发一次 | `rust_sparks` `rust_sparks_small` 铁锈火花 · `pressure_burst` 泄压爆开 · `steam_attack` 喷汽攻击 · `coal_spit` 喷煤 · `ink_burst` 喷墨 · `severed_limb` 断肢 · `scald_person` 人被烫 · `first_drops` 头几滴雨 · `bubble_pop` 水泡破 · `creature_deflate` 泄气（小怪）· `creature_deflate_large` 泄气（大怪） |
 | 怪物，开着就一直喷 | `ink_jet` 旧王喷墨 · `coal_spit` 炉口的火 · `hot_ash` 漏热灰 · `embers` 火炭 · `valve_blast` 六阀齐喷 · `whistle_steam` 汽笛 · `steam_jet` `crab_vent` `steam_leak` 由大到小的漏汽 · `crab_shell_steam` 开壳 · `stoker_steam` `kettle_steam` `creature_scald` `nerve_steam` 身上冒的汽 · `death_gas` `death_gas_small` 死后跑的气 · `stoker_smoke` 黑烟 |
 | 怪物，水、血、灰 | `water_jet` `water_leak` `water_dump` `gutter_spill` 喷、漏、泼、淌的水 · `hot_drool` `rust_water` 口水、锈水 · `lamp_pour` `lamp_drip` `lamp_splash` 灯油 · `stump_bleed` 断口的血 · `roof_dust` `ceiling_dust` `rust_dust` `arch_shake` 抖下来的灰 |
 | 怪物，砸和裂 | `ground_hit` `ground_hit_large` `body_splash` 砸地、整个摔下来，跟着脚下的材质和干湿变 · `frost_crack` 冷缩开裂 · `seam_glow` `lamp_glow` `stoker_glow` 缝里透的光 |

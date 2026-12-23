@@ -33,7 +33,7 @@
         "size": [11, 21],
         "flipbook": "effects/flipbooks/steam_puff",
         "color": [0.62, 0.74, 0.78],
-        "density": 0.2,
+        "density": 0.17,
         "sizeOverLife": [
           [0, 0.75],
           [1, 1.2]
