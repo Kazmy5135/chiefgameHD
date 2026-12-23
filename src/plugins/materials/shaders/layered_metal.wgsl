@@ -48,19 +48,38 @@ struct MaterialParams {
   heatColor: vec3f,
   heatLuminance: f32,
   heatAmount: f32,
+  // 拼起来的板子一块一个样的程度。大于 0 时 B 通道是每块板的随机数（0 干净，1 锈重），不再是「常摸」。
+  pieceAmount: f32,
 }
 @group(2) @binding(0) var<uniform> material: MaterialParams;
 @group(2) @binding(1) var reliefMap: texture_2d<f32>;
 @group(2) @binding(2) var grungeMap: texture_2d<f32>;
 @group(2) @binding(3) var flowMap: texture_2d<f32>;
 
+// 这块板比平均旧多少，-1 到 1。顺带把花纹错开，锈斑才不会连着跨过板缝。
+fn pieceAge(site: ptr<function, Site>, amount: f32) -> f32 {
+  if (amount <= 0.0) {
+    return 0.0;
+  }
+  let piece = (*site).piece;
+  (*site).part = 0.0;
+  (*site).shift += fract(piece * vec2f(17.3, 41.9));
+  return amount * (2.0 * piece - 1.0);
+}
+
+// 旧的板略往锈色偏。差别主要靠锈斑多少，整块染色一重，俯瞰就成了棋盘。
+fn pieceTone(color: vec3f, rust: vec3f, aged: f32) -> vec3f {
+  return mix(color, rust, 0.15 * max(aged, 0.0)) * exp2(-0.15 * aged);
+}
+
 fn evaluateSurface(input: SurfaceInput) -> Surface {
   let m = material;
-  let site = siteOf(input);
+  var site = siteOf(input);
+  let aged = pieceAge(&site, m.pieceAmount);
   let traces = readTraces(site, grungeMap, flowMap, m.grungeTile, m.flowTile);
   let relief = sampleRelief(reliefMap, site, m.reliefTile);
   let height = relief.height;
-  let seep = m.oxideSeep * seepageAbove(input, site);
+  let seep = seepageAbove(input, site, m.oxideSeep);
 
   var finish = bareFinish(
     m.baseColor * mottleTone(traces, m.toneRange),
@@ -70,11 +89,11 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
   finish = applyRelief(finish, relief, m.reliefStrength, m.cavityDepth);
   finish = applyPaint(
     finish, site, traces,
-    Paint(m.paintColor, m.paintRoughness, m.paintMetallic, m.paintEdge, m.paintAmount, m.grungeTile),
+    Paint(pieceTone(m.paintColor, m.oxideBloom, aged), m.paintRoughness, m.paintMetallic, m.paintEdge, m.paintAmount, m.grungeTile),
   );
   finish = applyOxide(
     finish, site, traces, height,
-    Oxide(m.oxideCrust, m.oxideBloom, m.oxideAmount, m.oxideRunsAmount, seep, m.oxideCling, m.oxideEdge, m.grungeTile),
+    Oxide(m.oxideCrust, m.oxideBloom, m.oxideAmount * (1.0 + 0.85 * aged), m.oxideRunsAmount, seep, m.oxideCling, m.oxideEdge, m.grungeTile),
   );
   finish = applyRuns(finish, site, traces, Runs(m.runsTint, m.runsRoughness, m.runsAmount, m.flowTile));
   finish = applyWear(finish, site, traces, height, Wear(m.wearColor, m.wearRoughness, 1.0, m.wearAmount));

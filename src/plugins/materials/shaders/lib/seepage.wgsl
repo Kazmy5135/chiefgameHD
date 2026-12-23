@@ -3,20 +3,28 @@
 #include "plugins/materials/shaders/lib/site.wgsl"
 
 // 近处一段浓、远处一段淡，单位米。每段用一次拉长的各向异性采样，等于沿着这一段求平均。
+// 长宽比就是显卡要连读几下，所以远处那段也放宽：长宽比各在 6 左右。
 const NEAR_REACH = vec2f(0.03, 0.27);
+const NEAR_WIDTH = 0.04;
 const FAR_REACH = vec2f(0.27, 0.8);
-const DRIP_WIDTH = 0.03;
+const FAR_WIDTH = 0.09;
 
-// 在着色器最外层调用：里面要取导数。
-fn seepageAbove(input: SurfaceInput, site: Site) -> f32 {
+// 在着色器最外层调用：里面要取导数。amount 是材质要多少渗水，0 或平躺的面不采样。
+fn seepageAbove(input: SurfaceInput, site: Site, amount: f32) -> f32 {
 #if BAKED
   let atlasDx = dpdx(input.atlasUv);
   let atlasDy = dpdy(input.atlasUv);
+  let wanted = amount * steepness(site);
+  if (wanted < 0.005) {
+    return 0.0;
+  }
   let uphill = site.up - site.normal * facingUp(site);
   let sideways = cross(site.normal, uphill);
   let up = atlasStep(site, uphill, atlasDx, atlasDy);
-  let side = atlasStep(site, sideways, atlasDx, atlasDy) * DRIP_WIDTH;
-  return saturate(sourceAlong(input.atlasUv, up, side, NEAR_REACH) + 0.55 * sourceAlong(input.atlasUv, up, side, FAR_REACH));
+  let side = atlasStep(site, sideways, atlasDx, atlasDy);
+  let near = sourceAlong(input.atlasUv, up, side * NEAR_WIDTH, NEAR_REACH);
+  let far = sourceAlong(input.atlasUv, up, side * FAR_WIDTH, FAR_REACH);
+  return amount * saturate(near + 0.55 * far);
 #else
   return 0.0;
 #endif

@@ -37,6 +37,7 @@ export const eye = defineModel(
     scleraColor: hex('#B89A72'),
     flushColor: hex('#9A4A3C'),
     flushAmount: 0.8,
+    flushReach: 3.2,
     veinColor: hex('#7A1C18'),
     veinAmount: 0.8,
     irisDepth: 0.14,

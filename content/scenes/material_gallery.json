@@ -1354,6 +1354,23 @@
           }
         },
         {
+          "name": "rivet_eye",
+          "components": {
+            "Transform": {
+              "position": [3.12, 0.3, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "eyeball"
+              },
+              "materials": {
+                "default": "materials/rivet_eye"
+              }
+            }
+          }
+        },
+        {
           "name": "warm_key",
           "components": {
             "Transform": {

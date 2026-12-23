@@ -16,7 +16,7 @@
     "paintMetallic": 0.65,
     "paintAmount": 0.94,
     "oxideCrust": "#6A4030",
-    "oxideBloom": "#74503E",
+    "oxideBloom": "#7C4A34",
     "oxideAmount": 0.32,
     "oxideRunsAmount": 0,
     "runsTint": "#C6C4C0",
@@ -32,7 +32,8 @@
     "paintEdge": 0.3,
     "oxideCling": 0.3,
     "oxideSeep": 0,
-    "oxideEdge": 0.3
+    "oxideEdge": 0.3,
+    "pieceAmount": 0.8
   },
   "textures": {
     "reliefMap": "materials/cast_iron.png",

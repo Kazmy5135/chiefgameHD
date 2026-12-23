@@ -36,6 +36,7 @@ export const layeredMetal = defineModel(
     heatColor: hex('#FF5A1E'),
     heatLuminance: 9,
     heatAmount: 0,
+    pieceAmount: 0,
   },
   SCULPTED_TEXTURES,
 );
