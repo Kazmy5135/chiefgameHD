@@ -608,8 +608,8 @@ def stoker_inhale(rng: Rng, i: int) -> np.ndarray:
 def stoker_quench(rng: Rng, i: int) -> np.ndarray:
     """雨一落身上，全身炸起白汽：嗤——！"""
     seconds = 1.6
-    shape = env([(0, 0), (0.05, 1), (0.6, 0.55), (seconds, 0)], seconds)
-    return mix((sizzle(rng, seconds, 1800) * shape, 0), (band(noise(rng, seconds, -2), 250, 4500) * shape, 0), (thump(50, 130, 0.3), -3))
+    shape = env([(0, 0), (0.05, 1), (rng.uniform(0.4, 0.8), rng.uniform(0.35, 0.7)), (seconds, 0)], seconds)
+    return mix((sizzle(rng, seconds, rng.uniform(1300, 2300)) * shape, 0), (band(noise(rng, seconds, -2), 250, 4500) * shape, rng.uniform(-4, 2)), (thump(50, 130, 0.3), rng.uniform(-6, -1)))
 
 
 @shot("creatures", "stoker_door", 3)
@@ -704,9 +704,15 @@ def drum_death(rng: Rng, i: int) -> np.ndarray:
     """四道缝一起松开，泄了很久，汽笛从高音拖到没有声音，腿一条条跪下去。"""
     seconds = 7.5
     leak = jet(rng, seconds, 1700, 1.3) * env([(0, 0), (0.1, 1), (3, 0.5), (seconds, 0)], seconds)
-    f = np.interp(clock(seconds), [0, 2, 5.5, seconds], [620, 560, 230, 120])
-    tone = np.sin(2 * np.pi * np.cumsum(f * (1 + 0.012 * wander(rng, seconds, 9, -1, 1))) / SR)
-    whistle = tone + 0.5 * sweep(noise(rng, seconds, 0), [(0, 620), (2, 560), (5.5, 230), (seconds, 120)], 0.05)
+    # 汽笛是三个音叠着吹的，汽多音少；压力不稳，音高跟着往下掉、发抖
+    whistle = np.zeros(clock(seconds).size)
+    sag = np.interp(clock(seconds), [0, 0.6, 2, 5.5, seconds], [0.7, 1, 0.9, 0.42, 0.2])
+    sag *= 1 + 0.03 * wander(rng, seconds, 7, -1, 1)
+    for pitch in (330, 392, 494):
+        f = pitch * rng.uniform(0.99, 1.01) * sag
+        reed = np.tanh(1.5 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * wander(rng, seconds, 22, 0.35, 1)
+        curve = [(t, float(np.interp(t, clock(seconds), f))) for t in np.linspace(0, seconds, 24)]
+        whistle += 0.35 * reed + sweep(noise(rng, seconds, 0), curve, 0.12)
     whistle *= env([(0, 0), (0.5, 0.8), (3, 0.6), (seconds, 0)], seconds)
     knees = [(drum_step(rng, k), -3.0, 2.6 + 1.15 * k) for k in range(4)]
-    return mix((leak, -3), (whistle, -8), *knees, (drum_groan(rng, 0), -4, 0.4))
+    return mix((leak, -3), (whistle, -6), *knees, (drum_groan(rng, 0), -4, 0.4))

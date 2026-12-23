@@ -1,5 +1,6 @@
 /** 几段剧本，各查混音的一面。 */
 import type { GameEvent, Surface } from '../../../src/game/index.ts';
+import { creatures, king, tavern } from './foes.ts';
 import { type Cast, due, moveHunter, type Play, type Point, type Script } from './stage.ts';
 
 const STEP_SECONDS = 0.5;
@@ -121,5 +122,5 @@ const hunter: Play = {
   },
 };
 
-export const PLAYS: Readonly<Record<string, Play>> = { weather, hunter };
+export const PLAYS: Readonly<Record<string, Play>> = { weather, hunter, creatures, king, tavern };
 export type { Cast };
