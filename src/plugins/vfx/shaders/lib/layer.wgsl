@@ -4,6 +4,7 @@
 const SHAPE_SPHERE = 0u;
 const SHAPE_DISC = 1u;
 const SHAPE_BOX = 2u;
+const SHAPE_DOME = 3u;
 
 const COLLISION_NONE = 0u;
 const COLLISION_SLIDE = 1u;
@@ -15,21 +16,30 @@ const KIND_SPARK = 1u;
 const KIND_LIQUID = 2u;
 const KIND_FLAME = 3u;
 const KIND_HAZE = 4u;
+const KIND_MOTE = 5u;
+const KIND_CHUNK = 6u;
+const KIND_SLICK = 7u;
+
+// 长明不灭（灯火）
+const FLAG_SUSTAINED = 1u;
+// 从中心朝出生点喷，而不是沿 +Y
+const FLAG_OUTWARD = 2u;
 
 const CURVE_SAMPLES = 16;
 
 struct Layer {
-  // 球：x 半径；圆盘：x 外径 y 内径；盒子：半边长
+  // 球、半球面：x 半径；圆盘：x 外径 y 内径；盒子：半边长
   shapeSize: vec3f,
   shapeKind: u32,
   speed: vec2f,
   life: vec2f,
   size: vec2f,
   spin: vec2f,
-  // 偏离 +Y 最大角度的余弦
+  // 偏离喷射方向最大角度的余弦
   spreadCosine: f32,
   inheritVelocity: f32,
-  isSustained: u32,
+  // FLAG_* 的组合
+  flags: u32,
   gravity: f32,
   buoyancy: f32,
   cooling: f32,
@@ -42,9 +52,9 @@ struct Layer {
   // bounce：弹性、摩擦；stick：下流速度
   collision: vec2f,
   kind: u32,
-  // smoke：正中的光学厚度；spark、flame：尼特；haze：偏移量
+  // smoke：正中的光学厚度；spark、flame、chunk：尼特；haze：偏移量；mote：反光倍数
   strength: f32,
-  // smoke：碎边、前向散射；spark：开尔文、拖影秒数；liquid：粗糙度、拖影秒数；flame：开尔文、高宽比、闪烁
+  // smoke：碎边、前向散射；mote：空、前向散射；chunk：开尔文、粗糙度；slick：细须长度；spark：开尔文、拖影秒数；liquid：粗糙度、拖影秒数；flame：开尔文、高宽比、闪烁
   look: vec4f,
   color: vec3f,
   flipbook: u32,
@@ -53,6 +63,10 @@ struct Layer {
 }
 
 @group(1) @binding(60) var<storage, read> layers: array<Layer>;
+
+fn hasFlag(layer: u32, flag: u32) -> bool {
+  return (layers[layer].flags & flag) != 0u;
+}
 
 // life：0 刚生成，1 消失
 fn sampleCurves(layer: u32, life: f32) -> vec4f {

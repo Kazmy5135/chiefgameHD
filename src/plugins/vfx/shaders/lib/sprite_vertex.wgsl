@@ -75,12 +75,25 @@ fn placeSprite(particle: Particle, radius: f32) -> Placement {
       return placeStreak(particle, radius, look.y);
     }
     case KIND_FLAME: {
-      // 火苗总是竖着，只绕竖轴转向相机；底部固定在灯芯上
-      let up = vec3f(0.0, 1.0, 0.0);
-      let toCamera = frame.cameraPosition - particle.position;
-      let front = normalize(vec3f(toCamera.x, 0.0, toCamera.z) + vec3f(1e-5, 0.0, 0.0));
+      // 灯火竖着，喷出来的火舌顺着去的方向；绕这根轴转向相机，底部固定在原处
+      let speed = length(particle.velocity);
+      let up = normalize(mix(vec3f(0.0, 1.0, 0.0), particle.velocity / max(speed, 1e-4), smoothstep(0.3, 1.5, speed)));
+      let toCamera = normalize(frame.cameraPosition - particle.position);
+      let front = normalize(toCamera - up * dot(toCamera, up) + vec3f(1e-5, 0.0, 0.0));
       let height = radius * look.y;
       return Placement(SpriteBasis(cross(up, front), up, front), particle.position + up * height * 0.8, vec2f(radius, height), 1.0);
+    }
+    case KIND_SLICK: {
+      // 平躺在水面上
+      let c = cos(particle.rotation);
+      let s = sin(particle.rotation);
+      let basis = SpriteBasis(vec3f(c, 0.0, s), vec3f(s, 0.0, -c), vec3f(0.0, 1.0, 0.0));
+      return Placement(basis, particle.position, vec2f(radius), 1.0);
+    }
+    case KIND_MOTE: {
+      let basis = cameraFacingBasis(particle.position, 0.0, false);
+      let halfWidth = max(radius, length(frame.cameraPosition - particle.position) * pixelAngle());
+      return Placement(basis, particle.position, vec2f(halfWidth), radius / halfWidth);
     }
     default: {
       let basis = cameraFacingBasis(particle.position, particle.rotation, (particle.seed & 2u) != 0u);
@@ -114,8 +127,9 @@ fn placeStreak(particle: Particle, radius: f32, seconds: f32) -> Placement {
 
 // 贴在面上的流痕：粘住越久、流得越远，拖得越长
 fn placeSmear(particle: Particle, dropRadius: f32) -> Placement {
-  // 拍在面上摊开
-  let radius = dropRadius * (1.0 + 0.7 * saturate(particle.age * 6.0));
+  // 拍在面上摊开，各滴摊得多少不一
+  let splash = 0.8 + 1.8 * randomFor(particle.seed, SALT_LOOK).y;
+  let radius = dropRadius * (1.0 + splash * saturate(particle.age * 8.0));
   let normal = particle.normal;
   let down = vec3f(0.0, -1.0, 0.0);
   let slope = down - normal * dot(down, normal);

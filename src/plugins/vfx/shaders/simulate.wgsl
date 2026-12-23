@@ -38,7 +38,7 @@ fn simulate(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index
   if (!isAlive(particle)) {
     return;
   }
-  let isSnuffed = layers[emitter.layer].isSustained != 0u && emitter.isActive == 0u;
+  let isSnuffed = hasFlag(emitter.layer, FLAG_SUSTAINED) && emitter.isActive == 0u;
   if (isSnuffed && particle.life == ENDLESS) {
     particle.life = particle.age + SNUFF_TIME;
   }
@@ -54,7 +54,12 @@ fn spawn(emitter: Emitter, order: u32) -> Particle {
   let birth = (f32(order) + look.x) / f32(emitter.spawnCount);
 
   let local = spawnPoint(layer, randomFor(seed, SALT_SHAPE));
-  let direction = spawnDirection(layer, randomFor(seed, SALT_DIRECTION));
+  var direction = spawnDirection(layer, randomFor(seed, SALT_DIRECTION));
+  if (hasFlag(layer, FLAG_OUTWARD) && length(local) > 1e-4) {
+    // orthonormalBasis 的第三列是给定的轴，换到 +Y 的位置上
+    let basis = orthonormalBasis(normalize(local));
+    direction = basis[0] * direction.x + basis[2] * direction.y + basis[1] * direction.z;
+  }
   let speed = mix(layers[layer].speed.x, layers[layer].speed.y, body.y) * emitter.vigor;
   let toWorld = mat3x3f(emitter.axisX, emitter.axisY, emitter.axisZ);
   let toWorldDirection = mat3x3f(normalize(emitter.axisX), normalize(emitter.axisY), normalize(emitter.axisZ));
@@ -62,7 +67,7 @@ fn spawn(emitter: Emitter, order: u32) -> Particle {
   var particle: Particle;
   particle.position = mix(emitter.previousPosition, emitter.position, birth) + toWorld * local;
   particle.velocity = toWorldDirection * direction * speed + emitter.velocity * layers[layer].inheritVelocity;
-  particle.life = select(mix(layers[layer].life.x, layers[layer].life.y, body.z), ENDLESS, layers[layer].isSustained != 0u);
+  particle.life = select(mix(layers[layer].life.x, layers[layer].life.y, body.z), ENDLESS, hasFlag(layer, FLAG_SUSTAINED));
   particle.rotation = look.y * 2.0 * PI;
   particle.spin = mix(layers[layer].spin.x, layers[layer].spin.y, look.z) * select(-1.0, 1.0, (seed & 1u) == 0u);
   particle.seed = seed;
@@ -80,6 +85,10 @@ fn spawnPoint(layer: u32, random: vec3f) -> vec3f {
     }
     case SHAPE_BOX: {
       return (random * 2.0 - 1.0) * size;
+    }
+    case SHAPE_DOME: {
+      let ring = sqrt(1.0 - random.y * random.y);
+      return vec3f(cos(angle) * ring, random.y, sin(angle) * ring) * size.x;
     }
     default: {
       let height = random.y * 2.0 - 1.0;

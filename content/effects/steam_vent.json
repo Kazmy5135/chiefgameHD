@@ -9,8 +9,8 @@
         },
         "rate": 110,
         "life": [1.5, 3.2],
-        "speed": [5.5, 9],
-        "spread": 7,
+        "speed": [6.5, 9.5],
+        "spread": 9,
         "gust": {
           "amount": 0.25,
           "period": 0.9

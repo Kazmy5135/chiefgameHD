@@ -11,6 +11,8 @@ export interface VfxQuality {
   readonly fogHistory: number;
   /** 粒子受光时，阴影在它体积内取几个点。 */
   readonly particleShadowSamples: number;
+  /** 汽每边缩小几倍来画；1 是不缩。 */
+  readonly smokeReduction: number;
 }
 
 export const VFX_QUALITY: PerTier<VfxQuality> = {
@@ -20,6 +22,7 @@ export const VFX_QUALITY: PerTier<VfxQuality> = {
     fogGrid: [96, 54, 48],
     fogHistory: 0.9,
     particleShadowSamples: 1,
+    smokeReduction: 2,
   },
   medium: {
     particleCapacity: 16384,
@@ -27,6 +30,7 @@ export const VFX_QUALITY: PerTier<VfxQuality> = {
     fogGrid: [128, 72, 64],
     fogHistory: 0.92,
     particleShadowSamples: 2,
+    smokeReduction: 2,
   },
   high: {
     particleCapacity: 32768,
@@ -34,6 +38,7 @@ export const VFX_QUALITY: PerTier<VfxQuality> = {
     fogGrid: [192, 108, 80],
     fogHistory: 0.92,
     particleShadowSamples: 3,
+    smokeReduction: 2,
   },
   capture: {
     particleCapacity: 65536,
@@ -41,5 +46,6 @@ export const VFX_QUALITY: PerTier<VfxQuality> = {
     fogGrid: [320, 180, 128],
     fogHistory: 0.95,
     particleShadowSamples: 8,
+    smokeReduction: 1,
   },
 };

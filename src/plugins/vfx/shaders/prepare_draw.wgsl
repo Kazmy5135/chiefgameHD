@@ -10,20 +10,30 @@
 #include "plugins/vfx/shaders/lib/sprite.wgsl"
 #include "plugins/vfx/shaders/lib/steam_grid.wgsl"
 
-// 排序键的高 16 位：热气在最前，其余由远到近，看不见的在最后
-const KEY_VISIBLE = 0x8000u;
+// 排序键的高 16 位：先分组，组内由远到近，看不见的在最后
+const GROUP_HAZE = 0u;
+const GROUP_SMOKE = 1u;
+const GROUP_REST = 2u;
+const GROUP_COUNT = 3u;
+const KEYS_PER_GROUP = 0x4000u;
 const KEY_HIDDEN = 0xffffu;
 const KEY_NEAREST = 0.05;
 const KEY_FARTHEST = 500.0;
 const INVISIBLE = 0.004;
+
+struct Lighting {
+  // 局部灯照在汽上的亮度倍数，和雾用同一个
+  lampScattering: f32,
+}
 
 @group(1) @binding(0) var<storage, read> blocks: array<Block>;
 @group(1) @binding(1) var<storage, read> particles: array<Particle>;
 // 高 16 位是键，低 16 位是槽
 @group(1) @binding(2) var<storage, read_write> order: array<u32>;
 @group(1) @binding(3) var<storage, read_write> particleLights: array<ParticleLight>;
-// 两组间接绘制参数，每组四个数：热气、其余
-@group(1) @binding(4) var<storage, read_write> drawArguments: array<atomic<u32>, 8>;
+// 三组间接绘制参数，每组四个数，次序同 GROUP_*
+@group(1) @binding(4) var<storage, read_write> drawArguments: array<atomic<u32>, 12>;
+@group(1) @binding(5) var<uniform> lighting: Lighting;
 
 @compute @workgroup_size(64)
 fn prepareDraw(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) index: u32) {
@@ -41,15 +51,15 @@ fn prepareDraw(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_in
     return;
   }
 
-  let isHaze = layers[particle.layer].kind == KIND_HAZE;
-  order[entry] = (depthKey(clip.w, isHaze) << 16u) | slot;
-  if (isHaze) {
-    atomicAdd(&drawArguments[1], 1u);
-    atomicAdd(&drawArguments[7], 1u);
-  } else {
-    atomicAdd(&drawArguments[5], 1u);
+  let kind = layers[particle.layer].kind;
+  let drawGroup = drawGroupOf(kind);
+  order[entry] = (depthKey(clip.w, drawGroup) << 16u) | slot;
+  atomicAdd(&drawArguments[drawGroup * 4u + 1u], 1u);
+  // 后面各组的起点跟着往后挪
+  for (var later = drawGroup + 1u; later < GROUP_COUNT; later++) {
+    atomicAdd(&drawArguments[later * 4u + 3u], 1u);
   }
-  if (layers[particle.layer].kind == KIND_SMOKE) {
+  if (kind == KIND_SMOKE || kind == KIND_MOTE) {
     particleLights[slot] = gatherLight(particle, radius);
   }
 }
@@ -64,10 +74,23 @@ fn isInView(clip: vec4f, radius: f32) -> bool {
   return all(abs(clip.xy) <= vec2f(max(clip.w, 0.0) + (radius * 2.0 + 0.2) * scale));
 }
 
-fn depthKey(viewDepth: f32, isHaze: bool) -> u32 {
+fn drawGroupOf(kind: u32) -> u32 {
+  switch kind {
+    case KIND_HAZE: {
+      return GROUP_HAZE;
+    }
+    case KIND_SMOKE: {
+      return GROUP_SMOKE;
+    }
+    default: {
+      return GROUP_REST;
+    }
+  }
+}
+
+fn depthKey(viewDepth: f32, drawGroup: u32) -> u32 {
   let position = saturate(log(max(viewDepth, KEY_NEAREST) / KEY_NEAREST) / log(KEY_FARTHEST / KEY_NEAREST));
-  let farFirst = u32((1.0 - position) * f32(KEY_VISIBLE - 2u));
-  return select(farFirst | KEY_VISIBLE, farFirst, isHaze);
+  return drawGroup * KEYS_PER_GROUP + u32((1.0 - position) * f32(KEYS_PER_GROUP - 1u));
 }
 
 fn gatherLight(particle: Particle, radius: f32) -> ParticleLight {
@@ -76,8 +99,10 @@ fn gatherLight(particle: Particle, radius: f32) -> ParticleLight {
   let anisotropy = layers[particle.layer].look.y;
   var gathered: array<vec3f, 6>;
 
-  // 环境光：六个方向各三分之一。汽团自己平均挡掉一半，合起来正好等于四周的亮度
-  for (var i = 0u; i < 6u; i++) {
+  // 环境光：六个方向各三分之一。汽团自己平均挡掉一半，合起来正好等于四周的亮度。
+  // 浮尘不收：它太小，只有被光直射的那一下才看得见
+  let takesAmbient = layers[particle.layer].kind == KIND_SMOKE;
+  for (var i = 0u; i < 6u && takesAmbient; i++) {
     gathered[i] = sampleIrradiance(particle.position, axes[i]) / 3.0;
   }
 
@@ -94,7 +119,9 @@ fn gatherLight(particle: Particle, radius: f32) -> ParticleLight {
     addLight(&gathered, axes, sun, shade, anisotropy);
     var cursor = beginLights(cluster);
     while (nextLight(&cursor)) {
-      addLight(&gathered, axes, shadowedLight(lights[cursor.light], position, radius, noise), 0.0, anisotropy);
+      var lamp = shadowedLight(lights[cursor.light], position, radius, noise);
+      lamp.irradiance *= lighting.lampScattering;
+      addLight(&gathered, axes, lamp, 0.0, anisotropy);
     }
   }
 

@@ -1,6 +1,8 @@
 // 空气的质感，不随时刻变的部分。
 // 字段含义见 fog/atmosphere.ts
 struct Atmosphere {
+  tint: vec3f,
+  clearDistance: vec2f,
   patchScale: f32,
   patchAmount: f32,
   mistDensity: f32,

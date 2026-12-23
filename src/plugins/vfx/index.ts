@@ -1,7 +1,9 @@
 import type { Plugin } from '#engine';
 import { EffectLibrary } from './effects/effectLibrary.ts';
-import { FogBank } from './emitters/components.ts';
+import { FogBank, Replay } from './emitters/components.ts';
 import { atmosphereSchema } from './fog/atmosphere.ts';
+import { LensEffect } from './lens/lensEffect.ts';
+import { createDyingLightSystem, DyingLight } from './lights/dyingLight.ts';
 import { VFX_QUALITY } from './quality.ts';
 import { loadFlipbooks } from './textures/flipbook.ts';
 import { loadFlipbookTextures } from './textures/flipbookTextures.ts';
@@ -9,11 +11,15 @@ import { createVfxFeature } from './vfxFeature.ts';
 
 const ATMOSPHERE = 'effects/atmosphere/scald_eaves';
 
-/** 粒子、蒸汽、体积雾和光柱。 */
+/** 粒子、蒸汽、体积雾和光柱，以及糊在镜头上的东西、光怎么灭。 */
 export const vfxPlugin: Plugin = {
   name: 'vfx',
-  setup: async ({ device, tier, content, textures, registerComponent, addFeature }) => {
+  setup: async ({ device, tier, content, systems, textures, registerComponent, addFeature }) => {
+    registerComponent(Replay);
     registerComponent(FogBank);
+    registerComponent(LensEffect);
+    registerComponent(DyingLight);
+    systems.add(createDyingLightSystem());
     const flipbooks = loadFlipbooks(content);
     addFeature(
       createVfxFeature(device, {
