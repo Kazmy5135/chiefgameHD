@@ -1,0 +1,148 @@
+import type { Bindings, FrameContext, GraphTexture, RenderGraph } from '#engine';
+import { ADDITIVE } from '../blend.ts';
+import type { WaterProfile } from '../config/waterProfile.ts';
+import { buildMips, mipCount } from '../mips.ts';
+import type { WaterRainQuality } from '../quality.ts';
+import { causticFocus } from './caustics.ts';
+import { mirrorCamera } from './mirrorCamera.ts';
+import { buildRadialGrid, type RadialGrid } from './radialGrid.ts';
+
+/** 脚下的网格有多密、铺到多远，米。 */
+const GRID_SPACING = 0.035;
+const GRID_RADIUS = 1500;
+/** 水面反上来的光纹管到多高，米：够到大铜罩的檐底。 */
+const BOUNCE_REACH = 7;
+
+/** 把水面画进场景：先把光纹反到檐底和墙上，再画水面本身。 */
+export class WaterSurfacePass {
+  private readonly quality: WaterRainQuality;
+  private readonly defines: { readonly SHADOW_SAMPLES: number };
+  private readonly grid: RadialGrid;
+  private readonly indices: GPUBuffer;
+
+  constructor(device: GPUDevice, quality: WaterRainQuality) {
+    this.quality = quality;
+    this.defines = { SHADOW_SAMPLES: quality.shadowSamples };
+    this.grid = buildRadialGrid(quality.meshRings, quality.meshSegments, GRID_SPACING, GRID_RADIUS);
+    this.indices = device.createBuffer({
+      label: 'water.grid',
+      size: this.grid.indices.byteLength,
+      usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST,
+    });
+    device.queue.writeBuffer(this.indices, 0, this.grid.indices);
+  }
+
+  register(graph: RenderGraph, frame: FrameContext, water: WaterProfile): void {
+    this.drawBounce(graph, frame, water);
+    const mirror = this.quality.planarScale > 0 ? this.drawMirror(graph, frame) : undefined;
+    this.drawSurface(graph, frame, water, mirror);
+  }
+
+  private drawBounce(graph: RenderGraph, frame: FrameContext, water: WaterProfile): void {
+    graph.fullscreen({
+      name: 'water.bounce',
+      shader: { path: 'plugins/water-rain/shaders/water/bounce.wgsl', defines: this.defines },
+      bindings: {
+        bounce: {
+          focus: causticFocus(water),
+          gain: water.caustics.gain,
+          refractiveIndex: water.medium.refractiveIndex,
+          reach: BOUNCE_REACH,
+        },
+      },
+      color: [{ target: frame.targets.hdr }],
+      blend: ADDITIVE,
+    });
+  }
+
+  /** 从水面底下往上看，把场景再画一遍。 */
+  private drawMirror(graph: RenderGraph, frame: FrameContext): Mirror {
+    const view = frame.createView(mirrorCamera(frame.view));
+    const { hdr, depth } = frame.targets;
+    const scaled = (length: number): number => Math.ceil(length * this.quality.planarScale);
+    const size = [scaled(hdr.width), scaled(hdr.height)] as const;
+    const color = graph.texture('water.mirror', {
+      format: hdr.desc.format,
+      size,
+      mips: mipCount(Math.min(...size)),
+    });
+    const base = color.view({ mip: 0 });
+    graph.fullscreen({
+      name: 'water.mirror',
+      shader: { path: 'plugins/water-rain/shaders/water/mirror_sky.wgsl' },
+      frameGroup: view.frameGroup,
+      color: [{ target: base, clear: { r: 0, g: 0, b: 0, a: 1 } }],
+    });
+    const mirrorDepth = graph.texture('water.mirrorDepth', { format: depth.desc.format, size });
+    graph.raster({
+      name: 'water.mirror',
+      shader: frame.scene.shaderFor('forward'),
+      frameGroup: view.frameGroup,
+      color: [{ target: base }],
+      depth: { target: mirrorDepth, clear: 0 },
+      draw: (context) => frame.scene.draw(context, { pass: 'forward', view }),
+    });
+    buildMips(graph, 'water.mirrorMips', color);
+    return { viewProjection: view.viewProjection, bindings: { mirrorColor: color, mirrorDepth } };
+  }
+
+  private drawSurface(
+    graph: RenderGraph,
+    frame: FrameContext,
+    water: WaterProfile,
+    mirror: Mirror | undefined,
+  ): void {
+    const shader = {
+      path: 'plugins/water-rain/shaders/water/water.wgsl',
+      defines: {
+        ...this.defines,
+        PLANAR: mirror !== undefined,
+        REFLECTION_TAPS: this.quality.reflectionTaps,
+      },
+    };
+    const { hdr, motion, depth } = frame.targets;
+    graph.raster({
+      name: 'water.surface',
+      shader,
+      bindings: {
+        background: graph.copy('water.background', hdr),
+        sceneDepth: graph.copy('water.sceneDepth', depth),
+        look: {
+          ...lookUniforms(water),
+          gridSpacing: GRID_SPACING,
+          gridGrowth: this.grid.growth,
+          gridSegments: this.grid.segments,
+          mirrorViewProjection: mirror?.viewProjection ?? frame.view.viewProjection,
+        },
+        ...mirror?.bindings,
+      },
+      color: [{ target: hdr }, { target: motion }],
+      depth: { target: depth },
+      draw: ({ encoder, setPipeline }) => {
+        setPipeline({ shader });
+        encoder.setIndexBuffer(this.indices, 'uint32');
+        encoder.drawIndexed(this.grid.indices.length);
+      },
+    });
+  }
+}
+
+interface Mirror {
+  readonly viewProjection: ArrayLike<number>;
+  readonly bindings: Bindings & { readonly mirrorColor: GraphTexture; readonly mirrorDepth: GraphTexture };
+}
+
+function lookUniforms(water: WaterProfile): Record<string, number | readonly number[]> {
+  const { medium, foam, film } = water;
+  return {
+    absorption: medium.absorption,
+    scattering: medium.scattering,
+    refractiveIndex: medium.refractiveIndex,
+    contactWidth: foam.contactWidth,
+    foamColor: foam.color,
+    foamCoverage: foam.coverage,
+    filmThickness: film.thickness,
+    iridescence: film.iridescence,
+    causticFocus: causticFocus(water),
+  };
+}

@@ -1,0 +1,106 @@
+import { WorldMatrix, type ContentLibrary, type Entity, type World } from '#engine';
+import { BoilSpot, WaterBody, WaterDisturber } from '../components.ts';
+import { waterProfileSchema, type WaterProfile } from '../config/waterProfile.ts';
+
+/** 与 lib/water_surface.wgsl 的 MAX_BOIL_SPOTS、simulate/wake_bodies.wgsl 的数组长度一致。 */
+export const MAX_BOIL_SPOTS = 16;
+export const MAX_BODIES = 32;
+/** 推力相对物体速度的比例，1/秒。 */
+const PUSH = 5;
+const PLUNGE = 3;
+
+type Point = readonly [x: number, y: number, z: number];
+
+/** 一个正在推水的东西：前四个数是 x、z、半径、0，后四个是推力 x、推力 z、往下的冲击、0。 */
+export type WaterPush = readonly number[];
+
+/** 从 ECS 里读出水面需要知道的一切。 */
+export class WaterScene {
+  private readonly world: World;
+  private readonly content: ContentLibrary;
+  private readonly profiles = new Map<string, WaterProfile>();
+  private lastPositions = new Map<Entity, Point>();
+
+  constructor(world: World, content: ContentLibrary) {
+    this.world = world;
+    this.content = content;
+  }
+
+  /** 场景里没有 WaterBody 就没有水面。 */
+  get profile(): WaterProfile | undefined {
+    const bodies = [...this.world.query(WaterBody)];
+    if (bodies.length > 1) throw new Error('一个场景只能有一个 WaterBody');
+    const path = bodies[0]?.[1].profile;
+    return path === undefined ? undefined : this.load(path);
+  }
+
+  /** 离相机最近的冒泡点，每个 [x, z, 半径, 强度]。 */
+  boilSpots(eye: ArrayLike<number>): number[][] {
+    const spots = [...this.world.query(BoilSpot)].map(([entity, { radius, strength }]) => {
+      const [x, , z] = this.positionOf(entity);
+      return [x, z, radius, strength];
+    });
+    return nearest(spots, eye, MAX_BOIL_SPOTS);
+  }
+
+  /** 每帧调用一次：和上一帧比出速度，算出各自推水的力。 */
+  pushes(eye: ArrayLike<number>, dt: number): WaterPush[] {
+    const positions = new Map<Entity, Point>();
+    const pushes: WaterPush[] = [];
+    for (const [entity, disturber] of this.world.query(WaterDisturber)) {
+      const position = this.positionOf(entity);
+      positions.set(entity, position);
+      const push = waterPush(position, this.lastPositions.get(entity), disturber, dt);
+      if (push) pushes.push(push);
+    }
+    this.lastPositions = positions;
+    return nearest(pushes, eye, MAX_BODIES);
+  }
+
+  private positionOf(entity: Entity): Point {
+    const { current } = this.world.require(entity, WorldMatrix);
+    return [current[12], current[13], current[14]];
+  }
+
+  private load(path: string): WaterProfile {
+    const known = this.profiles.get(path);
+    if (known) return known;
+    const profile = this.content.load(path, waterProfileSchema);
+    this.profiles.set(path, profile);
+    return profile;
+  }
+}
+
+/** 瞬移（换场景、跳时刻）不该掀起巨浪。 */
+const MAX_SPEED = 12;
+
+export function waterPush(
+  position: Point,
+  previous: Point | undefined,
+  { radius, reach, strength }: { readonly radius: number; readonly reach: number; readonly strength: number },
+  dt: number,
+): WaterPush | undefined {
+  if (!previous || dt <= 0) return undefined;
+  const immersion = Math.min(1, Math.max(0, 1 - position[1] / Math.max(reach, 1e-3)));
+  const velocity = position.map((value, i) => (value - previous[i]) / dt);
+  const speed = Math.hypot(...velocity);
+  if (immersion === 0 || speed < 0.02 || speed > MAX_SPEED) return undefined;
+  const push = strength * immersion * dt;
+  return [
+    position[0],
+    position[2],
+    radius,
+    0,
+    velocity[0] * push * PUSH,
+    velocity[2] * push * PUSH,
+    -velocity[1] * push * PLUNGE,
+    0,
+  ];
+}
+
+/** 每项的前两个数是 x、z。 */
+function nearest<T extends readonly number[]>(items: T[], eye: ArrayLike<number>, limit: number): T[] {
+  if (items.length <= limit) return items;
+  const distance = ([x, z]: T): number => (x - eye[0]) ** 2 + (z - eye[2]) ** 2;
+  return items.sort((a, b) => distance(a) - distance(b)).slice(0, limit);
+}

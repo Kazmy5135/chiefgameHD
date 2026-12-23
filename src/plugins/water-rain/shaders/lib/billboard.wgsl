@@ -1,0 +1,29 @@
+// 面向相机的小方片。
+#include "engine/shaders/frame.wgsl"
+
+/** 三角带的四个角，-1 到 1。 */
+fn quadCorner(vertex: u32) -> vec2f {
+  return vec2f(f32(vertex & 1u), f32(vertex >> 1u)) * 2.0 - 1.0;
+}
+
+/** 相机右方和上方的世界方向。 */
+fn cameraRight() -> vec3f {
+  return vec3f(frame.view[0].x, frame.view[1].x, frame.view[2].x);
+}
+
+fn cameraUp() -> vec3f {
+  return vec3f(frame.view[0].y, frame.view[1].y, frame.view[2].y);
+}
+
+/** 沿 axis 拉长、绕着它转向相机的方片。 */
+fn axialBillboard(center: vec3f, axis: vec3f, halfWidth: f32, halfLength: f32, corner: vec2f) -> vec3f {
+  let side = normalize(cross(axis, frame.cameraPosition - center) + vec3f(1e-6, 0.0, 0.0));
+  return center + side * (corner.x * halfWidth) + axis * (corner.y * halfLength);
+}
+
+/** 一个像素在这个距离上有多宽，米。比它细的东西要画成一个像素宽，再按比例变淡。 */
+fn pixelWidth(position: vec3f) -> f32 {
+  // 投影矩阵的 [1][1] 等于视图投影第二行去掉平移后的长度。
+  let row = vec3f(frame.stableViewProjection[0].y, frame.stableViewProjection[1].y, frame.stableViewProjection[2].y);
+  return 2.0 * distance(position, frame.cameraPosition) / (length(row) * frame.resolution.y);
+}

@@ -1,0 +1,22 @@
+// 水的长相参数，由 content/water/ 的配置给出。
+
+struct WaterLook {
+  absorption: vec3f,
+  refractiveIndex: f32,
+  scattering: vec3f,
+  contactWidth: f32,
+  foamColor: vec3f,
+  foamCoverage: f32,
+  /** 油膜厚度范围，纳米。 */
+  filmThickness: vec2f,
+  iridescence: f32,
+  /** 网格：圈 i 的半径 = spacing / growth · (e^(growth·i) - 1)。 */
+  gridSpacing: f32,
+  gridGrowth: f32,
+  gridSegments: u32,
+  /** 近焦、远焦、图案边长。 */
+  causticFocus: vec3f,
+  /** 镜像相机；见 mirrorCamera.ts。 */
+  mirrorViewProjection: mat4x4f,
+}
+@group(1) @binding(0) var<uniform> look: WaterLook;

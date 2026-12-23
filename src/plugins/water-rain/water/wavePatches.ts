@@ -1,0 +1,129 @@
+import type { GraphTextureView, Random, RenderGraph } from '#engine';
+import type { RainProfile } from '../config/rainProfile.ts';
+import type { WaterProfile } from '../config/waterProfile.ts';
+import { buildMips, mipCount } from '../mips.ts';
+import { buildWaves, packWaves, type Wave } from './waveSpectrum.ts';
+
+/** 各图案一块多大，米。都是起伏图案的整数分之一，焦散才能一起平铺。 */
+export const RING_REPEAT = 4;
+const BOIL_REPEAT = 2;
+/** 层号，与 lib/patches.wgsl 一致。 */
+const LAYER = { rings: 0, swell: 1, boil: 2, cover: 3 } as const;
+const RING_LAYERS = 4;
+
+export interface PatchTiles {
+  readonly rings: number;
+  readonly swell: number;
+  readonly boil: number;
+}
+
+export function patchTiles(swell: number): PatchTiles {
+  return { rings: swell / RING_REPEAT, swell, boil: swell / BOIL_REPEAT };
+}
+
+/** 没有水面时，积水上的雨圈仍要画，用这个大小。 */
+const DEFAULT_SWELL_TILE = 9.6;
+
+/** 每帧重画的可平铺波纹图案。 */
+export class WavePatches {
+  private readonly size: number;
+  private readonly rings: RainProfile['rings'];
+  private readonly random: Random;
+  private waves: { readonly profile: WaterProfile; readonly list: readonly Wave[] } | undefined;
+
+  constructor(size: number, rings: RainProfile['rings'], random: Random) {
+    this.size = size;
+    this.rings = rings;
+    this.random = random;
+  }
+
+  tiles(water: WaterProfile | undefined): PatchTiles {
+    return patchTiles(water?.swell.tile ?? DEFAULT_SWELL_TILE);
+  }
+
+  /** agitation 是水面的骚动，0–1。 */
+  register(
+    graph: RenderGraph,
+    water: WaterProfile | undefined,
+    time: number,
+    rain: number,
+    agitation: number,
+  ): void {
+    const patches = graph.texture('water.patches', {
+      format: 'rgba16float',
+      size: [this.size, this.size],
+      layers: water ? 4 : 1,
+      mips: mipCount(this.size),
+    });
+    const layer = (index: number): GraphTextureView => patches.view({ mip: 0, layer: index });
+    const groups: [number, number, number] = [this.size / 8, this.size / 8, 1];
+    graph.compute({
+      name: 'water.rings',
+      shader: { path: 'plugins/water-rain/shaders/simulate/patch_rings.wgsl' },
+      bindings: {
+        output: layer(LAYER.rings),
+        rings: ringParams(this.rings, this.tiles(water).rings, time, rain),
+      },
+      dispatch: { groups },
+    });
+    if (water) {
+      const { slope, tile } = water.swell;
+      const waves = packWaves(
+        this.wavesFor(water),
+        time,
+        slope.calm + (slope.storm - slope.calm) * agitation,
+      );
+      graph.compute({
+        name: 'water.swell',
+        shader: { path: 'plugins/water-rain/shaders/simulate/patch_swell.wgsl' },
+        bindings: { output: layer(LAYER.swell), swell: { tile, waves } },
+        dispatch: { groups },
+      });
+      const [bubbleMin, bubbleMax] = water.boil.bubbleRadius;
+      const { domeHeight } = water.boil;
+      graph.compute({
+        name: 'water.boil',
+        shader: { path: 'plugins/water-rain/shaders/simulate/patch_boil.wgsl' },
+        bindings: {
+          output: layer(LAYER.boil),
+          cover: layer(LAYER.cover),
+          boil: { tile: this.tiles(water).boil, time, domeHeight, bubbleMin, bubbleMax },
+        },
+        dispatch: { groups },
+      });
+    }
+    buildMips(graph, 'water.patchMips', patches);
+    graph.shared.waterPatches = patches;
+  }
+
+  private wavesFor(profile: WaterProfile): readonly Wave[] {
+    if (this.waves?.profile !== profile)
+      this.waves = { profile, list: buildWaves(profile.swell, this.random) };
+    return this.waves.list;
+  }
+}
+
+/** 由「每平方米每秒几滴」换算成每层分几格；一格刚好装得下一圈波，只用查相邻的格子。 */
+export function ringParams(
+  rings: RainProfile['rings'],
+  tile: number,
+  time: number,
+  rain: number,
+): Record<string, number> {
+  const reach = rings.speed * rings.lifetime + rings.wavelength;
+  const largest = Math.max(1, Math.floor(tile / reach));
+  // 水面把图案转个角度又叠了一份，这里只画一半的雨。
+  const perCell = (rings.density / 2) * rings.lifetime * (tile / largest) ** 2;
+  const layers = Math.max(RING_LAYERS, Math.min(8, Math.ceil(perCell)));
+  return {
+    tile,
+    cells: largest,
+    layers,
+    time,
+    rain: rain * Math.min(1, perCell / layers),
+    speed: rings.speed,
+    lifetime: rings.lifetime,
+    amplitude: rings.amplitude,
+    wavelength: rings.wavelength,
+  };
+}

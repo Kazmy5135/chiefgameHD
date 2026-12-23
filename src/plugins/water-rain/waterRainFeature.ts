@@ -1,0 +1,86 @@
+import type { ContentLibrary, FrameContext, Random, RenderFeature, RenderGraph, World } from '#engine';
+import { PREMULTIPLIED } from './blend.ts';
+import type { RainProfile } from './config/rainProfile.ts';
+import type { WaterProfile } from './config/waterProfile.ts';
+import type { WaterRainQuality } from './quality.ts';
+import { DripField } from './rain/dripField.ts';
+import { Precipitation } from './rain/precipitation.ts';
+import { ShelterMap } from './rain/shelterMap.ts';
+import { WetDetail } from './state/wetDetail.ts';
+import { WetState } from './state/wetState.ts';
+import { drawCaustics } from './water/caustics.ts';
+import { Wake } from './water/wake.ts';
+import { WaterScene } from './water/waterScene.ts';
+import { WaterSurfacePass } from './water/waterSurface.ts';
+import { WavePatches } from './water/wavePatches.ts';
+
+export interface WaterRainOptions {
+  readonly device: GPUDevice;
+  readonly world: World;
+  readonly content: ContentLibrary;
+  readonly random: Random;
+  readonly rain: RainProfile;
+  readonly quality: WaterRainQuality;
+}
+
+/** 把水和雨的各部分按渲染阶段串起来。 */
+export function createWaterRainFeature(options: WaterRainOptions): RenderFeature {
+  const { device, rain, quality } = options;
+  const wetState = new WetState(rain);
+  const wetDetail = new WetDetail(device);
+  const patches = new WavePatches(quality.patchSize, rain.rings, options.random);
+  const scene = new WaterScene(options.world, options.content);
+  const wake = new Wake(quality);
+  const drips = new DripField(device, rain, quality);
+  const shelter = new ShelterMap(device, rain.fallSpeed, quality);
+  const surface = new WaterSurfacePass(device, quality);
+  const precipitation = new Precipitation(rain, quality);
+
+  const shareWater = (graph: RenderGraph, frame: FrameContext, water: WaterProfile): void => {
+    const eye = frame.view.position;
+    wake.register(graph, frame, water.wake, scene.pushes(eye, frame.dt), drips);
+    const tiles = patches.tiles(water);
+    const spots = scene.boilSpots(eye);
+    graph.shared.waterSurface = {
+      ...wake.uniforms(),
+      ringTile: tiles.rings,
+      swellTile: tiles.swell,
+      boilTile: tiles.boil,
+      ambientBoil: water.boil.ambient,
+      filmCoverage: water.film.coverage,
+      filmDamping: water.film.damping,
+      boilSpotCount: spots.length,
+      boilSpots: spots.flat(),
+    };
+    drawCaustics(graph, water, quality);
+  };
+
+  return {
+    name: 'water-rain',
+    stages: {
+      simulate: (graph, frame) => {
+        const water = scene.profile;
+        const levels = wetState.at(frame.weather, frame.time);
+        wetDetail.register(graph);
+        drips.update(levels.runoff);
+        patches.register(graph, water, frame.time, frame.weather.state.rain, levels.agitation);
+        graph.shared.wetSurface = {
+          puddles: levels.puddles,
+          stains: levels.stains,
+          ringTile: patches.tiles(water).rings,
+          waterline: rain.wet.waterline,
+        };
+        if (water) shareWater(graph, frame, water);
+      },
+      shadows: (graph, frame) => shelter.register(graph, frame, drips),
+      water: (graph, frame) => {
+        const water = scene.profile;
+        if (water) surface.register(graph, frame, water);
+      },
+      transparent: (graph, frame) => {
+        drips.draw(graph, frame, PREMULTIPLIED);
+        precipitation.register(graph, frame);
+      },
+    },
+  };
+}
