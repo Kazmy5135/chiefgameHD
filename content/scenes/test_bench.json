@@ -1,0 +1,480 @@
+{
+  "weather": "weather/scald_cycle",
+  "look": "looks/amber_and_ash",
+  "cameras": "cameras/test_bench",
+  "entities": [
+    {
+      "name": "plank_0",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, -3.06],
+          "rotation": [0, -0.36, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_1",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, -2.7],
+          "rotation": [0, -0.12, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_2",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, -2.34],
+          "rotation": [0, 0.12, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_3",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, -1.98],
+          "rotation": [0, 0.36, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_4",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, -1.62],
+          "rotation": [0, -0.24, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_5",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, -1.26],
+          "rotation": [0, 0.0, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_6",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, -0.9],
+          "rotation": [0, 0.24, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_7",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, -0.54],
+          "rotation": [0, -0.36, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_8",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, -0.18],
+          "rotation": [0, -0.12, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_9",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, 0.18],
+          "rotation": [0, 0.12, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_10",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, 0.54],
+          "rotation": [0, 0.36, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_11",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, 0.9],
+          "rotation": [0, -0.24, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_12",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, 1.26],
+          "rotation": [0, 0.0, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_13",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, 1.62],
+          "rotation": [0, 0.24, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_14",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, 1.98],
+          "rotation": [0, -0.36, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_15",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, 2.34],
+          "rotation": [0, -0.12, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_16",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, 2.7],
+          "rotation": [0, 0.12, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "plank_17",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, 3.06],
+          "rotation": [0, 0.36, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [7, 0.1, 0.34]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "copper_ball",
+      "components": {
+        "Transform": {
+          "position": [-0.7, 0.7, 0.2]
+        },
+        "Model": {
+          "generator": "sphere",
+          "params": {
+            "radius": 0.7
+          },
+          "materials": {
+            "default": "materials/copper_aged"
+          }
+        }
+      }
+    },
+    {
+      "name": "iron_plate",
+      "components": {
+        "Transform": {
+          "position": [1.5, 0.04, 1.5],
+          "rotation": [0, 12, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [1.8, 0.05, 1.3]
+          },
+          "materials": {
+            "default": "materials/iron_cast"
+          }
+        }
+      }
+    },
+    {
+      "name": "iron_wall",
+      "components": {
+        "Transform": {
+          "position": [0.6, 1.2, -2.2],
+          "rotation": [0, -8, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [3.4, 2.4, 0.06]
+          },
+          "materials": {
+            "default": "materials/iron_cast"
+          }
+        }
+      }
+    },
+    {
+      "name": "eaves",
+      "components": {
+        "Transform": {
+          "position": [0.6, 2.5, -1.4],
+          "rotation": [12, -8, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [3.8, 0.05, 2]
+          },
+          "materials": {
+            "default": "materials/copper_aged"
+          }
+        }
+      }
+    },
+    {
+      "name": "brass_pipe",
+      "components": {
+        "Transform": {
+          "position": [-1.9, 1.1, -1.6]
+        },
+        "Model": {
+          "generator": "cylinder",
+          "params": {
+            "radiusTop": 0.14,
+            "radiusBottom": 0.14,
+            "height": 2.2
+          },
+          "materials": {
+            "default": "materials/brass_worn"
+          }
+        }
+      }
+    },
+    {
+      "name": "puddle",
+      "components": {
+        "Transform": {
+          "position": [0.7, 0.004, 2.6]
+        },
+        "Model": {
+          "generator": "cylinder",
+          "params": {
+            "radiusTop": 0.95,
+            "radiusBottom": 0.95,
+            "height": 0.01
+          },
+          "materials": {
+            "default": "materials/puddle"
+          }
+        }
+      }
+    },
+    {
+      "name": "mud",
+      "components": {
+        "Transform": {
+          "position": [0, -0.6, 0]
+        },
+        "Model": {
+          "generator": "plane",
+          "params": {
+            "size": [80, 80]
+          },
+          "materials": {
+            "default": "materials/puddle"
+          }
+        }
+      }
+    },
+    {
+      "name": "tentacle",
+      "components": {
+        "Transform": {
+          "position": [1.9, 0.05, -0.2]
+        },
+        "Model": {
+          "gltf": "models/test_tentacle.glb"
+        },
+        "Animator": {
+          "clip": "sway"
+        }
+      }
+    },
+    {
+      "name": "lamp",
+      "prefab": "prefabs/oil_lamp",
+      "components": {
+        "Transform": {
+          "position": [0.7, 1.75, -0.6]
+        }
+      }
+    }
+  ]
+}

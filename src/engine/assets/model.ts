@@ -1,9 +1,13 @@
+import type { MaterialConfig } from '../render/materials/materialConfig.ts';
+
 /** 模型在内存里的统一格式。glTF 和程序化生成器都产出它，渲染、蒙皮、光追只认它。 */
 export interface ModelAsset {
   readonly name: string;
   readonly nodes: readonly ModelNode[];
   readonly skins: readonly Skin[];
   readonly clips: ReadonlyMap<string, AnimationClip>;
+  /** 模型文件自带的材质；程序化模型为空。 */
+  readonly materials: ReadonlyMap<string, MaterialConfig>;
 }
 
 export interface ModelNode {

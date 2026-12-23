@@ -50,7 +50,8 @@ function resourceLayout(binding: ShaderBinding): Omit<GPUBindGroupLayoutEntry, '
   }
   if (type.startsWith('texture_depth')) return { texture: { sampleType: 'depth', viewDimension } };
   const scalar = /<\s*([fui])32\s*>/.exec(type)?.[1] ?? 'f';
-  const sampleType = ({ f: 'float', u: 'uint', i: 'sint' } as const)[scalar as 'f' | 'u' | 'i'];
+  const float = binding.isLoadOnly ? 'unfilterable-float' : 'float';
+  const sampleType = ({ f: float, u: 'uint', i: 'sint' } as const)[scalar as 'f' | 'u' | 'i'];
   return { texture: { sampleType, viewDimension } };
 }
 

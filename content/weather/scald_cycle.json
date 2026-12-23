@@ -1,0 +1,70 @@
+{
+  "period": 90,
+  "base": {
+    "rain": 0,
+    "wetness": 0.35,
+    "steam": 0.4,
+    "fogDensity": 0.012,
+    "fogHeight": 14,
+    "fogColor": "#9aa196",
+    "wind": [1.2, 0, 0.6],
+    "sunDirection": [0.62, 0.5, -0.6],
+    "sunColor": "#c3cabb",
+    "sunIlluminance": 5,
+    "skyZenith": [0.34, 0.37, 0.34],
+    "skyHorizon": [1.55, 1.5, 1.12],
+    "exposure": 2.1
+  },
+  "keyframes": [
+    {
+      "time": 0,
+      "state": {
+        "rain": 0,
+        "wetness": 0.35,
+        "steam": 0.4,
+        "sunIlluminance": 5
+      }
+    },
+    {
+      "time": 58,
+      "state": {
+        "rain": 0,
+        "wetness": 0.2,
+        "sunIlluminance": 5
+      }
+    },
+    {
+      "time": 65,
+      "state": {
+        "rain": 1,
+        "wetness": 0.7,
+        "steam": 0.6,
+        "sunIlluminance": 2.4
+      }
+    },
+    {
+      "time": 70,
+      "state": {
+        "wetness": 1
+      }
+    },
+    {
+      "time": 86,
+      "state": {
+        "rain": 1,
+        "wetness": 1,
+        "steam": 1,
+        "sunIlluminance": 2.4
+      }
+    },
+    {
+      "time": 90,
+      "state": {
+        "rain": 0,
+        "wetness": 1,
+        "steam": 1,
+        "sunIlluminance": 4
+      }
+    }
+  ]
+}
