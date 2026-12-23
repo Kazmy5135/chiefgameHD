@@ -31,6 +31,8 @@ struct Frame {
   waterLevel: f32,
   // 最低的地面多低，米
   lowestGround: f32,
+  // 这一帧画面整体挪了多少，像素，向右向下为正
+  jitter: vec2f,
 }
 
 @group(0) @binding(0) var<uniform> frame: Frame;
