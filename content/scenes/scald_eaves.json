@@ -391,7 +391,7 @@
           "ambush": {
             "path": [
               [36, 0.5, 27],
-              [36, 0.5, 9.5],
+              [36, 0.5, 8],
               [24, 0.5, 11]
             ]
           }
@@ -406,7 +406,7 @@
         "Creature": {
           "ambush": {
             "path": [
-              [-12.5, 0.5, -24],
+              [-10.3, 0.5, -26.5],
               [-21, 0.5, -37.3]
             ]
           }
@@ -418,8 +418,15 @@
       "name": "false_eaves_plaza",
       "prefab": "prefabs/creatures/false_eaves",
       "components": {
-        "Creature": { "ambush": { "path": [[36, 0.5, 8]] } },
-        "Transform": { "position": [30, 0.5, 12.5] }
+        "Creature": {
+          "ambush": {
+            "path": [
+              [36, 0.5, 27],
+              [36, 0.5, 8]
+            ]
+          }
+        },
+        "Transform": { "position": [41, -0.8, 33] }
       }
     },
     {
