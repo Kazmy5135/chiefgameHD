@@ -53,6 +53,7 @@ export function addFogPasses(
   graph.fullscreen({
     name: 'vfx.fogApply',
     shader: { path: `${SHADERS}/apply.wgsl` },
+    bindings: { atmosphere: { ...atmosphere } },
     color: [{ target: frame.targets.hdr }],
     blend: {
       color: { srcFactor: 'one', dstFactor: 'src-alpha', operation: 'add' },

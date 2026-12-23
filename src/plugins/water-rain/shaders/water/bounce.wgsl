@@ -56,7 +56,7 @@ const TARNISH = 0.45;
 
 fn reflectPath(point: ShadingPoint, path: BouncePath, irradiance: vec3f) -> vec3f {
   let cosine = dot(point.normal, path.direction);
-  let light = LightSample(path.direction, cosine, path.direction, 0.05);
+  let light = LightSample(path.direction, cosine, path.direction, 0.05, 1.0);
   let scattered = point.albedo * point.metallic * TARNISH * saturate(cosine) / PI;
   return (respond(point, light) + scattered) * irradiance * path.strength;
 }

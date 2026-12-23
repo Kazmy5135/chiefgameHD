@@ -74,10 +74,7 @@ export function createAutomation(
     shots: Object.keys(engine.shots),
     async capture({ shot, weatherTime, width, height }) {
       Object.assign(canvas, { width, height });
-      // 每张都从头加载，结果只取决于参数，不受之前截过什么影响
-      await engine.loadScene(scene);
-      const { weatherTime: preset } = engine.selectShot(shot);
-      await engine.settleAt(weatherTime ?? preset);
+      await engine.stage(scene, shot, weatherTime);
       // 必须紧接着渲染取图，等到下一帧画布内容就没了
       const image = canvas.toDataURL('image/png');
       await engine.gpu.device.queue.onSubmittedWorkDone();
