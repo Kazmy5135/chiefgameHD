@@ -10,21 +10,28 @@ struct Oxide {
   amount: f32,
   // 锈水流痕的覆盖率。
   runs: f32,
+  // 0 是成片长在开阔处，1 是只贴着边角和缝长细细一道，斑的大小就跟着物件走。
+  cling: f32,
   // 贴图一张多少米，用来判断远近。
   tile: f32,
 }
 
 fn applyOxide(finish: Finish, site: Site, traces: Traces, height: f32, oxide: Oxide) -> Finish {
-  let shelter = 1.0 + 4.0 * site.concave + 2.5 * site.near + 1.5 * (1.0 - site.openness);
-  let rubbed = (1.0 - 0.8 * site.part) * (1.0 - 0.6 * site.convex);
+  let open = 1.0 - 0.95 * oxide.cling;
+  let shelter = open + 4.0 * site.concave + 2.5 * site.near + 2.0 * site.convex + 1.5 * (1.0 - site.openness);
+  let rubbed = 1.0 - 0.8 * site.part;
   let share = min(0.92, oxide.amount * shelter * rubbed);
-  let signal = saturate(traces.cloud + (0.5 - height) * 0.3);
-  let bloom = coverage(signal, share, 0.12, oxide.tile * CLOUD_FEATURE, site);
-  let crust = coverage(signal, share * 0.45, 0.06, oxide.tile * CLOUD_FEATURE, site);
+  // 大斑驳定在哪片长，云状噪声定边界。棱上也长：磨亮在后面一层，会把正中磨掉，只剩两侧一圈。
+  let broad = 0.5 + (traces.blotch - 0.5) * 0.7 + (traces.cloud - 0.5) * 0.7;
+  let narrow = 0.5 + (traces.crumbs - 0.5) * 0.9 + (traces.blotch - 0.5) * 0.4;
+  let signal = saturate(mix(broad, narrow, oxide.cling) + (0.5 - height) * 0.1);
+  let feature = oxide.tile * CLOUD_FEATURE * mix(1.0, FINE_SCALE, oxide.cling);
+  let bloom = coverage(signal, share, 0.25, feature, site);
+  let crust = coverage(signal, share * 0.45, 0.14, feature, site);
 
   // 锈水：只染色，不盖住底下的质地。
-  let drip = coverage(traces.runs, oxide.runs * (1.0 + 2.0 * site.near), 0.2, oxide.tile * RUN_FEATURE, site)
-    * steepness(site) * (0.45 + 0.55 * traces.blotch);
+  let drip = coverage(traces.runs, clustered(traces, oxide.runs) * (1.0 + 3.0 * site.near), 0.2, oxide.tile * RUN_FEATURE, site)
+    * steepness(site);
   var result = finish;
   result.albedo = mix(result.albedo, oxide.bloom * (0.55 + 0.45 * traces.fineRuns), drip * 0.65);
   result.roughness = mix(result.roughness, 0.82, drip * 0.6);

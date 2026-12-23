@@ -14,14 +14,14 @@
       "weatherTime": 20
     },
     "organic": {
-      "position": [0, 1.5, -3.8000000000000007],
+      "position": [0, 1.5, -2.1999999999999993],
       "target": [0, 0.2, -12],
       "fovY": 30,
       "weatherTime": 20
     },
     "organic_close": {
-      "position": [-1.9, 0.75, -9.4],
-      "target": [-1.9, 0.24, -12],
+      "position": [-2.45, 0.85, -8.6],
+      "target": [-2.45, 0.22, -12],
       "fovY": 36,
       "weatherTime": 20
     },
@@ -38,14 +38,14 @@
       "weatherTime": 20
     },
     "scene": {
-      "position": [0, 1.5, -27.8],
+      "position": [0, 1.5, -26.2],
       "target": [0, 0.2, -36],
       "fovY": 30,
       "weatherTime": 20
     },
     "scene_close": {
-      "position": [-1.9, 0.75, -33.4],
-      "target": [-1.9, 0.24, -36],
+      "position": [-2.45, 0.85, -32.6],
+      "target": [-2.45, 0.22, -36],
       "fovY": 36,
       "weatherTime": 20
     },
@@ -56,8 +56,8 @@
       "weatherTime": 20
     },
     "organic_close_right": {
-      "position": [1.9, 0.75, -9.4],
-      "target": [1.9, 0.24, -12],
+      "position": [2.45, 0.85, -8.6],
+      "target": [2.45, 0.22, -12],
       "fovY": 36,
       "weatherTime": 20
     },
@@ -68,8 +68,26 @@
       "weatherTime": 20
     },
     "scene_close_right": {
-      "position": [1.9, 0.75, -33.4],
-      "target": [1.9, 0.24, -36],
+      "position": [2.45, 0.85, -32.6],
+      "target": [2.45, 0.22, -36],
+      "fovY": 36,
+      "weatherTime": 20
+    },
+    "creature": {
+      "position": [0, 1.5, -38.2],
+      "target": [0, 0.2, -48],
+      "fovY": 30,
+      "weatherTime": 20
+    },
+    "creature_close": {
+      "position": [-2.45, 0.85, -44.6],
+      "target": [-2.45, 0.22, -48],
+      "fovY": 36,
+      "weatherTime": 20
+    },
+    "creature_close_right": {
+      "position": [2.45, 0.85, -44.6],
+      "target": [2.45, 0.22, -48],
       "fovY": 36,
       "weatherTime": 20
     }

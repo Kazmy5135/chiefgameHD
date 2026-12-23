@@ -34,7 +34,7 @@ struct Runs {
 }
 
 fn applyRuns(finish: Finish, site: Site, traces: Traces, runs: Runs) -> Finish {
-  let wash = coverage(traces.runs, runs.amount, 0.3, runs.tile * RUN_FEATURE, site) * steepness(site);
+  let wash = coverage(traces.runs, clustered(traces, runs.amount), 0.3, runs.tile * RUN_FEATURE, site) * steepness(site);
   // 水干了，边沿留一圈白印子。
   let tideLine = 4.0 * wash * (1.0 - wash) * smoothstep(0.35, 0.8, traces.blotch);
   var result = finish;

@@ -1,6 +1,7 @@
 // 脏玻璃：有厚度，水垢长在内侧一面，外面是雨痕和油污。
 // interiorAmount = 0 时真透明，后面放真模型；= 1 时不透明，里面的东西是画出来的。
 #include "plugins/materials/shaders/layers/grime.wgsl"
+#include "plugins/materials/shaders/lib/state.wgsl"
 
 struct MaterialParams {
   // 光穿过 1 厘米以后剩下的颜色。
@@ -103,7 +104,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
   var finish = bareFinish(interior.color, m.roughness, 0.0);
   let facing = saturate(dot(input.normal, input.viewDirection));
   let focus = mix(1.0, 0.12 + 0.88 * pow(facing, 5.0), m.glowFocus);
-  finish.emissive = m.glowColor * m.glowLuminance * focus * transmitted * (1.0 - 0.6 * scale)
+  finish.emissive = m.glowColor * m.glowLuminance * glowState(input) * focus * transmitted * (1.0 - 0.6 * scale)
     * (1.0 - 0.75 * interior.pressed) * (0.5 + 0.7 * traces.blotch);
   finish = applyCoat(finish, Coat(m.scaleColor * (0.7 + 0.5 * traces.speckle), m.scaleRoughness, 0.0), scale * 0.8, 0.0);
   finish = applyRuns(finish, site, traces, Runs(vec3f(0.75), 0.18, m.runsAmount, m.flowTile));
