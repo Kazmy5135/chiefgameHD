@@ -32,6 +32,10 @@ fn hiddenSplash() -> Splash {
 }
 
 fn splashVertex(vertex: u32, event: SplashEvent) -> Splash {
+  // 方片往相机挪了 0.6 倍半宽，最远的角离落点不到 2.3 倍。
+  if (isOffscreen(event.center, event.size * 2.3 + 0.004)) {
+    return hiddenSplash();
+  }
   let corner = quadCorner(vertex);
   // 往下多留一截，装靠近相机的那半圈。
   let point = vec2f(corner.x, corner.y * 0.75 + 0.35);
@@ -39,7 +43,7 @@ fn splashVertex(vertex: u32, event: SplashEvent) -> Splash {
   // 往相机挪一点，靠近相机的那半圈才不会被水面切掉。
   let lifted = center + normalize(frame.cameraPosition - center) * event.size * 0.6;
   let position = lifted + (cameraRight() * point.x + cameraUp() * point.y) * event.size;
-  let light = scatteredLight(center + vec3f(0.0, event.size * 0.4, 0.0), normalize(center - frame.cameraPosition), 0.5);
+  let light = spriteLight(vertex, center + vec3f(0.0, event.size * 0.4, 0.0), normalize(center - frame.cameraPosition), 0.5);
   let lean = (random2(event.seed, 95u).x - 0.5) * 0.9 + dot(frame.wind, cameraRight()) * 0.1;
   return Splash(
     frame.viewProjection * vec4f(position, 1.0), point, light * event.brightness, event.life, event.form, event.seed,

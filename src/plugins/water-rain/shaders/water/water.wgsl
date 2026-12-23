@@ -15,6 +15,11 @@
 #endif
 
 const TAU = 2.0 * PI;
+/**
+ * 取水波时把像素当成这么大，1 是原样。小一点，细波就留在倒影里切出一道道亮边，而不是全抹成模糊；
+ * 剩下的闪动由时间累积压住。
+ */
+const WAVE_FOOTPRINT = 0.45;
 
 struct WaterVertex {
   @builtin(position) position: vec4f,
@@ -37,6 +42,7 @@ fn vertexMain(@builtin(vertex_index) vertex: u32) -> WaterVertex {
 fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32, noise: f32) -> Reflection {
   let away = normalize(view.xz + vec2f(1e-5, 0.0));
   let deviation = sqrt(variance * 0.5);
+  let start = beginReflection(position);
   var color = vec3f(0.0);
   var unseen = vec4f(0.0); // 没查到的方向按权重累加，w 是权重
   var distance = 0.0;
@@ -48,7 +54,7 @@ fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32, noise
     let tilted = rippleNormal(slope + away * offset * 2.0 * deviation);
     var direction = reflect(-view, tilted);
     direction = normalize(vec3f(direction.x, max(direction.y, 0.015), direction.z));
-    let hit = traceReflection(position, direction, log2(1.0 + deviation * 45.0 / f32(look.reflectionTaps)));
+    let hit = traceReflection(start, direction, log2(1.0 + deviation * 45.0 / f32(look.reflectionTaps)));
     color += hit.color * weight;
     unseen += vec4f(direction, 1.0) * hit.missing * weight;
     distance += hit.distance * weight;
@@ -149,7 +155,7 @@ fn fragmentMain(input: WaterVertex) -> WaterOutput {
   let noise = interleavedGradientNoise(input.position.xy, frame.frameIndex);
   let footprint = Footprint(dpdx(position.xz), dpdy(position.xz));
   let view = normalize(frame.cameraPosition - position);
-  let shape = sampleWater(position.xz, footprint);
+  let shape = sampleWater(position.xz, Footprint(footprint.dx * WAVE_FOOTPRINT, footprint.dy * WAVE_FOOTPRINT));
   let normal = rippleNormal(shape.ripples.slope);
   let cosine = max(dot(normal, view), 0.02);
   let arriving = diffuseLightAt(position + vec3f(0.0, 0.01, 0.0), vec3f(0.0, 1.0, 0.0), noise);
@@ -159,7 +165,7 @@ fn fragmentMain(input: WaterVertex) -> WaterOutput {
   let reflected = reflectWater(position, view, shape.ripples.slope, shape.ripples.variance, noise);
   let reflectance = waterFresnel(cosine, look.refractiveIndex + 0.13 * shape.film, shape.ripples.variance);
 
-  let glint = sunGlint(normal, view, shape.ripples.variance) * sunShadowAt(position, noise);
+  let glint = sunGlint(normal, view, shape.ripples.variance) * arriving.sunVisible;
 
   var color = under.color * (1.0 - reflectance);
   color += (reflected.color + glint) * reflectance * filmTint(cosine, shape.film, position.xz);
@@ -172,9 +178,11 @@ fn fragmentMain(input: WaterVertex) -> WaterOutput {
 
   // 水雾和碎沫很薄，灯光大半穿过去，看见的主要是天光。
   let thinLight = arriving.ambient + arriving.direct * 0.2;
-  let froth = rainFroth(position.xz, footprint) * shape.rain * shape.rain;
-  color = mix(color, thinLight * 0.8, froth);
-  color = mix(color, thinLight, sprayCover(position.xz, cosine, shape.rain));
+  if (shape.rain > 0.0) {
+    let froth = rainFroth(position.xz, footprint) * shape.rain * shape.rain;
+    color = mix(color, thinLight * 0.8, froth);
+    color = mix(color, thinLight, sprayCover(position.xz, cosine, shape.rain));
+  }
 
   // 贴着东西的地方水面往上弯一点，最后一厘米过渡到干的那边，没有硬边。
   let edge = smoothstep(0.0, 0.012, under.distance);

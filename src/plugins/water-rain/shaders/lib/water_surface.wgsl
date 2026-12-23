@@ -81,6 +81,9 @@ fn gustAmount(position: vec2f) -> f32 {
 fn sampleWake(position: vec2f) -> Ripples {
   let local = (position - waterSurface.wakeOrigin) / waterSurface.wakeExtent;
   let border = min(min(local.x, local.y), min(1.0 - local.x, 1.0 - local.y));
+  if (border <= 0.0) {
+    return Ripples(0.0, vec2f(0.0), 0.0);
+  }
   let state = textureSampleLevel(wakeMap, linearRepeat, position / waterSurface.wakeExtent, 0.0);
   let weight = smoothstep(0.0, 0.08, border);
   return Ripples(state.x * weight, state.zw * weight, 0.0);
@@ -100,13 +103,19 @@ fn sampleWater(position: vec2f, footprint: Footprint) -> WaterShape {
   var ripples = sampleRipples(LAYER_SWELL, position, waterSurface.swellTile, footprint, wind * mix(1.0, calm, 0.4));
   ripples = addRipples(ripples, sampleRotatedRipples(
     LAYER_SWELL, position, waterSurface.swellTile * 0.83, footprint, wind * calm));
-  ripples = addRipples(ripples, sampleRipples(LAYER_RINGS, position, waterSurface.ringTile, footprint, exposure));
-  ripples = addRipples(ripples, sampleRotatedRipples(
-    LAYER_RINGS, position, waterSurface.ringTile * 1.17, footprint, exposure));
-  ripples = addRipples(ripples, sampleRipples(LAYER_BOIL, position, waterSurface.boilTile, footprint, boil));
   ripples = addRipples(ripples, sampleWake(position));
-  let cover = samplePatch(LAYER_COVER, position, waterSurface.boilTile, footprint);
-  return WaterShape(ripples, boil, cover.r * boil, cover.g * boil, film, open * localRain(place));
+  // 没下雨、没冒泡的地方占大半，不去取那几张图。
+  if (exposure > 0.0) {
+    ripples = addRipples(ripples, sampleRipples(LAYER_RINGS, position, waterSurface.ringTile, footprint, exposure));
+    ripples = addRipples(ripples, sampleRotatedRipples(
+      LAYER_RINGS, position, waterSurface.ringTile * 1.17, footprint, exposure));
+  }
+  var cover = vec2f(0.0);
+  if (boil > 0.0) {
+    ripples = addRipples(ripples, sampleRipples(LAYER_BOIL, position, waterSurface.boilTile, footprint, boil));
+    cover = samplePatch(LAYER_COVER, position, waterSurface.boilTile, footprint).rg * boil;
+  }
+  return WaterShape(ripples, boil, cover.r, cover.g, film, open * localRain(place));
 }
 
 /** 只要高度：顶点位移用。spacing 是顶点间距，比它细的波自动抹平，网格不会闪。 */

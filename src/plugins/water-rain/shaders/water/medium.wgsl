@@ -23,11 +23,14 @@ struct DiffuseLight {
   ambient: vec3f,
   /** 主光和灯直接照到的。 */
   direct: vec3f,
+  /** 主光有几成照得到这里。 */
+  sunVisible: f32,
 }
 
 fn diffuseLightAt(position: vec3f, normal: vec3f, noise: f32) -> DiffuseLight {
   let sun = incidentSun();
-  var direct = sun.irradiance * max(dot(normal, sun.direction), 0.0) * sunShadowAt(position, noise);
+  let sunVisible = sunShadowAt(position, noise);
+  var direct = sun.irradiance * max(dot(normal, sun.direction), 0.0) * sunVisible;
   var cursor = beginLights(clusterAt(position));
   while (nextLight(&cursor)) {
     let source = lights[cursor.light];
@@ -37,7 +40,7 @@ fn diffuseLightAt(position: vec3f, normal: vec3f, noise: f32) -> DiffuseLight {
       direct += arriving.irradiance * facing * lightShadowAt(source, position, noise);
     }
   }
-  return DiffuseLight(sampleIrradiance(openAirAbove(position), normal), direct * frame.exposure / PI);
+  return DiffuseLight(sampleIrradiance(openAirAbove(position), normal), direct * frame.exposure / PI, sunVisible);
 }
 
 fn screenUv(position: vec3f) -> vec2f {

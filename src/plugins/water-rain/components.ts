@@ -1,7 +1,7 @@
 import { defineComponent } from '#engine';
 import { z } from 'zod';
 
-/** 场景里有它才画水面。水面是无限平面，高度听天气的 waterLevel，平时 y = 0，高矮由场景物件去配。 */
+/** 场景里有它才画水面。水面是无限平面，高度见场景的 levels。 */
 export const WaterBody = defineComponent(
   'WaterBody',
   z.strictObject({
@@ -9,6 +9,15 @@ export const WaterBody = defineComponent(
     profile: z.string(),
     /** 背风的范围，米：以实体为中心，这么近没有风纹，倒影保持完整。 */
     lee: z.number().min(0).default(0),
+  }),
+);
+
+/** 这个世界下什么样的雨，一个场景最多一个；没有就是 `rain/none`。什么时候下、多大只听天气。 */
+export const Rain = defineComponent(
+  'Rain',
+  z.strictObject({
+    /** content/ 下的雨的配置，如 `rain/black_rain`。 */
+    profile: z.string(),
   }),
 );
 

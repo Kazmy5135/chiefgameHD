@@ -22,7 +22,7 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   let drawn = max(width, pixelWidth(drop.position) * 0.6);
   let corner = quadCorner(vertex);
   let position = axialBillboard(drop.position, vec3f(0.0, 1.0, 0.0), drawn, halfLength, corner);
-  let light = scatteredLight(drop.position, normalize(drop.position - frame.cameraPosition), 0.6);
+  let light = spriteLight(vertex, drop.position, normalize(drop.position - frame.cameraPosition), 0.6);
   return Strand(frame.viewProjection * vec4f(position, 1.0), corner, light * dripLook.color * dripLook.brightness, width / drawn);
 }
 

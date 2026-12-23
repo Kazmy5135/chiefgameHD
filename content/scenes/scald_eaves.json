@@ -619,6 +619,7 @@
         "Transform": { "position": [15.97, 6.34, -25.65] },
         "Creature": { "slot": "wall_rivet" }
       }
-    }
+    },
+    { "name": "rain", "components": { "Rain": { "profile": "rain/black_rain" } } }
   ]
 }
