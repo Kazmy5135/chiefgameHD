@@ -44,6 +44,11 @@ export class Pilot {
       isAttackHeld: false,
     });
     if (this.state.mode !== 'playing') return;
+    // 倒下后回到远处的屋檐下，路线从那里重新找起
+    if (this.state.hunter.health <= 0) {
+      this.leg = undefined;
+      return;
+    }
     if (this.useNearby()) return;
     if (this.king.update(dt) || this.fight(dt) || isStaying) return;
     this.watchStuck();
@@ -124,7 +129,6 @@ export class Pilot {
       this.leg = undefined;
       return;
     }
-    if (hunter.health <= 0) this.leg = undefined;
     this.leg ??= nearestLeg(route, hunter.position);
     const { goal, last } = this.destination(route);
     const [x, , z] = this.leg === goal && last ? last : [route[this.leg][0], 0, route[this.leg][1]];

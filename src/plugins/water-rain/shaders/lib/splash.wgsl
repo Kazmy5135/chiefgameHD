@@ -1,7 +1,7 @@
 // 水花的样子。雨点砸出来的东西多数很小很碎，先挑形态再画：
-//   碎滴   水面上三成，一蓬低低乱飞的小滴。木板上短而闷；铜皮、铁皮上更细更平，带一层贴着面的细雾
-//   皇冠   水面上最常见，几根往外翻的细水舌，参差不齐
-//   小坑   剩下的：一道残缺的坑沿，有的中间弹起一根细水柱，顶上甩出一两颗水珠
+//   碎滴   水面上三成，中等的雨点砸出来的，一蓬低低乱飞的小滴。木板上短而闷；铜皮、铁皮上更细更平，带一层贴着面的细雾
+//   皇冠   水面上两成，重的雨点才有，几根往外翻的细水舌，参差不齐
+//   小坑   剩下的，最轻的和最重的：一道残缺的坑沿，有的中间弹起一根细水柱，顶上甩出一两颗水珠
 //   薄沫   远处看不出单朵，只剩一层贴着面的白
 #include "engine/shaders/math.wgsl"
 #include "plugins/water-rain/shaders/lib/random.wgsl"
@@ -30,18 +30,18 @@ struct SplashShape {
   lean: f32,
 }
 
-/** chance 0–1。 */
-fn splashForm(kind: u32, chance: f32) -> u32 {
+/** force 是这滴雨砸得多重，0–1，也决定个头：轻的只是一圈水纹或几点碎滴，重的翻起水冠，最重的几滴弹起水柱。 */
+fn splashForm(kind: u32, force: f32) -> u32 {
   if (kind == SPLASH_METAL) {
     return FORM_SPARK;
   }
   if (kind == SPLASH_WOOD) {
     return FORM_BURST;
   }
-  if (chance < 0.55) {
+  if (force > 0.72 && force < 0.93) {
     return FORM_CROWN;
   }
-  return select(FORM_PIT, FORM_BURST, chance < 0.85);
+  return select(FORM_PIT, FORM_BURST, force > 0.4 && force <= 0.72);
 }
 
 /** 离线段多远（x），最近处在线段的几成（y）。 */
@@ -117,13 +117,13 @@ fn pitCoverage(point: vec2f, shape: SplashShape) -> f32 {
   let stem = segmentDistance(point - vec2f(bend, 0.0), vec2f(0.0), tip);
   let waist = 1.0 - smoothstep(0.55, 0.9, rise) * smoothstep(0.35, 0.05, abs(stem.y - 0.45));
   let foot = 1.0 - stem.y;
-  let thickness = (0.009 + 0.012 * chance.z) * (0.5 + 2.2 * foot * foot * foot) * waist * (1.0 - 0.4 * rise);
+  let thickness = (0.005 + 0.007 * chance.z) * (0.5 + 2.2 * foot * foot * foot) * waist * (1.0 - 0.4 * rise);
   var coverage = max(open, strokeCoverage(stem.x, thickness, shape.soft) * step(0.02, top) * 0.8);
 
   // 水柱回落时，顶上那颗继续往上走。
   let gone = saturate((rise - 0.3) / 0.7);
   let bead = tip + vec2f(shape.lean, 1.0) * gone * (0.12 + 0.3 * chance.w);
-  let size = (0.018 + 0.02 * chance.w) * step(0.3, rise) * step(rise, 0.95);
+  let size = (0.009 + 0.011 * chance.w) * step(0.3, rise) * step(rise, 0.95);
   coverage = max(coverage, strokeCoverage(distance(point, bead), size, shape.soft));
   return coverage;
 }

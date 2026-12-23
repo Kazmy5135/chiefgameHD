@@ -11,7 +11,8 @@ import type { HunterConfig } from '../hunterSchema.ts';
 
 /** 自己几乎没有劲，全靠重力和惯性。 */
 const LIMP = 0.98;
-const GRAVITY = 9.8;
+/** 比真的重一倍：铁链坠手，猛一转身也不会像鞭子一样抽过头顶。 */
+const GRAVITY = 20;
 
 /** 从钩尾拖到地上的铁链：手动它跟着甩，人走它在后面拖。 */
 export class Trail {

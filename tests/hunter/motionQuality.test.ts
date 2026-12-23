@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { ModelAsset } from '#engine';
-import { type Ground, type Pose, quat, rotate, type Vec3, vec3 } from '../../src/plugins/creatures/kit.ts';
+import { type ModelAsset, Random } from '#engine';
+import {
+  FLAT_GROUND,
+  type Ground,
+  type Pose,
+  quat,
+  rotate,
+  type Vec3,
+  vec3,
+} from '../../src/plugins/creatures/kit.ts';
 import { hunterBlockout, loadHunter } from '../../src/plugins/hunter/definition.ts';
 import { readContent } from '../../tools/creatures/stage.ts';
 import { scriptFor, SCRIPTS } from '../../tools/hunter/scripts.ts';
@@ -87,6 +95,11 @@ const STAIRS: Ground = {
   },
 };
 
+/** 栈道边沿：一步跨上 0.62 米，走两米再下来。 */
+const LEDGE: Ground = {
+  project: ([x, , z]) => ({ position: [x, z > 2 && z < 4 ? 0.62 : 0, z], normal: [0, 1, 0] }),
+};
+
 describe.each(HUNTERS)('%s', (name) => {
   const path = `hunters/${name}/body`;
   const model = hunterBlockout(content, path);
@@ -117,6 +130,47 @@ describe.each(HUNTERS)('%s', (name) => {
     expect(worst.slide).toBeLessThan(SLIDE_LIMIT);
     expect(worst.jump, worst.jumped).toBeLessThan(JUMP_LIMIT);
     expect(track.body.pose.originPosition[1]).toBeGreaterThan(1);
+  });
+
+  it.each([2.2, 3, 4.8])('每秒 %s 米跨上、跨下栈道，腿不翻面，脚跟得上', (speed) => {
+    const track = new Track(definition, [{ at: 0.1, walk: [0, speed] }], LEDGE);
+    const { slide, jump, jumped } = measure(track, 6 / speed, shape, LEDGE);
+    expect(jump, jumped).toBeLessThan(75);
+    // 人一下就上去了，后脚跟过来之前难免差一点
+    expect(slide).toBeLessThan(0.25);
+  });
+
+  it('乱跑、急停、猛掉头，铁链不像鞭子一样抽过头顶', () => {
+    const random = new Random(3);
+    const cues: Cue[] = [];
+    let yaw = 0;
+    for (let at = 0; at < 40; at += random.range(0.3, 1.4)) {
+      yaw += random.next() < 0.45 ? 180 : random.range(-85, 85);
+      cues.push({ at, yaw, walk: [0, random.next() < 0.25 ? 0 : 4.8] });
+    }
+    // 链子整条悬在台沿外，甩得最狠。
+    const nothing: Ground = { project: ([x, , z]) => ({ position: [x, -100, z], normal: [0, 1, 0] }) };
+    const track = new Track(definition, cues, { ...FLAT_GROUND, open: nothing });
+    let highest = -Infinity;
+    track.run(40, () => {
+      const [hand, ...links] = track.body.trail.points;
+      highest = Math.max(highest, ...links.map((link) => link[1] - hand[1]));
+    });
+    expect(highest).toBeLessThan(0.2);
+  });
+
+  it('挨着高台蹲下干活，脚不往台上踩，也不来回挪', () => {
+    const beside: Ground = {
+      project: ([x, , z]) => ({ position: [x, z > 0.12 ? 0.62 : 0, z], normal: [0, 1, 0] }),
+    };
+    const track = new Track(definition, [{ at: 0.1, state: { posture: 'carve' } }], beside);
+    track.run(1.5);
+    let steps = 0;
+    track.run(3, () => {
+      steps += track.footfalls.length;
+      for (const { point } of track.body.legs.stride.feet) expect(point[1]).toBeLessThan(0.1);
+    });
+    expect(steps).toBe(0);
   });
 
   /** 出招以后某一刻，那根骨头相对人的位置和速度。 */

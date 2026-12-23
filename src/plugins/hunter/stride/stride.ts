@@ -14,6 +14,7 @@ import {
   vec3,
   wrapAngle,
 } from '../../creatures/kit.ts';
+import { paceAt, swingPitch } from './pace.ts';
 import type { Pace, StrideConfig } from './strideSchema.ts';
 
 /** 身子这一步怎么动。 */
@@ -47,8 +48,8 @@ interface Swing {
   progress: number;
   /** 原地挪步用的秒数；走路时进度跟着节拍，没有它。 */
   readonly time: number | undefined;
-  /** 走路时在一圈的哪儿离的地，0–1；起步那一脚和被拖得太远的，离地比平常晚或早。 */
-  readonly begin: number;
+  /** 走路时这一脚占一圈的几成；离地那一刻就定下，路上忽快忽慢也不会一步跳到终点。 */
+  readonly span: number;
   readonly from: Vec3;
   readonly fromYaw: number;
   /** 这一脚要转过多少，弧度。一直累着算，转过半圈也不会突然换个方向。 */
@@ -56,6 +57,8 @@ interface Swing {
   readonly fromPitch: number;
   /** 路上最高的台面。 */
   readonly top: number;
+  /** 正往哪儿落，世界坐标；人忽然掉头，它也只能追这么快。 */
+  goal: Vec3 | undefined;
 }
 
 export interface StrideFoot {
@@ -67,6 +70,8 @@ export interface StrideFoot {
   swing: Swing | undefined;
   /** 踩住以后过了这次着地的几成。 */
   planted: number;
+  /** 腿量过了：胯再降也够不着，该抬脚了。 */
+  strained: boolean;
 }
 
 /** 着地后脚掌拍平用掉这次着地的几成；从几成开始抬脚跟。 */
@@ -84,6 +89,20 @@ const HURRY = 0.45;
 const TURN_AHEAD = 0.35;
 /** 迈着的脚俯仰最快多快，度/秒：急停时一步赶着落完，脚也不能甩着翻。 */
 const PITCH_RATE = 1500;
+/** 落点一秒最多改多远，米。 */
+const AIM_RATE = 9;
+/** 踩着的脚比平常多落后这么多，就提前离地，米。 */
+const LAG = 0.09;
+/** 高低差到这么多就算两层，米；楼梯一级不算。 */
+const ANOTHER_LEVEL = 0.3;
+/** 该踩的地方不在这一层时，往身子底下收到几成，挨个试。 */
+const DRAW_IN = [1, 0.75, 0.5, 0.25];
+/** 再急的一步也要占一圈的这么多。 */
+const MIN_SPAN = 0.14;
+/** 踩着的脚最多比身子拧开这么多，再转就踮着脚掌跟着转，弧度。 */
+const TWIST = 1.1;
+/** 台子到这么高，跨上去时脚跟就不再往后甩，米。 */
+const HURDLE = 0.4;
 /** 停下来时，迈到一半的脚至少按这个速度的节拍落完，米/秒。 */
 const FINISH_SPEED = 0.9;
 
@@ -105,7 +124,14 @@ export class Stride {
   constructor(config: StrideConfig) {
     this.config = config;
     this.pace = config.paces[0];
-    const foot = (): StrideFoot => ({ point: [0, 0, 0], yaw: 0, pitch: 0, swing: undefined, planted: 0 });
+    const foot = (): StrideFoot => ({
+      point: [0, 0, 0],
+      yaw: 0,
+      pitch: 0,
+      swing: undefined,
+      planted: 0,
+      strained: false,
+    });
     this.feet = [foot(), foot()];
   }
 
@@ -114,7 +140,7 @@ export class Stride {
     this.walking = false;
     this.moving = 0;
     this.feet.forEach((foot, i) => {
-      vec3.copy(ground.project(this.restPoint(root, wishes[i], 0)).position, foot.point);
+      vec3.copy(this.spot(root, wishes[i], ground, 0), foot.point);
       foot.yaw = root.yaw + wishes[i].turn;
       foot.pitch = 0;
       foot.swing = undefined;
@@ -137,12 +163,11 @@ export class Stride {
     this.pace = paceAt(this.config.paces, speed);
     if (this.walking && !wasWalking) this.start(root);
     const finishing = this.feet.some(({ swing }) => swing && swing.time === undefined);
-    if (this.walking || finishing) {
-      const { period } = this.walking ? this.pace : paceAt(this.config.paces, FINISH_SPEED);
-      this.phase = (this.phase + dt / period) % 1;
-    }
+    const { period } = this.walking ? this.pace : paceAt(this.config.paces, FINISH_SPEED);
+    const beat = this.walking || finishing ? dt / period : 0;
+    this.phase = (this.phase + beat) % 1;
     if (!this.walking) this.settle(root, wishes, ground);
-    return this.feet.flatMap((foot, i) => this.advance(foot, i, { root, wish: wishes[i], ground, dt }));
+    return this.feet.flatMap((foot, i) => this.advance(foot, i, { root, wish: wishes[i], ground, dt, beat }));
   }
 
   /** 起步先迈落在后面的那只脚。 */
@@ -155,43 +180,47 @@ export class Stride {
   private advance(
     foot: StrideFoot,
     index: number,
-    step: { root: StrideRoot; wish: FootWish; ground: Ground; dt: number },
+    step: { root: StrideRoot; wish: FootWish; ground: Ground; dt: number; beat: number },
   ): Footfall[] {
     const { duty } = this.pace;
     const share = 1 - duty;
-    const cycle = (this.phase + index * 0.5) % 1;
+    let cycle = (this.phase + index * 0.5) % 1;
     if (!foot.swing) {
-      const due = this.walking && (cycle < share * 0.5 || this.dragged(foot, cycle, step));
-      if (due) this.lift(foot, undefined, this.topOnWay(foot, step), cycle);
+      const late = this.walking && cycle >= share && this.dragged(foot, step);
+      if (late && this.feet.every(({ swing }) => !swing)) {
+        // 两只脚都踩着时，节拍拨到这只脚该离地的那一刻，之后照常左右交替。
+        this.phase = (index * 0.5) % 1;
+        cycle = 0;
+      }
+      const due = late || (this.walking && cycle < share * 0.5);
+      if (due) this.lift(foot, undefined, this.topOnWay(foot, step), (share - cycle + 1) % 1);
       else this.roll(foot, clamp((cycle - share) / duty, 0, 1), step);
     }
     const { swing } = foot;
     if (!swing) return [];
-    if (swing.time !== undefined) swing.progress += step.dt / swing.time;
-    else {
-      const gone = (cycle - swing.begin + 1) % 1;
-      const whole = (share - swing.begin + 1) % 1;
-      // 节拍只会往前；慢下来时着地的份额变大，进度不能倒退。
-      swing.progress = Math.max(swing.progress, whole > 1e-3 ? Math.min(1, gone / whole) : 1);
-    }
+    swing.progress += swing.time === undefined ? step.beat / swing.span : step.dt / swing.time;
     return this.swingFoot(foot, swing, index, step);
   }
 
   /** 身子突然加速，踩着的脚被甩在身后太远：不等节拍，提前离地。 */
-  private dragged(
-    foot: StrideFoot,
-    cycle: number,
-    { root, wish }: { root: StrideRoot; wish: FootWish },
-  ): boolean {
-    if (cycle < 1 - this.pace.duty) return false;
+  private dragged(foot: StrideFoot, { root, wish }: { root: StrideRoot; wish: FootWish }): boolean {
+    if (isLeft(foot, root)) return true;
     const behind = vec3.sub(this.restPoint(root, wish, 0), foot.point);
-    return (
-      Math.hypot(behind[0], behind[2]) > this.config.stretch && vec3.dot(behind, root.velocity as Vec3) > 0
-    );
+    // 走得慢时腿本来就甩不了多远；出招往前冲一段再慢下来，后脚也要收回来。
+    const { speed, period, duty } = this.pace;
+    const usual = (speed * period * duty) / 2;
+    const most = Math.min(this.config.stretch, usual * 1.2 + LAG);
+    return Math.hypot(behind[0], behind[2]) > most && vec3.dot(behind, root.velocity as Vec3) > 0;
   }
 
   /** 踩着的脚：先拍平，过了一半抬脚跟。倒着走时反过来，脚尖先着地。 */
-  private roll(foot: StrideFoot, progress: number, { root, dt }: { root: StrideRoot; dt: number }): void {
+  private roll(
+    foot: StrideFoot,
+    progress: number,
+    { root, wish, dt }: { root: StrideRoot; wish: FootWish; dt: number },
+  ): void {
+    const twist = wrapAngle(foot.yaw - root.yaw - wish.turn);
+    foot.yaw -= twist - clamp(twist, -TWIST, TWIST);
     if (!this.walking) {
       foot.pitch += (0 - foot.pitch) * follow(FLATTEN, dt);
       foot.planted = 1;
@@ -222,10 +251,9 @@ export class Stride {
     const t = Math.min(1, swing.progress);
     const { period, duty } = this.pace;
     const scheduled = swing.time === undefined && this.walking;
-    const whole = (1 - duty - swing.begin + 1) % 1;
-    const left = (1 - t) * (swing.time ?? period * whole);
+    const left = (1 - t) * (swing.time ?? period * swing.span);
     const ahead = scheduled ? left + (period * duty) / 2 : left;
-    const target = ground.project(this.restPoint(root, wish, ahead)).position;
+    const target = aimAt(swing, this.spot(root, wish, ground, ahead), AIM_RATE * dt);
     const goalYaw = root.yaw + clamp(root.yawRate * left, -TURN_AHEAD, TURN_AHEAD) + wish.turn;
     const forward = scheduled ? this.along(goalYaw, root.velocity) : 0;
     // 越接近落地越不许横着改主意：剩下的路按比例走完，落点自然连续。
@@ -236,15 +264,12 @@ export class Stride {
     const [x, , z] = vec3.lerp(swing.from, target, eased);
     const straight = lerp(swing.from[1], target[1], smoothstep(clamp(t / COMMIT, 0, 1)));
     const climb = Math.max(0, top - Math.min(swing.from[1], target[1]) - 0.02);
-    vec3.copy(
-      [x, straight + arc * lift + climb * arc * 0.6 + (climb > 0 ? this.config.clearance * arc : 0), z],
-      foot.point,
-    );
+    vec3.copy([x, straight + arc * (lift + Math.min(climb, this.config.clearance)), z], foot.point);
     swing.turn += wrapAngle(goalYaw - swing.fromYaw - swing.turn);
     foot.yaw = swing.fromYaw + swing.turn * eased;
     const pitch = swingPitch(t, {
       from: swing.fromPitch,
-      kick: scheduled ? this.pace.kick * Math.max(0, forward) : 12,
+      kick: scheduled ? this.pace.kick * Math.max(0, forward) * (1 - saturate(climb / HURDLE) * 0.8) : 12,
       to: scheduled ? this.landing(forward) : 0,
     });
     foot.pitch = moveTowards(foot.pitch, pitch, PITCH_RATE * dt);
@@ -257,16 +282,17 @@ export class Stride {
     return [{ foot: index, position: [...target], strength: saturate(0.3 + (0.7 * speed) / fastest) }];
   }
 
-  private lift(foot: StrideFoot, time: number | undefined, top: number, begin = 0): void {
+  private lift(foot: StrideFoot, time: number | undefined, top: number, span = 1): void {
     foot.swing = {
       progress: 0,
       time,
-      begin,
+      span: Math.max(MIN_SPAN, span),
       from: [...foot.point],
       fromYaw: foot.yaw,
       turn: 0,
       fromPitch: foot.pitch,
       top,
+      goal: undefined,
     };
   }
 
@@ -275,10 +301,10 @@ export class Stride {
     if (this.feet.some(({ swing }) => swing)) return;
     const { distance, angle, time } = this.config.settle;
     const off = this.feet.map((foot, i) => {
-      const goal = this.restPoint(root, wishes[i], 0);
+      const goal = this.spot(root, wishes[i], ground, 0);
       const away = Math.hypot(goal[0] - foot.point[0], goal[2] - foot.point[2]);
       const turned = Math.abs(wrapAngle(root.yaw + wishes[i].turn - foot.yaw)) / DEGREES;
-      return Math.max(away / distance, turned / angle);
+      return Math.max(away / distance, turned / angle, isLeft(foot, root) ? 2 : 0);
     });
     const worst = off[0] >= off[1] ? 0 : 1;
     if (off[worst] < 1) return;
@@ -292,6 +318,18 @@ export class Stride {
     const offset = rotate([rest[0] * narrow, 0, rest[2]], root.rotation);
     const point = vec3.add(root.position as Vec3, offset);
     return vec3.addScaled(point, root.velocity as Vec3, ahead);
+  }
+
+  /** ahead 秒以后脚踩哪儿。只踩身子那时所在的一层；落点在台上台下的别层，就往身子底下收。 */
+  private spot(root: StrideRoot, wish: FootWish, ground: Ground, ahead: number): Vec3 {
+    const under = vec3.addScaled(root.position as Vec3, root.velocity as Vec3, ahead);
+    const level = ground.project(under).position;
+    const wanted = this.restPoint(root, wish, ahead);
+    for (const share of DRAW_IN) {
+      const { position } = ground.project(vec3.lerp(under, wanted, share));
+      if (Math.abs(position[1] - level[1]) < ANOTHER_LEVEL) return position;
+    }
+    return level;
   }
 
   private topOnWay(
@@ -319,27 +357,15 @@ export class Stride {
   }
 }
 
-/** 离地先往后甩，过了一半翘起脚尖准备落地。 */
-function swingPitch(t: number, { from, kick, to }: { from: number; kick: number; to: number }): number {
-  const peak = 0.32;
-  if (t < peak) return lerp(from, Math.max(from, kick), smoothstep(t / peak));
-  return lerp(Math.max(from, kick), to, smoothstep((t - peak) / (0.92 - peak)));
+/** 不能再踩着了：腿够不着，或人已经跨上、跨下高台，它还在原来那层。 */
+function isLeft({ point, strained }: StrideFoot, { position }: StrideRoot): boolean {
+  return strained || Math.abs(point[1] - position[1]) > ANOTHER_LEVEL;
 }
 
-export function paceAt(paces: readonly Pace[], speed: number): Pace {
-  const next = paces.findIndex((pace) => pace.speed >= speed);
-  if (next === 0) return paces[0];
-  if (next < 0) return paces.at(-1)!;
-  const [slow, fast] = [paces[next - 1], paces[next]];
-  const share = (speed - slow.speed) / (fast.speed - slow.speed);
-  const mix = (key: keyof Pace): number => lerp(slow[key], fast[key], share);
-  return {
-    speed,
-    period: mix('period'),
-    duty: mix('duty'),
-    lift: mix('lift'),
-    strike: mix('strike'),
-    push: mix('push'),
-    kick: mix('kick'),
-  };
+/** 落点往想去的地方挪一步，最多挪 most。 */
+function aimAt(swing: Swing, wanted: Vec3, most: number): Vec3 {
+  const { goal } = swing;
+  const away = goal ? vec3.distance(goal, wanted) : 0;
+  swing.goal = goal && away > most ? vec3.lerp(goal, wanted, most / away) : wanted;
+  return swing.goal;
 }

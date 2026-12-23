@@ -15,9 +15,10 @@ SIZE = 0.85                     # 比本体那条细一点：按重伤后缩水�
 LENGTH, FRONT = 3.0, 1.62       # 全长；肩前面那段多长
 T0 = 0.50                       # 从整条腕的几成处切起（粗的一头）
 T1 = T0 + LENGTH / SIZE / king.ARM_L
+SEAT = (-0.155, 0.070)          # 肉相对骨头往外、往上让多少：腕加粗以后，压肩的那一面、朝脸的那一面和着地的那一面还在原来的位置
 ROLL = 28                       # 背甲往颈子那边歪多少度，吸盘从外侧露出来
 # 腕的坐标（+Y 朝梢，+Z 是背）-> 成品坐标
-BODY = R("z", -ROLL) @ np.array([[-1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, FRONT - LENGTH], [0, 0, 0, 1.0]]) @ S(SIZE) @ T(0, -T0 * king.ARM_L, 0)
+BODY = T(*SEAT, 0) @ R("z", -ROLL) @ np.array([[-1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, FRONT - LENGTH], [0, 0, 0, 1.0]]) @ S(SIZE) @ T(0, -T0 * king.ARM_L, 0)
 JOINTS = {"load_3": 0.16, "load_2": 0.62, "load_1": 1.10, "load_4": -0.16, "load_5": -0.58, "load_6": -0.98}       # 骨头的转轴在 z 几米
 PARENT = {"load_3": "root", "load_2": "load_3", "load_1": "load_2", "load_4": "root", "load_5": "load_4", "load_6": "load_5"}
 SOFT = 0.17                     # 转轴两边各多长一段慢慢过渡
@@ -62,7 +63,7 @@ def place(part, M, variant=0, at=None, **k):
 
 
 def places():
-    L = king.ARM_L; z = lambda s: (s / L - T0) * L * SIZE + FRONT - LENGTH; pl = [place("arm_core_far", np.eye(4))]; seen = set()
+    L = king.ARM_L; z = lambda s: (s / L - T0) * L * SIZE + FRONT - LENGTH; pl = [place("arm_core_far", np.eye(4), lock=king.core_lock)]; seen = set()
     for t, up in ((T0, -1), (T1, 1)):
         r = float(king.arm_r(t)); pl.append(place("cut", T(0, t * L, 0) @ (np.eye(4) if up > 0 else R("z", 180)) @ S(r), variant=up, mask=char, tex=1.6))
     for i, (t, d) in enumerate(king.PLATE_AT):
@@ -77,7 +78,7 @@ def places():
     return pl
 
 
-DROOP = {"load_3": 9, "load_2": 15, "load_1": 20, "load_4": 12, "load_5": 14, "load_6": 14}      # 扛着时两头各垂多少度，给动作会话当起手值
+DROOP = {"load_3": 9, "load_2": 15, "load_1": 20, "load_4": 12, "load_5": 14, "load_6": 14}      # 扛着时两头各垂多少度，给动作那边当起手值
 
 
 def carry(t):
@@ -89,8 +90,8 @@ def carry(t):
 
 
 def make():
-    bones = [Bone("root", None, np.eye(4)), *(Bone(n, PARENT[n], T(0, 0, z)) for n, z in JOINTS.items())]; end = lambda z, deg: T(0, 0, z) @ R("x", deg)
-    sockets = {"drip_front": ("load_1", end(FRONT + 0.02, 90) @ T(0, 0, 0)), "drip_back": ("load_6", end(FRONT - LENGTH - 0.03, -90)), "shoulder": ("root", T(0, -float(king.arm_r(T0 + (LENGTH - FRONT) / SIZE / king.ARM_L)) * SIZE * 0.80, 0))}
+    bones = [Bone("root", None, np.eye(4)), *(Bone(n, PARENT[n], T(0, 0, z)) for n, z in JOINTS.items())]; end = lambda z, deg: T(*SEAT, z) @ R("x", deg)
+    sockets = {"drip_front": ("load_1", end(FRONT + 0.02, 90) @ T(0, 0, 0)), "drip_back": ("load_6", end(FRONT - LENGTH - 0.03, -90)), "shoulder": ("root", T(0, SEAT[1] - float(king.arm_r(T0 + (LENGTH - FRONT) / SIZE / king.ARM_L)) * SIZE * 0.80, 0))}
     return Asset("king_arm_meat", bones, places(), prepare=prepare, sockets=sockets, clips={"load_carry": (1.2, 30, carry)}, rig_notes={"load": list(sorted(JOINTS)), "droop_deg": DROOP, "bend_limit": 35}, cage=0.035, micro=0.02, lods=(0.45, 0.2, 0.08), lod_err=(0.006, 0.016, 0.04))
 
 
@@ -100,7 +101,7 @@ BUDGET_MB = 8
 
 def measure(geo):
     P = np.concatenate([g[0] for g in geo]); cut = np.concatenate([g[0] for g in geo if "king_cut" in g[5]["name"]]); back = cut[cut[:, 2] < 0]; front = cut[cut[:, 2] > 0]
-    return {"全长": (np.ptp(P[:, 2]), 3.05, 0.05), "粗的一头宽": (np.ptp(back[:, 0]), 0.405, 0.02), "细的一头宽": (np.ptp(front[:, 0]), 0.16, 0.03)}
+    return {"全长": (np.ptp(P[:, 2]), 3.05, 0.05), "粗的一头宽": (np.ptp(back[:, 0]), 0.578, 0.02), "细的一头宽": (np.ptp(front[:, 0]), 0.185, 0.03)}
 
 
 def compare(k):

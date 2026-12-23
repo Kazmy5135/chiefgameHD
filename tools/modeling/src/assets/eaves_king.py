@@ -11,7 +11,7 @@ HEAD_Y = 4.4                    # 八条腕根的圆心离地
 HEAD = T(0, HEAD_Y, 0)
 SIDES = {"l": 1, "r": -1}
 # 名字 -> (方位角，从正前量起；根的高度、离中轴多远；往下斜多少度；长；粗细；节数；梢上没有甲的一段)。1、2 是攻击腕，2 在最前；3、4 是支撑腕，往上抓
-ARMS = {1: (72, -0.36, 0.92, 24, 7.8, 0.96, 16, 1.2), 2: (42, -0.90, 0.88, 32, 7.8, 0.82, 16, 1.2), 3: (112, -0.12, 0.95, -6, 9.4, 0.92, 14, 0.35), 4: (152, -0.20, 0.88, -10, 8.4, 0.88, 14, 0.35)}
+ARMS = {1: (72, -0.36, 0.92, 24, 7.8, 0.96, 16, 1.2), 2: (42, -0.90, 0.88, 32, 7.8, 0.88, 16, 1.2), 3: (112, -0.12, 0.95, -6, 9.4, 0.92, 14, 0.35), 4: (152, -0.20, 0.88, -10, 8.4, 0.88, 14, 0.35)}
 THICK = {"l": 1.03, "r": 0.97}  # 左右粗细略有差别
 RATIO = 2.85                    # 根节比梢节长几倍
 # 眼：(x, y, z, 半径, 朝外偏多少度, 朝上偏多少度)，左半边；头局部坐标
@@ -36,16 +36,25 @@ PLATES = "abcdef"
 
 def arm_r(t):
     """腕的半宽，t 从根 0 到梢 1。和 _arm.sculta 的 armr 同一条式子。"""
-    t = np.asarray(t, float)
-    return (0.058 + 0.287 * np.maximum(0, 1 - t) ** 0.62) * np.clip((1.004 - t) / 0.045, 1e-4, 1) ** 0.52
+    t = np.asarray(t, float); u = np.maximum(0, 1 - t)
+    return (0.058 + 0.287 * u ** 0.62 * (1 + 1.8 * np.maximum(0, t) ** 1.1 * u ** 0.6)) * np.clip((1.004 - t) / 0.045, 1e-4, 1) ** 0.52
 
 
-def march(t0, t1, k):
-    """从 t0 走到 t1，每步是当地半宽的 k 倍（k 也可以是 t 的函数）。返回各步的 (t, 步长 米)。"""
+def march(t0, t1, step):
+    """从 t0 走到 t1，step(t) 是每步多少米。返回各步的 (t, 步长 米)。"""
     out, s = [], t0 * ARM_L
     while s < t1 * ARM_L:
-        d = float((k(s / ARM_L) if callable(k) else k) * arm_r(s / ARM_L)); out.append((s / ARM_L, d)); s += d
+        d = float(step(s / ARM_L)); out.append((s / ARM_L, d)); s += d
     return out
+
+
+def core_lock(P):
+    """肉芯减面时不许动的点：隔大约一个半宽整圈留着。静止时腕是直的，不锁的话沿长向会被减光，远处几级一弯就成折线、和甲片脱开。"""
+    y = np.round(P[:, 1], 3); keep, last = [], -9.0
+    for v in np.unique(y):
+        if v - last > max(0.19, 0.85 * float(arm_r(v / ARM_L))):
+            keep.append(v); last = v
+    return np.isin(y, keep)
 
 
 def belly(t, a):
@@ -56,8 +65,10 @@ def belly(t, a):
 
 
 # 每片甲：(根部位置 t, 节距)；每只吸盘：(t, 左右, 半径)。梢上 1.2 米攻击腕没有甲
-PLATE_AT = march(0.012, 0.965, lambda t: 2.60 - 1.05 * sstep(0.45, 0.85, t))
-SUCK_AT = [(t + (0.5 * d / ARM_L if x > 0 else 0), x, 0.49 * float(arm_r(t))) for x in (-1, 1) for t, d in march(0.050, 0.955, 1.10)]
+# 甲是硬的，节距不跟着粗细走：腕加粗了甲只加宽，一片跨的关节不变多，弯起来不翘
+PLATE_AT = march(0.012, 0.965, lambda t: (2.60 - 1.05 * sstep(0.45, 0.85, t)) * (0.058 + 0.287 * max(0, 1 - t) ** 0.62))
+SUCK = 0.42                     # 吸盘半径是当地半宽的几成
+SUCK_AT = [(t + (0.5 * d / ARM_L if x > 0 else 0), x, SUCK * float(arm_r(t))) for x in (-1, 1) for t, d in march(0.050, 0.955, lambda t: 0.95 * arm_r(t))]
 
 
 CUT = 3                         # 支撑腕断在第几节后面，和动画总表的 limbs.cut 一致
@@ -87,7 +98,7 @@ def arm_places(ch, wide, bare, group):
         r = float(arm_r(t)); q = 1.0 if i % 2 else 1.025
         out.append((f"arm_plate_{PLATES[(i * 5 + i // 6) % 6]}", ch.M @ T(0, t * ch.len, 0) @ S(wide * r * q, d * ky, wide * r * q), t * ch.len + 0.45 * d * ky, 0))
     for i, (t, x, r) in enumerate(SUCK_AT):
-        if cut and abs(t - CUT_T) * ch.len < 0.30 * r * wide / 0.49:      # 正跨在断口上的不要
+        if cut and abs(t - CUT_T) * ch.len < 0.30 * r * wide / SUCK:      # 正跨在断口上的不要
             continue
         p, n = belly(t, 90 - x * 33); m = bone_frame([0, 0, 0], n, [0, 1, 0]); m[:3, 3] = p * [wide, ky, wide]
         out.append(("arm_sucker", ch.M @ m @ S(r * wide), t * ch.len, i % 2))
@@ -211,7 +222,7 @@ def build():
             ch = arm_chain(s, k); chains[ch.name] = ch
             for part, X, at, var in arm_places(ch, spec[5] * THICK[s], spec[7], ch.name):
                 b = ch.bones[0] if at is None else ch.bones[min(ch.n - 1, max(0, int(np.searchsorted(ch.at, at, "right")) - 1))]; side = part[-4:].strip("_") if part[:5] in ("arm_c", "stump") else "near" if at < CUT_T * ch.len else "far"
-                put(part, X, b, ch.name + "_cut" if part[:5] == "stump" else ch.name, "arm", skin=cut_skin(ch, side, at) if k > 2 else ch.skin(at), variant=var, lod_max=1 if part == "arm_sucker" else 9)
+                put(part, X, b, ch.name + "_cut" if part[:5] == "stump" else ch.name, "arm", skin=cut_skin(ch, side, at) if k > 2 else ch.skin(at), variant=var, lod_max=1 if part == "arm_sucker" else 9, lock=core_lock if part[:5] == "arm_c" else None)
     for ch in chains.values():
         up = "head"
         for n, m in zip(ch.bones, ch.frames()):
@@ -232,7 +243,7 @@ def sculpt_core(P, N):
     vein = ridge(fbm(P * np.array([5.5, 1.5, 5.5]) + 0.35 * fbm(P * 9, 2, 5)[:, None], 2, 6), 0.055) * sstep(-0.25, 0.25, fbm(P * 1.7, 2, 7)) * side
     d += 0.030 * r * vein
     c = np.array([belly(t, 90 - x * 33)[0] for t, x, _ in SUCK_AT]); rad = np.array([q for *_, q in SUCK_AT]); dd, ii = cKDTree(c).query(P, k=4); q = (dd / rad[ii]); near = q.min(1)
-    d += (0.20 * np.exp(-((near - 1.02) / 0.26) ** 2) - 0.10 * np.exp(-((near - 1.42) / 0.14) ** 2)) * 0.49 * r * sstep(0.2, 0.6, vent)                      # 吸盘根上一圈肉，外面一道沟
+    d += (0.20 * np.exp(-((near - 1.02) / 0.26) ** 2) - 0.10 * np.exp(-((near - 1.42) / 0.14) ** 2)) * SUCK * r * sstep(0.2, 0.6, vent)                      # 吸盘根上一圈肉，外面一道沟
     d -= 0.05 * r * np.exp(-((ang - 90) / 7) ** 2) * vent * sstep(0.9, 1.2, near)
     tint = 0.18 + 0.20 * fbm(P * [4, 1.5, 4], 3, 8) + 0.30 * vein + 0.35 * np.exp(-((near - 1.0) / 0.3) ** 2) * vent + 0.10 * (1 + ring)
     return d, tint
@@ -248,7 +259,7 @@ def sculpt_plate(seed):
         u = np.arctan2(P[:, 0], P[:, 2]) / 1.73; v = (P[:, 1] + 0.18) / 1.36; o = P + seed * 11.3; c = np.stack([P[:, 0], P[:, 2]], 1); out = sstep(-0.1, 0.3, (N[:, [0, 2]] * c).sum(1) / np.linalg.norm(c, axis=1)); z = np.full(len(P), seed * 3.0 + 0.37)
         warp = fbm(o * 1.8, 3, 11); grain = fbm(np.stack([u * 17 + 1.0 * warp, v * 1.1, z], 1), 3, 12); step = (v * 2.2 + 0.4 * warp + 0.2 * u * u) % 1.0; grow = sstep(0.0, 0.85, step) * sstep(1.0, 0.92, step) * sstep(0.0, 0.35, fbm(o * 1.1, 2, 20))
         crack = ridge(fbm(np.stack([u * 4.6 + 0.6 * warp, v * 0.9, z], 1), 2, 14), 0.045) * sstep(0.15, 0.35, fbm(o * 1.3, 2, 15)) * sstep(0.45, 0.95, v); nick = np.clip(fbm(np.stack([u * 3.6, z, z], 1), 3, 17) * 1.7 - 0.2, 0, 1) * sstep(0.72, 1.0, v) ** 2
-        far = sstep(0.80, 0.90, v) * sstep(1.02, 0.97, v); side = sstep(0.80, 0.93, np.abs(u)); rim = np.maximum(sstep(0.86, 0.93, v), side); riv = np.hypot((P[:, 1] - 0.80) / 0.050, (np.abs(u) - 0.79) * 1.75 / 0.125); on = sstep(1.0, 0.7, riv)
+        far = sstep(0.80, 0.90, v) * sstep(1.02, 0.97, v); side = sstep(0.80, 0.93, np.abs(u)); rim = np.maximum(sstep(0.86, 0.93, v), side); riv = np.hypot((P[:, 1] - 0.80) / 0.066, (np.abs(u) - 0.79) * 1.75 / 0.125); on = sstep(1.0, 0.7, riv)
         d = out * ((0.016 * grain + 0.018 * grow + 0.035 * fbm(o * 1.7, 3, 18) - 0.040 * crack) * (1 - 0.6 * rim) * (1 - on) + 0.030 * far - 0.022 * np.exp(-((v - 0.80) / 0.022) ** 2) - 0.020 * np.exp(-((riv - 1.25) / 0.2) ** 2)); D = N * d[:, None]; D[:, 1] -= 0.09 * nick
         return D, np.clip(0.10 + 0.13 * grain + rim * (0.30 + 0.5 * warp) + 0.25 * on - 0.4 * crack, 0, 1) * (0.3 + 0.7 * out)
     return fn

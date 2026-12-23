@@ -24,7 +24,7 @@ import { type CreatureDefinition, hangingDrop } from './definition.ts';
 import { type Emission, EmitterMix } from './emission.ts';
 import { createDriver, type DriverOptions } from './driver.ts';
 import { FLAT_GROUND } from './ground.ts';
-import { type AuthoredMove, type MoveIntent, Mover } from './mover.ts';
+import { authoredMove, type MoveIntent, Mover } from './mover.ts';
 import { sidestep } from './obstacles.ts';
 import type { SlotBoard } from './slots.ts';
 import { isNear, isSheltered, RAIN_THRESHOLD, type Surroundings, type Target } from './surroundings.ts';
@@ -222,6 +222,13 @@ export class Creature implements Actor {
     return { footfalls, strikes, signals };
   }
 
+  /** 这一步算坏了（出了无穷大或非数）：退回上一步的姿态，站回 position，身上带惯性的都重新摆。 */
+  rewind(position: Readonly<Vec3>, yaw: number): void {
+    this.pose.copyFrom(this.previousPose);
+    this.mover.rewind(position, yaw);
+    this.settled = false;
+  }
+
   /** 好一会儿没盯着谁、没挪地方、没挨打，只在那儿喘气。 */
   get isCalm(): boolean {
     return this.calmTime > CALM_AFTER && this.pending.size === 0;
@@ -324,24 +331,14 @@ export class Creature implements Actor {
     if (this.vitals.drain(scald * world.rain * dt)) this.pending.add('dead');
   }
 
-  private authoredMove(): AuthoredMove {
-    const { channel, values } = this;
-    const tempo = values[channel.tempo];
-    return {
-      forward: values[channel.forward] * tempo,
-      side: values[channel.side] * tempo,
-      steer: values[channel.steer],
-      track: values[channel.track],
-    };
-  }
-
   /** 身子挪一步，柱子、墙和台沿挡得住它。 */
   private travel(intent: MoveIntent, world: Surroundings, focus: Target | undefined, dt: number): void {
     const { mover, girth } = this;
     const from = [...mover.position];
     const walked = mover.mode === 'walk';
-    const footing = this.legs?.footing(mover, this.values, world.ground, dt);
-    mover.update(intent, this.authoredMove(), { ground: world.ground, footing }, dt);
+    // 脚还没摆好，先照身子底下的地面
+    const footing = this.settled ? this.legs?.footing(mover, this.values, world.ground, dt) : undefined;
+    mover.update(intent, authoredMove(this.values, this.channel), { ground: world.ground, footing }, dt);
     if (mover.mode !== 'walk') return;
     const { feelers } = this.definition.config;
     const speed = vec3.length(mover.velocity);
@@ -399,7 +396,8 @@ export class Creature implements Actor {
     appendages.move({ pose, values, world, focus, limbs: this.vitals.limbs, grabbed }, mover, dt);
     if (appendages.spine) solveLegs();
     this.sway?.update(mover, legs?.gait.feet ?? [], footfalls, dt);
-    if (!this.settled) this.previousPose.copyFrom(pose);
+    // 重新摆也摆坏了，就留着上一个好的姿态，好退回去
+    if (!this.settled && pose.isSound) this.previousPose.copyFrom(pose);
     this.settled = true;
     return footfalls;
   }

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { clamp, DEGREES, lerp, moveTowards, saturate, smoothstep, wrapAngle } from '../math/scalar.ts';
+import { type Damped, springTo } from '../dynamics/dampedSpring.ts';
 import {
   orientation,
   type Quat,
@@ -50,6 +51,20 @@ export interface AuthoredMove {
   readonly track: number;
 }
 
+/** 从各通道此刻的值里取出整体移动；channel 是各通道的编号。 */
+export function authoredMove(
+  values: ArrayLike<number>,
+  channel: Readonly<Record<keyof AuthoredMove | 'tempo', number>>,
+): AuthoredMove {
+  const tempo = values[channel.tempo];
+  return {
+    forward: values[channel.forward] * tempo,
+    side: values[channel.side] * tempo,
+    steer: values[channel.steer],
+    track: values[channel.track],
+  };
+}
+
 interface Leap {
   readonly from: Vec3;
   readonly fromRotation: Quat;
@@ -61,8 +76,8 @@ interface Leap {
   elapsed: number;
 }
 
-/** 根的高度追脚踩的高度有多快，1/秒；上台阶时身体是撑上去的，不是弹上去的。 */
-const CLIMB_RATE = 8;
+/** 根的高度怎么追脚踩的高度：起得慢、停得稳，上台阶时身体是撑上去的，不是弹上去的。 */
+const CLIMB: Damped = { frequency: 8 / (2 * Math.PI), damping: 1 };
 /** 脚一高一低差到这么多，走路减到最慢，米；减到平时的几成。 */
 const CLIMB_STEP = 0.8;
 const CLIMB_PACE = 0.45;
@@ -153,6 +168,19 @@ export class Mover implements RootMotion {
     this.winding = undefined;
     vec3.zero(this.walk);
     this.climb = 0;
+  }
+
+  /** 算坏了，退回还好着的时候：站回那里，不留速度；挂着的还挂着。 */
+  rewind(position: Readonly<Vec3>, yaw: number): void {
+    const { slot } = this;
+    this.place(position, yaw);
+    this.slot = slot;
+    this.slid = 0;
+    this.winding = slot && this.windInto(slot);
+    this.hanging = undefined;
+    vec3.zero(this.velocity);
+    this.yawRate = 0;
+    this.teleports++;
   }
 
   /** 直接挂上去，出场时用。 */
@@ -252,11 +280,9 @@ export class Mover implements RootMotion {
     vec3.zero(this.walk);
   }
 
-  /** 临界阻尼：起得慢、停得稳。 */
   private rise(height: number, dt: number): void {
-    const pull = (height - this.position[1]) * CLIMB_RATE ** 2 - 2 * CLIMB_RATE * this.climb;
-    this.climb += pull * dt;
-    this.position[1] += this.climb * dt;
+    const body = { value: this.position[1], velocity: this.climb };
+    ({ value: this.position[1], velocity: this.climb } = springTo(height, body, CLIMB, dt));
   }
 
   private heading(velocity: Vec3): Vec3 {
