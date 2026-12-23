@@ -83,5 +83,6 @@ fn blendHistory(fresh: vec4f, position: vec3f) -> vec4f {
     return fresh;
   }
   let history = textureSampleLevel(previousMedium, linearClamp, uvw, 0.0);
-  return mix(fresh, history, reprojection.historyWeight);
+  // 存下来的光乘的是上一帧的曝光；消光和曝光无关
+  return mix(fresh, history * vec4f(vec3f(frame.exposureChange), 1.0), reprojection.historyWeight);
 }

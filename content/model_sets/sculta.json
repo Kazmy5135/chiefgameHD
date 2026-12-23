@@ -6,7 +6,7 @@
         "gltf": "models/scald_dome.glb",
         "materials": {
           "materials/furnace_core#parts": "materials/furnace_glow",
-          "materials/copper_aged#parts": "materials/copper_drum"
+          "materials/copper_aged#parts": "materials/copper_furnace"
         }
       },
       {
@@ -150,7 +150,8 @@
     ],
     "creatures/stoker/blockout": [
       {
-        "gltf": "models/stoker.glb"
+        "gltf": "models/stoker.glb",
+        "materials": { "materials/window_glass#body": "materials/furnace_ember" }
       }
     ],
     "creatures/eaves_sovereign/blockout": [

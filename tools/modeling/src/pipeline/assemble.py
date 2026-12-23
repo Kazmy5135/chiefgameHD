@@ -48,6 +48,7 @@ class Place:
     tone: float | None = None    # 按块随机的材质（木、石、iron_deck）：这块料的 B 直接用这个数，0–1；不填就抽随机数。想让深浅铺匀、相邻错开时用
     mask: object = None          # 函数 (部件局部坐标的点 (n,3), 烘好的 RGBA (n,4)，0–1) -> (n,4)：改这个部件的遮罩图，顶点色跟着变。几处摆放共用一份图，按第一处的算；要不同就给不同的 variant
     color: object = None         # 函数 (部件局部坐标的顶点 (n,3)) -> (n,4)，0–1：顶点色整个换成它，每次摆放各算一次。给只读顶点色的材质（水草）用
+    lock: object = None          # 函数 (部件局部坐标的顶点 (n,3)) -> (n,) 真假：各级减面都不许动的点。会弯的直管子要整圈整圈地锁，不然静止时是直的，沿长向会被减光，远处几级一弯就成折线。几处摆放共用一份网格，按第一处的算
 
 
 @dataclass
@@ -286,7 +287,10 @@ def simplify(units, ratios, errors, work):
         j = {"nv": len(u["P"]), "nf": len(u["F"]), "targets": list(ratios), "errors": list(errors)}
         j["v"] = len(blob); blob += u["P"].astype("<f4").tobytes()
         j["a"] = len(blob); blob += np.concatenate([u["N"], u["uv"]], 1).astype("<f4").tobytes()
-        j["f"] = len(blob); blob += u["F"].astype("<u4").tobytes(); jobs.append(j)
+        j["f"] = len(blob); blob += u["F"].astype("<u4").tobytes()
+        if "place" in u and u["place"].lock:          # 资产脚本自己调 simplify 时没有 place
+            j["k"] = len(blob); k = np.asarray(u["place"].lock(xf.apply(u["L"], u["P"])), "u1"); blob += k.tobytes() + bytes(-len(k) % 4)
+        jobs.append(j)
     (work / "lod.json").write_text(json.dumps(jobs)); (work / "lod.bin").write_bytes(blob)
     r = subprocess.run(["node", str(sculta.ROOT / "src/pipeline/lod.mjs"), str(work / "lod.json"), str(work / "lod.bin"), str(work / "lod.out")],
                        capture_output=True, text=True)

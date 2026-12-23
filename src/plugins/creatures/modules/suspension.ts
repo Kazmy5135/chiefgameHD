@@ -47,6 +47,8 @@ export class Suspension {
   private length = 0;
   private lengthVelocity = 0;
   private active = false;
+  /** 上一步走了多久，秒；before 到 bob 就是这么久挪的。 */
+  private stepped = FIXED_STEP;
 
   constructor(config: SuspensionConfig, channels: ChannelLayout) {
     this.config = config;
@@ -77,7 +79,7 @@ export class Suspension {
 
   /** 挨了一下，顺着力荡出去。 */
   push(force: Readonly<Vec3>): void {
-    vec3.addScaled(this.before, force as Vec3, -this.config.impulse * FIXED_STEP, this.before);
+    vec3.addScaled(this.before, force as Vec3, -this.config.impulse * this.stepped, this.before);
   }
 
   update(anchor: Readonly<Vec3>, yaw: number, values: ArrayLike<number>, dt: number): void {
@@ -99,8 +101,9 @@ export class Suspension {
     vec3.addScaled(force, vec3.sub(wanted, this.bob), drive, force);
     const velocity = vec3.scale(
       vec3.sub(this.bob, this.before),
-      Math.exp(-(config.drag + STEADY * Math.sqrt(drive)) * dt) / dt,
+      Math.exp(-(config.drag + STEADY * Math.sqrt(drive)) * dt) / this.stepped,
     );
+    this.stepped = dt;
     vec3.copy(this.bob, this.before);
     vec3.addScaled(velocity, force, dt, velocity);
     vec3.addScaled(this.bob, velocity, dt, this.bob);
