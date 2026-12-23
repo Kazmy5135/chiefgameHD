@@ -56,12 +56,18 @@ export const behaviorSchema = z.strictObject({
   /** 在任何状态里都先看这些。except 列出不受影响的标记。 */
   interrupts: z.array(transition.extend({ except: z.array(z.string()).default([]) })).default([]),
   states: z.record(z.string(), state),
-  /** 埋伏完怎么走到该去的地方：借哪个状态的步态，多快，哪边朝前。不埋伏的怪不用写。 */
+  /**
+   * 埋伏完怎么走到该去的地方：借哪个状态的步态，多快，哪边朝前。不埋伏的怪不用写。
+   * rouse 是惊动时先进的状态，演完它进场的动作才走：睡着的先醒，趴着的先站起来。
+   * arrive 是走到了接着进的状态，不写就从头来过。
+   */
   entrance: z
     .strictObject({
       state: z.string(),
       speed: z.number().positive(),
       heading: z.enum(HEADINGS).default('front'),
+      rouse: z.string().optional(),
+      arrive: z.string().optional(),
     })
     .optional(),
 });

@@ -25,6 +25,7 @@ import { Appendages } from './appendages.ts';
 import type { CreatureDefinition } from './definition.ts';
 import { FLAT_GROUND } from './ground.ts';
 import { type AuthoredMove, Mover } from './mover.ts';
+import { keepOut } from './obstacles.ts';
 import type { SlotBoard } from './slots.ts';
 import { isSheltered, RAIN_THRESHOLD, type Surroundings, type Target } from './surroundings.ts';
 
@@ -176,7 +177,9 @@ export class Creature implements Actor {
     }
     if (this.player.playCount !== playCount) this.strikes.reset();
 
-    this.mover.update(intent, this.authoredMove(), world.ground, dt);
+    const footing = this.legs?.footing(this.mover, this.values, world.ground, dt);
+    this.mover.update(intent, this.authoredMove(), { ground: world.ground, footing }, dt);
+    if (this.mover.mode === 'walk') keepOut(this.mover.position, this.radius, world.solids ?? []);
     this.animate(focus, dt);
     const footfalls = this.moveBody(world, focus, dt);
     this.updateEmitters();
