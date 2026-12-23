@@ -248,6 +248,12 @@
       }
     },
     {
+      "tip": "legs",
+      "when": {
+        "boss": ["legs"]
+      }
+    },
+    {
       "tip": "anchor",
       "when": {
         "boss": ["drag"]
