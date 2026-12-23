@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { Random, type MeshPrimitive, type ModelAsset, type Triple } from '#engine';
 import { buildBvh } from '../../src/plugins/lighting-gi/trace/bvhBuilder.ts';
 import {
+  INSTANCE_WORDS,
   LEFT_CHILD,
   NODE_WORDS,
   RIGHT_CHILD,
@@ -289,6 +290,15 @@ describe('蒙皮模型', () => {
     scene.update(source);
     expect(down(-2)).toBeCloseTo(9.5, 4);
     expect(down(2)).toBeCloseTo(6.5, 4);
+  });
+
+  test('由命中认得出是哪个模型的哪根骨头', async () => {
+    const source = new FakeSource();
+    source.add(twoBoneModel(), mat4.identity(), { pose: poseAt(1) });
+    const scene = await openScene(source);
+    const { triangle, instance } = new CpuTracer(scene).closest([2, 10, 0], [0, -1, 0])!;
+    const root = scene.instances.words[instance * INSTANCE_WORDS + 12];
+    expect(scene.describe(root, triangle)).toBe('two bones 的 骨头 1，材质 default');
   });
 
   test.each([NaN, Infinity, 1e20])('一根骨头算成 %d：只少它那一块，算好了就回来', async (broken) => {

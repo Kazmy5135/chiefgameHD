@@ -316,8 +316,8 @@
         "Walkable": { "size": [3.6, 0.2, 1.8] }
       }
     },
-    { "name": "anchor_east", "components": { "Transform": { "position": [-7.05, 0.68, -46.6] } } },
-    { "name": "anchor_west", "components": { "Transform": { "position": [-31.18, 0.68, -48.41] } } },
+    { "name": "anchor_east", "components": { "Transform": { "position": [-7.2, 0.68, -46.85] } } },
+    { "name": "anchor_west", "components": { "Transform": { "position": [-31.5, 0.68, -49.3] } } },
     {
       "name": "piles",
       "children": [
@@ -413,8 +413,15 @@
         {
           "name": "ford_anchor_west",
           "components": {
-            "Transform": { "position": [-30.2, -0.22, -49.6] },
-            "Walkable": { "size": [2.6, 0.2, 2.6] }
+            "Transform": { "position": [-31.1, -0.22, -51.25] },
+            "Walkable": { "size": [4.4, 0.2, 5.9] }
+          }
+        },
+        {
+          "name": "ford_anchor_east",
+          "components": {
+            "Transform": { "position": [-6.3, -0.22, -49.3] },
+            "Walkable": { "size": [2, 0.2, 5.6] }
           }
         },
         {
