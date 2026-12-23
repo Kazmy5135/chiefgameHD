@@ -1,0 +1,45 @@
+{
+  "components": {
+    "Transform": { "position": [0, 0.78, 0] },
+    "Model": {
+      "generator": "cylinder",
+      "params": { "radiusTop": 0.3, "radiusBottom": 0.24, "height": 1.36, "segments": 20 },
+      "materials": { "default": "materials/cracked_rubber" }
+    }
+  },
+  "children": [
+    {
+      "name": "head",
+      "components": {
+        "Transform": { "position": [0, 0.85, 0.03] },
+        "Model": {
+          "generator": "sphere",
+          "params": { "radius": 0.17, "segments": 20 },
+          "materials": { "default": "materials/iron_cast" }
+        }
+      }
+    },
+    {
+      "name": "hammer_handle",
+      "components": {
+        "Transform": { "position": [-0.42, 0.1, 0.3], "rotation": [60, 0, 0] },
+        "Model": {
+          "generator": "box",
+          "params": { "size": [0.05, 1.1, 0.05] },
+          "materials": { "default": "materials/wood_post" }
+        }
+      }
+    },
+    {
+      "name": "hammer_head",
+      "components": {
+        "Transform": { "position": [-0.42, 0.38, 0.78], "rotation": [60, 0, 0] },
+        "Model": {
+          "generator": "box",
+          "params": { "size": [0.18, 0.2, 0.36] },
+          "materials": { "default": "materials/iron_cast" }
+        }
+      }
+    }
+  ]
+}

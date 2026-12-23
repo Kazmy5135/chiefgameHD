@@ -18,8 +18,10 @@ const contentFiles: ReadonlyMap<string, unknown> = new Map(
   Object.entries(contentModules).map(([path, data]) => [path.replace(/^\/content\/|\.json$/g, ''), data]),
 );
 
-/** 打开页面先进哪个场景，写在 content/start.json 里。 */
-export const START_SCENE = z.strictObject({ scene: z.string() }).parse(contentFiles.get('start')).scene;
+/** 打开页面先进哪个场景、玩哪一关，写在 content/start.json 里。 */
+const start = z.strictObject({ scene: z.string(), level: z.string() }).parse(contentFiles.get('start'));
+export const START_SCENE = start.scene;
+export const START_LEVEL = start.level;
 
 /** 全部配置，模型已经换成指定的那一套。 */
 export function openContent(modelSet?: string): ContentLibrary {
