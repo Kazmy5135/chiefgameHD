@@ -72,6 +72,12 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
     reset: () => {
       for (const part of [patches, scene, wake, shelter, drips]) part.reset();
     },
+    rehearse: (graph, frame) => {
+      drips.update(1); // 下一帧开头会按天气重设
+      if (scene.body) wake.rehearse(graph, drips);
+      drips.draw(graph, frame, PREMULTIPLIED);
+      precipitation.draw(graph, frame);
+    },
     stages: {
       simulate: (graph, frame) => {
         const body = scene.body;

@@ -78,6 +78,11 @@ export class Wake {
     graph.shared.wakeMap = history.current;
   }
 
+  /** 只为提前编管线：照有滴水时的样子登记受力。 */
+  rehearse(graph: RenderGraph, drips: DripField): void {
+    this.drawForce(graph, this.previousWindow ?? { origin: [0, 0] }, [], drips);
+  }
+
   private windowUniforms(window: WakeWindow): Record<string, number | readonly number[]> {
     return { origin: window.origin, cell: this.cell };
   }
@@ -97,9 +102,8 @@ export class Wake {
       bindings: { wake, bodies: { size: this.size, items: pushes.flat() } },
       color: [{ target: force, clear: { r: 0, g: 0, b: 0, a: 0 } }],
       draw: ({ encoder, setPipeline }) => {
-        if (pushes.length === 0) return;
         setPipeline({ shader: bodies, blend: ADDITIVE, topology: 'triangle-strip' });
-        encoder.draw(4, pushes.length);
+        if (pushes.length > 0) encoder.draw(4, pushes.length);
       },
     });
     drips.drawSprites(graph, {

@@ -20,7 +20,11 @@ export class Precipitation {
   }
 
   register(graph: RenderGraph, frame: FrameContext): void {
-    if (frame.weather.state.rain <= 0) return;
+    if (frame.weather.state.rain > 0) this.draw(graph, frame);
+  }
+
+  /** 不管下没下雨都登记；提前编管线时直接调它。 */
+  draw(graph: RenderGraph, frame: FrameContext): void {
     this.drawRain(graph, frame);
     this.drawSplashes(graph, frame);
   }
