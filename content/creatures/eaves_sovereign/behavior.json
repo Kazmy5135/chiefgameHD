@@ -73,7 +73,7 @@
         { "when": { "limbs": { "state": "severed", "min": 2 } }, "to": "hang_2" },
         { "when": { "rain": "falling" }, "to": "hide" },
         {
-          "when": { "time": [1.4, 2.4], "any": [{ "not": { "signal": "mercy" } }, { "time": [3.2, 4.4] }] },
+          "when": { "time": [1.4, 2.4], "any": [{ "not": { "signal": "mercy" } }, { "time": [4.4, 5.6] }] },
           "to": [
             {
               "to": "sweep",
@@ -163,7 +163,7 @@
       "next": [
         { "when": { "rain": "falling" }, "to": "hide" },
         {
-          "when": { "time": [1.4, 2.4], "any": [{ "not": { "signal": "mercy" } }, { "time": [3.2, 4.4] }] },
+          "when": { "time": [1.4, 2.4], "any": [{ "not": { "signal": "mercy" } }, { "time": [4.4, 5.6] }] },
           "to": [
             {
               "to": "sweep_2",

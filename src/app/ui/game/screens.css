@@ -1,6 +1,6 @@
 /* 标题、暂停、倒地、结账。露着的那一屏才接鼠标 */
 
-#game > section {
+#game section {
   position: absolute;
   inset: 0;
   pointer-events: auto;

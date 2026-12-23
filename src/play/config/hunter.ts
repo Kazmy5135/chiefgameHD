@@ -113,6 +113,8 @@ export const hunterSchema = z.strictObject({
     heavy: z.number().positive(),
     /** 挨完重的多久之内打不着；爬起来以后多久。 */
     grace: z.number().min(0),
+    /** 被抓起来甩出去，从脱手算起多久之内打不着：落地、爬起来都不再挨打。 */
+    thrownGrace: z.number().min(0),
     respawnGrace: z.number().min(0),
     /** 倒下后几秒回到存取点。 */
     downSeconds: z.number().positive(),

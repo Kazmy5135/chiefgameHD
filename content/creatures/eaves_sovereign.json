@@ -187,27 +187,27 @@
       },
       "arm_l1": {
         "bone": "arm_l1_*",
-        "radius": 0.3,
+        "radius": 0.45,
         "multiplier": 0.5,
         "plated": {
           "side": [0, 1, 0],
-          "multiplier": 0.35,
+          "multiplier": 0.5,
           "bones": ["arm_l1_0*", "arm_l1_10", "arm_l1_11", "arm_l1_12"]
         },
-        "exposed": { "channel": "arm_l1.tense", "min": 3.5, "multiplier": 1, "guarded": true },
+        "exposed": { "channel": "arm_l1.tense", "min": 3.5, "multiplier": 1.6, "guarded": true },
         "vital": false,
         "strains": ["arm_l3", "arm_l4"]
       },
       "arm_l2": {
         "bone": "arm_l2_*",
-        "radius": 0.3,
+        "radius": 0.45,
         "multiplier": 0.5,
         "plated": {
           "side": [0, 1, 0],
-          "multiplier": 0.35,
+          "multiplier": 0.5,
           "bones": ["arm_l2_0*", "arm_l2_10", "arm_l2_11", "arm_l2_12"]
         },
-        "exposed": { "channel": "arm_l2.tense", "min": 3.5, "multiplier": 1, "guarded": true },
+        "exposed": { "channel": "arm_l2.tense", "min": 3.5, "multiplier": 1.6, "guarded": true },
         "vital": false,
         "strains": ["arm_l3", "arm_l4"]
       },
@@ -225,8 +225,8 @@
       }
     },
     "limbs": {
-      "arm_l3": { "health": 300, "loosen": { "damage": 150, "seconds": 4 }, "tear": 0.8, "cut": 3 },
-      "arm_l4": { "health": 300, "loosen": { "damage": 150, "seconds": 4 }, "tear": 0.8, "cut": 3 }
+      "arm_l3": { "health": 130, "loosen": { "damage": 65, "seconds": 4 }, "tear": 0.8, "cut": 3 },
+      "arm_l4": { "health": 130, "loosen": { "damage": 65, "seconds": 4 }, "tear": 0.8, "cut": 3 }
     }
   },
   "meters": {
@@ -325,6 +325,13 @@
     "grip_l4": { "bone": "arm_l4_11", "direction": [0, -1, 0], "effect": "effects/grip_dust" },
     "grip_r4": { "bone": "arm_r4_11", "direction": [0, -1, 0], "effect": "effects/grip_dust" },
     "splash": { "bone": "body", "effect": "effects/body_splash" },
+    "gasp": { "bone": "crown", "offset": [0, 1.2, 1.2], "effect": "effects/king_gasp" },
+    "strain_mid_l": { "bone": "arm_l1_08", "offset": [0, 0.4, 0], "effect": "effects/arm_strain" },
+    "strain_mid_r": { "bone": "arm_r1_08", "offset": [0, 0.4, 0], "effect": "effects/arm_strain" },
+    "strain_low_l": { "bone": "arm_l1_11", "offset": [0, 0.4, 0], "effect": "effects/arm_strain" },
+    "strain_low_r": { "bone": "arm_r1_11", "offset": [0, 0.4, 0], "effect": "effects/arm_strain" },
+    "plates_l": { "bone": "arm_l1_09", "offset": [0, 0.35, 0], "effect": "effects/plate_break" },
+    "plates_r": { "bone": "arm_r1_09", "offset": [0, 0.35, 0], "effect": "effects/plate_break" },
     "pound_l": { "bone": "arm_l1_tip", "effect": "effects/ground_hit_large" },
     "pound_r": { "bone": "arm_r1_tip", "effect": "effects/ground_hit_large" },
     "arch_shake": {

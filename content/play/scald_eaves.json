@@ -127,7 +127,8 @@
   "objectives": [
     {
       "stage": "ledger",
-      "objective": "carry_home",
+      "objective": "weigh",
+      "nudge": "weigh",
       "waypoint": [5.6, 0.5, 22],
       "when": {
         "carrying": "king_arm",
@@ -137,6 +138,7 @@
     {
       "stage": "haul",
       "objective": "carry_home",
+      "nudge": "carry",
       "waypoint": [5.6, 0.5, 22],
       "when": {
         "carrying": "king_arm"
@@ -145,6 +147,7 @@
     {
       "stage": "haul",
       "objective": "pick_up",
+      "nudge": "pick_up",
       "when": {
         "dropped": "king_arm",
         "wasLifted": true
@@ -153,6 +156,7 @@
     {
       "stage": "haul",
       "objective": "lift_arm",
+      "nudge": "lift",
       "when": {
         "dropped": "king_arm"
       }
@@ -160,6 +164,7 @@
     {
       "stage": "king",
       "objective": "carve_king",
+      "nudge": "carve",
       "when": {
         "boss": ["dying"]
       }
@@ -167,6 +172,7 @@
     {
       "stage": "king",
       "objective": "hit_crown",
+      "nudge": "crown",
       "when": {
         "boss": ["soft"]
       }
@@ -180,8 +186,18 @@
     },
     {
       "stage": "king",
-      "objective": "drag_king",
+      "objective": "wind_king",
       "waypoint": "anchor",
+      "nudge": "wind",
+      "when": {
+        "boss": ["drag"],
+        "hooked": true
+      }
+    },
+    {
+      "stage": "king",
+      "objective": "hook_king",
+      "nudge": "hook",
       "when": {
         "boss": ["drag"]
       }
@@ -189,6 +205,7 @@
     {
       "stage": "king",
       "objective": "break_legs",
+      "nudge": "legs",
       "when": {
         "boss": ["legs"]
       }
@@ -196,6 +213,7 @@
     {
       "stage": "route",
       "objective": "shelter",
+      "nudge": "shelter",
       "when": {
         "visited": "route",
         "sky": ["warning", "rain"],
@@ -205,6 +223,7 @@
     {
       "stage": "walkway",
       "objective": "shelter",
+      "nudge": "shelter",
       "when": {
         "sky": ["warning", "rain"],
         "isSheltered": false
@@ -213,6 +232,7 @@
     {
       "stage": "route",
       "objective": "reach_king",
+      "nudge": "way",
       "waypoint": [-20, 0, -52],
       "when": {
         "visited": "route"
@@ -221,6 +241,7 @@
     {
       "stage": "walkway",
       "objective": "reach_king",
+      "nudge": "way",
       "waypoint": [-20, 0, -52],
       "when": {
         "visited": "walkway"
@@ -229,9 +250,11 @@
     {
       "stage": "gate",
       "objective": "enter",
+      "nudge": "walk_in",
       "waypoint": [3.2, 0.5, -3]
     }
   ],
+  "nudge": { "seconds": 30, "closer": 4 },
   "cues": [
     {
       "line": "enter",
@@ -253,6 +276,12 @@
           "creature": "kettle_crab",
           "distance": 9
         }
+      }
+    },
+    {
+      "tip": "legs",
+      "when": {
+        "boss": ["legs"]
       }
     },
     {
@@ -291,7 +320,7 @@
     }
   },
   "deepWater": {
-    "perSecond": 10,
+    "perSecond": 3,
     "seconds": 1.2
   },
   "creatures": {
@@ -415,8 +444,10 @@
     "secondsPerTurn": 1,
     "turns": [3, 2],
     "softSeconds": [18, 25, 32],
+    "spares": [0.3, 0],
     "ease": {
       "mercyBelow": 0.4,
+      "mercyAfterDowns": 3,
       "rainShare": 0.5,
       "checkpoint": "hut"
     },

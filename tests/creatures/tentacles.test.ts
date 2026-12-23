@@ -117,10 +117,10 @@ describe('触腕', () => {
 
 // 整场演完要模拟一两分钟，电脑忙时会超过默认的 5 秒。
 describe('湿檐旧王', () => {
-  it('砍够 150 腕松开垂下来，4 秒后又抓回去；砍断就再也抓不住，断下的一截落到水里', () => {
+  it('砍够一半腕松开垂下来，4 秒后又抓回去；砍断就再也抓不住，断下的一截落到水里', () => {
     const [stage, king] = perform('king_idle');
     stage.run(2);
-    cut(king, 'arm_l3', 160);
+    cut(king, 'arm_l3', 70);
     stage.run(1.5);
     expect(king.vitals.limbs.state('arm_l3')).toBe('loose');
     expect(arm(king, 'arm_l3').hand.strength).toBe(0);
@@ -160,6 +160,8 @@ describe('湿檐旧王', () => {
   it('腕背披着铁皮，腕腹是肉；攻击腕的梢没有铁皮，没卡在地里时不好打', () => {
     const [stage, king] = perform('king_idle');
     stage.run(2);
+    /** 梢上没有铁皮。 */
+    const tips = ['arm_l1_15', 'arm_r2_14'];
     const strike = (id: string, toward: number): number => {
       const bone = king.pose.skeleton.indexOf(id);
       const back = rotate([0, 1, 0], king.pose.worldRotation[bone]);
@@ -167,7 +169,7 @@ describe('湿檐旧王', () => {
       const direction = vec3.scale(back, -toward);
       const hit = { position: surface, direction, damage: 10, impact: 0, kind: 'slash' };
       const { damage, plated } = king.receive(hit);
-      expect(plated, id).toBe(damage === 4 || damage === 3.5);
+      expect(plated, id).toBe(toward > 0 && !tips.includes(id));
       return damage;
     };
     for (const id of ['arm_l3_06', 'arm_r4_10']) {
@@ -175,7 +177,7 @@ describe('湿檐旧王', () => {
       expect(strike(id, -1), `${id} 腹面`).toBeCloseTo(10);
     }
     for (const id of ['arm_l1_05', 'arm_r2_08']) {
-      expect(strike(id, 1), `${id} 背面`).toBeCloseTo(3.5);
+      expect(strike(id, 1), `${id} 背面`).toBeCloseTo(5);
       expect(strike(id, -1), `${id} 腹面`).toBeCloseTo(5);
     }
     expect(strike('arm_l1_15', 1)).toBeCloseTo(5);

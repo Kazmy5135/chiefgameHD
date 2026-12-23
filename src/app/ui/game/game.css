@@ -37,6 +37,14 @@ html {
   padding: 0;
 }
 
+/* 揭幕前先摆一遍的那份，见 rehearsal.ts。全透明的浏览器会跳过不画 */
+
+.rehearsal {
+  position: absolute;
+  inset: 0;
+  opacity: 0.01;
+}
+
 /* 按键：旧打字机的方帽 */
 
 #game kbd {

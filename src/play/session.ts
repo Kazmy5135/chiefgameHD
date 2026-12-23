@@ -119,6 +119,10 @@ export class PlaySession {
 
   /** 场景刚载入：把人放到起点，停在标题。 */
   begin(world: World, weather: Weather, levels: Levels, time: number): void {
+    this.now = time;
+    // 回到标题上一趟就算完了，不等再点开始；排在新一趟的消息前面，听的人先收干净
+    if (this.parts) this.emit({ type: 'restarted' });
+    this.lastSky = 'clear';
     const { position, facing } = this.level.start;
     const entity = this.context.spawn({
       name: 'hunter',
@@ -131,7 +135,6 @@ export class PlaySession {
     this.mode = 'title';
     this.settlement = undefined;
     this.downFor = 0;
-    this.now = time;
     this.controls.forget();
     this.parts.control.place();
     world.set(world.create(), Game, { state: this.state, events: this.events });
@@ -207,7 +210,7 @@ export class PlaySession {
     hook.update(dt, this.camera.position);
     interactions.update(!isStaged && control.isAble && run.action.canCancel, dt);
     cargo.update(sky.isRaining, wounds.isSheltered, dt);
-    boss.update(wounds.health / this.hunter.health, dt);
+    boss.update(wounds.health / this.hunter.health, director.deaths, dt);
     // 过秤时肉已经交了，目标别再往回跳
     if (!cutscenes.isWeighing) director.update(dt);
     control.place();
@@ -308,7 +311,7 @@ export class PlaySession {
     const [hammer, hook, cargo] = [new Hammer(run), new Hook(run), new Cargo(run)];
     const boss = new BossFight(run, hook);
     const interactions = new Interactions(run, cargo, boss, () => this.deliver());
-    const director = new Director(run, { boss, cargo, wounds, sky, interactions });
+    const director = new Director(run, { boss, hook, cargo, wounds, sky, interactions });
     const control = new HunterControl(run, { hammer, hook, wounds, cargo, interactions });
     const cutscenes = new Cutscenes(run);
     return { run, sky, wounds, hammer, hook, cargo, boss, interactions, director, control, cutscenes };

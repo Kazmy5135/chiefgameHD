@@ -48,11 +48,11 @@ export class BossFight {
     }));
   }
 
-  /** 醒了才给界面看。 */
+  /** 醒了才给界面看，打死以后过一会儿收掉。 */
   get state(): BossState | undefined {
     const { boss } = this.run.foes;
     const { level } = this.run;
-    if (!boss || !this.wasAwake) return undefined;
+    if (!boss || !this.wasAwake || this.dyingFor > DEATH_SHOWN) return undefined;
     const { left, max } = boss.health;
     return {
       entity: boss.entity,
@@ -107,18 +107,20 @@ export class BossFight {
       : undefined;
   }
 
-  /** healthShare 是人还剩几成血。 */
-  update(healthShare: number, dt: number): void {
+  /** healthShare 是人还剩几成血，downs 是人这一局倒过几次。 */
+  update(healthShare: number, downs: number, dt: number): void {
     const { boss } = this.run.foes;
     if (!boss) return;
     this.wake(boss);
-    if (this.wasAwake && healthShare < this.run.level.boss.ease.mercyBelow) boss.signal('mercy');
+    const { mercyBelow, mercyAfterDowns } = this.run.level.boss.ease;
+    if (this.wasAwake && (healthShare < mercyBelow || downs >= mercyAfterDowns)) boss.signal('mercy');
     if (this.isTaut) this.haul(boss);
     if (this.stage === 'dying') this.dyingFor += dt;
     const stage = this.read(boss);
     this.softLeft = stage === 'soft' ? Math.max(0, this.softLeft - dt) : 0;
+    const isSpared = boss.spare(nth(this.run.level.boss.spares, Math.max(0, this.falls - 1)));
     if (stage !== this.stage) this.enter(stage);
-    else if (stage === 'soft' && this.softLeft === 0) boss.signal('recover');
+    else if (stage === 'soft' && (this.softLeft === 0 || isSpared)) boss.signal('recover');
   }
 
   private enter(stage: Stage): void {
@@ -184,6 +186,8 @@ function nth(values: readonly number[], index: number): number {
   return values[Math.min(index, values.length - 1)];
 }
 
+/** 打死以后血条再留几秒。 */
+const DEATH_SHOWN = 8;
 /** 打死以后看着它瘫下去，秒。 */
 const DEATH_SECONDS = 4;
 /** 从绕满到摔下来，钢缆一直绷着，秒。 */

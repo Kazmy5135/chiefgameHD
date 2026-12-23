@@ -108,7 +108,9 @@ fn shadeSmoke(sprite: Sprite, particle: Particle, footprint: Footprint, sceneDep
   // 汽团当成一个球：只有露在表面前面、相机前面的那一截算数
   let edge = saturate(1.0 - dot(sprite.local, sprite.local));
   let halfThickness = sprite.extent.x * (0.25 + 0.75 * sqrt(edge));
-  let alpha = 1.0 - exp(-depth * exposedFraction(sceneDepth, viewDepthOf(sprite.worldPosition), halfThickness));
+  let viewDepth = viewDepthOf(sprite.worldPosition);
+  let shown = exposedFraction(sceneDepth, viewDepth, halfThickness) * clearOfPuff(viewDepth, sprite.extent.x);
+  let alpha = 1.0 - exp(-depth * shown);
 
   let light = &particleLights[sprite.slot].axes;
   let color = shape.positive.r * unpackSharedExponent((*light)[AXIS_RIGHT])

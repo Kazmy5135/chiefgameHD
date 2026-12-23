@@ -27,6 +27,8 @@ const condition = z.strictObject({
   /** 和 dropped 一起写：那件是扛过又掉的，还是刚割下来没扛过。 */
   wasLifted: z.boolean().optional(),
   boss: z.array(bossStage).optional(),
+  /** 钩着 Boss。 */
+  hooked: z.boolean().optional(),
   sky: z.array(z.enum(['clear', 'warning', 'rain'])).optional(),
   isSheltered: z.boolean().optional(),
   /** 离得近的有哪种怪，几米以内。 */
@@ -86,9 +88,13 @@ export const levelSchema = z.strictObject({
       objective: z.string(),
       /** 写 anchor 就指离人最近的铁座。 */
       waypoint: z.union([point, z.literal('anchor')]).optional(),
+      /** 很久没进展时说哪句话；不写就不说。 */
+      nudge: z.string().optional(),
       when: condition.default({}),
     }),
   ),
+  /** 几秒没进展算卡住；离该去的地方近了 closer 米就算有进展。 */
+  nudge: z.strictObject({ seconds: z.number().positive(), closer: z.number().positive() }),
   /** 说一次、教一次的话。 */
   cues: z.array(z.strictObject({ line: z.string().optional(), tip: z.string().optional(), when: condition })),
   rain: z.strictObject({
@@ -134,9 +140,12 @@ export const levelSchema = z.strictObject({
     /** 第几次拽要绕几圈、第几次露出软处软几秒；次数比写的多就一直用最后一个。 */
     turns: z.array(z.number().int().positive()).min(1),
     softSeconds: z.array(z.number().positive()).min(1),
-    /** 打它时放宽多少：人的血低于 mercyBelow 成它就手下留情，雨只烫平时的 rainShare 成，倒了回到 checkpoint。 */
+    /** 第几次拽下来血最多打到剩几成，打到了它就爬回去；0 是打得死。 */
+    spares: z.array(z.number().min(0).lt(1)).min(1),
+    /** 打它时放宽多少：人的血低于 mercyBelow 成、或者倒了 mercyAfterDowns 次以后它就手下留情，雨只烫平时的 rainShare 成，倒了回到 checkpoint。 */
     ease: z.strictObject({
       mercyBelow: z.number().min(0).max(1),
+      mercyAfterDowns: z.number().int().positive(),
       rainShare: z.number().min(0).max(1),
       checkpoint: z.string(),
     }),
