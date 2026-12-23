@@ -23,13 +23,9 @@ import { ScenePerception } from '../../src/plugins/creatures/bridge/scenePercept
 import type { Creature } from '../../src/plugins/creatures/creature/creature.ts';
 import { creaturesPlugin } from '../../src/plugins/creatures/index.ts';
 import { type Vec3, vec3 } from '../../src/plugins/creatures/math/vector.ts';
-import { FogBank } from '../../src/plugins/vfx/emitters/components.ts';
-import { BoilSpot, SunGleam, WaterBody, WaterDisturber } from '../../src/plugins/water-rain/components.ts';
-import { ExposureZone, PlayerStart } from '../../src/plugins/world/components.ts';
 import { readContent } from '../lib/content.ts';
+import { SCENERY_COMPONENTS } from '../lib/sceneComponents.ts';
 
-/** 别的插件的组件，场景里写了就得认识，这里用不上。 */
-const DECOR = [BoilSpot, ExposureZone, FogBank, PlayerStart, SunGleam, WaterBody, WaterDisturber];
 const IS_CREATURE = /^prefabs\/creatures\//;
 /** 天气一轮里雨刚停的时刻，秒。 */
 const DRY = 30;
@@ -53,7 +49,8 @@ export class SceneBench {
     const factory = new EntityFactory(this.world, content);
     const generators = new ModelGenerators();
     registerBasicShapes(generators);
-    for (const component of [...SCENE_COMPONENTS, ...DECOR]) factory.registerComponent(component);
+    for (const component of [...SCENE_COMPONENTS, ...SCENERY_COMPONENTS])
+      factory.registerComponent(component);
     void creaturesPlugin.setup({
       world: this.world,
       content,
