@@ -20,7 +20,7 @@ const SEED = 36;
 const FLAGS = 37;
 const FLAG_SKINNED = 1;
 const FLAG_MOVING = 2;
-const FLAG_YIELDING = 4;
+const FLAG_YIELDING = { hunter: 4, lens: 8 } as const;
 const NO_PARAMS = [0, 0, 0, 0] as const;
 /** 蒙皮后会动出静止时的包围球，放大这么多倍。 */
 const SKINNED_BOUNDS_SCALE = 1.6;
@@ -94,12 +94,12 @@ export class InstanceExtractor {
       const isMoving = canMove(matrix, model);
       if (!isMoving) still.push(entity);
       const params = world.get(entity, InstanceParams)?.values ?? NO_PARAMS;
-      const isYielding = world.get(entity, YieldsView) !== undefined;
+      const yieldsTo = world.get(entity, YieldsView)?.to;
       for (const { levels, current } of model.lodGroups) {
         for (const primitive of levels[current].primitives) {
           const known = drawn[next];
           if (known?.entity !== entity || known.primitive !== primitive) return undefined;
-          write(arrangement, slots[next++], { matrix, model, primitive, params, isMoving, isYielding });
+          write(arrangement, slots[next++], { matrix, model, primitive, params, isMoving, yieldsTo });
         }
       }
     }
@@ -150,12 +150,12 @@ interface Instance {
   readonly primitive: RenderPrimitive;
   readonly params: ArrayLike<number>;
   readonly isMoving: boolean;
-  readonly isYielding: boolean;
+  readonly yieldsTo: keyof typeof FLAG_YIELDING | undefined;
 }
 
 function write(target: Arrangement, slot: number, instance: Instance): void {
   const { data, words, bounds, moving, placed } = target;
-  const { matrix, model, primitive, params, isMoving, isYielding } = instance;
+  const { matrix, model, primitive, params, isMoving, yieldsTo } = instance;
   const start = slot * INSTANCE_FLOATS;
   if (isMoving || !placed[slot]) {
     writeMatrix(data, start, matrix.current, model.globals, primitive);
@@ -167,7 +167,9 @@ function write(target: Arrangement, slot: number, instance: Instance): void {
   data.set(params, start + PARAMS);
   data[start + SEED] = model.seed;
   words[start + FLAGS] =
-    (primitive.skinned ? FLAG_SKINNED : 0) | (isMoving ? FLAG_MOVING : 0) | (isYielding ? FLAG_YIELDING : 0);
+    (primitive.skinned ? FLAG_SKINNED : 0) |
+    (isMoving ? FLAG_MOVING : 0) |
+    (yieldsTo ? FLAG_YIELDING[yieldsTo] : 0);
   moving[slot] = isMoving;
 }
 

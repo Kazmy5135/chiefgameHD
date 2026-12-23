@@ -40,6 +40,8 @@ const CLEARING_PAUSE = 50;
 
 /** 一帧里所有视角加起来最多能画多少个实例。 */
 const MAX_VISIBLE = 1 << 18;
+/** 透明的只有灯罩玻璃这样的小件要透掉，包围球不到这么大，米；水面那样的大片照常画。 */
+const SMALL_GLASS = 0.6;
 
 const PREMULTIPLIED: GPUBlendState = {
   color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' },
@@ -140,7 +142,7 @@ export class SceneRenderer implements SceneDrawer {
 
   /** 把新材质在各类 pass 里的管线先在后台编好。一帧都没画过时不知道有哪些 pass，直接返回。 */
   prepareMaterial(material: Material): Promise<unknown> {
-    if (this.isPastTitle) this.queueSeeThrough([material]);
+    if (this.isPastTitle && !isBlended(material)) this.queueSeeThrough([material]);
     return Promise.all(
       [...this.uses.values()]
         .filter(({ isTransparent }) => isTransparent === isBlended(material))
@@ -151,7 +153,9 @@ export class SceneRenderer implements SceneDrawer {
   /** 标题出来以后调：场上的材质挡住人时要换的管线先编好，之后来的怪和道具到了就排上。 */
   async prepareSeeThrough(): Promise<void> {
     this.isPastTitle = true;
-    this.queueSeeThrough(this.sorted.opaque.map(({ primitive }) => primitive.material));
+    const { opaque, transparent } = this.sorted;
+    const glass = transparent.filter(({ primitive }) => primitive.mesh.bounds[3] < SMALL_GLASS);
+    this.queueSeeThrough([...glass, ...opaque].map(({ primitive }) => primitive.material));
     await this.clearing;
   }
 
@@ -176,7 +180,7 @@ export class SceneRenderer implements SceneDrawer {
       }
       const range = this.cull(batch, options.view);
       if (range.count === 0) continue;
-      const isBlocking = pass === 'gbuffer' && this.isBlocking(range, options.view);
+      const isBlocking = pass !== 'depth' && this.isBlocking(range, options.view, isTransparent);
       const cleared = isBlocking ? this.clearedPipeline(material) : undefined;
       const { groupLayouts } = setPipeline(cleared ?? this.pipelineFor(material, pass));
       state.setGroup(BindGroup.draw, this.drawGroup(groupLayouts[BindGroup.draw]));
@@ -213,10 +217,14 @@ export class SceneRenderer implements SceneDrawer {
     return { first, count: this.visibleCount - first };
   }
 
-  private isBlocking({ first, count }: { first: number; count: number }, view: View): boolean {
+  private isBlocking(range: { first: number; count: number }, view: View, isTransparent: boolean): boolean {
     if (!view.focus) return false;
+    const { bounds } = this.list;
+    const { first, count } = range;
+    const limit = isTransparent ? SMALL_GLASS : Infinity;
     for (let i = first; i < first + count; i++) {
-      if (isInTheWay(view, this.list.bounds, this.visible[i] * 4)) return true;
+      const start = this.visible[i] * 4;
+      if (bounds[start + 3] < limit && isInTheWay(view, bounds, start)) return true;
     }
     return false;
   }
@@ -231,16 +239,18 @@ export class SceneRenderer implements SceneDrawer {
   /** 在后台一种一种编：生成一个着色器模块要二十毫秒，几种挤在一帧会顿。 */
   private queueSeeThrough(materials: Iterable<Material>): void {
     for (const material of materials) {
-      if (!isBlended(material) && !this.seeThrough.has(material)) this.uncleared.add(material);
+      if (!this.seeThrough.has(material)) this.uncleared.add(material);
     }
     this.clearing ??= this.buildQueued().finally(() => (this.clearing = undefined));
   }
 
   private async buildQueued(): Promise<void> {
-    const use = [...this.uses.values()].find(({ pass }) => pass === 'gbuffer');
-    if (!use) return;
     for (const material of this.uncleared) {
-      const { shader, ...rest } = this.pipelineFor(material, 'gbuffer');
+      const use = [...this.uses.values()].find(({ pass, isTransparent }) =>
+        isBlended(material) ? isTransparent : pass === 'gbuffer',
+      );
+      if (!use) return;
+      const { shader, ...rest } = this.pipelineFor(material, use.pass);
       const desc = { ...rest, shader: { ...shader, defines: { ...shader.defines, SEE_THROUGH: true } } };
       await this.cache.prepareRaster(desc, use.targets);
       this.seeThrough.set(material, desc);

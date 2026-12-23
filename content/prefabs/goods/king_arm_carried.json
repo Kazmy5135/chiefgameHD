@@ -1,6 +1,6 @@
 {
   "components": {
-    "YieldsView": {},
+    "YieldsView": { "to": "hunter" },
     "Transform": {
       "position": [0, 0.13, 0]
     },

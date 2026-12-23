@@ -2,12 +2,16 @@
 // check: SURFACE_MODEL=engine/render/materials/shaders/standard.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=true
 // check: SURFACE_MODEL=engine/render/materials/shaders/standard.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=false
 // check: SURFACE_MODEL=plugins/materials/shaders/foliage.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=false DISPLACED=true
+// check: SURFACE_MODEL=engine/render/materials/shaders/standard.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=false SEE_THROUGH=true
 #include "engine/render/shaders/mesh_vertex.wgsl"
 #include "engine/shaders/shading.wgsl"
 #include "engine/shaders/indirect.wgsl"
 #include "engine/shaders/fog.wgsl"
 #include SURFACE_MODEL
 #include SURFACE_WEATHER
+#if SEE_THROUGH
+#include "engine/render/shaders/see_through.wgsl"
+#endif
 
 @vertex
 fn vertexMain(vertex: MeshAttributes) -> MeshVarying {
@@ -16,6 +20,11 @@ fn vertexMain(vertex: MeshAttributes) -> MeshVarying {
 
 @fragment
 fn fragmentMain(in: MeshVarying, @builtin(front_facing) isFront: bool) -> @location(0) vec4f {
+#if SEE_THROUGH
+  if (isSeenThrough(in.worldPosition, in.position.xy, in.flags)) {
+    discard;
+  }
+#endif
   let input = surfaceInput(in, isFront);
   let surface = applyWeather(evaluateSurface(input), input);
   let point = shadingPoint(in, input, surface);

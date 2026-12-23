@@ -27,7 +27,7 @@ fn vertexMain(vertex: MeshAttributes) -> MeshVarying {
 @fragment
 fn fragmentMain(in: MeshVarying, @builtin(front_facing) isFront: bool) -> GBufferOutput {
 #if SEE_THROUGH
-  if (isSeenThrough(in.worldPosition, in.position.xy, (in.flags & INSTANCE_YIELDING) != 0u)) {
+  if (isSeenThrough(in.worldPosition, in.position.xy, in.flags)) {
     discard;
   }
 #endif

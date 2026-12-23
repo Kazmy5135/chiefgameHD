@@ -1,5 +1,6 @@
 {
   "components": {
+    "YieldsView": { "to": "lens" },
     "Model": {
       "gltf": "models/blockout/lamp_amber.glb",
       "materials": { "iron": "materials/iron_cast", "lamp": "materials/lamp_glass" }

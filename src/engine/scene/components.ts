@@ -123,8 +123,14 @@ export const InstanceParams = defineComponent(
   z.strictObject({ values: z.tuple([z.number(), z.number(), z.number(), z.number()]) }),
 );
 
-/** 扛着、抱着的大件：镜头被墙顶到人跟前时整件淡掉，不挡着人。 */
-export const YieldsView = defineComponent('YieldsView', z.strictObject({}));
+/**
+ * 挡镜头时整件淡掉的东西。`hunter`：扛着、抱着的大件，镜头被墙顶到人跟前时淡掉；
+ * `lens`：挂着的灯这样镜头钻得进去的小件，镜头贴近它时淡掉。
+ */
+export const YieldsView = defineComponent(
+  'YieldsView',
+  z.strictObject({ to: z.enum(['hunter', 'lens']).default('hunter') }),
+);
 
 /** 喷特效，沿实体自己的 +Y。样子由 content/effects/ 定，由 vfx 插件画。 */
 export const Emitter = defineComponent(
