@@ -77,7 +77,7 @@ function layoutVector(components: number): TypeLayout {
 }
 
 /** 成员的标量类型决定按浮点还是整数写入。 */
-export function scalarKind(type: string): 'f32' | 'u32' | 'i32' {
+function scalarKind(type: string): 'f32' | 'u32' | 'i32' {
   const scalar =
     /\b([fui])32\b/.exec(type)?.[1] ?? /^(?:array<\s*)?(?:vec\d|mat\dx\d)([fui])/.exec(type)?.[1];
   return SCALAR_SUFFIX[scalar ?? 'f'] as 'f32' | 'u32' | 'i32';

@@ -1,0 +1,11 @@
+{
+  "params": {
+    "baseColor": "#ff7038",
+    "emissive": [150, 42, 12],
+    "roughness": 0.35
+  },
+  "average": {
+    "albedo": "#ff7038",
+    "emissive": [150, 42, 12]
+  }
+}

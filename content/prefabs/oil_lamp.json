@@ -1,0 +1,40 @@
+{
+  "children": [
+    {
+      "name": "shade",
+      "components": {
+        "Transform": { "position": [0, 0.24, 0] },
+        "Model": {
+          "generator": "cylinder",
+          "params": { "radiusTop": 0.07, "radiusBottom": 0.36, "height": 0.2, "open": true },
+          "materials": { "default": "materials/iron_cast" }
+        }
+      }
+    },
+    {
+      "name": "glass",
+      "components": {
+        "Model": {
+          "generator": "cylinder",
+          "params": { "radiusTop": 0.13, "radiusBottom": 0.1, "height": 0.3 },
+          "materials": { "default": "materials/lamp_glass" },
+          "castShadow": false
+        }
+      }
+    },
+    {
+      "name": "flame",
+      "components": {
+        "Light": {
+          "kind": "point",
+          "color": "#ffc27a",
+          "intensity": 60,
+          "range": 14,
+          "radius": 0.1,
+          "castShadow": true,
+          "flicker": 0.12
+        }
+      }
+    }
+  ]
+}

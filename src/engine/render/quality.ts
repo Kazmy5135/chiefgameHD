@@ -41,7 +41,7 @@ export const ENGINE_QUALITY: PerTier<EngineQuality> = {
   },
   high: {
     renderScale: 1,
-    sunShadowSize: 2048,
+    sunShadowSize: 1792,
     shadowSamples: 12,
     localShadowSize: 512,
     localShadowLayers: 24,
@@ -50,10 +50,10 @@ export const ENGINE_QUALITY: PerTier<EngineQuality> = {
   },
   capture: {
     renderScale: 1,
-    sunShadowSize: 4096,
+    sunShadowSize: 3072,
     shadowSamples: 32,
     localShadowSize: 1024,
-    localShadowLayers: 48,
+    localShadowLayers: 24,
     warmupFrames: 64,
     accumulatedFrames: 128,
   },
