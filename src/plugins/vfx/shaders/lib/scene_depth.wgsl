@@ -17,9 +17,9 @@ fn exposedFraction(sceneDepth: f32, viewDepth: f32, halfThickness: f32) -> f32 {
   return saturate((farthest - nearest) / (2.0 * halfThickness));
 }
 
-// 贴着镜头的水滴、碎屑会变成糊满画面的一大块，离镜头一臂以内就淡掉
+// 贴着镜头的水滴、碎屑会变成糊满画面的一大块，近到两米就开始淡掉
 fn clearOfLens(viewDepth: f32) -> f32 {
-  return smoothstep(0.4, 1.3, viewDepth);
+  return smoothstep(0.7, 2.2, viewDepth);
 }
 
 // 没有厚度的东西：在表面后面就看不见，留一点过渡免得锯齿

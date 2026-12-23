@@ -71,6 +71,7 @@
         "size": [0.06, 0.13],
         "color": "#1d0a0c",
         "roughness": 0.12,
+        "tear": 0.4,
         "streak": 0.05,
         "opacityOverLife": [
           [0, 1],
