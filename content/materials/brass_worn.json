@@ -29,7 +29,8 @@
     "grimeRoughness": 0.32,
     "grimeAmount": 0.85,
     "paintEdge": 0.3,
-    "oxideCling": 0.7
+    "oxideCling": 0.7,
+    "oxideSeep": 0.12
   },
   "textures": {
     "reliefMap": "materials/sheet_metal.png",

@@ -10,8 +10,12 @@ struct Oxide {
   amount: f32,
   // 锈水流痕的覆盖率。
   runs: f32,
+  // 接缝和铆钉底下多淌出来的覆盖率，已经乘过那里有没有渗水。
+  seep: f32,
   // 0 是成片长在开阔处，1 是只贴着边角和缝长细细一道，斑的大小就跟着物件走。
   cling: f32,
+  // 边界多软：0.03 是一块锈一块铁，界线分明；0.25 是慢慢晕开。
+  edge: f32,
   // 贴图一张多少米，用来判断远近。
   tile: f32,
 }
@@ -22,16 +26,18 @@ fn applyOxide(finish: Finish, site: Site, traces: Traces, height: f32, oxide: Ox
   let rubbed = 1.0 - 0.8 * site.part;
   let share = min(0.92, oxide.amount * shelter * rubbed);
   // 大斑驳定在哪片长，云状噪声定边界。棱上也长：磨亮在后面一层，会把正中磨掉，只剩两侧一圈。
-  let broad = 0.5 + (traces.blotch - 0.5) * 0.7 + (traces.cloud - 0.5) * 0.7;
+  // 边界越分明，锈片越整：只跟着大斑驳走。
+  let ragged = mix(0.3, 0.7, smoothstep(0.0, 0.25, oxide.edge));
+  let broad = 0.5 + (traces.blotch - 0.5) * (1.4 - ragged) + (traces.cloud - 0.5) * ragged;
   let narrow = 0.5 + (traces.crumbs - 0.5) * 0.9 + (traces.blotch - 0.5) * 0.4;
   let signal = saturate(mix(broad, narrow, oxide.cling) + (0.5 - height) * 0.1);
   let feature = oxide.tile * CLOUD_FEATURE * mix(1.0, FINE_SCALE, oxide.cling);
-  let bloom = coverage(signal, share, 0.25, feature, site);
+  let bloom = coverage(signal, share, oxide.edge, feature, site);
   let crust = coverage(signal, share * 0.45, 0.14, feature, site);
 
   // 锈水：只染色，不盖住底下的质地。
-  let drip = coverage(traces.runs, clustered(traces, oxide.runs) * (1.0 + 3.0 * site.near), 0.2, oxide.tile * RUN_FEATURE, site)
-    * steepness(site);
+  let wept = clustered(traces, oxide.runs * (1.0 + 3.0 * site.near) + oxide.seep);
+  let drip = coverage(traces.runs, wept, 0.3, oxide.tile * RUN_FEATURE, site) * steepness(site);
   var result = finish;
   result.albedo = mix(result.albedo, oxide.bloom * (0.55 + 0.45 * traces.fineRuns), drip * 0.65);
   result.roughness = mix(result.roughness, 0.82, drip * 0.6);
