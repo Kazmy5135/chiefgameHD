@@ -1,0 +1,4 @@
+# 泵亭的铁柱：两块槽钢夹成的方柱，四面一列大铆钉，间距 0.44：假铆钉要挤进两颗之间。高 3.0，原点在柱脚
+def bar(x, y, z, b=0.005) = box(x, y, z) | bevel(all, b, segs=1 + HI*2)
+column = [bar(0.20, 0.17, 3.0) | move(0, 0, 1.5), bar(0.24, 0.24, 0.20, 0.010) | move(0, 0, 0.10), bar(0.40, 0.40, 0.030) | move(0, 0, 0.015), bar(0.26, 0.26, 0.05) | move(0, 0, 2.975)] | mat("iron_cast")
+column_rivet = inst(revolve([(0, 0.030), (0.016, 0.026), (0.029, 0.014), (0.033, -0.006)], segs=8 + HI*24) | mat("iron_cast"), at=[(0, -0.086, 0.42 + 0.44*i) for i in range(6)] + [(0, 0.086, 0.42 + 0.44*i) for i in range(6)] + [(0.101, 0, 0.42 + 0.44*i) for i in range(6)] + [(-0.101, 0, 0.42 + 0.44*i) for i in range(6)], rot=[(90, 0, 0) for i in range(6)] + [(-90, 0, 0) for i in range(6)] + [(0, 90, 0) for i in range(6)] + [(0, -90, 0) for i in range(6)], name="column_rivet")

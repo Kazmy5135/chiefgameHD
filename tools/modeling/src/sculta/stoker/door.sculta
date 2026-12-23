@@ -1,0 +1,34 @@
+# 炉门、炉条、炉膛。箱坐标。炉口中心在 (0, -0.15)，正面 z = 0.675
+def rr(a, b, c) = [(-a, -b + c), (-a + c, -b), (a - c, -b), (a, -b + c), (a, b - c), (a - c, b), (-a + c, b), (-a, b - c)]
+door_frame = extrude2d(rr(0.455, 0.375, 0.02), 0.66, 0.700, holes=[rr(0.412, 0.29, 0.01)]) | bevel(sharp, 0.007) | move(0, -0.15, 0) | mat("iron_cast")
+# 门板：外圈厚、窗口小；上沿一道压边
+door_plate = extrude2d(rr(0.480, 0.395, 0.012), 0.704, 0.784, holes=[rr(0.394, 0.268, 0.030)]) | bevel(sharp, 0.011) | move(0, -0.15, 0) | mat("iron_cast")
+door_rim = extrude2d(rr(0.408, 0.282, 0.014), 0.700, 0.746, holes=[rr(0.384, 0.258, 0.026)]) | bevel(sharp, 0.006) | move(0, -0.15, 0) | mat("iron_hot")
+door_lip = box(0.985, 0.060, 0.030, at=(0, 0.222, 0.790)) | bevel(sharp, 0.010) | mat("iron_cast")
+hinge = cyl(0.044, 0.10, segs=16 + HI*20, axis=y, at=(-0.545, 0, 0.752)) | add(cyl(0.026, 0.26, segs=12 + HI*16, axis=y, at=(-0.545, 0, 0.752))) | add(sphere(0.036, segs=12 + HI*16, rings=8 + HI*8, at=(-0.545, 0.135, 0.752))) | add(box(0.215, 0.085, 0.030, at=(-0.440, 0, 0.782)) | bevel(sharp, 0.008)) | mat("iron_cast")
+hinge_seat = box(0.085, 0.065, 0.10, at=(-0.548, 0.085, 0.722)) | bevel(sharp, 0.010) | add(box(0.085, 0.065, 0.10, at=(-0.548, -0.085, 0.722)) | bevel(sharp, 0.010)) | mat("iron_cast")
+# 横闩：一根扁铁横过炉口，右头有转轴，右端插在箱子的钩座里，钩座从上头扣下来，底下是敞的
+latch_bar = box(1.305, 0.088, 0.046, at=(0.0125, 0, 0)) | bevel(sharp, 0.010) | add(cyl(0.030, 0.075, segs=6, at=(0.40, 0, 0.004))) | add(cyl(0.024, 0.070, segs=6, at=(-0.42, 0, 0.004))) | mat("iron_cast")
+latch_hook = box(0.105, 0.400, 0.034, at=(0.590, -0.145, 0.692)) | bevel(sharp, 0.009) | add(box(0.082, 0.185, 0.205, at=(0.590, -0.140, 0.795)) | bevel(sharp, 0.012) | cut(box(0.3, 0.30, 0.064, at=(0.55, -0.248, 0.842)))) | mat("iron_cast")
+# 炉条就是牙：方扁铁，直上直下，尖头磨钝，烧得有点弯。沿 +Y 长 0.30，根在原点。三种
+def bar(b, w, k) = loft([(0, rrect(0.032, 0.024, 0.16)), (0.006, rrect(0.034, 0.026, 0.16)), (0.15, [(x + b*0.35, y) for (x, y) in rrect(0.034 - w*0.2, 0.026, 0.16)]), (0.270, [(x + b*0.8, y) for (x, y) in rrect(0.033 - w*0.6, 0.025, 0.18)]), (0.292, [(x + b, y) for (x, y) in rrect(0.031 - w, 0.022, 0.24)]), (0.300, [(x + b + k, y) for (x, y) in rrect(0.023 - w*0.5, 0.014, 0.3)])], exact=true) | subsurf(L - 1) | rot(-90, 0, 0)
+grate_bar_1 = bar(0.004, 0.002, 0.001) | mat("iron_hot")
+grate_bar_2 = bar(-0.007, 0.005, -0.004) | mat("iron_hot")
+grate_bar_3 = bar(0.002, 0.000, 0.005) | mat("iron_hot")
+# 炉条根上的牙床：两条烤焦的肉
+gum = sweep([(0.048*cos(2*pi*i/10), 0.052*sin(2*pi*i/10)) for i in range(10)], [(-0.40 + 0.80*i/16, 0.007*sin(i*2.1), 0.006*cos(i*1.7)) for i in range(17)]) | subsurf(L - 1) | mat("wet_flesh")
+# 炉膛：四壁烧红，里头一堆炭，后面是一道往里缩的喉咙
+maw_wall = extrude2d(rr(0.418, 0.285, 0.02), 0.02, 0.665, holes=[rr(0.394, 0.262, 0.02)]) | move(0, -0.15, 0) | mat("iron_hot")
+throat = sheet([[((0.400 - 0.036*j)*(1 + 0.035*sin(j*2.6))*cos(a), -0.14 + (0.275 - 0.020*j)*(1 + 0.035*sin(j*2.6 + 2*a))*sin(a), 0.10 - 0.055*j) for a in [(0.01 + (2*pi - 0.02)*i/28) for i in range(29)]] for j in range(7)], t=0.006) | mat("wet_flesh")
+core_back = cyl(0.17, 0.02, segs=20, at=(0, -0.13, -0.235)) | mat("furnace_core")
+coal = sheet([[(-0.401 + 0.802*i/16, -0.362 + 0.050*sin(pi*i/16) + 0.045*abs(sin(i*1.9 + j*0.7))*abs(cos(j*2.3 + i*0.4)) + 0.10*(1 - min(j, 9)/9)*sin(pi*i/16) - 0.075*max(j - 8, 0) - 0.02*max(j - 9, 0), 0.03 + 0.075*min(j, 9) + 0.012*max(j - 9, 0)) for i in range(17)] for j in range(11)], t=0.02) | mat("furnace_core")
+# 火舌：沿 Z 长（UV 从根到尖），摆放时竖起来
+flame = loft([(0, ngon(0.050, 8)), (0.05, ngon(0.075, 8)), (0.12, ngon(0.068, 8)), (0.20, [(x + 0.016, y) for (x, y) in ngon(0.042, 8)]), (0.28, [(x + 0.004, y - 0.006) for (x, y) in ngon(0.020, 8)]), (0.34, [(x - 0.010, y) for (x, y) in ngon(0.004, 8)])], exact=true) | subsurf(L - 1) | mat("flame")
+# 火墙：一整片火，左右顶到炉壁、上头舔到炉顶，把炉口填满。和火舌一样沿 Z 长
+fire_wall = sheet([[(-0.398 + 0.796*i/20, 0.045*sin(i*1.35 + 0.5*j)*(0.4 + 0.6*j/8) - 0.19*pow(abs(i/10 - 1), 3), 0.60*j/8) for i in range(21)] for j in range(9)], t=0.012) | mat("flame")
+# 云母窥孔：铁圈、玻璃、后面的火光；原点在箱面，+Z 朝外（沿 -Y 建的转过来）
+eye_ring = revolve([(0.076, -0.05), (0.076, 0.030), (0.084, 0.040), (0.098, 0.040), (0.112, 0.026), (0.122, 0.010), (0.124, -0.02), (0.076, -0.05)], segs=28 + HI*36) | mat("iron_cast")
+eye_core = revolve([(0, 0.018), (0.050, 0.012), (0.082, -0.006), (0.082, -0.03), (0, -0.03)], segs=20 + HI*20) | mat("furnace_core")
+eye_glass = revolve([(0, 0.044), (0.035, 0.041), (0.062, 0.033), (0.080, 0.022), (0.080, 0.012), (0, 0.030)], segs=24 + HI*24) | rot(90, 0, 0) | mat("window_glass")
+# 小盖板：挂在圈顶上，转开
+eye_lid = cyl(0.092, 0.012, segs=24 + HI*24, at=(0, -0.110, 0)) | bevel(sharp, 0.003) | add(box(0.050, 0.070, 0.012, at=(0, -0.012, 0))) | add(cyl(0.020, 0.030, segs=8 + HI*16)) | mat("iron_cast")

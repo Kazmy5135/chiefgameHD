@@ -1,0 +1,13 @@
+# 斜柱（局部原点：柱脚中心，沿 +Z 立，-Y 朝外；摆放时往里倒）。箱形梁：里外两块翼板比中间的芯宽出一道边
+H = 6.95
+def nk(i, s) = 0.007*(rand(i, s) - 0.5)
+# 一块竖板：宽 w、厚 t，棱边有磕碰
+def flange_plate(w, t, y, s) = sheet([[((k - 1)*w/2 + nk(i, k + s), y, H*i/16) for k in range(3)] for i in range(17)], t=t) | bevel(sharp, 0.007, segs=1 + HI*2)
+col_out = flange_plate(0.43, 0.034, -0.232, 10) | mat("copper_aged")
+col_in = flange_plate(0.43, 0.034, 0.232, 20) | mat("copper_aged")
+col_core = slab(0.375, 0.435, H, 0.006) | move(0, 0, H/2) | mat("copper_aged")
+col_base = slab(0.80, 0.80, 0.150, 0.016) | move(0, 0, 0.075) | mat("iron_cast")
+# 角撑的一根杆：长 1，沿 +Z，摆放时拉长；做法和柱子一样
+brace_core = slab(0.150, 0.190, 1.0, 0.004) | move(0, 0, 0.5) | mat("copper_aged")
+brace_out = slab(0.205, 0.024, 1.0, 0.005) | move(0, -0.106, 0.5) | mat("copper_aged")
+brace_in = slab(0.205, 0.024, 1.0, 0.005) | move(0, 0.106, 0.5) | mat("copper_aged")

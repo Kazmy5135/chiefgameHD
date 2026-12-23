@@ -1,0 +1,8 @@
+#! use hut wood
+# 柱、梁、斜撑、灯钩。stick_ 后面的数是料长（分米）
+post = timber(0, 3.0, 0.115, 0.115, 400, 0.050, 0.010, 7) | mat("wood_post")
+stick_46 = stick(4.6, 0.065, 0.085, 401, 5) | mat("wood_post")
+stick_65 = stick(6.5, 0.065, 0.085, 402, 6) | mat("wood_post")
+knee = stick(0.80, 0.045, 0.055, 409) | mat("wood_post")
+lamp_rod = lamp_rod() | mat("iron_cast")
+knee_bolt = hexbolt(0.024) | mat("iron_cast")

@@ -80,3 +80,20 @@ export const fiber = defineModel(
   },
   LAYERED_TEXTURES,
 );
+
+/** 草叶、芦苇：单层面片，双面在材质配置里开。 */
+export const foliage = defineModel(
+  'foliage',
+  {
+    rootColor: hex('#2C2A18'),
+    leafColor: hex('#6A7232'),
+    dryColor: hex('#A8965A'),
+    dryAmount: 0.3,
+    pieceRange: 0.6,
+    veinRange: 0.5,
+    roughness: 0.5,
+    translucency: 0.5,
+    grungeTile: 0.12,
+  },
+  { grungeMap: { fallback: 'black' } },
+);

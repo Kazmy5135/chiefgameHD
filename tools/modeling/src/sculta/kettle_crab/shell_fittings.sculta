@@ -1,0 +1,30 @@
+# 背壳上的压条、铆钉、喷嘴、提手、油脂囊（局部原点：壳沿平面圆心）
+# 拼缝压条：45 度方向四条，各自贴着壳面的鼓包走。q 方位角，r 离圆心多远，w 偏离中线多少
+def onsh(q, r, w, o) = (r*cos(q) - w*sin(q), r*sin(q) + w*cos(q), surfz(r*cos(q) - w*sin(q), r*sin(q) + w*cos(q), pow(r*r + w*w, 0.5), o))
+def strap(q) = sheet([[onsh(q, radp(i, 14, 0.60, 1.25), w, 0.021) for i in range(15)] for w in [-0.075, -0.05, 0.05, 0.075]], t=0.020) | subsurf(L-1)
+shell_strap = union([strap(pi/4 + pi/2*k) for k in range(4)]) | mat("iron_cast")
+shell_bead = union([tube([onsh(pi/4 + pi/2*k, radp(i, 14, 0.60, 1.25), 0, 0.036) for i in range(15)], r=0.009) for k in range(4)]) | mat("iron_cast")
+
+# 三圈铆钉加压条两侧的铆钉。拱面坡度用差分求
+def slope(r) = atan((dome(r + 0.01) - dome(r - 0.01)) / 0.02) * 180 / pi
+_rv = rivet(0.030) | mat("iron_cast")
+def rz(r, a, o) = (r*cos(a), r*sin(a), surfz(r*cos(a), r*sin(a), r, o))
+rivet_crown = inst(_rv, at=[(0.605*cos(2*pi*i/22), 0.605*sin(2*pi*i/22), dome(0.605) + 0.033) for i in range(22)], rot=[(0, -slope(0.605), 360*i/22) for i in range(22)], name="rivet_crown")
+rivet_brim = inst(_rv, at=[rz(1.215, 2*pi*(i + 0.5)/32, 0.021) for i in range(32)], rot=[(0, -slope(1.215)*0.6, 360*(i + 0.5)/32) for i in range(32)], name="rivet_brim")
+def sm(q, k, s) = onsh(q, 0.74 + 0.125*k, s*0.052, 0.030)
+rivet_seam = inst(_rv, at=[sm(pi/4 + pi/2*(i // 8), (i // 2) % 4, 2*(i % 2) - 1) for i in range(32)], rot=[(0, -slope(0.74 + 0.125*((i // 2) % 4)), 45 + 90*(i // 8)) for i in range(32)], name="rivet_seam")
+
+# 排汽疤：火山口一样的小喷嘴
+_noz = revolve([(0.125, -0.03), (0.112, 0.004), (0.080, 0.016), (0.058, 0.034), (0.050, 0.050), (0.040, 0.054), (0.031, 0.046), (0.027, 0.005), (0, -0.008), (0, -0.03)], segs=14 + HI*50) | mat("iron_cast")
+# Sculta 的列表不能下标取值，位置直接写全：半径、方位角
+shell_nozzle = inst(_noz, at=[rz(0.93, -2.62, 0.012), rz(1.03, -2.25, 0.012), rz(0.98, -0.62, 0.012), rz(0.86, 0.15, 0.012), rz(0.95, 1.35, 0.012), rz(0.88, 2.35, 0.012), rz(1.02, 2.95, 0.012)], rot=[(0, -slope(0.93), -150.1), (0, -slope(1.03), -128.9), (0, -slope(0.98), -35.5), (0, -slope(0.86), 8.6), (0, -slope(0.95), 77.3), (0, -slope(0.88), 134.6), (0, -slope(1.02), 169.0)], name="shell_nozzle")
+
+# 提手：两只脚座夹一根弯把
+def hp(t) = (-0.25 * spow(cos(pi*t), 0.42), 0, 0.715 + 0.225 * pow(max(0.0001, sin(pi*t)), 0.36))
+handle_bar = sweep([(0.030*cos(2*pi*i/8), 0.036*sin(2*pi*i/8)) for i in range(8)], [hp(i/16) for i in range(17)]) | subsurf(L) | mat("iron_cast")
+_foot = loft([(0.700, rrect(0.075, 0.085)), (0.775, rrect(0.072, 0.080)), (0.790, rrect(0.058, 0.064)), (0.835, rrect(0.044, 0.050)), (0.842, rrect(0.034, 0.040))], exact=true) | subsurf(L)
+handle_foot = inst(_foot | mat("iron_cast"), at=[(-0.245, 0, 0), (0.245, 0, 0)], rot=[(0,0,0), (0,0,180)], name="handle_foot")
+
+# 掀壳才看得见的隔热油脂囊：一圈挤在一起的软泡
+_fat = icosphere(0.17, subdiv=1) | subsurf(L-1) | scale(1.0, 1.25, 0.72) | mat("lamp_fat")
+fat_sac = inst(_fat, at=[((0.72 + 0.05*sin(i*2.4))*cos(2*pi*i/13), (0.72 + 0.05*sin(i*2.4))*sin(2*pi*i/13), 0.27 + 0.02*sin(i*1.7)) for i in range(13)], rot=[(8*sin(i*3.1), 6*cos(i*2.2), 360*i/13) for i in range(13)], name="fat_sac")

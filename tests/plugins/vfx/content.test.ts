@@ -1,13 +1,16 @@
 import { globSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { ContentLibrary } from '../../../src/engine/index.ts';
+import { z } from 'zod';
+import { ContentLibrary, Emitter } from '../../../src/engine/index.ts';
 import { EffectLibrary } from '../../../src/plugins/vfx/effects/effectLibrary.ts';
 import type { AppearanceKind } from '../../../src/plugins/vfx/effects/schema.ts';
+import { BLOCK_SIZE } from '../../../src/plugins/vfx/emitters/blockAllocator.ts';
 import { peakPopulation } from '../../../src/plugins/vfx/emitters/emissionClock.ts';
 import { atmosphereSchema } from '../../../src/plugins/vfx/fog/atmosphere.ts';
+import { VFX_QUALITY } from '../../../src/plugins/vfx/quality.ts';
 import { loadFlipbooks } from '../../../src/plugins/vfx/textures/flipbook.ts';
 
-const files = globSync('content/effects/**/*.json').map((file): [string, unknown] => [
+const files = globSync('content/{effects,prefabs/vfx}/**/*.json').map((file): [string, unknown] => [
   file.replaceAll('\\', '/').replace(/^content\/|\.json$/g, ''),
   JSON.parse(readFileSync(file, 'utf8')),
 ]);
@@ -40,4 +43,26 @@ it('没有没人用的部件', () => {
 
 it('空气配置能读', () => {
   for (const path of content.list('effects/atmosphere/')) content.load(path, atmosphereSchema);
+});
+
+/** 一场混战里同时在播的。 */
+const BATTLE = [
+  ...['pressure_burst', 'ink_burst', 'severed_limb', 'scald_person', 'creature_deflate_large'],
+  ...['steam_attack', 'coal_spit', 'creature_deflate', 'rust_sparks'].flatMap((name) => [name, name, name]),
+].map((name) => ({ effect: `effects/${name}`, rate: 1 }));
+
+it.each(Object.entries(VFX_QUALITY))('%s 档装得下整个场景加一场混战', (_, quality) => {
+  const library = new EffectLibrary(content);
+  const placed = z
+    .object({ children: z.array(z.object({ components: z.object({ Emitter: Emitter.schema.optional() }) })) })
+    .parse(new Map(files).get('prefabs/vfx/scald_eaves'))
+    .children.flatMap(({ components }) => components.Emitter ?? []);
+  const slots = [...placed, ...BATTLE].flatMap(({ effect, rate }) =>
+    library.effect(effect).map(({ emission }) => {
+      const population = peakPopulation(emission, Math.max(1, rate) * quality.particleDensity);
+      return Math.ceil(population / BLOCK_SIZE) * BLOCK_SIZE;
+    }),
+  );
+  // 场景自己还会摆几处漏汽，留四分之一
+  expect(slots.reduce((sum, count) => sum + count, 0)).toBeLessThan(quality.particleCapacity * 0.75);
 });

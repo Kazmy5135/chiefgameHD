@@ -1,0 +1,16 @@
+#! use rubble
+# 泥底的平板网格：高低起伏在 src/assets/mud_bed.py 里按世界坐标推出来（和铺石、碎石堆共用一套高度）
+# bed 每格 2 米铺满能看见的水面；bank 每格 0.36 米，是近处露出水面的泥岸
+def grid(w, h, n, m, k=2) = sheet([[(w*(i/n - 0.5), h*(j/m - 0.5), 0) for i in range(n + 1)] for j in range(m + 1)], t=0.02) | subsurf(k)
+bed = grid(144, 130, 18, 16) | mat("mud_bed")
+bank = grid(42, 23, 14, 8, 3) | subsurf(HI) | mat("mud_bed")
+mound = grid(5.2, 5.2, 4, 4) | subsurf(HI*2) | mat("mud_bed")
+lump_a = lump(1) | mat("pier_stone")
+lump_b = lump(2) | mat("pier_stone")
+clod_a = lump(3) | mat("mud_bed")
+clod_b = lump(4) | mat("mud_bed")
+crumbs_a = crumbs(100, 13) | mat("mud_bed")
+crumbs_b = crumbs(200, 13) | mat("mud_bed")
+gravel_a = crumbs(300, 12) | mat("pier_stone")
+shard_a = shard(5, 0.20) | mat("mud_bed")
+shard_b = shard(8, 0.15) | mat("mud_bed")
