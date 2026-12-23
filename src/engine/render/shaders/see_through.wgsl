@@ -21,7 +21,8 @@ fn isSeenThrough(position: vec3f, pixel: vec2f, isYielding: bool) -> bool {
   let aside = length(ray - sight * (along / reach));
   let width = mix(LENS_WIDTH, frame.focus.w, saturate(along / reach));
   let inFront = smoothstep(KEPT_NEAR.x, KEPT_NEAR.y, reach - along);
-  let opened = inFront * (1.0 - smoothstep(width * 0.75, width * 1.25, aside));
+  // 他自己扛着的只整件淡，不在上面开洞
+  let opened = select(inFront * (1.0 - smoothstep(width * 0.75, width * 1.25, aside)), 0.0, isYielding);
   let yielded = select(0.0, 1.0 - smoothstep(YIELD_NEAR.x, YIELD_NEAR.y, reach), isYielding);
   let outside = smoothstep(BODY_WIDTH.x, BODY_WIDTH.y, length(position.xz - frame.focus.xz));
   let touching = outside * (1.0 - smoothstep(LENS_GAP.x, LENS_GAP.y, length(ray)));
