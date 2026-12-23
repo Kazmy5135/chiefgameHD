@@ -119,7 +119,7 @@
     }
   ],
   "vitals": {
-    "health": 8000,
+    "health": 2400,
     "poise": 100000,
     "poiseRecovery": 1000,
     "hurtboxes": {
@@ -141,7 +141,9 @@
           "side": [0, 1, 0],
           "multiplier": 0.4,
           "bones": ["arm_l1_0*", "arm_l1_10", "arm_l1_11", "arm_l1_12"]
-        }
+        },
+        "vital": false,
+        "strains": ["arm_l3", "arm_l4"]
       },
       "arm_l2": {
         "bone": "arm_l2_*",
@@ -151,7 +153,9 @@
           "side": [0, 1, 0],
           "multiplier": 0.4,
           "bones": ["arm_l2_0*", "arm_l2_10", "arm_l2_11", "arm_l2_12"]
-        }
+        },
+        "vital": false,
+        "strains": ["arm_l3", "arm_l4"]
       },
       "arm_l3": {
         "bone": "arm_l3_*",
@@ -167,8 +171,8 @@
       }
     },
     "limbs": {
-      "arm_l3": { "health": 900, "loosen": { "damage": 300, "seconds": 4 }, "cut": 3 },
-      "arm_l4": { "health": 900, "loosen": { "damage": 300, "seconds": 4 }, "cut": 3 }
+      "arm_l3": { "health": 300, "loosen": { "damage": 150, "seconds": 4 }, "cut": 3 },
+      "arm_l4": { "health": 300, "loosen": { "damage": 150, "seconds": 4 }, "cut": 3 }
     }
   },
   "meters": {

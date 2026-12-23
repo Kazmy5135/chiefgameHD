@@ -101,6 +101,14 @@ Surf matSurface(int m, vec3 p, vec3 N, float ao, float cav, float edge, float th
   } else if(m==26){ s.alb=mix(srgb(0x1E2A18),srgb(0x36402A),mid); s.metal=0.; s.rough=.05;                  // 漏斗里的深茶绿水面
   } else if(m==27){      // 铺地铁板：thin 是每块板的随机数，灰蓝和锈褐之间换
     float r=clamp(ss(.35,.75,mid*.5+big*.5)*.35+thin*.75+cav*.3,0.,1.); s.alb=mix(srgb(0x50555A),srgb(0x74503E),r)*(.85+.3*fine); s.metal=mix(.5,.15,r); s.rough=mix(.48,.75,r);
+  } else if(m==32){ s.alb=mix(srgb(0xB98268),srgb(0x6E3022),.35*cav+.18*(mid-.45)); s.alb=mix(s.alb,srgb(0x38383A),.62*thin*(.6+.4*ss(.4,.6,fine))); s.metal=0.; s.rough=.42+.12*(mid-.45);      // 人皮：thin 是胡茬多浓
+  } else if(m==33){ s.alb=mix(srgb(0x1C1613),srgb(0x4A3A30),.5*ss(.45,.75,fbm(p*vec3(260.,40.,260.),2))*(.3+edge)); s.metal=0.; s.rough=.5;
+  } else if(m>=34&&m<=38){      // 衣服：thin 和凸棱是磨旧褪色的地方
+    vec3 a=m==34?srgb(0x2C2D31):m==35?srgb(0xB4A88C):m==36?srgb(0x33342F):m==37?srgb(0x26272B):srgb(0x4A2C1E), f=m==34?srgb(0x54545A):m==35?srgb(0xCFC6AE):m==36?srgb(0x66604E):m==37?srgb(0x5A5450):srgb(0x8A5E42);
+    float w=clamp(max(edge,thin)*1.1*ss(.3,.6,mid*.6+fine*.4),0.,1.); s.alb=mix(a*(.82+.36*mid),f,.5*w)*(1.-.55*cav); s.metal=0.; s.rough=m>=37?.45+.15*(mid-.4):.84;
+  } else if(m==39){ s.alb=mix(srgb(0xDAD0C4),srgb(0xA88474),.5*cav+.3*ss(.5,.8,mid)); s.metal=0.; s.rough=.14+.1*mid;
+  } else if(m==40){ s.alb=mix(srgb(0x6E6C6A),srgb(0x3A2C24),clamp(cav+.4*ss(.5,.75,drip),0.,1.)); s.metal=.95-.5*cav; s.rough=.26+.25*mid+.3*cav; float bare=ss(.4,.9,edge); s.alb=mix(s.alb,srgb(0xC6C6C4),.7*bare);
+  } else if(m==31){ s.alb=srgb(0xBA9287)*(1.+.10*(fbm(p*vec3(260.,20.,260.),2)-.5)); s.metal=0.; s.rough=.3;      // 指甲：接近肉色，只有很淡的细纹
   } else if(m==30){      // 蟹腿：紫褐，顺着长向一丝丝深浅，磨过的边发灰白
     float g=fbm(p*vec3(42.,3.,42.),3); vec3 a=mix(srgb(0x24171B),srgb(0x553A3E),ss(.28,.68,g*.7+big*.3));
     a=mix(a,srgb(0x927A6C),clamp(edge*1.1*ss(.3,.6,mid)+thin*thin*.12,0.,1.)*.6); a=mix(a,srgb(0x120A0A),cav*.6);

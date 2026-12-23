@@ -33,6 +33,8 @@ export interface ReflectionQuality {
 export interface LightingGiQuality {
   /** 光追低模允许的误差，米。 */
   readonly proxyError: number;
+  /** 画面里的模型换粗一级后最多再偏几个像素，和引擎同一档的 lodPixelError 一致。 */
+  readonly lodPixelError: number;
   /** 每个探针每次更新射多少条光线，不超过 256。 */
   readonly raysPerProbe: number;
   /** 平时每帧更新几个探针。 */
@@ -49,6 +51,7 @@ export interface LightingGiQuality {
 export const LIGHTING_GI_QUALITY: PerTier<LightingGiQuality> = {
   low: {
     proxyError: 0.02,
+    lodPixelError: 2,
     raysPerProbe: 64,
     probesPerFrame: 256,
     coldProbesPerFrame: 1024,
@@ -57,6 +60,7 @@ export const LIGHTING_GI_QUALITY: PerTier<LightingGiQuality> = {
   },
   medium: {
     proxyError: 0.01,
+    lodPixelError: 1.5,
     raysPerProbe: 64,
     probesPerFrame: 256,
     coldProbesPerFrame: 2048,
@@ -66,6 +70,7 @@ export const LIGHTING_GI_QUALITY: PerTier<LightingGiQuality> = {
   },
   high: {
     proxyError: 0.01,
+    lodPixelError: 1,
     raysPerProbe: 64,
     probesPerFrame: 512,
     coldProbesPerFrame: 4096,
@@ -75,6 +80,7 @@ export const LIGHTING_GI_QUALITY: PerTier<LightingGiQuality> = {
   },
   capture: {
     proxyError: 0.004,
+    lodPixelError: 0.5,
     raysPerProbe: 256,
     probesPerFrame: 4096,
     coldProbesPerFrame: 8192,

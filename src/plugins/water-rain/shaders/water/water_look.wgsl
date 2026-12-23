@@ -11,6 +11,8 @@ struct WaterLook {
   foamCoverage: f32,
   /** 暴雨时碎沫盖住多少。 */
   rainFroth: f32,
+  /** 暴雨时几成水面是雨坑。 */
+  rainPits: f32,
   /** 暴雨溅起的水雾，正对着看的不透明度。 */
   spray: f32,
   /** 油膜厚度范围，纳米。 */

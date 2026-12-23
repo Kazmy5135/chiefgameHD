@@ -64,6 +64,7 @@ export class FrameUniforms {
       ...weatherUniforms(state.weather),
       waterLevel: state.levels.water,
       lowestGround: state.levels.lowestGround,
+      jitter: [jitterX, jitterY],
     });
     const resources: GPUBindingResource[] = [this.arena.push(data.bytes), ...this.samplers];
     const frameGroup = this.device.createBindGroup({

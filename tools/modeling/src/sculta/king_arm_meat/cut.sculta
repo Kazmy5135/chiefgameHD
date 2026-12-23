@@ -1,0 +1,3 @@
+#! use meat
+# 旧王主触腕的断口，两头各一块，摆放时按断口处的半宽放大
+cut = meat_cut() | subsurf(L) | mat("king_cut")
