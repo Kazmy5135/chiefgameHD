@@ -11,6 +11,8 @@ export interface AppOptions {
   readonly weatherTime: number | undefined;
   /** 用哪一套模型；省略时用 content/model_sets/current.json 写的。 */
   readonly models: string | undefined;
+  /** 展台上先看哪只怪；省略时看清单里第一只。 */
+  readonly creature: string | undefined;
   /** 由工具控制：不自动播放、不显示界面，画布用固定尺寸。 */
   readonly isAutomated: boolean;
 }
@@ -27,6 +29,7 @@ export function readOptions(search: string): AppOptions {
     shot: params.get('shot') ?? undefined,
     weatherTime: weather === null ? undefined : Number(weather),
     models: params.get('models') ?? undefined,
+    creature: params.get('creature') ?? undefined,
     isAutomated: params.has('automated'),
   };
 }

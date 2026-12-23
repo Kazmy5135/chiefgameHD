@@ -3,7 +3,7 @@ import { directionOf, gazeBetween, turnGaze } from '../../src/app/view/gaze.ts';
 import type { MoveIntent } from '../../src/app/view/input.ts';
 import { Walker, type Terrain } from '../../src/app/view/walker.ts';
 
-const STILL: MoveIntent = { right: 0, up: 0, forward: 0, isFast: false, turn: [0, 0] };
+const STILL: MoveIntent = { right: 0, up: 0, forward: 0, isFast: false, turn: [0, 0], zoomBy: 1 };
 const FORWARD: MoveIntent = { ...STILL, forward: 1 };
 
 /** 一条沿 -Z 的栈道，宽 2.4，z = -10 处接一段低 0.62 的水下路，z = -20 处是墙。 */
