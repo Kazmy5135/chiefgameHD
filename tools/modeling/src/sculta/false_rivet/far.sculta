@@ -1,0 +1,6 @@
+# 最远一级用的腿和钉：几根三棱、四棱的柱子，只求远处看得出有腿有钉。局部原点和朝向同 legs、under 里对应的部件
+def pr(n, r, a) = [(r*cos(2*pi*i/n + a), r*sin(2*pi*i/n + a)) for i in range(n)]
+far_coxa = loft([(0.030, pr(3, 0.0205, 0)), (0.140, pr(3, 0.0215, 0))], exact=true) | mat("keratin")
+far_upper = loft([(-0.004, pr(3, 0.0205, 0)), (0.166, pr(3, 0.0145, 0))], exact=true) | mat("keratin")
+far_lower = loft([(0, pr(3, 0.0135, 0)), (0.1684, pr(3, 0.0012, 0))], exact=true) | mat("keratin")
+far_pin = loft([(-0.292, pr(4, 0.0120, 0)), (-0.100, pr(4, 0.0385, 0)), (-0.060, pr(4, 0.0560, 0))], exact=true) | mat("iron_cast")

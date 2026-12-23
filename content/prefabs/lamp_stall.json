@@ -1,0 +1,30 @@
+{
+  "components": {
+    "Model": {
+      "gltf": "models/blockout/lamp_red.glb",
+      "materials": {
+        "iron": "materials/iron_cast",
+        "red": "materials/lamp_glass_red"
+      }
+    }
+  },
+  "children": [
+    {
+      "name": "flame",
+      "components": {
+        "Transform": {
+          "position": [0, -0.3, 0]
+        },
+        "Light": {
+          "kind": "point",
+          "color": "#ff8a3c",
+          "intensity": 220,
+          "range": 10,
+          "radius": 0.1,
+          "castShadow": true,
+          "flicker": 0.12
+        }
+      }
+    }
+  ]
+}
