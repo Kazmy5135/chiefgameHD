@@ -83,7 +83,7 @@ export class SceneBench {
     this.hunter = this.world.require(hunter, Transform).position;
     this.loadModels(generators);
     this.settle();
-    this.perception = new ScenePerception(this.world);
+    this.perception = new ScenePerception(this.world, this.context().levels);
   }
 
   get creature(): Creature | undefined {
