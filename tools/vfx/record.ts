@@ -34,14 +34,18 @@ const [width, height] = values.size.split('x').map(Number);
 const { scene, shot, quality, models, out } = values;
 const weatherTime = Number(values.weather);
 
-await withScenePage({ scene, quality, models, seed: 1 }, async (page) => {
+const recordShot = async (page: Page): Promise<VideoWriter> => {
   console.log(`显卡：${await requireHardwareAdapter(page)}`);
   await captureShot(page, { shot, weatherTime, width, height });
-  await record(page);
+  const video = await record(page);
   await requireNoErrors(page);
-});
+  return video;
+};
+const video = await withScenePage({ scene, quality, models, seed: 1 }, recordShot, 'recording');
+// 压完视频、拼图不用显卡，让给别人以后再等
+console.log((await video.finish()).join('\n'));
 
-async function record(page: Page): Promise<void> {
+async function record(page: Page): Promise<VideoWriter> {
   await mkdir(out, { recursive: true });
   const name = path.join(out, `${scene}_${shot}_t${values.weather}`);
   const total = Math.round(Number(values.seconds) * FRAMES_PER_SECOND);
@@ -51,7 +55,7 @@ async function record(page: Page): Promise<void> {
     const images = await page.evaluate(playFrames, { count, steps: STEPS_PER_FRAME });
     for (const image of images) await video.write(image);
   }
-  console.log((await video.finish()).join('\n'));
+  return video;
 }
 
 /** 在页面里跑。画布内容只在渲染它的那个任务里取得到，所以 measure 一返回 Promise 就取图。 */

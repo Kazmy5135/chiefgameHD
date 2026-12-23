@@ -1,4 +1,4 @@
-import { findGround, isSolid, Transform, WorldMatrix, type Engine, type Entity } from '#engine';
+import { findGround, isSolid, Transform, waterDepthAt, WorldMatrix, type Engine, type Entity } from '#engine';
 import { Hunter } from '../../plugins/creatures/index.ts';
 import { adaptExposure, exposureOffsetAt, PlayerStart } from '../../plugins/world/index.ts';
 import { directionOf, gazeBetween, turnGaze, type Gaze } from './gaze.ts';
@@ -34,6 +34,7 @@ export class ViewController {
     this.terrain = {
       groundAt: (position) => findGround(engine.world, position, STEP_HEIGHT)?.height,
       isSolid: (position) => isSolid(engine.world, position),
+      waterDepthAt: (y) => waterDepthAt(engine.weather, y),
     };
     this.currentShot = shot;
     this.gaze = this.gazeOfCamera();

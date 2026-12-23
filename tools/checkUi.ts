@@ -21,48 +21,52 @@ const { values } = parseArgs({ options: { built: { type: 'boolean', default: fal
 const out = path.join(ROOT, 'output/ui');
 await mkdir(out, { recursive: true });
 
-await withBrowserPage(values.built ? serveBuilt : serveSource, async (page, url) => {
-  const problems: string[] = [];
-  page.on('pageerror', (error) => problems.push(error.message));
-  await page.setViewportSize({ width: 1600, height: 900 });
-  await watchFreezes(page);
-  const started = performance.now();
-  await page.goto(url);
-  await page.screenshot({ path: path.join(out, '0_loading.png') });
-  await waitUntilOpen(page);
-  const freeze = await page.evaluate(() => Math.max(0, ...window.freezes));
-  console.log(
-    `载入 ${((performance.now() - started) / 1000).toFixed(1)} 秒，最长一次卡住 ${Math.round(freeze)} 毫秒`,
-  );
-  if (freeze > MAX_FREEZE_MS) problems.push(`载入时界面卡住了 ${Math.round(freeze)} 毫秒`);
-  await page.waitForSelector('#loading', { state: 'hidden' });
-  await snapshot(page, '1_start');
+await withBrowserPage(
+  values.built ? serveBuilt : serveSource,
+  async (page, url) => {
+    const problems: string[] = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await watchFreezes(page);
+    const started = performance.now();
+    await page.goto(url);
+    await page.screenshot({ path: path.join(out, '0_loading.png') });
+    await waitUntilOpen(page);
+    const freeze = await page.evaluate(() => Math.max(0, ...window.freezes));
+    console.log(
+      `载入 ${((performance.now() - started) / 1000).toFixed(1)} 秒，最长一次卡住 ${Math.round(freeze)} 毫秒`,
+    );
+    if (freeze > MAX_FREEZE_MS) problems.push(`载入时界面卡住了 ${Math.round(freeze)} 毫秒`);
+    await page.waitForSelector('#loading', { state: 'hidden' });
+    await snapshot(page, '1_start');
 
-  await page.click('button:has-text("旧王桥拱")');
-  await page.keyboard.press('Space');
-  // 界面下一帧才刷新，截完图再读，免得读到上个机位的字
-  await snapshot(page, '2_bridge_paused');
-  const caption = await page.textContent('.caption');
-  await page.waitForTimeout(PAUSE_CHECK_MS);
-  expectThat(await page.textContent('.caption'), caption, '天气停住了');
+    await page.click('button:has-text("旧王桥拱")');
+    await page.keyboard.press('Space');
+    // 界面下一帧才刷新，截完图再读，免得读到上个机位的字
+    await snapshot(page, '2_bridge_paused');
+    const caption = await page.textContent('.caption');
+    await page.waitForTimeout(PAUSE_CHECK_MS);
+    expectThat(await page.textContent('.caption'), caption, '天气停住了');
 
-  await page.keyboard.press('KeyG');
-  await page.keyboard.down('KeyW');
-  await page.waitForTimeout(WALK_MS);
-  await page.keyboard.up('KeyW');
-  expectThat(await page.getAttribute('button:has-text("下地走")', 'aria-pressed'), 'true', '进入步行');
-  await snapshot(page, '3_walk');
+    await page.keyboard.press('KeyG');
+    await page.keyboard.down('KeyW');
+    await page.waitForTimeout(WALK_MS);
+    await page.keyboard.up('KeyW');
+    expectThat(await page.getAttribute('button:has-text("下地走")', 'aria-pressed'), 'true', '进入步行');
+    await snapshot(page, '3_walk');
 
-  await page.keyboard.press('KeyH');
-  expectThat(await page.isVisible('#hud'), false, '界面藏起来了');
-  await snapshot(page, '4_hidden');
-  await page.keyboard.press('KeyH');
-  // 走路时鼠标锁在画面里，点不到按钮；换回机位就放开
-  await page.keyboard.press('Digit1');
+    await page.keyboard.press('KeyH');
+    expectThat(await page.isVisible('#hud'), false, '界面藏起来了');
+    await snapshot(page, '4_hidden');
+    await page.keyboard.press('KeyH');
+    // 走路时鼠标锁在画面里，点不到按钮；换回机位就放开
+    await page.keyboard.press('Digit1');
 
-  await visitGallery(page);
-  if (problems.length > 0) throw new Error(`页面有问题：\n${problems.join('\n')}`);
-});
+    await visitGallery(page);
+    if (problems.length > 0) throw new Error(`页面有问题：\n${problems.join('\n')}`);
+  },
+  { isFirstVisit: true },
+);
 console.log(`界面正常，截图在 ${out}`);
 
 /** 从正式场景进展台，换一只怪、换一个动作、转个角度，再回来。 */

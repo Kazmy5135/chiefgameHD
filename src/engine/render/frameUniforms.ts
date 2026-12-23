@@ -82,6 +82,7 @@ function weatherUniforms(weather: WeatherState): Record<string, number | ArrayLi
     fogColor: weather.fogColor,
     fogHeight: weather.fogHeight,
     wind: weather.wind,
+    waterLevel: weather.waterLevel,
   };
 }
 
