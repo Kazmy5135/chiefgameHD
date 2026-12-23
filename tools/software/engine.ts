@@ -1,3 +1,4 @@
+import os from 'node:os';
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { applyModelSet } from '../../src/app/modelSet.ts';
@@ -28,7 +29,7 @@ const RENDER_SLOTS = new MachineLock({
   id: 'chiefgame-software',
   label: '软件渲染',
   stuckAfterMs: 30 * 60 * 1000,
-  slots: 3,
+  slots: 2,
 });
 
 export interface SoftwareEngine {
@@ -40,7 +41,11 @@ export interface SoftwareEngine {
 /** 在 Node 里用软件适配器跑整个引擎，插件、场景、着色器都和网页里一样。 */
 export async function createSoftwareEngine(options: SoftwareOptions): Promise<SoftwareEngine> {
   const { tier, seed, models, width, height, isCompileOnly = false } = options;
-  if (!isCompileOnly) await RENDER_SLOTS.hold(Date.now());
+  if (!isCompileOnly) {
+    await RENDER_SLOTS.hold(Date.now());
+    // 检查、试玩和人在用的程序先占处理器
+    os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL);
+  }
   const gpu = await createSoftwareGpu();
   const target = createTarget(gpu, width, height);
   serveAssets();

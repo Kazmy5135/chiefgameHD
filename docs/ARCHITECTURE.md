@@ -463,7 +463,9 @@ fn displace(input: DisplaceInput) -> vec3f {
 
 改着色器先跑 `pnpm shaders` 和 `--software`，确认没错再排队用真显卡。要单独跑某个 pass 试参数，拿 `tools/software/` 里的 `createSoftwareGpu`、`createSoftwareEngine`、`readTexture` 写几行临时脚本就行，放 `output/` 下不提交。软件适配器只在 Windows 上有，它的毫秒数没有参考价值。
 
-软件渲染一个要占好几个核、4–10 GB 内存，**全机最多同时 3 个**，`createSoftwareEngine` 会自己排队；只编译着色器的不算。
+软件渲染一个要占好几个核、4–10 GB 内存，**全机最多同时 2 个**，处理器也让别的程序先用。`createSoftwareEngine` 会自己排队，自己写的脚本用它就行；只编译着色器的不算。
+
+`pnpm check` 里的单元测试也排队，全机最多两个会话同时跑：一起跑谁都快不了，还会超时。
 
 这台机器大家共用，**同一时间只允许一个跑 WebGPU 的浏览器**。工具会自己排队（系统临时目录里的锁和队伍），不要绕过它自己起浏览器。排队的规矩：
 

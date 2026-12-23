@@ -10,14 +10,24 @@ import { parseArgs } from 'node:util';
 import { whyFullCheck } from './check/mergeRules.ts';
 import { stampFiles } from './lib/checkInputs.ts';
 import { git } from './lib/git.ts';
+import { MachineLock } from './lib/machineLock.ts';
 import { PassedChecks } from './lib/passedChecks.ts';
 import { ROOT } from './lib/paths.ts';
+
+/** 一套单元测试要占满四个核好几分钟，几个会话一起跑谁都快不了，还会超时。 */
+const UNIT_TESTS = '单元测试';
+const UNIT_TEST_TURN = new MachineLock({
+  id: 'chiefgame-tests',
+  label: UNIT_TESTS,
+  stuckAfterMs: 20 * 60 * 1000,
+  slots: 2,
+});
 
 const CODE_CHECKS = {
   类型: 'tsc --noEmit',
   规范: 'eslint . --cache --cache-location node_modules/.cache/eslint/',
   格式: 'prettier --check . --cache --log-level warn',
-  单元测试: 'vitest run',
+  [UNIT_TESTS]: 'vitest run',
 };
 const GPU_CHECK = { 显卡: 'node tools/checkGpu.ts' };
 const SMALL_SHOT = 'node tools/shot.ts --software --size 320x180 --out output/check';
@@ -72,13 +82,18 @@ function chooseRenderChecks(checked: string | undefined): Record<string, string>
 function runAll(checks: Readonly<Record<string, string>>): Promise<Result[]> {
   return Promise.all(
     Object.entries(checks).map(async ([name, command]) => {
-      const result = await run(command);
+      const result = await (name === UNIT_TESTS ? runInTurn(command) : run(command));
       const { ok, seconds, output } = result;
       console.log(`${ok ? '通过' : '失败'}  ${name}（${seconds.toFixed(1)} 秒）`);
       if (!ok || VERBOSE.has(name)) console.log(output.trim().replace(/^/gm, '      '));
       return result;
     }),
   );
+}
+
+async function runInTurn(command: string): Promise<Result> {
+  const { result } = await UNIT_TEST_TURN.use(Date.now(), () => run(command));
+  return result;
 }
 
 function run(command: string): Promise<Result> {
