@@ -1,4 +1,5 @@
 // 两级 BVH 的遍历：traceClosest 找最近的交点，traceAny 只问有没有挡住。
+#include "plugins/lighting-gi/shaders/common/guard.wgsl"
 #include "plugins/lighting-gi/shaders/trace/format.wgsl"
 
 const TRACE_MISS = 0xffffffffu;
@@ -131,7 +132,8 @@ fn intersectTriangle(index: u32, origin: vec3f, direction: vec3f, minDistance: f
   if (u < -EDGE_TOLERANCE || v < -EDGE_TOLERANCE || u + v > 1.0 + EDGE_TOLERANCE) {
     return false;
   }
-  if (t < minDistance || t >= (*hit).distance) {
+  // 非数和谁比都不成立，会一路漏到最后算作打中
+  if (!isFiniteNumber(t) || t < minDistance || t >= (*hit).distance) {
     return false;
   }
   (*hit).distance = t;

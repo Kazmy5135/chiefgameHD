@@ -11,6 +11,7 @@ import {
   type World,
 } from '#engine';
 import type { TraceSource, TracedLight, TracedModel, TracedSurface } from './trace/traceSource.ts';
+import { isInWorld } from './trace/worldLimits.ts';
 
 type LightConfig = z.output<typeof Light.schema>;
 
@@ -40,7 +41,8 @@ export class EngineSource implements TraceSource {
   lights(): TracedLight[] {
     const lights: TracedLight[] = [];
     for (const [, config, { current }] of this.world.query(Light, WorldMatrix)) {
-      if (config.intensity > 0) lights.push(tracedLight(config, current));
+      // 挂在骨头上的灯跟着骨头算坏了，这一帧就不照
+      if (config.intensity > 0 && isInWorld(current)) lights.push(tracedLight(config, current));
     }
     return lights;
   }

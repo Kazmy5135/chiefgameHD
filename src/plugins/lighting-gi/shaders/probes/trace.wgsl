@@ -30,5 +30,6 @@ fn traceFromProbe(origin: vec3f, direction: vec3f, seed: vec3u) -> vec4f {
   if (surface.isInsideSolid) {
     return vec4f(0.0, 0.0, 0.0, -hit.distance);
   }
-  return vec4f(hitRadiance(surface, surface.indirectEmission, random3(seed).x), hit.distance);
+  let radiance = hitRadiance(surface, surface.indirectEmission, random3(seed).x);
+  return vec4f(guardColor(radiance, vec3f(0.0), BRIGHTEST_RADIANCE), hit.distance);
 }
