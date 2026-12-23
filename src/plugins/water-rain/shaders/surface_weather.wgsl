@@ -42,7 +42,7 @@ fn wetnessAt(place: WetPlace) -> Wetness {
   let threshold = mix(place.height, 1.0 - place.run, steep);
   let reach = smoothstep(-0.45, 0.25, place.normal.y); // 朝下的面淋不着
   var wetness: Wetness;
-  wetness.film = smoothstep(threshold - 0.02, threshold + 0.28, level) * reach;
+  wetness.film = smoothstep(threshold - 0.02, threshold + mix(0.28, 0.55, steep), level) * reach;
 
   let flatness = smoothstep(0.9, 0.985, place.normal.y);
   wetness.puddle = smoothstep(0.0, 0.12, wetSurface.puddles * place.exposure * 0.6 - place.height) * flatness;

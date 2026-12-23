@@ -73,7 +73,7 @@ fn filmTint(cosine: f32, film: f32, position: vec2f) -> vec3f {
 }
 
 /** 浮沫盖住多少：零散漂着的、冒泡处推出来的、贴着东西的。 */
-fn foamCoverage(position: vec2f, shape: WaterShape, thickness: f32) -> f32 {
+fn foamCoverage(position: vec2f, footprint: Footprint, shape: WaterShape, thickness: f32) -> f32 {
   let drift = vec2f(-0.011, 0.017) * frame.time;
   let cells = textureSampleLevel(wetDetail, linearRepeat, (position + drift) / 2.3, 0.0);
   let regions = textureSampleLevel(wetDetail, linearRepeat, (position + drift) / 17.0, 0.0).a;
@@ -81,7 +81,11 @@ fn foamCoverage(position: vec2f, shape: WaterShape, thickness: f32) -> f32 {
   let floating = smoothstep(threshold, threshold + 0.2, regions) * smoothstep(0.55, 0.8, cells.r);
   let contact = exp(-thickness / look.contactWidth) * smoothstep(0.25, 0.7, cells.a);
   let churned = shape.foam * smoothstep(0.35, 0.75, cells.r);
-  return clamp(max(max(floating * 0.75, contact * 0.8), churned), 0.0, 1.0) * (0.75 + 0.5 * (cells.b - 0.5));
+  // 沫子是一颗颗小泡攒成的：薄的地方只剩零星几颗，厚的地方才连成片。
+  let grain = textureSampleGrad(
+    wetDetail, anisotropicRepeat, (position + drift) / 0.62, footprint.dx / 0.62, footprint.dy / 0.62).b;
+  let amount = clamp(max(max(floating * 0.75, contact * 0.8), churned), 0.0, 1.0);
+  return amount * smoothstep(0.62 - 0.5 * amount, 0.9 - 0.5 * amount, grain + 0.12);
 }
 
 /** 倒影在相机移动时的走法和水面本身不同：它像是藏在水下同样深的地方。取看得更重的那个。 */
@@ -118,11 +122,11 @@ fn fragmentMain(input: WaterVertex) -> WaterOutput {
   var color = under.color * (1.0 - reflectance);
   color += (reflected.color + glint) * reflectance * filmTint(cosine, shape.film, position.xz);
 
-  let foam = foamCoverage(position.xz, shape, under.distance);
+  let foam = foamCoverage(position.xz, footprint, shape, under.distance);
   let foamLight = look.foamColor * surfaceLight;
   color = mix(color, foamLight + reflected.color * 0.03, foam);
   // 气泡是一层薄膜：里头略亮，边上一圈反光。
-  color += (foamLight * 0.25 + reflected.color * 0.12) * shape.bubble * (1.0 - foam);
+  color += (foamLight * 0.35 + reflected.color * 0.1) * shape.bubble * (1.0 - foam);
 
   // 贴着东西的地方水面往上弯一点，最后一厘米过渡到干的那边，没有硬边。
   let edge = smoothstep(0.0, 0.012, under.distance);

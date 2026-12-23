@@ -6,8 +6,8 @@ import { waterProfileSchema, type WaterProfile } from '../config/waterProfile.ts
 export const MAX_BOIL_SPOTS = 16;
 export const MAX_BODIES = 32;
 /** 推力相对物体速度的比例，1/秒。 */
-const PUSH = 5;
-const PLUNGE = 3;
+const PUSH = 14;
+const PLUNGE = 8;
 
 type Point = readonly [x: number, y: number, z: number];
 

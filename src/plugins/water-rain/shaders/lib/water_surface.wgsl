@@ -21,7 +21,7 @@ struct WaterSurface {
   /** 油膜底下还剩多少细波。 */
   filmDamping: f32,
   /** x、z、半径、强度。 */
-  boilSpots: array<vec4f, 16>,
+  boilSpots: array<vec4f, MAX_BOIL_SPOTS>,
 }
 @group(1) @binding(180) var<uniform> waterSurface: WaterSurface;
 /** 高度、竖直速度、坡度 x、坡度 z。 */

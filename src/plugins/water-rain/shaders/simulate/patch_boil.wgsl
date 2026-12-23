@@ -35,6 +35,7 @@ fn dome(offset: vec2f, life: f32, size: f32) -> Wavelet {
 
 struct Bubble {
   wavelet: Wavelet,
+  /** 泡膜有多厚，边上最厚。 */
   film: f32,
 }
 
@@ -49,7 +50,7 @@ fn bubble(offset: vec2f, life: f32, size: f32) -> Bubble {
     // 扁一点的半球；边沿坡度本来是无穷大，限住免得一个像素就翻面。
     let height = 0.7 * grown * sqrt(1.0 - q * q);
     let derivative = -0.7 * q / sqrt(max(1.0 - q * q, 0.08));
-    return Bubble(radialWavelet(offset, radius, height, derivative), smoothstep(1.0, 0.9, q));
+    return Bubble(radialWavelet(offset, radius, height, derivative), mix(0.12, 1.0, smoothstep(0.55, 0.92, q)) * smoothstep(1.0, 0.94, q));
   }
   let age = (life - BURST) / (1.0 - BURST);
   let front = (radius - size * (1.0 + 2.5 * age)) / (size * 0.6);

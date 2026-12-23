@@ -29,5 +29,5 @@ fn splashVertex(vertex: u32, center: vec3f, height: f32, life: f32, kind: u32, s
 @fragment
 fn fragmentMain(splash: Splash) -> @location(0) vec4f {
   let coverage = splashCoverage(splash.point, splash.life, splash.kind, splash.seed);
-  return vec4f(splash.light * coverage * 1.6, coverage * 0.4);
+  return vec4f(splash.light * coverage * 0.9, coverage * 0.45);
 }

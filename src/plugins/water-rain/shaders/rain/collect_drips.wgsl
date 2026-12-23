@@ -44,9 +44,11 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
     let near = pointAt(texel - steps[i] * i32(INNER_NEAR / shelterFrame.texelSize));
     let far = pointAt(texel - steps[i] * i32(INNER_FAR / shelterFrame.texelSize));
     // 往里走屋面要抬高，水才会流到这一边来；掉下去说明只是一根细东西。
-    let tilt = (near.y - edge.y) / INNER_NEAR;
+    // 檐口常有翻边，紧挨着的地方反而低，所以远近两处取陡的那个。
+    let tilt = max((near.y - edge.y) / INNER_NEAR, (far.y - edge.y) / INNER_FAR);
+    let isRoof = edge.y - near.y < INNER_NEAR;
     let catchment = select(0.45, 1.0, far.y > near.y - 0.1);
-    let supply = smoothstep(0.02, 0.2, tilt) * catchment;
+    let supply = select(0.0, smoothstep(0.02, 0.2, tilt) * catchment, isRoof);
     let cell = vec2i(round(edge.xz * 20.0));
     let chance = random2(bitcast<u32>(cell.x), bitcast<u32>(cell.y));
     let density = f32(STRIDE) * shelterFrame.texelSize / SPACING;

@@ -1,19 +1,41 @@
 {
   "medium": {
-    "absorption": [2.6, 3.1, 4.4],
-    "scattering": [1.5, 1.25, 0.72],
+    "absorption": [3.8, 4.4, 5.6],
+    "scattering": [0.4, 0.32, 0.17],
     "refractiveIndex": 1.34
   },
   "swell": {
     "tile": 9.6,
     "wavelength": [0.22, 3.2],
-    "slope": { "calm": 0.022, "storm": 0.075 },
+    "slope": {
+      "calm": 0.022,
+      "storm": 0.075
+    },
     "heading": 25,
     "spread": 75
   },
-  "boil": { "ambient": 0.06, "domeHeight": 0.045, "bubbleRadius": [0.012, 0.05] },
-  "film": { "coverage": 0.42, "thickness": [120, 620], "iridescence": 0.22, "damping": 0.35 },
-  "foam": { "color": "#8f8264", "coverage": 0.16, "contactWidth": 0.07 },
-  "wake": { "speed": 1.3, "damping": 0.55 },
-  "caustics": { "focus": [0.5, 3.2], "gain": 4 }
+  "boil": {
+    "ambient": 0.06,
+    "domeHeight": 0.045,
+    "bubbleRadius": [0.012, 0.05]
+  },
+  "film": {
+    "coverage": 0.42,
+    "thickness": [120, 620],
+    "iridescence": 0.07,
+    "damping": 0.35
+  },
+  "foam": {
+    "color": "#8f8264",
+    "coverage": 0.16,
+    "contactWidth": 0.07
+  },
+  "wake": {
+    "speed": 1.3,
+    "damping": 0.55
+  },
+  "caustics": {
+    "focus": [0.5, 3.2],
+    "gain": 4
+  }
 }

@@ -31,7 +31,7 @@ export const WATER_RAIN_QUALITY: PerTier<WaterRainQuality> = {
   low: {
     patchSize: 256,
     causticsSize: 256,
-    causticsGrid: 64,
+    causticsGrid: 128,
     wakeSize: 256,
     wakeCell: 0.1,
     meshRings: 96,
@@ -48,7 +48,7 @@ export const WATER_RAIN_QUALITY: PerTier<WaterRainQuality> = {
   medium: {
     patchSize: 512,
     causticsSize: 512,
-    causticsGrid: 96,
+    causticsGrid: 192,
     wakeSize: 384,
     wakeCell: 0.07,
     meshRings: 128,
@@ -65,7 +65,7 @@ export const WATER_RAIN_QUALITY: PerTier<WaterRainQuality> = {
   high: {
     patchSize: 512,
     causticsSize: 512,
-    causticsGrid: 128,
+    causticsGrid: 256,
     wakeSize: 640,
     wakeCell: 0.05,
     meshRings: 160,
@@ -82,7 +82,7 @@ export const WATER_RAIN_QUALITY: PerTier<WaterRainQuality> = {
   capture: {
     patchSize: 1024,
     causticsSize: 1024,
-    causticsGrid: 256,
+    causticsGrid: 512,
     wakeSize: 1024,
     wakeCell: 0.05,
     meshRings: 256,
