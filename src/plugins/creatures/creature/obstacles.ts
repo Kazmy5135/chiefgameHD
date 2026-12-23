@@ -1,7 +1,6 @@
 import { clamp } from '../math/scalar.ts';
 import { type Vec3, vec3 } from '../math/vector.ts';
 import type { Pose } from '../rig/pose.ts';
-import type { Ground } from './ground.ts';
 import { type Box, intoBox, outOfBox } from './surroundings.ts';
 
 /** 比脚底高不过这么多的矮东西跨过去，离脚底比这还高的在头顶上，米。 */
@@ -144,51 +143,4 @@ export function reachable(
     keepOut(point, girth, solids);
   }
   return point;
-}
-
-/** 走一步的前后；goal 是要找的人站多高，没有人就不写。 */
-interface Stride {
-  readonly from: Readonly<Vec3>;
-  readonly position: Vec3;
-  readonly goal?: number;
-}
-
-/** 离台沿要比离墙再远几成：脚迈出去的那一截也得有地方踩。 */
-const FOOTROOM = 1.5;
-/** 身子四周看几处地面。 */
-const AROUND = Array.from({ length: 8 }, (_, i) => (i / 8) * 2 * Math.PI);
-
-/**
- * 地面比脚下高或低过 ledge 的地方不去，四周也不伸出台沿，贴着边走，改写 position；
- * 人在那一层的照样去。返回拦没拦。
- */
-export function keepLevel(
-  { from, position, goal }: Stride,
-  { girth, ledge }: { readonly girth: number; readonly ledge: number },
-  ground: Ground,
-): boolean {
-  const level = (x: number, z: number): number => ground.project([x, position[1], z]).position[1];
-  const here = level(from[0], from[2]);
-  const isOff = (x: number, z: number): boolean => {
-    const there = level(x, z);
-    if (Math.abs(there - here) <= ledge) return false;
-    return goal === undefined || Math.abs(goal - there) >= Math.abs(goal - here);
-  };
-  const reach = girth * FOOTROOM;
-  const overhang = (x: number, z: number): number =>
-    AROUND.filter((angle) => isOff(x + Math.cos(angle) * reach, z + Math.sin(angle) * reach)).length;
-  // 落下来就在边上的，只要不更往外就让它挪
-  const allowed = overhang(from[0], from[2]);
-  const isFine = ([x, z]: readonly [number, number]): boolean => !isOff(x, z) && overhang(x, z) <= allowed;
-  const [x, , z] = position;
-  if (isFine([x, z])) return false;
-  const still = [from[0], from[2]] as const;
-  [position[0], position[2]] =
-    (
-      [
-        [x, from[2]],
-        [from[0], z],
-      ] as const
-    ).find(isFine) ?? still;
-  return true;
 }

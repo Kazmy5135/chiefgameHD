@@ -126,8 +126,8 @@
       "slot": null,
       "from": "spider",
       "view": {
-        "at": [0.1, 1.0, 1],
-        "zoom": 0.66,
+        "height": 0.55,
+        "zoom": 1,
         "yaw": 30
       },
       "then": ["hood", "hooded", "hood_off", "recover"]
