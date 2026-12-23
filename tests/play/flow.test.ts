@@ -36,6 +36,19 @@ describe('一局的头和尾', () => {
     expect(play.state.settlement).toMatchObject({ outcome: 'delivered', total: 840 });
   });
 
+  it('没扛主触腕时按一下不收工，按住才收', () => {
+    const play = empty();
+    play.start();
+    play.session['parts']!.cargo.gain('crab_fat', play.state.hunter.position);
+    play.controls.press('use');
+    play.run(1);
+    expect(play.state.prompt?.verb).toBe('leave');
+    expect(play.state.mode).toBe('playing');
+    play.controls.intent.isUseHeld = true;
+    expect(play.run(6, () => play.state.mode === 'settled')).toBe(true);
+    expect(play.state.settlement).toMatchObject({ outcome: 'delivered', total: 90 });
+  });
+
   it('时间到了没回来，货不算钱', () => {
     const play = empty();
     play.start();
