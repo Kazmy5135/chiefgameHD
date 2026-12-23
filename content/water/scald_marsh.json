@@ -1,7 +1,8 @@
 {
   "medium": {
     "absorption": [3.8, 4.4, 5.6],
-    "scattering": [0.62, 0.7, 0.42],
+    "scattering": [0.8, 0.8, 0.46],
+    "skyGlow": 0.25,
     "refractiveIndex": 1.34
   },
   "swell": {
@@ -19,7 +20,7 @@
     "size": [170, 34]
   },
   "boil": {
-    "ambient": 0.05,
+    "ambient": 0.015,
     "restless": 0.3,
     "domeHeight": 0.045,
     "bubbleRadius": [0.012, 0.05]
@@ -35,7 +36,7 @@
     "coverage": 0.08,
     "contactWidth": 0.07,
     "rain": 0.2,
-    "spray": 0.04
+    "spray": 0.02
   },
   "wake": {
     "speed": 1.3,

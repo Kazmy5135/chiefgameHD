@@ -150,7 +150,7 @@ fn fragmentMain(input: WaterVertex) -> WaterOutput {
   let arriving = diffuseLightAt(position + vec3f(0.0, 0.01, 0.0), vec3f(0.0, 1.0, 0.0), noise);
   let surfaceLight = arriving.ambient + arriving.direct;
 
-  let under = lookUnderwater(position, uv, view, normal, surfaceLight);
+  let under = lookUnderwater(position, uv, view, normal, arriving);
   let reflected = reflectWater(position, view, shape.ripples.slope, shape.ripples.variance);
   let reflectance = waterFresnel(cosine, look.refractiveIndex + 0.13 * shape.film, shape.ripples.variance);
 

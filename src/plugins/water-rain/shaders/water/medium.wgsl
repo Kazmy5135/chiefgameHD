@@ -49,7 +49,7 @@ fn sceneBehind(pixel: vec2i, uv: vec2f) -> vec3f {
   return worldFromDepth(uv, max(depth, 1e-7));
 }
 
-fn lookUnderwater(position: vec3f, uv: vec2f, view: vec3f, normal: vec3f, surfaceLight: vec3f) -> Underwater {
+fn lookUnderwater(position: vec3f, uv: vec2f, view: vec3f, normal: vec3f, light: DiffuseLight) -> Underwater {
   let extinction = look.absorption + look.scattering;
   // 剩不到百分之一就当看不见了。
   let opaque = 4.6 / min(extinction.r, min(extinction.g, extinction.b));
@@ -74,7 +74,8 @@ fn lookUnderwater(position: vec3f, uv: vec2f, view: vec3f, normal: vec3f, surfac
   let scene = textureSampleLevel(background, linearClamp, sampleUv, 0.0).rgb * mix(1.0, caustic, 0.7);
   // 均匀散射的泥水：光照进去、散射、再出来，两段都被吸收。
   let slant = 1.0 + 1.0 / max(-ray.y, 0.2);
-  let glow = look.scattering / extinction * surfaceLight / (2.0 * slant)
+  let entering = light.direct + light.ambient * look.skyGlow;
+  let glow = look.scattering / extinction * entering / (2.0 * slant)
     * (1.0 - exp(-extinction * path * slant));
   return Underwater(scene * transmitted + glow, path);
 }

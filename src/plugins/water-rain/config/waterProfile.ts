@@ -15,6 +15,8 @@ export const waterProfileSchema = z.strictObject({
   medium: z.strictObject({
     absorption: triple,
     scattering: triple,
+    /** 天光照进泥水再散出来的只剩几成。直射光成束地往深处走，照得透；散开的天光多半在水面就反走了。 */
+    skyGlow: fraction,
     refractiveIndex: z.number().min(1).max(2),
   }),
   /** 停雨时也在的缓慢起伏。 */

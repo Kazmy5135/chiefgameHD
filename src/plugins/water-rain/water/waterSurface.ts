@@ -202,6 +202,7 @@ function lookUniforms(water: WaterProfile): Record<string, number | readonly num
   return {
     absorption: medium.absorption,
     scattering: medium.scattering,
+    skyGlow: medium.skyGlow,
     refractiveIndex: medium.refractiveIndex,
     contactWidth: foam.contactWidth,
     foamColor: foam.color,
