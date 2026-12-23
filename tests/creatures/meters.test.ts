@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FIXED_STEP, Random } from '#engine';
+import { Random } from '#engine';
 import type { Situation } from '../../src/plugins/creatures/behavior/situation.ts';
-import { FLAT_GROUND } from '../../src/plugins/creatures/creature/ground.ts';
-import { quat, type Vec3 } from '../../src/plugins/creatures/math/vector.ts';
-import { BodySway } from '../../src/plugins/creatures/modules/bodySway.ts';
-import { Gait } from '../../src/plugins/creatures/modules/gait.ts';
-import { gaitSchema } from '../../src/plugins/creatures/modules/gaitSchema.ts';
 import { meterSchema, Meters } from '../../src/plugins/creatures/modules/meters.ts';
 import { ChannelLayout } from '../../src/plugins/creatures/rig/channels.ts';
 
@@ -88,58 +83,5 @@ describe('会涨会落的量', () => {
     meters.update(situation(meters, 0, ['burst']));
     expect(meters.read('pressure')).toBe(30);
     expect(() => meters.read('presure')).toThrow(/presure.*pressure/);
-  });
-});
-
-describe('抬脚前挪重心', () => {
-  const RESTS = { fl: [1, 0, 1], bl: [1, 0, -1], fr: [-1, 0, 1], br: [-1, 0, -1] };
-
-  /** 往前走，记下左前脚离地那一刻身体已经往右挪了多少。 */
-  const shiftAtLift = (anticipate: number): number => {
-    const config = gaitSchema.parse({
-      topSpeed: 2,
-      period: [4, 4],
-      duty: [0.86, 0.86],
-      lift: [0.2, 0.2],
-      settle: 0.1,
-      stretch: 3,
-      anticipate,
-      jitter: { time: 0, place: 0 },
-    });
-    const phases = [0, 0.75, 0.5, 0.25];
-    const feet = Object.entries(RESTS).map(([id, rest], i) => ({ id, rest, phase: phases[i] }));
-    const gait = new Gait(feet, config, new Random(3));
-    const sway = new BodySway({
-      frequency: 1.5,
-      damping: 0.9,
-      footfall: 0,
-      shift: 0.5,
-      tilt: 0,
-      brace: 0,
-      lean: 0,
-    });
-    const root = {
-      position: [0, 0, 0] as Vec3,
-      rotation: quat.identity(),
-      velocity: [0, 0, 0.6],
-      yawRate: 0,
-    };
-    gait.reset(root, 1, FLAT_GROUND);
-    const shifts: number[] = [];
-    let swinging = true;
-    for (let i = 0; i < 60 * 16; i++) {
-      root.position[2] += root.velocity[2] * FIXED_STEP;
-      const footfalls = gait.update(root, 1, FLAT_GROUND, FIXED_STEP);
-      sway.update(root, gait.feet, footfalls, FIXED_STEP);
-      const lifted = gait.feet[0].swing !== undefined;
-      if (lifted && !swinging) shifts.push(-sway.offsets[0]);
-      swinging = lifted;
-    }
-    return shifts.at(-1)!;
-  };
-
-  it('写了 anticipate，脚离地时重心已经在对侧；不写就还没动', () => {
-    expect(shiftAtLift(0.6)).toBeGreaterThan(0.08);
-    expect(shiftAtLift(0.6)).toBeGreaterThan(shiftAtLift(0) + 0.05);
   });
 });

@@ -8,6 +8,8 @@ export const gaitSchema = z.strictObject({
   topSpeed: z.number().positive(),
   /** 每条腿一个周期的秒数。 */
   period: pair,
+  /** 一个周期最多往前跨多远，米；腿够不了更远，再快就只能加快步子。 */
+  stride: z.number().positive().optional(),
   /** 一个周期里脚着地的比例；越重越大。 */
   duty: pair,
   /** 抬脚高度，米。 */

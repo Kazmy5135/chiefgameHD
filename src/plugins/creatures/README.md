@@ -1,6 +1,6 @@
 # 怪物的动作与行为
 
-**加一种怪只加配置和模型，不改代码。** 现在有伞背沸蟹（`kettle_crab`）和假铆钉（`false_rivet`），用方块骨架顶替正式模型。
+**加一种怪只加配置和模型，不改代码。** 现在有伞背沸蟹（`kettle_crab`）、假铆钉（`false_rivet`）、借檐的（`false_eaves`）、接雨的（`rain_catcher`）、添煤的（`stoker`）和两个 Boss：湿檐旧王（`eaves_sovereign`）、老汽包（`old_boiler`），用方块骨架顶替正式模型。
 
 模拟本身不碰引擎：`CreatureSimulation` 只要一份 `Surroundings`（雨、地面、屋檐、猎手），每个固定步走一次，吐出事件。测试、离线出图和引擎用的是同一份代码。
 
@@ -57,6 +57,8 @@
 }
 ```
 
+命中、预警、特效的窗口都能写 `gate`，通道的值在范围里才算数。老汽包关掉的侧阀不喷，就是一个动作六个窗口，各看各的阀：`"gate": { "channel": "valve_l1.turn", "max": 360 }`。
+
 写动作时：先反向蓄力，打出用 `in` 或 `snap`，收招留长，手脚的关键时间错开一点。过冲不用写，弹簧会给。
 
 除了 `rig.json` 里的，每只怪还有这些通道：
@@ -67,6 +69,7 @@
 | `root.steer` `root.track` | 行为能不能让它走、让它转，0–1 |
 | `life` | 呼吸和小动作的强度，死了写 0 |
 | `tempo` | 动作播放和动作自带位移的快慢，1 是原速 |
+| `stance.lock` | 写 1，踩着的脚一步不挪，够不着就拽身体。老汽包下雨时靠它 |
 | `leg_*.grip` | 1 踩地，0 悬空；悬空时用 `out` `up` `along` 摆脚的位置 |
 
 **`behavior.json`**（`behavior/behaviorSchema.ts`）：状态机。每个状态有站姿、进来时播的动作、持续做的一件事、去往别处的条件；`interrupts` 在任何状态都先看。能用的条件和活动登记在 `behavior/conditions.ts`、`behavior/activities.ts`，加新的只在那里加一项。
@@ -74,9 +77,17 @@
 - **天气**：条件 `rain` 分 `dry`、`incoming`、`falling`，也可以写提前多少秒。
 - **配合**：`tags` 是给同伴看的标记，条件 `peers` 数附近带某个标记的有几只。同时出手的上限、三颗一起钉鞋、睁眼一颗传一颗，都靠它。
 - **位置**：蟹在总表的 `slots` 里提供壳底的位置，铆钉用 `seekSlot`、`leapToSlot` 去占。墙上的钉眼、棚顶由场景用 `simulation.slots.add` 提供。
-- **弱点和破防**：部位的 `exposed` 写哪个通道张开到多少算露出来；韧性打光发 `broken` 信号。
+- **弱点和破防**：部位的 `exposed` 写哪个通道张开到多少算露出来；`vital: false` 的部位伤害照算、能逼它松手，但不扣总血；韧性打光发 `broken` 信号。
 - **Boss 分阶段**：条件 `health` 加 `once`，或者数破防次数的 `meter`。
 - **挨打**：除了 `hit`、`broken`，还有带种类和部位的 `hit:hook:shell`、`broken:leg_l1`。
+
+### 分量
+
+步态写在总表的 `gait`，身体怎么跟着晃写在 `sway`。大家伙靠这几个可选项显重：
+
+- `gait.anticipate`：抬脚前多少秒开始挪重心。`sway.brace`：同时身体往对面歪几度。
+- `gait.stride`：一个周期最多跨多远。腿够不着时脚踝会去凑长度，靴子就歪了；写上它，再快只加快步子。
+- 大平脚的腿，膝盖的最小弯度别写 0，留 15 到 20 度；从伸直的地方起步，IK 可能改让脚踝去折。
 
 ### 会涨会落的量
 
@@ -111,7 +122,7 @@ node tools/creatures/preview.ts --creature kettle_crab --hunter 0,0,5 --seconds 
 npx vitest run tests/creatures
 ```
 
-`--meter pressure=90` 把某个量定住再看。不需要显卡，连环图和动图在 `output/creatures/`。`tools/creatures/stage.ts` 是不带引擎的小舞台，写测试直接用。
+`--meter pressure=90` 把某个量定住再看；`--walk 0.8` 让它一边往前走一边演，看步态用。不需要显卡，连环图和动图在 `output/creatures/`。`tools/creatures/stage.ts` 是不带引擎的小舞台，写测试直接用。
 
 ## 接引擎
 
