@@ -303,62 +303,62 @@
     {
       "name": "crab_walkway_west",
       "prefab": "prefabs/creatures/kettle_crab",
-      "components": { "Transform": { "position": [0, -0.8, 8], "rotation": [0, 90, 0] } }
+      "components": { "Transform": { "position": [0, -0.8, 45], "rotation": [0, 90, 0] } }
     },
     {
       "name": "crab_walkway_east",
       "prefab": "prefabs/creatures/kettle_crab",
-      "components": { "Transform": { "position": [8, -0.8, 0], "rotation": [0, -90, 0] } }
+      "components": { "Transform": { "position": [16, -0.8, -11], "rotation": [0, -90, 0] } }
     },
     {
       "name": "crab_grating_north",
       "prefab": "prefabs/creatures/kettle_crab",
-      "components": { "Transform": { "position": [12, -0.8, -43], "rotation": [0, -90, 0] } }
+      "components": { "Transform": { "position": [15, -0.8, -46], "rotation": [0, -90, 0] } }
     },
     {
       "name": "crab_husk_west",
       "prefab": "prefabs/creatures/kettle_crab",
-      "components": { "Transform": { "position": [-1, -0.8, -52], "rotation": [0, 90, 0] } }
+      "components": { "Transform": { "position": [6, -0.8, -52], "rotation": [0, 90, 0] } }
     },
     {
       "name": "crab_husk_north",
       "prefab": "prefabs/creatures/kettle_crab",
-      "components": { "Transform": { "position": [8, -0.8, -55] } }
+      "components": { "Transform": { "position": [7, -0.8, -56] } }
     },
     {
       "name": "crab_shoal",
       "prefab": "prefabs/creatures/kettle_crab",
-      "components": { "Transform": { "position": [-10, -0.8, -50], "rotation": [0, -60, 0] } }
+      "components": { "Transform": { "position": [-5, -0.8, -46], "rotation": [0, -60, 0] } }
     },
     {
       "name": "crab_plaza",
       "prefab": "prefabs/creatures/kettle_crab",
-      "components": { "Transform": { "position": [24, 0.5, 11], "rotation": [0, 45, 0] } }
+      "components": { "Transform": { "position": [33, -0.8, 32], "rotation": [0, 45, 0] } }
     },
     {
       "name": "false_eaves_walkway",
       "prefab": "prefabs/creatures/false_eaves",
-      "components": { "Transform": { "position": [-21, 0.5, -37.3], "rotation": [0, -57.4, 0] } }
+      "components": { "Transform": { "position": [-10, 0.5, -23], "rotation": [0, -57.4, 0] } }
     },
     {
       "name": "false_eaves_plaza",
       "prefab": "prefabs/creatures/false_eaves",
-      "components": { "Transform": { "position": [36, 0.5, 8] } }
+      "components": { "Transform": { "position": [30, 0.5, 12.5] } }
     },
     {
       "name": "rain_catcher_walkway",
       "prefab": "prefabs/creatures/rain_catcher",
-      "components": { "Transform": { "position": [8.2, 0.5, -39] } }
+      "components": { "Transform": { "position": [15, -0.8, -38] } }
     },
     {
       "name": "rain_catcher_plaza",
       "prefab": "prefabs/creatures/rain_catcher",
-      "components": { "Transform": { "position": [24, 0.5, 26], "rotation": [0, 149, 0] } }
+      "components": { "Transform": { "position": [27, -0.8, 35], "rotation": [0, 149, 0] } }
     },
     {
       "name": "stoker_plaza",
       "prefab": "prefabs/creatures/stoker",
-      "components": { "Transform": { "position": [38, 0.5, 24], "rotation": [0, -135, 0] } }
+      "components": { "Transform": { "position": [27, 0.5, 11.5], "rotation": [0, -135, 0] } }
     },
     {
       "name": "stoker_dome",
