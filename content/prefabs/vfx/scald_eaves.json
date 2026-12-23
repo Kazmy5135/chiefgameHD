@@ -168,7 +168,7 @@
         },
         "Emitter": {
           "effect": "effects/water_steam",
-          "rate": 2
+          "rate": 0.6
         }
       }
     },
@@ -245,7 +245,7 @@
         },
         "Emitter": {
           "effect": "effects/water_steam",
-          "rate": 0.5
+          "rate": 0.27
         }
       }
     },
@@ -315,7 +315,7 @@
         },
         "Emitter": {
           "effect": "effects/ground_steam",
-          "rate": 0.81
+          "rate": 0.24
         }
       }
     },
