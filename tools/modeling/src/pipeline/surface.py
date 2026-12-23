@@ -11,7 +11,7 @@ from . import mesh, uvpack, xf
 
 # 配置名 -> (预览着色器里的编号, 类别)。类别决定遮罩 B、A 两个通道填什么
 MATERIALS = {
-    "iron_cast": (1, "metal"), "iron_hot": (1, "metal"), "copper_aged": (2, "metal"), "brass_worn": (3, "metal"), "corrugated_iron": (8, "metal"), "enamel_black": (17, "metal"), "dial_white": (23, "metal"), "iron_deck": (27, "metal"),
+    "iron_cast": (1, "metal"), "iron_hot": (1, "metal"), "copper_aged": (2, "metal"), "brass_worn": (3, "metal"), "corrugated_iron": (8, "metal"), "enamel_black": (17, "metal"), "dial_white": (23, "metal"), "iron_deck": (27, "metal"), "iron_plate": (28, "metal"),
     "keratin": (4, "horn"), "keratin_boiled": (4, "horn"), "ivory_tooth": (20, "horn"), "wet_flesh": (5, "flesh"), "flesh_sac": (9, "flesh"), "boiled_skin": (6, "flesh"), "belly_skin": (6, "flesh"), "king_hide": (21, "flesh"), "king_sac": (22, "flesh"), "joint_flesh": (22, "flesh"),
     "window_glass": (11, "pane"), "window_glass_sealed": (11, "pane"), "lamp_glass": (11, "plain"), "clear_glass": (11, "plain"), "funnel_water": (26, "plain"), "lamp_glass_red": (18, "plain"), "amber_eye": (7, "plain"), "amber_eye_lit": (7, "plain"), "round_eye": (7, "plain"), "flame": (10, "plain"),
     "furnace_core": (10, "plain"), "lamp_fat": (9, "flesh"),

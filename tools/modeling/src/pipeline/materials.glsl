@@ -18,7 +18,7 @@ float pits(vec3 p,float f,float k,float r){ vec3 w=worley(p*f); return w.z<k ? 1
 vec3 srgb(int c){ vec3 v=vec3((c>>16)&255,(c>>8)&255,c&255)/255.; return pow(v,vec3(2.2)); }
 
 float matHeight(int m, vec3 p){
-  if(m==1){ // 铸铁：翻砂的橘皮、砂眼、几处剥落
+  if(m==1||m==28){ // 铸铁、舱门铁板：翻砂的橘皮、砂眼、几处剥落
     float o=(fbm(p*22.,3)-.45)*.0042 + (fbm(p*95.,3)-.45)*.0013;
     float flake=ss(.60,.64,fbm(p*7.+3.,4));
     return o - pits(p,26.,.30,.42)*.0022 - pits(p,70.,.4,.45)*.0008 - flake*.0011*(.6+.8*vn(p*60.));
@@ -43,9 +43,9 @@ struct Surf{ vec3 alb; float rough; float metal; };
 Surf matSurface(int m, vec3 p, vec3 N, float ao, float cav, float edge, float thin){
   Surf s; float big=fbm(p*2.3,4), mid=fbm(p*9.,4), fine=fbm(p*60.,3);
   float up=N.y; vec3 rk=vec3(p.x*17.,p.y*1.6,p.z*17.); float drip=fbm(rk+vec3(0.,big*2.,0.),4);
-  if(m==1){
+  if(m==1||m==28){
     vec3 iron=mix(srgb(0x302F31),srgb(0x54565C),ss(.25,.72,mid*.4+big*.35+fine*.25));       // 近黑到带蓝的灰
-    iron=mix(iron,srgb(0x4A4038),.30*ss(.5,.75,fine));
+    iron=mix(iron,srgb(0x4A4038),.30*ss(.5,.75,fine)); if(m==28) iron=mix(iron,srgb(0x84888A),.55);      // 铁板：灰一点亮一点
     float pit=pits(p,26.,.30,.5), flake=ss(.60,.65,fbm(p*7.+3.,4));
     float streak=ss(.45,.66,drip*.6+big*.4);
     float rust=clamp(cav*1.5*ss(.22,.52,mid*.6+fine*.4) + streak*.55*ss(.3,.6,fine) + flake*.40*ss(.35,.6,big) + pit*.25*ss(.4,.7,big) + edge*.85*ss(.36,.56,mid*.6+fine*.4),0.,1.);
@@ -110,7 +110,7 @@ Surf matSurface(int m, vec3 p, vec3 N, float ao, float cav, float edge, float th
 float fadeHi(float f,float freq){ return 1.-ss(.25,.7,f*freq); }
 vec3 matDetail(int m, vec3 p, float f){
   float a=fadeHi(f,45.), b=fadeHi(f,160.), n1=a>0.?fbm(p*45.,3)-.45:0., n2=b>0.?fbm(p*160.,3)-.45:0.;
-  if(m==1) return vec3(n1*.0016*a+n2*.0007*b-(a>0.?pits(p,55.,.35,.45)*.0010*a:0.), .22*n1*a+.16*n2*b, 1.+.35*n1*a+.25*n2*b);
+  if(m==1||m==28) return vec3(n1*.0016*a+n2*.0007*b-(a>0.?pits(p,55.,.35,.45)*.0010*a:0.), .22*n1*a+.16*n2*b, 1.+.35*n1*a+.25*n2*b);
   if(m==2||m==3){ float s=b>0.?fbm(vec3(p.x*240.,p.y*30.,p.z*240.),2)-.4:0.;                  // 擦痕加细麻点
     return vec3(n1*.0008*a+n2*.00022*b-(a>0.?pits(p,40.,.16,.3)*.0007*a:0.), .26*n1*a+.22*s*b, 1.+.28*n1*a+.12*s*b); }
   if(m==4) return vec3(n1*.0013*a+n2*.0006*b, .20*n1*a+.14*n2*b, 1.+.25*n1*a+.2*n2*b);
