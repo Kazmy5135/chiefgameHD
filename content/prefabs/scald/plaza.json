@@ -33,14 +33,16 @@
       "name": "west_mouth",
       "components": {
         "Transform": { "position": [21, 0.95, 23.2], "rotation": [-90, 0, 0] },
-        "Slot": { "kind": "pipe_mouth" }
+        "Slot": { "kind": "pipe_mouth" },
+        "SlotRail": { "travel": 0 }
       }
     },
     {
       "name": "pump_mouth",
       "components": {
         "Transform": { "position": [32.6, 0.95, 25.5], "rotation": [0, 0, 90] },
-        "Slot": { "kind": "pipe_mouth" }
+        "Slot": { "kind": "pipe_mouth" },
+        "SlotRail": { "travel": 0 }
       }
     },
     {

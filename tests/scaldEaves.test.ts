@@ -7,6 +7,8 @@ import { camerasConfig, sceneConfig } from '../src/engine/scene/sceneConfig.ts';
 import { findGround, isSheltered, isSolid } from '../src/engine/scene/volumes.ts';
 import { transformSystem } from '../src/engine/scene/transformSystem.ts';
 import { Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
+import { ScenePerception } from '../src/plugins/creatures/bridge/scenePerception.ts';
+import { SlotBoard } from '../src/plugins/creatures/creature/slots.ts';
 import { Creature, SlotRail, Vault } from '../src/plugins/creatures/index.ts';
 import { PlayerStart } from '../src/plugins/world/components.ts';
 import { exposureOffsetAt } from '../src/plugins/world/exposure.ts';
@@ -84,6 +86,18 @@ describe('沸雨檐城', () => {
     positionOf(world, name).forEach((value, axis) =>
       expect(Math.abs(value - expected[axis])).toBeLessThan(0.15),
     );
+  });
+
+  it('要占位置的怪，摆的地方都有位置给它，没有的话场景打不开', () => {
+    const board = new SlotBoard();
+    new ScenePerception(world).offerSlots(world, board);
+    for (const [entity, { slot }, name, { current }] of world.query(Creature, Name, WorldMatrix)) {
+      if (slot === null) continue;
+      // 旧王的位置在拱顶，离摆它的点有几米
+      const seat = board.nearest(slot, [current[12], current[13], current[14]], 10, entity);
+      expect(seat, name).toBeDefined();
+      board.claim(seat!, entity);
+    }
   });
 
   // DESIGN 2.2 的两条主路线和去广场的两条路，拐点是 [x, z]

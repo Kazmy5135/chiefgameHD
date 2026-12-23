@@ -479,7 +479,7 @@
     {
       "name": "lamp_shed",
       "prefab": "prefabs/creatures/roof_lamp",
-      "components": { "Transform": { "position": [14.5, 4.4, -9.8] }, "Creature": { "slot": "lamp_hook" } }
+      "components": { "Transform": { "position": [14.46, 4.04, -8.59] }, "Creature": { "slot": "lamp_hook" } }
     },
     {
       "name": "lamp_dome_back",
@@ -492,22 +492,22 @@
     {
       "name": "worm_dome_back",
       "prefab": "prefabs/creatures/pipe_worm",
-      "components": { "Transform": { "position": [-8.0, 1.0, -19.6] }, "Creature": { "slot": "pipe_mouth" } }
+      "components": { "Transform": { "position": [-8, 1, -16.2] }, "Creature": { "slot": "pipe_exit" } }
     },
     {
-      "name": "worm_shed_back",
+      "name": "worm_belly_low",
       "prefab": "prefabs/creatures/pipe_worm",
       "components": {
-        "Transform": { "position": [17.7, 0.95, -8.2] },
-        "Creature": { "slot": "pipe_mouth" }
+        "Transform": { "position": [11.71, 1, -26.12] },
+        "Creature": { "slot": "pipe_exit" }
       }
     },
     {
-      "name": "worm_plaza_west",
+      "name": "worm_belly_high",
       "prefab": "prefabs/creatures/pipe_worm",
       "components": {
-        "Transform": { "position": [21, 0.95, 23.2] },
-        "Creature": { "slot": "pipe_mouth" }
+        "Transform": { "position": [12.07, 1.65, -28.11] },
+        "Creature": { "slot": "pipe_exit" }
       }
     },
     {
