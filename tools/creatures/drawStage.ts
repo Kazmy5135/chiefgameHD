@@ -47,7 +47,7 @@ export function drawStage(stage: Stage, { width, height, eye, target, fov }: Sho
   for (const outline of stage.scene?.outlines ?? []) {
     outline.slice(1).forEach((point, i) => canvas.line(outline[i], point, STONE, 3));
   }
-  if (stage.hunter) drawHunter(canvas, stage.hunter.position, stage.hunter.height);
+  for (const { position, height } of stage.hunters) drawHunter(canvas, position, height);
   return canvas;
 }
 

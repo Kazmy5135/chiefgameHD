@@ -1,5 +1,6 @@
 import { defineComponent, defineRuntimeComponent, type Entity, type ModelAsset } from '#engine';
 import { z } from 'zod';
+import { ambushSchema } from '../behavior/ambush.ts';
 import { showcaseSchema } from '../behavior/showcase.ts';
 import type { Creature as SimulatedCreature } from '../creature/creature.ts';
 import type { CreatureEvent, CreatureSimulation } from '../creature/simulation.ts';
@@ -9,6 +10,7 @@ import type { HunterDummy } from '../target/hunterDummy.ts';
 import type { ScenePerception } from './scenePerception.ts';
 
 const meters = z.record(z.string(), z.number()).default({});
+const slot = z.string().nullable().default(null);
 
 /** 一只怪。放在场景最外层，位置和朝向取自 Transform，之后由它自己走。 */
 export const Creature = defineComponent(
@@ -16,10 +18,14 @@ export const Creature = defineComponent(
   z.strictObject({
     /** 总表，如 `creatures/old_boiler`。 */
     definition: z.string(),
-    /** 一出场就占着这一类位置里最近的一处，如 `lamp_hook`。 */
-    slot: z.string().optional(),
+    /** 一出场就占着这一类位置里最近的一处，如 `throne`；null 站在地上。 */
+    slot,
     /** 出场时各个量是多少，不写用总表里的。 */
     meters,
+    /** 先在这埋伏着，被惊动了再走到该去的地方；不写就一出场照平常那样过。 */
+    ambush: ambushSchema.optional(),
+    /** 还没被惊动时摆的站姿，要和效果图一样时用；不写用行为里的。 */
+    posture: z.string().optional(),
     /** 写了就不想事情，反复演这一个动作；meters 也一直停在写的值上。 */
     showcase: showcaseSchema.optional(),
   }),
@@ -31,9 +37,41 @@ export const CreatureExhibit = defineComponent(
   showcaseSchema.extend({
     /** 预制体名，如 `old_boiler`，对应 `content/prefabs/creatures/old_boiler.json`。 */
     creature: z.string(),
+    /** 占着展台附近哪类位置演；null 站在台上，不管预制体里怎么写。 */
+    slot,
     meters,
   }),
 );
+
+/**
+ * 拱肚：大触腕怪能挂在底下。实体放在拱正中的水面，+Z 朝拱口。
+ * 一次给出两样东西：拱面上的抓点，和正中一个能左右挪的位置。
+ */
+export const Vault = defineComponent(
+  'Vault',
+  z.strictObject({
+    /** 半个净宽；直墙多高开始起拱；从起拱的地方到拱顶多高，米。 */
+    half: z.number().positive(),
+    spring: z.number().min(0),
+    rise: z.number().positive(),
+    /** 石头从哪到哪，沿进深：后、前。触腕不会插进去。 */
+    depth: z.tuple([z.number(), z.number()]),
+    /** 沿进深哪几处有一排抓点。 */
+    rows: z.array(z.number()).min(1),
+    /** 正中的位置：kind 和怪物配置里的 slot.kind 对应，离水面多高，往左右各能挪多远。 */
+    seat: z.strictObject({
+      kind: z.string(),
+      height: z.number().min(0),
+      slide: z.number().positive(),
+    }),
+  }),
+);
+
+/**
+ * 和 Slot 放在同一个实体上：待在那儿能挪多远，米。
+ * 挂灯的梁写往一边能挪多远，沿实体的 X；管口写往里能钻多深，要装得下整条过路管。
+ */
+export const SlotRail = defineComponent('SlotRail', z.strictObject({ travel: z.number().positive() }));
 
 /** 怪物眼里的猎手。玩家和占位靶子都挂它，脚底在实体原点。 */
 export const Hunter = defineComponent(

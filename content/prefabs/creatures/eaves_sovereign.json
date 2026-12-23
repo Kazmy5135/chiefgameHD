@@ -1,0 +1,14 @@
+{
+  "components": {
+    "Creature": {
+      "definition": "creatures/eaves_sovereign",
+      "slot": "throne"
+    },
+    "Model": {
+      "generator": "creature_blockout",
+      "params": {
+        "config": "creatures/eaves_sovereign/blockout"
+      }
+    }
+  }
+}

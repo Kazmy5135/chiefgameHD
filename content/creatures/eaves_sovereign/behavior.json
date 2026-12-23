@@ -1,5 +1,9 @@
 {
   "initial": "asleep",
+  "prey": {
+    "pick": "farthest",
+    "within": 8.1
+  },
   "interrupts": [
     {
       "when": {
@@ -109,12 +113,21 @@
                   "min": 1.5,
                   "max": 6.4
                 },
-                "not": {
-                  "overdue": {
-                    "state": "pound",
-                    "attacks": 3
+                "any": [
+                  {
+                    "not": {
+                      "overdue": {
+                        "state": "pound",
+                        "attacks": 3
+                      }
+                    }
+                  },
+                  {
+                    "distance": {
+                      "min": 5.4
+                    }
                   }
-                }
+                ]
               }
             },
             {
@@ -249,12 +262,21 @@
                   "min": 1.5,
                   "max": 6.4
                 },
-                "not": {
-                  "overdue": {
-                    "state": "pound_2",
-                    "attacks": 3
+                "any": [
+                  {
+                    "not": {
+                      "overdue": {
+                        "state": "pound_2",
+                        "attacks": 3
+                      }
+                    }
+                  },
+                  {
+                    "distance": {
+                      "min": 5.4
+                    }
                   }
-                }
+                ]
               }
             },
             {

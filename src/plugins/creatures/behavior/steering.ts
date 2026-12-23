@@ -18,12 +18,15 @@ const ARRIVE = 0.12;
 /** 从多少秒路程外开始减速。 */
 const SLOW_TIME = 0.45;
 
-export function yawToTarget({ actor, target }: Situation): number | undefined {
+/** 只看自己和目标在哪就够用的部分。 */
+type Bearings = Pick<Situation, 'actor' | 'target'>;
+
+export function yawToTarget({ actor, target }: Bearings): number | undefined {
   return target && yawOf(vec3.sub(target.position as Vec3, actor.mover.position));
 }
 
 export function facingFor(
-  situation: Situation,
+  situation: Bearings,
   direction: Readonly<Vec3>,
   heading: Heading,
 ): number | undefined {
@@ -42,7 +45,7 @@ export function facingFor(
 
 /** 走向一个点，快到时减速。返回还剩多远。 */
 export function goTowards(
-  situation: Situation,
+  situation: Bearings,
   goal: Readonly<Vec3>,
   speed: number,
   heading: Heading,
