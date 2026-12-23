@@ -11,30 +11,47 @@
 
 const SKY_DISTANCE = 2000.0;
 
-fn mirrorUv(position: vec3f) -> vec2f {
-  let clip = look.mirrorViewProjection * vec4f(position, 1.0);
+fn mirrorUv(clip: vec4f) -> vec2f {
   return uvFromClip(clip.xy / max(clip.w, 1e-4));
 }
 
-/** 从镜像相机沿 direction 看，深度值对应走多远。近平面是斜的，不能用平常的换算。 */
-fn mirrorDistance(eye: vec3f, direction: vec3f, depth: f32) -> f32 {
-  if (depth <= 0.0) {
-    return SKY_DISTANCE;
-  }
-  let start = look.mirrorViewProjection * vec4f(eye, 1.0);
-  let step = look.mirrorViewProjection * vec4f(direction, 0.0);
-  // depth = (start.z + t·step.z) / (start.w + t·step.w)
-  return min((start.z - depth * start.w) / (depth * step.w - step.z), SKY_DISTANCE);
+/** 水面上一个点往各个方向找倒影时共用的量，每个像素算一次。 */
+struct ReflectionStart {
+  position: vec3f,
+  /** 镜像相机的位置。 */
+  eye: vec3f,
+  /** position 和 eye 投到倒影图上的齐次坐标。 */
+  clip: vec4f,
+  eyeClip: vec4f,
+  /** 水面是平的时候，倒影里的东西离这里多远。 */
+  travel: f32,
 }
 
-/** 点 position 朝 aim 看出去，倒影图里实际碰到的东西离 position 多远。 */
-fn mirrorHitDistance(position: vec3f, aim: vec3f) -> f32 {
+fn beginReflection(position: vec3f) -> ReflectionStart {
   let eye = mirroredPoint(frame.cameraPosition);
-  let direction = normalize(aim - eye);
+  let clip = look.mirrorViewProjection * vec4f(position, 1.0);
+  var start = ReflectionStart(position, eye, clip, look.mirrorViewProjection * vec4f(eye, 1.0), 0.0);
+  start.travel = mirrorHitDistance(start, vec3f(0.0), clip);
+  return start;
+}
+
+/**
+ * 从水面上的点往旁边走 offset，倒影图里那个方向实际碰到的东西离水面上的点多远。
+ * clip 是走到的点投到倒影图上的齐次坐标。
+ */
+fn mirrorHitDistance(start: ReflectionStart, offset: vec3f, clip: vec4f) -> f32 {
+  let ray = start.position + offset - start.eye;
   let size = vec2f(textureDimensions(mirrorDepth));
-  let pixel = clamp(vec2i(mirrorUv(aim) * size), vec2i(0), vec2i(size) - 1);
+  let pixel = clamp(vec2i(mirrorUv(clip) * size), vec2i(0), vec2i(size) - 1);
   let depth = textureLoad(mirrorDepth, pixel, 0);
-  return distance(eye + direction * mirrorDistance(eye, direction, depth), position);
+  // 相机到碰到的东西是 ray 的几倍。近平面是斜的，不能用平常的换算，从
+  // depth = (eyeClip.z + t·step.z) / (eyeClip.w + t·step.w) 解出来。
+  var times = SKY_DISTANCE / length(ray);
+  if (depth > 0.0) {
+    let step = clip - start.eyeClip;
+    times = min((start.eyeClip.z - depth * start.eyeClip.w) / (depth * step.w - step.z), times);
+  }
+  return distance(start.eye + ray * times, start.position);
 }
 
 struct Reflection {
@@ -45,14 +62,14 @@ struct Reflection {
   distance: f32,
 }
 
-fn traceReflection(position: vec3f, direction: vec3f, level: f32) -> Reflection {
+fn traceReflection(start: ReflectionStart, direction: vec3f, level: f32) -> Reflection {
   // 先按平水面猜距离，再用猜到的点修正两次。
-  let eye = mirroredPoint(frame.cameraPosition);
-  var travel = mirrorHitDistance(position, position + normalize(position - eye) * 0.01);
+  let step = look.mirrorViewProjection * vec4f(direction, 0.0);
+  var travel = start.travel;
   for (var i = 0; i < 2; i++) {
-    travel = mirrorHitDistance(position, position + direction * travel);
+    travel = mirrorHitDistance(start, direction * travel, start.clip + step * travel);
   }
-  let uv = mirrorUv(position + direction * travel);
+  let uv = mirrorUv(start.clip + step * travel);
   // 出了图先接着用边上的颜色：天接着天，铜壁接着铜壁；越往外越糊，离得远了才算没查到。
   let outside = length(max(abs(uv - 0.5) - 0.5, vec2f(0.0)));
   let seen = textureSampleLevel(mirrorColor, linearClamp, uv, level + outside * 12.0).rgb;

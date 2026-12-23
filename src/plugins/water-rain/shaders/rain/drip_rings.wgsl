@@ -27,7 +27,7 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   let offset = quadCorner(vertex) * RING_RADIUS;
   let position = vec3f(drop.position.x + offset.x, frame.waterLevel + 0.015, drop.position.z + offset.y);
   let view = normalize(frame.cameraPosition - position);
-  let light = scatteredLight(position, -view, 0.5) * waterFresnel(view.y, 1.33, 0.0);
+  let light = spriteLight(vertex, position, -view, 0.5) * waterFresnel(view.y, 1.33, 0.0);
   return Ring(frame.viewProjection * vec4f(position, 1.0), offset, light * dripLook.brightness, life);
 }
 
