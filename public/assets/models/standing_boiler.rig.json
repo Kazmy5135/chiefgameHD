@@ -1,0 +1,43 @@
+{
+ "sockets": {
+  "chimney": null,
+  "furnace": null,
+  "rivet_gap_1": null,
+  "rivet_gap_2": null,
+  "rivet_gap_3": null,
+  "rivet_gap_4": null,
+  "rivet_gap_5": null,
+  "rivet_gap_6": null,
+  "rivet_gap_7": null,
+  "rivet_gap_8": null,
+  "rivet_gap_9": null,
+  "rivet_gap_10": null,
+  "rivet_gap_11": null,
+  "rivet_gap_12": null,
+  "rivet_gap_13": null,
+  "rivet_gap_14": null,
+  "rivet_gap_15": null
+ },
+ "layout": {
+  "body": [
+   [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ }
+}

@@ -15,14 +15,18 @@ ARMS = {1: (72, -0.36, 0.92, 24, 7.8, 0.96, 16, 1.2), 2: (42, -0.90, 0.88, 32, 7
 THICK = {"l": 1.03, "r": 0.97}  # 左右粗细略有差别
 RATIO = 2.85                    # 根节比梢节长几倍
 # 眼：(x, y, z, 半径, 朝外偏多少度, 朝上偏多少度)，左半边；头局部坐标
-EYES = [(0.60, -0.24, 1.60, 0.265, 12, -4), (0.99, 0.16, 1.44, 0.170, 30, 8), (1.08, -0.42, 1.36, 0.150, 34, -14), (0.40, 0.25, 2.03, 0.108, 6, 2), (1.44, -0.10, 1.13, 0.115, 52, -2), (1.46, 0.16, 0.78, 0.085, 70, 10)]
-# 头冠五层：哪几层跟哪根骨头，层的铰链高度。下层压上层，铰链在下沿，张开时上沿往外倒
-TIERS = {1: "crown", 2: "crown", 3: "mid", 4: "low", 5: "rim"}
-HINGE = {"mid": 1.46, "low": 0.84, "rim": 0.40}
+EYES = [(0.62, -0.24, 1.5, 0.25, 12, -4), (0.99, 0.16, 1.37, 0.165, 30, 8), (1.08, -0.42, 1.3, 0.145, 34, -14), (0.4, 0.25, 1.98, 0.105, 6, 2), (1.4, -0.1, 1.09, 0.112, 52, -2), (1.42, 0.16, 0.75, 0.083, 70, 10)]
+# 头冠：八道棱（左半边的方位，右半边镜像），上下四层，下层压上层。和 crown.sculta 里各件的参数一致
+RIBS = (0, 44, 88, 134, 180)
+# 层 -> 五道棱上的上沿高度、中间垂下去多少。第 1 层直通尖顶；第 4 层正前面是额甲三片，正后面让给墨囊
+EDGE = {1: ((3.90,) * 5, 0.0), 2: ((3.34, 2.8, 2.62, 2.78, 2.9), 0.2), 3: ((2.68, 2.02, 1.76, 1.94, 2.04), 0.22), 4: ((0, 1.5, 1.22, 1.32, 0), 0.17)}
+TIERS = {1: "crown", 2: "mid", 3: "low", 4: "rim"}      # 哪层跟哪组骨头。铰链在下沿，张开时上沿往外倒；六瓣的方位和转轴没动过
+HINGE = {"mid": 1.62, "low": 1.04, "rim": 0.66}
+PETAL = {"l": {0: 1, 1: 2, 2: 2, 3: 3, 4: 4}, "r": {0: 6, 1: 5, 2: 5, 3: 4, 4: 4}}      # 第 j 块板、第 j 道棱归哪一瓣
 
 
 def crown_r(z):
-    z = np.asarray(z, float); t = np.abs(z - 1.66) / np.where(z > 1.66, 2.0, 2.045) * (1 + 0.16 * np.maximum(0, 1.66 - z)); return 1.56 * np.maximum(0.0004, 1 - t ** np.where(z > 1.66, 2.4, 1.95)) ** np.where(z > 1.66, 0.9, 0.5)
+    z = np.asarray(z, float); return 1.55 * np.maximum(4e-4, 1 - (np.maximum(0, z - 1.45) / 2.57) ** 2.6) ** 0.95 * np.maximum(4e-4, 1 - (np.maximum(0, 1.45 - z) / 2.0) ** 2) ** 0.6
 
 
 # ===== 触腕 =====
@@ -95,6 +99,61 @@ def arm_chain(side, k):
     return Chain(f"arm_{side}{k}", HEAD @ bone_frame(o, o + f, [0, 1, 0]), length, n, RATIO, "head")
 
 
+MOUTH = HEAD @ T(0, -1.03, 1.97) @ R("x", 94)      # 嘴的坐标：+Y 朝外，+Z 朝下，八根嘴骨绕一圈
+JAWS = [f"jaw_{i + 1}" for i in range(8)]
+JAW_SHUT = T(0, -0.12, -0.21) @ R("x", -50)      # 收嘴：每根嘴骨在自己的坐标里往中间收 21 厘米、往里缩 12 厘米，齿往喉咙里折 50 度
+
+
+def mouth_skin(all_in=False):
+    """嘴边的皮和唇跟着八根嘴骨走，收得拢。离嘴远了就全归头。"""
+    inv = np.linalg.inv(MOUTH)
+
+    def fn(P):
+        q = P @ inv[:3, :3].T + inv[:3, 3]; r = np.hypot(q[:, 0], q[:, 2]); w = np.ones(len(P)) if all_in else sstep(0.74, 0.44, r) * sstep(-0.55, -0.10, q[:, 1]); a = np.degrees(np.arctan2(q[:, 0], q[:, 2]))[:, None]
+        near = np.maximum(0, 1 - np.abs((a - (180 - 45 * np.arange(8)) + 180) % 360 - 180) / 45); return ["head", *JAWS], np.concatenate([1 - w[:, None], near * w[:, None]], 1)
+    return fn
+
+
+def feeler_skin(ch):
+    """口须：埋在吻里的那一截和嘴边的皮一起动，张大嘴时根才不会露出来。"""
+    own, mouth = ch.skin(), mouth_skin()
+
+    def fn(P):
+        names, W = own(P); _, M = mouth(P); k = names.index(ch.bones[0]); W = W.copy(); root = W[:, k:k + 1].copy(); W[:, k:k + 1] = root * M[:, :1]; return [*names, *JAWS], np.concatenate([W, root * M[:, 1:]], 1)
+    return fn
+
+
+# 里面两条口须：从鼻梁分出来的粗干，网格和头是一整块（head.sculta 的 trunk），这里只管骨头和权重
+TRUNK_LEN = 2.60
+TRUNK_AT, TRUNK_DIR = np.array([0.125, -0.36, 1.66]), np.array([0.33958, -0.69913, 0.62921])
+
+
+def trunk_r(s):
+    """粗干的半径，s 从根 0 到梢 2.6 米。和 head.sculta 的 trr 同一条式子。"""
+    s = np.asarray(s, float); return 0.018 + 0.212 * np.maximum(1e-4, 1 - np.maximum(0, s) / 2.62) ** 0.85 * (1 - 0.75 * (np.maximum(0, -s) / 0.30) ** 2) * np.clip((2.602 - s) / 0.10, 0.004, 1) ** 0.5
+
+
+def trunk_chain(side):
+    m = np.array([SIDES[side], 1, 1]); return Chain(f"feeler_{side}1", HEAD @ bone_frame(TRUNK_AT * m, (TRUNK_AT + TRUNK_DIR) * m, [0, 0, 1]), TRUNK_LEN, 6, 1.6, "head")
+
+
+def trunk_at(P, side="l", o=0.0):
+    """点在粗干上的位置：(离根多远, 离轴线多远 / 当地半径)。P 是装配坐标；头局部的话 o 给 HEAD_Y。"""
+    M = trunk_chain(side).M; v = np.asarray(P) + [0, o, 0] - M[:3, 3]; s = v @ M[:3, 1]; return s, np.linalg.norm(v - s[:, None] * M[:3, 1], axis=1) / trunk_r(np.clip(s, -0.28, TRUNK_LEN))
+
+
+def head_skin():
+    """头皮：嘴边跟嘴骨，两根粗干跟口须骨，根上一段从鼻梁慢慢过渡过去。"""
+    mouth = mouth_skin(); chs = [trunk_chain(s) for s in SIDES]
+
+    def fn(P):
+        names, W = mouth(P); names = list(names)
+        for sd, ch in zip(SIDES, chs):
+            s, q = trunk_at(P, sd); m = (sstep(1.32, 1.06, q) * sstep(0.18, 0.66, s))[:, None]; C = ch.weights(s); W = np.concatenate([W * (1 - m), C[:, 1:] * m], 1); W[:, :1] += C[:, :1] * m; names += ch.bones
+        return names, W
+    return fn
+
+
 def build():
     """骨骼和摆放。返回 (bones, places, chains)。"""
     bones, pl, chains = [], [], {}; B = lambda n, p, M: bones.append(Bone(n, p, np.asarray(M, float)))
@@ -108,14 +167,13 @@ def build():
         for g, z in HINGE.items():
             a = 60 * i + 30; r = float(crown_r(z)); n = f"crown_{g}_{i + 1}"; B(n, "crown", HEAD @ R("y", a) @ T(0, z, r))
     for k, g in TIERS.items():
-        for i in range(12):
-            if k == 4 and i in (5, 6) or k == 5 and i in (0, 11, 5, 6) or k == 5 and i in (1, 2, 9, 10):      # 正前面让给额甲，正后面让给墨囊
-                continue
-            n = "crown" if g == "crown" else f"crown_{g}_{i // 2 + 1}"; put(f"panel_{k}", HEAD @ R("y", 30 * i + 15), n, "crown", "crown", variant=int(k >= 4 and i in (0, 1, 10, 11)))
-        for i in range(12):
-            if k == 4 and i in (0, 6) or k == 5 and i in (0, 1, 11, 6) or k == 5 and i in (2, 3, 9, 10):
-                continue
-            n = "crown" if g == "crown" else f"crown_{g}_{i // 2 + 1}"; put(f"rib_{k}", HEAD @ R("y", 30 * i), n, "crown", "crown", variant=int(k >= 4 and i in (0, 1, 11)))
+        for s, x in SIDES.items():
+            for j in range(5):
+                n = "crown" if g == "crown" else f"crown_{g}_{PETAL[s][j]}"
+                if j < 4 and not (k == 4 and j in (0, 3)):
+                    put(f"panel_{k}{'abcd'[j]}", HEAD @ S(x, 1, 1), n, "crown", "crown")
+                if not (k == 4 and j in (0, 4)) and (s == "l" or j in (1, 2, 3)):
+                    put(f"rib_{k}{j}", HEAD @ S(x, 1, 1), n, "crown", "crown")
     put("crown_core", HEAD, "head", "crown", "crown", tex=0.12); put("crown_tip", HEAD, "crown", "crown", "crown")
     # ----- 额甲、神经结 -----
     for n, x, z, r in (("brow_m", 0.0, 1.98, 0.18), ("brow_l", 0.95, 1.40, 0.14), ("brow_r", -0.95, 1.40, 0.14)):
@@ -125,28 +183,28 @@ def build():
         put("brow_side", HEAD @ S(x, 1, 1), f"brow_{s}", "crown", "crown", tex=1.3, variant=x)
     m = HEAD @ T(0, 0.88, 1.50) @ R("x", -4); B("nerve", "head", m); put("nerve", m, "nerve", "crown", "head", tex=0.2)
     # ----- 脸 -----
-    put("head", HEAD, "head", tex=1.0)
+    put("head", HEAD, "head", tex=1.0, skin=head_skin())
     for s, x in SIDES.items():
         for i, (ex, ey, ez, r, out, upd) in enumerate(EYES):
             r = r * (1.12 if i < 3 else 1.06)
             m = HEAD @ T(x * ex, ey, ez) @ R("y", x * out) @ R("x", -upd); n = f"eye_{s}{i + 1}"; B(n, "head", m); put("eye_ball", m @ S(r), n, "eyes", tex=0.8, uv_r=0.90 * r, variant=i)
-            for w, a in (("up", -9 if i in (0, 1) else -22), ("low", 34)):
+            for w, a in (("up", -6), ("low", 40)):
                 n = f"eye_{s}{i + 1}_lid_{w}"; B(n, "head", m); put(f"lid_{w}", m @ R("z", x * (17 if i < 2 else 10)) @ R("x", a) @ S(r), n, "eyes", tex=1.0, variant=min(i, 2))
     # ----- 口器 -----
-    mouth = HEAD @ T(0, -1.03, 1.97) @ R("x", 94); put("lip", mouth, "head", tex=1.3); put("throat", mouth @ T(0, -0.10, 0) @ S(0.80), "head", atlas="arm", tex=0.5)
+    mouth = MOUTH; put("lip", mouth, "head", tex=1.3, skin=mouth_skin(True)); put("throat", mouth @ T(0, -0.10, 0) @ S(0.80), "head", atlas="arm", tex=0.5, skin=mouth_skin())
     for i in range(8):
         B(f"jaw_{i + 1}", "head", mouth @ R("y", 180 - 45 * i) @ T(0, -0.02, 0.30))
     for row, (cnt, rad, y, L_, w, lean) in enumerate(((16, 0.305, -0.005, 0.185, 0.19, -64), (12, 0.265, -0.11, 0.14, 0.16, -72))):
         for i in range(cnt):
             a = 360 * (i + 0.5 * row) / cnt; q = 1 + 0.22 * np.sin(i * 2.7 + row); put("tooth", mouth @ R("y", a) @ T(0, y, rad) @ R("x", lean + 5 * np.sin(i * 1.9)) @ S(w * q, L_ * q, w * q), f"jaw_{int(4 - round(a / 45)) % 8 + 1}", "teeth", tex=1.2, variant=i % 2)
     # 口须四条
-    for s, x in SIDES.items():
-        for k, (fx, fy, fz, out) in enumerate(((0.27, -0.80, 1.66, 0.60), (0.33, -1.08, 1.58, 0.95))):
-            d = np.array([x * out, -0.50, 0.62 if k == 0 else 0.35]); ch = Chain(f"feeler_{s}{k + 1}", HEAD @ bone_frame([x * fx, fy, fz], [x * fx, fy, fz] + d, [0, 0, 1]), 1.75 - 0.15 * k, 6, 1.6, "head"); chains[ch.name] = ch
-            put("feeler", ch.M @ S(1.10 - 0.14 * k, ch.len / 1.6, 1.10 - 0.14 * k), ch.bones[0], ch.name, skin=ch.skin())
+    for s, x in SIDES.items():                           # 里面两条的皮在 head 里，外面两条是单独的细须
+        ch = trunk_chain(s); chains[ch.name] = ch
+        d = np.array([x * 0.60, -0.70, 0.40]); ch = Chain(f"feeler_{s}2", HEAD @ bone_frame([x * 0.30, -1.02, 1.36], np.array([x * 0.30, -1.02, 1.36]) + d, [0, 0, 1]), 1.60, 6, 1.6, "head"); chains[ch.name] = ch
+        put("feeler", ch.M @ S(0.96, ch.len / 1.6, 0.96), ch.bones[0], ch.name, skin=feeler_skin(ch))
     # ----- 墨囊、喷管 -----
     m = HEAD @ T(0, 0.60, -1.68) @ R("x", -94); B("sac", "head", m); put("ink_sac", m @ S(1.08), "sac", "sac", "arm", tex=0.7)
-    m = HEAD @ T(0, -1.36, 1.50) @ R("x", 150); B("funnel_01", "head", m); put("funnel_1", m @ S(0.92), "funnel_01", atlas="arm"); m = m @ T(0, 0.22, 0); B("funnel_02", "funnel_01", m); put("funnel_2", m @ S(0.92), "funnel_02", atlas="arm"); B("funnel_tip", "funnel_02", m @ T(0, 0.27, 0))
+    m = HEAD @ T(0, -1.46, 1.50) @ R("x", 150); B("funnel_01", "head", m); put("funnel_1", m @ S(0.92), "funnel_01", atlas="arm"); m = m @ T(0, 0.22, 0); B("funnel_02", "funnel_01", m); put("funnel_2", m @ S(0.92), "funnel_02", atlas="arm"); B("funnel_tip", "funnel_02", m @ T(0, 0.27, 0))
     # ----- 八条腕 -----
     for s in SIDES:
         for k, spec in ARMS.items():
@@ -212,7 +270,6 @@ def sculpt_sucker(P, N):
 
 
 SNOUT = np.array([0, -1.05, 1.95])     # 吻心，头局部
-MUZZLE_RED = lambda P: sstep(1.0, 0.25, np.linalg.norm((P - SNOUT) * [1, 1, 0.8], axis=1))
 
 
 def arm_roots():
@@ -222,45 +279,54 @@ def arm_roots():
 
 
 def sculpt_head(P, N):
-    """头皮：油亮的厚革，平滑，只有几道大褶：眼周一两圈，眉心竖褶，鼻梁和吻上横褶，腮下松垂的肉，腕根一圈红肉领。毛孔交给引擎的近景细节。标记是发红。"""
-    x = np.abs(P[:, 0]); w = fbm(P * 1.6 + 0.4, 2, 31); w2 = fbm(P * 4.5, 2, 32); front = sstep(0.2, 1.1, P[:, 2]); d = 0.026 * w + 0.007 * w2; q = np.full(len(P), 9.0); red = np.zeros(len(P)); amp = np.zeros(len(P)); A = P * [1, 1, 1]; A[:, 0] = x
-    for ex, ey, ez, r, *_ in EYES:                       # 每个点只听离它最近的那只眼的，褶才不会打架
-        e = np.linalg.norm(A - np.array([ex, ey, ez]), axis=1) / r; m = e < q; q[m] = e[m]; amp[m] = r; red = np.maximum(red, sstep(1.70, 1.05, e))
-    d += amp * 0.13 * folds(q * 1.05 + 0.35 * w + 0.20, 0.10) * np.exp(-((q - 1.75) / 0.45) ** 2)
-    far = sstep(1.5, 2.3, q); mz = MUZZLE_RED(P) * front; ax = P[:, 1] * 0.8 - P[:, 2] * 0.35; nose = sstep(0.42, 0.16, x) * front * sstep(-1.6, -0.9, P[:, 1]) * sstep(0.0, -0.35, P[:, 1])
-    cross = np.maximum(nose, 0.6 * mz) * sstep(1.2, 1.7, q); d += 0.016 * folds(ax * 5.0 + 0.45 * w + 1.8 * x * x, 0.15) * cross
-    brow = np.exp(-(x / 0.16) ** 2) * front * sstep(-0.12, 0.10, P[:, 1]); d += 0.030 * folds(P[:, 0] * 5.2 + 0.25 * w, 0.2) * brow
-    low = sstep(-0.35, -1.0, P[:, 1]) * (1 - mz); az = np.arctan2(P[:, 0], P[:, 2]); d += 0.026 * folds(P[:, 1] * 2.6 + 0.6 * w + 0.25 * np.sin(2.3 * az), 0.15) * low
-    for o, f in arm_roots():                             # 腕根：外翻的一圈肉领，领外一道深沟
-        v = A - o; t = v @ f; rad = np.linalg.norm(v - t[:, None] * f, axis=1); near = sstep(-0.05, 0.12, t) * sstep(0.62, 0.45, t); d += near * (0.030 * np.exp(-((t - 0.36) / 0.07) ** 2) - 0.030 * np.exp(-((t - 0.22) / 0.05) ** 2)) * sstep(0.62, 0.50, rad); red = np.maximum(red, 0.55 * sstep(0.27, 0.36, t) * sstep(0.56, 0.48, rad))
-    lea = soft.soft_folds(2.1 * fbm(P * [1.3, 3.0, 1.3] + 0.25 * w[:, None], 2, 35), 1.6); d += 0.015 * lea * sstep(1.3, 2.0, q) * (1 - mz)      # 额头、腮帮的横皱：宽而软
-    ear = np.linalg.norm((A - [1.36, 0.49, 0.53]) * [1, 1.2, 1.3], axis=1); red = np.maximum(red, 0.9 * sstep(0.34, 0.16, ear))
-    vein = ridge(fbm(P * 1.6 + 0.2 * w[:, None], 2, 33), 0.05) * sstep(0.05, 0.35, fbm(P * 1.1, 2, 34)) * far * (1 - front); d += 0.010 * vein + 0.0018 * fbm(P * 18, 2, 37)
-    return d, 0.04 + 0.55 * mz + 0.75 * red + 0.04 * w2
+    """头皮：干硬的厚革，接近甲。褶子有方向：离眼窝、腕根、粗干等远的一道道线，自然就绕着眼窝转、顺着鼻梁两侧往下走；粗干上是横褶。没有鼓包。标记是发红，只在嘴边和口须梢。"""
+    x = np.abs(P[:, 0]); A = P.copy(); A[:, 0] = x; w = fbm(P * 1.6 + 0.4, 2, 31); w2 = fbm(P * 4.5, 2, 32); w3 = fbm(P * 11, 2, 36); front = sstep(0.2, 1.1, P[:, 2]); red = np.zeros(len(P)); K = 14.0; acc = np.zeros(len(P)); eye = np.full(len(P), 9.0)
+    for i, (ex, ey, ez, r, *_) in enumerate(EYES):       # 离最近的眼窝沿多远（米），几只眼平滑地并成一片
+        e = np.linalg.norm(A - np.array([ex, ey, ez]), axis=1) - r * (1.12 if i < 3 else 1.06); acc += np.exp(-K * np.clip(e, -0.3, 3)); eye = np.minimum(eye, e); red = np.maximum(red, 0.16 * sstep(0.05, 0.0, e))
+    arm = np.full(len(P), 9.0)
+    for o, f in arm_roots():
+        v = A - o; t = v @ f; q = np.linalg.norm(v - t[:, None] * f, axis=1) - 0.34 + 0.25 * np.maximum(0, -t); arm = np.minimum(arm, q); acc += 0.8 * np.exp(-K * np.clip(q, -0.3, 3))
+    s, q = trunk_at(A, "l", HEAD_Y); tr = (q - 1) * trunk_r(np.clip(s, 0, 2.6)) + 0.6 * np.maximum(0, -0.05 - s); on = sstep(1.45, 1.06, q) * sstep(-0.12, 0.10, s); acc += np.exp(-K * np.clip(tr, -0.3, 3)) * sstep(1.2, 0.8, s)
+    D = -np.log(np.maximum(acc, 1e-9)) / K; off = 1 - on; env = np.maximum(sstep(0.07, 0.13, eye), sstep(1.0, 0.0, off)) * sstep(0.70, 0.30, D) * off
+    rim = sstep(0.03, 0.09, eye); env *= sstep(-0.17, -0.04, arm); by = sstep(0.32, 0.02, arm); env *= 1 - 0.55 * by; ph = D / 0.092 + (0.32 + 0.75 * by) * w + (0.16 + 0.25 * by) * w2; deep = 0.35 + 0.65 * sstep(-0.35, 0.35, fbm(P * [2.6, 2.6, 2.6] + 3.1, 2, 38)); d = 0.004 * w + 0.003 * w2 + env * deep * (0.034 * folds(ph, 0.35) + 0.010 * folds(ph * 2.7 + 0.5 * w2, 0.35))
+    d += 0.010 * np.exp(-((eye - 0.075) / 0.035) ** 2) - 0.016 * np.exp(-((eye - 0.135) / 0.022) ** 2) * sstep(-0.3, 0.3, w2 + 0.1)      # 眼窝那圈厚边，外面跟一道沟
+    top = 0.40 + 0.60 * sstep(-0.35, 0.45, N[:, 2]); rs = trunk_r(np.clip(s, 0, 2.6)); cyc = np.interp(s, *TRUNK_RINGS); amp = np.clip(rs / 0.20, 0.25, 1)
+    gap = sstep(-0.30, 0.25, fbm(P * [4.0, 4.0, 4.0] + 5.7, 2, 39)); ring = folds(cyc + 0.55 * w + 0.35 * w2 + 0.10 * w3, 0.62) * (0.15 + 0.85 * gap); half = folds(cyc * 2 + 0.7 * w + 0.6 * w2 + 0.4, 0.55) * (1 - gap)
+    long = ridge(fbm(np.stack([P[:, 0] * 7, s * 1.3, P[:, 2] * 7], 1), 2, 45), 0.10); d += on * amp * (top * (0.022 * ring + 0.013 * half) + 0.010 * w2 + 0.004 * w3 - 0.006 * long)      # 横褶有断有续、疏密不一，夹几条竖裂，像老皮不像软管
+    bridge = np.exp(-(x / 0.20) ** 2) * front * sstep(-0.42, -0.25, P[:, 1]) * sstep(0.22, 0.0, P[:, 1]) * (1 - on); d += 0.022 * folds(P[:, 1] / 0.085 - 2.2 * x * x / 0.085 * 0.8 + 0.4 * w, 0.4) * bridge      # 鼻梁顶上几道横褶，往下接粗干
+    mid = np.exp(-(x / 0.18) ** 2) * front * sstep(0.02, 0.20, P[:, 1]); d += 0.024 * folds(P[:, 0] / 0.105 + 0.3 * w, 0.35) * mid                          # 眉心竖褶
+    az = np.arctan2(P[:, 0], P[:, 2]); low = sstep(-0.55, -1.0, P[:, 1]) * off * sstep(0.2, 0.5, D); d += 0.018 * folds(P[:, 1] * 3.4 + 0.6 * w + 0.25 * np.sin(2.3 * az), 0.3) * low
+    c = worley(P * 17 + 0.6 * w2[:, None], 40); d += 0.0060 * (sstep(0.0, 0.20, c[:, 1]) - 1) * (0.4 + 0.6 * sstep(-0.2, 0.3, w)) * rim + 0.0016 * w3 * rim                 # 皮革的细龟裂
+    mz = sstep(0.66, 0.40, np.linalg.norm(P - SNOUT, axis=1)) * front * off; ear = np.linalg.norm((A - [1.36, 0.49, 0.53]) * [1, 1.2, 1.3], axis=1); red = np.maximum(red, 0.7 * sstep(0.34, 0.16, ear)); red = np.maximum(red, on * (0.40 * sstep(0.8, 2.4, s) + 0.25 * sstep(0.1, -0.6, N[:, 2]) * sstep(0.4, 0.8, s)))
+    up = sstep(0.30, 0.62, P[:, 1]) * sstep(0.10, 0.22, eye) * sstep(0.45, 0.65, ear); g = np.arctan2(x, P[:, 2])      # 甲上的棱接着往下走，在额头和太阳穴的皮上隆成几道，走到眉骨才散
+    for c, a in ((0.36, 0.7), (0.77, 1.0), (1.12, 0.7), (1.50, 0.8)):
+        k = (g - c - 0.10 * (0.8 - P[:, 1])) / 0.055; d += up * a * (0.040 * np.exp(-k ** 2) - 0.014 * np.exp(-((np.abs(k) - 2.0) / 0.8) ** 2))
+    return d, 0.04 + 0.85 * mz + 0.75 * red + 0.04 * w2
 
 
-CROWN_TOP = {1: 3.50, 2: 3.12, 3: 2.57, 4: 1.78, 5: 1.10}
+_s = np.linspace(0, TRUNK_LEN, 400)
+TRUNK_RINGS = (_s, np.concatenate([[0], np.cumsum(np.diff(_s) / np.maximum(0.055, 0.68 * trunk_r(_s[1:])))]))      # 横褶的疏密跟着粗细走
 
 
-def sculpt_shell(seed, tier=0, rib=False):
+def sculpt_shell(seed, tier=0, j=0, rib=False):
     """头冠的甲、棱、额甲（真实尺寸）：像磨旧的牛角。大面敲打过似的缓坑，细细的竖纹；上沿和棱脊磨亮，甲的上沿往下裂几道豁口。标记是磨亮处，只给预览看。"""
     def fn(P, N):
-        a = np.arctan2(P[:, 0], P[:, 2]); r = np.hypot(P[:, 0], P[:, 2]); face = N[:, 0] * np.sin(a) + N[:, 2] * np.cos(a); out = sstep(0.0, 0.35, face + 0.5 * N[:, 1] * np.sign(P[:, 1] - 1.66)); o = P + seed * 7.7 + 0.31; warp = fbm(o * 1.5, 3, 41); u = a * r; z = np.full(len(P), seed + 0.41)
+        a = np.arctan2(P[:, 0], P[:, 2]); r = np.hypot(P[:, 0], P[:, 2]); face = N[:, 0] * np.sin(a) + N[:, 2] * np.cos(a); out = sstep(0.0, 0.35, face + 0.5 * N[:, 1] * np.sign(P[:, 1] - 1.45)); o = P + seed * 7.7 + 0.31; warp = fbm(o * 1.5, 3, 41); u = a * r; z = np.full(len(P), seed + 0.41)
         lump = fbm(o * 2.4, 2, 42); grain = fbm(np.stack([u * 26 + 1.2 * warp, P[:, 1] * 2.0, z], 1), 3, 49); d = 0.018 * lump + 0.016 * fbm(o * 4.5, 2, 43) + 0.0030 * fbm(o * 12, 2, 44) + 0.0014 * grain; tint = 0.07 + 0.05 * lump + 0.03 * grain
         thin = np.abs(face) < 0.45; wid = 0.030; ed = soft.edge_dist(P, thin) / wid + 0.30 * fbm(P * 7, 2, 52); rim = sstep(1.3, 0.5, ed); d = d * (1 - 0.6 * rim) + wid * 0.12 * (np.exp(-((ed - 0.8) / 0.5) ** 2) - 0.8 * np.exp(-((ed - 2.0) / 0.5) ** 2))
-        if tier > 1 and not rib:                             # 上沿往下的豁口：中间一长两短，每片甲同一个网格，靠 k 错开
-            k = a / 0.27; top = CROWN_TOP[tier] - 0.17 * (1 - np.abs(np.clip(k, -1, 1)) ** 1.8) + 0.03; s = top - P[:, 1]
-            for i, (c, L) in enumerate(((0.02, 0.17), (0.22, 0.09), (-0.34, 0.07))):
-                c = c + 0.10 * np.sin(seed * 3 + i); w = 0.016 * np.clip(1 - s / L, 0, 1); g = np.exp(-((u - c * 0.27 * r - 0.02 * warp) / (w + 0.004)) ** 2) * sstep(L, L * 0.6, s); d -= 0.032 * g; tint += 0.20 * g
+        if tier > 1 and not rib:                             # 上沿往下的豁口：一长一短，不多
+            a0, a1 = np.radians(RIBS[j:j + 2]); h = (a1 - a0) / 2; k = np.clip((a - a0) / h - 1, -1, 1); (t, sag) = EDGE[tier]; top = t[j] + (t[j + 1] - t[j]) * (k + 1) / 2 - sag * (1 - np.abs(k) ** 1.7); s = top - P[:, 1]
+            for i, (c, L) in enumerate(((0.10, 0.20), (-0.42, 0.10))):
+                c = c + 0.30 * np.sin(seed * 3 + 2 * i + j); w = 0.016 * np.clip(1 - s / L, 0, 1); g = np.exp(-(((k - c) * h * r - 0.02 * warp) / (w + 0.004)) ** 2) * sstep(L, L * 0.6, s); d -= 0.032 * g; tint += 0.20 * g
         if rib or not tier:                              # 棱脊磨亮
-            crest = np.exp(-(u / 0.022) ** 2) if rib or seed < 25 else 0.0; tint = tint + 0.30 * crest * (0.6 + warp)
+            crest = np.exp(-((a - (np.radians(RIBS[j]) if rib else 0)) * r / 0.022) ** 2) if rib or seed < 25 else 0.0; tint = tint + 0.30 * crest * (0.6 + warp)
         return out * d, np.clip(tint + rim * (0.34 + 0.5 * warp), 0, 1) * (0.35 + 0.65 * out)
     return fn
 
 
 def sculpt_rim(P, N):
     """眼眶、眼皮（单位尺寸）：绷紧的一圈皮，内沿发红。"""
-    r = np.hypot(P[:, 0], P[:, 1]); w = fbm(P * 1.6, 3, 51); return 0.030 * folds(r * 3.0 + 0.5 * w, 0.25) + 0.035 * w, 0.25 + 0.65 * sstep(1.30, 0.95, r) + 0.1 * w
+    r = np.hypot(P[:, 0], P[:, 1]); w = fbm(P * 1.6, 3, 51); return 0.012 * folds(r * 3.0 + 0.5 * w, 0.25) + 0.010 * w, 0.12 + 0.30 * sstep(1.30, 0.95, r) + 0.08 * w
 
 
 def sculpt_tube(rad, ring, amp):
@@ -294,8 +360,8 @@ def sculpt_nerve(P, N):
 
 # 部件 -> (高模边长，雕刻函数)。甲、吸盘、眼眶、齿按单位尺寸画，边长也是单位尺寸
 SCULPT = {"arm_core_near": (0.022, sculpt_core), "arm_core_far": (0.022, sculpt_core), "stump_near": (0.045, sculpt_stump), "stump_far": (0.045, sculpt_stump), "arm_sucker": (0.07, sculpt_sucker), **{f"arm_plate_{c}": (0.050, sculpt_plate(i + 1.0)) for i, c in enumerate(PLATES)},
-          "head": (0.0245, sculpt_head), **{f"panel_{k}": (0.0170, sculpt_shell(k * 1.7, k)) for k in TIERS}, **{f"rib_{k}": (0.0160, sculpt_shell(k * 2.3 + 9, k, rib=True)) for k in TIERS}, "brow_mid": (0.016, sculpt_shell(23.0)), "brow_side": (0.016, sculpt_shell(29.0)), "crown_tip": (0.012, sculpt_shell(31.0)),
-          "crown_core": (0.08, sculpt_core2), "nerve": (0.02, sculpt_nerve), "lid_up": (0.09, sculpt_rim), "lid_low": (0.09, sculpt_rim), "feeler": (0.014, sculpt_tube(0.08, 0.55, 0.022)), "funnel_1": (0.018, sculpt_tube(0.19, 0.20, 0.04)),
+          "head": (0.0150, sculpt_head), **{f"panel_{k}{c}": (0.0245, sculpt_shell(k * 1.7 + 0.37 * j, k, j)) for k in TIERS for j, c in enumerate("abcd") if not (k == 4 and j in (0, 3))}, **{f"rib_{k}{j}": (0.0220, sculpt_shell(k * 2.3 + 9 + 0.41 * j, k, j, rib=True)) for k in TIERS for j in range(5) if not (k == 4 and j in (0, 4))}, "brow_mid": (0.016, sculpt_shell(23.0)), "brow_side": (0.016, sculpt_shell(29.0)), "crown_tip": (0.012, sculpt_shell(31.0)),
+          "crown_core": (0.08, sculpt_core2), "nerve": (0.02, sculpt_nerve), "lid_up": (0.09, sculpt_rim), "lid_low": (0.09, sculpt_rim), "feeler": (0.014, sculpt_tube(0.08, 0.80, 0.070)), "funnel_1": (0.018, sculpt_tube(0.19, 0.20, 0.04)),
           "funnel_2": (0.018, sculpt_tube(0.17, 0.20, 0.04)), "lip": (0.016, sculpt_lip), "throat": (0.034, sculpt_tube(0.30, 0.30, 0.03)), "ink_sac": (0.022, sculpt_sac), "tooth": (0.05, sculpt_tooth)}
 
 
@@ -313,7 +379,24 @@ def tube_uv(V, F):
     return V[F.reshape(-1)[i]], inv.reshape(-1, 3), uv[i]
 
 
+def head_uv(V, F, uv):
+    """头的展开：离了鼻梁的粗干单独绕一圈铺平，缝在背面；每个眼窝的坑正对着投平，自成一块；其余照自动展开。"""
+    area = lambda p: ((p[:, 1, 0] - p[:, 0, 0]) * (p[:, 2, 1] - p[:, 0, 1]) - (p[:, 1, 1] - p[:, 0, 1]) * (p[:, 2, 0] - p[:, 0, 0])).sum()
+    M = np.linalg.inv(T(0, -HEAD_Y, 0) @ trunk_chain("l").M); L = V @ M[:3, :3].T + M[:3, 3]; q = np.hypot(L[:, 0], L[:, 2]) / trunk_r(np.clip(L[:, 1], 0, TRUNK_LEN)); on = ((L[:, 1] > 0.72) & (q < 1.12))[F].all(1)
+    c = L[F[on]]; mid = c.mean(1); a0 = np.arctan2(mid[:, 0], mid[:, 2])[:, None]; th = a0 + (np.arctan2(c[..., 0], c[..., 2]) - a0 + np.pi) % (2 * np.pi) - np.pi; new = [(on, np.stack([c[..., 1] + 40, th * trunk_r(c[..., 1])], -1))]; free = ~on
+    for i, (x, y, z, r, out, upd) in enumerate(EYES):
+        r *= 1.12 if i < 3 else 1.06; m = np.linalg.inv(T(x, y, z) @ R("y", out) @ R("x", -upd)); L = V @ m[:3, :3].T + m[:3, 3]; on = ((np.hypot(L[:, 0], L[:, 1]) < 1.30 * r) & (L[:, 2] > 0) & (L[:, 2] < 1.5 * r))[F].all(1) & free; free &= ~on
+        if on.any():
+            new.append((on, L[F[on]][..., :2] + [60 + 5 * i, 0]))
+    all_ = uv[F].copy()
+    for on, p in new:
+        p[..., 1] *= np.sign(area(p)) * np.sign(area(uv[F])); all_[on] = p
+    all_ = all_.reshape(-1, 2); _, i, inv = np.unique(np.concatenate([F.reshape(-1, 1), np.round(all_ * 1e5)], 1), axis=0, return_index=True, return_inverse=True)
+    return V[F.reshape(-1)[i]], inv.reshape(-1, 3), all_[i]
+
+
 def prepare(parts):
+    f, i, prims, L = parts["head_half"]["lo"]; parts["head_half"]["lo"] = (f, i, [(m, *head_uv(V, F, uv)) for m, V, F, uv in prims], L)
     parts["head"] = {q: (h[0], h[1], soft.mirror_join(h[2]), h[3]) for q, h in parts.pop("head_half").items()}
     for n in ("arm_core_near", "arm_core_far"):
         f, i, prims, L = parts[n]["lo"]; parts[n]["lo"] = (f, i, [(m, *tube_uv(V, F)) for m, V, F, _ in prims], L)
@@ -332,9 +415,9 @@ def make():
             q.part += "~"
         seen.add(k)
     pose = {k: hang(chains, bones, **v) for k, v in POSES.items()}; H = lambda *p: HEAD @ T(*p)
-    sockets = {"mouth": ("head", H(0, -1.03, 2.05) @ R("x", 94)), "funnel": ("funnel_tip", [b.M for b in bones if b.name == "funnel_tip"][0]), "sac": ("sac", [b.M for b in bones if b.name == "sac"][0]), "nerve": ("nerve", H(0, 0.93, 1.80)), "crown_top": ("crown", H(0, 3.73, 0))}
+    sockets = {"mouth": ("head", H(0, -1.03, 2.05) @ R("x", 94)), "funnel": ("funnel_tip", [b.M for b in bones if b.name == "funnel_tip"][0]), "sac": ("sac", [b.M for b in bones if b.name == "sac"][0]), "nerve": ("nerve", H(0, 0.93, 1.80)), "crown_top": ("crown", H(0, 4.02, 0))}
     notes = {"chains": {c.name: [*c.bones, f"{c.name}_tip"] for c in chains.values()}, "bend_limit": {"joint": 35, "last5": 60}, "sever": {n: [chains[n].bones[2], chains[n].bones[3]] for n in chains if n[-1] in "34"},
-             "eyes": {f"eye_{s}{i + 1}": [f"eye_{s}{i + 1}_lid_up", f"eye_{s}{i + 1}_lid_low"] for s in SIDES for i in range(len(EYES))}, "hang_root": 3.0}
+             "eyes": {f"eye_{s}{i + 1}": [f"eye_{s}{i + 1}_lid_up", f"eye_{s}{i + 1}_lid_low"] for s in SIDES for i in range(len(EYES))}, "hang_root": 3.0, "mouth_shut": {"bones": JAWS, "local": JAW_SHUT.round(5).tolist(), "clip": "king_ref_hang"}}
     return Asset("eaves_king", bones, pl, prepare=prepare, sockets=sockets, rig_notes=notes, clips={k: (4.0, 15, f) for k, f in pose.items()}, cage=0.05, micro=0.03, lods=(0.45, 0.18, 0.06), lod_err=(0.012, 0.035, 0.09))
 
 
@@ -377,10 +460,15 @@ def trace4():
     return out
 
 
-POSES = {"king_ref_stand": dict(arms=POSE9, drop=0.5), "king_ref_hang": dict(arms=trace4(), body=HANG_TILT, fit="cut")}
+POSES = {"king_ref_stand": dict(arms=POSE9, drop=0.5), "king_ref_hang": dict(arms=trace4(), body=HANG_TILT, fit="cut", shut=True)}
 
 
-def hang(chains, bones, arms, body=(0, 0, 0), sway=2.5, fit=True, drop=0.0):
+# 口须摆法：[张嘴, 收嘴][里, 外]，头局部坐标，左半边。张嘴时两根粗干左右分开框住嘴；收嘴时并拢垂在嘴前面，过了嘴才分开
+FEEL = [[[(.22, -.55, 1.84), (.40, -.80, 1.99), (.50, -1.10, 2.04), (.49, -1.45, 2.02), (.54, -1.80, 2.03), (.44, -2.15, 2.10), (.49, -2.55, 2.06)], [(.62, -1.26, 1.62), (.84, -1.48, 1.95), (.96, -1.78, 2.12), (.86, -2.10, 2.22), (.94, -2.42, 2.16)]],
+        [[(.150, -.60, 1.88), (.160, -.84, 1.99), (.160, -1.12, 2.02), (.190, -1.42, 2.00), (.32, -1.78, 1.95), (.43, -2.12, 1.92), (.37, -2.65, 1.88)], [(.34, -1.30, 1.46), (.38, -1.58, 1.58), (.42, -1.85, 1.64), (.45, -2.10, 1.64), (.36, -2.40, 1.60)]]]
+
+
+def hang(chains, bones, arms, body=(0, 0, 0), sway=2.5, fit=True, drop=0.0, shut=False):
     """八条腕各顺着一条曲线，外加一点点从根传到梢的晃动。返回给 clips 用的函数。曲线按 root 在原点写。"""
     rest = {b.name: b.M for b in bones}; par = {b.name: b.parent for b in bones}; loc = {}; hang.info = {}; B = T(0, -drop, 0) @ tilt(body)
     for n, pts in arms.items():
@@ -389,9 +477,13 @@ def hang(chains, bones, arms, body=(0, 0, 0), sway=2.5, fit=True, drop=0.0):
             loc[b] = np.linalg.inv(up) @ m; up = m
     for s, x in SIDES.items():
         for k in (1, 2):
-            ch = chains[f"feeler_{s}{k}"]; r0 = ch.M[:3, 3] + 0.30 * ch.M[:3, 1]; e = (.00, -.08, -.16, -.06) if k == 1 else (.12, .20, .10, .24); q = [ch.M[:3, 3], r0, *[r0 + [x * h, v, w] for h, v, w in zip(e, (-.34, -.70, -1.06, -1.40), (.20, .16, .28, .22))]]; Ms, _, _ = soft.follow(ch, q, ch.M[:3, 2]); up = rest["head"]
+            ch = chains[f"feeler_{s}{k}"]; q = [ch.M[:3, 3], *[np.array([x * h, HEAD_Y + v, w]) for h, v, w in FEEL[shut][k - 1]]]
+            Ms, _, _ = soft.follow(ch, q, ch.M[:3, 2]); up = rest["head"]
             for b, m in zip(ch.bones, Ms):
                 loc[b] = np.linalg.inv(up) @ m; up = m
+
+    if shut:
+        loc.update({n: np.linalg.inv(rest["head"]) @ rest[n] @ JAW_SHUT for n in JAWS})
 
     def fn(t):
         o = {n: m for n, m in loc.items()}; w = 2 * np.pi * t / 4.0
@@ -415,7 +507,7 @@ def compare(k):
     x0, y0, x1, y1 = 700, 150, 2000, 950; k.save(k.ROOT / "review/eaves_king_vs_ref_04.jpg", k.side(r[y0:y1, x0:x1], im[y0:y1, x0:x1]))
 
 
-BUDGET_MB = 45                  # Boss 十二米、三套贴图；网格 21 MB 里 16.5 万三角的蒙皮数据占大头
+BUDGET_MB = 48                  # 导入引擎后的整包上限：Boss 48 MB
 VIEW = dict(at=(0, 3.9, 0), dist=24, h=4.5, fov=28, r=9)
 
 
