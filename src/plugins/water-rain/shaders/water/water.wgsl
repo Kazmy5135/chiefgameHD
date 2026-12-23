@@ -47,7 +47,7 @@ fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32) -> Re
     let tilted = rippleNormal(slope + away * offset * 2.0 * deviation);
     var direction = reflect(-view, tilted);
     direction = normalize(vec3f(direction.x, max(direction.y, 0.015), direction.z));
-    let hit = traceReflection(position, direction, log2(1.0 + deviation * 90.0 / f32(look.reflectionTaps)));
+    let hit = traceReflection(position, direction, log2(1.0 + deviation * 45.0 / f32(look.reflectionTaps)));
     color += hit.color * weight;
     unseen += vec4f(direction, 1.0) * hit.missing * weight;
     distance += hit.distance * weight;
@@ -95,7 +95,7 @@ fn rainFroth(position: vec2f, footprint: Footprint) -> f32 {
   // 远处一个像素里有好多朵，看不出单朵，只剩一条条深浅不匀的白。
   let bands = textureSampleLevel(wetDetail, linearRepeat, position / vec2f(7.3, 4.1) + frame.time * 0.05, 2.0).a;
   let blur = smoothstep(0.06, 0.3, max(length(footprint.dx), length(footprint.dy)));
-  return mix(froth * 0.3, 0.1 + 0.45 * smoothstep(0.35, 0.75, bands), blur) * look.rainFroth;
+  return mix(froth * 0.12, 0.02 + 0.4 * smoothstep(0.55, 0.95, bands), blur) * look.rainFroth;
 }
 
 /** 浮沫盖住多少：零散漂着的、冒泡处推出来的、贴着东西的。 */
@@ -121,7 +121,7 @@ fn sprayCover(position: vec2f, cosine: f32, rain: f32) -> f32 {
   let wisps = textureSampleLevel(wetDetail, linearRepeat, (position - drift) / 13.0, 1.0).a;
   let thickness = -log(1.0 - min(look.spray, 0.99)) * rain * rain * (0.4 + 1.2 * wisps);
   // 水雾是一蓬一蓬的，贴着水看也能从缝里看到倒影，所以斜角封顶，不会整片盖满。
-  return 1.0 - exp(-thickness / (cosine + 0.3));
+  return 1.0 - exp(-thickness / (cosine + 0.15));
 }
 
 /** 倒影在相机移动时的走法和水面本身不同：它像是藏在水下同样深的地方。取看得更重的那个。 */

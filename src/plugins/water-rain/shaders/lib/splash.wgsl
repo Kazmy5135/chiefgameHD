@@ -41,7 +41,7 @@ fn splashForm(kind: u32, chance: f32) -> u32 {
   if (chance < 0.07) {
     return FORM_CROWN;
   }
-  return select(FORM_PIT, FORM_BURST, chance < 0.3);
+  return select(FORM_PIT, FORM_BURST, chance < 0.5);
 }
 
 /** 离线段多远（x），最近处在线段的几成（y）。 */
@@ -80,7 +80,7 @@ fn sprayCoverage(point: vec2f, shape: SplashShape, spray: Spray) -> f32 {
     let far = vec2f(cos(angle), sin(angle) * shape.tilt) * spray.reach * (0.2 + 0.8 * chance.y);
     let high = spray.lift * (0.15 + 0.85 * chance.w * chance.w);
     let head = sprayPoint(far, high, flight, shape.lean);
-    let tail = sprayPoint(far, high, max(flight - 0.16, 0.0), shape.lean);
+    let tail = sprayPoint(far, high, max(flight - 0.02 - 0.09 * chance.z, 0.0), shape.lean);
     let nearest = segmentDistance(point, tail, head);
     let width = spray.width * (0.5 + 0.9 * other.y * other.y) * (0.35 + 0.65 * nearest.y);
     coverage = max(coverage, strokeCoverage(nearest.x, width, shape.soft) * (1.0 - flight * flight));
@@ -168,9 +168,9 @@ fn mistCoverage(point: vec2f, shape: SplashShape) -> f32 {
 fn splashCoverage(point: vec2f, shape: SplashShape) -> f32 {
   switch (shape.form) {
     case FORM_PIT: { return pitCoverage(point, shape); }
-    case FORM_BURST: { return sprayCoverage(point, shape, Spray(16u, 0.85, 0.75, 0.028)); }
+    case FORM_BURST: { return sprayCoverage(point, shape, Spray(20u, 0.9, 0.65, 0.017)); }
     case FORM_SPARK: {
-      let drops = sprayCoverage(point, shape, Spray(9u, 0.95, 0.35, 0.018));
+      let drops = sprayCoverage(point, shape, Spray(10u, 0.95, 0.35, 0.013));
       return max(drops, mistCoverage(point, shape) * 0.22);
     }
     case FORM_CROWN: { return crownCoverage(point, shape); }

@@ -11,7 +11,7 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   }
   let kind = select(SPLASH_WOOD, SPLASH_WATER, heightAboveWater(drop.position) < 0.02);
   let chance = random2(drop.seed, 9u);
-  let size = dripLook.splashSize * exp2(mix(-1.2, 0.8, chance.x * chance.x)) * (0.7 + 0.5 * drop.flow);
+  let size = dripLook.splashSize * exp2(mix(-1.2, 0.8, chance.x * chance.x)) * (0.7 + 0.9 * drop.flow);
   if (size < pixelWidth(drop.position) * 2.0) {
     return hiddenSplash();
   }

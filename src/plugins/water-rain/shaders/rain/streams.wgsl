@@ -50,7 +50,7 @@ fn beadCoverage(place: f32, center: f32, left: f32, sinceBreak: f32, width: f32,
   let queue = left * 30.0;
   let cell = i32(floor(queue));
   let chance = random4(bitcast<u32>(cell), seed + 7u);
-  if (chance.x > 0.95 - 1.1 * sinceBreak) {
+  if (chance.x > 0.95 - 0.6 * sinceBreak) {
     return 0.0;
   }
   let along = (fract(queue) - 0.3 - 0.4 * chance.y) / (0.12 + 0.18 * chance.z);
@@ -75,11 +75,11 @@ fn fragmentMain(stream: Stream) -> @location(0) vec4f {
     let center = (sway * (0.8 + 1.2 * t) + (chance.w - 0.5) * 0.4) * dripLook.streamWidth;
     // 同样多的水，越快越细。
     let pulse = wander(left * 11.0, seed + 2u);
-    let thickness = dripLook.width * (0.4 + 1.4 * chance.x * chance.x) * (0.5 + pulse) * sqrt(stream.flow) / sqrt(1.0 + 3.0 * t);
+    let thickness = dripLook.width * (0.4 + 1.4 * chance.x * chance.x) * (0.5 + pulse) * sqrt(stream.flow) / sqrt(1.0 + 1.5 * t);
     let drawn = max(thickness, stream.pixel * 0.6);
     let across = abs(stream.place.x - center) / drawn;
     // 每条在自己的高度断开；水越少断得越早。
-    let sinceBreak = t - (0.1 + 0.55 * chance.y) * smoothstep(0.0, 0.5, stream.flow) - 0.12 * (pulse - 0.5);
+    let sinceBreak = t - (0.2 + 0.6 * chance.y) * smoothstep(0.0, 0.5, stream.flow) - 0.12 * (pulse - 0.5);
     let joined = 1.0 - smoothstep(-0.05, 0.05, sinceBreak);
     let strand = smoothstep(1.0, 0.55, across) * joined * thickness / drawn;
     let beads = beadCoverage(stream.place.x, center, left, max(sinceBreak, 0.0), thickness * 1.3, stream.pixel, seed) * (1.0 - joined);

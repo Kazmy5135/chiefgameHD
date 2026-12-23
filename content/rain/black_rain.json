@@ -27,13 +27,13 @@
   "splashes": {
     "radius": 18,
     "metal": 0.1,
-    "wood": 0.13,
-    "water": 0.105,
-    "brightness": 2.4
+    "wood": 0.11,
+    "water": 0.12,
+    "brightness": 3
   },
   "drips": {
     "minimumDrop": 0.8,
-    "width": 0.014,
+    "width": 0.017,
     "rate": 2.6,
     "brightness": 3.2,
     "falls": {

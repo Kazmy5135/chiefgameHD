@@ -61,5 +61,7 @@ fn traceReflection(position: vec3f, direction: vec3f, level: f32) -> Reflection 
 
 /** 倒影图外面是什么：查那个方向的平均亮度。封闭的筒里是铜壁，露天是天，不能一律补天空。 */
 fn unseenReflection(position: vec3f, direction: vec3f) -> vec3f {
-  return sampleIrradiance(position, direction);
+  // 辐照度体一格一米多，贴着墙取会混进墙外的天光；往镜头这边和往上挪半格，那里一定是空的。
+  let toEye = normalize(frame.cameraPosition.xz - position.xz + vec2f(1e-4, 0.0));
+  return sampleIrradiance(position + vec3f(toEye.x, 1.0, toEye.y) * 0.8, direction);
 }

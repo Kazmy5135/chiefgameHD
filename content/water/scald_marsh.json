@@ -1,8 +1,8 @@
 {
   "medium": {
     "absorption": [3.8, 4.4, 5.6],
-    "scattering": [0.8, 0.8, 0.46],
-    "skyGlow": 0.25,
+    "scattering": [0.42, 0.5, 0.35],
+    "skyGlow": 0.35,
     "refractiveIndex": 1.34
   },
   "swell": {
@@ -10,7 +10,7 @@
     "wavelength": [0.22, 3.2],
     "slope": {
       "calm": 0.012,
-      "storm": 0.075
+      "storm": 0.06
     },
     "heading": 25,
     "spread": 75
@@ -21,7 +21,7 @@
   },
   "boil": {
     "ambient": 0.015,
-    "restless": 0.3,
+    "restless": 0.07,
     "domeHeight": 0.045,
     "bubbleRadius": [0.012, 0.05]
   },
@@ -36,7 +36,7 @@
     "coverage": 0.08,
     "contactWidth": 0.07,
     "rain": 0.2,
-    "spray": 0.02
+    "spray": 0.008
   },
   "wake": {
     "speed": 1.3,
