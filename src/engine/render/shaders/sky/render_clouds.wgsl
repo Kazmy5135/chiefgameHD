@@ -21,7 +21,7 @@ const SHAFT_STEPS = 8;
 // 光穿过云时只细看眼前这一段，米：再远的遮挡差别不大，只会让整片云一样暗
 const SHADOW_REACH = 260.0;
 // 离云缝几个半径处，照到的光减半
-const GAP_REACH = 2.0;
+const GAP_REACH = 1.3;
 // 再远就全是雾了，米
 const FARTHEST = 9000.0;
 // 走这么远雾就盖掉六成，米
@@ -74,7 +74,7 @@ fn marchClouds(direction: vec3f, start: f32, end: f32) -> vec3f {
 
 // 云层上面还有一层亮的高空，越靠近云缝越亮
 fn aboveClouds(direction: vec3f) -> vec3f {
-  return layer.skylight + layer.gapLight * layer.gap * pow(saturate(dot(direction, layer.gapDirection)), 24.0);
+  return layer.skylight + layer.gapLight * layer.gap * pow(saturate(dot(direction, layer.gapDirection)), 60.0);
 }
 
 // 云里一点朝相机散出来的光：头顶透下来的天光、从云缝斜着照进来的光、地面反上来的一点

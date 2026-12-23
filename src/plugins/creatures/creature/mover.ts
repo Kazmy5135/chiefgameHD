@@ -116,9 +116,9 @@ export class Mover implements RootMotion {
     return rail && vec3.normalize(rail as Vec3);
   }
 
-  /** 沿横梁挪到头了。 */
+  /** 沿横梁挪到头了；挂着却没有横梁可挪，也算到头。 */
   get atRailEnd(): boolean {
-    return this.reached(this.slid);
+    return this.reached(this.slid) || (this.slot !== undefined && !this.rail);
   }
 
   /** 沿横梁退到另一头了。 */

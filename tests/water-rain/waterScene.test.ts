@@ -7,25 +7,25 @@ const leg = { radius: 0.2, reach: 0.3, strength: 1 };
 
 describe('推水', () => {
   it('推力顺着走的方向，和帧长成正比', () => {
-    const push = waterPush([0.1, 0, 0], [0, 0, 0], leg, 0.1)!;
+    const push = waterPush([0.1, 0, 0], [0, 0, 0], leg, 0, 0.1)!;
     expect(push.slice(0, 3)).toEqual([0.1, 0, 0.2]);
     expect(push[4]).toBeGreaterThan(0);
     expect(push[5]).toBeCloseTo(0, 6);
-    const half = waterPush([0.05, 0, 0], [0, 0, 0], leg, 0.05)!;
+    const half = waterPush([0.05, 0, 0], [0, 0, 0], leg, 0, 0.05)!;
     expect(half[4]).toBeCloseTo(push[4] / 2, 6);
   });
 
   it('站着不动、离水太高、刚出现、瞬移，都不推水', () => {
-    expect(waterPush([0, 0, 0], [0, 0, 0], leg, 0.1)).toBeUndefined();
-    expect(waterPush([0.1, 0.5, 0], [0, 0.5, 0], leg, 0.1)).toBeUndefined();
-    expect(waterPush([0.1, 0, 0], undefined, leg, 0.1)).toBeUndefined();
-    expect(waterPush([30, 0, 0], [0, 0, 0], leg, 0.1)).toBeUndefined();
-    expect(waterPush([0.1, 0, 0], [0, 0, 0], leg, 0)).toBeUndefined();
+    expect(waterPush([0, 0, 0], [0, 0, 0], leg, 0, 0.1)).toBeUndefined();
+    expect(waterPush([0.1, 0.5, 0], [0, 0.5, 0], leg, 0, 0.1)).toBeUndefined();
+    expect(waterPush([0.1, 0, 0], undefined, leg, 0, 0.1)).toBeUndefined();
+    expect(waterPush([30, 0, 0], [0, 0, 0], leg, 0, 0.1)).toBeUndefined();
+    expect(waterPush([0.1, 0, 0], [0, 0, 0], leg, 0, 0)).toBeUndefined();
   });
 
   it('踩下去是往下压，抬起来是往上带', () => {
-    expect(waterPush([0, 0, 0], [0, 0.1, 0], leg, 0.1)![6]).toBeGreaterThan(0);
-    expect(waterPush([0, 0.1, 0], [0, 0, 0], leg, 0.1)![6]).toBeLessThan(0);
+    expect(waterPush([0, 0, 0], [0, 0.1, 0], leg, 0, 0.1)![6]).toBeGreaterThan(0);
+    expect(waterPush([0, 0.1, 0], [0, 0, 0], leg, 0, 0.1)![6]).toBeLessThan(0);
   });
 });
 

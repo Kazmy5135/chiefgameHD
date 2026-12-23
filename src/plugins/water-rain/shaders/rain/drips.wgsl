@@ -1,4 +1,4 @@
-// 檐口滴下来的水：水多时是一根根扯长的水线，水少时是单颗的水珠。
+// 檐口零散滴下来的单颗水珠。成股的水由 streams.wgsl 画。
 // check: SHADOW_SAMPLES=1
 #include "plugins/water-rain/shaders/lib/billboard.wgsl"
 #include "plugins/water-rain/shaders/lib/drips.wgsl"
@@ -17,13 +17,12 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   if (!drop.alive || drop.sinceLanding >= 0.0) {
     return Strand(vec4f(0.0, 0.0, -1.0, 1.0), vec2f(0.0), vec3f(0.0), 0.0);
   }
-  let strand = 1.0 + 5.0 * smoothstep(0.55, 1.0, drop.flow);
-  let halfLength = max(drop.speed * dripLook.shutter * 0.5 * strand, dripLook.width);
+  let halfLength = max(drop.speed * dripLook.shutter * 0.5, dripLook.width);
   let width = dripLook.width * 0.5;
   let drawn = max(width, pixelWidth(drop.position) * 0.6);
   let corner = quadCorner(vertex);
   let position = axialBillboard(drop.position, vec3f(0.0, 1.0, 0.0), drawn, halfLength, corner);
-  let light = scatteredLight(drop.position, normalize(drop.position - frame.cameraPosition));
+  let light = scatteredLight(drop.position, normalize(drop.position - frame.cameraPosition), 0.6);
   return Strand(frame.viewProjection * vec4f(position, 1.0), corner, light * dripLook.color * dripLook.brightness, width / drawn);
 }
 

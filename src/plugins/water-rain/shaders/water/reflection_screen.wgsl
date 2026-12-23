@@ -1,6 +1,8 @@
 // 屏幕空间反射：低中档用，不用多画一遍场景。画面外的东西反射不到，用天空顶上。
 // check: SHADOW_SAMPLES=4
 #include "engine/shaders/frame.wgsl"
+#include "engine/shaders/color.wgsl"
+#include "engine/shaders/sky.wgsl"
 #include "plugins/water-rain/shaders/water/medium.wgsl"
 
 const STEPS = 28;
@@ -8,7 +10,7 @@ const REFINEMENTS = 5;
 const REACH = 70.0;
 
 struct Reflection {
-  /** 已乘上查到的比例；没查到的那部分该是天空，由调用方统一补，带云的天算一次不便宜。 */
+  /** 已乘上查到的比例；没查到的那部分由调用方拿 unseenReflection 统一补一次。 */
   color: vec3f,
   missing: f32,
   /** 倒影里的东西离水面多远。 */
@@ -48,4 +50,12 @@ fn traceReflection(position: vec3f, direction: vec3f, level: f32) -> Reflection 
     previous = travel;
   }
   return Reflection(vec3f(0.0), 1.0, REACH);
+}
+
+/** 屏幕外的东西：大半是天，照这里能见到多少天空打折，筒里和檐下就不会发白。 */
+fn unseenReflection(position: vec3f, direction: vec3f) -> vec3f {
+  let sky = skyRadiance(direction) * frame.exposure;
+  let arriving = sampleIrradiance(openAirAbove(position), direction);
+  let visible = luminance(arriving) / max(luminance(sky), 1e-6);
+  return mix(arriving, sky, smoothstep(0.35, 0.8, visible));
 }

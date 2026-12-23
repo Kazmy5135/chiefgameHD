@@ -72,6 +72,7 @@ export class WaterSurfacePass {
           gain: water.caustics.gain,
           refractiveIndex: water.medium.refractiveIndex,
           reach: BOUNCE_REACH,
+          sunReach: water.caustics.sunReach,
           gleamCount: gleams.length,
           gleams: gleams.flat(),
         },
@@ -95,7 +96,10 @@ export class WaterSurfacePass {
     const scaled = (length: number): number => Math.ceil(length * scale);
     const [width, height] = [scaled(hdr.width), scaled(hdr.height)];
     const size = [width, height] as const;
-    const view = frame.createView(mirrorCamera(frame.view, MIRROR_MARGIN), { width, height });
+    const view = frame.createView(mirrorCamera(frame.view, frame.weather.state.waterLevel, MIRROR_MARGIN), {
+      width,
+      height,
+    });
     const color = graph.texture('water.mirror', {
       format: hdr.desc.format,
       size,
@@ -199,6 +203,7 @@ function lookUniforms(water: WaterProfile): Record<string, number | readonly num
   return {
     absorption: medium.absorption,
     scattering: medium.scattering,
+    skyGlow: medium.skyGlow,
     refractiveIndex: medium.refractiveIndex,
     contactWidth: foam.contactWidth,
     foamColor: foam.color,

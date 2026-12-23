@@ -1,6 +1,9 @@
 // 平面反射：镜像相机画了一张倒影，按每个像素自己的水面朝向去查。
 // 直接拿法线去偏移贴图会糊成一片；这里真的算反射光线打到多远，倒影才会被波纹断开、竖着拉长。
 #include "engine/shaders/frame.wgsl"
+#include "engine/shaders/indirect.wgsl"
+#include "plugins/water-rain/shaders/lib/open_air.wgsl"
+#include "plugins/water-rain/shaders/lib/water_level.wgsl"
 #include "plugins/water-rain/shaders/water/water_look.wgsl"
 
 @group(1) @binding(5) var mirrorColor: texture_2d<f32>;
@@ -26,7 +29,7 @@ fn mirrorDistance(eye: vec3f, direction: vec3f, depth: f32) -> f32 {
 
 /** 点 position 朝 aim 看出去，倒影图里实际碰到的东西离 position 多远。 */
 fn mirrorHitDistance(position: vec3f, aim: vec3f) -> f32 {
-  let eye = frame.cameraPosition * vec3f(1.0, -1.0, 1.0);
+  let eye = mirroredPoint(frame.cameraPosition);
   let direction = normalize(aim - eye);
   let size = vec2f(textureDimensions(mirrorDepth));
   let pixel = clamp(vec2i(mirrorUv(aim) * size), vec2i(0), vec2i(size) - 1);
@@ -35,7 +38,7 @@ fn mirrorHitDistance(position: vec3f, aim: vec3f) -> f32 {
 }
 
 struct Reflection {
-  /** 已乘上查到的比例；没查到的那部分该是天空，由调用方统一补，带云的天算一次不便宜。 */
+  /** 已乘上查到的比例；没查到的那部分由调用方拿 unseenReflection 统一补一次。 */
   color: vec3f,
   missing: f32,
   /** 倒影里的东西离水面多远。 */
@@ -44,7 +47,7 @@ struct Reflection {
 
 fn traceReflection(position: vec3f, direction: vec3f, level: f32) -> Reflection {
   // 先按平水面猜距离，再用猜到的点修正两次。
-  let eye = frame.cameraPosition * vec3f(1.0, -1.0, 1.0);
+  let eye = mirroredPoint(frame.cameraPosition);
   var travel = mirrorHitDistance(position, position + normalize(position - eye) * 0.01);
   for (var i = 0; i < 2; i++) {
     travel = mirrorHitDistance(position, position + direction * travel);
@@ -55,4 +58,9 @@ fn traceReflection(position: vec3f, direction: vec3f, level: f32) -> Reflection 
   let seen = textureSampleLevel(mirrorColor, linearClamp, uv, level).rgb;
   let inside = edge.x * edge.y;
   return Reflection(seen * inside, 1.0 - inside, travel);
+}
+
+/** 倒影图外面是什么：查那个方向的平均亮度。封闭的筒里是铜壁，露天是天，不能一律补天空。 */
+fn unseenReflection(position: vec3f, direction: vec3f) -> vec3f {
+  return sampleIrradiance(openAirAbove(position), direction);
 }

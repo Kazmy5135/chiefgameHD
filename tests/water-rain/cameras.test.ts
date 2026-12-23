@@ -22,7 +22,7 @@ const project = (viewProjection: Float32Array, [x, y, z]: Point): number[] => {
 };
 
 describe('镜像相机', () => {
-  const mirror = mirrorCamera(camera);
+  const mirror = mirrorCamera(camera, 0);
   const mirrored = mat4.multiply(mirror.projection, mirror.view) as Float32Array;
   const main = mat4.multiply(camera.projection, camera.view) as Float32Array;
 
@@ -60,13 +60,23 @@ describe('镜像相机', () => {
   });
 
   it('留余量时画面边上的倒影缩进来，水面以下照样裁掉', () => {
-    const wide = mirrorCamera(camera, 0.1);
+    const wide = mirrorCamera(camera, 0, 0.1);
     const widened = mat4.multiply(wide.projection, wide.view) as Float32Array;
     const [x, y] = project(mirrored, [-6, 3, -10]);
     const [wx, wy, wz] = project(widened, [-6, 3, -10]);
     expect([wx * 1.1, wy * 1.1].map((v) => v.toFixed(3))).toEqual([x, y].map((v) => v.toFixed(3)));
     expect(wz).toBeGreaterThan(0);
     expect(project(widened, [0, 0, -5])[2]).toBeCloseTo(1, 4);
+  });
+
+  it('涨水后水线和倒影跟着抬高', () => {
+    const { projection, view } = mirrorCamera(camera, 0.15);
+    const raised = mat4.multiply(projection, view) as Float32Array;
+    expect(project(raised, [0, 0.15, -5])[2]).toBeCloseTo(1, 4);
+    expect(project(raised, [0, 0.05, -5])[2]).toBeGreaterThan(1);
+    const [x, y] = project(main, [-8, 0.3 - 4.6, -16]);
+    const [mx, my] = project(raised, [-8, 4.6, -16]);
+    expect([mx, -my].map((v) => v.toFixed(3))).toEqual([x, y].map((v) => v.toFixed(3)));
   });
 
   it('仍是正常手性，剔除方向不用改', () => {

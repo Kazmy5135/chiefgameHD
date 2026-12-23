@@ -32,6 +32,7 @@ float matHeight(int m, vec3 p){
     float g=abs(fract(q.y*19.+fbm(p*5.,3)*2.6)-.5)*2.;
     return -pow(g,9.)*.0005*ss(.35,.6,vn(p*6.)) + (fbm(p*30.,4)-.45)*.0046 + (vn(p*190.)-.5)*.0004 - pits(p,34.,.25,.4)*.0014;
   }
+  if(m==30) return (fbm(p*vec3(34.,3.,34.),3)-.45)*.0010 + (fbm(p*30.,3)-.45)*.0012;      // 紫褐角质：顺着长向的纤维
   if(m==5) return (fbm(p*38.,3)-.45)*.0050 - pow(1.-worley(p*vec3(26.,60.,26.)).y,6.)*.0012;
   if(m==6){ vec3 w=worley(p*vec3(30.,55.,30.)+fbm(p*20.,2)); return w.y*.0016 + (fbm(p*24.,3)-.45)*.0045 + pits(p,18.,.2,.4)*.0016; }
   if(m==8) return (fbm(p*40.,3)-.45)*.0012 - ss(.55,.6,fbm(p*11.,4))*.0005;
@@ -100,6 +101,10 @@ Surf matSurface(int m, vec3 p, vec3 N, float ao, float cav, float edge, float th
   } else if(m==26){ s.alb=mix(srgb(0x1E2A18),srgb(0x36402A),mid); s.metal=0.; s.rough=.05;                  // 漏斗里的深茶绿水面
   } else if(m==27){      // 铺地铁板：thin 是每块板的随机数，灰蓝和锈褐之间换
     float r=clamp(ss(.35,.75,mid*.5+big*.5)*.35+thin*.75+cav*.3,0.,1.); s.alb=mix(srgb(0x50555A),srgb(0x74503E),r)*(.85+.3*fine); s.metal=mix(.5,.15,r); s.rough=mix(.48,.75,r);
+  } else if(m==30){      // 蟹腿：紫褐，顺着长向一丝丝深浅，磨过的边发灰白
+    float g=fbm(p*vec3(42.,3.,42.),3); vec3 a=mix(srgb(0x24171B),srgb(0x553A3E),ss(.28,.68,g*.7+big*.3));
+    a=mix(a,srgb(0x927A6C),clamp(edge*1.1*ss(.3,.6,mid)+thin*thin*.12,0.,1.)*.6); a=mix(a,srgb(0x120A0A),cav*.6);
+    s.alb=a; s.metal=0.; s.rough=clamp(.42+.25*(mid-.35)+.15*cav,.32,.75);
   } else if(m==19){ s.alb=mix(srgb(0x0E0D0D),srgb(0x2A2624),mid); s.metal=0.; s.rough=.65;
   } else { s.alb=vec3(.4); s.metal=0.; s.rough=.6; }
   return s;
@@ -113,7 +118,7 @@ vec3 matDetail(int m, vec3 p, float f){
   if(m==1||m==28) return vec3(n1*.0016*a+n2*.0007*b-(a>0.?pits(p,55.,.35,.45)*.0010*a:0.), .22*n1*a+.16*n2*b, 1.+.35*n1*a+.25*n2*b);
   if(m==2||m==3){ float s=b>0.?fbm(vec3(p.x*240.,p.y*30.,p.z*240.),2)-.4:0.;                  // 擦痕加细麻点
     return vec3(n1*.0008*a+n2*.00022*b-(a>0.?pits(p,40.,.16,.3)*.0007*a:0.), .26*n1*a+.22*s*b, 1.+.28*n1*a+.12*s*b); }
-  if(m==4) return vec3(n1*.0013*a+n2*.0006*b, .20*n1*a+.14*n2*b, 1.+.25*n1*a+.2*n2*b);
+  if(m==4||m==30) return vec3(n1*.0013*a+n2*.0006*b, .20*n1*a+.14*n2*b, 1.+.25*n1*a+.2*n2*b);
   if(m==5||m==6||m==9) return vec3(n1*.0016*a, .10*n1*a, 1.+.15*n1*a);
   if(m==8) return vec3(n1*.0008*a+n2*.0004*b, .2*n2*b, 1.+.4*n1*a);
   return vec3(0.,0.,1.);

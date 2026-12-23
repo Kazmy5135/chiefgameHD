@@ -3,7 +3,6 @@
 // check: SHADOW_SAMPLES=1 PLANAR=false
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/brdf.wgsl"
-#include "engine/shaders/sky.wgsl"
 #include "engine/shaders/sampling.wgsl"
 #include "plugins/water-rain/shaders/lib/random.wgsl"
 #include "plugins/water-rain/shaders/lib/water_surface.wgsl"
@@ -30,32 +29,33 @@ fn vertexMain(@builtin(vertex_index) vertex: u32) -> WaterVertex {
   let radius = look.gridSpacing / look.gridGrowth * (growth - 1.0);
   let place = frame.cameraPosition.xz + vec2f(cos(angle), sin(angle)) * radius;
   let spacing = max(look.gridSpacing * growth, radius * TAU / f32(look.gridSegments));
-  let world = vec3f(place.x, waterHeight(place, spacing), place.y);
+  let world = vec3f(place.x, frame.waterLevel + waterHeight(place, spacing), place.y);
   return WaterVertex(frame.viewProjection * vec4f(world, 1.0), world);
 }
 
 /** 像素里还藏着看不清的小波，沿视线方向多取几个朝向，倒影才会竖着拉长。 */
-fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32) -> Reflection {
+fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32, noise: f32) -> Reflection {
   let away = normalize(view.xz + vec2f(1e-5, 0.0));
   let deviation = sqrt(variance * 0.5);
   var color = vec3f(0.0);
-  var sky = vec4f(0.0); // 没查到的方向按权重累加，w 是权重
+  var unseen = vec4f(0.0); // 没查到的方向按权重累加，w 是权重
   var distance = 0.0;
   var total = 0.0;
   for (var i = 0u; i < look.reflectionTaps; i++) {
-    let offset = (f32(i) + 0.5) / f32(look.reflectionTaps) * 2.0 - 1.0; // 在 ±1 倍半宽里均匀铺开
+    // 在 ±1 倍半宽里均匀铺开；每个像素错开一点，不然样本少时倒影会叠出两层硬边。
+    let offset = (f32(i) + noise) / f32(look.reflectionTaps) * 2.0 - 1.0;
     let weight = exp(-2.0 * offset * offset);
     let tilted = rippleNormal(slope + away * offset * 2.0 * deviation);
     var direction = reflect(-view, tilted);
     direction = normalize(vec3f(direction.x, max(direction.y, 0.015), direction.z));
-    let hit = traceReflection(position, direction, log2(1.0 + deviation * 90.0 / f32(look.reflectionTaps)));
+    let hit = traceReflection(position, direction, log2(1.0 + deviation * 45.0 / f32(look.reflectionTaps)));
     color += hit.color * weight;
-    sky += vec4f(direction, 1.0) * hit.missing * weight;
+    unseen += vec4f(direction, 1.0) * hit.missing * weight;
     distance += hit.distance * weight;
     total += weight;
   }
-  if (sky.w > 0.0) {
-    color += skyRadiance(normalize(sky.xyz)) * frame.exposure * sky.w;
+  if (unseen.w > 0.0) {
+    color += unseenReflection(position, normalize(unseen.xyz)) * unseen.w;
   }
   return Reflection(color / total, 0.0, distance / total);
 }
@@ -64,10 +64,14 @@ fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32) -> Re
 fn sunGlint(normal: vec3f, view: vec3f, variance: f32) -> vec3f {
   let sun = incidentSun();
   let halfway = normalize(sun.direction + view);
-  let alpha = sqrt(variance + 1e-5);
+  // 水波的坡度服从高斯分布；换成 GGX 尾巴太长，从高处看半边水面都是一片白。
+  let slopeVariance = variance + 1e-5;
+  let alpha = sqrt(slopeVariance);
   let nDotL = saturate(dot(normal, sun.direction));
-  let shape = distributionGgx(saturate(dot(normal, halfway)), alpha)
-    * visibilitySmith(max(dot(normal, view), 1e-3), max(nDotL, 1e-3), alpha);
+  let nDotH = max(dot(normal, halfway), 1e-3);
+  let cosine2 = nDotH * nDotH;
+  let facets = exp((cosine2 - 1.0) / (cosine2 * slopeVariance)) / (PI * slopeVariance * cosine2 * cosine2);
+  let shape = facets * visibilitySmith(max(dot(normal, view), 1e-3), max(nDotL, 1e-3), alpha);
   return sun.irradiance * frame.exposure * shape * nDotL;
 }
 
@@ -93,7 +97,10 @@ fn rainFroth(position: vec2f, footprint: Footprint) -> f32 {
     let fade = 1.0 - abs(fract(clock) * 2.0 - 1.0);
     froth += smoothstep(0.42, 0.75, grain.b * 0.7 + grain.r * 0.3) * fade;
   }
-  return froth * look.rainFroth;
+  // 远处一个像素里有好多朵，看不出单朵，只剩一条条深浅不匀的白。
+  let bands = textureSampleLevel(wetDetail, linearRepeat, position / vec2f(5.3, 3.1) + frame.time * 0.05, 1.0).r;
+  let blur = smoothstep(0.06, 0.3, max(length(footprint.dx), length(footprint.dy)));
+  return mix(froth * 0.12, 0.02 + 0.2 * smoothstep(0.5, 0.95, bands), blur) * look.rainFroth;
 }
 
 /** 浮沫盖住多少：零散漂着的、冒泡处推出来的、贴着东西的。 */
@@ -110,7 +117,7 @@ fn foamCoverage(position: vec2f, footprint: Footprint, shape: WaterShape, thickn
     wetDetail, anisotropicRepeat, (position + drift) / 0.62, footprint.dx / 0.62, footprint.dy / 0.62).b;
   let amount = clamp(max(max(floating * 0.75, contact * 0.8), churned), 0.0, 1.0);
   let settled = amount * smoothstep(0.62 - 0.5 * amount, 0.9 - 0.5 * amount, grain + 0.12);
-  return max(settled, rainFroth(position, footprint) * shape.rain * shape.rain);
+  return settled;
 }
 
 /** 雨砸起来的一层贴水水雾，斜着看要穿过更厚的一层。浓淡随风飘。返回盖住多少。 */
@@ -119,7 +126,7 @@ fn sprayCover(position: vec2f, cosine: f32, rain: f32) -> f32 {
   let wisps = textureSampleLevel(wetDetail, linearRepeat, (position - drift) / 13.0, 1.0).a;
   let thickness = -log(1.0 - min(look.spray, 0.99)) * rain * rain * (0.4 + 1.2 * wisps);
   // 水雾是一蓬一蓬的，贴着水看也能从缝里看到倒影，所以斜角封顶，不会整片盖满。
-  return 1.0 - exp(-thickness / (cosine + 0.3));
+  return 1.0 - exp(-thickness / (cosine + 0.15));
 }
 
 /** 倒影在相机移动时的走法和水面本身不同：它像是藏在水下同样深的地方。取看得更重的那个。 */
@@ -145,10 +152,11 @@ fn fragmentMain(input: WaterVertex) -> WaterOutput {
   let shape = sampleWater(position.xz, footprint);
   let normal = rippleNormal(shape.ripples.slope);
   let cosine = max(dot(normal, view), 0.02);
-  let surfaceLight = diffuseLightAt(position + vec3f(0.0, 0.01, 0.0), vec3f(0.0, 1.0, 0.0), noise);
+  let arriving = diffuseLightAt(position + vec3f(0.0, 0.01, 0.0), vec3f(0.0, 1.0, 0.0), noise);
+  let surfaceLight = arriving.ambient + arriving.direct;
 
-  let under = lookUnderwater(position, uv, view, normal, surfaceLight);
-  let reflected = reflectWater(position, view, shape.ripples.slope, shape.ripples.variance);
+  let under = lookUnderwater(position, uv, view, normal, arriving);
+  let reflected = reflectWater(position, view, shape.ripples.slope, shape.ripples.variance, noise);
   let reflectance = waterFresnel(cosine, look.refractiveIndex + 0.13 * shape.film, shape.ripples.variance);
 
   let glint = sunGlint(normal, view, shape.ripples.variance) * sunShadowAt(position, noise);
@@ -162,8 +170,11 @@ fn fragmentMain(input: WaterVertex) -> WaterOutput {
   // 气泡是一层薄膜：里头略亮，边上一圈反光。
   color += (foamLight * 0.35 + reflected.color * 0.1) * shape.bubble * (1.0 - foam);
 
-  // 水雾四面受光，亮度就是那里的平均照度。
-  color = mix(color, surfaceLight, sprayCover(position.xz, cosine, shape.rain));
+  // 水雾和碎沫很薄，灯光大半穿过去，看见的主要是天光。
+  let thinLight = arriving.ambient + arriving.direct * 0.2;
+  let froth = rainFroth(position.xz, footprint) * shape.rain * shape.rain;
+  color = mix(color, thinLight * 0.8, froth);
+  color = mix(color, thinLight, sprayCover(position.xz, cosine, shape.rain));
 
   // 贴着东西的地方水面往上弯一点，最后一厘米过渡到干的那边，没有硬边。
   let edge = smoothstep(0.0, 0.012, under.distance);
