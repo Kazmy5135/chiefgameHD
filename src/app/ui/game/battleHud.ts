@@ -81,7 +81,7 @@ export class BattleHud {
   /** 玩着的时候每帧一次。 */
   update(state: GameState, elapsed: number): void {
     const { hunter, sky, timeLeft } = state;
-    this.gauge.update(sky, hunter.isSheltered);
+    this.gauge.update(sky, hunter.isSheltered, state.boss?.stage === 'soft');
     this.vitals.update(hunter, elapsed);
     this.crosshair.update(hunter);
     this.boss.update(state.boss);

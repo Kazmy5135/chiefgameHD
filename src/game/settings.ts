@@ -9,8 +9,10 @@ const KEY = 'chiefgame.settings';
 
 const settingsSchema = z.object({
   quality: z.enum(PLAY_TIERS).catch('high'),
-  /** 0 到 1。 */
+  /** 总音量、音乐、音效，0 到 1；后两样各自再乘总音量。 */
   volume: z.number().min(0).max(1).catch(0.8),
+  music: z.number().min(0).max(1).catch(0.8),
+  effects: z.number().min(0).max(1).catch(1),
   /** 鼠标灵敏度的倍数，1 是默认。 */
   sensitivity: z.number().min(0.2).max(3).catch(1),
 });
@@ -34,6 +36,14 @@ export class Settings {
 
   get volume(): number {
     return this.data.volume;
+  }
+
+  get music(): number {
+    return this.data.music;
+  }
+
+  get effects(): number {
+    return this.data.effects;
   }
 
   get sensitivity(): number {

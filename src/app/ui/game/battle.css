@@ -19,7 +19,10 @@
   position: absolute;
   inset: 0 0 auto;
   height: 9rem;
-  background: linear-gradient(rgb(10 8 6 / 58%), transparent);
+  background:
+    radial-gradient(ellipse 34rem 9rem at 0 0, rgb(10 8 6 / 62%), transparent),
+    radial-gradient(ellipse 26rem 9rem at 100% 0, rgb(10 8 6 / 62%), transparent),
+    linear-gradient(rgb(10 8 6 / 50%), transparent);
 }
 
 .battle.frozen > :is(.crosshair, .prompt, .tip, .gauge, .hurt) {
@@ -286,9 +289,9 @@
 .hurt {
   top: 50%;
   left: 50%;
-  width: 26rem;
-  height: 26rem;
-  margin: -13rem;
+  width: 19rem;
+  height: 19rem;
+  margin: -9.5rem;
 }
 
 .hurt .mark {

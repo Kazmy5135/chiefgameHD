@@ -37,6 +37,8 @@ export const uiText = z.strictObject({
       tiers: z.strictObject({ low: z.string(), medium: z.string(), high: z.string() }),
       qualityNote: z.string(),
       volume: z.string(),
+      music: z.string(),
+      effects: z.string(),
       sensitivity: z.string(),
     }),
   }),

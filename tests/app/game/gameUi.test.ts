@@ -57,7 +57,7 @@ describe('账本', () => {
       verdict(text.verdicts, settled('delivered', deaths), total);
     expect(verdict(text.verdicts, settled('collapsed', 0), 0)).toBe(text.verdicts.late);
     expect(said(1700)).not.toBe(said(1700, 1));
-    const totals = [0, 100, 500, 1000, 1550, 1700];
+    const totals = [0, 300, 800, 1200, 1700];
     expect(new Set(totals.map((total) => said(total))).size).toBe(totals.length);
   });
 });

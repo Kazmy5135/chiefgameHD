@@ -60,15 +60,16 @@ export class WeatherGauge {
     this.isExposed = setClass(this.root, 'exposed');
   }
 
-  update(sky: SkyState, isSheltered: boolean): void {
+  /** isQuiet 时只走指针，不催人躲雨：别处正叫他往上冲。 */
+  update(sky: SkyState, isSheltered: boolean, isQuiet: boolean): void {
     const isRaining = sky.stage === 'rain';
-    const isUrgent = sky.stage !== 'clear';
+    const isUrgent = sky.stage !== 'clear' && !isQuiet;
     // 半度一格，平时一秒改不了几次
     this.turn(Math.round((pressureOf(sky) * 2 - 1) * SWEEP * 2) / 2);
     this.seconds(String(Math.ceil(isRaining ? sky.clearIn : sky.rainIn)));
     this.caption(isRaining ? this.text.raining : this.text.dry);
     this.order(isUrgent ? this.text[isSheltered ? 'sheltered' : 'exposed'] : '');
-    this.isWarning(sky.stage === 'warning');
+    this.isWarning(sky.stage === 'warning' && !isQuiet);
     this.isExposed(isUrgent && !isSheltered);
   }
 }

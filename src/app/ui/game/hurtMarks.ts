@@ -3,6 +3,8 @@ import { replay, svg } from './draw.ts';
 
 /** 同时最多标几个方向。 */
 const MARKS = 4;
+/** 印子往准星收多少，画板单位，画板半径 200。 */
+const INWARD = 50;
 const DEGREES = 180 / Math.PI;
 
 /** 从哪边挨了打：准星外面一圈，朝着那边的一道血印。 */
@@ -20,7 +22,9 @@ export class HurtMarks {
         svg('path', { d: 'M-42 -178 Q4 -202 48 -174 Q6 -187 -42 -178 Z' }),
       ]),
     );
-    const turned = this.marks.map((mark) => svg('g', {}, [mark]));
+    const turned = this.marks.map((mark) =>
+      svg('g', {}, [svg('g', { transform: `translate(0 ${INWARD})` }, [mark])]),
+    );
     this.root = element('div', { className: 'hurt' }, [
       svg('svg', { viewBox: '-200 -200 400 400', 'aria-hidden': 'true' }, turned),
     ]);
@@ -30,7 +34,10 @@ export class HurtMarks {
   show(angle: number): void {
     const mark = this.marks[this.next];
     this.next = (this.next + 1) % MARKS;
-    (mark.parentNode as SVGElement).setAttribute('transform', `rotate(${(angle * DEGREES).toFixed(0)})`);
+    (mark.parentNode!.parentNode as SVGElement).setAttribute(
+      'transform',
+      `rotate(${(angle * DEGREES).toFixed(0)})`,
+    );
     replay(mark, 'shown');
   }
 }

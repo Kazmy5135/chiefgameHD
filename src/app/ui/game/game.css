@@ -16,9 +16,11 @@ html {
   --red: #b8402c;
   --paper: #c4b28b;
   --ink: #1d140c;
-  --serif: 'STZhongsong', 'SimSun', 'Songti SC', serif;
-  --hand: 'STXingkai', 'KaiTi', 'STKaiti', serif;
-  --figures: 'Bookman Old Style', 'Cambria', 'STZhongsong', 'SimSun', serif;
+  /* 都用电脑上装着的字体，前面的没有就轮到后面的 */
+  --sign: 'STXinwei', 'STZhongsong', 'KaiTi', 'Kaiti SC', 'Noto Serif CJK SC', 'SimSun', serif;
+  --serif: 'STZhongsong', 'SimSun', 'Songti SC', 'Noto Serif CJK SC', serif;
+  --hand: 'STXingkai', 'KaiTi', 'STKaiti', 'Kaiti SC', 'Noto Serif CJK SC', serif;
+  --figures: 'Bookman Old Style', 'Cambria', 'Georgia', 'SimSun', serif;
 
   position: fixed;
   z-index: 1;

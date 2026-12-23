@@ -46,11 +46,7 @@
 .sign h1 {
   margin: 0.05em 0 0.22em -0.05em;
   color: #e6d7b8;
-  font:
-    8.6rem/1.05 'STXinwei',
-    'STZhongsong',
-    'SimSun',
-    serif;
+  font: 8.6rem/1.05 var(--sign);
   letter-spacing: 0.04em;
 }
 
@@ -93,11 +89,7 @@
 .board h2 {
   margin-bottom: 1.6rem;
   color: #e6d7b8;
-  font:
-    3.6rem/1.1 'STXinwei',
-    'STZhongsong',
-    'SimSun',
-    serif;
+  font: 3.6rem/1.1 var(--sign);
 }
 
 #game .board nav {
@@ -193,11 +185,7 @@
 
 .down-screen h2 {
   color: #b5402c;
-  font:
-    8rem/1.1 'STXinwei',
-    'STZhongsong',
-    'SimSun',
-    serif;
+  font: 8rem/1.1 var(--sign);
 }
 
 .down-screen .plate {

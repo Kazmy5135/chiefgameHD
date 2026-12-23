@@ -68,7 +68,7 @@ export class PauseMenu implements Screen {
   }
 
   private sliders(settings: Settings): Slider[] {
-    const { quality, tiers, qualityNote, volume, sensitivity } = this.text.settings;
+    const { quality, tiers, qualityNote, volume, music, effects, sensitivity } = this.text.settings;
     return [
       {
         label: quality,
@@ -82,15 +82,9 @@ export class PauseMenu implements Screen {
           this.note.textContent = qualityNote;
         },
       },
-      {
-        label: volume,
-        min: 0,
-        max: 1,
-        step: 0.05,
-        value: settings.volume,
-        show: (value) => String(Math.round(value * 100)),
-        change: (value) => settings.change({ volume: value }),
-      },
+      loudness(volume, settings.volume, (value) => settings.change({ volume: value })),
+      loudness(music, settings.music, (value) => settings.change({ music: value })),
+      loudness(effects, settings.effects, (value) => settings.change({ effects: value })),
       {
         label: sensitivity,
         min: 0.2,
@@ -102,6 +96,18 @@ export class PauseMenu implements Screen {
       },
     ];
   }
+}
+
+function loudness(label: string, value: number, change: (value: number) => void): Slider {
+  return {
+    label,
+    min: 0,
+    max: 1,
+    step: 0.05,
+    value,
+    show: (share) => String(Math.round(share * 100)),
+    change,
+  };
 }
 
 function slider({ label, min, max, step, value, show, change }: Slider): HTMLElement {
