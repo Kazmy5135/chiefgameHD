@@ -163,6 +163,37 @@ export function ropeCoil(): MeshPrimitive[] {
   ];
 }
 
+/** 一簇草：每片叶子是一条弯下来的窄面片，U 从根到尖。 */
+export function tuft(): MeshPrimitive[] {
+  const blades = 22;
+  return Array.from({ length: blades }, (_, index) => {
+    const random = (salt: number): number => ((index + 1) * salt) % 1;
+    const [heading, lean] = [random(0.618) * TAU, 0.15 + 0.5 * random(0.414)];
+    const [length, width] = [0.28 + 0.22 * random(0.732), 0.006 + 0.004 * random(0.236)];
+    const [outX, outZ] = [Math.sin(heading), Math.cos(heading)];
+    const builder = new GeometryBuilder();
+    builder.grid(1, 10, (across, along) => {
+      const tilt = lean * (0.4 + 1.6 * along);
+      const reach = 0.03 + length * along * Math.sin(tilt * 0.6);
+      const side = (0.5 - across) * 2 * width * (1 - 0.95 * along ** 3);
+      return {
+        position: [
+          outX * reach + outZ * side,
+          length * along * Math.cos(tilt * 0.6),
+          outZ * reach - outX * side,
+        ],
+        normal: [-outX * Math.cos(tilt), Math.sin(tilt), -outZ * Math.cos(tilt)],
+        uv: [along * length, across * 2 * width],
+      };
+    });
+    return paintMasks(builder.build(), ([, y]) => ({
+      openness: clamp(0.4 + (y / length) * 1.2, 0, 1),
+      part: clamp(y / (length * Math.cos(lean)), 0, 1),
+      near: random(0.854),
+    }));
+  });
+}
+
 /** 从南极到北极；portion = 0.5 时只要上半个。 */
 function addSphere(
   builder: GeometryBuilder,
