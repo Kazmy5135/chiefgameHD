@@ -1,20 +1,20 @@
 import { z } from 'zod';
-import { reachable } from '../creature/obstacles.ts';
 import type { Slot } from '../creature/slots.ts';
-import type { Surroundings } from '../creature/surroundings.ts';
-import { DEGREES } from '../math/scalar.ts';
-import { horizontalDistance, rotate, type Vec3, UP, vec3, yawDirection, yawOf } from '../math/vector.ts';
+import { clamp, DEGREES } from '../math/scalar.ts';
+import { horizontalDistance, type Vec3, UP, vec3, yawDirection } from '../math/vector.ts';
 import { part, type PartType } from './registry.ts';
-import { type Activity, type Actor, STAY } from './situation.ts';
+import { type Activity, STAY } from './situation.ts';
+import { footingAt, offWall, passBy, standBefore, Wayfinder } from './wayfinding.ts';
 import { goTowards, HEADINGS, yawToTarget } from './steering.ts';
 
 const pair = z.tuple([z.number(), z.number()]);
 const heading = z.enum(HEADINGS).default('front');
 const speed = z.number().positive();
 
-/** 头顶朝上不到这么多，算趴在墙上；从墙上往外跳时左右最多偏多少，弧度。 */
-const WALL = 0.5;
+/** 从墙上往外跳时左右最多偏多少，弧度。 */
 const OFF_WALL = 0.9;
+/** 落点和人的高低差不到这么多，算在同一层，米。 */
+const SAME_LEVEL = 0.25;
 
 const leapToSlot = z.strictObject({
   time: z.number().positive(),
@@ -33,29 +33,35 @@ export const SLOT_ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
       speed,
       stop: z.number().min(0),
       heading,
+      /** 有墙和柱子挡着就绕过去。 */
+      detour: z.boolean().default(false),
     }),
-    (params) => ({
-      enter: ({ memory }) => {
-        memory.arrived = false;
-        memory.slot = undefined;
-      },
-      update: (situation) => {
-        const { actor, memory, slots } = situation;
-        if (!memory.slot || !slots.has(memory.slot) || !memory.slot.open()) {
-          memory.slot = slots.nearest(params.kind, actor.mover.position, params.within, actor.id);
-          if (memory.slot) slots.claim(memory.slot, actor.id);
-        }
-        if (!memory.slot) return STAY;
-        const { intent, remaining } = goTowards(
-          situation,
-          memory.slot.read().position,
-          params.speed,
-          params.heading,
-        );
-        memory.arrived = remaining <= params.stop;
-        return intent;
-      },
-    }),
+    (params) => {
+      const finder = new Wayfinder();
+      return {
+        enter: ({ memory }) => {
+          memory.arrived = false;
+          memory.slot = undefined;
+          finder.forget();
+        },
+        update: (situation) => {
+          const { actor, memory, slots } = situation;
+          if (!memory.slot || !slots.has(memory.slot) || !memory.slot.open()) {
+            memory.slot = slots.nearest(params.kind, actor.mover.position, params.within, actor.id);
+            if (memory.slot) slots.claim(memory.slot, actor.id);
+          }
+          if (!memory.slot) return STAY;
+          const pose = memory.slot.read();
+          const { intent, remaining } = goTowards(situation, pose.position, params.speed, params.heading);
+          memory.arrived = remaining <= params.stop;
+          if (!params.detour || memory.arrived) return intent;
+          const door = standBefore(pose, params.stop, situation.world);
+          const corner = finder.next(situation, door, actor.mover.position);
+          const isStraight = !corner || horizontalDistance(corner, door) < 1e-6;
+          return isStraight ? intent : passBy(situation, corner, params.speed, params.heading);
+        },
+      };
+    },
   ),
 
   /** 跳到占好的位置上；写了 kind 就先另占一个最近的。 */
@@ -89,9 +95,13 @@ export const SLOT_ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
         const offset = vec3.sub(goal, from);
         offset[1] = 0;
         const distance = Math.max(vec3.length(offset), 1e-6);
-        const wanted = Math.max(0, distance - params.short);
-        const landing = vec3.addScaled(from, offset, Math.min(wanted, params.reach) / distance);
-        actor.mover.startLeap(footingAt(landing, actor, world), params.time, params.height);
+        // 他站在台子边上、跟前那处落在台子下面的，就再贴近些
+        const landings = [params.short, params.short / 2, 0].map((gap) => {
+          const wanted = clamp(distance - gap, 0, params.reach);
+          return footingAt(vec3.addScaled(from, offset, wanted / distance), from, actor, world);
+        });
+        const landing = landings.find(([, y]) => Math.abs(y - goal[1]) < SAME_LEVEL) ?? landings[0];
+        actor.mover.startLeap(landing, params.time, params.height);
       },
       update: () => STAY,
     }),
@@ -146,7 +156,7 @@ export const SLOT_ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
     update: () => STAY,
   })),
 
-  /** 从挂着的地方跳回地面，落在附近；写了 ahead 就落在正前方那么远。time 和 height 是矮处的，越高落得越久。 */
+  /** 从挂着的地方跳回地面，落在附近；写了 ahead 就往正前方蹦那么远。都按矮处写，越高落得越久、蹦得越远。 */
   dropDown: part(
     z.strictObject({
       time: z.number().positive(),
@@ -158,18 +168,21 @@ export const SLOT_ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
       enter: ({ actor, memory, random, slots, world }) => {
         slots.release(actor.id);
         memory.slot = undefined;
-        const { yaw, position, rotation } = actor.mover;
-        const away = rotate(UP, rotation);
+        const { yaw, position } = actor.mover;
+        const away = offWall(actor.mover);
         // 趴在墙上的往墙外跳，吊着的随便往哪边
-        const spread = away[1] < WALL ? OFF_WALL : Math.PI;
-        const around = (away[1] < WALL ? yawOf(away) : 0) + random.range(-spread, spread);
+        const spread = away === undefined ? Math.PI : OFF_WALL;
+        const around = (away ?? 0) + random.range(-spread, spread);
         const heading = params.ahead === undefined ? around : yaw;
         const distance = params.ahead ?? random.range(...params.scatter);
-        const landing = footingAt(vec3.addScaled(position, yawDirection(heading), distance), actor, world);
+        const landAt = (far: number): Vec3 =>
+          footingAt(vec3.addScaled(position, yawDirection(heading), far), position, actor, world);
         // 起跳那点高度不够落差的四分之一，落地就不是越落越快，而是被人往下按
-        const height = Math.max(params.height, (position[1] - landing[1]) / 4);
-        const time = params.height > 0 ? params.time * Math.sqrt(height / params.height) : params.time;
-        actor.mover.startLeap(landing, time, height);
+        const height = Math.max(params.height, (position[1] - landAt(distance)[1]) / 4);
+        const longer = params.height > 0 ? Math.sqrt(height / params.height) : 1;
+        // 往前蹦出来的，落得久就飞得远
+        const landing = landAt(params.ahead === undefined ? distance : distance * longer);
+        actor.mover.startLeap(landing, params.time * longer, height);
       },
       update: () => STAY,
     }),
@@ -196,9 +209,3 @@ export const SLOT_ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
     update: () => STAY,
   })),
 };
-
-/** 跳下来踩在哪：地面上，不进柱子、不翻到墙那边。 */
-function footingAt(point: Vec3, { girth, mover }: Actor, { ground, solids = [] }: Surroundings): Vec3 {
-  const landing = ground.project(point).position;
-  return ground.project(reachable(mover.position, landing, girth, solids)).position;
-}
