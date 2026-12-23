@@ -42,6 +42,16 @@ const shape = z.strictObject({
   ),
 });
 
+/** 一根骨头总共能歪多少度：里头的东西不撞上外面的骨架。几个自由度叠起来也算在内。 */
+const cone = z.strictObject({
+  /** 量它歪了多少的轴，静止姿态下的模型轴；绕这根轴转不受限。 */
+  axis: triple.default([0, 1, 0]),
+  /** 上限跟着哪个通道变，如胀得越大越不能歪；不写就不变。 */
+  by: z.string().optional(),
+  /** 通道值从小到大，各自能歪多少度，中间按比例。 */
+  limits: z.array(z.tuple([z.number(), z.number().positive()])).min(1),
+});
+
 const spring = z.strictObject({
   frequency: z.number().positive(),
   damping: z.number().positive(),
@@ -126,6 +136,8 @@ export const rigSchema = z.strictObject({
   springs: z.record(z.string(), spring),
   dofs: z.record(z.string(), dof),
   shapes: z.record(z.string(), shape).default({}),
+  /** 按骨头写。 */
+  cones: z.record(z.string(), cone).default({}),
   /** 不直接连骨头的通道：权重、强度、身体移动速度等。 */
   params: z
     .record(
@@ -142,6 +154,7 @@ export const rigSchema = z.strictObject({
 });
 
 export type RigConfig = z.output<typeof rigSchema>;
+export type ConeConfig = z.output<typeof cone>;
 export type LegConfig = z.output<typeof leg>;
 export type LegType = z.output<typeof legType>;
 export type AimConfig = z.output<typeof aim>;

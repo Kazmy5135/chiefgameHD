@@ -28,7 +28,7 @@
   "recoil": [
     {
       "channel": "crown.roll",
-      "part": "crown",
+      "part": "crown*",
       "from": "side",
       "gain": -2,
       "frequency": 2,
@@ -123,7 +123,9 @@
     "poise": 100000,
     "poiseRecovery": 1000,
     "hurtboxes": {
-      "crown": { "bone": "crown", "radius": 1.75, "multiplier": 0.05, "offset": [0, 2, 0] },
+      "crown": { "bone": "crown", "radius": 1.75, "multiplier": 0.05, "offset": [0, 1.45, 0] },
+      "crown_middle": { "bone": "crown", "radius": 1.35, "multiplier": 0.05, "offset": [0, 2.75, 0] },
+      "crown_top": { "bone": "crown", "radius": 0.65, "multiplier": 0.05, "offset": [0, 3.5, 0] },
       "eyes": { "bone": "head", "radius": 0.75, "multiplier": 0.5, "offset": [0, -0.1, 1.2] },
       "nerve": {
         "bone": "nerve",

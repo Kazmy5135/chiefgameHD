@@ -196,16 +196,16 @@ describe('展台', () => {
   const exhibits = listExhibits(content);
   /** 只放和怪物有关的，水和石桥是别的插件的。 */
   const loadStage = (scene = 'creature_stage'): void => {
-    const wanted = ['CreatureExhibit', 'Vault', 'Hunter', 'Walkable'];
+    const wanted = ['CreatureExhibit', 'Vault', 'Hunter', 'Walkable', 'Slot'];
     for (const entity of content.load(`scenes/${scene}`, sceneConfig).entities) {
       if (wanted.some((name) => name in entity.components)) bench.spawn(entity);
     }
     bench.refresh();
   };
 
-  it('列出做完的七只', () => {
+  it('列出做完的九只', () => {
     expect(exhibits.map(({ name }) => name).sort()).toEqual(
-      ['伞背沸蟹', '假铆钉', '借檐的', '接雨的', '添煤的', '老汽包', '湿檐旧王'].sort(),
+      ['伞背沸蟹', '假铆钉', '借檐的', '接雨的', '添煤的', '老汽包', '湿檐旧王', '挂檐灯', '过路管'].sort(),
     );
   });
 
@@ -247,6 +247,37 @@ describe('展台', () => {
     const [entity] = listCreatures(bench.world);
     const { position } = bench.world.require(entity, Transform);
     expect(Math.hypot(position[0], position[2])).toBeLessThan(10.5);
+  });
+
+  it('过路管从管口冒头、喷汽、缩回去连着演，机位守着管口', () => {
+    loadStage('creature_haunts');
+    const pipe = exhibits.find(({ id }) => id === 'pipe_worm')!;
+    const { exhibit } = pipe.items.find(({ label }) => label === '管口喷汽')!;
+    showExhibit(bench.world, exhibit);
+    const played: string[] = [];
+    const heads: number[] = [];
+    for (let i = 0; i < 90; i++) {
+      bench.run(0.1, 20 + i * 0.1);
+      const { creature } = bench.world.require(listCreatures(bench.world)[0], Body);
+      const { playing } = creature.player;
+      if (playing !== undefined && playing !== played.at(-1)) played.push(playing);
+      heads.push(creature.mover.position[2]);
+    }
+    expect(played.slice(0, 3)).toEqual(['pipe_peek', 'pipe_blast', 'pipe_withdraw']);
+    // 从墙里头出来到口上，再回去
+    expect(Math.max(...heads) - heads[0]).toBeGreaterThan(2.5);
+    expect(viewExhibit(bench.world, pipe).target[2]).toBeCloseTo(exhibit.view!.at![2]);
+  });
+
+  it('钻进管子的，歇下来就回到口上重来', () => {
+    loadStage('creature_haunts');
+    const { items } = exhibits.find(({ id }) => id === 'pipe_worm')!;
+    showExhibit(bench.world, items.find(({ label }) => label === '钻进管口')!.exhibit);
+    bench.run(0.2, 20);
+    const [first] = listCreatures(bench.world);
+    bench.run(4);
+    expect(listCreatures(bench.world)).toHaveLength(1);
+    expect(listCreatures(bench.world)[0]).not.toBe(first);
   });
 
   it('机位正对展台', () => {

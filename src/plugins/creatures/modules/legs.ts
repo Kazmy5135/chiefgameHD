@@ -28,6 +28,9 @@ const HANG_RATE = 14;
 /** 乱蹬时每秒换几次方向。 */
 const FLAIL_FREQUENCY = 5;
 
+/** 摊在地上的腿最多伸到全长的几成，留一点弯。 */
+const SPLAY = 0.95;
+
 /** 腿够不着时拽身体的轮数和每轮拽回误差的几成。 */
 const YIELD_ROUNDS = 6;
 const YIELD_SHARE = 0.7;
@@ -205,10 +208,27 @@ export class Legs {
     const offset = vec3.sub(hanging, pose.skeleton.bindPosition[bodyBone] as Vec3);
     const world = rotate(offset, pose.worldRotation[bodyBone]);
     vec3.add(world, pose.worldPosition[bodyBone], leg.foot.position);
-    // 身体塌下去时，悬着的脚摊在地上，不插进地里。
-    const floor = ground.project(leg.foot.position).position[1];
-    if (pose.worldPosition[bodyBone][1] > floor) {
-      leg.foot.position[1] = Math.max(leg.foot.position[1], floor);
+    if (pose.worldPosition[bodyBone][1] > ground.project(leg.foot.position).position[1]) {
+      splay(leg.foot.position, pose.worldPosition[limb.swivelBone], limb.length * SPLAY, ground);
     }
   }
+}
+
+/** 身体塌下去时，悬着的脚摊在地上：往下伸的改成往外伸，不插进地里；离腿根最多 limit。 */
+function splay(foot: Vec3, root: Readonly<Vec3>, limit: number, ground: Ground): void {
+  const floor = ground.project(foot).position[1];
+  const away = vec3.distance(root as Vec3, foot);
+  const reach = Math.min(limit, away);
+  if (foot[1] >= floor) {
+    // 够不着的点，腿会伸直了指过去，梢反而低到地里。
+    vec3.lerp(root as Vec3, foot, reach / Math.max(away, 1e-6), foot);
+    return;
+  }
+  const [x, z] = [foot[0] - root[0], foot[2] - root[2]];
+  const flat = Math.hypot(x, z);
+  const spread = Math.sqrt(Math.max(0, reach ** 2 - (root[1] - floor) ** 2));
+  foot[1] = floor;
+  if (flat < 1e-4) return;
+  foot[0] = root[0] + (x / flat) * spread;
+  foot[2] = root[2] + (z / flat) * spread;
 }
