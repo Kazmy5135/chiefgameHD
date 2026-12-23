@@ -132,6 +132,20 @@ describe.each(HUNTERS)('%s', (name) => {
     expect(slide).toBeLessThan(0.25);
   });
 
+  it('挨着高台蹲下干活，脚不往台上踩，也不来回挪', () => {
+    const beside: Ground = {
+      project: ([x, , z]) => ({ position: [x, z > 0.12 ? 0.62 : 0, z], normal: [0, 1, 0] }),
+    };
+    const track = new Track(definition, [{ at: 0.1, state: { posture: 'carve' } }], beside);
+    track.run(1.5);
+    let steps = 0;
+    track.run(3, () => {
+      steps += track.footfalls.length;
+      for (const { point } of track.body.legs.stride.feet) expect(point[1]).toBeLessThan(0.1);
+    });
+    expect(steps).toBe(0);
+  });
+
   /** 出招以后某一刻，那根骨头相对人的位置和速度。 */
   function probe(action: string, at: number, bone: string, before: readonly Cue[] = []): [Vec3, number] {
     const track = new Track(definition, [...before, { at: 0.5, action }], FLAT);
