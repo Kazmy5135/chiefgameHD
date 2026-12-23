@@ -1,6 +1,15 @@
 import type { Bindings, FrameContext, GraphTexture, RenderGraph } from '#engine';
 import type { LightingGiQuality } from '../quality.ts';
-import { CASCADES, IRRADIANCE_TILE, TOTAL_PROBES, VISIBILITY_TILE, atlasSize } from './probeLayout.ts';
+import {
+  CASCADES,
+  IRRADIANCE_TILE,
+  TOTAL_PROBES,
+  VISIBILITY_TILE,
+  VOLUME_COUNTS,
+  VOXEL_SIZE,
+  atlasSize,
+  volumeOrigin,
+} from './probeLayout.ts';
 import { ProbeScheduler, type ProbePlan } from './probeScheduler.ts';
 
 const SHADERS = 'plugins/lighting-gi/shaders/probes';
@@ -8,10 +17,6 @@ const SHADERS = 'plugins/lighting-gi/shaders/probes';
 const PROBE_TEXEL_WORDS = 268;
 const STATE_BYTES = 16;
 const HIT_BYTES = 16;
-
-/** 给雾和粒子用的辐照度体：以相机为中心，按体素对齐。 */
-const VOLUME_COUNTS = [48, 20, 48] as const;
-const VOXEL_SIZE = 1.6;
 
 /** 探针网格：每帧更新一部分，并交出全引擎共用的间接光。 */
 export class ProbeVolume {
@@ -41,7 +46,7 @@ export class ProbeVolume {
   /** 登记本帧的探针更新。之后的 pass 都能按名字取到探针。 */
   update(graph: RenderGraph, frame: FrameContext, isCut: boolean): void {
     if (isCut) this.scheduler.reset();
-    const plan = this.scheduler.plan(frame.view.position);
+    const plan = this.scheduler.plan(frame.view.position, frame.levels.lowestGround);
     this.upload(plan);
     Object.assign(graph.shared, {
       probeIrradiance: graph.external('gi.probeIrradiance', this.irradiance),
@@ -65,12 +70,8 @@ export class ProbeVolume {
   }
 
   /** 全场辐照度体，写进共享资源 irradiance*。 */
-  resolveVolume(graph: RenderGraph, camera: ArrayLike<number>): void {
-    const origin = VOLUME_COUNTS.map(
-      (count, axis) => (Math.round(camera[axis] / VOXEL_SIZE) - count / 2) * VOXEL_SIZE,
-    );
-    // 水面以下不需要，竖直方向从水面往上铺
-    origin[1] = Math.max(origin[1], -VOXEL_SIZE);
+  resolveVolume(graph: RenderGraph, { view, levels }: FrameContext): void {
+    const origin = volumeOrigin(view.position, levels.lowestGround);
     const [width, height, layers] = VOLUME_COUNTS;
     const channel = (name: string): GraphTexture =>
       graph.texture(name, { format: 'rgba16float', size: [width, height], layers, dimension: '3d' });

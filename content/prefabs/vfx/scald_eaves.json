@@ -250,119 +250,164 @@
       }
     },
     {
-      "name": "water_wisps_0",
+      "name": "water_patch_0",
       "components": {
         "Transform": {
-          "position": [-28.7, 0.8, 30.8],
-          "scale": [9, 0.6, 7]
+          "position": [-28.7, 1.2, 30.8],
+          "rotation": [0, 25, 0]
         },
-        "Emitter": {
-          "effect": "effects/water_wisps",
-          "rate": 1.2
+        "FogBank": {
+          "size": [25.5, 5, 19.8],
+          "density": 0.053,
+          "breakup": 0.5,
+          "grain": 4.2,
+          "rise": 0.15,
+          "steam": 0.3,
+          "wisps": 1
         }
       }
     },
     {
-      "name": "water_wisps_1",
+      "name": "water_patch_1",
       "components": {
         "Transform": {
-          "position": [58, 0.8, -13.4],
-          "scale": [10, 0.6, 8]
+          "position": [58, 1.2, -13.4],
+          "rotation": [0, -30, 0]
         },
-        "Emitter": {
-          "effect": "effects/water_wisps",
-          "rate": 1.3
+        "FogBank": {
+          "size": [28.4, 5, 22.7],
+          "density": 0.058,
+          "breakup": 0.5,
+          "grain": 4.2,
+          "rise": 0.15,
+          "steam": 0.3,
+          "wisps": 1
         }
       }
     },
     {
-      "name": "water_wisps_2",
+      "name": "water_patch_2",
       "components": {
         "Transform": {
-          "position": [12.8, 0.8, 28.4],
-          "scale": [8, 0.6, 4]
+          "position": [12.8, 1.2, 28.4],
+          "rotation": [0, 10, 0]
         },
-        "Emitter": {
-          "effect": "effects/water_wisps",
-          "rate": 0.7
+        "FogBank": {
+          "size": [22.7, 5, 11.3],
+          "density": 0.03,
+          "breakup": 0.5,
+          "grain": 4.2,
+          "rise": 0.15,
+          "steam": 0.3,
+          "wisps": 1
         }
       }
     },
     {
-      "name": "water_wisps_3",
+      "name": "water_patch_3",
       "components": {
         "Transform": {
-          "position": [43, 0.8, 14.3],
-          "scale": [4, 0.6, 8]
+          "position": [43, 1.2, 14.3],
+          "rotation": [0, 80, 0]
         },
-        "Emitter": {
-          "effect": "effects/water_wisps",
-          "rate": 0.8
+        "FogBank": {
+          "size": [11.3, 5, 22.7],
+          "density": 0.035,
+          "breakup": 0.5,
+          "grain": 4.2,
+          "rise": 0.15,
+          "steam": 0.3,
+          "wisps": 1
         }
       }
     },
     {
-      "name": "water_wisps_4",
+      "name": "water_patch_4",
       "components": {
         "Transform": {
-          "position": [38.9, 0.8, -68.2],
-          "scale": [7, 0.6, 5]
+          "position": [38.9, 1.2, -68.2],
+          "rotation": [0, -15, 0]
         },
-        "Emitter": {
-          "effect": "effects/water_wisps",
-          "rate": 0.8
+        "FogBank": {
+          "size": [19.8, 5, 14.2],
+          "density": 0.035,
+          "breakup": 0.5,
+          "grain": 4.2,
+          "rise": 0.15,
+          "steam": 0.3,
+          "wisps": 1
         }
       }
     },
     {
-      "name": "water_wisps_5",
+      "name": "water_patch_5",
       "components": {
         "Transform": {
-          "position": [14.4, 0.8, -65.4],
-          "scale": [6, 0.6, 4]
+          "position": [14.4, 1.2, -65.4],
+          "rotation": [0, 20, 0]
         },
-        "Emitter": {
-          "effect": "effects/water_wisps",
-          "rate": 0.6
+        "FogBank": {
+          "size": [17.0, 5, 11.3],
+          "density": 0.026,
+          "breakup": 0.5,
+          "grain": 4.2,
+          "rise": 0.15,
+          "steam": 0.3,
+          "wisps": 1
         }
       }
     },
     {
-      "name": "water_wisps_6",
+      "name": "water_patch_6",
       "components": {
         "Transform": {
-          "position": [63, 0.8, -66.9],
-          "scale": [7, 0.6, 6]
+          "position": [63, 1.2, -66.9],
+          "rotation": [0, 35, 0]
         },
-        "Emitter": {
-          "effect": "effects/water_wisps",
-          "rate": 0.8
+        "FogBank": {
+          "size": [19.8, 5, 17.0],
+          "density": 0.035,
+          "breakup": 0.5,
+          "grain": 4.2,
+          "rise": 0.15,
+          "steam": 0.3,
+          "wisps": 1
         }
       }
     },
     {
-      "name": "water_wisps_7",
+      "name": "water_patch_7",
       "components": {
         "Transform": {
-          "position": [23.7, 0.8, 2.4],
-          "scale": [7, 0.6, 3]
+          "position": [23.7, 1.2, 2.4],
+          "rotation": [0, -10, 0]
         },
-        "Emitter": {
-          "effect": "effects/water_wisps",
-          "rate": 0.7
+        "FogBank": {
+          "size": [19.8, 5, 8.5],
+          "density": 0.03,
+          "breakup": 0.5,
+          "grain": 4.2,
+          "rise": 0.15,
+          "steam": 0.3,
+          "wisps": 1
         }
       }
     },
     {
-      "name": "water_wisps_8",
+      "name": "water_patch_8",
       "components": {
         "Transform": {
-          "position": [39.6, 0.8, 1.3],
-          "scale": [6, 0.6, 4]
+          "position": [39.6, 1.2, 1.3],
+          "rotation": [0, 15, 0]
         },
-        "Emitter": {
-          "effect": "effects/water_wisps",
-          "rate": 0.7
+        "FogBank": {
+          "size": [17.0, 5, 11.3],
+          "density": 0.03,
+          "breakup": 0.5,
+          "grain": 4.2,
+          "rise": 0.15,
+          "steam": 0.3,
+          "wisps": 1
         }
       }
     },

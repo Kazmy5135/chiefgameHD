@@ -5,7 +5,7 @@ import { positionOf } from '../emitters/position.ts';
 
 /** 与 shaders/fog/medium.wgsl 一致：最多几团，每团几个数。 */
 export const MAX_FOG_BANKS = 24;
-const FLOATS_PER_BANK = 20;
+const FLOATS_PER_BANK = 24;
 
 export interface FogBankUniforms {
   readonly items: Float32Array;
@@ -31,7 +31,18 @@ export function collectFogBanks(world: World, camera: ArrayLike<number>, steam: 
     const row = (r: number): number[] => [toLocal[r], toLocal[4 + r], toLocal[8 + r], toLocal[12 + r]];
     const density = bank.density * (1 + bank.steam * (steam - 1));
     items.set(
-      [...row(0), ...row(1), ...row(2), ...bank.color, density, bank.breakup, bank.rise, bank.ambient],
+      [
+        ...row(0),
+        ...row(1),
+        ...row(2),
+        ...bank.color,
+        density,
+        bank.breakup,
+        bank.rise,
+        bank.ambient,
+        bank.grain,
+        bank.wisps,
+      ],
       i * FLOATS_PER_BANK,
     );
   });
