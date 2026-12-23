@@ -4,7 +4,7 @@
       "name": "sheet",
       "emission": {
         "shape": { "type": "box", "size": [0.9, 0.05, 0.3] },
-        "rate": 150,
+        "rate": 340,
         "duration": 0.5,
         "life": [0.8, 1.2],
         "speed": [1.8, 3],
@@ -14,7 +14,7 @@
       "motion": "effects/motions/water",
       "appearance": {
         "kind": "liquid",
-        "size": [0.45, 0.95],
+        "size": [0.3, 0.75],
         "color": [0.2, 0.24, 0.24],
         "roughness": 0.05,
         "streak": 0.12,
@@ -23,7 +23,7 @@
           [0.6, 0.95],
           [1, 0]
         ],
-        "clarity": 0.72,
+        "clarity": 0.8,
         "tear": 0.55,
         "sizeOverLife": [
           [0, 0.5],

@@ -51,8 +51,9 @@ export class GlobalIllumination implements RenderFeature {
   private addPasses(graph: RenderGraph, frame: FrameContext): void {
     // 切镜头、跳时刻时引擎让帧号归零
     this.framesSinceCut = frame.frameIndex === 0 ? 0 : this.framesSinceCut + 1;
-    this.scene.update(graph, this.source, this.exposureChange(frame));
-    this.probes.update(graph, frame, this.framesSinceCut === 0);
+    const isCut = this.framesSinceCut === 0;
+    this.scene.update(graph, this.source, this.exposureChange(frame), isCut);
+    this.probes.update(graph, frame, isCut);
     this.probes.resolveVolume(graph, frame.view.position);
 
     const { shared } = graph;
