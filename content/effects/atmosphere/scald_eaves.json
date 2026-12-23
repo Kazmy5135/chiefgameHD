@@ -11,5 +11,6 @@
   "anisotropy": 0.55,
   "sunScattering": 4,
   "lampScattering": 0.2,
-  "skyScattering": 0.45
+  "skyScattering": 0.45,
+  "skyFog": 0.25
 }

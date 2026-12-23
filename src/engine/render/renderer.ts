@@ -31,6 +31,7 @@ import { addSkinning } from './passes/skinning.ts';
 import { addTemporal, createTemporalHistory } from './passes/temporal.ts';
 import { ENGINE_QUALITY, type EngineQuality, type QualityTier } from './quality.ts';
 import { SceneRenderer } from './sceneRenderer.ts';
+import { CloudSky } from './sky/cloudSky.ts';
 import type { CameraState } from './view.ts';
 
 /** 渲染一帧需要的输入。 */
@@ -63,6 +64,7 @@ export class Renderer {
   private readonly frames: FrameUniforms;
   private readonly scene: SceneRenderer;
   private readonly neutral: NeutralInputs;
+  private readonly sky: CloudSky;
   private readonly features: RenderFeature[] = [];
   private readonly localLights: LocalLights;
   private frameIndex = 0;
@@ -93,6 +95,7 @@ export class Renderer {
     this.frames = new FrameUniforms(device, shaders, pipelines, this.services.uniforms);
     this.scene = new SceneRenderer(device, this.quality.shadowSamples);
     this.neutral = new NeutralInputs(device);
+    this.sky = new CloudSky(device, this.quality.skyMapSize);
     this.localLights = new LocalLights(device, shaders, this.quality);
   }
 
@@ -105,6 +108,11 @@ export class Renderer {
     this.services.history.invalidate();
     this.previousViewProjection = undefined;
     this.frameIndex = 0;
+  }
+
+  /** 等各功能准备好画眼下的模型。 */
+  async prepare(): Promise<void> {
+    await Promise.all(this.features.map((feature) => feature.prepare?.()));
   }
 
   /** 换场景：各模块的跨帧状态也回到初始。 */
@@ -172,7 +180,10 @@ export class Renderer {
   private engineStages(output: GraphTexture, history: HistoryTextures): RenderFeature['stages'] {
     const { quality } = this;
     return {
-      simulate: (graph, frame) => addSkinning(graph, frame, this.scene.primitives),
+      simulate: (graph, frame) => {
+        this.sky.addPasses(graph, frame);
+        addSkinning(graph, frame, this.scene.primitives);
+      },
       shadows: (graph, frame) => {
         addSunShadows(graph, frame, quality.sunShadowSize);
         this.localLights.addPasses(graph, frame);
