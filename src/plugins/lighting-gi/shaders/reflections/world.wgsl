@@ -1,3 +1,5 @@
+// check: DIVISOR=2 BOUNCES=1 USE_PREVIOUS_FRAME=true
+// check: DIVISOR=1 BOUNCES=2 USE_PREVIOUS_FRAME=false
 // 反射第二步：屏幕里追不到的光线改追 BVH，画面外的东西也能反射到。
 // 需要 define DIVISOR、BOUNCES、USE_PREVIOUS_FRAME。
 #include "engine/shaders/gbuffer.wgsl"

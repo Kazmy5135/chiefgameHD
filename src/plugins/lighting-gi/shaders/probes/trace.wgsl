@@ -1,3 +1,5 @@
+// check: RAYS_PER_PROBE=64
+// check: RAYS_PER_PROBE=256
 // 每个工作组负责一个探针：向四周射一圈光线，记下亮度和距离。
 #include "plugins/lighting-gi/shaders/probes/rays.wgsl"
 #include "plugins/lighting-gi/shaders/trace/radiance.wgsl"

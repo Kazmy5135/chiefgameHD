@@ -36,6 +36,11 @@ export class SceneBuffers {
     } satisfies Bindings);
   }
 
+  destroy(): void {
+    for (const mirror of Object.values(this.mirrors)) mirror.destroy();
+    this.lights?.destroy();
+  }
+
   private uploadLights(data: ArrayBuffer): GPUBuffer {
     if (!this.lights || this.lights.size < data.byteLength) {
       this.lights?.destroy();

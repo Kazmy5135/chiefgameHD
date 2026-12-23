@@ -56,9 +56,10 @@ export class ProbeScheduler {
     };
   }
 
-  /** 切镜头、跳时刻：全部作废重来。 */
+  /** 切镜头、跳时刻：全部作废重来，轮流的顺序也回到开头，截图才能重现。 */
   reset(): void {
     this.bases.fill(undefined);
+    this.cursors.fill(0);
   }
 
   /** 每层探针更新一次时，新结果该占多少，使各层的反应时间相同。 */

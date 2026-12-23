@@ -142,7 +142,7 @@ export function sphere(radius: number, segments = 24, material = 'default'): Mes
 }
 
 export function model(name: string, ...primitives: MeshPrimitive[]): ModelAsset {
-  return { name, nodes: [node({ primitives })], skins: [], clips: new Map() };
+  return { name, nodes: [node({ primitives })], skins: [], materials: new Map(), clips: new Map() };
 }
 
 export function node(overrides: Partial<ModelNode> = {}): ModelNode {

@@ -1,3 +1,5 @@
+// check: DIVISOR=2 SCREEN_STEPS=64 USE_PREVIOUS_FRAME=true
+// check: DIVISOR=1 SCREEN_STEPS=128 USE_PREVIOUS_FRAME=false
 // 反射第一步：每格抽一条光线，先在屏幕空间里追；没追到的排队交给 BVH。
 // 需要 define DIVISOR、SCREEN_STEPS、USE_PREVIOUS_FRAME。
 #include "engine/shaders/gbuffer.wgsl"

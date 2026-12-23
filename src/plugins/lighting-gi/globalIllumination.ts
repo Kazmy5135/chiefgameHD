@@ -12,27 +12,35 @@ export class GlobalIllumination implements RenderFeature {
   readonly name = 'gi';
   readonly stages: RenderFeature['stages'] = { indirect: (graph, frame) => this.addPasses(graph, frame) };
   private readonly quality: LightingGiQuality;
-  private readonly sourceOf: (frame: FrameContext) => TraceSource;
-  private readonly scene: SceneBuffers;
+  private readonly device: GPUDevice;
+  private readonly source: TraceSource;
+  private scene: SceneBuffers;
   private readonly probes: ProbeVolume;
   private readonly gather: DiffuseGather | undefined;
   private readonly reflections: Reflections;
   private framesSinceCut = 0;
   private previousExposure = 0;
 
-  constructor(device: GPUDevice, quality: LightingGiQuality, sourceOf: (frame: FrameContext) => TraceSource) {
+  constructor(device: GPUDevice, quality: LightingGiQuality, source: TraceSource) {
+    this.device = device;
     this.quality = quality;
-    this.sourceOf = sourceOf;
-    this.scene = new SceneBuffers(device, { proxyError: quality.proxyError });
+    this.source = source;
+    this.scene = new SceneBuffers(device, quality);
     this.probes = new ProbeVolume(device, quality);
     this.gather = quality.gather && new DiffuseGather(quality.gather);
     this.reflections = new Reflections(device, quality.reflections);
   }
 
+  /** 换场景：旧模型的几何全部扔掉。探针和历史在帧号归零时自己作废。 */
+  reset(): void {
+    this.scene.destroy();
+    this.scene = new SceneBuffers(this.device, this.quality);
+  }
+
   private addPasses(graph: RenderGraph, frame: FrameContext): void {
     // 切镜头、跳时刻时引擎让帧号归零
     this.framesSinceCut = frame.frameIndex === 0 ? 0 : this.framesSinceCut + 1;
-    this.scene.update(graph, this.sourceOf(frame), this.exposureChange(frame));
+    this.scene.update(graph, this.source, this.exposureChange(frame));
     this.probes.update(graph, frame, this.framesSinceCut === 0);
     this.probes.resolveVolume(graph, frame.view.position);
 

@@ -1,3 +1,4 @@
+// check: DIVISOR=2 SLICES=2 STEPS=4
 // 地平线环境遮蔽（GTAO）：沿几条屏幕方向找两侧最高的遮挡，对余弦加权的可见度解析积分。
 // 需要 define SLICES、STEPS、DIVISOR。
 #include "engine/shaders/gbuffer.wgsl"

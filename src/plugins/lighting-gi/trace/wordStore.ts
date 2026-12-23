@@ -57,4 +57,8 @@ export class GpuMirror {
     this.store.dirty = { from: Infinity, to: 0 };
     return this.gpu;
   }
+
+  destroy(): void {
+    this.gpu?.destroy();
+  }
 }

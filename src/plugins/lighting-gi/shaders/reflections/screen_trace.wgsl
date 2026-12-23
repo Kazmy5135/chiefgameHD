@@ -1,3 +1,4 @@
+// check: SCREEN_STEPS=64
 // 沿深度金字塔追踪屏幕空间光线。空的地方一次跨过一大格，碰到东西再逐级细看。
 // 占用组 1 的 60 号绑定。需要 define SCREEN_STEPS。
 #include "engine/shaders/gbuffer.wgsl"

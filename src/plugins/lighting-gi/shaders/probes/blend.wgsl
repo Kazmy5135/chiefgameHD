@@ -1,3 +1,5 @@
+// check: RAYS_PER_PROBE=64
+// check: RAYS_PER_PROBE=256
 // 每个工作组负责一个探针：把这一圈光线并进它的亮度图和距离图，顺便决定要不要把探针挪开墙体。
 // 图集不能边读边写，所以结果先放进 probeTexels，由 publish.wgsl 写回去。
 #include "plugins/lighting-gi/shaders/probes/rays.wgsl"

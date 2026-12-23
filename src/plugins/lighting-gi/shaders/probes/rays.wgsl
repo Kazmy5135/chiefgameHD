@@ -1,3 +1,4 @@
+// check: RAYS_PER_PROBE=64
 // 探针发出的光线方向。追踪和混合两个 pass 各算一遍，必须得到同样的结果。
 // 需要 define RAYS_PER_PROBE。
 #include "engine/shaders/math.wgsl"

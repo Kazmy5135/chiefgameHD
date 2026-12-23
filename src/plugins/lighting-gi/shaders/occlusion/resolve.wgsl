@@ -1,3 +1,4 @@
+// check: DIVISOR=2
 // 环境遮蔽放大到全分辨率，同时抹掉采样噪点。只用同一块表面上的邻居，余下的噪点交给时域抗锯齿。
 // 需要 define DIVISOR。
 #include "engine/shaders/gbuffer.wgsl"

@@ -25,32 +25,44 @@ function randomVector(random: Random, size: number): Triple {
   return [random.range(-size, size), random.range(-size, size), random.range(-size, size)];
 }
 
-/** 不用任何加速结构，逐个三角形求最近交点。 */
-function bruteForce(source: FakeSource, origin: Vector, direction: Vector): number | undefined {
-  let nearest: number | undefined;
+/** 世界空间的三角形：一个顶点和两条边。 */
+type Triangle = readonly [corner: Vector, edgeB: Vector, edgeC: Vector];
+
+function worldTriangles(source: FakeSource): Triangle[] {
+  const triangles: Triangle[] = [];
   for (const { model: asset, world } of source.models()) {
     for (const { positions, indices } of asset.nodes.flatMap(({ primitives }) => primitives)) {
-      const corner = (i: number): Vector =>
-        [
-          ...vec3.transformMat4(positions.subarray(indices[i] * 3, indices[i] * 3 + 3), world),
-        ] as unknown as Vector;
+      const corner = (i: number): Vector => {
+        const at = indices[i] * 3;
+        return [...vec3.transformMat4(positions.subarray(at, at + 3), world)] as unknown as Vector;
+      };
       for (let i = 0; i < indices.length; i += 3) {
         const [a, b, c] = [corner(i), corner(i + 1), corner(i + 2)];
-        const t = intersectTriangle(a, subtract(b, a), subtract(c, a), origin, direction);
-        if (t !== undefined && t >= 0 && (nearest === undefined || t < nearest)) nearest = t;
+        triangles.push([a, subtract(b, a), subtract(c, a)]);
       }
     }
+  }
+  return triangles;
+}
+
+/** 不用任何加速结构，逐个三角形求最近交点。 */
+function bruteForce(triangles: readonly Triangle[], origin: Vector, direction: Vector): number | undefined {
+  let nearest: number | undefined;
+  for (const [corner, edgeB, edgeC] of triangles) {
+    const t = intersectTriangle(corner, edgeB, edgeC, origin, direction);
+    if (t !== undefined && t >= 0 && (nearest === undefined || t < nearest)) nearest = t;
   }
   return nearest;
 }
 
 function expectSameHits(source: FakeSource, scene: TraceScene, random: Random, rays: number): void {
   const tracer = new CpuTracer(scene);
+  const triangles = worldTriangles(source);
   let hits = 0;
   for (let i = 0; i < rays; i++) {
     const origin = randomVector(random, 12);
     const direction = normalize(subtract(randomVector(random, 6), origin));
-    const expected = bruteForce(source, origin, direction);
+    const expected = bruteForce(triangles, origin, direction);
     const actual = tracer.closest(origin, direction)?.distance;
     if (expected === undefined) expect(actual).toBeUndefined();
     else {
@@ -261,6 +273,7 @@ function twoBoneModel(): ModelAsset {
     name: 'two bones',
     nodes: [node(), node({ parent: 0, translation: [0, 1, 0] }), mesh],
     skins: [{ joints: [0, 1], inverseBindMatrices }],
+    materials: new Map(),
     clips: new Map(),
   };
 }

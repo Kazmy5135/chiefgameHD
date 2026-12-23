@@ -1,3 +1,4 @@
+// check: DIVISOR=2
 // 低分辨率的一格由全分辨率里的哪个像素代表。需要 define DIVISOR。
 #include "engine/shaders/frame.wgsl"
 

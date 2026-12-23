@@ -1,3 +1,5 @@
+// check: DIVISOR=4 RAYS=1 BOUNCES=1
+// check: DIVISOR=1 RAYS=2 BOUNCES=3
 // 漫反射间接光：从像素出发按余弦分布射光线，在真实几何上取光。
 // 遮挡逐像素精确，几厘米厚的铁皮也不漏；探针只在光线落点处提供后续反弹。
 // 需要 define DIVISOR、RAYS、BOUNCES。

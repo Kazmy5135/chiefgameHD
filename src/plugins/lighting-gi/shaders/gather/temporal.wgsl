@@ -1,3 +1,5 @@
+// check: DIVISOR=4
+// check: DIVISOR=1
 // 把这一帧的结果并进历史。没有历史的像素先拿探针垫底，刚露出来的地方不会一片噪点。
 // 需要 define DIVISOR。
 #include "engine/shaders/gbuffer.wgsl"
