@@ -28,6 +28,8 @@ struct Light {
   spotOffset: f32,
   // 第一层阴影的下标，-1 没有阴影
   shadowLayer: i32,
+  // 高光留几成
+  specular: f32,
 }
 
 // 平方反比，到 range 处平滑归零

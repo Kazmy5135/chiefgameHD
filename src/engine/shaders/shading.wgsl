@@ -14,6 +14,8 @@ struct LightSample {
   specularDirection: vec3f,
   // 光源的张角，弧度；加宽高光
   angularRadius: f32,
+  // 高光留几成
+  specular: f32,
 }
 
 // 返回已预曝光的出射光
@@ -30,7 +32,7 @@ fn shadeDirect(point: ShadingPoint) -> vec3f {
 fn shadeSun(point: ShadingPoint, noise: f32) -> vec3f {
   let direction = frame.sunDirection;
   let visibility = sunVisibility(point.position, point.normal, point.viewDepth, noise);
-  let sample = LightSample(direction, dot(point.normal, direction), direction, 0.02);
+  let sample = LightSample(direction, dot(point.normal, direction), direction, 0.02, 1.0);
   return respond(point, sample) * frame.sunIlluminance * visibility;
 }
 
@@ -49,15 +51,16 @@ fn shadeLocalLight(point: ShadingPoint, light: Light, noise: f32) -> vec3f {
     return shadeRectLight(point, light, direction, distanceSquared) * visibility;
   }
   let falloff = distanceFalloff(distanceSquared, light.range) * spotFalloff(light, direction);
-  return respond(point, sphereSample(point, toLight, direction, light.radius)) * light.intensity * falloff * visibility;
+  return respond(point, sphereSample(point, light, toLight, direction)) * light.intensity * falloff * visibility;
 }
 
 // 球形光源：高光朝反射线上离球最近的点取
-fn sphereSample(point: ShadingPoint, toLight: vec3f, direction: vec3f, radius: f32) -> LightSample {
+fn sphereSample(point: ShadingPoint, light: Light, toLight: vec3f, direction: vec3f) -> LightSample {
   let reflection = reflect(-point.view, point.normal);
   let toRay = dot(toLight, reflection) * reflection - toLight;
-  let closest = toLight + toRay * saturate(radius / max(length(toRay), 1e-4));
-  return LightSample(direction, dot(point.normal, direction), normalize(closest), radius / length(toLight));
+  let closest = toLight + toRay * saturate(light.radius / max(length(toRay), 1e-4));
+  let angularRadius = light.radius / length(toLight);
+  return LightSample(direction, dot(point.normal, direction), normalize(closest), angularRadius, light.specular);
 }
 
 fn shadeRectLight(point: ShadingPoint, light: Light, direction: vec3f, distanceSquared: f32) -> vec3f {
@@ -68,7 +71,7 @@ fn shadeRectLight(point: ShadingPoint, light: Light, direction: vec3f, distanceS
   let window = distanceFalloff(distanceSquared, light.range) * distanceSquared;
   let luminance = light.intensity / (4.0 * light.halfWidth * light.halfHeight);
   // respond 里的漫反射会除以 π，这里把系数补回去
-  let sample = LightSample(direction, area.diffuse * PI, area.specularDirection, area.angularRadius);
+  let sample = LightSample(direction, area.diffuse * PI, area.specularDirection, area.angularRadius, light.specular);
   return respond(point, sample) * luminance * window;
 }
 
@@ -123,5 +126,5 @@ fn specularLobe(point: ShadingPoint, light: LightSample, f0: vec3f, roughness: f
   let normalization = (alpha / widened) * (alpha / widened);
   let d = distributionGgx(saturate(dot(point.normal, halfway)), alpha) * normalization;
   let v = visibilitySmith(nDotV, nDotL, alpha);
-  return fresnelSchlick(f0, saturate(dot(point.view, halfway))) * d * v * nDotL;
+  return fresnelSchlick(f0, saturate(dot(point.view, halfway))) * d * v * nDotL * light.specular;
 }

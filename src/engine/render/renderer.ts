@@ -110,6 +110,11 @@ export class Renderer {
     this.frameIndex = 0;
   }
 
+  /** 等各功能准备好画眼下的模型。 */
+  async prepare(): Promise<void> {
+    await Promise.all(this.features.map((feature) => feature.prepare?.()));
+  }
+
   /** 换场景：各模块的跨帧状态也回到初始。 */
   resetScene(): void {
     this.scene.reset();

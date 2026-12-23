@@ -23,7 +23,8 @@
           "range": 6,
           "radius": 0.3,
           "castShadow": true,
-          "flicker": 0.15
+          "flicker": 0.15,
+          "specular": 0
         }
       }
     },

@@ -2,9 +2,10 @@ import { vec3 } from 'wgpu-matrix';
 import type { UniformValues } from '../../gpu/structLayout.ts';
 import type { Weather } from '../../weather/weather.ts';
 
-/** 对应 cloud_field.wgsl 的 CloudLayer：某一刻的云层。画一轮要很多帧，这期间都用开始时的这一份。 */
+/** 对应 cloud_field.wgsl 的 CloudLayer：模拟时间 time 那一刻的云层。画一轮要很多帧，这期间都用同一份。 */
 export function cloudLayerAt(weather: Weather, time: number): UniformValues {
-  const { clouds, state } = weather;
+  const { clouds } = weather;
+  const state = weather.sample(weather.phase(time));
   const { gapDirection, drift, churn, thickness, puffSize, gapRadius, extinction, brightness } = clouds;
   const scaled = (color: readonly number[], gain: number): number[] => color.map((value) => value * gain);
   return {

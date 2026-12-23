@@ -155,6 +155,7 @@ export class Engine {
     await this.models.loadAll(this.world);
     // 第一个固定步就可能查地面和遮雨，位置要先算好
     transformSystem.update(this.systemContext(0));
+    await this.renderer.prepare();
     this.selectShot(cameras.default);
   }
 
@@ -190,6 +191,7 @@ export class Engine {
     for (let i = 0; i < SETTLE_STEPS; i++) this.advance(FIXED_STEP);
     // 模拟中新造的实体，模型要等到位
     await this.models.loadAll(this.world);
+    await this.renderer.prepare();
     this.renderer.resetHistory();
     for (let i = 0; i < warmupFrames; i++) this.frame(FIXED_STEP);
     if (accumulatedFrames === 1) return;

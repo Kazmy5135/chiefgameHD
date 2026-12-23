@@ -18,7 +18,7 @@
 - **颜色**：线性 Rec.709 计算。配置里的 `#rrggbb` 是 sRGB，读入时转线性。底色贴图用 `-srgb` 格式，其余贴图是线性。
 - **光的单位**：主光勒克斯（lx），局部灯坎德拉（cd），自发光和天空尼特（nt），曝光 EV100。
 - **预曝光**：凡是写进 HDR 纹理的颜色都已经乘过 `frame.exposure`，数值落在 0 到几十之间，时域滤波才稳。自己写颜色的 shader 必须乘。
-- **确定性**：随机数用 `Random`，天气是时间的纯函数。同一个种子、机位、时刻，截出来的图逐像素一样，`pnpm check` 会验。跨帧状态放组件或 `graph.history`；自己持有的缓冲在 `RenderFeature.reset` 里清。
+- **确定性**：随机数用 `Random`，天气是时间的纯函数。同一个种子、机位、时刻，截出来的图逐像素一样，`pnpm check` 会验。跨帧状态放组件或 `graph.history`；自己持有的缓冲在 `RenderFeature.reset` 里清；放到 Worker 里算的东西在 `RenderFeature.prepare` 里等齐。
 
 ## 2. 分层和目录
 
@@ -92,7 +92,7 @@ animation → procedural → late   动画、IK、变换层级、蒙皮矩阵、
 | 阶段 | 内容 | 归谁 | 预算 |
 | :-- | :-- | :-- | --: |
 | simulate | 蒙皮 | 引擎 | 0.3 |
-| | 云层天空，每帧画六十四分之一 | 引擎 | 0.5 |
+| | 云层天空，每帧画 1/256 | 引擎 | 0.5 |
 | | 粒子、水波模拟 | vfx、water-rain | 0.4 |
 | shadows | 主光级联 | 引擎 | 1.2 |
 | | 局部灯阴影 | 引擎 | 0.8 |
@@ -257,7 +257,7 @@ stages: {
 | `Transform` | 位置、旋转、缩放，相对父实体 |
 | `Model` | 画一个模型：`gltf` 或 `generator` 二选一，`materials` 按名字替换材质 |
 | `Animator` | 播放和混合模型自带的动画，姿态可被 procedural 阶段的系统改写 |
-| `Light` | `point`、`spot`、`rect`，强度坎德拉，可开阴影、可闪烁 |
+| `Light` | `point`、`spot`、`rect`，强度坎德拉，可开阴影、可闪烁；灯罩或炉口本身看得见时把 `specular` 设 0，免得和反射重一次 |
 | `Attachment` | 跟着父实体模型里的某根骨头走：`{ "node": "hand_r" }`，写在子实体上，`Transform` 相对那根骨头 |
 | `InstanceParams` | 逐实例的四个材质参数，着色器里是 `input.instanceParams`：过热、瞳孔开合、呼吸光。每个数的含义由材质模型定，系统可以逐帧改 |
 | `Emitter` | 喷特效：`effect` 是 `content/effects/` 下的路径，`active` 开关，`rate` 发射倍数 |
@@ -276,7 +276,7 @@ stages: {
 
 `Weather` 是唯一的时钟：雨强、湿润、蒸汽、雾、风、主光、天空、曝光都从它读，WGSL 里对应 `frame.rain` 等。雨的预警、开始、结束由关键帧决定，玩法系统读 `weather.state.rain`，不要自己计时。要加字段，改 `weather.ts` 和 `frame.wgsl` 各一处，并在提交里说明。
 
-天空是一层按体积算的低云，代码在 `render/sky/`。随时刻变的写在关键帧里：`cloudCover` 盖多满、`cloudBase` 多低、`cloudGap` 漏光的云缝开多大、`skyZenith` 云上天光的颜色、`skyHorizon` 远处雾的颜色。不变的写在 `clouds`：云缝的方向和大小、云团大小、飘的速度、各种光的倍数。云一轮 64 帧画完，天气变了大约两秒后完全跟上；切机位、跳时刻会立刻重画。
+天空是一层按体积算的低云，代码在 `render/sky/`。随时刻变的写在关键帧里：`cloudCover` 盖多满、`cloudBase` 多低、`cloudGap` 漏光的云缝开多大、`skyZenith` 云上天光的颜色、`skyHorizon` 远处雾的颜色。不变的写在 `clouds`：云缝的方向和大小、云团大小、飘的速度、各种光的倍数。云一轮 256 帧画完，按它显示出来那一刻的天气画，不会滞后；切机位会立刻重画，只跳时刻则要八秒左右才完全跟上。
 
 `clouds.brightness.lighting` 只影响天空照亮场景的强度，不影响看见的天空。天空盖几成雾由 `effects/atmosphere/` 的 `skyFog` 定。
 

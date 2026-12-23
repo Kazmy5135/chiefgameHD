@@ -5,10 +5,8 @@ import { readContent } from '../tools/lib/content.ts';
 
 const cycle = readContent().load('weather/scald_cycle', weatherCycleSchema);
 
-function layerAt(phase: number, time = phase): Record<string, number & number[]> {
-  const weather = new Weather(cycle);
-  weather.state = weather.sample(phase);
-  return cloudLayerAt(weather, time) as Record<string, number & number[]>;
+function layerAt(time: number): Record<string, number & number[]> {
+  return cloudLayerAt(new Weather(cycle), time) as Record<string, number & number[]>;
 }
 
 describe('云层', () => {
@@ -30,7 +28,7 @@ describe('云层', () => {
 
   it('云按风速飘，云缝的方向是单位向量', () => {
     const [x, z] = cycle.clouds.drift;
-    const layer = layerAt(40, 10);
+    const layer = layerAt(10);
     expect(layer.drift).toEqual([x * 10, z * 10]);
     expect(Math.hypot(...layer.gapDirection)).toBeCloseTo(1);
   });

@@ -40,6 +40,11 @@ export interface RenderFeature {
   readonly stages: Partial<Record<RenderStage, StageCallback>>;
   /** 重新加载场景时调用：自己持有的跨帧状态（粒子池、探针）回到初始。graph.history 由引擎清，不用管。 */
   reset?(): void;
+  /**
+   * 模型都到位了，做完画第一帧之前要准备的事再返回，如在 Worker 里建光追树。加载场景时在 reset 之后调；
+   * 截图模拟完几秒、刷出新模型后会再调，没有新东西就立刻返回。
+   */
+  prepare?(): Promise<void>;
 }
 
 /** 当前帧的上下文，每帧新建。 */
