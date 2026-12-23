@@ -1,0 +1,408 @@
+{
+ "bones": [
+  {
+   "name": "root",
+   "parent": null
+  },
+  {
+   "name": "middle",
+   "parent": "root"
+  },
+  {
+   "name": "body",
+   "parent": "middle"
+  },
+  {
+   "name": "front_01",
+   "parent": "middle"
+  },
+  {
+   "name": "front_02",
+   "parent": "front_01"
+  },
+  {
+   "name": "front_03",
+   "parent": "front_02"
+  },
+  {
+   "name": "front_04",
+   "parent": "front_03"
+  },
+  {
+   "name": "front_05",
+   "parent": "front_04"
+  },
+  {
+   "name": "front_tip",
+   "parent": "front_05"
+  },
+  {
+   "name": "back_01",
+   "parent": "middle"
+  },
+  {
+   "name": "back_02",
+   "parent": "back_01"
+  },
+  {
+   "name": "back_03",
+   "parent": "back_02"
+  },
+  {
+   "name": "back_04",
+   "parent": "back_03"
+  },
+  {
+   "name": "back_05",
+   "parent": "back_04"
+  },
+  {
+   "name": "back_tip",
+   "parent": "back_05"
+  },
+  {
+   "name": "gum_01",
+   "parent": "back_05"
+  },
+  {
+   "name": "gum_02",
+   "parent": "back_04"
+  },
+  {
+   "name": "gum_03",
+   "parent": "back_03"
+  },
+  {
+   "name": "gum_04",
+   "parent": "back_02"
+  },
+  {
+   "name": "gum_05",
+   "parent": "back_01"
+  },
+  {
+   "name": "gum_06",
+   "parent": "middle"
+  },
+  {
+   "name": "gum_07",
+   "parent": "front_01"
+  },
+  {
+   "name": "gum_08",
+   "parent": "front_02"
+  },
+  {
+   "name": "gum_09",
+   "parent": "front_03"
+  },
+  {
+   "name": "gum_10",
+   "parent": "front_04"
+  },
+  {
+   "name": "front_petal_1",
+   "parent": "front_05"
+  },
+  {
+   "name": "front_petal_2",
+   "parent": "front_05"
+  },
+  {
+   "name": "front_petal_3",
+   "parent": "front_05"
+  },
+  {
+   "name": "front_petal_4",
+   "parent": "front_05"
+  },
+  {
+   "name": "front_petal_5",
+   "parent": "front_05"
+  },
+  {
+   "name": "front_petal_6",
+   "parent": "front_05"
+  },
+  {
+   "name": "back_petal_1",
+   "parent": "back_05"
+  },
+  {
+   "name": "back_petal_2",
+   "parent": "back_05"
+  },
+  {
+   "name": "back_petal_3",
+   "parent": "back_05"
+  },
+  {
+   "name": "back_petal_4",
+   "parent": "back_05"
+  },
+  {
+   "name": "back_petal_5",
+   "parent": "back_05"
+  },
+  {
+   "name": "back_petal_6",
+   "parent": "back_05"
+  },
+  {
+   "name": "leg_l1_upper",
+   "parent": "front_04"
+  },
+  {
+   "name": "leg_l1_lower",
+   "parent": "leg_l1_upper"
+  },
+  {
+   "name": "leg_l1_foot",
+   "parent": "leg_l1_lower"
+  },
+  {
+   "name": "leg_l2_upper",
+   "parent": "front_03"
+  },
+  {
+   "name": "leg_l2_lower",
+   "parent": "leg_l2_upper"
+  },
+  {
+   "name": "leg_l2_foot",
+   "parent": "leg_l2_lower"
+  },
+  {
+   "name": "leg_l3_upper",
+   "parent": "front_02"
+  },
+  {
+   "name": "leg_l3_lower",
+   "parent": "leg_l3_upper"
+  },
+  {
+   "name": "leg_l3_foot",
+   "parent": "leg_l3_lower"
+  },
+  {
+   "name": "leg_l4_upper",
+   "parent": "front_01"
+  },
+  {
+   "name": "leg_l4_lower",
+   "parent": "leg_l4_upper"
+  },
+  {
+   "name": "leg_l4_foot",
+   "parent": "leg_l4_lower"
+  },
+  {
+   "name": "leg_l5_upper",
+   "parent": "middle"
+  },
+  {
+   "name": "leg_l5_lower",
+   "parent": "leg_l5_upper"
+  },
+  {
+   "name": "leg_l5_foot",
+   "parent": "leg_l5_lower"
+  },
+  {
+   "name": "leg_l6_upper",
+   "parent": "back_01"
+  },
+  {
+   "name": "leg_l6_lower",
+   "parent": "leg_l6_upper"
+  },
+  {
+   "name": "leg_l6_foot",
+   "parent": "leg_l6_lower"
+  },
+  {
+   "name": "leg_l7_upper",
+   "parent": "back_02"
+  },
+  {
+   "name": "leg_l7_lower",
+   "parent": "leg_l7_upper"
+  },
+  {
+   "name": "leg_l7_foot",
+   "parent": "leg_l7_lower"
+  },
+  {
+   "name": "leg_l8_upper",
+   "parent": "back_03"
+  },
+  {
+   "name": "leg_l8_lower",
+   "parent": "leg_l8_upper"
+  },
+  {
+   "name": "leg_l8_foot",
+   "parent": "leg_l8_lower"
+  },
+  {
+   "name": "leg_l9_upper",
+   "parent": "back_04"
+  },
+  {
+   "name": "leg_l9_lower",
+   "parent": "leg_l9_upper"
+  },
+  {
+   "name": "leg_l9_foot",
+   "parent": "leg_l9_lower"
+  },
+  {
+   "name": "leg_r1_upper",
+   "parent": "front_04"
+  },
+  {
+   "name": "leg_r1_lower",
+   "parent": "leg_r1_upper"
+  },
+  {
+   "name": "leg_r1_foot",
+   "parent": "leg_r1_lower"
+  },
+  {
+   "name": "leg_r2_upper",
+   "parent": "front_03"
+  },
+  {
+   "name": "leg_r2_lower",
+   "parent": "leg_r2_upper"
+  },
+  {
+   "name": "leg_r2_foot",
+   "parent": "leg_r2_lower"
+  },
+  {
+   "name": "leg_r3_upper",
+   "parent": "front_02"
+  },
+  {
+   "name": "leg_r3_lower",
+   "parent": "leg_r3_upper"
+  },
+  {
+   "name": "leg_r3_foot",
+   "parent": "leg_r3_lower"
+  },
+  {
+   "name": "leg_r4_upper",
+   "parent": "front_01"
+  },
+  {
+   "name": "leg_r4_lower",
+   "parent": "leg_r4_upper"
+  },
+  {
+   "name": "leg_r4_foot",
+   "parent": "leg_r4_lower"
+  },
+  {
+   "name": "leg_r5_upper",
+   "parent": "middle"
+  },
+  {
+   "name": "leg_r5_lower",
+   "parent": "leg_r5_upper"
+  },
+  {
+   "name": "leg_r5_foot",
+   "parent": "leg_r5_lower"
+  },
+  {
+   "name": "leg_r6_upper",
+   "parent": "back_01"
+  },
+  {
+   "name": "leg_r6_lower",
+   "parent": "leg_r6_upper"
+  },
+  {
+   "name": "leg_r6_foot",
+   "parent": "leg_r6_lower"
+  },
+  {
+   "name": "leg_r7_upper",
+   "parent": "back_02"
+  },
+  {
+   "name": "leg_r7_lower",
+   "parent": "leg_r7_upper"
+  },
+  {
+   "name": "leg_r7_foot",
+   "parent": "leg_r7_lower"
+  },
+  {
+   "name": "leg_r8_upper",
+   "parent": "back_03"
+  },
+  {
+   "name": "leg_r8_lower",
+   "parent": "leg_r8_upper"
+  },
+  {
+   "name": "leg_r8_foot",
+   "parent": "leg_r8_lower"
+  },
+  {
+   "name": "leg_r9_upper",
+   "parent": "back_04"
+  },
+  {
+   "name": "leg_r9_lower",
+   "parent": "leg_r9_upper"
+  },
+  {
+   "name": "leg_r9_foot",
+   "parent": "leg_r9_lower"
+  }
+ ],
+ "sockets": {
+  "gum_01": "back_04",
+  "gum_02": "back_03",
+  "gum_03": "back_02",
+  "gum_04": "back_01",
+  "gum_05": "middle",
+  "gum_06": "middle",
+  "gum_07": "front_01",
+  "gum_08": "front_02",
+  "gum_09": "front_03",
+  "gum_10": "front_04",
+  "mouth_front": "front_05",
+  "mouth_back": "back_05"
+ },
+ "clips": {
+  "pipe_folded": 1.0
+ },
+ "forward": "+Z",
+ "up": "+Y",
+ "units": "m",
+ "limits_deg": {
+  "petal": {
+   "x": [
+    0,
+    132
+   ]
+  },
+  "joint": {
+   "xy": [
+    -28,
+    28
+   ]
+  },
+  "gum": {
+   "scale": [
+    1.0,
+    1.35
+   ]
+  }
+ }
+}

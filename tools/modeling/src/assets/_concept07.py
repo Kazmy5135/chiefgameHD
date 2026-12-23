@@ -26,3 +26,13 @@ def side_by_side(k, out, box, items, tilt=9.0, scale=2.0, **light):
 def at(box, px, py, z=0.0):
     """效果图上的一点对应的世界位置。"""
     return T((px - (box[0] + box[2]) / 2) / PX, ((box[1] + box[3]) / 2 - py) / PX, z)
+
+
+def sunk(g=0.5, crease=1.0, deep=None):
+    """嵌在铁里的肉，给 Place.mask：不透光、不发红，整体压暗到 g；褶子沟里再乘 crease；deep=(局部 y 从, 到) 越往里越黑。"""
+    def f(p, m):
+        m = m.copy(); m[:, 1] *= g * np.interp(m[:, 0], [0.40, 0.52], [crease, 1.0]); m[:, 2:] = 0
+        if deep:
+            m[:, 1] *= np.interp(p[:, 1], sorted(deep), [0.12, 1.0])
+        return m
+    return f

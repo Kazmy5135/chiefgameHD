@@ -3,7 +3,7 @@
 import numpy as np
 
 from pipeline.assemble import Asset, Bone, Place
-from ._concept07 import at, overrides, side_by_side
+from ._concept07 import at, overrides, side_by_side, sunk
 from ._cast import refine
 from ._soft import fbm, sstep
 from pipeline.xf import R, S, T, apply, bone_frame
@@ -119,7 +119,7 @@ def make():
     par = "body"
     for i in range(9):
         n = f"neck_{i + 1:02d}"; m = T(0, TOP + PITCH * i, 0); B(n, par, m); turn = m @ R("y", 90 * (i % 2)); v = i % 2
-        pl += [Place("link" if v else "link_red", turn, n, group=f"link{v}", tex=0.9), Place("gristle", m, n, group="gristle", tex=0.6, lod_max=2)]; par = n
+        pl += [Place("link" if v else "link_red", turn, n, group=f"link{v}", tex=0.9), Place("gristle", m, n, group="gristle", tex=0.6, lod_max=2, mask=sunk(0.12))]; par = n
     tip = T(0, TOP + PITCH * 9, 0); B("neck_tip", par, tip); pl.append(Place("hook_post", tip @ T(0, LIFT, 0), "neck_tip", group="hook"))
     for i in range(3):
         m = R("y", 120 * i) @ T(0, 0, 0.022); m[1, 3] = TOP + PITCH * 9 + LIFT + 0.03; B(f"hook_{i + 1}", "neck_tip", m); pl.append(Place("hook", m, f"hook_{i + 1}", group="hook"))
@@ -131,13 +131,13 @@ def make():
                 n = f"leg_{s}{i + 1}_{seg}"; m = ms[k]; B(n, par, m); par = n
                 for part, t, lm in ((("rib_upper", 1, 9), ("rib_root", 1, 2), ("rib_sinew", 0.6, 1)), (("rib_mid", 1, 9), ("rib_knee", 1, 2), ("rib_pin", 1.2, 1), ("rib_sinew", 0.6, 1)), (("rib_tip", 1, 9), ("rib_ankle", 1, 2), ("rib_pin2", 1.2, 1)))[k]:
                     q = m if part != "rib_sinew" else m @ T(0, 0, -0.0165) @ S(1, 1.0 if k == 0 else 1.05, 1)
-                    pl.append(Place(part, q, n, group="rib", tex=t, lod_max=lm))
+                    pl.append(Place(part, q, n, group="rib", tex=t, lod_max=lm, mask=sunk(0.08) if part == "rib_sinew" else None))
             B(f"leg_{s}{i + 1}_foot", par, T(*p[3]))
     # 灯囊
     ctr = T(*SAC); B("sac", "body", T(0, HUB, 0)); pl += [Place("sac", ctr, "sac", group="sac", tex=1.6)]; pl.append(Place("sac_ring", ctr, "sac", group="valve", tex=0.8, lod_max=2))
     for s in SIDES:
         B(f"pupil_{s}", "sac", ctr)
-    pl += [Place("pupil", ctr, "sac", group="pupil", tex=1.0, skin=pupil_skin, keep=lambda p, n: ((p - SAC) * n * [1, 0, 1]).sum(1) > 0), Place("pupil_lip", ctr, "sac", group="pupil", tex=1.0, skin=pupil_skin, lod_max=1)]
+    pl += [Place("pupil", ctr, "sac", group="pupil", tex=1.0, skin=pupil_skin, keep=lambda p, n: ((p - SAC) * n * [1, 0, 1]).sum(1) > 0), Place("pupil_lip", ctr, "sac", group="pupil", tex=1.0, skin=pupil_skin, lod_max=1, mask=sunk(0.12))]
     for i in range(4):
         a = np.radians(45 + 90 * i); d = np.array([np.sin(a), 0, np.cos(a)]); p = d * 0.045 + SAC - [0, 0.172, 0]; m = bone_frame(p, p + [0, -1, 0] + 0.16 * d, d); B(f"valve_{i + 1}", "sac", m)
         pl += [Place(q, m @ S(1.10, 0.98, 1.10), f"valve_{i + 1}", group="valve", tex=0.8, near=0.7, lod_max=2) for q in ("valve_a", "valve_b")]

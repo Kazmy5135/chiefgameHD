@@ -68,10 +68,19 @@ OUT = lambda p, n: ((p - EYE[:3, 3]) * n).sum(1) > -0.6 * np.linalg.norm(p - EYE
 AROUND = lambda p, n: p[:, 0] * n[:, 0] + p[:, 2] * n[:, 2] > -0.6 * np.hypot(p[:, 0], p[:, 2])           # 螺纹贴着钉芯的那一面不要
 
 
+def no_floor(p, n):
+    """眼珠后面的槽底看不见，不要：粗的几级减面后它会戳穿眼珠。"""
+    q = p - EYE[:3, 3]; h = p[:, 1] - BASE
+    return ~((np.linalg.norm(q, axis=1) < 0.1798) & (h > 0.0573) & (h < 0.0927) & (np.abs(np.arctan2(p[:, 0], p[:, 2])) < 0.88))
+
+
 def socket(p, m):
-    """眼窝里的肉：不透光，陷在铁壳里，越往两头越黑。"""
-    a = np.arctan2(np.abs(p[:, 0]), p[:, 2]); m = m.copy(); m[:, 1] *= np.interp(a, [0.60, 0.80], [0.40, 0.14]); m[:, 2] = 0
+    """眼窝里的肉：不透光、不发红，陷在铁壳里，越往两头越黑。"""
+    a = np.arctan2(np.abs(p[:, 0]), p[:, 2]); m = m.copy(); m[:, 1] *= np.interp(a, [0.60, 0.80], [0.32, 0.06]); m[:, 2:] = 0
     return m
+
+
+flat = lambda *c: lambda p, m: np.tile(np.array(c, float), (len(m), 1))          # 远景替身的遮罩：直接用近一级的平均值，换级时颜色不跳
 
 
 def unfold(parts):
@@ -93,17 +102,18 @@ def make():
     B = lambda n, p, M: bones.append(Bone(n, p, M))
     cap = T(0, BASE, 0)
     B("root", None, np.eye(4)); B("body", "root", cap); B("cap", "body", cap)
-    pl.append(Place("cap", cap, "cap", group="cap", tex=1.3, fastener=True))      # 装成铆钉，根部要有那圈积锈
+    pl.append(Place("cap", cap, "cap", group="cap", tex=1.3, fastener=True, keep=no_floor))      # 装成铆钉，根部要有那圈积锈
     pl.append(Place("cap_flesh", cap, "body", group="under", tex=0.7, lod_max=2, keep=lambda p, n: n[:, 1] < 0.5))
-    B("eye_ball", "cap", EYE); pl.append(Place("eye_ball", EYE @ R("x", -45.6), "eye_ball", group="eye_ball", tex=1.5, lod_max=2, uv_r=0.035, keep=facing(EYE, 1)))
+    B("eye_ball", "cap", EYE); pl.append(Place("eye_ball", EYE @ R("x", -45.6), "eye_ball", group="eye_ball", tex=1.5, uv_r=0.035, keep=facing(EYE, 1)))
     for n, c in (("eyelid_up", EYE), ("eyelid_low", LID_LOW)):
-        B(n, "cap", c); pl.append(Place(n, cap, n, group=n, lod_max=1, keep=facing(c, 1)))
-    pl.append(Place("eye_rim", cap, "cap", group="eye_rim", lod_max=0, near=0.6, keep=OUT, mask=socket))
-    pl.append(Place("eye_corner", cap, "cap", group="eye_rim", lod_max=1, uv="pane", near=0.5, keep=facing(EYE, 1), mask=socket))
+        B(n, "cap", c); pl.append(Place(n, cap, n, group=n, keep=facing(c, 1)))          # 每一级都要：装铆钉时闭着眼，远处也不能露馅
+    pl.append(Place("eye_rim", cap, "cap", group="eye_rim", lod_max=0, keep=OUT, mask=socket))
+    pl.append(Place("eye_corner", cap, "cap", group="eye_rim", lod_max=1, uv="pane", keep=facing(EYE, 1), mask=socket))
     pl.append(Place("slot_lip", cap, "cap", group="slot_lip", lod_max=1, keep=OUT))
     pin = T(0, 0.35, 0); B("pin", "body", pin)
     for n in ("pin_neck", "pin_rod", "pin_thread", "drill_core"):
         pl.append(Place(n, pin, "pin", group="pin", lod_max=2 if n != "drill_core" else 0, keep=AROUND if n == "pin_thread" else (lambda p, n: np.abs(n[:, 1]) < 0.9) if n == "pin_rod" else None))
+    pl.append(Place("far_pin", pin, "pin", group="far", tex=0.3, lod_min=3, mask=flat(0.66, 0.67, 0, 0.13), keep=lambda q, f: np.abs(f[:, 1]) < 0.95))
     for i in range(3):
         a = 120 * i; m = R("y", a) @ T(0, 0.09, 0.022); m = T(*m[:3, 3])        # 骨骼朝向和模型轴一致，照 blockout
         B(f"drill_{i + 1}", "pin", m); pl.append(Place("drill", m @ R("y", a), f"drill_{i + 1}", group="pin", lod_max=1, keep=lambda p, n: n[:, 1] < 0.9))
@@ -111,7 +121,8 @@ def make():
         for i in (1, 2):
             p = leg_points(s, i); par = "body"
             for k, seg in enumerate(SEG):                        # 前两节根部的端盖埋在里面，不要
-                n = f"leg_{s}{i}_{seg}"; m = bone_frame(p[k], p[k + 1]); B(n, par, m); pl.append(Place(f"leg_{seg}", m, n, group="leg", lod_max=2, keep=None if k == 2 else lambda q, f, y=m[:3, 1]: f @ y > -0.9)); par = n
+                n = f"leg_{s}{i}_{seg}"; m = bone_frame(p[k], p[k + 1]); B(n, par, m); pl.append(Place(f"leg_{seg}", m, n, group="leg", lod_max=2, keep=None if k == 2 else lambda q, f, y=m[:3, 1]: f @ y > -0.9))
+                pl.append(Place(f"far_{seg}", m, n, group="far", tex=0.3, lod_min=3, mask=flat(0.80, 0.84, 0.61, 0.07), keep=lambda q, f, y=m[:3, 1]: abs(f @ y) < 0.9)); par = n         # 最远一级换成三棱柱，不然只剩帽子在滑
             B(f"leg_{s}{i}_foot", par, T(*p[3]))
     return Asset("false_rivet", bones, pl, prepare=unfold, res=1024, sockets={"drill_point": ("pin", T(0, 0.058, 0))}, cage=0.007, micro=0.006,
                  lods=(0.5, 0.2, 0.08), lod_err=(0.002, 0.006, 0.015),
