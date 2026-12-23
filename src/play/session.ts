@@ -210,7 +210,7 @@ export class PlaySession {
     hook.update(dt, this.camera.position);
     interactions.update(!isStaged && control.isAble && run.action.canCancel, dt);
     cargo.update(sky.isRaining, wounds.isSheltered, dt);
-    boss.update(wounds.health / this.hunter.health, dt);
+    boss.update(wounds.health / this.hunter.health, director.deaths, dt);
     // 过秤时肉已经交了，目标别再往回跳
     if (!cutscenes.isWeighing) director.update(dt);
     control.place();

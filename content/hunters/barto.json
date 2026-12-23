@@ -31,5 +31,5 @@
     "holdSeconds": 1.5,
     "cable": 34
   },
-  "hurt": { "heavy": 18, "grace": 0.9, "respawnGrace": 2.5, "downSeconds": 3 }
+  "hurt": { "heavy": 18, "grace": 0.9, "thrownGrace": 3.6, "respawnGrace": 2.5, "downSeconds": 3 }
 }

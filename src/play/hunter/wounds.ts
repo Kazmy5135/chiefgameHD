@@ -120,18 +120,19 @@ export class Wounds {
     }
     this.attacker = foe;
     const direction = normalize([push[0], 0, push[2]]);
+    const isThrown = this.heldBy === foe;
     if (hold) {
       this.heldBy = foe;
       this.heldFor = 0;
       run.action.stop();
     } else {
-      if (this.heldBy === foe) this.heldBy = undefined;
+      if (isThrown) this.heldBy = undefined;
       run.body.push(push as Vec3);
     }
     this.lose(damage, { kind, source: entity, position: position as Vec3, direction });
     if (this.isDown || hold) return;
     const isHeavy = damage >= run.hunter.hurt.heavy;
-    if (isHeavy) this.grace = run.hunter.hurt.grace;
+    if (isHeavy) this.grace = isThrown ? run.hunter.hurt.thrownGrace : run.hunter.hurt.grace;
     this.flinch(isHeavy);
     run.jolt(isHeavy ? 0.06 : 0.02, isHeavy ? 0.8 : 0.3);
   }

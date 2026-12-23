@@ -814,6 +814,15 @@
     "duck": 6,
     "pitch": 0.6
   },
+  "king_poised": {
+    "sounds": ["crab_snap"],
+    "gain": 5,
+    "transpose": -6,
+    "pitch": 0.3,
+    "reach": 13,
+    "limit": 1,
+    "priority": 3
+  },
   "king_unstick": {
     "gain": -3,
     "reach": 10,
