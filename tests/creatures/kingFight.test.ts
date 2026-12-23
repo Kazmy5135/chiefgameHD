@@ -110,6 +110,17 @@ describe('旧王单人战', () => {
     expect(king.stateName).toMatch(/retreat|hang_2|hide/);
   });
 
+  it.each([1.5, 3, 5])('在一局里照省时间的走法，人站在 %s 米外不动，砸地也砸得中', (distance) => {
+    const stage = new Stage({ scene: SCENES.arch, hunter: [0, 0, distance], still: true });
+    stage.simulation.attention = 36;
+    stage.spawn(KING, { showcase: { show: 'king_pound_l', rest: 1, from: 'hang' } });
+    const struck: string[] = [];
+    stage.run(4, (events) => {
+      for (const event of events) if (event.type === 'strike') struck.push(event.kind);
+    });
+    expect(struck).toEqual(['pound']);
+  });
+
   it('人残血时隔得久才出下一招，不喷墨也不震地', () => {
     const attacks = (isHurt: boolean): string[] => {
       const stage = new Stage({ scene: SCENES.arch, hunter: [0, 0, 5], still: true, weather: 0 });

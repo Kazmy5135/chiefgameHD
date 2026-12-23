@@ -4,6 +4,7 @@
   "motions": "creatures/eaves_sovereign/motions",
   "behavior": "creatures/eaves_sovereign/behavior",
   "radius": 1.4,
+  "everyStep": true,
   "move": { "acceleration": 1.5, "braking": 2.5, "turnRate": 40, "turnAcceleration": 60 },
   "support": { "hands": 4, "down": 2.4, "side": 1.8, "roll": 30 },
   "life": [
