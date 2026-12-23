@@ -84,7 +84,7 @@ class Model:
                 self.parent[c] = i
         self.rest = [glb.node_matrix(n) for n in js["nodes"]]
         self.anims = {a["name"]: self._anim(a) for a in js.get("animations", [])}
-        self.lods = {}; self.glow = {"amber_eye_lit": 0.15, "flame": 60.0, "furnace_core": 4.0, "lamp_fat": 0.3, "flesh_sac": 0.1}      # 预览里的发光强度，看着像就行
+        self.lods = {}; self.glow = {"amber_eye_lit": 0.15, "flame": 60.0, "furnace_core": 4.0, "furnace_glow": 4.0, "lamp_fat": 0.3, "flesh_sac": 0.1}      # 预览里的发光强度，看着像就行
 
     def map(self, m, kind):
         """材质用的法线图或遮罩图，在 GLB 旁边。没烘过就是 None。"""
