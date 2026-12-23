@@ -12,7 +12,7 @@ struct DripForce {
 @vertex
 fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) instance: u32) -> WakeQuad {
   let drop = dropAt(instance);
-  let landing = drop.alive && drop.sinceLanding >= 0.0 && drop.sinceLanding < frame.deltaTime && drop.position.y < 0.02;
+  let landing = drop.alive && drop.sinceLanding >= 0.0 && drop.sinceLanding < frame.deltaTime && heightAboveWater(drop.position) < 0.02;
   if (!landing) {
     return WakeQuad(vec4f(0.0, 0.0, -1.0, 1.0), vec2f(0.0), vec3f(0.0));
   }

@@ -91,7 +91,7 @@ fn sampleWater(position: vec2f, footprint: Footprint) -> WaterShape {
   let film = filmAmount(position, boil);
   let calm = mix(1.0, waterSurface.filmDamping, film);
   // 檐下淋不到雨，水面是静的，灯的倒影就清楚。
-  let place = vec3f(position.x, 0.02, position.y);
+  let place = vec3f(position.x, frame.waterLevel + 0.02, position.y);
   let open = rainExposure(place);
   let exposure = open * localRainShare(place);
 

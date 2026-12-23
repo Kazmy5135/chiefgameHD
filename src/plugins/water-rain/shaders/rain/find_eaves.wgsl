@@ -58,7 +58,7 @@ fn findEave(id: vec2u) -> DripSite {
     }
     let toward = outside.xz - edge.xz;
     let seed = hash2u(bitcast<vec2u>(cell)).x;
-    return DripSite(edge, max(outside.y, 0.0), normalize(toward + vec2f(1e-5, 0.0)), supply, seed);
+    return DripSite(edge, outside.y, normalize(toward + vec2f(1e-5, 0.0)), supply, seed);
   }
   return nothing;
 }
