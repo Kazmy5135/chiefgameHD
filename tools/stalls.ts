@@ -16,38 +16,42 @@ const SHOTS = ['02_rain', '03_belly', '04_bridge', '05_aerial', '01_dry'];
 /** 刚好落在晴、第一滴雨、雨墙到、暴雨、收雨。 */
 const WEATHER_TIMES = [30, 60, 65, 76, 88];
 
-await withBrowserPage(serveSource, async (page, url) => {
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await watchLoading(page);
-  await watchPipelines(page);
-  await page.goto(url);
-  await page.waitForSelector('#loading.done, #loading.failed', {
-    state: 'attached',
-    timeout: LOAD_TIMEOUT_MS,
-  });
-  if (await page.isVisible('#loading.failed')) throw new Error('页面没有载入成功');
-  const { total, longestTask, longestGap } = await page.evaluate(() => window.loadingWatch());
-  console.log(
-    `从点开到能玩 ${(total / 1000).toFixed(1)} 秒；页面最长一次不响应 ${longestTask.toFixed(0)} 毫秒，` +
-      `画面最长一次不动 ${longestGap.toFixed(0)} 毫秒`,
-  );
+await withBrowserPage(
+  serveSource,
+  async (page, url) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await watchLoading(page);
+    await watchPipelines(page);
+    await page.goto(url);
+    await page.waitForSelector('#loading.done, #loading.failed', {
+      state: 'attached',
+      timeout: LOAD_TIMEOUT_MS,
+    });
+    if (await page.isVisible('#loading.failed')) throw new Error('页面没有载入成功');
+    const { total, longestTask, longestGap } = await page.evaluate(() => window.loadingWatch());
+    console.log(
+      `从点开到能玩 ${(total / 1000).toFixed(1)} 秒；页面最长一次不响应 ${longestTask.toFixed(0)} 毫秒，` +
+        `画面最长一次不动 ${longestGap.toFixed(0)} 毫秒`,
+    );
 
-  await openScene(page, url, { scene: 'scald_eaves', quality: 'high', seed: 1 });
-  const changes: LiveChange[] = [
-    ...SHOTS.map((shot) => ({ shot })),
-    ...WEATHER_TIMES.map((weatherTime) => ({ weatherTime })),
-  ];
-  await warmUp(page);
-  await report(page, '正式场景', changes);
+    await openScene(page, url, { scene: 'scald_eaves', quality: 'high', seed: 1 });
+    const changes: LiveChange[] = [
+      ...SHOTS.map((shot) => ({ shot })),
+      ...WEATHER_TIMES.map((weatherTime) => ({ weatherTime })),
+    ];
+    await warmUp(page);
+    await report(page, '正式场景', changes);
 
-  await openScene(page, url, { scene: 'creature_stage', quality: 'high', seed: 1 });
-  const creatures = listExhibits(readContent()).map(({ id, items }) => ({
-    creature: id,
-    show: items[0].label,
-  }));
-  await warmUp(page);
-  await report(page, '展台第一次出怪', creatures);
-});
+    await openScene(page, url, { scene: 'creature_stage', quality: 'high', seed: 1 });
+    const creatures = listExhibits(readContent()).map(({ id, items }) => ({
+      creature: id,
+      show: items[0].label,
+    }));
+    await warmUp(page);
+    await report(page, '展台第一次出怪', creatures);
+  },
+  { isFirstVisit: true },
+);
 
 /** 先播一会儿，开场的卡顿不算进第一项。 */
 async function warmUp(page: Page): Promise<void> {

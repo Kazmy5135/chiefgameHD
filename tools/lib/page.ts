@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { chromium, type Page } from 'playwright-core';
 import { createServer, preview } from 'vite';
 import type { Automation } from '../../src/app/automation.ts';
@@ -5,6 +7,14 @@ import { shouldYieldGpu, withGpuLock, type GpuJob } from './gpuLock.ts';
 import { ROOT } from './paths.ts';
 
 const START_TIMEOUT_MS = 60_000;
+/** 各工作树共用。Chrome 把编好的管线存在里面，第一张图从六七秒降到一秒内；只有拿着显卡锁的能用。 */
+const PROFILE_DIRECTORY = path.join(tmpdir(), 'chiefgame-chrome');
+
+export interface BrowserOptions {
+  readonly job?: GpuJob;
+  /** 像第一次来的人那样，什么缓存都没有。量载入和卡顿时用。 */
+  readonly isFirstVisit?: boolean;
+}
 
 export interface PageOptions {
   readonly scene: string;
@@ -24,21 +34,22 @@ export function withScenePage<T>(
     await openScene(page, url, options);
     return work(page);
   };
-  return withBrowserPage(serveSource, openAndWork, job);
+  return withBrowserPage(serveSource, openAndWork, { job });
 }
 
-/** 一段段做的长活，如录好几段像：每做完一段，有短活在等就关掉浏览器让它先用，回头接着做。 */
+/** 一段段做的活，如录好几段像：每做完一段，有该排前面的在等就关掉浏览器让它先用，回头接着做。 */
 export async function withScenePageInTurns<Item>(
   options: PageOptions,
   items: readonly Item[],
   work: (page: Page, item: Item) => Promise<void>,
+  job: GpuJob = 'long',
 ): Promise<void> {
   const remaining = [...items];
   const takeTurn = async (page: Page): Promise<void> => {
     do await work(page, remaining.shift()!);
-    while (remaining.length > 0 && !shouldYieldGpu('long'));
+    while (remaining.length > 0 && !shouldYieldGpu(job));
   };
-  while (remaining.length > 0) await withScenePage(options, takeTurn, 'long');
+  while (remaining.length > 0) await withScenePage(options, takeTurn, job);
 }
 
 /** 打开场景，等到可以截图。同一页可以接着打开别的场景。 */
@@ -57,11 +68,11 @@ export async function openScene(
 export function withBrowserPage<T>(
   serve: () => Promise<SiteServer>,
   work: (page: Page, url: string) => Promise<T>,
-  job?: GpuJob,
+  { job, isFirstVisit = false }: BrowserOptions = {},
 ): Promise<T> {
   return withGpuLock(async () => {
     const server = await serve();
-    const browser = await chromium.launch({
+    const browser = await chromium.launchPersistentContext(isFirstVisit ? '' : PROFILE_DIRECTORY, {
       channel: 'chrome',
       headless: true,
       args: ['--enable-unsafe-webgpu', '--force-high-performance-gpu'],
