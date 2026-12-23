@@ -5,6 +5,7 @@ import { horizontalDistance, vec3, yawDirection, yawOf } from '../math/vector.ts
 import { build, part, type PartType } from './registry.ts';
 import { hasShelter } from './shelters.ts';
 import type { Situation } from './situation.ts';
+import { Wayfinder, wayOut } from './wayfinding.ts';
 
 export interface Condition {
   /** 进入状态时重新抽随机量。 */
@@ -110,6 +111,23 @@ const CONDITIONS: Readonly<Record<string, PartType<Condition>>> = {
   above: part(bounds, (range) =>
     test(({ actor, target }) => !!target && within(actor.mover.position[1] - target.position[1], range)),
   ),
+  /**
+   * 从这儿下地能不能走到目标跟前：中间隔着炉筒、他站在够不着的台子上就不成立。
+   * 还躲着、挂着的从出去落脚的地方算起，ahead 和 `dropDown` 的一样。detour 是最多肯多绕几米。查起来慢，写在别的条件后面。
+   */
+  route: part(
+    z.strictObject({ ahead: z.number().min(0).optional(), detour: z.number().min(0).optional() }),
+    ({ ahead, detour }) => {
+      const finder = new Wayfinder(detour);
+      return {
+        enter: () => finder.forget(),
+        test: (situation) => {
+          const { actor, target, world } = situation;
+          return !!target && !!finder.next(situation, target.position, wayOut(actor, world, ahead));
+        },
+      };
+    },
+  ),
   /** 往目标的方向 ahead 米处，地面比脚下高多少，米：要不要爬上去。 */
   rise: part(bounds.extend({ ahead: z.number().positive() }), ({ ahead, ...range }) =>
     test(({ actor, target, world }) => {
@@ -126,6 +144,8 @@ const CONDITIONS: Readonly<Record<string, PartType<Condition>>> = {
   ),
   /** 雨里连着淋了多少秒。 */
   soaked: part(bounds, (range) => test(({ actor }) => within(actor.soaked, range))),
+  /** 从管子里出来，身子还有一截在里面：这时掉头会倒着钻进墙里。 */
+  emerging: part(z.boolean(), (expected) => test(({ actor }) => actor.emerging === expected)),
   /** 沿着横梁或管子挪到头了。 */
   railEnd: part(z.literal(true), () => test(({ actor }) => actor.mover.atRailEnd)),
   /** 有几条肢体断了或正松着。 */

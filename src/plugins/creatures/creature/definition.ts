@@ -60,7 +60,7 @@ export const creatureSchema = z.strictObject({
   girth: z.number().positive().optional(),
   /** 伸到身子外面、会碰上柱子和墙板的部位：碰上了，身子往旁边让。 */
   feelers: z.array(z.strictObject({ bone: z.string(), radius: z.number().min(0) })).default([]),
-  /** 人在同一层时，高低差过了这么多的台沿不迈，米；不写哪都去。腿短的小怪要写，不然身子从台面里穿。 */
+  /** 高低差过了这么多的台沿不迈过去：人在另一层就跳，在同一层就贴着边走，米；不写自己爬。腿短的小怪要写。 */
   ledge: z.number().positive().optional(),
   move: moverSchema,
   gait: gaitSchema.optional(),
