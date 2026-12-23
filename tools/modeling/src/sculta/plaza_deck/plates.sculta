@@ -1,0 +1,10 @@
+# 广场台面：4 米一块的厚铁板，三种凹凸；板面在 z = 0，四边让出 3 厘米的黑缝。边角归零，拼起来不高低错位
+N = 6 + HI*15
+A = 1.968
+def edge(i, j) = min(1, min(min(i, N - i), min(j, N - j))/(N*0.17))
+def plate(s) = sheet([[(A*(2*j/N - 1), A*(2*i/N - 1), edge(i, j)*(0.014*sin(3.1*i/N + s)*sin(4.3*j/N + 2*s) + 0.008*sin(9*i/N + 2*s)*sin(7*j/N + s) - HI*0.016/(1 + pow((i/N - 0.3 - 0.4*rand(1, s))/0.05, 4) + pow((j/N - 0.3 - 0.4*rand(2, s))/0.09, 4)))) for j in range(N + 1)] for i in range(N + 1)], t=0.05) | move(0, 0, -0.025) | bevel(sharp, 0.012, segs=1 + HI*2)
+plate_a = plate(1) | mat("iron_cast")
+plate_b = plate(2) | mat("iron_cast")
+plate_c = plate(3) | mat("iron_cast")
+# 四角那块中间开着地漏
+plate_drain = plate(4) | cut(box(0.80, 0.80, 0.6)) | mat("iron_cast")

@@ -1,0 +1,7 @@
+#! use hut wood
+# 棚顶是一条条旧木板，顺着坡铺，板面在 z = 0；钉子一排两颗，钉在梁上
+def board(s) = plank(3.9, 0.40, 0.045, s, 0.8) | rot(0, 0, 90)
+board_a = board(31) | mat("wood_plank")
+board_b = board(36) | mat("wood_plank")
+board_c = board(42) | mat("wood_plank")
+board_nail = [nailhead(0.018) | move(x*0.10, 0, 0.004) for x in [-1, 1]] | mat("iron_cast")

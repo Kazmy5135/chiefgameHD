@@ -1,0 +1,17 @@
+# 台面上的铆钉、地漏，四周的裙板。地漏原点在板面正中，裙板原点在台面边上，-Y 朝外
+def bar(x, y, z, b=0.006) = box(x, y, z) | bevel(all, b, segs=1 + HI*2)
+_C = [(sx*(1.968 - q), sy*(1.968 - p)) for (sx, sy, q, p) in [(-1, -1, 0.20, 0.42), (-1, -1, 0.42, 0.20), (1, -1, 0.20, 0.42), (1, -1, 0.42, 0.20), (1, 1, 0.20, 0.42), (1, 1, 0.42, 0.20), (-1, 1, 0.20, 0.42), (-1, 1, 0.42, 0.20)]]
+plate_rivet = inst(revolve([(0, 0.056), (0.042, 0.050), (0.080, 0.030), (0.098, 0.004), (0.100, -0.012)], segs=10 + HI*26) | mat("iron_cast"), at=[(x, y, 0) for (x, y) in _C], name="plate_rivet")
+drain_frame = [bar(0.98, 0.12, 0.05) | move(0, s*0.43, 0.004) for s in [-1, 1]] + [bar(0.12, 0.74, 0.05) | move(s*0.43, 0, 0.004) for s in [-1, 1]] | mat("iron_cast")
+drain_grate = [bar(0.030, 0.74, 0.055, 0.004) | move(-0.315 + 0.090*i, 0, -0.020) for i in range(8)] + [bar(0.74, 0.024, 0.040, 0.004) | move(0, -0.18 + 0.36*i, -0.030) for i in range(2)] | mat("iron_cast")
+drain_well = [bar(0.04, 0.80, 0.50) | move(s*0.40, 0, -0.27) for s in [-1, 1]] + [bar(0.80, 0.04, 0.50) | move(0, s*0.40, -0.27) for s in [-1, 1]] + [bar(0.84, 0.84, 0.03) | move(0, 0, -0.52)] | mat("iron_cast")
+# 裙板：顶上一道角铁压边，竖肋一米一道，下半截泡在水里锈得起伏
+KN = 8 + HI*24
+KZ = 3 + HI*12
+skirt = sheet([[(2.0*(2*j/KN - 1), -0.005 - 0.030*(1 - i/KZ)*sin(3*pi*j/KN)*sin(1.7*i/KZ + 0.4) - HI*0.010*(1 - i/KZ)*sin(11*pi*j/KN)*sin(5*i/KZ), -0.85 + 0.82*i/KZ) for j in range(KN + 1)] for i in range(KZ + 1)], t=0.035) | mat("iron_cast")
+skirt_cap = extrude2d([(0.16, 0), (0.16, 0.022), (-0.050, 0.022), (-0.050, -0.200), (-0.024, -0.200), (-0.024, 0)], -2.0, 2.0) | rot(90, 0, 90) | bevel(sharp, 0.006, segs=1 + HI*2) | mat("iron_cast")
+skirt_rib = [bar(0.035, 0.090, 0.80) | move(-1.5 + i, -0.050, -0.44) for i in range(4)] | mat("iron_cast")
+skirt_rivet = inst(revolve([(0, 0.026), (0.018, 0.023), (0.034, 0.012), (0.040, -0.006)], segs=8 + HI*24) | mat("iron_cast"), at=[(-1.75 + 0.5*i, -0.052, -0.105) for i in range(8)], rot=[(90, 0, 0) for i in range(8)], name="skirt_rivet")
+# 撑住台面的矮柱，和板缝底下挡光的一层
+leg = [cyl(0.16, 1.0, segs=10 + HI*22, z0=-1.05), bar(0.60, 0.60, 0.05) | move(0, 0, -0.10)] | mat("iron_cast")
+under = box(24.0, 24.0, 0.04) | mat("iron_cast")

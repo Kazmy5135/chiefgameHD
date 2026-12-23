@@ -1,0 +1,13 @@
+# 角撑顶住的内圈梁（45 度一段，半径 6.32，高 5.62）：工字梁，梁底一只铁环给挂檐灯挂；再伸一根短臂吊油灯
+HR = pi/8
+RB = 6.32
+ZB = 5.62
+def seg(r, z, n=6) = [(r*sin(-HR + 2*HR*j/n), -r*cos(-HR + 2*HR*j/n), z) for j in range(n + 1)]
+hoop_web = sheet([seg(RB, ZB - 0.12), seg(RB, ZB + 0.12)], t=0.05) | subsurf(L-1, crease=true) | mat("copper_aged")
+hoop_top = sheet([seg(RB - 0.10, ZB + 0.135), seg(RB + 0.10, ZB + 0.135)], t=0.030) | subsurf(L-1, crease=true) | mat("copper_aged")
+hoop_bot = sheet([seg(RB - 0.10, ZB - 0.135), seg(RB + 0.10, ZB - 0.135)], t=0.030) | subsurf(L-1, crease=true) | mat("copper_aged")
+hoop_eye = torus(0.075, 0.018, segs=14 + HI*26, rings=6 + HI*10) | rot(90, 0, 0) | move(0, -6.40, ZB - 0.225) | mat("iron_cast")
+# 灯臂：局部原点在直杆下端（灯顶）。杆长 1.42，从臂头垂下来
+lamp_rod = cyl(0.020, 1.44, segs=8 + HI*16) | move(0, 0, 0.72) | mat("iron_cast")
+lamp_arm = [slab(0.070, 0.80, 0.075, 0.010) | move(0, 0.32, 1.455), slab(0.16, 0.030, 0.20, 0.008) | move(0, 0.72, 1.455)] | mat("iron_cast")
+lamp_arm_nut = inst(hexbolt(0.034) | mat("iron_cast"), at=[(0, 0, 1.500)], name="lamp_arm_nut")

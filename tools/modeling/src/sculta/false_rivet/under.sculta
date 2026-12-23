@@ -1,0 +1,22 @@
+# 帽底的肉、钉杆、钻嘴
+# 帽底那一口肉：像田螺，中间鼓、四条腿根处各顶起一个包。局部原点同帽底中心
+def fr(r, a) = -0.0015 - 0.0110 * pow(max(0, 1 - pow((r - 0.098) / 0.050, 2)), 1.0) * (0.55 + 0.45 * cos(4*a)) - 0.006 * pow(max(0, 1 - pow(r / 0.075, 2)), 1.0)
+_na = 64
+def fring(r) = [(r*cos(2*pi*i/_na + pi/4), r*sin(2*pi*i/_na + pi/4), fr(r, 2*pi*i/_na + pi/4)) for i in range(_na)]
+_fh = [sheet([fring(r) for r in [0.030, 0.045, 0.062, 0.080, 0.098, 0.117, 0.135, 0.150, 0.1625]], t=0.0015, closed=true) | subsurf(1) for k in range(HI)]
+_fl = [revolve([(0, -0.0070), (0.045, -0.0065), (0.098, -0.0090), (0.140, -0.0045), (0.1625, -0.0010), (0, -0.0005)], segs=16) for k in range(1 - HI)]
+cap_flesh = (_fl + _fh) | mat("wet_flesh")
+
+# 钉杆：局部原点在 y 0.35（模型空间），往 -Z 长。肩、粗螺纹，往下收细
+_sh = revolve([(0, -0.055), (0.050, -0.060), (0.060, -0.072), (0.060, -0.084), (0.050, -0.094), (0.036, -0.100), (0, -0.101)], segs=10 + HI*46)
+pin_neck = _sh | mat("iron_cast")
+# 杆身往上接一截，平时缩在帽子里：钉杆往下伸 0.1 还连着帽底，往上缩 0.02 也不顶穿帽顶
+pin_rod = cyl(0.034, 0.091, segs=8 + HI*24) | move(0, 0, -0.0195) | mat("iron_cast")
+# 螺纹：粗圆的肋一圈挨一圈，沿螺旋线铺一条带子，肋根相接，把钉芯整个包住；越往下越细。u 从上到下，v 是肋的上下
+_tn = 6.6
+_ps = 8 + HI*28
+_tv = 2 + HI*10
+_tz = 0.176 / _tn
+pin_thread = sheet([[((0.0325 - 0.0175*u + (0.0112 - 0.0040*u)*pow(max(0, cos(pi/2*v)), 0.8))*cos(2*pi*i/_ps), (0.0325 - 0.0175*u + (0.0112 - 0.0040*u)*pow(max(0, cos(pi/2*v)), 0.8))*sin(2*pi*i/_ps), -0.092 - 0.176*u - v*_tz*0.52) for v in [2*j/_tv - 1 for j in range(_tv + 1)]] for (i, u) in [(i, i/floor(_tn*_ps)) for i in range(floor(_tn*_ps) + 1)]], t=0.0010) | mat("iron_cast")
+drill_core = cone(0.013, 0.005, 0.018, segs=6 + HI*18) | rot(180, 0, 0) | move(0, 0, -0.262) | mat("wet_flesh")
+drill = loft([(z, third(r)) for (z, r) in [(0, 0.0075), (0.007, 0.0135), (0.018, 0.0180), (0.032, 0.0195), (0.036, 0.0190)]], exact=true) | move(0, 0, -0.032) | mat("iron_cast")

@@ -1,0 +1,26 @@
+# 木作件库：旧方木、旧木板、铁箍。脚本第一行写 `#! use wood` 就会拼进来。
+# 顺纹方向：方木沿局部 +Z，木板沿局部 X。s 是种子，换个号就换一块料。
+# 形体里只做看得出轮廓的东西：磕碰、翘曲、豁口、大裂口；细纹理归材质。
+
+# 方木的截面，每边 7 点；中间五点夹成一道裂口，位置和深浅每面不同，一路往上抖着走。a、b 半宽，g 裂口深，r 表面起伏，h 这一圈的高度份数 0-1，q 第几圈
+def _side(k, s, g, h, q, o) = [(u + m*(0.8*(rand(k, s) - 0.5) + 0.07*(rand(k + 40, s*9 + q) - 0.5)), g*max(0.2, rand(k + 9, s))*max(0, 1 - abs(u)*20)*pow(max(0, h - 0.55*rand(k + 5, s))/(1 - 0.55*rand(k + 5, s)), 0.8), round(u*50) + 200*k) for (u, m) in [(-0.90, 0), (-0.11 - o*round(rand(k + 9, s))*pow(h, 4), 1), (-0.045 - o*round(rand(k + 9, s))*pow(h, 4), 1), (0, 1), (0.045 + o*round(rand(k + 9, s))*pow(h, 4), 1), (0.11 + o*round(rand(k + 9, s))*pow(h, 4), 1), (0.90, 0)]]
+def tsec(a, b, s, g, r, h, q, o=0) = [(a*u, -b + d + r*(rand(i, s) + 0.5*rand(i, q) - 0.75)) for (u, d, i) in _side(0, s, g, h, q, o)] + [(a - d - r*(rand(i, s) + 0.5*rand(i, q) - 0.75), b*u) for (u, d, i) in _side(1, s, g, h, q, o)] + [(-a*u, b - d - r*(rand(i, s) + 0.5*rand(i, q) - 0.75)) for (u, d, i) in _side(2, s, g, h, q, o)] + [(-a + d + r*(rand(i, s) + 0.5*rand(i, q) - 0.75), -b*u) for (u, d, i) in _side(3, s, g, h, q, o)]
+# 方木：z0 到 z1，桩顶裂开、磨圆；n 圈；open 是最深那几道裂口在桩顶张开多少（半宽的份数）
+def timber(z0, z1, a, b, s, g=0.06, r=0.012, n=6, open=0) = loft([(z0 + (z1 - 0.055 - z0)*j/n, tsec(a, b, s, g, r, 0.95*j/n, j, open)) for j in range(n + 1)] + [(z1 - 0.016, tsec(a*0.965, b*0.965, s, g*1.05, r, 0.98, n, open)), (z1, tsec(a*0.86, b*0.86, s, g*1.05, r, 1, n, open))], exact=true) | subsurf(L-1)
+# 横梁、托木：藏在底下看不清的方料，八边截面，两头锯齐；沿 +Z 居中
+def _bsec(a, b, s, q) = [(x*a + 0.008*(rand(i, s*31 + q) - 0.5), y*b + 0.008*(rand(i + 9, s*31 + q) - 0.5)) for (i, x, y) in [(0, -1, -0.86), (1, -0.88, -1), (2, 0.88, -1), (3, 1, -0.86), (4, 1, 0.86), (5, 0.88, 1), (6, -0.88, 1), (7, -1, 0.86)]]
+def beam(len, a, b, s, n=3) = loft([(-len/2 + len*j/n, _bsec(a, b, s, j)) for j in range(n + 1)], exact=true) | subsurf(L-1, crease=true)
+
+# 木板：长 len 沿 X，宽 w，厚 t，板面在 z=0；chip 0-1 是板角崩掉、翘得多厉害；翘曲、扭、两头不齐、边上豁口
+def plank(len, w, t, s, chip=0) = sheet([[(len*(i/4 - 0.5) + (max(0, i - 3) - max(0, 1 - i))*(0.010*(rand(k + 30, s + i) - 0.5) + 0.012*(k - 1.5)*(rand(5, s + i) - 0.5) - chip*0.11*(abs(k - 1.5) - 0.5)*max(0, rand(k + 70, s*3 + i) - 0.55)/0.45), w*(k/3 - 0.5) + (abs(k - 1.5) - 0.5)*(2*(k // 2) - 1)*(0.012*(rand(i, s*7 + k) - 0.5) - 0.40*max(0, rand(i + 50, s*7 + k) - 0.93) - chip*0.045*(abs(i - 2) // 2)*max(0, rand(k + 70, s*3 + i) - 0.55)/0.45), -t/2 + (1 + 0.5*chip)*(0.010*(rand(1, s) - 0.5) - 0.012*(rand(2, s) - 0.3)*(pow(k - 1.5, 2) - 1.25)/2 + 0.018*(rand(3, s) - 0.5)*(i/4 - 0.5)*(k - 1.5) + 0.014*(rand(4, s) - 0.5)*cos(pi*i/2))) for k in range(4)] for i in range(5)], t=t) | bevel(sharp, 0.007, segs=1 + HI*2)
+# 钉头，只给高模，低模留在法线里
+def nails(len, w, s) = [sphere(0.013, segs=10, rings=6) | scale(1, 1, 0.45) | move((2*(i % 2) - 1)*(len/2 - 0.36 + 0.02*rand(i, s)), (2*(i // 2) - 1)*w*(0.22 + 0.08*rand(i, s + 1)), 0.001) for i in range(4*HI)]
+
+# 钉在横木上的圆钉头，近看用。钉子要坐在翘曲的板面上，所以 nail_at 照 plank 的公式算高度：y、w、s 是那块板的中心、宽、种子，板面高 z，横木离中线 x；a、b 取正负 1 选哪一颗
+def nailhead(r=0.020) = revolve([(0, r*0.40), (r*0.82, r*0.26), (r, -r*0.35)], segs=6 + HI*14)
+def nail_at(y, w, s, z, x, a, b, chip=0) = (a*x + 0.02*(rand(a + b*3, s) - 0.5), y + b*w*0.25 + 0.03*(rand(a*2 + b, s + 1) - 0.5), z + 0.001 + (1 + 0.5*chip)*(0.010*(rand(1, s) - 0.5) + 0.003*(rand(2, s) - 0.3) + 0.0054*(rand(3, s) - 0.5)*a*b + 0.0082*(rand(4, s) - 0.5)))
+
+# 铁箍：套在半宽 a、b 的方木上，高 h，从 z=0 往上；四面各一颗螺栓
+def _rr(a, b, c) = [(-a, -b + c), (-a + c, -b), (a - c, -b), (a, -b + c), (a, b - c), (a - c, b), (-a + c, b), (-a, b - c)]
+def hoopband(a, b, h, t=0.014) = extrude2d(_rr(a + t, b + t, 0.022), 0, h, holes=[_rr(a - 0.012, b - 0.012, 0.012)])
+def bandbolt(r) = revolve([(0, r*0.75), (r*0.45, r*0.68), (r*0.85, r*0.40), (r*1.0, -r*0.3)], segs=8 + HI*24)
