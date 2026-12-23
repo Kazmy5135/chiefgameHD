@@ -1,5 +1,5 @@
 {
-  "view": { "height": 2.6, "distance": 13 },
+  "view": { "height": 1.8, "distance": 13 },
   "items": [
     { "label": "装棚子", "show": "roof_disguise" },
     { "label": "掀檐偷看", "show": "roof_alert", "from": "lurk" },

@@ -1,5 +1,5 @@
 {
-  "view": { "height": 1.7, "distance": 8 },
+  "view": { "height": 1.4, "distance": 8 },
   "items": [
     { "label": "蹲着睡", "show": "stoker_sleep" },
     { "label": "醒来", "show": "stoker_wake", "from": "sleep" },

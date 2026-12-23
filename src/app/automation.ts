@@ -1,11 +1,4 @@
-import {
-  type ContentLibrary,
-  type Engine,
-  FIXED_STEP,
-  Model,
-  ModelInstance,
-  type TextureRecord,
-} from '#engine';
+import { type ContentLibrary, type Engine, type TextureRecord } from '#engine';
 import { type ExhibitConfig, listExhibits, showExhibit, viewExhibit } from '../plugins/creatures/index.ts';
 import { shaderSources } from './bundle.ts';
 import { listShaderVariants } from './shaderVariants.ts';
@@ -71,6 +64,7 @@ export function createAutomation(
 ): Automation {
   window.setInterval(() => engine.gpu.device.queue.submit([]), HEARTBEAT_MS);
   const { vendor, architecture, description, isFallbackAdapter } = engine.gpu.adapter;
+  let follow = (): void => {};
   return {
     adapter: { vendor, architecture, description, isFallback: isFallbackAdapter },
     shots: Object.keys(engine.shots),
@@ -89,10 +83,17 @@ export function createAutomation(
       Object.assign(canvas, { width, height });
       await engine.loadScene(scene);
       const { weatherTime: preset } = engine.selectShot(shot);
-      if (exhibit) await placeExhibit(engine, content, exhibit);
-      await engine.settleAt(weatherTime ?? preset);
+      const moment = weatherTime ?? preset;
+      follow = (): void => {};
+      if (exhibit) {
+        follow = placeExhibit(engine, content, exhibit);
+        // 先走一遍让展台放上新的、模型载完，它才会进场
+        await engine.settleAt(moment);
+      }
+      await engine.settleAt(moment);
     },
     async nextFrame(elapsed) {
+      follow();
       engine.frame(elapsed);
       const image = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
       await engine.gpu.device.queue.onSubmittedWorkDone();
@@ -122,12 +123,12 @@ export function createAutomation(
   };
 }
 
-/** 换上要看的怪，等模型载完；机位对着它。 */
-async function placeExhibit(
+/** 换上要看的怪，返回让机位对准它的函数，每帧调一次。 */
+function placeExhibit(
   engine: Engine,
   content: ContentLibrary,
   { creature, show, yaw, pitch, zoom }: NonNullable<ClipRequest['exhibit']>,
-): Promise<void> {
+): () => void {
   const { world } = engine;
   const found = listExhibits(content).find(({ id }) => id === creature);
   if (!found) throw new Error(`没有怪物 ${creature} 的展示清单`);
@@ -135,10 +136,8 @@ async function placeExhibit(
   const listed = items.find((item) => item.label === show || item.exhibit.show === show);
   const exhibit: ExhibitConfig = listed?.exhibit ?? { ...items[0].exhibit, show };
   showExhibit(world, exhibit);
-  engine.frame(FIXED_STEP);
-  while ([...world.query(Model)].some(([entity]) => !world.get(entity, ModelInstance))) {
-    await new Promise((resolve) => setTimeout(resolve, HEARTBEAT_MS));
-  }
   const near = { ...found, view: { ...view, distance: view.distance / zoom } };
-  engine.camera = { ...engine.camera, ...viewExhibit(world, near, { yaw, pitch }) };
+  return () => {
+    engine.camera = { ...engine.camera, ...viewExhibit(world, near, { yaw, pitch }) };
+  };
 }

@@ -1,5 +1,5 @@
 {
-  "view": { "height": 0.25, "distance": 1.6 },
+  "view": { "height": 0.15, "distance": 1.6 },
   "items": [
     { "label": "装钉子", "show": "rivet_idle" },
     { "label": "偷看一眼", "show": "rivet_glance" },

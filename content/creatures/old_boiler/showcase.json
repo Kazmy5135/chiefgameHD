@@ -1,5 +1,5 @@
 {
-  "view": { "height": 4.2, "distance": 22 },
+  "view": { "height": 4.4, "distance": 25 },
   "items": [
     { "label": "装锅炉", "show": "drum_disguise" },
     { "label": "醒来", "show": "drum_wake", "from": "disguise" },

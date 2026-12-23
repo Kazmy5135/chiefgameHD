@@ -1,5 +1,5 @@
 {
-  "view": { "height": 1.6, "distance": 6 },
+  "view": { "height": 0.8, "distance": 6.5 },
   "items": [
     { "label": "站着", "show": "crab_idle" },
     { "label": "走路", "show": "crab_walk", "walk": 0.8 },
