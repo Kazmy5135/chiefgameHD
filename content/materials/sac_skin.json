@@ -1,0 +1,30 @@
+{
+  "model": "glass",
+  "alphaMode": "blend",
+  "doubleSided": true,
+  "params": {
+    "transmission": "#DC9440",
+    "thickness": 0.9,
+    "bodyAmount": 0.32,
+    "roughness": 0.12,
+    "scaleColor": "#D9A468",
+    "scaleRoughness": 0.35,
+    "scaleAmount": 0.06,
+    "runsAmount": 0,
+    "grimeColor": "#6A2C14",
+    "grimeRoughness": 0.3,
+    "grimeAmount": 0.35,
+    "glowColor": "#FFB45C",
+    "glowLuminance": 0.2,
+    "grungeTile": 0.18,
+    "flowTile": 0.4
+  },
+  "textures": {
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
+  },
+  "average": {
+    "albedo": "#8A5A2A",
+    "emissive": [0.3, 0.16, 0.05]
+  }
+}
