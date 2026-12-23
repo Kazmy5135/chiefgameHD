@@ -28,14 +28,19 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   let point = loadShadingPoint(pixel);
   let direction = textureLoad(rayDirection, tile, 0).xyz;
   let ray = TraceRay(leaveSurface(point.position, point.normal), normalize(direction), 0.0, PATH_DISTANCE);
-  let path = tracePath(ray, true, u32(BOUNCES), vec3u(pixel, frame.frameIndex));
-  var color = path.radiance * frame.exposure;
+  let hit = traceClosest(ray);
 #if USE_PREVIOUS_FRAME
-  // 落点恰好在画面里看得见，就用真正的画面颜色，和屏幕空间那部分接得上
-  let seen = seenOnScreen(ray.origin + ray.direction * path.distance);
-  color = mix(color, seen.rgb, seen.a);
+  // 落点恰好在画面里看得见，就用真正的画面颜色：和屏幕空间那部分接得上，还省了上光
+  if (hit.triangle != TRACE_MISS) {
+    let seen = seenOnScreen(ray.origin + ray.direction * hit.distance);
+    if (seen.a > 0.0) {
+      textureStore(rayColor, tile, vec4f(seen.rgb, hit.distance));
+      return;
+    }
+  }
 #endif
-  textureStore(rayColor, tile, vec4f(color, path.distance));
+  let path = shadePath(ray, hit, true, u32(BOUNCES), vec3u(pixel, frame.frameIndex));
+  textureStore(rayColor, tile, vec4f(path.radiance * frame.exposure, path.distance));
 }
 
 fn seenOnScreen(position: vec3f) -> vec4f {

@@ -14,11 +14,16 @@ struct PathResult {
 
 // bounces 是用光线真实追几次，之后的反弹全由探针给出；1 就是打到第一个点便查探针
 fn tracePath(first: TraceRay, seesEmission: bool, bounces: u32, seed: vec3u) -> PathResult {
+  return shadePath(first, traceClosest(first), seesEmission, bounces, seed);
+}
+
+// 第一个交点已经知道时用它
+fn shadePath(first: TraceRay, firstHit: TraceHit, seesEmission: bool, bounces: u32, seed: vec3u) -> PathResult {
   var result = PathResult(vec3f(0.0), PATH_DISTANCE);
   var ray = first;
+  var hit = firstHit;
   var throughput = vec3f(1.0);
   for (var bounce = 0u; bounce < bounces; bounce++) {
-    let hit = traceClosest(ray);
     if (hit.triangle == TRACE_MISS) {
       result.radiance += throughput * skyBehind(ray.direction, seesEmission && bounce == 0u);
       return result;
@@ -40,6 +45,7 @@ fn tracePath(first: TraceRay, seesEmission: bool, bounces: u32, seed: vec3u) -> 
     }
     let direction = cosineHemisphere(random.yz, surface.normal);
     ray = TraceRay(leaveSurface(surface.position, surface.faceNormal), direction, 0.0, PATH_DISTANCE);
+    hit = traceClosest(ray);
   }
   return result;
 }
