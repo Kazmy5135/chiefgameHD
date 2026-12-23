@@ -39,6 +39,8 @@ export const WaterDisturber = defineComponent(
     reach: z.number().min(0).default(0.3),
     /** 1 表示把扫过的水全推起来。 */
     strength: z.number().min(0).default(1),
+    /** 往下扎进水面时溅不溅水；自己另有特效的不要。 */
+    splashes: z.boolean().default(true),
   }),
 );
 

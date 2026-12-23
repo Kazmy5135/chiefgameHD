@@ -141,13 +141,13 @@ describe('会不会动', () => {
       { node: 0, bounds: mesh.bounds, levels: [{ error: 0, primitives: [box] }], current: 0 },
     ];
     world.set(crate, ModelInstance, { ...armInstance(), lodGroups });
-    const placed = (): Sphere => extractInstances(world).batches[0].instances[0].bounds;
+    const placed = (): Sphere => extractInstances(world).bounds;
     placed();
     late();
     const still = placed();
     expect(still[0]).toBe(3);
     late();
-    expect(placed()).toBe(still);
+    expect(placed()).toEqual(still);
     world.require(crate, Transform).position[0] = 7;
     late();
     expect(placed()[0]).toBe(7);

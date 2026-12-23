@@ -1,7 +1,7 @@
 import type { Weather } from '#engine';
 import type { RainProfile } from '../config/rainProfile.ts';
 
-/** 着色器里 lib/local_rain.wgsl 的 RainFront。 */
+/** 着色器里 lib/local_rain.wgsl 的 RainFront，不含干的那块。 */
 export type RainFront = Readonly<Record<'reached' | 'thickness' | 'behind' | 'ahead', number>> & {
   readonly heading: readonly [number, number];
 };

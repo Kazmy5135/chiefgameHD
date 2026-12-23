@@ -17,13 +17,6 @@ const CASCADE_SHARES = [1 / 2, 1 / 4, 1 / 8, 1 / 8];
 /** 间接光跟上变化的快慢，秒。 */
 const RESPONSE_TIME = 2;
 
-export interface ProbeBudget {
-  /** 平时每帧更新几个。 */
-  readonly steady: number;
-  /** 有新探针时每帧最多更新几个。 */
-  readonly cold: number;
-}
-
 export interface ProbePlan {
   /** 每层最小角的格子坐标和间距，直接给 ProbeGrid。 */
   readonly cascades: Float32Array;
@@ -35,22 +28,24 @@ export interface ProbePlan {
 
 /** 决定每帧更新哪些探针：刚滚进来的优先，其余按层轮流。 */
 export class ProbeScheduler {
-  private readonly budget: ProbeBudget;
+  /** 有新探针时每帧最多更新几个。 */
+  private readonly coldLimit: number;
   private readonly bases: (Cell | undefined)[] = Array.from({ length: CASCADES }, () => undefined);
   private readonly pending = new Uint8Array(TOTAL_PROBES);
   private readonly cursors = new Uint32Array(CASCADES);
 
-  constructor(budget: ProbeBudget) {
-    this.budget = budget;
+  constructor(coldLimit: number) {
+    this.coldLimit = coldLimit;
   }
 
-  plan(camera: ArrayLike<number>, lowestGround: number): ProbePlan {
+  /** steady：平时每帧更新几个。 */
+  plan(camera: ArrayLike<number>, lowestGround: number, steady: number): ProbePlan {
     const invalidated: number[] = [];
     for (let cascade = 0; cascade < CASCADES; cascade++) {
       this.scroll(cascade, cascadeBase(cascade, camera, lowestGround), invalidated);
     }
     const updates = this.settling();
-    if (updates.length < this.budget.steady) this.rotate(updates, this.budget.steady - updates.length);
+    if (updates.length < steady) this.rotate(updates, steady - updates.length);
     return {
       cascades: new Float32Array(this.bases.flatMap((base, cascade) => [...base!, probeSpacing(cascade)])),
       updates: new Uint32Array(updates),
@@ -65,9 +60,9 @@ export class ProbeScheduler {
   }
 
   /** 每层探针更新一次时，新结果该占多少，使各层的反应时间相同。 */
-  blendWeights(dt: number): number[] {
+  blendWeights(dt: number, steady: number): number[] {
     return CASCADE_SHARES.map((share) => {
-      const interval = (PROBES_PER_CASCADE / (this.budget.steady * share)) * dt;
+      const interval = (PROBES_PER_CASCADE / (steady * share)) * dt;
       return 1 - Math.exp(-interval / RESPONSE_TIME);
     });
   }
@@ -88,7 +83,7 @@ export class ProbeScheduler {
   private settling(): number[] {
     const updates: number[] = [];
     for (let owed = SETTLING_UPDATES; owed > 0; owed--) {
-      for (let index = 0; index < TOTAL_PROBES && updates.length < this.budget.cold; index++) {
+      for (let index = 0; index < TOTAL_PROBES && updates.length < this.coldLimit; index++) {
         if (this.pending[index] === owed) updates.push(index);
       }
     }

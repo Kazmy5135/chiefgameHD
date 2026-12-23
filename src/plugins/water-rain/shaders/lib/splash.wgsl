@@ -106,7 +106,7 @@ fn brokenRing(point: vec2f, radius: f32, width: f32, shape: SplashShape) -> f32 
 fn pitCoverage(point: vec2f, shape: SplashShape) -> f32 {
   let chance = random4(shape.seed, 80u);
   let life = shape.life;
-  let open = brokenRing(point, 0.12 + 0.42 * sqrt(life), 0.035, shape) * (1.0 - life) * 0.8;
+  let open = brokenRing(point, 0.12 + 0.42 * sqrt(life), 0.018, shape) * (1.0 - life) * 0.35;
 
   // 坑合上以后水柱才弹起来；六成的雨点太小，弹不起来。
   let rise = saturate((life - 0.22) / 0.78) * step(0.6, chance.x);

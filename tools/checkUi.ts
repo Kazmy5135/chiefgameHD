@@ -30,7 +30,7 @@ await withBrowserPage(
     await watchFreezes(page);
     await keepDevice(page);
     const started = performance.now();
-    await page.goto(url);
+    await page.goto(`${url}?view=1`);
     await page.screenshot({ path: path.join(out, '0_loading.png') });
     await waitUntilOpen(page);
     const freeze = await page.evaluate(() => Math.max(0, ...window.freezes));

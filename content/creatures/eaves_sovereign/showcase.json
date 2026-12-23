@@ -66,6 +66,10 @@
       "show": "king_rain"
     },
     {
+      "label": "快断了",
+      "show": "king_tearing"
+    },
+    {
       "label": "断腕",
       "show": "king_severed"
     },
@@ -98,6 +102,18 @@
       "show": "king_exposed",
       "slot": null,
       "from": "exposed"
+    },
+    {
+      "label": "趴着死",
+      "show": "king_death_down",
+      "slot": null,
+      "from": "exposed",
+      "rest": 2
+    },
+    {
+      "label": "被钢缆绷着",
+      "show": "king_strain",
+      "from": "hang_2"
     },
     {
       "label": "爬回去",

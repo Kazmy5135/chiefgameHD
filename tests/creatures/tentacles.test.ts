@@ -161,7 +161,7 @@ describe('湿檐旧王', () => {
     const bleeding = (id: string): number => king.emitters.get(`stump_${id}`) ?? 0;
     expect(bleeding('r4')).toBe(0);
     cut(king, 'arm_r4');
-    stage.run(0.5);
+    stage.run(1.3);
     expect(bleeding('r4')).toBe(1);
     stage.run(4);
     expect(bleeding('r4')).toBeGreaterThan(0.05);
@@ -221,8 +221,9 @@ describe('湿檐旧王', () => {
   it('断腕撞上桥墩会弹开，再滑下去，不插进石头', () => {
     const [stage, king] = perform('king_sweep_l');
     // 扫到一半，腕正往墩子那边甩。
-    stage.run(4);
+    stage.run(3.15);
     cut(king, 'arm_l3');
+    stage.run(0.85);
     const pier = SCENES.arch.solids[1];
     let deepest = 0;
     let turned = 0;
@@ -295,11 +296,39 @@ describe('湿檐旧王', () => {
       cut(king, 'arm_l1', 160);
       expect(king.vitals.limbs.state('arm_l3')).toBe('loose');
       cut(king, 'arm_l1', 160);
+      expect(king.vitals.limbs.state('arm_l3')).toBe('tearing');
     });
     expect(at.get('unstick')! - at.get('stuck')!).toBeCloseTo(2, 1);
     expect(king.vitals.limbs.state('arm_l3')).toBe('severed');
-    expect(at.has('severed:arm_l3')).toBe(false);
+    // 外面也收得到，断之前先绷 0.8 秒
+    expect(at.get('severed:arm_l3')! - at.get('tearing:arm_l3')!).toBeCloseTo(0.8, 1);
     expect(king.vitals.fraction).toBe(1);
+  });
+
+  it('从侧面拽下来，落地时脸朝着人；露冠撑起来，底下站得进人；十八秒后才走', () => {
+    const stage = new Stage({ scene: SCENES.arch, hunter: [6, 0, 14], still: true, weather: 45 });
+    const king = stage.spawn(KING);
+    stage.run(9, () => king.stateName === 'asleep' && king.notify('hit'));
+    for (const id of ['arm_l3', 'arm_r3']) cut(king, id);
+    stage.run(4);
+    king.notify('dragged');
+    let exposed = 0;
+    const at = (bone: string): Vec3 => king.pose.worldPosition[king.pose.skeleton.indexOf(bone)];
+    stage.run(36, (events) => {
+      if (events.some((event) => event.type === 'state' && event.to === 'grounded')) {
+        const aim = vec3.sub(stage.hunter!.position as Vec3, king.mover.position);
+        expect(Math.abs(Math.atan2(aim[0], aim[2]) - king.mover.yaw)).toBeLessThan(0.3);
+      }
+      if (king.stateName !== 'exposed') return;
+      exposed += FIXED_STEP;
+      if (exposed < 2) return;
+      const [, height] = at('nerve');
+      expect(height).toBeGreaterThan(1.5);
+      expect(height).toBeLessThan(2.3);
+      expect(at('crown')[1]).toBeGreaterThan(2.3);
+    });
+    expect(exposed).toBeCloseTo(18, 0);
+    expect(king.stateName).toMatch(/retreat|hang_2|hide/);
   });
 
   it('被钢缆绷着就不出招，松了再打；趴着被打死，最后停在死透', () => {

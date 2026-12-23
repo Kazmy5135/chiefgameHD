@@ -22,6 +22,8 @@ interface BottomLevel {
 interface TracedGeometry {
   readonly parts: readonly BottomLevel[];
   readonly materials: readonly string[];
+  /** 没给姿态时用它。 */
+  readonly restPose: Float32Array;
 }
 
 /** 一份几何：正在建，或者建好了。 */
@@ -30,9 +32,10 @@ interface Variant {
   readonly ready: Promise<void>;
 }
 
-/** 上一帧摆在场景里的一个模型。 */
+/** 上一帧摆在场景里的一个模型。会动的每帧原地改写，不重新分配。 */
 interface Placement {
-  readonly traced: TracedModel;
+  traced: TracedModel;
+  readonly geometry: TracedGeometry;
   readonly world: Float32Array;
   readonly isMoving: boolean;
   readonly instances: readonly PlacedInstance[];
@@ -103,14 +106,34 @@ export class TraceScene {
     if (isSame && mat4.equals(previous.world, traced.world)) return previous;
     const { geometry } = this.variantOf(traced);
     if (!geometry) return previous;
-    const isMoving = traced.pose !== undefined || previous !== undefined;
-    const materialBase = this.materialBaseOf(geometry.materials, traced.surfaces);
-    const pose = traced.pose ?? restPose(traced.model.nodes);
-    const instances = geometry.parts.map((part) => {
-      const matrix = mat4.multiply(traced.world, anchorMatrix(part.anchor, traced.model, pose));
-      return placeInstance(part, matrix, materialBase);
+    const canReuse =
+      previous?.isMoving && previous.geometry === geometry && previous.traced.surfaces === traced.surfaces;
+    const placement = canReuse ? previous : this.allocate(traced, geometry, previous !== undefined);
+    placement.traced = traced;
+    placement.world.set(traced.world);
+    const pose = traced.pose ?? geometry.restPose;
+    geometry.parts.forEach(({ anchor, bounds }, i) => {
+      const local = anchorMatrix(anchor, traced.model, pose);
+      moveInstance(placement.instances[i], bounds, mat4.multiply(traced.world, local, scratch.world));
     });
-    return { traced, world: Float32Array.from(traced.world), isMoving, instances };
+    return placement;
+  }
+
+  /** 实例只填好不随位置变的部分。 */
+  private allocate(traced: TracedModel, geometry: TracedGeometry, hasMoved: boolean): Placement {
+    const materialBase = this.materialBaseOf(geometry.materials, traced.surfaces);
+    return {
+      traced,
+      geometry,
+      world: new Float32Array(16),
+      isMoving: traced.pose !== undefined || hasMoved,
+      instances: geometry.parts.map(({ root }) => {
+        const record = new Uint32Array(INSTANCE_WORDS);
+        record[12] = root;
+        record[13] = materialBase;
+        return { record, bounds: new Float32Array(6) };
+      }),
+    };
   }
 
   /** 第一次见到就开始建。放进总表的先后取决于谁先建完，只影响下标，不影响求交结果。 */
@@ -128,7 +151,11 @@ export class TraceScene {
       materials: new Set(surfaces.keys()),
     };
     const ready = this.build(model, options).then(({ parts, materials }) => {
-      variant.geometry = { materials, parts: parts.map((part) => this.store(part)) };
+      variant.geometry = {
+        materials,
+        parts: parts.map((part) => this.store(part)),
+        restPose: restPose(model.nodes),
+      };
     });
     const variant: Variant = { ready };
     variants.set(key, variant);
@@ -157,34 +184,36 @@ export class TraceScene {
   }
 }
 
+/** 一帧要摆几百块，中间结果都写在这里，省得每块分配几个矩阵。 */
+const scratch = { local: mat4.create(), world: mat4.create(), inverse: mat4.create() };
+const IDENTITY = mat4.identity();
+
 function anchorMatrix(anchor: Anchor, model: ModelAsset, pose: Float32Array): Mat4 {
-  if (anchor.kind === 'model') return mat4.identity();
+  if (anchor.kind === 'model') return IDENTITY;
   if (anchor.kind === 'node') return matrixAt(pose, anchor.node);
   const { joints, inverseBindMatrices } = model.skins[anchor.skin];
-  return mat4.multiply(matrixAt(pose, joints[anchor.joint]), matrixAt(inverseBindMatrices, anchor.joint));
+  const inverseBind = matrixAt(inverseBindMatrices, anchor.joint);
+  return mat4.multiply(matrixAt(pose, joints[anchor.joint]), inverseBind, scratch.local);
 }
 
 function matrixAt(matrices: Float32Array, index: number): Mat4 {
   return matrices.subarray(index * 16, index * 16 + 16);
 }
 
-function placeInstance(part: BottomLevel, matrix: Mat4, materialBase: number): PlacedInstance {
-  const record = new Uint32Array(INSTANCE_WORDS);
+function moveInstance({ record, bounds }: PlacedInstance, local: Float32Array, matrix: Mat4): void {
   const rows = new Float32Array(record.buffer);
-  const inverse = mat4.inverse(matrix);
+  const inverse = mat4.inverse(matrix, scratch.inverse);
   for (let row = 0; row < 3; row++) {
     for (let column = 0; column < 4; column++) rows[row * 4 + column] = inverse[column * 4 + row];
   }
-  record[12] = part.root;
-  record[13] = materialBase;
-  return { record, bounds: worldBounds(part.bounds, matrix) };
+  writeWorldBounds(bounds, local, matrix);
 }
 
 /** 盒子变换后的外包盒。稍微放大，抵消逆矩阵和单精度的舍入。 */
-function worldBounds(local: Float32Array, matrix: Mat4): Float32Array {
-  const bounds = new Float32Array(6);
+function writeWorldBounds(bounds: Float32Array, local: Float32Array, matrix: Mat4): void {
   for (let axis = 0; axis < 3; axis++) {
-    let [low, high] = [matrix[12 + axis], matrix[12 + axis]];
+    let low = matrix[12 + axis];
+    let high = low;
     for (let column = 0; column < 3; column++) {
       const a = matrix[column * 4 + axis] * local[column];
       const b = matrix[column * 4 + axis] * local[column + 3];
@@ -195,7 +224,6 @@ function worldBounds(local: Float32Array, matrix: Mat4): Float32Array {
     bounds[axis] = low - slack;
     bounds[axis + 3] = high + slack;
   }
-  return bounds;
 }
 
 function packSurface({ albedo, emissive, emissiveIsLit }: TracedSurface): Uint32Array {

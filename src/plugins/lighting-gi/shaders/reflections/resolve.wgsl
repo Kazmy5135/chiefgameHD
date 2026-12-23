@@ -11,7 +11,7 @@
 
 @group(1) @binding(0) var rayColor: texture_2d<f32>;
 @group(1) @binding(1) var rayDirection: texture_2d<f32>;
-// a 是平均命中距离
+// a 是平均命中距离；-1 表示周围能借的光线这一帧都歇着，rgb 是探针垫底
 @group(1) @binding(2) var output: texture_storage_2d<rgba16float, write>;
 
 // 借用邻居时波瓣至少这么宽，不然镜面借不到任何人的光线
@@ -34,10 +34,12 @@ fn gatherRays(point: ShadingPoint, alpha: f32) -> vec4f {
   let limit = vec2i(textureDimensions(rayColor)) - 1;
   var sum = vec4f(0.0);
   var total = 0.0;
+  var hasResting = false;
   for (var y = -1; y <= 1; y++) {
     for (var x = -1; x <= 1; x++) {
       let tile = clamp(center + vec2i(x, y), vec2i(0), limit);
       let ray = textureLoad(rayDirection, tile, 0);
+      hasResting = hasResting || ray.w < 0.0;
       if (ray.w <= 0.0) {
         continue;
       }
@@ -58,7 +60,8 @@ fn gatherRays(point: ShadingPoint, alpha: f32) -> vec4f {
   }
   if (total <= 0.0) {
     // 细杆、边缘，周围没有同一块表面上的光线
-    return vec4f(sampleProbesToward(point.position, point.normal, reflect(-point.view, point.normal)).toward * frame.exposure, 0.0);
+    let cached = sampleProbesToward(point.position, point.normal, reflect(-point.view, point.normal)).toward;
+    return vec4f(cached * frame.exposure, select(0.0, -1.0, hasResting));
   }
   return sum / total;
 }
