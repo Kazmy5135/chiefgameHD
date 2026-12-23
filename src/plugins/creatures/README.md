@@ -213,6 +213,7 @@ npx vitest run tests/creatures
 - 猎手离它或离 `path` 上任何一处不到 `rouse` 米、它挨了打、别处发 `signalCreature(world, entity, 'rouse')`，都会惊动。缩着壳的等雨停了再动身。
 - `path` 依次走过去，中间几处当拐弯用。它不认墙，直线过不去就多写一处。路上猎手贴到 3 米内或它再挨打，就地动手。
 - 高低差 1.2 米以内的台面能自己爬上去。
+- 管口背后没地方藏的，`SlotRail` 写 `"travel": 0`，过路管就不钻也不从那里出来。
 - 哪种怪能埋伏，看行为里有没有写 `entrance`：借哪个状态的步态、多快、哪边朝前。
 
 ### 桥拱
@@ -262,7 +263,7 @@ engine.camera = { ...engine.camera, ...viewExhibit(world, creatures[0], { yaw: 3
 - `slot`：占哪类位置演，`null` 是站在地上；`from`：歇的时候是哪个状态。
 - `walk`：边演边走。走出 `leash` 米（不写是 10）就回到展台重来；钻进管子出不来的写小一点。
 - `then`：演完紧接着演哪几个，整串算一遍。过路管冒头、喷汽、缩回去就是一条。
-- `view`：和这只怪平常的机位不一样的地方。`at` 是一直盯着展台坐标里的一点，不跟着它走。
+- `view`：和这只怪平常的机位不一样的地方：高低、远近、绕过去多少度。`at` 是一直盯着展台坐标里的一点，不跟着它走。
 
 换怪要等新模型载完，中间台上是空的。
 
@@ -293,7 +294,12 @@ engine.camera = { ...engine.camera, ...viewExhibit(world, creatures[0], { yaw: 3
 "replace": { "creatures/old_boiler/blockout": [{ "gltf": "models/_local/old_drum.glb" }] }
 ```
 
-没定稿的模型和套装都用 `_` 开头，不进仓库。`node tools/creatures/record.ts --creature old_boiler --show 走路,漏热灰 --models _sculta` 用真显卡录下来，存到 `output/clips/`。
+没定稿的模型和套装都用 `_` 开头，不进仓库。
+
+看效果分两步，显卡大家排队用，能不占就不占：
+
+- 调的时候：`node tools/creatures/strip.ts --creature old_boiler --show 走路,漏热灰 --models _sculta`，在处理器上画连环图，正式模型、正式材质，一个动作二十来秒，存到 `output/strips/`。只看骨架用 `preview.ts`，更快。蒸汽这类粒子要看录像。
+- 定了以后：同样的参数换成 `record.ts`，用真显卡录一次，存到 `output/clips/`。每段从歇着录到收住，时长自己算。
 
 ## 系统
 
