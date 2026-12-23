@@ -197,7 +197,7 @@
     "carry": { "parent": "chest", "at": [-0.185, 1.665, -0.02] },
     "socket_shoulder": { "parent": "chest", "at": [-0.185, 1.665, -0.02] },
     "stow_hook": { "parent": "pelvis", "at": [0.225, 0.985, -0.1] },
-    "stow_hammer": { "parent": "chest", "at": [0.02, 1.36, -0.235] },
+    "stow_hammer": { "parent": "chest", "at": [-0.09, 1.46, -0.245] },
     "leg_l_thigh": {
       "parent": "pelvis",
       "at": [0.115, 0.93, 0.0],
