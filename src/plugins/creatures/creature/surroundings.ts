@@ -12,11 +12,13 @@ export interface Target {
   readonly height: number;
 }
 
-/** 能躲雨的盒子。 */
-export interface ShelterBox {
+export interface Box {
   readonly min: Readonly<Vec3>;
   readonly max: Readonly<Vec3>;
 }
+
+/** 能躲雨的盒子。 */
+export type ShelterBox = Box;
 
 /** 每一步从引擎或测试环境读进来的外部情况。怪物模拟只认这个，不直接碰引擎。 */
 export interface Surroundings {
@@ -29,6 +31,8 @@ export interface Surroundings {
   readonly targets: readonly Target[];
   /** 触腕能抓的地方；场景里没有吊着的怪就不用给。 */
   readonly holds?: readonly Hold[];
+  /** 走不进去的盒子：桥墩、墙。断下来的肢体会撞在上面。 */
+  readonly solids?: readonly Box[];
 }
 
 /** 雨强超过它才算下雨。 */

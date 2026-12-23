@@ -1029,7 +1029,7 @@
         "ease": "out",
         "pose": {
           "arm_r1.tip": 1,
-          "arm_r1.turn": -110,
+          "arm_r1.turn": 110,
           "arm_r1.dist": 1.5,
           "arm_r1.height": 0.2,
           "arm_r1.reach": 0,
@@ -1152,7 +1152,7 @@
         "at": 1.4,
         "pose": {
           "arm_r1.tip": 1,
-          "arm_r1.turn": -110,
+          "arm_r1.turn": 110,
           "arm_r1.dist": 1.5,
           "arm_r1.height": 0.2,
           "arm_r1.reach": 0.85,

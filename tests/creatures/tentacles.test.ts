@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FIXED_STEP } from '#engine';
 import type { Creature } from '../../src/plugins/creatures/creature/creature.ts';
-import { type Vec3, vec3 } from '../../src/plugins/creatures/math/vector.ts';
+import { rotate, type Vec3, vec3 } from '../../src/plugins/creatures/math/vector.ts';
 import type { Tentacle } from '../../src/plugins/creatures/modules/tentacle.ts';
 import { SCENES } from '../../tools/creatures/scenes.ts';
 import { Stage } from '../../tools/creatures/stage.ts';
@@ -15,10 +15,13 @@ function perform(show: string, hunter: [number, number, number] = [1, 0, 5]): [S
 }
 
 const arm = (creature: Creature, id: string): Tentacle => creature.appendages.tentacles.get(id)!;
+/** 从腹面砍：背面有铁皮。 */
 const cut = (creature: Creature, id: string, damage = 900): void => {
-  const bone = creature.pose.skeleton.indexOf(`${id}_06`);
-  const position = creature.pose.worldPosition[bone];
-  creature.receive({ position, direction: [0, 0, -1], damage, impact: 1, kind: 'slash' });
+  const { pose } = creature;
+  const bone = pose.skeleton.indexOf(`${id}_06`);
+  const back = rotate([0, 1, 0], pose.worldRotation[bone]);
+  const position = vec3.addScaled(pose.worldPosition[bone], back, -0.2);
+  creature.receive({ position, direction: back, damage, impact: 1, kind: 'slash' });
 };
 
 /** 记下一个节点相对腕根的水平方位，弧度，不折回。 */
@@ -147,6 +150,59 @@ describe('湿檐旧王', { timeout: 20_000 }, () => {
     expect(height - y).toBeGreaterThan(0.35);
     expect(x).toBeGreaterThan(0.15);
     expect(king.vitals.fraction).toBe(1);
+  });
+
+  it('腕背披着铁皮，腕腹是肉；攻击腕的梢没有铁皮', () => {
+    const [stage, king] = perform('king_idle');
+    stage.run(2);
+    const strike = (id: string, toward: number): number => {
+      const bone = king.pose.skeleton.indexOf(id);
+      const back = rotate([0, 1, 0], king.pose.worldRotation[bone]);
+      const surface = vec3.addScaled(king.pose.worldPosition[bone], back, 0.2 * toward);
+      const direction = vec3.scale(back, -toward);
+      const hit = { position: surface, direction, damage: 10, impact: 0, kind: 'slash' };
+      const { damage, plated } = king.receive(hit);
+      expect(plated, id).toBe(damage < 10);
+      return damage;
+    };
+    for (const id of ['arm_l1_05', 'arm_r2_08', 'arm_l3_06', 'arm_r4_10']) {
+      expect(strike(id, 1), `${id} 背面`).toBeCloseTo(4);
+      expect(strike(id, -1), `${id} 腹面`).toBeCloseTo(10);
+    }
+    expect(strike('arm_l1_15', 1)).toBeCloseTo(10);
+    expect(strike('arm_r2_14', 1)).toBeCloseTo(10);
+  });
+
+  it('断腕撞上桥墩会弹开，再滑下去，不插进石头', () => {
+    const [stage, king] = perform('king_idle');
+    stage.run(2);
+    cut(king, 'arm_l3');
+    const pier = SCENES.arch.solids[1];
+    let deepest = 0;
+    let turned = 0;
+    let last: Vec3[] | undefined;
+    const middles: number[] = [];
+    stage.run(4, () => {
+      const { points } = king.appendages.severed.get('arm_l3')!.strand;
+      const links = points.slice(1).map((point, i) => vec3.normalize(vec3.sub(point, points[i])));
+      links.forEach((link, i) => {
+        if (last) turned = Math.max(turned, Math.acos(Math.min(1, vec3.dot(link, last[i]))));
+      });
+      last = links;
+      middles.push(points.reduce((sum, [x]) => sum + x, 0) / points.length);
+      for (const [x, , z] of points) {
+        if (z > pier.min[2] && z < pier.max[2]) deepest = Math.max(deepest, x - pier.min[0]);
+      }
+    });
+    expect(deepest).toBeLessThan(0.3);
+    // 竖直掉下来的一截，碰到墩子以后往拱里弹开。
+    expect(middles[0] - Math.min(...middles)).toBeGreaterThan(0.5);
+    expect((turned * 180) / Math.PI).toBeLessThan(20);
+    const { points, lengths } = king.appendages.severed.get('arm_l3')!.strand;
+    expect(Math.max(...points.map(([, y]) => y))).toBeLessThan(1.6);
+    // 躺下时还蜷着，不是一根直棍。
+    const length = lengths.reduce((sum, value) => sum + value, 0);
+    expect(vec3.distance(points[0], points.at(-1)!)).toBeLessThan(length * 0.92);
   });
 
   it('断三条进二阶段，被拽下来，淋雨才露出神经冠，雨停后爬回去', () => {

@@ -80,11 +80,33 @@
               "incoming": 10
             },
             "slot": {
+              "kind": "between_legs",
+              "within": 14
+            }
+          },
+          "to": "to_crab"
+        },
+        {
+          "when": {
+            "rain": {
+              "incoming": 10
+            },
+            "slot": {
               "kind": "pipe_mouth",
               "within": 14
             }
           },
           "to": "to_pipe"
+        },
+        {
+          "when": {
+            "rain": "falling",
+            "slot": {
+              "kind": "between_legs",
+              "within": 14
+            }
+          },
+          "to": "to_crab"
         },
         {
           "when": {
@@ -128,11 +150,33 @@
               "incoming": 10
             },
             "slot": {
+              "kind": "between_legs",
+              "within": 14
+            }
+          },
+          "to": "to_crab"
+        },
+        {
+          "when": {
+            "rain": {
+              "incoming": 10
+            },
+            "slot": {
               "kind": "pipe_mouth",
               "within": 14
             }
           },
           "to": "to_pipe"
+        },
+        {
+          "when": {
+            "rain": "falling",
+            "slot": {
+              "kind": "between_legs",
+              "within": 14
+            }
+          },
+          "to": "to_crab"
         },
         {
           "when": {
@@ -154,7 +198,12 @@
               "max": 30,
               "abs": true
             },
-            "rain": "dry"
+            "rain": "dry",
+            "not": {
+              "rain": {
+                "incoming": 10
+              }
+            }
           },
           "to": [
             {
@@ -186,11 +235,33 @@
               "incoming": 10
             },
             "slot": {
+              "kind": "between_legs",
+              "within": 14
+            }
+          },
+          "to": "to_crab"
+        },
+        {
+          "when": {
+            "rain": {
+              "incoming": 10
+            },
+            "slot": {
               "kind": "pipe_mouth",
               "within": 14
             }
           },
           "to": "to_pipe"
+        },
+        {
+          "when": {
+            "rain": "falling",
+            "slot": {
+              "kind": "between_legs",
+              "within": 14
+            }
+          },
+          "to": "to_crab"
         },
         {
           "when": {
@@ -219,6 +290,11 @@
               "weight": 3,
               "when": {
                 "rain": "dry",
+                "not": {
+                  "rain": {
+                    "incoming": 10
+                  }
+                },
                 "distance": {
                   "max": 1
                 }
@@ -309,11 +385,33 @@
               "incoming": 10
             },
             "slot": {
+              "kind": "between_legs",
+              "within": 14
+            }
+          },
+          "to": "to_crab"
+        },
+        {
+          "when": {
+            "rain": {
+              "incoming": 10
+            },
+            "slot": {
               "kind": "pipe_mouth",
               "within": 14
             }
           },
           "to": "to_pipe"
+        },
+        {
+          "when": {
+            "rain": "falling",
+            "slot": {
+              "kind": "between_legs",
+              "within": 14
+            }
+          },
+          "to": "to_crab"
         },
         {
           "when": {
@@ -495,6 +593,157 @@
         }
       ],
       "scald": 20
+    },
+    "to_crab": {
+      "posture": "pipe_run",
+      "do": {
+        "seekSlot": {
+          "kind": "between_legs",
+          "within": 16,
+          "speed": 4.4,
+          "stop": 1.75,
+          "heading": "front"
+        }
+      },
+      "tags": ["boarding"],
+      "cooldown": [9, 14],
+      "next": [
+        {
+          "when": {
+            "slotLost": true
+          },
+          "to": "hunt"
+        },
+        {
+          "when": {
+            "arrived": true
+          },
+          "to": "climb_crab"
+        },
+        {
+          "when": {
+            "time": 7
+          },
+          "to": "hunt"
+        }
+      ],
+      "scald": 20
+    },
+    "climb_crab": {
+      "posture": "pipe_ride",
+      "do": {
+        "leapToSlot": {
+          "time": 0.3,
+          "height": 0.03
+        }
+      },
+      "tags": ["boarding", "leaping", "riding"],
+      "next": [
+        {
+          "when": {
+            "mode": "attached"
+          },
+          "to": "wind"
+        },
+        {
+          "when": {
+            "mode": "walk",
+            "time": 0.5
+          },
+          "to": "hunt"
+        }
+      ]
+    },
+    "wind": {
+      "posture": "pipe_ride",
+      "enter": "pipe_wind",
+      "tags": ["boarding", "riding"],
+      "next": [
+        {
+          "when": {
+            "slotLost": true
+          },
+          "to": "come_out"
+        },
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "ride"
+        }
+      ]
+    },
+    "ride": {
+      "posture": "pipe_ride",
+      "do": {
+        "windToTarget": {
+          "speed": 0.9,
+          "within": 12,
+          "past": 9
+        }
+      },
+      "tags": ["boarding", "riding"],
+      "next": [
+        {
+          "when": {
+            "slotLost": true
+          },
+          "to": "come_out"
+        },
+        {
+          "when": {
+            "time": 0.4,
+            "arrived": true,
+            "distance": {
+              "max": 4.2
+            }
+          },
+          "to": [
+            {
+              "to": "ride_blast"
+            }
+          ]
+        },
+        {
+          "when": {
+            "time": [1.2, 2.5],
+            "rain": "dry",
+            "not": {
+              "rain": {
+                "incoming": 10
+              }
+            }
+          },
+          "to": "come_out"
+        }
+      ]
+    },
+    "ride_blast": {
+      "posture": "pipe_ride",
+      "enter": "pipe_ride_blast",
+      "do": {
+        "windToTarget": {
+          "speed": 0.9,
+          "within": 4,
+          "past": 9
+        }
+      },
+      "tags": ["attack", "boarding", "riding"],
+      "cooldown": [5, 7],
+      "next": [
+        {
+          "when": {
+            "slotLost": true
+          },
+          "to": "come_out"
+        },
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "ride"
+        }
+      ]
     },
     "climb_in": {
       "posture": "pipe_air",

@@ -1,6 +1,6 @@
 import type { Hold } from '../../src/plugins/creatures/creature/holds.ts';
 import type { SlotPose } from '../../src/plugins/creatures/creature/slots.ts';
-import type { ShelterBox } from '../../src/plugins/creatures/creature/surroundings.ts';
+import type { Box, ShelterBox } from '../../src/plugins/creatures/creature/surroundings.ts';
 
 /** 简图里的布景：只画线框，不参与模拟。 */
 export type Outline = readonly (readonly number[])[];
@@ -10,6 +10,8 @@ export interface Scene {
   readonly slots?: readonly { readonly kind: string; readonly pose: SlotPose }[];
   readonly holds?: readonly Hold[];
   readonly shelters?: readonly ShelterBox[];
+  /** 走不进去的：桥墩。 */
+  readonly solids?: readonly Box[];
   readonly outlines: readonly Outline[];
   /** 怪物出场占哪类位置。 */
   readonly slot?: string;
@@ -97,6 +99,11 @@ export const SCENES = {
     ],
     holds: archHolds(),
     shelters: [{ min: [-8, -1, ARCH.back], max: [8, 12, ARCH.front] }],
+    // 桥墩宽 4，墩面就是拱的两条边。
+    solids: [-1, 1].map((side) => ({
+      min: [side * (ARCH.half + 2) - 2, -2, ARCH.back],
+      max: [side * (ARCH.half + 2) + 2, 12, ARCH.front],
+    })),
     outlines: [archOutline(ARCH.back), archOutline(ARCH.front)],
     shot: { eye: [9, 5, 22], target: [0, 5.6, 0], fov: 0.72 },
   },

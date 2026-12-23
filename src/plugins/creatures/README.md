@@ -78,7 +78,9 @@
 - **天气**：条件 `rain` 分 `dry`、`incoming`、`falling`，也可以写提前多少秒。
 - **配合**：`tags` 是给同伴看的标记，条件 `peers` 数附近带某个标记的有几只。同时出手的上限、睁眼一颗传一颗，都靠它。活动 `surround` 让带同一标记的围成一圈，间隔自己拉匀；三颗一起钉鞋是一颗先围，附近的来凑满三颗，再等人站住（`targetSpeed`）。
 - **位置**：蟹在总表的 `slots` 里提供壳底的位置，铆钉用 `seekSlot`、`leapToSlot` 去占。墙上的钉眼、横梁、管口、棚顶由场景用 `simulation.slots.add` 提供；带 `rail` 的位置能沿着挪（`followRail`）。
-- **弱点和破防**：部位的 `exposed` 写哪个通道张开到多少算露出来；`vital: false` 的部位伤害照算、能逼它松手，但不扣总血；韧性打光发 `broken` 信号。
+- **盘在别的怪身上**：位置带 `loop` 就是一圈，给长条的怪用。蟹的 `between_legs` 站着时在肚子底下，缩壳时摊到外面从腿上搭过去。头用 `root.forward` 往里绕，活动 `windToTarget` 绕到人那一侧；总是往宿主左边绕，所以动作里 `side_*` 写负数就是往外拐。
+- **几个人里盯谁**：文件开头的 `prey`，不写是最近的。`farthest` 只在 `within` 米内挑最远的；带 `attack` 标记的状态里不换人。
+- **弱点和破防**：部位的 `exposed` 写哪个通道张开到多少算露出来；`vital: false` 的部位伤害照算、能逼它松手，但不扣总血；韧性打光发 `broken` 信号。部位的 `plated` 写哪一面披甲、哪几节披甲，从那一面打用另一个倍率，结果里 `plated` 为真。
 - **Boss 分阶段**：条件 `health` 加 `once`，或者数破防次数的 `meter`。
 - **挨打**：除了 `hit`、`broken`，还有带种类和部位的 `hit:hook:shell`、`broken:leg_l1`。
 
@@ -105,8 +107,8 @@
 | `wrap` `grip` | 缠住目标几成；去抓场景里的抓点 |
 
 - **摆姿势不用猜角度**：`tools/creatures/fitTentacle.ts` 把空间里的一条曲线换成通道值。
-- **抓点**由场景放进 `Surroundings.holds`，触腕自己挑近的、不够长了自己换。总表的 `support` 写少一条支撑，身体往哪边坠多少。
-- **能砍断**：总表 `vitals.limbs` 写每条多少血、砍多少会先松手、从第几节断。动作里的信号 `sever:<名字>` 也能断。
+- **抓点**由场景放进 `Surroundings.holds`，触腕自己挑近的、不够长了自己换：先松开、垂下，再荡过去搭住。总表的 `support` 写少一条支撑，身体往哪边坠多少。
+- **能砍断**：总表 `vitals.limbs` 写每条多少血、砍多少会先松手、从第几节断。动作里的信号 `sever:<名字>` 也能断。断下的一截会撞上 `Surroundings.solids` 里的盒子，弹开、滑落。
 
 ### 吊着的和长条的
 
