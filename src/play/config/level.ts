@@ -133,7 +133,13 @@ export const levelSchema = z.strictObject({
     }),
   }),
   /** 交货的地方。 */
-  settleAt: z.string(),
+  settle: z.strictObject({
+    /** 在哪个区域里交货。 */
+    inside: z.string(),
+    /** 扛着它来才算办完；只有别的货，要按住 leaveSeconds 秒才收工，免得回来躲雨时误按。 */
+    wants: z.string(),
+    leaveSeconds: z.number().positive(),
+  }),
   /** 自动试玩走的路，一段一段的折线。 */
   routes: z.record(z.string(), z.array(spot)).default({}),
 });

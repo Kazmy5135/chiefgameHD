@@ -410,7 +410,11 @@
       "turn": 47
     }
   },
-  "settleAt": "gate",
+  "settle": {
+    "inside": "gate",
+    "wants": "king_arm",
+    "leaveSeconds": 2
+  },
   "routes": {
     "to_king": [
       [5.6, 19],
