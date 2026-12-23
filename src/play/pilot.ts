@@ -9,6 +9,7 @@ const FIGHT_RANGE = 1.5;
 const TURN_RATE = 9;
 /** 主触腕在地上，要去扛。 */
 const TO_LIFT: ReadonlySet<string> = new Set(['lift_arm', 'pick_up']);
+const LEFT_ALONE: ReadonlySet<string> = new Set(['drop', 'leave', 'wind']);
 
 type Route = readonly (readonly [number, number])[];
 
@@ -73,10 +74,10 @@ export class Pilot {
     intent.pitch = pitch;
   }
 
-  /** 提示里能做的就做；放下不算。 */
+  /** 提示里能做的就做。放下、空手收工不算；绕缆要掐着下雨，归打旧王那一段管。 */
   private useNearby(): boolean {
     const { prompt, sky, hunter } = this.state;
-    if (!prompt || prompt.verb === 'drop') return false;
+    if (!prompt || LEFT_ALONE.has(prompt.verb)) return false;
     // 雨里先不割，躲完再说
     if (sky.stage === 'rain' && !hunter.isSheltered && prompt.verb === 'carve') return false;
     const { controls } = this.session;
