@@ -13,17 +13,17 @@
     { "kind": "breath", "channel": "sac.swell", "amplitude": 0.05, "period": 5.1, "delay": 0.2 },
     { "kind": "twitch", "channel": "jaw_*.open", "amplitude": 0.05, "every": [1.2, 4] },
     { "kind": "twitch", "channel": "eye_*.lid_up", "amplitude": 16, "every": [2, 7], "decay": 0.1 },
-    { "kind": "drift", "channel": "crown.roll", "amplitude": 1.6, "frequency": 0.25 },
+    { "kind": "drift", "channel": "crown.roll", "amplitude": 1, "frequency": 0.25 },
     { "kind": "drift", "channel": "arm_*.side_c", "amplitude": 26, "frequency": 0.3 },
     { "kind": "drift", "channel": "arm_*.bend_c", "amplitude": 30, "frequency": 0.27 },
     { "kind": "drift", "channel": "feeler_*.bend_a", "amplitude": 24, "frequency": 0.5 },
     { "kind": "drift", "channel": "feeler_*.side_b", "amplitude": 36, "frequency": 0.6 }
   ],
   "drag": [
-    { "channel": "crown.roll", "source": "body.roll", "amount": 0.24, "frequency": 0.9, "damping": 0.25 },
-    { "channel": "crown.roll", "source": "body.x", "amount": 1.6, "frequency": 0.9, "damping": 0.22 },
-    { "channel": "crown.pitch", "source": "body.pitch", "amount": 0.24, "frequency": 0.9, "damping": 0.25 },
-    { "channel": "crown.pitch", "source": "body.z", "amount": -1.6, "frequency": 0.9, "damping": 0.22 }
+    { "channel": "crown.roll", "source": "body.roll", "amount": 0.1, "frequency": 0.9, "damping": 0.25 },
+    { "channel": "crown.roll", "source": "body.x", "amount": 0.67, "frequency": 0.9, "damping": 0.22 },
+    { "channel": "crown.pitch", "source": "body.pitch", "amount": 0.1, "frequency": 0.9, "damping": 0.25 },
+    { "channel": "crown.pitch", "source": "body.z", "amount": -0.67, "frequency": 0.9, "damping": 0.22 }
   ],
   "recoil": [
     {
