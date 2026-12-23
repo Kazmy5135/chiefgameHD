@@ -1,4 +1,4 @@
-import { mat4, vec3, type Mat4 } from 'wgpu-matrix';
+import { mat4, vec3 } from 'wgpu-matrix';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { Random, type MeshPrimitive, type ModelAsset, type Triple } from '#engine';
 import { buildBvh } from '../../src/plugins/lighting-gi/trace/bvhBuilder.ts';
@@ -175,18 +175,26 @@ describe('光追场景', () => {
     }
   });
 
-  test('材质按替换表解析，自发光标记写进材质表', () => {
+  test('同一个模型可以配不同的表面，自发光标记写进材质表', () => {
     const lamp = { ...GREY, emissive: [900, 500, 100] as Triple, emissiveIsLit: true };
-    const source = new FakeSource({ default: GREY, 'materials/lamp': lamp });
-    source.add(model('a', box([1, 1, 1])));
-    source.add(model('b', box([1, 1, 1])), mat4.translation([3, 0, 0]), {
-      materials: { default: 'materials/lamp' },
-    });
+    const source = new FakeSource();
+    const asset = model('a', box([1, 1, 1]));
+    source.add(asset);
+    source.add(asset, mat4.translation([3, 0, 0]), { surfaces: new Map([['default', lamp]]) });
     const scene = new TraceScene(EXACT);
     scene.update(source);
     const table = new Float32Array(scene.materials.words.buffer);
-    expect([...table.slice(4, 7), table[8]]).toEqual([0, 0, 0, 1]);
-    expect([...table.slice(16, 19), table[20]]).toEqual([900, 500, 100, 0]);
+    expect([...table.slice(0, 7)]).toEqual([0.5, 0.5, 0.5, 1, 0, 0, 0]);
+    expect([...table.slice(11, 15)]).toEqual([0, 900, 500, 100]);
+  });
+
+  test('没列出表面的材质（半透明）光线直接穿过', () => {
+    const source = new FakeSource();
+    const pane = box([4, 4, 0.05], [0, 0, -2], 'glass');
+    source.add(model('window', pane, box([4, 4, 0.05])));
+    const scene = new TraceScene(EXACT);
+    scene.update(source);
+    expect(new CpuTracer(scene).closest([0, 0, -5], [0, 0, 1])?.distance).toBeCloseTo(4.975, 4);
   });
 });
 
@@ -194,8 +202,11 @@ describe('蒙皮模型', () => {
   test('三角形跟着主骨头走', () => {
     const asset = twoBoneModel();
     const source = new FakeSource();
-    const pose: Mat4[] = [mat4.identity(), mat4.translation([0, 1, 0]), mat4.translation([0, 0, 0])];
-    const key = source.add(asset, mat4.identity(), { pose });
+    const poseAt = (height: number): Float32Array =>
+      new Float32Array(
+        [mat4.identity(), mat4.translation([0, height, 0]), mat4.identity()].flatMap((m) => [...m]),
+      );
+    const key = source.add(asset, mat4.identity(), { pose: poseAt(1) });
     const scene = new TraceScene(EXACT);
     scene.update(source);
     const down = (x: number): number | undefined =>
@@ -203,8 +214,7 @@ describe('蒙皮模型', () => {
     expect(down(-2)).toBeCloseTo(9.5, 4);
     expect(down(2)).toBeCloseTo(9.5, 4);
 
-    pose[1] = mat4.translation([0, 4, 0]);
-    source.traced.set(key, { ...source.traced.get(key)!, pose: [...pose] });
+    source.traced.set(key, { ...source.traced.get(key)!, pose: poseAt(4) });
     scene.update(source);
     expect(down(-2)).toBeCloseTo(9.5, 4);
     expect(down(2)).toBeCloseTo(6.5, 4);

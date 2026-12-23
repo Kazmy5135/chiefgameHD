@@ -1,9 +1,10 @@
 import { mat4, type Mat4 } from 'wgpu-matrix';
 import type { MeshPrimitive, ModelAsset, ModelNode, Triple } from '#engine';
 import type {
-  SurfaceAverage,
   TraceSource,
+  TracedLight,
   TracedModel,
+  TracedSurface,
 } from '../../../src/plugins/lighting-gi/trace/traceSource.ts';
 
 /** 参数曲面：u、v 都在 0–1，返回位置。法线由相邻点差分得到。 */
@@ -156,26 +157,22 @@ export function node(overrides: Partial<ModelNode> = {}): ModelNode {
   };
 }
 
-export const GREY: SurfaceAverage = {
+export const GREY: TracedSurface = {
   albedo: [0.5, 0.5, 0.5],
-  roughness: 0.8,
-  metallic: 0,
   emissive: [0, 0, 0],
   emissiveIsLit: false,
 };
 
+const ALL_GREY: ReadonlyMap<string, TracedSurface> = new Map([['default', GREY]]);
+
 /** 手摆的光追场景，代替引擎。 */
 export class FakeSource implements TraceSource {
   readonly traced = new Map<number, TracedModel>();
-  readonly averages: Record<string, SurfaceAverage>;
-
-  constructor(averages: Record<string, SurfaceAverage> = { default: GREY }) {
-    this.averages = averages;
-  }
+  readonly lamps: TracedLight[] = [];
 
   add(asset: ModelAsset, world: Mat4 = mat4.identity(), extra: Partial<TracedModel> = {}): number {
     const key = this.traced.size + 1;
-    this.traced.set(key, { key, model: asset, world, ...extra });
+    this.traced.set(key, { key, model: asset, world, surfaces: ALL_GREY, ...extra });
     return key;
   }
 
@@ -187,10 +184,8 @@ export class FakeSource implements TraceSource {
     return this.traced.values();
   }
 
-  materialAverage(name: string): SurfaceAverage {
-    const average = this.averages[name];
-    if (!average) throw new Error(`没有材质 ${name}`);
-    return average;
+  lights(): readonly TracedLight[] {
+    return this.lamps;
   }
 }
 

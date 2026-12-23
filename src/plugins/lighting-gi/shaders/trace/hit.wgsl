@@ -8,8 +8,6 @@ struct HitSurface {
   // 三角形本身的朝向，用来把下一条光线的起点推离表面
   faceNormal: vec3f,
   albedo: vec3f,
-  roughness: f32,
-  metallic: f32,
   // 尼特
   emissive: vec3f,
   indirectEmission: f32,
@@ -38,8 +36,6 @@ fn resolveHit(ray: TraceRay, hit: TraceHit) -> HitSurface {
   surface.faceNormal = face * side;
   surface.normal = normalToWorld(instance, smoothNormal) * side;
   surface.albedo = material.albedo;
-  surface.roughness = material.roughness;
-  surface.metallic = material.metallic;
   surface.emissive = material.emissive;
   surface.indirectEmission = material.indirectEmission;
   surface.isInsideSolid = isBack && ((triangle.edge1.w >> 24u) & TRIANGLE_CLOSED) != 0u;

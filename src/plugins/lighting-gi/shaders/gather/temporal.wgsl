@@ -1,6 +1,7 @@
 // 把这一帧的结果并进历史。没有历史的像素先拿探针垫底，刚露出来的地方不会一片噪点。
 // 需要 define DIVISOR。
 #include "engine/shaders/gbuffer.wgsl"
+#include "plugins/lighting-gi/shaders/common/gi_frame.wgsl"
 #include "plugins/lighting-gi/shaders/common/guide.wgsl"
 #include "plugins/lighting-gi/shaders/common/tile.wgsl"
 #include "plugins/lighting-gi/shaders/probes/sample.wgsl"
@@ -83,7 +84,5 @@ fn reproject(point: ShadingPoint) -> History {
   if (total < 0.01) {
     return History(vec4f(0.0), 0.0);
   }
-  // 历史里的颜色是按上一帧的曝光存的
-  let rescale = frame.exposure / max(frame.previousExposure, 1e-6);
-  return History(vec4f(color.rgb * rescale, color.a) / total, length / total);
+  return History(vec4f(color.rgb * giFrame.exposureChange, color.a) / total, length / total);
 }

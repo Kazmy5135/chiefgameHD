@@ -25,12 +25,10 @@ struct TraceInstance {
 
 struct TraceMaterial {
   albedo: vec3f,
-  roughness: f32,
-  // 尼特
-  emissive: vec3f,
-  metallic: f32,
   // 漫反射全局光照里自发光算几成；旁边另外摆了灯的为 0，免得算两遍
   indirectEmission: f32,
+  // 尼特
+  emissive: vec3f,
 }
 
 @group(1) @binding(40) var<storage, read> traceNodes: array<BvhNode>;

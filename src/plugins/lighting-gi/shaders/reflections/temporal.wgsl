@@ -1,6 +1,7 @@
 // 反射第四步：时域积累。镜子里的像不贴在镜面上，要按虚像的位置找上一帧，湿铜上的倒影才不会拖。
 #include "engine/shaders/gbuffer.wgsl"
 #include "engine/shaders/color.wgsl"
+#include "plugins/lighting-gi/shaders/common/gi_frame.wgsl"
 #include "plugins/lighting-gi/shaders/common/guide.wgsl"
 
 struct Params {
@@ -84,8 +85,7 @@ fn fetchHistory(point: ShadingPoint, uv: vec2f) -> Reprojection {
   if (!isSameSurface(Guide(point.normal, expectedDepth, 0.0), previous, slope)) {
     return Reprojection(vec3f(0.0), 0.0);
   }
-  let rescale = frame.exposure / max(frame.previousExposure, 1e-6);
-  let color = textureSampleLevel(history, linearClamp, uv, 0.0).rgb * rescale;
+  let color = textureSampleLevel(history, linearClamp, uv, 0.0).rgb * giFrame.exposureChange;
   return Reprojection(color, previous.historyLength);
 }
 

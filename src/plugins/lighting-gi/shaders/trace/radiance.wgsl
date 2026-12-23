@@ -1,12 +1,14 @@
 // 光线命中之后，这一点朝我们发出多少光：自发光、灯和主光、探针给出的后续反弹。
 // 占用组 1 的 44 号绑定。结果是尼特，未预曝光。
+#include "plugins/lighting-gi/shaders/common/gi_frame.wgsl"
 #include "plugins/lighting-gi/shaders/trace/hit.wgsl"
 #include "plugins/lighting-gi/shaders/probes/sample.wgsl"
 #include "engine/shaders/color.wgsl"
 #include "engine/shaders/light_types.wgsl"
 #include "engine/shaders/math.wgsl"
 
-@group(1) @binding(44) var<storage, read> lights: array<Light>;
+// 全场的灯。引擎的 lights 只有画面里的
+@group(1) @binding(44) var<storage, read> traceLights: array<Light>;
 
 // 阴影线在灯前这么远就停下，不被灯罩、灯丝笼子自己挡住
 const LIGHT_CLEARANCE = 0.2;
@@ -39,8 +41,8 @@ fn sampleOneLight(surface: HitSurface, random: f32) -> vec3f {
   var chosenWeight = luminance(chosen.irradiance);
   var total = chosenWeight;
   var remaining = random;
-  for (var i = 0u; i < frame.lightCount; i++) {
-    let candidate = lightIncident(lights[i], surface.position, surface.normal);
+  for (var i = 0u; i < giFrame.lightCount; i++) {
+    let candidate = lightIncident(traceLights[i], surface.position, surface.normal);
     let weight = luminance(candidate.irradiance);
     if (weight <= 0.0) {
       continue;

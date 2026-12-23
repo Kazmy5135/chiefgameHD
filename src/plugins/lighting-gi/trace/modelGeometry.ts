@@ -23,6 +23,8 @@ export interface ModelGeometry {
 export interface GeometryOptions {
   /** 低模允许偏离原模型多少，米。要小于最薄的铁皮，不然会漏光。 */
   readonly proxyError: number;
+  /** 只收这些材质的三角形。 */
+  readonly materials: ReadonlySet<string>;
   /** 模型的节点会动：每个节点单独成块。不会动的整个模型合成一块，树的质量最好。 */
   readonly articulated: boolean;
 }
@@ -44,6 +46,7 @@ export function extractGeometry(model: ModelAsset, options: GeometryOptions): Mo
 
   model.nodes.forEach((node, index) => {
     for (const primitive of node.primitives) {
+      if (!options.materials.has(primitive.material)) continue;
       const slot = materialSlot(materials, primitive.material, model.name);
       const place = placement(primitive, node, index, restPose[index], options.articulated);
       for (const [corners, placed] of trianglesOf(primitive, place, options.proxyError)) {
@@ -57,8 +60,13 @@ export function extractGeometry(model: ModelAsset, options: GeometryOptions): Mo
   return { parts: [...parts.values()].map((part) => part.finish()), materials };
 }
 
+/** 静止姿态，格式和 TracedModel.pose 一样。 */
+export function restPose(nodes: readonly ModelNode[]): Float32Array {
+  return new Float32Array(restMatrices(nodes).flatMap((matrix) => [...matrix]));
+}
+
 /** 各节点在模型空间的矩阵，按节点自带的变换算。 */
-export function restMatrices(nodes: readonly ModelNode[]): Mat4[] {
+function restMatrices(nodes: readonly ModelNode[]): Mat4[] {
   const matrices: Mat4[] = [];
   for (const { parent, translation, rotation, scale } of nodes) {
     const local = mat4.translation([translation[0], translation[1], translation[2]]);

@@ -1,14 +1,18 @@
 import type { Bindings, RenderGraph } from '#engine';
+import { packLights } from './lightList.ts';
 import { TraceScene, type TraceSceneOptions } from './traceScene.ts';
 import type { TraceSource } from './traceSource.ts';
 import { GpuMirror } from './wordStore.ts';
 
-/** 光追场景和它在显存里的四个缓冲。 */
+/** 光追场景和全场的灯，以及它们在显存里的缓冲。 */
 export class SceneBuffers {
+  private readonly device: GPUDevice;
   private readonly scene: TraceScene;
+  private lights: GPUBuffer | undefined;
   private readonly mirrors: Readonly<Record<string, GpuMirror>>;
 
   constructor(device: GPUDevice, options: TraceSceneOptions) {
+    this.device = device;
     this.scene = new TraceScene(options);
     this.mirrors = {
       traceNodes: new GpuMirror(device, this.scene.nodes, 'gi.traceNodes'),
@@ -18,10 +22,27 @@ export class SceneBuffers {
     };
   }
 
-  /** 跟上场景的变化；之后任何 pass 声明了 trace* 就会自动绑上。 */
-  update(graph: RenderGraph, source: TraceSource): void {
+  /**
+   * 跟上场景的变化；之后任何 pass 声明了 trace*、giFrame 就会自动绑上。
+   * exposureChange 是这一帧的曝光除以上一帧的。
+   */
+  update(graph: RenderGraph, source: TraceSource, exposureChange: number): void {
+    const lights = source.lights();
     this.scene.update(source);
     const buffers = Object.entries(this.mirrors).map(([name, mirror]) => [name, mirror.sync()]);
-    Object.assign(graph.shared, Object.fromEntries(buffers) as Bindings);
+    Object.assign(graph.shared, Object.fromEntries(buffers) as Bindings, {
+      traceLights: this.uploadLights(packLights(lights)),
+      giFrame: { exposureChange, lightCount: lights.length },
+    } satisfies Bindings);
+  }
+
+  private uploadLights(data: ArrayBuffer): GPUBuffer {
+    if (!this.lights || this.lights.size < data.byteLength) {
+      this.lights?.destroy();
+      const usage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST;
+      this.lights = this.device.createBuffer({ label: 'gi.traceLights', size: data.byteLength, usage });
+    }
+    this.device.queue.writeBuffer(this.lights, 0, data);
+    return this.lights;
   }
 }

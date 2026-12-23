@@ -2,16 +2,16 @@ import { mat4, type Mat4 } from 'wgpu-matrix';
 import type { Entity, ModelAsset } from '#engine';
 import { buildBvh } from './bvhBuilder.ts';
 import { BOTTOM_LEVEL_DEPTH, INSTANCE_WORDS, NODE_WORDS, TRIANGLE_WORDS, relocateNodes } from './format.ts';
-import { extractGeometry, restMatrices, type Anchor, type GeometryPart } from './modelGeometry.ts';
+import { extractGeometry, restPose, type Anchor, type GeometryPart } from './modelGeometry.ts';
 import { TOP_LEVEL_NODES, TopLevel, type PlacedInstance } from './topLevel.ts';
-import type { SurfaceAverage, TraceSource, TracedModel } from './traceSource.ts';
+import type { TraceSource, TracedModel, TracedSurface } from './traceSource.ts';
 import { packTriangles, triangleBounds } from './triangles.ts';
 import { WordStore } from './wordStore.ts';
 
 /** 底层树的一片叶子最多几个三角形。 */
 const TRIANGLES_PER_LEAF = 4;
-/** 材质记录：albedo.rgb 粗糙度 | emissive.rgb 金属度 | 漫反射全局光照里自发光算几成，后三个空着。 */
-const MATERIAL_WORDS = 12;
+/** 材质记录：albedo.rgb 和漫反射全局光照里自发光算几成 | emissive.rgb 空一个。 */
+const MATERIAL_WORDS = 8;
 
 /** 建好底层树的一块刚体。 */
 interface BottomLevel {
@@ -50,8 +50,8 @@ export class TraceScene {
   readonly materials = new WordStore();
   private readonly options: TraceSceneOptions;
   private readonly topLevel: TopLevel;
-  private readonly rigidGeometry = new Map<ModelAsset, TracedGeometry>();
-  private readonly articulatedGeometry = new Map<ModelAsset, TracedGeometry>();
+  /** 同一个模型按「哪些材质参与、节点动不动」可能有几份。 */
+  private readonly geometries = new Map<ModelAsset, Map<string, TracedGeometry>>();
   private readonly materialSets = new Map<string, number>();
   private placements = new Map<Entity, Placement>();
 
@@ -65,7 +65,7 @@ export class TraceScene {
     let stillChanged = false;
     for (const traced of source.models()) {
       const previous = this.placements.get(traced.key);
-      const placement = this.place(traced, previous, source);
+      const placement = this.place(traced, previous);
       next.set(traced.key, placement);
       stillChanged ||= placement !== previous && !(previous?.isMoving && placement.isMoving);
     }
@@ -81,17 +81,17 @@ export class TraceScene {
   }
 
   /** 没变就原样返回上一帧的。动过一次的以后都算会动，免得来回重建静止的大树。 */
-  private place(traced: TracedModel, previous: Placement | undefined, source: TraceSource): Placement {
+  private place(traced: TracedModel, previous: Placement | undefined): Placement {
     const isSame =
       previous?.traced.model === traced.model &&
-      previous.traced.materials === traced.materials &&
+      previous.traced.surfaces === traced.surfaces &&
       !traced.pose &&
       !previous.traced.pose;
     if (isSame && mat4.equals(previous.world, traced.world)) return previous;
     const isMoving = traced.pose !== undefined || previous !== undefined;
-    const geometry = this.geometryOf(traced.model, traced.pose !== undefined);
-    const materialBase = this.materialBaseOf(geometry.materials, traced.materials ?? {}, source);
-    const pose = traced.pose ?? restMatrices(traced.model.nodes);
+    const geometry = this.geometryOf(traced);
+    const materialBase = this.materialBaseOf(geometry.materials, traced.surfaces);
+    const pose = traced.pose ?? restPose(traced.model.nodes);
     const instances = geometry.parts.map((part) => {
       const matrix = mat4.multiply(traced.world, anchorMatrix(part.anchor, traced.model, pose));
       return placeInstance(part, matrix, materialBase);
@@ -99,13 +99,22 @@ export class TraceScene {
     return { traced, world: Float32Array.from(traced.world), isMoving, instances };
   }
 
-  private geometryOf(model: ModelAsset, articulated: boolean): TracedGeometry {
-    const cache = articulated ? this.articulatedGeometry : this.rigidGeometry;
-    const known = cache.get(model);
-    if (known) return known;
-    const { parts, materials } = extractGeometry(model, { proxyError: this.options.proxyError, articulated });
-    const geometry = { materials, parts: parts.map((part) => this.buildBottomLevel(part)) };
-    cache.set(model, geometry);
+  private geometryOf({ model, pose, surfaces }: TracedModel): TracedGeometry {
+    const articulated = pose !== undefined;
+    const key = [articulated, ...surfaces.keys()].join('\n');
+    const variants = this.geometries.get(model) ?? new Map<string, TracedGeometry>();
+    this.geometries.set(model, variants);
+    let geometry = variants.get(key);
+    if (!geometry) {
+      const { proxyError } = this.options;
+      const { parts, materials } = extractGeometry(model, {
+        proxyError,
+        articulated,
+        materials: new Set(surfaces.keys()),
+      });
+      geometry = { materials, parts: parts.map((part) => this.buildBottomLevel(part)) };
+      variants.set(key, geometry);
+    }
     return geometry;
   }
 
@@ -120,29 +129,28 @@ export class TraceScene {
   }
 
   /** 同一套材质只写一次；三角形里的材质槽加上这个起点就是材质表下标。 */
-  private materialBaseOf(
-    names: readonly string[],
-    overrides: Readonly<Record<string, string>>,
-    source: TraceSource,
-  ): number {
-    const resolved = names.map((name) => overrides[name] ?? name);
-    const key = resolved.join('\n');
+  private materialBaseOf(names: readonly string[], surfaces: TracedModel['surfaces']): number {
+    const records = names.map((name) => packSurface(surfaces.get(name)!));
+    const key = records.join('\n');
     let base = this.materialSets.get(key);
     if (base === undefined) {
       base = this.materials.length / MATERIAL_WORDS;
-      for (const name of resolved) this.materials.append(packMaterial(source.materialAverage(name)));
+      for (const record of records) this.materials.append(record);
       this.materialSets.set(key, base);
     }
     return base;
   }
 }
 
-function anchorMatrix(anchor: Anchor, model: ModelAsset, pose: readonly Mat4[]): Mat4 {
+function anchorMatrix(anchor: Anchor, model: ModelAsset, pose: Float32Array): Mat4 {
   if (anchor.kind === 'model') return mat4.identity();
-  if (anchor.kind === 'node') return pose[anchor.node];
+  if (anchor.kind === 'node') return matrixAt(pose, anchor.node);
   const { joints, inverseBindMatrices } = model.skins[anchor.skin];
-  const inverseBind = inverseBindMatrices.slice(anchor.joint * 16, anchor.joint * 16 + 16);
-  return mat4.multiply(pose[joints[anchor.joint]], inverseBind);
+  return mat4.multiply(matrixAt(pose, joints[anchor.joint]), matrixAt(inverseBindMatrices, anchor.joint));
+}
+
+function matrixAt(matrices: Float32Array, index: number): Mat4 {
+  return matrices.subarray(index * 16, index * 16 + 16);
 }
 
 function placeInstance(part: BottomLevel, matrix: Mat4, materialBase: number): PlacedInstance {
@@ -186,9 +194,7 @@ function unionBounds(bounds: Float32Array): Float32Array {
   return union;
 }
 
-function packMaterial(average: SurfaceAverage): Uint32Array {
-  const values = new Float32Array(MATERIAL_WORDS);
-  values.set([...average.albedo, average.roughness, ...average.emissive, average.metallic]);
-  values[8] = average.emissiveIsLit ? 0 : 1;
+function packSurface({ albedo, emissive, emissiveIsLit }: TracedSurface): Uint32Array {
+  const values = new Float32Array([...albedo, emissiveIsLit ? 0 : 1, ...emissive, 0]);
   return new Uint32Array(values.buffer);
 }
