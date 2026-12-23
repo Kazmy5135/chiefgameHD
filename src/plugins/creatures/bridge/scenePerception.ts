@@ -4,7 +4,7 @@ import type { Ground } from '../creature/ground.ts';
 import type { Hold, Wall } from '../creature/holds.ts';
 import type { SlotBoard, SlotPose } from '../creature/slots.ts';
 import type { Box } from '../creature/surroundings.ts';
-import { vaultHolds, vaultSeat, vaultWall } from '../creature/vault.ts';
+import { vaultHolds, vaultRimHolds, vaultSeat, vaultWall } from '../creature/vault.ts';
 import { quat, rotate, unrotate, UP, type Vec3, vec3, yawOf } from '../math/vector.ts';
 import { SlotRail, Vault } from './components.ts';
 import { seatsOf } from './slotMarks.ts';
@@ -32,26 +32,40 @@ export class ScenePerception {
     };
     this.shelters = boxesOf(world, Shelter);
     this.solids = boxesOf(world, Solid);
-    this.holds = [...world.query(Vault, WorldMatrix)].flatMap(([, { rows, ...shape }, { current }]) => {
-      const { point, direction } = placedBy(current);
-      return vaultHolds(shape, rows).map(({ kind, position, normal, along }) => ({
-        kind,
-        position: point(position),
-        normal: direction(normal),
-        along: direction(along),
-      }));
-    });
-    this.walls = [...world.query(Vault, WorldMatrix)].map(([, { depth, ...shape }, { current }]) => {
-      const { point, local } = placedBy(current);
-      const wall = vaultWall(shape, depth);
-      return {
-        clear(position, margin) {
-          const inside = local(position);
-          wall.clear(inside, margin);
-          vec3.copy(point(inside), position);
+    this.holds = [...world.query(Vault, WorldMatrix)].flatMap(
+      ([, { rows, depth, lip, ...shape }, { current }]) => {
+        const { point, direction } = placedBy(current);
+        return [...vaultHolds(shape, rows), ...vaultRimHolds(shape, depth[1] + lip)].map(
+          ({ kind, position, normal, along }) => ({
+            kind,
+            position: point(position),
+            normal: direction(normal),
+            along: direction(along),
+          }),
+        );
+      },
+    );
+    this.walls = [...world.query(Vault, WorldMatrix)].map(
+      ([
+        ,
+        {
+          depth: [back, front],
+          lip,
+          ...shape
         },
-      };
-    });
+        { current },
+      ]) => {
+        const { point, local } = placedBy(current);
+        const wall = vaultWall(shape, [back - lip, front + lip]);
+        return {
+          clear(position, margin) {
+            const inside = local(position);
+            wall.clear(inside, margin);
+            vec3.copy(point(inside), position);
+          },
+        };
+      },
+    );
   }
 
   /** 把场景标出来的位置登记给怪物占。 */

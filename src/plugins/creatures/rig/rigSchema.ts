@@ -27,6 +27,21 @@ const dof = z
     'rotate、move、scale 写且只写一个',
   );
 
+/** 一个通道带着几根骨头一起到位：收嘴、握拳。写的是通道到 1 时每根骨头离静止多远，中间按比例。 */
+const shape = z.strictObject({
+  rest: z.number().min(0).max(1).default(0),
+  spring: z.string().default('default'),
+  /** 先转再挪，轴都按静止姿态的模型轴写；左右两侧都要写全。 */
+  bones: z.record(
+    z.string(),
+    z.strictObject({
+      axis: triple.default([1, 0, 0]),
+      degrees: z.number().default(0),
+      move: triple.default([0, 0, 0]),
+    }),
+  ),
+});
+
 const spring = z.strictObject({
   frequency: z.number().positive(),
   damping: z.number().positive(),
@@ -110,6 +125,7 @@ const grasp = z.strictObject({
 export const rigSchema = z.strictObject({
   springs: z.record(z.string(), spring),
   dofs: z.record(z.string(), dof),
+  shapes: z.record(z.string(), shape).default({}),
   /** 不直接连骨头的通道：权重、强度、身体移动速度等。 */
   params: z
     .record(

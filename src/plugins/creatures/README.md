@@ -45,6 +45,12 @@
 "shell.open": { "bone": "shell", "rotate": [-1, 0, 0], "range": [0, 35], "spring": "shell" }
 ```
 
+几根骨头总是一起到位的，像收嘴，写进 `shapes`：一个通道从 0 到 1，每根骨头写到 1 时转多少、挪多少，中间按比例。`rest` 是平时停在哪儿；动作里只写这一个通道。轴按静止姿态的模型轴写，左右两侧都要写全。
+
+```json
+"mouth.shut": { "rest": 1, "bones": { "jaw_1": { "axis": [-1, 0, 0], "degrees": -50, "move": [0, -0.2, -0.13] } } }
+```
+
 **`motions.json`**（`motion/motionSchema.ts`）：关键姿态，加上命中球、预警、特效和信号的时间窗口。没写到的通道保持站姿；`*` 一次写多个通道；`mirrorOf` 得到左右反过来的动作。
 
 ```json
@@ -204,6 +210,8 @@ npx vitest run tests/creatures
 "Vault": { "half": 8, "spring": 5, "rise": 7, "depth": [-4.1, 2.1], "rows": [-3.6, -2.3, -1, 0.4, 1.8],
            "seat": { "kind": "throne", "height": 3, "slide": 1.5 } }
 ```
+
+抓点有两种，触腕的 `grip.kind` 选一种：`arch` 在拱肚上，`rim` 在拱口正面的拱圈上，腕从拱里绕出来搭过去。`lip` 是拱圈比墙面凸出多少，默认 0.55。抓点到腕根的距离要比腕长短一成左右，不然腕绷成一根直棍。
 
 拱下另要 `Shelter`（它下雨时往里缩）和水下的 `Walkable`（被拽下来时落在上面）。
 

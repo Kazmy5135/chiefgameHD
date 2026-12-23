@@ -45,7 +45,7 @@ export const CreatureExhibit = defineComponent(
 
 /**
  * 拱肚：大触腕怪能挂在底下。实体放在拱正中的水面，+Z 朝拱口。
- * 一次给出两样东西：拱面上的抓点，和正中一个能左右挪的位置。
+ * 一次给出两样东西：拱肚和拱口正面的抓点，和正中一个能左右挪的位置。
  */
 export const Vault = defineComponent(
   'Vault',
@@ -56,6 +56,8 @@ export const Vault = defineComponent(
     rise: z.number().positive(),
     /** 石头从哪到哪，沿进深：后、前。触腕不会插进去。 */
     depth: z.tuple([z.number(), z.number()]),
+    /** 拱圈凸出墙面多少，米；腕从拱口绕出来搭在它外面。 */
+    lip: z.number().min(0).default(0.55),
     /** 沿进深哪几处有一排抓点。 */
     rows: z.array(z.number()).min(1),
     /** 正中的位置：kind 和怪物配置里的 slot.kind 对应，离水面多高，往左右各能挪多远。 */
