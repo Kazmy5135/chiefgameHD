@@ -4,6 +4,7 @@ import type { Creature } from '../../src/plugins/creatures/creature/creature.ts'
 import { quat, type Quat, type Vec3, vec3 } from '../../src/plugins/creatures/math/vector.ts';
 import { HOME, SCENES } from '../../tools/creatures/scenes.ts';
 import { Stage } from '../../tools/creatures/stage.ts';
+import { StepCheck } from '../../tools/creatures/stepCheck.ts';
 
 const WALKERS = [
   'kettle_crab',
@@ -23,17 +24,32 @@ const JUMP_LIMIT = 45;
 /** 触腕看的是每一节在世界里的朝向：一步最多转这么多度。砸桩那一下最快，约 34。 */
 const WHIP_LIMIT = 35;
 
+/** 骨头低于地面这么多米算插进去了；砸下来、换姿势时一闪而过的不管，连着这么多秒才算。 */
+const BURIED = 0.2;
+const BURIED_TIME = 0.35;
+/** 本来就在地里的：钉进去的钻头、只用来定位的骨头、趴下时压在身下的炉门。 */
+const UNDERGROUND: Readonly<Record<string, RegExp>> = {
+  false_rivet: /^drill/,
+  false_eaves: /^cage$/,
+  stoker: /^latch$/,
+  old_boiler: /^drum$/,
+};
+
 interface Worst {
   slide: number;
   at: number;
   jump: number;
   bone: string;
   whip: number;
+  /** 哪根骨头连着在地里待了多少秒。 */
+  buried: number;
+  digger: string;
 }
 
 /** 演完一个动作，记下踩地的脚偏离落点最多多少、骨头一步最多转多少。 */
-function measure(creature: Creature, stage: Stage, seconds: number): Worst {
-  const worst: Worst = { slide: 0, at: 0, jump: 0, bone: '', whip: 0 };
+function measure(creature: Creature, stage: Stage, seconds: number, underground?: RegExp): Worst {
+  const worst: Worst = { slide: 0, at: 0, jump: 0, bone: '', whip: 0, buried: 0, digger: '' };
+  const inGround = new Map<string, number>();
   // 出场第一眼是猛地看过去的，不算。
   stage.run(0.1);
   const flexible = new Set(creature.appendages.strands.flatMap(({ bones }) => bones));
@@ -46,6 +62,16 @@ function measure(creature: Creature, stage: Stage, seconds: number): Worst {
       worst.whip = Math.max(worst.whip, (turn * 180) / Math.PI);
     });
     before = now;
+    const check = new StepCheck(stage.world.ground);
+    check.observe(creature, stage.time);
+    for (const bone of inGround.keys()) if (!isBuried(check, bone)) inGround.delete(bone);
+    for (const bone of check.sunk.keys()) {
+      if (!isBuried(check, bone) || underground?.test(bone)) continue;
+      const seconds = (inGround.get(bone) ?? 0) + FIXED_STEP;
+      inGround.set(bone, seconds);
+      if (seconds > worst.buried)
+        [worst.buried, worst.digger] = [seconds, `${bone}@${stage.time.toFixed(2)}`];
+    }
     if (creature.legError > worst.slide) {
       worst.slide = creature.legError;
       worst.at = stage.time;
@@ -58,6 +84,10 @@ function measure(creature: Creature, stage: Stage, seconds: number): Worst {
     });
   });
   return worst;
+}
+
+function isBuried({ sunk }: StepCheck, bone: string): boolean {
+  return (sunk.get(bone)?.amount ?? 0) > BURIED;
 }
 
 /** 每条触腕每一节的朝向；断掉的腕节数会变，按还连着的算。 */
@@ -76,15 +106,16 @@ function angleBetween(a: Quat, b: Quat): number {
 describe.each(CREATURES)('%s 的每个动作', (name) => {
   const { motions } = new Stage().definition(name);
 
-  it.each([...motions.keys()])('%s 脚不打滑、骨头不跳', (motion) => {
+  it.each([...motions.keys()])('%s 脚不打滑、骨头不跳、不插进地里', (motion) => {
     const { scene = 'open', from } = HOME[name] ?? {};
     const stage = new Stage({ scene: SCENES[scene], hunter: [0, 0, 4], still: true, weather: 20 });
     const creature = stage.spawn(name, { showcase: { show: motion, rest: 1, from } });
     const { duration } = motions.get(motion)!.config;
-    const worst = measure(creature, stage, duration * 1.1 + 2.5);
+    const worst = measure(creature, stage, duration * 1.1 + 2.5, UNDERGROUND[name]);
     expect(worst.slide, `第 ${worst.at.toFixed(2)} 秒`).toBeLessThan(SLIDE_LIMIT);
     expect(worst.jump, worst.bone).toBeLessThan(JUMP_LIMIT);
     expect(worst.whip).toBeLessThan(WHIP_LIMIT);
+    if (WALKERS.includes(name)) expect(worst.buried, worst.digger).toBeLessThan(BURIED_TIME);
     expect(vec3.length(creature.mover.position)).toBeLessThan(20);
     expect(creature.previousPose.worldPosition.flat().every(Number.isFinite)).toBe(true);
   });

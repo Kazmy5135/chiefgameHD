@@ -12,6 +12,28 @@
     { "bone": "arm_palm", "radius": 0.15 },
     { "bone": "funnel", "radius": 0.2 }
   ],
+  "bumpers": {
+    "body": "body",
+    "parts": [
+      { "bone": "arm_base", "radius": 0.1 },
+      { "bone": "pipe_base", "radius": 0.1 },
+      { "bone": "gauge", "radius": 0.05 },
+      { "bone": "neck_1", "radius": 0.1 }
+    ]
+  },
+  "layDown": [
+    {
+      "joints": ["arm_base", "arm_upper", "arm_fore", "arm_palm"],
+      "tips": ["digit_1_tip", "digit_4_tip"],
+      "radius": 0.03
+    },
+    {
+      "joints": ["neck_1", "neck_2", "neck_3", "funnel"],
+      "tips": ["eye_l1", "eye_l2", "eye_l3", "eye_r1", "eye_r2", "eye_r3"],
+      "radius": 0.08
+    },
+    { "joints": ["pipe_1", "pipe_2", "pipe_3", "pipe_4", "pipe_5"], "tips": ["nozzle"], "radius": 0.05 }
+  ],
   "move": { "acceleration": 2.6, "braking": 3, "turnRate": 85, "turnAcceleration": 150 },
   "gait": {
     "topSpeed": 2.8,

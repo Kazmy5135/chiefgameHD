@@ -2,7 +2,6 @@
  * 显卡耗时：整帧、各模块、逐 pass，和占显存最多的贴图。例：
  *   pnpm measure --scene scald_eaves --rounds 3
  *   pnpm measure --scene scald_eaves --shot 01_dry --only engine.
- * --urgent 排在别的截图前面，大家都在等这个数时才用。
  */
 import { parseArgs } from 'node:util';
 import type { Page } from 'playwright-core';
@@ -24,7 +23,6 @@ const { values } = parseArgs({
     frames: { type: 'string', default: '120' },
     rounds: { type: 'string', default: '1' },
     only: { type: 'string', default: '' },
-    urgent: { type: 'boolean', default: false },
   },
 });
 const [width, height] = values.size.split('x').map(Number);
@@ -43,7 +41,7 @@ await withScenePage(
     await printTextures(page);
     await requireNoErrors(page);
   },
-  values.urgent ? 'review' : 'shot',
+  'measure',
 );
 
 /** 摆一次场景，几轮接着往下播；重新摆一次要十几秒，都在占显卡。 */
