@@ -1,0 +1,9 @@
+{
+  "params": {
+    "baseColor": "#17150f",
+    "roughness": 0.04
+  },
+  "average": {
+    "albedo": "#17150f"
+  }
+}

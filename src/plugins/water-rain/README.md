@@ -44,4 +44,27 @@ water: (graph, frame) => {
 }
 ```
 
+## 示例：挡雨深度图
+
+```ts
+shadows: (graph, frame) => {
+  // 反向深度：正交投影的远近对调
+  const projection = mat4.ortho(-60, 60, -60, 60, 80, 0);
+  const view = frame.createView({ position, view: mat4.lookAt(position, target, [0, 0, -1]), projection });
+  const rainShelter = graph.texture('water.shelter', { format: 'depth32float', size: [2048, 2048] });
+  graph.raster({
+    name: 'water.shelter',
+    shader: frame.scene.shaderFor('depth'),
+    color: [],
+    depth: { target: rainShelter, clear: 0 },
+    frameGroup: view.frameGroup,
+    draw: (pass) => frame.scene.draw(pass, { pass: 'depth', view }),
+  });
+  graph.shared.rainShelter = rainShelter;
+  graph.shared.rainShelterView = { matrix: [...view.viewProjection] };
+}
+```
+
+灰模场景里的 `water_placeholder` 是占位平面，做了水面就从场景里去掉它。
+
 水面高度 y = 0。雨强、湿润、蒸汽只从 `frame.weather.state` / WGSL 的 `frame` 读，不自己计时。水面一定要写运动矢量，否则 TAA 会拖影。

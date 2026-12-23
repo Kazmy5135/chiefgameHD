@@ -13,6 +13,8 @@ export interface ShaderBinding {
   readonly space: '' | 'uniform' | 'storage';
   readonly access: 'read' | 'write' | 'read_write';
   readonly type: string;
+  /** 贴图只用 textureLoad 逐点读，从不过滤；这种绑定也能接不可过滤的格式（rg16snorm）。 */
+  readonly isLoadOnly: boolean;
 }
 
 export interface ShaderEntry {
@@ -99,8 +101,17 @@ function parseBindings(source: string): ShaderBinding[] {
       space: space as ShaderBinding['space'],
       access: (type.startsWith('texture_storage') ? storageAccess(type) : access) as ShaderBinding['access'],
       type: type.trim(),
+      isLoadOnly: isLoadOnly(source, name),
     };
   });
+}
+
+/** 除了声明，名字只出现在逐点读取和查询尺寸的函数里。 */
+function isLoadOnly(source: string, name: string): boolean {
+  const uses = source.match(new RegExp(`\\b${name}\\b`, 'g'))?.length ?? 0;
+  const query = `\\b(?:textureLoad|textureDimensions|textureNumLevels|textureNumLayers)\\(\\s*${name}\\b`;
+  const loads = source.match(new RegExp(query, 'g'))?.length ?? 0;
+  return uses === loads + 1;
 }
 
 function storageAccess(type: string): string {

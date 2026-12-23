@@ -1,0 +1,137 @@
+import type { System } from '../ecs/systems.ts';
+import type { Entity, World } from '../ecs/world.ts';
+import { computeGlobals, createRestPose } from '../animation/pose.ts';
+import type { MaterialLibrary, Material } from '../render/materials/materialLibrary.ts';
+import type { MeshUploader } from '../render/meshBuffers.ts';
+import type { RenderPrimitive } from '../render/renderPrimitive.ts';
+import { Model, ModelInstance, type ModelConfig, type ModelInstanceData } from '../scene/components.ts';
+import type { Random } from '../core/random.ts';
+import { parseGlb } from './gltfLoader.ts';
+import type { ModelAsset, ModelNode } from './model.ts';
+import type { ModelGenerators } from './modelGenerators.ts';
+
+/** 给带 Model 的实体加载模型、材质，挂上 ModelInstance。运行中新造的实体也会自动处理。 */
+export class ModelSpawner {
+  /** 排在动画之前，当帧就绪的模型当帧就能动。 */
+  readonly system: System = {
+    name: 'assets.models',
+    phase: 'animation',
+    update: ({ world }) => this.startLoading(world),
+  };
+  private readonly generators: ModelGenerators;
+  private readonly materials: MaterialLibrary;
+  private readonly meshes: MeshUploader;
+  private readonly random: Random;
+  private readonly baseUrl: string;
+  private readonly assets = new Map<string, Promise<ModelAsset>>();
+  private readonly pending = new Map<Entity, Promise<void>>();
+
+  constructor(services: {
+    generators: ModelGenerators;
+    materials: MaterialLibrary;
+    meshes: MeshUploader;
+    random: Random;
+    baseUrl: string;
+  }) {
+    this.generators = services.generators;
+    this.materials = services.materials;
+    this.meshes = services.meshes;
+    this.random = services.random;
+    this.baseUrl = services.baseUrl;
+  }
+
+  /** 场景里现有的模型全部就绪后完成；有一个失败就抛出。 */
+  async loadAll(world: World): Promise<void> {
+    this.startLoading(world);
+    await Promise.all(this.pending.values());
+  }
+
+  private startLoading(world: World): void {
+    for (const [entity, model] of world.query(Model)) {
+      if (world.get(entity, ModelInstance) || this.pending.has(entity)) continue;
+      const seed = this.random.next();
+      const loading = this.instantiate(model, seed).then((instance) => {
+        this.pending.delete(entity);
+        if (world.entities.has(entity)) world.set(entity, ModelInstance, instance);
+      });
+      this.pending.set(entity, loading);
+    }
+  }
+
+  private async instantiate(model: ModelConfig, seed: number): Promise<ModelInstanceData> {
+    const asset = await this.loadAsset(model);
+    const names = [...new Set(asset.nodes.flatMap((node) => node.primitives.map((p) => p.material)))];
+    const unknown = Object.keys(model.materials).filter((name) => !names.includes(name));
+    if (unknown.length > 0) {
+      throw new Error(`模型 ${asset.name} 没有材质 ${unknown.join('、')}，它有：${names.join('、')}`);
+    }
+    const loaded = await Promise.all(names.map((name) => this.loadMaterial(asset, model, name)));
+    const materials = new Map(names.map((name, i) => [name, loaded[i]]));
+
+    const pose = createRestPose(asset);
+    const globals = new Float32Array(asset.nodes.length * 16);
+    computeGlobals(asset, pose, globals);
+    return {
+      asset,
+      pose,
+      restPose: createRestPose(asset),
+      globals,
+      previousGlobals: globals.slice(),
+      motion: 'new',
+      primitives: asset.nodes.flatMap((node, index) =>
+        this.primitivesOf(asset, node, index, materials, model),
+      ),
+      seed,
+    };
+  }
+
+  private loadAsset({ gltf, generator, params }: ModelConfig): Promise<ModelAsset> {
+    const key = gltf ?? `${generator}:${JSON.stringify(params)}`;
+    let asset = this.assets.get(key);
+    if (!asset) {
+      asset = gltf ? this.fetchGlb(gltf) : Promise.resolve(this.generators.build(generator!, params));
+      this.assets.set(key, asset);
+    }
+    return asset;
+  }
+
+  private async fetchGlb(path: string): Promise<ModelAsset> {
+    const response = await fetch(`${this.baseUrl}${path}`);
+    if (!response.ok) throw new Error(`模型 ${path} 读取失败：${response.status}`);
+    return parseGlb(new Uint8Array(await response.arrayBuffer()), path);
+  }
+
+  private loadMaterial(asset: ModelAsset, model: ModelConfig, name: string): Promise<Material> {
+    const path = model.materials[name] ?? libraryPath(name);
+    if (path) return this.materials.load(path, asset.baked?.get(name));
+    const embedded = asset.materials.get(name);
+    if (!embedded) throw new Error(`模型 ${asset.name} 的材质 ${name} 没有指定配置`);
+    return this.materials.fromConfig(embedded, `${asset.name}/${name}`);
+  }
+
+  private primitivesOf(
+    asset: ModelAsset,
+    node: ModelNode,
+    index: number,
+    materials: ReadonlyMap<string, Material>,
+    { castShadow }: ModelConfig,
+  ): RenderPrimitive[] {
+    return node.primitives.map((primitive) => {
+      const mesh = this.meshes.upload(primitive);
+      const skin = mesh.skin ? node.skin : undefined;
+      const jointCount = skin === undefined ? 0 : asset.skins[skin].joints.length;
+      return {
+        mesh,
+        node: index,
+        castShadow,
+        material: materials.get(primitive.material)!,
+        skinned: skin === undefined ? undefined : this.meshes.createSkinned(mesh, skin, jointCount),
+      };
+    });
+  }
+}
+
+/** 模型里直接写材质库的名字就不用在场景里再映射。`#` 后面只用来区分同一材质的几套图集。 */
+function libraryPath(name: string): string | undefined {
+  return name.startsWith('materials/') ? name.split('#')[0] : undefined;
+}

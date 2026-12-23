@@ -1,0 +1,45 @@
+import type { PerTier } from '#engine';
+
+export interface VfxQuality {
+  /** 同时存在的粒子槽，64 的倍数，不超过 65536（排序键里槽号占 16 位）。 */
+  readonly particleCapacity: number;
+  /** 发射数量的倍数。 */
+  readonly particleDensity: number;
+  /** 体积雾的体素数：宽、高、深。 */
+  readonly fogGrid: readonly [number, number, number];
+  /** 上一帧的雾留多少；越大越干净，越小跟得越紧。 */
+  readonly fogHistory: number;
+  /** 粒子受光时，阴影在它体积内取几个点。 */
+  readonly particleShadowSamples: number;
+}
+
+export const VFX_QUALITY: PerTier<VfxQuality> = {
+  low: {
+    particleCapacity: 8192,
+    particleDensity: 0.5,
+    fogGrid: [96, 54, 48],
+    fogHistory: 0.9,
+    particleShadowSamples: 1,
+  },
+  medium: {
+    particleCapacity: 16384,
+    particleDensity: 0.75,
+    fogGrid: [128, 72, 64],
+    fogHistory: 0.92,
+    particleShadowSamples: 2,
+  },
+  high: {
+    particleCapacity: 32768,
+    particleDensity: 1,
+    fogGrid: [192, 108, 80],
+    fogHistory: 0.92,
+    particleShadowSamples: 3,
+  },
+  capture: {
+    particleCapacity: 65536,
+    particleDensity: 1,
+    fogGrid: [320, 180, 128],
+    fogHistory: 0.95,
+    particleShadowSamples: 8,
+  },
+};

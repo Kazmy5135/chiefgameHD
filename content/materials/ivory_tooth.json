@@ -1,0 +1,37 @@
+{
+  "model": "keratin",
+  "params": {
+    "baseColor": "#B49A6C",
+    "roughness": 0.24,
+    "youngColor": "#D8C69A",
+    "bandAmount": 0.35,
+    "flakeColor": "#6A4A2C",
+    "flakeAmount": 0.05,
+    "jointColor": "#4A2A18",
+    "jointAmount": 0.8,
+    "toneRange": 0.5,
+    "roughnessRange": 0.4,
+    "reliefTile": 0.4,
+    "reliefStrength": 0.12,
+    "cavityDepth": 0.25,
+    "grungeTile": 0.9,
+    "flowTile": 1.2,
+    "translucency": 0.45,
+    "runsTint": "#A09088",
+    "runsRoughness": -0.16,
+    "runsAmount": 0.15,
+    "wearColor": "#E6DAB6",
+    "wearRoughness": 0.16,
+    "wearAmount": 0.5,
+    "grimeAmount": 0.75,
+    "grimeColor": "#2E1C10"
+  },
+  "textures": {
+    "reliefMap": "materials/horn.png",
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
+  },
+  "average": {
+    "albedo": "#A48C62"
+  }
+}

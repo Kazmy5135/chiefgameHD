@@ -14,6 +14,10 @@ export interface EngineQuality {
   readonly localShadowSize: number;
   /** 局部灯阴影的总层数：聚光灯占 1 层，点光占 6 层。 */
   readonly localShadowLayers: number;
+  /** 贴图最长边，像素；更大的丢掉最大的几级。 */
+  readonly maxTextureSize: number;
+  /** 常驻贴图一共能占多少显存，MB。超了会警告，pnpm check 会失败。 */
+  readonly textureBudget: number;
   /** 天气跳到指定时刻后，先空跑多少帧让时域效果稳定。 */
   readonly warmupFrames: number;
   /** 截图时累积多少帧；1 表示不累积。 */
@@ -27,6 +31,8 @@ export const ENGINE_QUALITY: PerTier<EngineQuality> = {
     shadowSamples: 4,
     localShadowSize: 256,
     localShadowLayers: 6,
+    maxTextureSize: 1024,
+    textureBudget: 384,
     warmupFrames: 16,
     accumulatedFrames: 1,
   },
@@ -36,24 +42,30 @@ export const ENGINE_QUALITY: PerTier<EngineQuality> = {
     shadowSamples: 8,
     localShadowSize: 512,
     localShadowLayers: 12,
+    maxTextureSize: 2048,
+    textureBudget: 768,
     warmupFrames: 24,
     accumulatedFrames: 1,
   },
   high: {
     renderScale: 1,
-    sunShadowSize: 2048,
+    sunShadowSize: 1792,
     shadowSamples: 12,
     localShadowSize: 512,
     localShadowLayers: 24,
+    maxTextureSize: 2048,
+    textureBudget: 1024,
     warmupFrames: 32,
     accumulatedFrames: 1,
   },
   capture: {
     renderScale: 1,
-    sunShadowSize: 4096,
+    sunShadowSize: 3072,
     shadowSamples: 32,
     localShadowSize: 1024,
-    localShadowLayers: 48,
+    localShadowLayers: 24,
+    maxTextureSize: 4096,
+    textureBudget: 2048,
     warmupFrames: 64,
     accumulatedFrames: 128,
   },

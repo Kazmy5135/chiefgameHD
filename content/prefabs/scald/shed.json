@@ -1,0 +1,86 @@
+{
+  "components": {
+    "Model": {
+      "gltf": "models/blockout/shed.glb",
+      "materials": {
+        "wood": "materials/wood_plank",
+        "wood2": "materials/wood_post",
+        "iron": "materials/iron_cast",
+        "tin": "materials/corrugated_iron"
+      }
+    }
+  },
+  "children": [
+    { "prefab": "prefabs/lamp_red", "components": { "Transform": { "position": [-1.7, 2.55, 1] } } },
+    { "prefab": "prefabs/lamp_red", "components": { "Transform": { "position": [1.7, 2.55, 1] } } },
+    {
+      "name": "shelter",
+      "components": { "Transform": { "position": [0, 2, 0.1] }, "Shelter": { "size": [7, 3.4, 5.2] } }
+    },
+    {
+      "name": "back_mouth",
+      "components": {
+        "Transform": { "position": [2.433, 0.95, -2.013], "rotation": [-90, 0, 0] },
+        "Slot": { "kind": "pipe_mouth" }
+      }
+    },
+    {
+      "name": "beam_hook_left",
+      "components": {
+        "Transform": { "position": [-1.142, 4.4, -1.883] },
+        "Slot": { "kind": "lamp_hook", "facing": "down" }
+      }
+    },
+    {
+      "name": "beam_hook_right",
+      "components": {
+        "Transform": { "position": [1.228, 4.4, -1.924] },
+        "Slot": { "kind": "lamp_hook", "facing": "down" }
+      }
+    },
+    {
+      "name": "floor",
+      "components": { "Transform": { "position": [0, 0.4, 0] }, "Walkable": { "size": [7, 0.2, 4.4] } }
+    },
+    {
+      "name": "post_0",
+      "components": { "Transform": { "position": [-3.2, 1.5, -1.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "post_1",
+      "components": { "Transform": { "position": [-3.2, 1.5, 1.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "post_2",
+      "components": { "Transform": { "position": [0, 1.5, -1.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "post_3",
+      "components": { "Transform": { "position": [0, 1.5, 1.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "post_4",
+      "components": { "Transform": { "position": [3.2, 1.5, -1.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "post_5",
+      "components": { "Transform": { "position": [3.2, 1.5, 1.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "back_wall",
+      "components": { "Transform": { "position": [0, 1.5, -2.05] }, "Solid": { "size": [7, 3, 0.2] } }
+    },
+    {
+      "name": "barrel_0",
+      "components": { "Transform": { "position": [-2.6, 1, 0.6] }, "Solid": { "size": [0.7, 1.2, 0.7] } }
+    },
+    {
+      "name": "barrel_1",
+      "components": { "Transform": { "position": [-2, 1, -0.5] }, "Solid": { "size": [0.7, 1.2, 0.7] } }
+    },
+    {
+      "name": "barrel_2",
+      "components": { "Transform": { "position": [2.7, 1, 0.4] }, "Solid": { "size": [0.7, 1.2, 0.7] } }
+    }
+  ]
+}

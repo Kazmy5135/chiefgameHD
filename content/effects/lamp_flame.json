@@ -1,0 +1,40 @@
+{
+  "layers": [
+    {
+      "name": "flame",
+      "emission": {
+        "sustain": 1,
+        "life": 1
+      },
+      "motion": "effects/motions/still",
+      "appearance": {
+        "kind": "flame",
+        "size": 0.05,
+        "temperature": 2050,
+        "luminance": 9000,
+        "aspect": 2.6,
+        "flicker": 0.22
+      }
+    },
+    {
+      "name": "heat",
+      "emission": {
+        "rate": 5,
+        "life": [0.4, 0.8],
+        "speed": [0.3, 0.5],
+        "spread": 6
+      },
+      "motion": "effects/motions/heat",
+      "appearance": {
+        "kind": "haze",
+        "size": [0.08, 0.14],
+        "strength": 0.012,
+        "opacityOverLife": [
+          [0, 0],
+          [0.3, 1],
+          [1, 0]
+        ]
+      }
+    }
+  ]
+}

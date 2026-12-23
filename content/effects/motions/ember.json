@@ -1,0 +1,14 @@
+{
+  "gravity": 1,
+  "drag": 0.35,
+  "wind": 0.3,
+  "turbulence": {
+    "strength": 0.5,
+    "scale": 0.6
+  },
+  "collision": {
+    "mode": "bounce",
+    "restitution": 0.38,
+    "friction": 0.25
+  }
+}

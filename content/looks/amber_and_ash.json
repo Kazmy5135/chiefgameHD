@@ -1,0 +1,11 @@
+{
+  "bloom": 0.07,
+  "bloomSpread": 0.72,
+  "sharpen": 0.35,
+  "vignette": 0.22,
+  "contrast": 1.03,
+  "saturation": 0.95,
+  "slope": [1.02, 1, 0.96],
+  "offset": [0.004, 0.004, 0.006],
+  "power": [1, 1, 1.02]
+}
