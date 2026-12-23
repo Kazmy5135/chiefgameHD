@@ -33,20 +33,20 @@
   },
   "drips": {
     "minimumDrop": 0.8,
-    "width": 0.017,
+    "width": 0.005,
     "rate": 2.6,
     "brightness": 3.2,
     "falls": {
       "spacing": 1.15,
       "width": 0.42
     },
-    "streamWidth": 0.08
+    "streamWidth": 0.035
   },
   "seeps": {
-    "width": 0.02,
+    "width": 0.006,
     "rate": 1.2,
     "brightness": 4.2,
-    "streamWidth": 0.06
+    "streamWidth": 0.03
   },
   "wet": {
     "puddles": {
