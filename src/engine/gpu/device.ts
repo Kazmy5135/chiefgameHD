@@ -28,6 +28,8 @@ export interface Gpu {
   readonly canvasFormat: GPUTextureFormat;
   /** 运行中出现过的校验错误；冒烟测试要求它为空。 */
   readonly errors: readonly string[];
+  /** 显卡驱动重置、显存用光时完成，给出原因；之后什么都画不出来了。 */
+  readonly lost: Promise<string>;
   has(feature: GPUFeatureName): boolean;
 }
 
@@ -51,15 +53,15 @@ export async function createGpu(): Promise<Gpu> {
     errors.push(error.message);
     console.error('[gpu]', error.message);
   });
-  void device.lost.then(({ reason, message }) => {
-    if (reason !== 'destroyed') errors.push(`设备丢失：${message}`);
-  });
+  const lost = device.lost.then(({ message }) => `显卡停止响应了：${message}`);
+  void lost.then((reason) => errors.push(reason));
 
   return {
     device,
     adapter: adapter.info,
     canvasFormat: navigator.gpu.getPreferredCanvasFormat(),
     errors,
+    lost,
     has: (feature) => device.features.has(feature),
   };
 }

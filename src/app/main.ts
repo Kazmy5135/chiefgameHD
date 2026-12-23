@@ -16,6 +16,7 @@ const loading = new LoadingScreen();
 async function start(options: AppOptions): Promise<void> {
   loading.show('正在唤醒显卡', 0);
   const gpu = await createGpu();
+  void gpu.lost.then(fail);
   const assetUrl = `${import.meta.env.BASE_URL}assets/`;
   const { quality: tier, seed, models } = options;
   const content = openContent(models);
@@ -28,7 +29,7 @@ async function start(options: AppOptions): Promise<void> {
     window.automation = createAutomation(engine, content, canvas, scene);
   } else {
     loading.show('正在点灯', MODELS_SHARE);
-    await play(engine, content, canvas, options);
+    await play(engine, content, canvas, options, fail);
   }
   loading.finish();
 }
@@ -48,9 +49,12 @@ async function reportModels(engine: Engine, isLoaded: Promise<void>): Promise<vo
   }
 }
 
-start(readOptions(location.search)).catch((error: unknown) => {
+/** 载入时、玩的时候出错都到这里：盖住画面，说清原因。 */
+function fail(error: unknown): void {
   const reason = error instanceof Error ? error.message : String(error);
-  window.startupError = reason;
+  window.startupError ??= reason;
   loading.fail(reason);
   console.error(error);
-});
+}
+
+start(readOptions(location.search)).catch(fail);

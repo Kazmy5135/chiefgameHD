@@ -10,12 +10,13 @@ const MAX_ELAPSED = 0.1;
 /** 揭幕前先在幕布后面播这么多帧：着色器编译完，光照和雾也稳定了。 */
 const WARMUP_FRAMES = 48;
 
-/** 给人看的模式：界面、操作、逐帧播放。画面稳定、可以揭幕时完成。 */
+/** 给人看的模式：界面、操作、逐帧播放。画面稳定、可以揭幕时完成；之后哪一帧出错就停下，交给 onFailure。 */
 export async function play(
   engine: Engine,
   content: ContentLibrary,
   canvas: HTMLCanvasElement,
   options: AppOptions,
+  onFailure: (error: unknown) => void,
 ): Promise<void> {
   fitCanvas(canvas);
   const input = new ViewInput(canvas);
@@ -38,7 +39,7 @@ export async function play(
   };
   for (let i = 0; i < WARMUP_FRAMES; i++) await step();
   await engine.gpu.device.queue.onSubmittedWorkDone();
-  void repeat(step);
+  repeat(step).catch(onFailure);
 }
 
 async function repeat(step: () => Promise<void>): Promise<never> {

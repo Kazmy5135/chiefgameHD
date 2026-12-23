@@ -5,6 +5,7 @@ import { color, rotation, triple } from '../content/values.ts';
 import { defineComponent, defineRuntimeComponent, type Entity } from '../ecs/world.ts';
 import type { Pose } from '../animation/pose.ts';
 import type { LodGroup } from '../render/lod.ts';
+import { releaseSkins } from '../render/meshBuffers.ts';
 import type { RenderPrimitive, SkinPalette } from '../render/renderPrimitive.ts';
 import type { Motion } from './motion.ts';
 
@@ -193,4 +194,7 @@ export interface ModelInstanceData {
   readonly seed: number;
 }
 
-export const ModelInstance = defineRuntimeComponent<ModelInstanceData>('ModelInstance');
+export const ModelInstance = defineRuntimeComponent<ModelInstanceData>('ModelInstance', releaseSkins);
+
+/** 模型没加载成，记着原因，不再每帧重试；换场景时跟着实体一起清掉。 */
+export const ModelFailure = defineRuntimeComponent<Error>('ModelFailure');
