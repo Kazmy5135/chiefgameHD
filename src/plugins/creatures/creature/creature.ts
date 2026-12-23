@@ -314,7 +314,8 @@ export class Creature implements Actor {
     const footing = this.legs?.footing(mover, this.values, ground, dt);
     mover.update(intent, this.authoredMove(), { ground, footing }, dt);
     if (mover.mode !== 'walk') return;
-    sidestep(mover.position, feelers, { pose: this.pose, solids }, dt);
+    const speed = vec3.length(mover.velocity);
+    sidestep(mover.position, feelers, { pose: this.pose, solids, speed, girth }, dt);
     keepOut(mover.position, girth, solids);
     if (!walking || ledge === undefined) return;
     if (!keepLevel({ from, position: mover.position, goal: focus?.position[1] }, { girth, ledge }, ground))
