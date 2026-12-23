@@ -141,6 +141,7 @@ export class Stage {
       ground: this.options.ground ?? FLAT_GROUND,
       shelters: this.options.shelters ?? this.options.scene?.shelters ?? [],
       holds: this.options.scene?.holds,
+      walls: this.options.scene?.walls,
       targets: this.hunter ? [this.hunter] : [],
     };
   }

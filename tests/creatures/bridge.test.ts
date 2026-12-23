@@ -156,19 +156,23 @@ describe('接进引擎', () => {
 
 describe('展台', () => {
   const exhibits = listExhibits(content);
-  const loadStage = (): void => {
-    for (const entity of content.load('scenes/creature_stage', sceneConfig).entities) bench.spawn(entity);
+  /** 只放和怪物有关的，水和石桥是别的插件的。 */
+  const loadStage = (scene = 'creature_stage'): void => {
+    const wanted = ['CreatureExhibit', 'Vault', 'Hunter', 'Walkable'];
+    for (const entity of content.load(`scenes/${scene}`, sceneConfig).entities) {
+      if (wanted.some((name) => name in entity.components)) bench.spawn(entity);
+    }
     bench.refresh();
   };
 
-  it('列出做完的六只', () => {
+  it('列出做完的七只', () => {
     expect(exhibits.map(({ name }) => name).sort()).toEqual(
-      ['伞背沸蟹', '假铆钉', '借檐的', '接雨的', '添煤的', '老汽包'].sort(),
+      ['伞背沸蟹', '假铆钉', '借檐的', '接雨的', '添煤的', '老汽包', '湿檐旧王'].sort(),
     );
   });
 
-  it.each(exhibits)('$name 的每个动作都能演', ({ id, items }) => {
-    loadStage();
+  it.each(exhibits)('$name 的每个动作都能演', ({ id, scene, items }) => {
+    loadStage(scene);
     for (const { exhibit } of items) {
       showExhibit(bench.world, exhibit);
       bench.run(1.2, 20);
@@ -177,6 +181,22 @@ describe('展台', () => {
       const { creature } = bench.world.require(entity, Body);
       expect(creature.definition.path).toBe(`creatures/${id}`);
       expect(creature.stateName).toBe(exhibit.show);
+    }
+  });
+
+  it('旧王吊在桥拱底下，四条后腕都抓着拱，不插进石头', () => {
+    loadStage('creature_arch');
+    bench.run(3, 20);
+    const [entity] = listCreatures(bench.world);
+    const { creature } = bench.world.require(entity, Body);
+    expect(creature.mover.position[1]).toBeCloseTo(3);
+    for (const id of ['arm_l3', 'arm_r3', 'arm_l4', 'arm_r4']) {
+      const { points } = creature.appendages.tentacles.get(id)!.strand;
+      // 拱从 5 米高开始弯，抓住了梢就在上头
+      expect(Math.max(...points.map(([, y]) => y))).toBeGreaterThan(5);
+      // 拱面是半宽 8、高 7 的半个椭圆
+      const outward = points.filter(([, y]) => y > 5).map(([x, y]) => Math.hypot(x / 8, (y - 5) / 7));
+      expect(Math.max(...outward)).toBeLessThan(1);
     }
   });
 
