@@ -28,14 +28,16 @@
       "name": "beam_hook_left",
       "components": {
         "Transform": { "position": [-1.142, 4.4, -1.883] },
-        "Slot": { "kind": "lamp_hook", "facing": "down" }
+        "Slot": { "kind": "lamp_hook", "facing": "down" },
+        "SlotRail": { "travel": 0.8 }
       }
     },
     {
       "name": "beam_hook_right",
       "components": {
         "Transform": { "position": [1.228, 4.4, -1.924] },
-        "Slot": { "kind": "lamp_hook", "facing": "down" }
+        "Slot": { "kind": "lamp_hook", "facing": "down" },
+        "SlotRail": { "travel": 0.8 }
       }
     },
     {

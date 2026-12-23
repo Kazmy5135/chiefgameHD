@@ -381,6 +381,7 @@ fn displace(input: DisplaceInput) -> vec3f {
 
 - 模型用 GLB，可用 meshopt 压缩，放 `public/assets/<类别>/`，**一律走 Git LFS**（`.gitattributes` 已配）。
 - **贴图压成 KTX2**，显存是 PNG 的四分之一，读得也快：`pnpm textures --kind color hull.png`（底色、自发光 → BC7 sRGB；`data` 粗糙度等 → BC7；`normal` → BC5），GLB 直接 `pnpm textures crab.glb`，内嵌贴图原地换掉。种类压错了加载时会报错。
+  每级 mip 再套一层 zlib（KTX2 标准自带的方案），浏览器原生解压，内容不变、文件小一半以上，显存不变。
   四个通道互不相关的平铺遮罩压了会糊，1024 以内的留 PNG。压缩过的只提交 KTX2，原图不进仓库。
 - **贴图总量有预算**：high 档 1024 MB，`pnpm check` 超了就失败；调试面板和 `pnpm measure` 看现在用了多少、最大的是哪几张。大致分法：建筑和道具 500，怪物 350（一只 40），共用材质 100，特效 50。
 - 模型导入引擎后的整包（网格、动作、贴图合计）不超过 20 MB，Boss 不超过 48 MB；单张贴图不超过 2048。
@@ -389,9 +390,13 @@ fn displace(input: DisplaceInput) -> vec3f {
 - **没定稿的模型不进仓库**：LFS 历史删不掉，每推一次都占一份。先放 `public/assets/models/_local/`，配 `_` 开头的场景和机位（`content/scenes/_crab.json`）看效果，这些都不会被 git 收进去。
 - 效果图不进仓库，用环境变量 `CHIEFGAME_CONCEPT_DIR` 指过去。
 
+### 建模脚本
+
+模型由 Sculta 脚本加 Python 装配生成，都在 `tools/modeling/`，怎么装、怎么加一件看 [PIPELINE.md](../tools/modeling/docs/PIPELINE.md)。Sculta 本身是 GPL-3.0，自己下载，不进仓库；`pnpm check` 不查这个目录。
+
 ### 导入模型
 
-`pnpm import-model <GLB 或所在目录>`，不管模型是用什么软件做的。各级合成一个 GLB，贴图压成 KTX2，网格无损压缩，默认写到 `models/_local/`；定稿加 `--final` 写到 `models/`。
+`pnpm import-model <GLB 或所在目录>`，不管模型是用什么软件做的。各级合成一个 GLB，贴图压成 KTX2，网格用 meshopt 压缩（位置对齐到 0.06 毫米、米制 UV 0.12 毫米，肉眼看不出），默认写到 `models/_local/`；定稿加 `--final` 写到 `models/`。
 
 | 文件 | 要不要 | 说明 |
 | :-- | :-- | :-- |

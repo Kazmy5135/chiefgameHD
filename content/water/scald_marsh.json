@@ -35,7 +35,7 @@
     "coverage": 0.08,
     "contactWidth": 0.07,
     "rain": 0.2,
-    "spray": 0.04
+    "spray": 0.02
   },
   "wake": {
     "speed": 1.3,

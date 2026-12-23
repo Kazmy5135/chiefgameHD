@@ -18,12 +18,13 @@
         "Transform": { "position": [1.916, 2, 4.292] },
         "Light": {
           "kind": "point",
-          "color": "#ff8a30",
-          "intensity": 74,
-          "range": 14,
+          "color": "#ffc080",
+          "intensity": 12,
+          "range": 6,
           "radius": 0.3,
           "castShadow": true,
-          "flicker": 0.15
+          "flicker": 0.15,
+          "specular": 0
         }
       }
     },
@@ -33,27 +34,6 @@
     { "prefab": "prefabs/lamp_amber", "components": { "Transform": { "position": [-4.757, 3.75, -5.135] } } },
     { "prefab": "prefabs/lamp_amber", "components": { "Transform": { "position": [2.069, 3.75, -6.687] } } },
     { "prefab": "prefabs/lamp_amber", "components": { "Transform": { "position": [6.826, 3.75, -1.552] } } },
-    {
-      "name": "top_steam",
-      "components": {
-        "Transform": { "position": [0, 11.1, 0] },
-        "Emitter": { "effect": "effects/chimney_steam", "rate": 0.6 }
-      }
-    },
-    {
-      "name": "back_mouth_steam",
-      "components": {
-        "Transform": { "position": [0, 1, -3.7], "rotation": [-90, 0, 0] },
-        "Emitter": { "effect": "effects/steam_seam" }
-      }
-    },
-    {
-      "name": "side_mouth_steam",
-      "components": {
-        "Transform": { "position": [-3.7, 1, 0], "rotation": [0, 0, 90] },
-        "Emitter": { "effect": "effects/steam_seam" }
-      }
-    },
     {
       "name": "shelter_0",
       "components": { "Transform": { "position": [0, 2.3, 0] }, "Shelter": { "size": [16.666, 4.6, 6.8] } }
@@ -78,7 +58,7 @@
       "name": "drum_rivets_low",
       "components": {
         "Transform": { "position": [0, 1.3, 0], "rotation": [0, 6.923, 0] },
-        "Slot": { "kind": "wall_rivet", "count": 26, "radius": 3.6, "facing": "out" }
+        "Slot": { "kind": "wall_rivet", "count": 26, "skip": [5], "radius": 3.6, "facing": "out" }
       }
     },
     {
@@ -106,14 +86,16 @@
       "name": "back_mouth",
       "components": {
         "Transform": { "position": [0, 1, -3.6], "rotation": [-90, 0, 0] },
-        "Slot": { "kind": "pipe_mouth" }
+        "Slot": { "kind": "pipe_mouth" },
+        "SlotRail": { "travel": 3 }
       }
     },
     {
       "name": "side_mouth",
       "components": {
         "Transform": { "position": [-3.6, 1, 0], "rotation": [0, 0, 90] },
-        "Slot": { "kind": "pipe_mouth" }
+        "Slot": { "kind": "pipe_mouth" },
+        "SlotRail": { "travel": 3 }
       }
     },
     {

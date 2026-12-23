@@ -28,6 +28,7 @@ pnpm check    # 全部检查
 | `F` / `G` | 自由飞 / 下地走。走路时鼠标锁住，`Esc` 放开，点画面再锁 |
 | `空格` | 停住或继续天气；水、汽、怪物照样动 |
 | `H` | 藏起界面，截图用 |
+| 「看怪物」 | 进展台：挑一只怪、挑一个动作；拖动画面绕着看，滚轮拉近，`1`–`6` 换怪 |
 | `` ` `` | 开发用的调试面板 |
 
-网址参数：`?quality=low|medium|high`、`?shot=04_bridge`、`?weather=76`（一轮天气的第几秒）、`?scene=test_bench`、`?models=<套装名>`（临时换一套模型看）。
+网址参数：`?quality=low|medium|high`、`?shot=04_bridge`、`?weather=76`（一轮天气的第几秒）、`?scene=test_bench`、`?models=<套装名>`（临时换一套模型看）、`?scene=creature_stage&creature=old_boiler`（直接看某一只怪）。
