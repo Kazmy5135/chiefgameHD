@@ -160,7 +160,7 @@ export const ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
       return {
         enter: ({ actor, world, memory }) => {
           memory.arrived = false;
-          goal = nearestOpening(world.shelters, actor.mover, params.travel, params.clearance);
+          goal = nearestOpening(world, actor, params.travel, params.clearance);
         },
         update: (situation) => {
           if (!goal) return STAY;

@@ -2,6 +2,7 @@ import { hasRoom } from '../creature/obstacles.ts';
 import { type Box, intoBox, outOfBox, type ShelterBox, type Surroundings } from '../creature/surroundings.ts';
 import { clamp, wrapAngle } from '../math/scalar.ts';
 import { horizontalDistance, type Vec3, vec3, yawDirection } from '../math/vector.ts';
+import type { Actor } from './situation.ts';
 
 /** 露天的候选点：四周这么多个方向，由近到远每隔一步找一个。 */
 const OPENING_DIRECTIONS = 16;
@@ -10,9 +11,10 @@ const OPENING_REACH = 20;
 /** 转身一弧度顶走多少米路。 */
 const OPENING_TURN_COST = 1.5;
 
+/** 最近的露天处。离屋檐至少 clearance 米，身子四周离柱子和墙板也留出这么多。 */
 export function nearestOpening(
-  shelters: readonly ShelterBox[],
-  { position, yaw }: { readonly position: Readonly<Vec3>; readonly yaw: number },
+  { shelters, solids = [] }: Pick<Surroundings, 'shelters' | 'solids'>,
+  { mover: { position, yaw }, radius }: Pick<Actor, 'mover' | 'radius'>,
   travel: number,
   clearance: number,
 ): Vec3 | undefined {
@@ -30,7 +32,7 @@ export function nearestOpening(
     const direction = yawDirection(yaw + turn);
     for (let distance = travel; distance <= OPENING_REACH; distance += OPENING_STEP) {
       const point = vec3.addScaled(position as Vec3, direction, distance);
-      if (covered(point)) continue;
+      if (covered(point) || !hasRoom(point, radius + clearance, solids)) continue;
       const cost = distance + Math.abs(turn) * OPENING_TURN_COST;
       if (cost < bestCost) [best, bestCost] = [point, cost];
       break;

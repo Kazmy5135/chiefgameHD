@@ -95,6 +95,11 @@ const MISSED = 0.1;
 const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
 const mean = (values: readonly number[]): number => sum(values) / values.length;
 
+/** 脚要站在 point，让开柱子和墙，踩到地面上。 */
+function restOn(ground: Ground, point: Readonly<Vec3>): Vec3 {
+  return ground.project(ground.clear?.(point) ?? point).position;
+}
+
 /** 脚底下的情形。 */
 export interface Footing {
   /** 踩着的地方平均多高，世界坐标。 */
@@ -146,7 +151,7 @@ export class Gait {
       foot.swing = undefined;
       foot.unloading = 0;
       foot.airborne = false;
-      vec3.copy(ground.project(this.restPoint(foot, root, spread, 0)).position, foot.position);
+      vec3.copy(restOn(ground, this.restPoint(foot, root, spread, 0)), foot.position);
     }
     this.support = mean(this.feet.map(({ position }) => position[1]));
   }
@@ -163,7 +168,7 @@ export class Gait {
     const load = grounded.map(({ swing }) => (swing ? REACHING_LOAD : 1));
     this.support = sum(heights.map((height, i) => height * load[i])) / sum(load);
     const expected = mean(
-      grounded.map((foot) => ground.project(this.restPoint(foot, root, spread, LOOK_AHEAD)).position[1]),
+      grounded.map((foot) => restOn(ground, this.restPoint(foot, root, spread, LOOK_AHEAD))[1]),
     );
     const short = grounded.map((foot) => (foot.swing ? foot.short : 0));
     const up = this.strained ? 0 : Math.max(0, ...short);
@@ -264,7 +269,7 @@ export class Gait {
   }
 
   private drag(foot: Foot, root: RootMotion, spread: number, ground: Ground): number {
-    return vec3.distance(foot.position, ground.project(this.restPoint(foot, root, spread, 0)).position);
+    return vec3.distance(foot.position, restOn(ground, this.restPoint(foot, root, spread, 0)));
   }
 
   private startSwing(foot: Foot, duration: number): void {
@@ -292,7 +297,7 @@ export class Gait {
     const foothold = (): Vec3 => {
       const lead = swing.duration - swing.elapsed + step.stance / 2;
       const target = vec3.add(this.restPoint(foot, step.root, step.spread, lead), swing.scatter);
-      return step.ground.project(target).position;
+      return restOn(step.ground, target);
     };
     if (swing.elapsed === 0) {
       const body = foot.carrier ?? step.root;

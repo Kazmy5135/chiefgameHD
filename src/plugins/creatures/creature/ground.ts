@@ -9,6 +9,8 @@ export interface GroundPoint {
 export interface Ground {
   /** 竖直投到站立面上。 */
   project(position: Readonly<Vec3>): GroundPoint;
+  /** 离柱子和墙板太近的地方踩不了，返回旁边踩得了的；没有柱子和墙就不用给。 */
+  clear?(position: Readonly<Vec3>): Vec3;
 }
 
 export const FLAT_GROUND: Ground = {

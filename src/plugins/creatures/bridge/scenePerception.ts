@@ -2,6 +2,7 @@ import { findGround, type Levels, Shelter, Slot, Solid, type World, WorldMatrix 
 import { mat4 } from 'wgpu-matrix';
 import type { Ground } from '../creature/ground.ts';
 import type { Hold, Wall } from '../creature/holds.ts';
+import { keepOut } from '../creature/obstacles.ts';
 import type { SlotBoard, SlotPose } from '../creature/slots.ts';
 import type { Box } from '../creature/surroundings.ts';
 import { vaultHolds, vaultRimHolds, vaultSeat, vaultWall } from '../creature/vault.ts';
@@ -11,6 +12,9 @@ import { seatsOf } from './slotMarks.ts';
 
 /** 怪物比人高大，一步能跨上这么高，米。 */
 const STEP_HEIGHT = 1.2;
+
+/** 脚离柱子和墙板至少多远，米。 */
+const FOOT_ROOM = 0.15;
 
 /** 场景里和怪物有关的东西：地面、屋檐、墙、能抓的点、能待的位置。都不动，载入时读一次；地面每次现查。 */
 export class ScenePerception {
@@ -27,6 +31,11 @@ export class ScenePerception {
         const hit = findGround(world, [x, y, z], STEP_HEIGHT);
         if (!hit) return { position: [x, lowestGround, z], normal: UP };
         return { position: [x, hit.height, z], normal: [...hit.normal] };
+      },
+      clear: (position) => {
+        const place: Vec3 = [...position];
+        keepOut(place, FOOT_ROOM, this.solids);
+        return place;
       },
     };
     this.shelters = boxesOf(world, Shelter);
