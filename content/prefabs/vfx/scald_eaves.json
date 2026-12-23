@@ -245,7 +245,7 @@
         },
         "Emitter": {
           "effect": "effects/water_steam",
-          "rate": 0.9
+          "rate": 0.5
         }
       }
     },
