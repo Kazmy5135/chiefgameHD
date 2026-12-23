@@ -1,4 +1,5 @@
 import {
+  Attachment,
   defineRuntimeComponent,
   Emitter,
   Parent,
@@ -18,6 +19,8 @@ export interface Placement {
   readonly up?: Point;
   readonly scale?: number | Point;
   readonly parent?: Entity;
+  /** 挂在 parent 模型的哪个节点上，位置和朝向都相对它。 */
+  readonly node?: string;
 }
 
 /** 放一次的喷口还剩多少秒收走。 */
@@ -67,6 +70,7 @@ export class Nozzles {
     const { world, spawn } = this.context;
     const entity = spawn({ name: effect, components: { Emitter: { effect } } }, placement.parent);
     place(world.require(entity, Transform), placement);
+    if (placement.node !== undefined) world.set(entity, Attachment, { node: placement.node });
     return entity;
   }
 

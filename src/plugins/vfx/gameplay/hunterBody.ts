@@ -9,10 +9,8 @@ const SHOULDERS = 1.5;
 const HAT = 1.82;
 /** 跑起来蹚水，水花最大，米/秒。 */
 const FULL_WADE = 4.8;
-/** 扛着的触腕，切口在身后哪里：右肩上、背后，米。 */
-const STUMP = [-0.25, 1.45, -0.8] as const;
 
-/** 人身上的：淋雨冒汽、蹚水、脚步、翻滚、落水、扛着的肉往下滴。 */
+/** 人身上的：淋雨冒汽、蹚水、脚步、翻滚、落水。 */
 export class HunterBody implements Reaction {
   /** 身上多烫，0–1。 */
   private heat = 0;
@@ -26,12 +24,6 @@ export class HunterBody implements Reaction {
     nozzles.stream('soak.shoulders', 'soak_steam', this.heat, { position: [0, SHOULDERS, 0], parent });
     nozzles.stream('soak.hat', 'soak_steam', this.heat * 0.6, { position: [0, HAT, 0], scale: 0.6, parent });
     nozzles.stream('wade', 'wade_splash', wading(hunter), { position: [0, 0, 0], parent });
-    const isCarrying = hunter.carrying?.isHeavy ?? false;
-    nozzles.stream('carried', 'carried_drip', isCarrying ? 1 : 0, {
-      position: STUMP,
-      up: [0, -1, 0],
-      parent,
-    });
     this.react(moment);
   }
 

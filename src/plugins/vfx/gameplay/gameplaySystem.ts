@@ -3,6 +3,7 @@ import { GameEventReader, gameState } from '#game';
 import type { EffectLibrary } from '../effects/effectLibrary.ts';
 import { Butchery } from './butchery.ts';
 import { Chain } from './chain.ts';
+import { Drips } from './drips.ts';
 import { Hits } from './hits.ts';
 import { HunterBody } from './hunterBody.ts';
 import { Nozzles } from './nozzles.ts';
@@ -18,6 +19,7 @@ export function createGameplaySystem(context: PluginContext, library: EffectLibr
     new Chain(),
     new HunterBody(),
     new Butchery(),
+    new Drips(),
   ];
   return {
     name: 'vfx.gameplay',

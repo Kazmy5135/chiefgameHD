@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   ContentLibrary,
   Emitter,
+  ModelInstance,
   Parent,
   Transform,
   World,
   type Entity,
+  type ModelInstanceData,
   type PluginContext,
   type SystemContext,
 } from '../../../src/engine/index.ts';
@@ -21,11 +23,12 @@ const library = new EffectLibrary(content);
 interface FakeHunter {
   readonly entity: Entity;
   isScalded: boolean;
-  carrying: object | undefined;
 }
 
 interface Stage {
   readonly hunter: FakeHunter;
+  /** 摆一个有这些节点的模型。 */
+  readonly addModel: (nodes: readonly string[]) => void;
   readonly send: (event: GameEvent) => void;
   /** 走这么多秒。 */
   readonly run: (seconds: number) => void;
@@ -47,7 +50,6 @@ function stage(): Stage {
     position: [0, 0.5, 0],
     facing: 0,
     isScalded: false,
-    carrying: undefined,
     locomotion: { speed: 0, isWading: false, isGrounded: true },
     hook: { phase: 'idle', tip: [0, 1, 6], target: undefined },
   };
@@ -74,7 +76,11 @@ function stage(): Stage {
         .map(([, { effect, rate }]) => [effect.replace('effects/', ''), rate]),
     );
   run(0.1);
-  return { hunter, run, playing, send: (event) => events.push(event, 0) };
+  const addModel = (names: readonly string[]): void => {
+    const asset = { nodes: names.map((name) => ({ name })) };
+    world.set(create(), ModelInstance, { asset } as unknown as ModelInstanceData);
+  };
+  return { hunter, addModel, run, playing, send: (event) => events.push(event, 0) };
 }
 
 const HIT = {
@@ -131,14 +137,14 @@ it('淋得越久汽越浓，躲进屋檐慢慢散', () => {
   expect(playing()).toEqual({});
 });
 
-it('扛着大件一路滴，放下就停', () => {
-  const { hunter, run, playing } = stage();
-  hunter.carrying = { isHeavy: true };
-  run(0.1);
-  expect(playing()).toEqual({ carried_drip: 1 });
-  hunter.carrying = undefined;
+it('带滴水点的肉一直滴，没有滴水点的不管', () => {
+  const { addModel, run, playing } = stage();
+  addModel(['root', 'ring']);
   run(0.1);
   expect(playing()).toEqual({});
+  addModel(['root', 'socket_drip_front']);
+  run(0.1);
+  expect(playing()).toEqual({ carried_drip: 1 });
 });
 
 it('玩法会放的特效都有，放一次的都有尽头', () => {
