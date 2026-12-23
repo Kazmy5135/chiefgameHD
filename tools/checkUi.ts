@@ -1,5 +1,5 @@
 /**
- * 像人一样打开网页用一遍：载入、换机位、停天气、下地走、藏界面，每步截一张图到 output/ui/。
+ * 像人一样打开网页用一遍：载入、换机位、停天气、下地走、藏界面、看怪物，每步截一张图到 output/ui/。
  *   pnpm check:ui            跑源码
  *   pnpm check:ui --built    跑 pnpm build 的成品
  */
@@ -31,11 +31,7 @@ await withBrowserPage(
     const started = performance.now();
     await page.goto(url);
     await page.screenshot({ path: path.join(out, '0_loading.png') });
-    await page.waitForSelector('#loading.done, #loading.failed', {
-      state: 'attached',
-      timeout: LOAD_TIMEOUT_MS,
-    });
-    expectThat(await page.isVisible('#loading.failed'), false, '载入成功');
+    await waitUntilOpen(page);
     const freeze = await page.evaluate(() => Math.max(0, ...window.freezes));
     console.log(
       `载入 ${((performance.now() - started) / 1000).toFixed(1)} 秒，最长一次卡住 ${Math.round(freeze)} 毫秒`,
@@ -62,11 +58,46 @@ await withBrowserPage(
     await page.keyboard.press('KeyH');
     expectThat(await page.isVisible('#hud'), false, '界面藏起来了');
     await snapshot(page, '4_hidden');
+    await page.keyboard.press('KeyH');
+    // 走路时鼠标锁在画面里，点不到按钮；换回机位就放开
+    await page.keyboard.press('Digit1');
+
+    await visitGallery(page);
     if (problems.length > 0) throw new Error(`页面有问题：\n${problems.join('\n')}`);
   },
   { isFirstVisit: true },
 );
 console.log(`界面正常，截图在 ${out}`);
+
+/** 从正式场景进展台，换一只怪、换一个动作、转个角度，再回来。 */
+async function visitGallery(page: Page): Promise<void> {
+  await page.click('button:has-text("看怪物")');
+  await page.waitForURL(/scene=creature_stage/);
+  await waitUntilOpen(page);
+  await page.waitForSelector('#loading', { state: 'hidden' });
+  await page.click('button:text-is("老汽包")');
+  await page.click('button:text-is("伸手摸人")');
+  expectThat(await page.getAttribute('button:text-is("伸手摸人")', 'aria-pressed'), 'true', '换了怪和动作');
+  await snapshot(page, '5_gallery');
+  await page.mouse.move(800, 300);
+  await page.mouse.down();
+  await page.mouse.move(1100, 260, { steps: 5 });
+  await page.mouse.up();
+  await page.mouse.wheel(0, -400);
+  await snapshot(page, '6_gallery_turned');
+  await page.click('button:has-text("回沸雨檐城")');
+  await page.waitForURL((address) => !address.search.includes('scene='));
+  await waitUntilOpen(page);
+  expectThat(await page.isVisible('button:has-text("大穹顶")'), true, '回到正式场景');
+}
+
+async function waitUntilOpen(page: Page): Promise<void> {
+  await page.waitForSelector('#loading.done, #loading.failed', {
+    state: 'attached',
+    timeout: LOAD_TIMEOUT_MS,
+  });
+  expectThat(await page.isVisible('#loading.failed'), false, '载入成功');
+}
 
 async function snapshot(page: Page, name: string): Promise<void> {
   await page.waitForTimeout(600);

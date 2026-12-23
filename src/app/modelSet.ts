@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** content/model_sets/current.json：正在用哪一套模型。 */
+/** content/model_sets/current.json：正在用哪一套模型。本机有 _current.json 就听它的，试没提交的模型时不用改仓库。 */
 const selection = z.strictObject({ use: z.string() });
 
 const triple = z.tuple([z.number(), z.number(), z.number()]);
@@ -30,9 +30,9 @@ const PLACES = ['scenes/', 'prefabs/'];
 
 type Json = Readonly<Record<string, unknown>>;
 
-/** 把场景和预制体里的模型整套换掉，其余配置原样。省略 name 用 current.json 里写的那套。 */
+/** 把场景和预制体里的模型整套换掉，其余配置原样。省略 name 用正在用的那套。 */
 export function applyModelSet(files: ReadonlyMap<string, unknown>, name?: string): Map<string, unknown> {
-  const chosen = name ?? selection.parse(files.get(`${SETS}current`)).use;
+  const chosen = name ?? selection.parse(files.get(`${SETS}_current`) ?? files.get(`${SETS}current`)).use;
   const data = files.get(SETS + chosen);
   if (data === undefined) throw new Error(`没有模型套装 content/${SETS}${chosen}.json`);
   const { replace, add } = modelSet.parse(data);

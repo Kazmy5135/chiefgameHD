@@ -58,7 +58,7 @@ export class TextureCache {
     const images = await Promise.all(
       paths.map(async (path): Promise<NamedImage> => {
         const blob = await this.fetch(path);
-        return { name: path, image: parseKtx2(await blob.arrayBuffer(), path) };
+        return { name: path, image: await parseKtx2(await blob.arrayBuffer(), path) };
       }),
     );
     return this.usage.track(uploadCompressed(this.device, images, this.maxSize));
@@ -84,7 +84,7 @@ export class TextureCache {
   private async create(blob: Blob, isSrgb: boolean, name: string): Promise<GPUTexture> {
     const bytes = await blob.arrayBuffer();
     if (!isKtx2(new Uint8Array(bytes))) return this.usage.track(await this.upload(blob, isSrgb, name));
-    const image = parseKtx2(bytes, name);
+    const image = await parseKtx2(bytes, name);
     // BC5 只有两个分量，本来就没有 sRGB 版本
     if (image.format.endsWith('-srgb') !== isSrgb) {
       const [actual, needed] = isSrgb ? ['线性数据', '颜色'] : ['颜色', '线性数据'];

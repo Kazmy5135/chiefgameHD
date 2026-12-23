@@ -12,9 +12,9 @@
         "Transform": { "position": [0, -0.3, 0] },
         "Light": {
           "kind": "point",
-          "color": "#ffa64d",
-          "intensity": 60,
-          "range": 14,
+          "color": "#ffc98a",
+          "intensity": 40,
+          "range": 6,
           "radius": 0.1,
           "castShadow": true,
           "flicker": 0.12
