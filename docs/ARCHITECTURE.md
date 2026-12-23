@@ -143,6 +143,16 @@ stages: {
 - 只画静物的图不用每帧重画：`frame.scene.staticVersion` 没变就能沿用。出现以后动过一次、或带蒙皮的，都不算静物。
 - pass 名写成「模块.步骤」，如 `water.surface`；同名会合并计时。
 
+### 管线提前编好
+
+现编一条管线要几十到几百毫秒，会顿一下，所以都在第一次用到之前在后台编：
+
+- 开场第一帧登记过的 pass，引擎等它们全部编好才画，这期间页面照常响应。
+- 新出现的材质，引擎在它的模型就绪之前把各 pass 的管线编好，不用管。
+- 平时不登记的 pass（有了粒子、下了暴雨、有人蹚水才有），要在自己的 `RenderFeature` 里写 `rehearse(graph, frame)`，照最全的样子登记一遍。这张图不会执行，只用来编管线；`raster` 的 `draw` 会被调一次，里面的 `setPipeline` 要走到，不能先因为没东西可画就返回。`context.isRehearsal` 为真就是在走这一遍。
+
+用 `pnpm stalls` 查有没有漏：它按真人那样打开页面、换机位、换天气、挨个出怪，报最长的停顿，并列出进场以后才编的管线。
+
 ### 显存
 
 **单个纹理或缓冲不要超过 32 MB**（1080p 的 rgba16float 是 16 MB）。实测这台机器开着别的程序时，更大的资源会被系统放进内存，读写从 200 GB/s 掉到 3.5 GB/s，一次清空就要几毫秒。要更大的数据就拆成几个资源。截图档不管帧率，可以超。
@@ -418,6 +428,7 @@ fn displace(input: DisplaceInput) -> vec3f {
 | `pnpm compare --scene scald_blockout --shot 01_dry` | 和效果图比：并排、轮廓叠加、色差热图，再按取样点逐点报色差 |
 | `pnpm compare --image a.png --concept b.png` | 任意两张图比 |
 | `pnpm review` | 正式场景五个机位截完比完，出一张总表，说清比上次好了还是坏了；用法见 `src/plugins/world/README.md` |
+| `pnpm stalls` | 开场多久、卡顿多长、进场以后还现编了哪些管线，见第 5 节「管线提前编好」 |
 | `pnpm check:ui` | 像人一样打开网页用一遍：载入、换机位、停天气、下地走；`--built` 跑成品。截图在 `output/ui/` |
 | `pnpm import-layout` | 灰模脚本 → 机位、场景、GLB |
 
