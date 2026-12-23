@@ -2,6 +2,7 @@ import type { FrameContext, RenderFeature, RenderGraph } from '#engine';
 import type { EffectLibrary } from './effects/effectLibrary.ts';
 import { EmitterPool, type EmitterFrame } from './emitters/emitterPool.ts';
 import { planSteps } from './emitters/simulationPlan.ts';
+import { AirTravel } from './fog/airTravel.ts';
 import type { Atmosphere } from './fog/atmosphere.ts';
 import { addFogPasses } from './fog/fogPasses.ts';
 import { ParticleBuffers } from './particles/particleBuffers.ts';
@@ -33,6 +34,7 @@ export function createVfxFeature(device: GPUDevice, resources: VfxResources): Re
   const grid = new SteamGrid(device);
   const noise = new NoiseVolumes(device);
   const table = flipbookTable(flipbooks);
+  const air = new AirTravel();
   let emitters: EmitterFrame | undefined;
 
   const volumetrics = (graph: RenderGraph, frame: FrameContext): void => {
@@ -41,7 +43,8 @@ export function createVfxFeature(device: GPUDevice, resources: VfxResources): Re
     buffers.upload(emitters);
     noise.share(graph);
     addSimulationPasses(graph, frame, buffers, grid, emitters, steps);
-    addFogPasses(graph, frame, quality, atmosphere);
+    const travel = air.advance(frame.weather.state.wind, frame.dt);
+    addFogPasses(graph, frame, { quality, atmosphere, travel });
   };
 
   const transparent = (graph: RenderGraph, frame: FrameContext): void => {
@@ -55,5 +58,11 @@ export function createVfxFeature(device: GPUDevice, resources: VfxResources): Re
       hasHaze: pool.has('haze'),
     });
   };
-  return { name: 'vfx', stages: { volumetrics, transparent } };
+  const reset = (): void => {
+    pool.reset();
+    buffers.clear();
+    air.reset();
+    emitters = undefined;
+  };
+  return { name: 'vfx', stages: { volumetrics, transparent }, reset };
 }

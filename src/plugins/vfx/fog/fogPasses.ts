@@ -5,6 +5,13 @@ import { collectFogBanks } from './fogBanks.ts';
 
 const SHADERS = 'plugins/vfx/shaders/fog';
 
+export interface FogInputs {
+  readonly quality: VfxQuality;
+  readonly atmosphere: Atmosphere;
+  /** 空气从开场到现在跟着风走了多远。 */
+  readonly travel: readonly number[];
+}
+
 /**
  * 体素雾：注入 → 逐层累加 → 盖到画面。累加的结果留给后面的半透明物用。
  * 噪声体和汽浓度网格要先放进 graph.shared。
@@ -12,8 +19,7 @@ const SHADERS = 'plugins/vfx/shaders/fog';
 export function addFogPasses(
   graph: RenderGraph,
   frame: FrameContext,
-  quality: VfxQuality,
-  atmosphere: Atmosphere,
+  { quality, atmosphere, travel }: FogInputs,
 ): void {
   const [width, height, layers] = quality.fogGrid;
   const volume = { format: 'rgba16float', size: [width, height], layers, dimension: '3d' } as const;
@@ -29,6 +35,7 @@ export function addFogPasses(
       output: medium.current,
       reprojection: { historyWeight: usesHistory ? quality.fogHistory : 0 },
       atmosphere: { ...atmosphere },
+      air: { travel },
       fogBanks: { ...collectFogBanks(frame.world, frame.view.position, frame.weather.state.steam) },
     },
     dispatch: { over: medium.current },

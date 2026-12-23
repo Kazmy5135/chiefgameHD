@@ -39,7 +39,8 @@ export interface EmitterFrame {
 /** 把世界里的 Emitter 组件变成显卡上的粒子槽和每步的发射指令。 */
 export class EmitterPool {
   private readonly library: EffectLibrary;
-  private readonly allocator: BlockAllocator;
+  private readonly blockCount: number;
+  private allocator: BlockAllocator;
   private readonly density: number;
   private readonly instances = new Map<string, Instance>();
   private readonly rejected = new Set<string>();
@@ -49,8 +50,17 @@ export class EmitterPool {
   /** density：画质档对粒子数量的缩放。 */
   constructor(library: EffectLibrary, capacity: number, density: number) {
     this.library = library;
-    this.allocator = new BlockAllocator(Math.floor(capacity / BLOCK_SIZE));
+    this.blockCount = Math.floor(capacity / BLOCK_SIZE);
+    this.allocator = new BlockAllocator(this.blockCount);
     this.density = density;
+  }
+
+  /** 换场景：全部重来，槽位按同样的次序再分一遍，截图才能重现。 */
+  reset(): void {
+    this.allocator = new BlockAllocator(this.blockCount);
+    this.instances.clear();
+    this.rejected.clear();
+    this.timeline = undefined;
   }
 
   has(kind: AppearanceKind): boolean {

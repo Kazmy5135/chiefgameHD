@@ -36,8 +36,14 @@ struct FogBanks {
   count: u32,
 }
 
+struct Air {
+  // 从开场到现在跟着风走了多远；风会变，不能用风速乘时间
+  travel: vec3f,
+}
+
 @group(1) @binding(65) var<uniform> atmosphere: Atmosphere;
 @group(1) @binding(66) var<uniform> fogBanks: FogBanks;
+@group(1) @binding(67) var<uniform> air: Air;
 
 // 单位都是 1/米。水汽几乎不吸收光，散射就等于消光乘颜色
 struct Medium {
@@ -47,15 +53,14 @@ struct Medium {
 
 fn mediumAt(position: vec3f) -> Medium {
   let height = max(position.y, 0.0);
-  let drift = frame.wind * frame.time;
 
   // 大雾：浓淡不匀，跟着风走
-  let patches = sampleShapeNoise((position - drift) / atmosphere.patchScale);
+  let patches = sampleShapeNoise((position - air.travel) / atmosphere.patchScale);
   let uneven = 1.0 + atmosphere.patchAmount * (patches.r * 1.4 + patches.g * 0.6 - 1.0) * 2.0;
   var density = frame.fogDensity * exp(-height / frame.fogHeight) * max(uneven, 0.0);
 
   // 泥沼面上的一层：一缕一缕往上冒，离水面越高越碎
-  let mistPosition = (position - drift * 0.5 - vec3f(0.0, atmosphere.mistRise * frame.time, 0.0)) / atmosphere.mistScale;
+  let mistPosition = (position - air.travel * 0.5 - vec3f(0.0, atmosphere.mistRise * frame.time, 0.0)) / atmosphere.mistScale;
   let wisps = sampleShapeNoise(mistPosition * vec3f(1.0, 0.6, 1.0));
   let lift = height / atmosphere.mistHeight;
   let torn = smoothstep(0.15 + 0.4 * saturate(lift * 0.5), 0.95, wisps.g * 0.7 + wisps.a * 0.3 + patches.r * 0.35);

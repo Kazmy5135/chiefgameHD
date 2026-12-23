@@ -47,6 +47,13 @@ export class ParticleBuffers {
     this.device.queue.writeBuffer(this.drawArguments, 0, DRAW_ARGUMENTS);
   }
 
+  /** 抹掉所有粒子，下一个场景的槽里不留旧的。 */
+  clear(): void {
+    const encoder = this.device.createCommandEncoder({ label: 'vfx.clear' });
+    encoder.clearBuffer(this.particles);
+    this.device.queue.submit([encoder.finish()]);
+  }
+
   /** 不够大就换一个翻倍的；旧的等显卡用完由浏览器回收。 */
   private ensure(buffer: GPUBuffer, name: string, size: number): GPUBuffer {
     return buffer.size >= size ? buffer : this.create(name, 2 ** Math.ceil(Math.log2(size)));
