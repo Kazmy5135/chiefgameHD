@@ -43,7 +43,12 @@ const STRAINED = 0.03;
 /** 身体被拽开后自己回去有多快，1/秒。 */
 const YIELD_RELEASE = 6;
 /** 迈着的脚够不着时，试几次能提多高。 */
-const RAISE_ROUNDS = 5;
+const RAISE_ROUNDS = 3;
+/** 试的时候从上一步的高度往回让这么多，米。 */
+const GIVE = 0.06;
+/** 腿根至少比台面高这么多，悬着的脚才摊得上去，米；不然往腿根收几成。 */
+const OVERHANG = 0.3;
+const INWARD = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9] as const;
 /** 再低也留着伸得出去这么远，占全长的比例。 */
 const LOW_REACH = 0.6;
 /** 差到这么多还够不着，就松脚重新踩，米。 */
@@ -225,10 +230,14 @@ export class Legs {
     const world = rotate(offset, pose.worldRotation[bodyBone]);
     vec3.add(world, pose.worldPosition[bodyBone], leg.foot.position);
     // 照身子站的高度找地面，脚低了也看得见旁边的台面。
-    const [x, y, z] = leg.foot.position;
-    const floor = ground.project([x, Math.max(y, pose.originPosition[1]), z]).position[1];
-    if (pose.worldPosition[bodyBone][1] > floor) {
-      splay(leg.foot.position, pose.worldPosition[limb.swivelBone], limb.length * SPLAY, floor);
+    const heightAt = ([x, y, z]: Readonly<Vec3>): number =>
+      ground.project([x, Math.max(y, pose.originPosition[1]), z]).position[1];
+    const root = pose.worldPosition[limb.swivelBone];
+    const drawn = drawIn(leg.foot.position, root, heightAt);
+    const floor = heightAt(leg.foot.position);
+    if (drawn) leg.foot.position[1] = Math.max(leg.foot.position[1], floor);
+    else if (pose.worldPosition[bodyBone][1] > floor) {
+      splay(leg.foot.position, root, limb.length * SPLAY, floor);
     }
   }
 }
@@ -237,14 +246,16 @@ export class Legs {
  * 迈着的脚。一步够不着那么高就先到能到的高度，也不往旁边歪：旁边多半是台沿。
  * 返回差多少米。
  */
-function raise({ foot, limb, reached: [, last] }: Leg, pose: Pose): number {
+function raise({ foot, limb, reached: [lastX, last, lastZ] }: Leg, pose: Pose): number {
   const { from, to } = foot.swing ?? { from: foot.position, to: foot.position };
-  // 从上一步的高度试起；不比起脚、落脚的地方更低，不然会一点点沉到地里。
-  const low = Math.max(last, Math.min(from[1], to[1]));
   const reached = pose.worldPosition[limb.footBone];
   const goal = within(foot.position, pose.worldPosition[limb.swivelBone], limb.reach);
-  // 腿转不到那个方向时，就在转得到的地方提。
-  if (!climb(limb, goal, low, pose)) climb(limb, [reached[0], goal[1], reached[2]], low, pose);
+  // 从上一步的高度试起，身体在动，退回去一点；不比起脚、落脚的地方更低，不然会一点点沉到地里。
+  const low = Math.max(last + Math.sign(last - goal[1]) * GIVE, Math.min(from[1], to[1]));
+  // 够不着就先停在上一步那儿；还不行，说明腿转不到那个方向，就在转得到的地方提。
+  if (!climb(limb, goal, low, pose) && !climb(limb, [lastX, goal[1], lastZ], low, pose)) {
+    climb(limb, [reached[0], goal[1], reached[2]], low, pose);
+  }
   foot.short = foot.position[1] - reached[1];
   return vec3.distance(reached, foot.position);
 }
@@ -277,6 +288,18 @@ function within(point: Readonly<Vec3>, root: Readonly<Vec3>, reach: number): Vec
   const flat = Math.sqrt(Math.max(0, limit ** 2 - (point[1] - root[1]) ** 2));
   const share = Math.min(1, Math.max(flat, limit * LOW_REACH) / Math.max(Math.hypot(x, z), 1e-6));
   return [root[0] + x * share, point[1], root[2] + z * share];
+}
+
+/** 台面比腿根还高，脚摊不上去：往腿根这边收，收到台沿外面。返回收了没有。 */
+function drawIn(foot: Vec3, root: Readonly<Vec3>, heightAt: (point: Readonly<Vec3>) => number): boolean {
+  const drawn = (share: number): Vec3 => {
+    const [x, , z] = vec3.lerp(foot, root as Vec3, share);
+    return [x, foot[1], z];
+  };
+  const share = INWARD.find((value) => heightAt(drawn(value)) + OVERHANG <= root[1]);
+  if (!share) return false;
+  vec3.copy(drawn(share), foot);
+  return true;
 }
 
 /** 身体塌下去时，悬着的脚摊在地上：往下伸的改成往外伸，不插进地里；离腿根最多 limit。 */

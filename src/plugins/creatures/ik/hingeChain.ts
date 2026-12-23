@@ -96,7 +96,9 @@ export class HingeChain {
   solve(u: number, v: number, curl = 0): number {
     this.wantedTip = this.preferredTip - curl;
     const error = this.converge(u, v);
-    return error > STUCK ? this.refold(u, v, error) : error;
+    // 只管收不短的；太远够不着的，收了也没用。
+    const long = Math.hypot(...this.tip) > Math.hypot(u, v);
+    return error > STUCK && long ? this.refold(u, v, error) : error;
   }
 
   /** 照平常弯的方向把腿收短到目标那么远，再整条转过去。从现在的姿势接着收，脚走直线，不会甩。 */
