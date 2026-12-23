@@ -26,7 +26,9 @@
 
 ```
 src/app/        入口：组装引擎和插件、网页界面、镜头操作、读网址参数、截图接口
-src/plugins/    六个插件，互不引用，只从 #engine 引入
+src/play/       玩法：人物、武器、互动、流程；读 src/plugins/ 里怪物的状态
+src/plugins/    插件，互不引用，只从 #engine 和 #game 引入
+src/game/       玩法的状态和事件：玩法写，界面、声音、动作、特效读，见 src/game/README.md
 src/engine/     引擎，不认识任何插件
   core/         时钟（固定步）、随机数
   ecs/          实体、组件、系统

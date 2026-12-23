@@ -13,7 +13,8 @@
     ]
   },
   "imports": {
-    "#engine": "./src/engine/index.ts"
+    "#engine": "./src/engine/index.ts",
+    "#game": "./src/game/index.ts"
   },
   "scripts": {
     "dev": "vite",
