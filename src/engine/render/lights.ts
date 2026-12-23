@@ -20,13 +20,12 @@ export interface SceneLight {
   shadowLayer: number;
 }
 
-/** 收集看得见的灯，近的在前；超出上限时舍弃最远的。 */
+/** 收集全场的灯：照得到画面的在前，同类里近的在前。画面外的也留着，倒影和间接光用得上；超出上限时舍弃最后的。 */
 export function extractLights(world: World, view: View, time: number): SceneLight[] {
-  const lights: { light: SceneLight; distance: number }[] = [];
+  const lights: { light: SceneLight; isVisible: boolean; distance: number }[] = [];
   for (const [entity, config, { current }] of world.query(Light, WorldMatrix)) {
     const position = mat4.getTranslation(current) as Float32Array;
     if (config.intensity === 0) continue;
-    if (!view.frustum.intersects([...position, config.range])) continue;
     const light: SceneLight = {
       config,
       position,
@@ -35,9 +34,10 @@ export function extractLights(world: World, view: View, time: number): SceneLigh
       dimming: 1 - config.flicker * flame(time, entity),
       shadowLayer: -1,
     };
-    lights.push({ light, distance: vec3.distance(position, view.position as number[]) });
+    const isVisible = view.frustum.intersects([...position, config.range]);
+    lights.push({ light, isVisible, distance: vec3.distance(position, view.position as number[]) });
   }
-  lights.sort((a, b) => a.distance - b.distance);
+  lights.sort((a, b) => Number(b.isVisible) - Number(a.isVisible) || a.distance - b.distance);
   return lights.slice(0, MAX_LIGHTS).map(({ light }) => light);
 }
 

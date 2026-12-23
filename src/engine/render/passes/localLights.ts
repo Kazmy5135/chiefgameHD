@@ -1,6 +1,6 @@
 import type { ShaderLibrary } from '../../gpu/shaderLibrary.ts';
 import { StructBuffer, type StructLayout } from '../../gpu/structLayout.ts';
-import type { RenderGraph } from '../../graph/index.ts';
+import type { GraphBuffer, RenderGraph } from '../../graph/index.ts';
 import type { FrameContext } from '../feature.ts';
 import { extractLights, MAX_LIGHTS, packLights } from '../lights.ts';
 import { assignShadowLayers } from '../localShadowViews.ts';
@@ -17,6 +17,7 @@ export class LocalLights {
   private readonly shadowLayout: StructLayout;
   private readonly lightBuffer: GPUBuffer;
   private readonly shadowBuffer: GPUBuffer;
+  private count = 0;
 
   constructor(device: GPUDevice, shaders: ShaderLibrary, quality: EngineQuality) {
     this.device = device;
@@ -34,13 +35,19 @@ export class LocalLights {
 
   addPasses(graph: RenderGraph, frame: FrameContext): void {
     const lights = extractLights(frame.world, frame.view, frame.time);
+    this.count = lights.length;
     const cameras = assignShadowLayers(lights, this.quality.localShadowLayers);
     const views = cameras.map((camera) => frame.createView(camera));
     this.upload(this.lightBuffer, packLights(lights, this.lightLayout));
     this.upload(this.shadowBuffer, packShadows(views, this.shadowLayout));
     graph.shared.localShadows = this.shadowBuffer;
     addLocalShadows(graph, frame, views, this.quality);
-    addClusters(graph, frame, this.lightBuffer, lights.length);
+    graph.shared.lights = this.lightBuffer;
+    graph.shared.clusters = this.cluster(graph, frame.view);
+  }
+
+  cluster(graph: RenderGraph, view: View): GraphBuffer {
+    return addClusters(graph, view, this.lightBuffer, this.count);
   }
 
   private upload(target: GPUBuffer, data: StructBuffer): void {

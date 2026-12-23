@@ -29,6 +29,7 @@ async function checkShots(page: Page, scene: string): Promise<void> {
   const shots = await page.evaluate(() => window.automation!.shots);
   for (const shot of shots) await requireContent(shot, await captureShot(page, { shot, ...SIZE }));
   await requireRepeatable(page, shots[0]);
+  await requireTextureBudget(page);
   await requireNoErrors(page);
   console.log(`画面：${scene} 的 ${shots.length} 个机位正常，截图可重现`);
 }
@@ -46,6 +47,13 @@ async function requireContent(shot: string, image: Buffer): Promise<void> {
   const contrast = Math.max(...channels.map(({ stdev }) => stdev));
   if (contrast < MIN_CONTRAST)
     throw new Error(`机位 ${shot} 几乎没有画面，明暗差只有 ${contrast.toFixed(1)}`);
+}
+
+async function requireTextureBudget(page: Page): Promise<void> {
+  const { total, budget, records } = await page.evaluate(() => window.automation!.textures());
+  const summary = `贴图：${records.length} 张，${total.toFixed(0)} / ${budget} MB`;
+  if (total > budget) throw new Error(`${summary}，超出预算；pnpm measure 会列出最大的几张`);
+  console.log(summary);
 }
 
 async function requireRepeatable(page: Page, shot: string): Promise<void> {

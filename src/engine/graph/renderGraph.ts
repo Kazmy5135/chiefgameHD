@@ -146,11 +146,13 @@ export class RenderGraph {
     const { shaders, pipelines, timer } = this.services;
     const values = this.collect(pass.name, shaders.program(pass.shader), pass.bindings);
     const record = this.record(pass.name, shaders.program(pass.shader), values);
-    const attachments = pass.depth ? [...pass.color, pass.depth] : pass.color;
-    for (const { target, clear } of attachments) {
-      const texture = target instanceof GraphTexture ? target : target.texture;
-      if (clear === undefined) record.reads.add(texture);
-      record.writes.add(texture);
+    const attachments: (ColorTarget | DepthTarget)[] = pass.depth
+      ? [...pass.color, pass.depth]
+      : [...pass.color];
+    for (const attachment of attachments) {
+      const { texture } = asView(attachment.target);
+      if (attachment.clear === undefined) record.reads.add(texture);
+      if (!('readOnly' in attachment && attachment.readOnly)) record.writes.add(texture);
     }
     record.execute = (commands) => {
       const encoder = commands.beginRenderPass({
@@ -322,9 +324,11 @@ function colorAttachment({ target, clear }: ColorTarget): GPURenderPassColorAtta
   };
 }
 
-function depthAttachment({ target, clear }: DepthTarget): GPURenderPassDepthStencilAttachment {
+function depthAttachment({ target, clear, readOnly }: DepthTarget): GPURenderPassDepthStencilAttachment {
+  const view = attachmentView(target);
+  if (readOnly) return { view, depthReadOnly: true };
   return {
-    view: attachmentView(target),
+    view,
     depthLoadOp: clear === undefined ? 'load' : 'clear',
     depthClearValue: clear,
     depthStoreOp: 'store',

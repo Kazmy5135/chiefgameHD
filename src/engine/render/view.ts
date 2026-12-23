@@ -8,6 +8,12 @@ export interface CameraState {
   readonly projection: Mat4;
 }
 
+/** 目标的像素尺寸。 */
+export interface ViewSize {
+  readonly width: number;
+  readonly height: number;
+}
+
 /** 一个可以拿来画场景的视角。 */
 export interface View extends CameraState {
   readonly viewProjection: Mat4;

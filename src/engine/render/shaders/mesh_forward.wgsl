@@ -35,7 +35,8 @@ fn shadingPoint(in: MeshVarying, input: SurfaceInput, surface: Surface) -> Shadi
   var point: ShadingPoint;
   point.pixel = in.position.xy;
   point.uv = in.position.xy * frame.inverseResolution;
-  point.viewDepth = viewDepthFromDepth(in.position.z);
+  // 不从深度值反推：平面反射的近平面是斜的
+  point.viewDepth = 1.0 / in.position.w;
   point.position = input.worldPosition;
   point.view = input.viewDirection;
   point.normal = surface.normal;

@@ -108,6 +108,7 @@ export class Renderer {
 
   /** 换场景：各模块的跨帧状态也回到初始。 */
   resetScene(): void {
+    this.scene.reset();
     for (const feature of this.features) feature.reset?.();
     this.resetHistory();
   }
@@ -138,7 +139,8 @@ export class Renderer {
       // lighting 之前 hdr 是上一帧的内容
       targets: { depth: createDepth(graph), motion: createMotion(graph), hdr: history.previous },
       scene: this.scene,
-      createView: (camera) => this.frames.createView(camera, state),
+      createView: (camera, size) => this.frames.createView(camera, { ...state, ...size }),
+      clusterLights: (target, other) => this.localLights.cluster(target, other),
     };
 
     this.scene.prepare(input.world);

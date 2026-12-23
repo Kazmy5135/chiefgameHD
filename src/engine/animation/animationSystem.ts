@@ -1,6 +1,7 @@
 import type { System } from '../ecs/systems.ts';
 import { defineRuntimeComponent, type Entity, type World } from '../ecs/world.ts';
 import { Animator, ModelInstance, type ModelInstanceData } from '../scene/components.ts';
+import { nextMotion } from '../scene/motion.ts';
 import {
   blendFrom,
   computeGlobals,
@@ -58,9 +59,11 @@ export const skeletonSystem: System = {
   name: 'animation.skeleton',
   phase: 'late',
   update: ({ world }) => {
-    for (const [, { asset, pose, globals, previousGlobals, primitives }] of world.query(ModelInstance)) {
+    for (const [, model] of world.query(ModelInstance)) {
+      const { asset, pose, globals, previousGlobals, primitives } = model;
       previousGlobals.set(globals);
       computeGlobals(asset, pose, globals);
+      model.motion = nextMotion(model.motion, previousGlobals, globals);
       for (const { skinned } of primitives) {
         if (skinned) computePalette(asset.skins[skinned.skin], globals, skinned.palette);
       }

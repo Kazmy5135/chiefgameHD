@@ -1,7 +1,16 @@
 import { mat4, quat, vec3, type Mat4 } from 'wgpu-matrix';
-import type { System, SystemContext } from '../ecs/systems.ts';
+import type { System } from '../ecs/systems.ts';
 import type { Entity, World } from '../ecs/world.ts';
-import { Interpolated, Parent, Transform, WorldMatrix } from './components.ts';
+import {
+  Attachment,
+  Interpolated,
+  ModelInstance,
+  Name,
+  Parent,
+  Transform,
+  WorldMatrix,
+} from './components.ts';
+import { nextMotion } from './motion.ts';
 
 /** 每个固定步开始前记下位置，供画面插值。 */
 export const snapshotSystem: System = {
@@ -15,14 +24,17 @@ export const snapshotSystem: System = {
   },
 };
 
-/** 由层级算出每个实体的世界矩阵。 */
+/** 由层级算出每个实体的世界矩阵。排在骨骼矩阵之后，挂在骨骼上的实体才跟得上这一帧。 */
 export const transformSystem: System = {
   name: 'scene.transform',
   phase: 'late',
-  update: ({ world, alpha }: SystemContext) => {
+  update: ({ world, alpha }) => {
     for (const [, matrix] of world.query(WorldMatrix)) matrix.previous.set(matrix.current);
     const done = new Set<Entity>();
-    for (const [entity] of world.query(WorldMatrix)) updateMatrix(world, entity, alpha, done);
+    for (const [entity, matrix] of world.query(WorldMatrix)) {
+      updateMatrix(world, entity, alpha, done);
+      matrix.motion = nextMotion(matrix.motion, matrix.previous, matrix.current);
+    }
   },
 };
 
@@ -32,9 +44,24 @@ function updateMatrix(world: World, entity: Entity, alpha: number, done: Set<Ent
   done.add(entity);
   const local = localMatrix(world, entity, alpha);
   const parent = world.get(entity, Parent);
-  if (parent === undefined) current.set(local);
-  else mat4.multiply(updateMatrix(world, parent, alpha, done), local, current);
-  return current;
+  if (parent === undefined) return mat4.copy(local, current);
+  const base = updateMatrix(world, parent, alpha, done);
+  const node = nodeMatrix(world, entity, parent);
+  return mat4.multiply(node ? mat4.multiply(base, node) : base, local, current);
+}
+
+/** 挂在父实体骨骼上时，那根骨头在模型空间的矩阵。模型还没加载好就先跟着父实体。 */
+function nodeMatrix(world: World, entity: Entity, parent: Entity): Mat4 | undefined {
+  const attachment = world.get(entity, Attachment);
+  const model = world.get(parent, ModelInstance);
+  if (!attachment || !model) return undefined;
+  const { name, nodes } = model.asset;
+  const index = nodes.findIndex((node) => node.name === attachment.node);
+  if (index < 0) {
+    const known = nodes.map((node) => node.name).join('、');
+    throw new Error(`${world.get(entity, Name)}：模型 ${name} 没有节点 ${attachment.node}，它有：${known}`);
+  }
+  return model.globals.subarray(index * 16, index * 16 + 16);
 }
 
 function localMatrix(world: World, entity: Entity, alpha: number): Mat4 {

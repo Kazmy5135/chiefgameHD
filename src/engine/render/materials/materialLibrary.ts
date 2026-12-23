@@ -1,3 +1,4 @@
+import type { BakedMaps } from '../../assets/model.ts';
 import type { ContentLibrary } from '../../content/contentLibrary.ts';
 import type { Defines } from '../../gpu/preprocess.ts';
 import type { PipelineCache } from '../../gpu/pipelineCache.ts';
@@ -5,7 +6,7 @@ import type { ShaderLibrary } from '../../gpu/shaderLibrary.ts';
 import { StructBuffer } from '../../gpu/structLayout.ts';
 import { BindGroup, layoutEntries } from '../../gpu/bindLayout.ts';
 import { materialConfig, type MaterialConfig } from './materialConfig.ts';
-import type { MaterialModels } from './materialModels.ts';
+import { acceptsBakedMaps, type MaterialModels } from './materialModels.ts';
 import type { TextureCache } from './textureCache.ts';
 
 /** 可以直接拿来画的材质。 */
@@ -25,6 +26,7 @@ export class MaterialLibrary {
   private readonly pipelines: PipelineCache;
   private readonly textures: TextureCache;
   private readonly named = new Map<string, Promise<Material>>();
+  private readonly baked = new WeakMap<Blob, Map<string, Promise<Material>>>();
   private readonly embedded = new WeakMap<MaterialConfig, Promise<Material>>();
 
   constructor(services: {
@@ -43,10 +45,27 @@ export class MaterialLibrary {
     this.textures = services.textures;
   }
 
-  /** 按 content/ 下的路径取，如 `materials/copper_aged`。 */
-  load(path: string): Promise<Material> {
+  /** 按 content/ 下的路径取，如 `materials/copper_aged`。模型带了烘焙贴图、材质模型又认得的话就合进去。 */
+  load(path: string, maps?: BakedMaps): Promise<Material> {
+    if (maps) {
+      const config = this.content.load(path, materialConfig);
+      if (acceptsBakedMaps(this.models.get(config.model))) return this.loadBaked(path, config, maps);
+    }
     const known = this.named.get(path) ?? this.create(this.content.load(path, materialConfig), path);
     this.named.set(path, known);
+    return known;
+  }
+
+  private loadBaked(path: string, config: MaterialConfig, maps: BakedMaps): Promise<Material> {
+    const byPath = this.baked.get(maps.masks) ?? new Map<string, Promise<Material>>();
+    this.baked.set(maps.masks, byPath);
+    const combined: MaterialConfig = {
+      ...config,
+      defines: { ...config.defines, BAKED: true },
+      textures: { ...config.textures, bakedNormalMap: maps.normal, bakedMaskMap: maps.masks },
+    };
+    const known = byPath.get(path) ?? this.create(combined, path);
+    byPath.set(path, known);
     return known;
   }
 
@@ -75,7 +94,11 @@ export class MaterialLibrary {
         }
         const slot = slots[binding.name];
         if (!slot) throw new Error(`材质模型 ${config.model} 没有登记贴图 ${binding.name}`);
-        const texture = await this.textures.load(config.textures[binding.name], slot);
+        const texture = await this.textures.load(
+          config.textures[binding.name],
+          slot,
+          `${label}/${binding.name}`,
+        );
         return { binding: binding.binding, resource: texture.createView() };
       }),
     );
