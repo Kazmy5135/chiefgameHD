@@ -37,7 +37,8 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
     textureStore(output, pixel, vec4f(color, 1.0));
     return;
   }
-  let sharp = sampleCatmullRom(history, linearClamp, previousUv, vec2f(textureDimensions(history))).rgb;
+  let sharp = sampleCatmullRom(history, linearClamp, previousUv, vec2f(textureDimensions(history))).rgb
+    * frame.exposureChange;
   let previous = clipToNeighborhood(compress(max(sharp, vec3f(0.0))), sample.nearest);
   let blended = mix(previous, compress(color), params.currentWeight * sample.confidence);
   textureStore(output, pixel, vec4f(expand(blended), 1.0));
