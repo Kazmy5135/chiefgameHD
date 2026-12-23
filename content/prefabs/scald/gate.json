@@ -10,6 +10,10 @@
     {
       "name": "shelter",
       "components": { "Transform": { "position": [5.6, 2.2, 22] }, "Shelter": { "size": [6, 3.4, 5] } }
+    },
+    {
+      "name": "floor",
+      "components": { "Transform": { "position": [5.6, 0.4, 22] }, "Walkable": { "size": [6, 0.2, 5] } }
     }
   ]
 }

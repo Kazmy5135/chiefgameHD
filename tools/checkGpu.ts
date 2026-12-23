@@ -1,5 +1,5 @@
 /**
- * 真显卡检查：编译全部着色器变体，渲染测试场景和灰模场景的每个机位，确认画面有内容、截图能重现、没有校验错误。
+ * 真显卡检查：编译全部着色器变体，渲染测试场景和正式场景的每个机位，确认画面有内容、截图能重现、没有校验错误。
  * 运行：pnpm check:gpu
  */
 import sharp from 'sharp';
@@ -20,8 +20,8 @@ await withScenePage({ scene: 'test_bench', quality: 'high', seed: 1 }, async (pa
   await checkShots(page, 'test_bench');
   await reportTimings(page);
 });
-await withScenePage({ scene: 'scald_blockout', quality: 'high', seed: 1 }, async (page) => {
-  await checkShots(page, 'scald_blockout');
+await withScenePage({ scene: 'scald_eaves', quality: 'high', seed: 1 }, async (page) => {
+  await checkShots(page, 'scald_eaves');
   await reportTimings(page);
 });
 

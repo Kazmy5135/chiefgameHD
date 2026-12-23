@@ -36,6 +36,10 @@
         "Transform": { "position": [1.228, 4.4, -1.924] },
         "Slot": { "kind": "lamp_hook", "facing": "down" }
       }
+    },
+    {
+      "name": "floor",
+      "components": { "Transform": { "position": [0, 0.4, 0] }, "Walkable": { "size": [7, 0.2, 4.4] } }
     }
   ]
 }

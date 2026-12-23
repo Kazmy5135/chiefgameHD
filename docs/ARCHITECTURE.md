@@ -345,9 +345,10 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 | `pnpm measure --scene scald_blockout --shot 01_dry` | 逐 pass 的显卡毫秒数；`--only gi.` 只看某个模块 |
 | `pnpm compare --scene scald_blockout --shot 01_dry` | 和效果图比：并排、轮廓叠加、色差热图，再按取样点逐点报色差 |
 | `pnpm compare --image a.png --concept b.png` | 任意两张图比 |
+| `pnpm review` | 正式场景五个机位截完比完，出一张总表，说清比上次好了还是坏了；用法见 `src/plugins/world/README.md` |
 | `pnpm import-layout` | 灰模脚本 → 机位、场景、GLB |
 
-平时调效果用 `--quality high`，一张不到两秒；`capture` 档累积 128 帧，出最终图用。`compare` 和 `import-layout` 要先设 `CHIEFGAME_CONCEPT_DIR`。
+平时调效果用 `--quality high`，一张不到两秒；`capture` 档累积 128 帧，出最终图用。`review`、`compare` 和 `import-layout` 要先设 `CHIEFGAME_CONCEPT_DIR`。
 
 这台机器大家共用，**同一时间只允许一个跑 WebGPU 的浏览器**。工具会自己排队（系统临时目录里的锁），不要绕过它自己起浏览器。
 

@@ -104,6 +104,20 @@
         "Transform": { "position": [0, 2.6, 6.6], "rotation": [90, 0, 0] },
         "Slot": { "kind": "wall_rivet", "count": 28, "radius": 3.84, "facing": "in" }
       }
+    },
+    {
+      "name": "catwalk",
+      "components": {
+        "Transform": { "position": [-1.7, 0.23, -1.2] },
+        "Walkable": { "size": [1.5, 0.2, 8.5] }
+      }
+    },
+    {
+      "name": "entrance_ford",
+      "components": {
+        "Transform": { "position": [-2.2, -0.22, 5.9] },
+        "Walkable": { "size": [3.4, 0.2, 6.2] }
+      }
     }
   ]
 }

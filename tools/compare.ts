@@ -1,7 +1,7 @@
 /**
  * 把实机截图和效果图并排、叠加、算差异。先用 pnpm shot 截好图，然后：
  *   pnpm compare --scene scald_eaves --shot 01_dry --quality capture
- * 省略 --shot 比较全部有效果图的机位。也可以直接给两张图：
+ * --shot 可以用逗号隔开写几个，省略就是全部有效果图的机位。也可以直接给两张图：
  *   pnpm compare --image a.png --concept b.png
  * 效果图目录用 --concept-dir 或环境变量 CHIEFGAME_CONCEPT_DIR。
  * 输出 <截图名>_vs_<效果图名>.png：左上实机、右上效果图、左下轮廓（红实机、青效果图）、右下色差热图。

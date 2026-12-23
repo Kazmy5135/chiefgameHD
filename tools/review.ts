@@ -2,7 +2,7 @@
  * 五个机位一次截完、和效果图比完，出一张总表。每次合并都跑，看是变好还是变坏：
  *   pnpm review                        和上次记录比
  *   pnpm review --record "换上正式穹顶"   比完把分数记进 docs/progress/，随提交进仓库
- *   pnpm review --shot 01_dry          只看一个机位（不能记录）
+ *   pnpm review --shot 01_dry,02_rain  只看几个机位（不能记录）
  * 效果图目录用 --concept-dir 或环境变量 CHIEFGAME_CONCEPT_DIR。
  * 图在 output/review/：<场景>_overview.jpg 是总表，*_vs_*.png 是每个机位的四格对照。
  */
@@ -31,7 +31,7 @@ const { values } = parseArgs({
   },
 });
 const { scene, quality, size, record } = values;
-if (record !== undefined && values.shot !== undefined) throw new Error('只截一个机位时不能记录，去掉 --shot');
+if (record !== undefined && values.shot !== undefined) throw new Error('只截几个机位时不能记录，去掉 --shot');
 
 const out = path.join(ROOT, 'output/review');
 const wanted = conceptShots(scene, values.shot);

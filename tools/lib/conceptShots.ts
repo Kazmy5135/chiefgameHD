@@ -9,12 +9,13 @@ export interface ConceptShot {
   readonly samples: CameraShot['samples'];
 }
 
-/** 场景里带效果图的机位；给了 only 就只留那一个。 */
+/** 场景里带效果图的机位；only 是用逗号隔开的机位名，省略就是全部。 */
 export function conceptShots(scene: string, only?: string): ConceptShot[] {
   const content = readContent();
   const { shots } = content.load(content.load(`scenes/${scene}`, sceneConfig).cameras, camerasConfig);
+  const names = only?.split(',');
   const wanted = Object.entries(shots).flatMap(([name, { concept, samples }]) =>
-    concept === undefined || (only !== undefined && name !== only)
+    concept === undefined || (names && !names.includes(name))
       ? []
       : [{ name, conceptFile: path.join(conceptDirectory(), concept), samples }],
   );

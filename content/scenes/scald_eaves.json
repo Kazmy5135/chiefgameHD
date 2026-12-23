@@ -27,7 +27,16 @@
           "gltf": "models/blockout/walkway_0.glb",
           "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
         }
-      }
+      },
+      "children": [
+        {
+          "name": "floor",
+          "components": {
+            "Transform": { "position": [0, 0.4, 11.065] },
+            "Walkable": { "size": [2.4, 0.2, 23.131] }
+          }
+        }
+      ]
     },
     {
       "name": "walkway_1",
@@ -37,7 +46,16 @@
           "gltf": "models/blockout/walkway_1.glb",
           "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
         }
-      }
+      },
+      "children": [
+        {
+          "name": "floor",
+          "components": {
+            "Transform": { "position": [0, 0.4, 4.391] },
+            "Walkable": { "size": [2.4, 0.2, 9.782] }
+          }
+        }
+      ]
     },
     {
       "name": "walkway_2",
@@ -47,7 +65,16 @@
           "gltf": "models/blockout/walkway_2.glb",
           "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
         }
-      }
+      },
+      "children": [
+        {
+          "name": "floor",
+          "components": {
+            "Transform": { "position": [0, 0.4, 4.206] },
+            "Walkable": { "size": [2.4, 0.2, 9.412] }
+          }
+        }
+      ]
     },
     {
       "name": "walkway_3",
@@ -57,7 +84,16 @@
           "gltf": "models/blockout/walkway_3.glb",
           "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
         }
-      }
+      },
+      "children": [
+        {
+          "name": "floor",
+          "components": {
+            "Transform": { "position": [0, 0.4, 17.265] },
+            "Walkable": { "size": [2.4, 0.2, 35.531] }
+          }
+        }
+      ]
     },
     {
       "name": "walkway_4",
@@ -67,7 +103,16 @@
           "gltf": "models/blockout/walkway_4.glb",
           "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
         }
-      }
+      },
+      "children": [
+        {
+          "name": "floor",
+          "components": {
+            "Transform": { "position": [0, 0.4, 10.68] },
+            "Walkable": { "size": [2.4, 0.2, 22.36] }
+          }
+        }
+      ]
     },
     {
       "name": "walkway_5",
@@ -77,7 +122,16 @@
           "gltf": "models/blockout/walkway_5.glb",
           "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
         }
-      }
+      },
+      "children": [
+        {
+          "name": "floor",
+          "components": {
+            "Transform": { "position": [0, 0.4, 7.159] },
+            "Walkable": { "size": [2.4, 0.2, 15.318] }
+          }
+        }
+      ]
     },
     {
       "name": "lamp_post_0",
@@ -171,7 +225,16 @@
           "gltf": "models/blockout/walkway_6.glb",
           "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
         }
-      }
+      },
+      "children": [
+        {
+          "name": "floor",
+          "components": {
+            "Transform": { "position": [0, 0.4, 6.515] },
+            "Walkable": { "size": [2.4, 0.2, 14.029] }
+          }
+        }
+      ]
     },
     { "name": "plaza", "prefab": "prefabs/scald/plaza" },
     {
@@ -192,6 +255,53 @@
           }
         }
       }
+    },
+    {
+      "name": "fords",
+      "children": [
+        {
+          "name": "ford_shed_plaza",
+          "components": {
+            "Transform": { "position": [18, -0.22, -0.5], "rotation": [0, 12.529, 0] },
+            "Walkable": { "size": [3, 0.2, 10.22] }
+          }
+        },
+        {
+          "name": "ford_grating_south",
+          "components": {
+            "Transform": { "position": [5.85, -0.22, -43.75], "rotation": [0, -147.926, 0] },
+            "Walkable": { "size": [3, 0.2, 9.851] }
+          }
+        },
+        {
+          "name": "ford_grating_north",
+          "components": {
+            "Transform": { "position": [1.75, -0.22, -52.25], "rotation": [0, -159.775, 0] },
+            "Walkable": { "size": [3, 0.2, 11.124] }
+          }
+        },
+        {
+          "name": "ford_shoal",
+          "components": {
+            "Transform": { "position": [-18, -0.22, -52] },
+            "Walkable": { "size": [20, 0.2, 12] }
+          }
+        },
+        {
+          "name": "ford_sovereign_arch",
+          "components": {
+            "Transform": { "position": [-20, -0.22, -62] },
+            "Walkable": { "size": [15.2, 0.2, 8] }
+          }
+        },
+        {
+          "name": "ford_zero_arch",
+          "components": {
+            "Transform": { "position": [0, -0.22, -61.5] },
+            "Walkable": { "size": [15.2, 0.2, 9] }
+          }
+        }
+      ]
     }
   ]
 }

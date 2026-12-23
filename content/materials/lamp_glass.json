@@ -1,4 +1,4 @@
 {
-  "params": { "baseColor": "#ffb04a", "emissive": [160, 82, 24], "roughness": 0.35 },
-  "average": { "albedo": "#ffb04a", "emissive": [160, 82, 24] }
+  "params": { "baseColor": "#ffb04a", "emissive": [14, 6.6, 1.7], "roughness": 0.35 },
+  "average": { "albedo": "#ffb04a", "emissive": [14, 6.6, 1.7] }
 }

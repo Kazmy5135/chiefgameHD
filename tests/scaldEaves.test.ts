@@ -1,10 +1,13 @@
-import { mat4, vec3, type Mat4 } from 'wgpu-matrix';
+import { vec3 } from 'wgpu-matrix';
 import { describe, expect, it } from 'vitest';
-import { World, type Entity } from '../src/engine/ecs/world.ts';
-import { Model, Name, Parent, SCENE_COMPONENTS, Transform } from '../src/engine/scene/components.ts';
+import { World } from '../src/engine/ecs/world.ts';
+import { Model, Name, Parent, SCENE_COMPONENTS, WorldMatrix } from '../src/engine/scene/components.ts';
 import { EntityFactory } from '../src/engine/scene/entityFactory.ts';
 import { sceneConfig } from '../src/engine/scene/sceneConfig.ts';
-import { Emitter, FogBank } from '../src/plugins/vfx/emitters/components.ts';
+import { findGround, isSheltered } from '../src/engine/scene/volumes.ts';
+import { transformSystem } from '../src/engine/scene/transformSystem.ts';
+import { Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
+import { FogBank } from '../src/plugins/vfx/emitters/components.ts';
 import { Slot } from '../src/plugins/world/components.ts';
 import { readContent } from '../tools/lib/content.ts';
 
@@ -13,35 +16,42 @@ const content = readContent();
 function spawnScene(name: string): World {
   const world = new World();
   const factory = new EntityFactory(world, content);
-  for (const component of [...SCENE_COMPONENTS, Emitter, FogBank, Slot]) factory.registerComponent(component);
+  for (const component of [...SCENE_COMPONENTS, FogBank, Slot]) factory.registerComponent(component);
   for (const entity of content.load(`scenes/${name}`, sceneConfig).entities) factory.spawn(entity);
+  const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSchema));
+  transformSystem.update({ world, weather, dt: 0, time: 0, alpha: 1 });
   return world;
-}
-
-function worldMatrix(world: World, entity: Entity): Mat4 {
-  const { position, rotation, scale } = world.require(entity, Transform);
-  const local = mat4.scale(mat4.multiply(mat4.translation(position), mat4.fromQuat(rotation)), scale);
-  const parent = world.get(entity, Parent);
-  return parent === undefined ? local : mat4.multiply(worldMatrix(world, parent), local);
 }
 
 /** 名字 → 顶层部件的世界坐标。 */
 function placements(world: World): Map<string, number[]> {
   return new Map(
-    [...world.query(Name, Model)]
+    [...world.query(Name, Model, WorldMatrix)]
       .filter(([entity]) => world.get(entity, Parent) === undefined)
-      .map(([entity, name]) => [
-        name,
-        [...worldMatrix(world, entity)].map((value) => Number(value.toFixed(3))),
-      ]),
+      .map(([, name, , { current }]) => [name, [...current].map((value) => Number(value.toFixed(3)))]),
   );
 }
 
 function positionOf(world: World, name: string): number[] {
-  const found = [...world.query(Name)].filter(([, label]) => label === name);
+  const found = [...world.query(Name, WorldMatrix)].filter(([, label]) => label === name);
   expect(found, name).toHaveLength(1);
-  return [...vec3.transformMat4([0, 0, 0], worldMatrix(world, found[0][0]))];
+  return [...vec3.transformMat4([0, 0, 0], found[0][2].current)];
 }
+
+/** 沿折线每 0.2 米一个点。 */
+function stepsAlong(corners: readonly (readonly [number, number])[]): [number, number][] {
+  return corners.slice(1).flatMap(([x, z], i): [number, number][] => {
+    const [fromX, fromZ] = corners[i];
+    const count = Math.ceil(Math.hypot(x - fromX, z - fromZ) / 0.2);
+    return Array.from({ length: count }, (_, step) => {
+      const t = (step + 1) / count;
+      return [fromX + (x - fromX) * t, fromZ + (z - fromZ) * t];
+    });
+  });
+}
+
+/** 台面 0.5 和水下路 -0.12 差 0.62，要跨得上去。 */
+const STEP_HEIGHT = 0.65;
 
 /** 效果图目录里灰模有、正式场景故意不要的示意物。 */
 const OMITTED = ['fords'];
@@ -65,5 +75,102 @@ describe('沸雨檐城', () => {
     positionOf(world, name).forEach((value, axis) =>
       expect(Math.abs(value - expected[axis])).toBeLessThan(0.15),
     );
+  });
+
+  // DESIGN 2.2 的两条主路线和去广场的两条路，拐点是 [x, z]
+  it.each<[string, [number, number][]]>([
+    [
+      '进门到大穹顶',
+      [
+        [5.6, 23],
+        [5.6, 19],
+        [3.2, -3],
+        [-1.2, -10.6],
+        [-2.5, -13],
+      ],
+    ],
+    [
+      '穹顶到旧王拱前',
+      [
+        [-2.5, -13],
+        [-1.5, -19],
+        [-8, -23],
+        [-12.5, -24],
+        [-24, -42],
+        [-27, -56],
+        [-20, -54],
+        [-20, -65],
+      ],
+    ],
+    [
+      '岔口经腌肉棚到铁釜',
+      [
+        [3.2, -3],
+        [11.2, -5.6],
+        [9.3, -28],
+        [5, -27],
+      ],
+    ],
+    [
+      '铁釜经栈道断头到零号拱',
+      [
+        [9.3, -28],
+        [8.2, -40],
+        [3.5, -47.5],
+        [0, -57],
+        [0, -64],
+      ],
+    ],
+    [
+      '进锅炉肚子',
+      [
+        [9.9, -21],
+        [11.6, -20.5],
+        [13, -25],
+        [15.6, -33.5],
+      ],
+    ],
+    [
+      '闸门棚到广场',
+      [
+        [5.6, 21],
+        [18, 16],
+        [30, 16],
+      ],
+    ],
+    [
+      '腌肉棚后面到广场',
+      [
+        [14.6, -7],
+        [17, -5],
+        [19, 4],
+        [22, 8],
+      ],
+    ],
+  ])('%s 一路踩得住', (_, corners) => {
+    let height = 0.5;
+    for (const [x, z] of stepsAlong(corners)) {
+      const ground = findGround(world, [x, height, z], STEP_HEIGHT);
+      expect(ground, `(${x.toFixed(1)}, ${z.toFixed(1)}) 脚下是空的`).toBeDefined();
+      height = ground!.height;
+    }
+  });
+
+  it('水下路在水面下 0.12，台面高 0.5，深水没有底', () => {
+    expect(findGround(world, [-20, 0, -52])?.height).toBeCloseTo(-0.12);
+    expect(findGround(world, [30, 0.5, 16])?.height).toBeCloseTo(0.5);
+    expect(findGround(world, [-8, 0.5, -16]), '炉筒里面').toBeUndefined();
+    expect(findGround(world, [-30, 0.5, 0]), '开阔水面').toBeUndefined();
+  });
+
+  it.each<[string, boolean, [number, number]]>([
+    ['闸门棚', true, [5.6, 22]],
+    ['大穹顶', true, [-2.5, -14]],
+    ['倒扣铁釜', true, [3.4, -26]],
+    ['老汽包肚子底下', true, [30, 16]],
+    ['长栈道', false, [-18, -33]],
+    ['岔口', false, [3.2, -3]],
+  ])('%s 能不能躲雨和屋檐清单一致', (_, expected, [x, z]) => {
+    expect(isSheltered(world, [x, 1.5, z])).toBe(expected);
   });
 });

@@ -115,6 +115,118 @@
         "Transform": { "position": [-3.6, 1, 0], "rotation": [0, 0, 90] },
         "Slot": { "kind": "pipe_mouth" }
       }
+    },
+    {
+      "name": "deck_0",
+      "components": {
+        "Transform": { "position": [6.3, 0.4, 0], "rotation": [0, 0, 0] },
+        "Walkable": { "size": [5.1, 0.2, 3.521] }
+      }
+    },
+    {
+      "name": "deck_1",
+      "components": {
+        "Transform": { "position": [5.82, 0.4, 2.411], "rotation": [0, -22.5, 0] },
+        "Walkable": { "size": [5.1, 0.2, 3.521] }
+      }
+    },
+    {
+      "name": "deck_2",
+      "components": {
+        "Transform": { "position": [4.455, 0.4, 4.455], "rotation": [0, -45, 0] },
+        "Walkable": { "size": [5.1, 0.2, 3.521] }
+      }
+    },
+    {
+      "name": "deck_3",
+      "components": {
+        "Transform": { "position": [2.411, 0.4, 5.82], "rotation": [0, -67.5, 0] },
+        "Walkable": { "size": [5.1, 0.2, 3.521] }
+      }
+    },
+    {
+      "name": "deck_4",
+      "components": {
+        "Transform": { "position": [0, 0.4, 6.3], "rotation": [0, -90, 0] },
+        "Walkable": { "size": [5.1, 0.2, 3.521] }
+      }
+    },
+    {
+      "name": "deck_5",
+      "components": {
+        "Transform": { "position": [-2.411, 0.4, 5.82], "rotation": [0, -112.5, 0] },
+        "Walkable": { "size": [5.1, 0.2, 3.521] }
+      }
+    },
+    {
+      "name": "deck_6",
+      "components": {
+        "Transform": { "position": [-4.455, 0.4, 4.455], "rotation": [0, -135, 0] },
+        "Walkable": { "size": [5.1, 0.2, 3.521] }
+      }
+    },
+    {
+      "name": "deck_7",
+      "components": {
+        "Transform": { "position": [-5.82, 0.4, 2.411], "rotation": [0, -157.5, 0] },
+        "Walkable": { "size": [5.1, 0.2, 3.521] }
+      }
+    },
+    {
+      "name": "deck_8",
+      "components": {
+        "Transform": { "position": [-6.3, 0.4, 0], "rotation": [0, -180, 0] },
+        "Walkable": { "size": [5.1, 0.2, 3.521] }
+      }
+    },
+    {
+      "name": "deck_9",
+      "components": {
+        "Transform": { "position": [-5.82, 0.4, -2.411], "rotation": [0, -202.5, 0] },
+        "Walkable": { "size": [5.1, 0.2, 3.521] }
+      }
+    },
+    {
+      "name": "deck_10",
+      "components": {
+        "Transform": { "position": [-4.455, 0.4, -4.455], "rotation": [0, -225, 0] },
+        "Walkable": { "size": [5.1, 0.2, 3.521] }
+      }
+    },
+    {
+      "name": "deck_11",
+      "components": {
+        "Transform": { "position": [-2.411, 0.4, -5.82], "rotation": [0, -247.5, 0] },
+        "Walkable": { "size": [5.1, 0.2, 3.521] }
+      }
+    },
+    {
+      "name": "deck_12",
+      "components": {
+        "Transform": { "position": [0, 0.4, -6.3], "rotation": [0, -270, 0] },
+        "Walkable": { "size": [5.1, 0.2, 3.521] }
+      }
+    },
+    {
+      "name": "deck_13",
+      "components": {
+        "Transform": { "position": [2.411, 0.4, -5.82], "rotation": [0, -292.5, 0] },
+        "Walkable": { "size": [5.1, 0.2, 3.521] }
+      }
+    },
+    {
+      "name": "deck_14",
+      "components": {
+        "Transform": { "position": [4.455, 0.4, -4.455], "rotation": [0, -315, 0] },
+        "Walkable": { "size": [5.1, 0.2, 3.521] }
+      }
+    },
+    {
+      "name": "deck_15",
+      "components": {
+        "Transform": { "position": [5.82, 0.4, -2.411], "rotation": [0, -337.5, 0] },
+        "Walkable": { "size": [5.1, 0.2, 3.521] }
+      }
     }
   ]
 }

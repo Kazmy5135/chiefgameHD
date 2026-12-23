@@ -31,6 +31,21 @@
         "Transform": { "position": [-20, 3, -72] },
         "FogBank": { "size": [60, 14, 14], "density": 0.05, "steam": 0.3 }
       }
+    },
+    {
+      "name": "hut_floor",
+      "components": { "Transform": { "position": [-30, 0.4, -56.8] }, "Walkable": { "size": [5.2, 0.2, 3] } }
+    },
+    {
+      "name": "hut_walkway",
+      "components": {
+        "Transform": { "position": [-29.25, 0.4, -55.6] },
+        "Walkable": { "size": [7.9, 0.2, 2.4] }
+      }
+    },
+    {
+      "name": "deck",
+      "components": { "Transform": { "position": [0, 14.3, -62] }, "Walkable": { "size": [108, 0.2, 8.4] } }
     }
   ]
 }

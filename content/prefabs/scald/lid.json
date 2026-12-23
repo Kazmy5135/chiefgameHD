@@ -25,6 +25,38 @@
     {
       "name": "shelter_back",
       "components": { "Transform": { "position": [0, 1.4, -1.2] }, "Shelter": { "size": [8.8, 1.8, 2.8] } }
+    },
+    {
+      "name": "floor_0",
+      "components": { "Transform": { "position": [0, 0.4, -2] }, "Walkable": { "size": [8.545, 0.2, 1] } }
+    },
+    {
+      "name": "floor_1",
+      "components": { "Transform": { "position": [0, 0.4, -1] }, "Walkable": { "size": [9.435, 0.2, 1] } }
+    },
+    {
+      "name": "floor_2",
+      "components": { "Transform": { "position": [0, 0.4, 0] }, "Walkable": { "size": [9.849, 0.2, 1] } }
+    },
+    {
+      "name": "floor_3",
+      "components": { "Transform": { "position": [0, 0.4, 1] }, "Walkable": { "size": [9.435, 0.2, 1] } }
+    },
+    {
+      "name": "floor_4",
+      "components": { "Transform": { "position": [0, 0.4, 2] }, "Walkable": { "size": [8.545, 0.2, 1] } }
+    },
+    {
+      "name": "floor_5",
+      "components": { "Transform": { "position": [0, 0.4, 3] }, "Walkable": { "size": [7.001, 0.2, 1] } }
+    },
+    {
+      "name": "floor_6",
+      "components": { "Transform": { "position": [0, 0.4, 4] }, "Walkable": { "size": [4.124, 0.2, 1] } }
+    },
+    {
+      "name": "floor_7",
+      "components": { "Transform": { "position": [0, 0.4, 4.7] }, "Walkable": { "size": [1.404, 0.2, 0.4] } }
     }
   ]
 }
