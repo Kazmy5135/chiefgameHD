@@ -148,14 +148,7 @@ export class Wounds {
     const { body, terrain, level, foes } = this.run;
     const { rain } = level;
     this.isSheltered =
-      terrain.isSheltered(body.position) ||
-      foes
-        .within(body.position, 1)
-        .some(
-          (foe) =>
-            foe.tags.includes('shelter') &&
-            Math.hypot(foe.position[0] - body.position[0], foe.position[2] - body.position[2]) < 1.5,
-        );
+      terrain.isSheltered(body.position) || foes.all.some((foe) => foe.shelters(body.position));
     const isWet = sky.isRaining && !this.isSheltered;
     const isHotWater =
       !sky.isRaining && sky.sinceRain < rain.hotWater.seconds && body.isWading && !this.isSheltered;
@@ -167,12 +160,12 @@ export class Wounds {
   }
 
   private drown(dt: number): void {
-    const { body, level, action, emit } = this.run;
+    const { body, level, action, emit, terrain } = this.run;
     if (this.drowning === undefined) {
       if (!body.isDrowned || this.heldBy) return;
       this.drowning = 0;
       action.stop();
-      emit({ type: 'fell_in', position: [...body.position] });
+      emit({ type: 'fell_in', position: [body.position[0], terrain.levels.water, body.position[2]] });
     }
     this.drowning += dt;
     this.owe('drown', level.deepWater.perSecond * dt);

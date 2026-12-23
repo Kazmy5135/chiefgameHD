@@ -23,8 +23,6 @@ const condition = z.strictObject({
   boss: z.array(bossStage).optional(),
   sky: z.array(z.enum(['clear', 'warning', 'rain'])).optional(),
   isSheltered: z.boolean().optional(),
-  /** 钩子正钩着 Boss。 */
-  isBossHooked: z.boolean().optional(),
   /** 离得近的有哪种怪，几米以内。 */
   near: z.strictObject({ creature: z.string(), distance: z.number() }).optional(),
   /** 旁边有能割的。 */
@@ -77,6 +75,8 @@ export const levelSchema = z.strictObject({
       damageFactor: z.number().positive().default(1),
       /** pull 拽过来，heavy 只钩得住。 */
       hook: z.enum(['pull', 'heavy']).default('heavy'),
+      /** 拽的时候每秒几米、最多几秒；不写用钩子自己的。 */
+      pull: z.strictObject({ speed: z.number().positive(), seconds: z.number().positive() }).optional(),
       /** 人走不进它身子多近，0 是能从底下钻。 */
       block: z.number().min(0).default(0),
       carve: z.array(z.strictObject({ good: z.string(), seconds: z.number().positive() })).default([]),
@@ -92,6 +92,9 @@ export const levelSchema = z.strictObject({
     turns: z.number().int().positive(),
     secondsPerTurn: z.number().positive(),
     softSeconds: z.number().positive(),
+    /** 软的那一处叫什么；瘫下来时它跟前多大一圈淋不到雨，米。 */
+    crown: z.string(),
+    dryRadius: z.number().positive(),
   }),
   /** 交货的地方。 */
   settleAt: z.string(),

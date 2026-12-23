@@ -1,6 +1,5 @@
 import type { Position } from '#game';
 import { type Condition, isInZone, type LevelConfig } from '../config/level.ts';
-import type { Hook } from '../combat/hook.ts';
 import type { Wounds } from '../hunter/wounds.ts';
 import { planar } from '../math.ts';
 import type { Run } from '../run.ts';
@@ -14,7 +13,6 @@ type Objective = LevelConfig['objectives'][number];
 export interface DirectorParts {
   readonly boss: BossFight;
   readonly cargo: Cargo;
-  readonly hook: Hook;
   readonly wounds: Wounds;
   readonly sky: Sky;
   readonly interactions: Interactions;
@@ -116,19 +114,22 @@ export class Director {
     );
   }
 
-  private holdsForThings({ carrying, dropped, boss, isBossHooked, near, canCarve }: Condition): boolean {
-    const { parts, run } = this;
+  private isNear({ creature, distance }: NonNullable<Condition['near']>): boolean {
+    const { foes, body } = this.run;
+    return foes.all.some(
+      ({ kind, position }) => kind === creature && planar(position, body.position) < distance,
+    );
+  }
+
+  private holdsForThings({ carrying, dropped, boss, near, canCarve }: Condition): boolean {
+    const { parts } = this;
     const { cargo } = parts;
     const stage = parts.boss.current;
     return (
       (carrying === undefined || cargo.carried?.kind === carrying) &&
       (dropped === undefined || cargo.dropped.some(({ meat }) => meat.kind === dropped)) &&
       (boss === undefined || (stage !== undefined && boss.includes(stage))) &&
-      (isBossHooked === undefined || (parts.hook.latched?.isBoss === true) === isBossHooked) &&
-      (near === undefined ||
-        run.foes.all.some(
-          (foe) => foe.kind === near.creature && planar(foe.position, run.body.position) < near.distance,
-        )) &&
+      (near === undefined || this.isNear(near)) &&
       (canCarve === undefined || parts.interactions.canCarve() === canCarve)
     );
   }

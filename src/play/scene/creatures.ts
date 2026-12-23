@@ -6,6 +6,9 @@ import type { HitOutcome } from '../../plugins/creatures/combat/vitals.ts';
 import type { LevelConfig } from '../config/level.ts';
 import { add, distance, normalize, planar, type ReadonlyVec3, scale, sub, type Vec3 } from '../math.ts';
 
+/** 离怪身子中心多近算躲在它底下，米。 */
+const UNDERNEATH = 1.5;
+
 /** 怪身上能打的一处。 */
 export interface HurtSphere {
   readonly part: string;
@@ -114,6 +117,21 @@ export class Foe {
     const hit = { position, direction, damage: damage * factor, impact, kind };
     const outcome = hitCreature(this.world, this.entity, hit);
     return { ...outcome, damage: outcome.damage / factor };
+  }
+
+  /** 瘫在地上的 Boss 身下压出来的一小块干地，在神经冠跟前。 */
+  get dryPatch(): { center: Vec3; radius: number } | undefined {
+    if (!this.isBoss || this.creature.mover.mode !== 'walk') return undefined;
+    if (!this.isDead && !this.tags.includes('dragged')) return undefined;
+    const crown = this.spheres().find(({ part }) => part === this.boss.crown);
+    return crown && { center: crown.position, radius: this.boss.dryRadius };
+  }
+
+  /** 站在这里，它替人挡着雨。 */
+  shelters(point: ReadonlyVec3): boolean {
+    if (this.tags.includes('shelter') && planar(this.position, point) < UNDERNEATH) return true;
+    const patch = this.dryPatch;
+    return patch !== undefined && planar(patch.center, point) < patch.radius;
   }
 
   signal(name: string): void {

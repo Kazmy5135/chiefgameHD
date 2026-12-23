@@ -7,8 +7,6 @@ const GRAVITY = 14;
 const STEP_SPEED = 5;
 /** 被推着滑，每秒慢下来多少。 */
 const FRICTION = 9;
-/** 沉到水面下这么深算掉进去了。 */
-const DROWNED = 0.55;
 /** 走到边沿走不动时，依次试着往两边偏这么多度，顺着边滑。 */
 const SLIDES = [0, 20, -20, 40, -40, 60, -60, 78, -78].map((degrees) => (degrees * Math.PI) / 180);
 /** 身子一圈的几个方向，查脚下是不是都有地。 */
@@ -66,8 +64,9 @@ export class Body {
     return this.footing !== undefined && this.terrain.depthAt(this.footing.height) > 0.02;
   }
 
+  /** 脚过了水面，底下又没有踩得到的。 */
   get isDrowned(): boolean {
-    return !this.footing && this.position[1] < this.terrain.levels.water - DROWNED;
+    return !this.footing && this.position[1] < this.terrain.levels.water;
   }
 
   /** 撞一下：push 是世界坐标的速度，往上的让人离地。 */
@@ -79,7 +78,8 @@ export class Body {
 
   /** wish 是水平想走多快；response 是跟得多紧。mayFall 时边沿拦不住（翻滚）。 */
   update(wish: readonly [number, number], response: number, mayFall: boolean, dt: number): void {
-    const share = this.isGrounded ? follow(response, dt) : follow(response * 0.15, dt);
+    // 半空里使不上劲，水里拖着走不远
+    const share = follow(this.isGrounded || this.isDrowned ? response : response * 0.15, dt);
     this.velocity[0] += (wish[0] - this.velocity[0]) * share;
     this.velocity[2] += (wish[1] - this.velocity[2]) * share;
     const [dx, dz] = [this.velocity[0] * dt, this.velocity[2] * dt];
@@ -95,6 +95,11 @@ export class Body {
   /** 轻轻挤开一点，边沿和墙照样拦着。 */
   nudge(dx: number, dz: number): void {
     this.walk(dx, dz, false);
+  }
+
+  /** 最近踩实的地方。 */
+  get lastFirm(): ReadonlyVec3 {
+    return this.firm;
   }
 
   /** 从水里爬回最近踩实的地方。 */

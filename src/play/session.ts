@@ -259,7 +259,7 @@ export class PlaySession {
     const wounds = new Wounds(run);
     const [hammer, hook, cargo, boss] = [new Hammer(run), new Hook(run), new Cargo(run), new BossFight(run)];
     const interactions = new Interactions(run, cargo, hook, boss, () => this.settle('delivered'));
-    const director = new Director(run, { boss, cargo, hook, wounds, sky, interactions });
+    const director = new Director(run, { boss, cargo, wounds, sky, interactions });
     const control = new HunterControl(run, { hammer, hook, wounds, cargo, interactions });
     return { run, sky, wounds, hammer, hook, cargo, boss, interactions, director, control };
   }

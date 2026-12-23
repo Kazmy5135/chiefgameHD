@@ -6,6 +6,7 @@ import {
   distance,
   headingOf,
   normalize,
+  planar,
   type ReadonlyVec3,
   scale,
   sub,
@@ -18,9 +19,6 @@ import { type Aimed, aimedAt, chestOf } from './aim.ts';
 
 /** 收回来比甩出去快几倍。 */
 const RETURN_FACTOR = 1.6;
-/** 拽轻的最多拽这么久，卡住了就算了，秒。 */
-const PULL_LIMIT = 1.4;
-
 /** 甩钩：飞出去、钩住、拽过来，或者连着大家伙。 */
 export class Hook implements HookState {
   phase: HookState['phase'] = 'idle';
@@ -154,33 +152,35 @@ export class Hook implements HookState {
 
   private hold(dt: number): void {
     const foe = this.foe!;
-    const { run } = this;
-    const { range, cable, holdSeconds, pullTo, pullSpeed } = run.hunter.hook;
     this.heldFor += dt;
     if (this.strained !== undefined) this.strained -= dt;
     const sphere = foe.sphereOf(this.part, this.tip);
     if (sphere) set(this.tip, sphere.position);
-    const chest = chestOf(run);
-    const isPulled = foe.config.hook === 'pull';
-    const length = distance(this.tip, chest);
-    const limit = isPulled ? PULL_LIMIT : foe.isBoss ? Infinity : holdSeconds;
-    if (
-      (this.strained ?? 1) <= 0 ||
-      this.heldFor > limit ||
-      length > (foe.isBoss ? cable : range * 1.4) ||
-      (foe.isDead && !isPulled)
-    ) {
-      this.letGo();
-      return;
-    }
-    if (!isPulled) return;
-    const toward = normalize(sub(foe.position, run.body.position));
-    foe.dragTo(add(run.body.position, scale([toward[0], 0, toward[2]], pullTo)), pullSpeed * dt);
-    if (
-      Math.hypot(foe.position[0] - run.body.position[0], foe.position[2] - run.body.position[2]) <
-      pullTo + 0.15
-    )
-      this.letGo();
+    if (this.isSpent(foe)) this.letGo();
+    else if (foe.config.hook === 'pull') this.pull(foe, dt);
+  }
+
+  /** 绷够了、拖太久了、扯太远了，就松开。 */
+  private isSpent(foe: Foe): boolean {
+    const { range, cable, holdSeconds } = this.run.hunter.hook;
+    const length = distance(this.tip, chestOf(this.run));
+    if (foe.config.hook === 'pull') return this.heldFor > this.pullOf(foe).seconds || length > range * 1.4;
+    if (foe.isDead) return true;
+    if (foe.isBoss) return length > cable || (this.strained !== undefined && this.strained <= 0);
+    return this.heldFor > holdSeconds || length > range * 1.4;
+  }
+
+  private pull(foe: Foe, dt: number): void {
+    const { body, hunter } = this.run;
+    const { pullTo } = hunter.hook;
+    const [x, , z] = normalize(sub(foe.position, body.position));
+    foe.dragTo(add(body.position, scale([x, 0, z], pullTo)), this.pullOf(foe).speed * dt);
+    if (planar(foe.position, body.position) < pullTo + 0.15) this.letGo();
+  }
+
+  private pullOf({ config }: Foe): { speed: number; seconds: number } {
+    const { pullSpeed, pullSeconds } = this.run.hunter.hook;
+    return config.pull ?? { speed: pullSpeed, seconds: pullSeconds };
   }
 
   private comeBack(dt: number): void {

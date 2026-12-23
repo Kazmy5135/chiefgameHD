@@ -81,7 +81,13 @@
   "rain": { "threshold": 0.29, "first": 4, "perSecond": 8, "hotWater": { "seconds": 10, "perSecond": 3 } },
   "deepWater": { "perSecond": 10, "seconds": 1.2 },
   "creatures": {
-    "kettle_crab": { "damageFactor": 2.5, "block": 0.95, "carve": [{ "good": "crab_fat", "seconds": 2 }] },
+    "kettle_crab": {
+      "damageFactor": 2.5,
+      "hook": "pull",
+      "pull": { "speed": 1.6, "seconds": 4 },
+      "block": 0.95,
+      "carve": [{ "good": "crab_fat", "seconds": 2 }]
+    },
     "false_rivet": {
       "damageFactor": 2.5,
       "hook": "pull",
@@ -118,7 +124,9 @@
     "anchorReach": 2,
     "turns": 3,
     "secondsPerTurn": 1,
-    "softSeconds": 18
+    "softSeconds": 18,
+    "crown": "nerve",
+    "dryRadius": 2.8
   },
   "settleAt": "gate",
   "routes": {

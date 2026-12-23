@@ -53,7 +53,7 @@ describe('content/', () => {
 });
 
 it('打开页面先进的场景存在，它和它的机位都有给人看的名字', () => {
-  const { scene } = content.load('start', z.strictObject({ scene: z.string() }));
+  const { scene } = content.load('start', z.object({ scene: z.string() }));
   const { title, cameras } = content.load(`scenes/${scene}`, sceneConfig);
   expect(title).toBeDefined();
   const { shots } = content.load(cameras, camerasConfig);

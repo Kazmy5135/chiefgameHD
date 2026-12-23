@@ -26,8 +26,8 @@ export class Pilot {
     return this.session.state;
   }
 
-  /** 每个固定步之前调一次。 */
-  update(dt: number): void {
+  /** 每个固定步之前调一次。isStaying：不赶路，等怪过来。 */
+  update(dt: number, isStaying = false): void {
     this.clock += dt;
     const { controls } = this.session;
     Object.assign(controls.intent, {
@@ -38,9 +38,9 @@ export class Pilot {
       isAttackHeld: false,
     });
     if (this.state.mode !== 'playing') return;
-    this.watchStuck();
     if (this.useNearby()) return;
-    if (this.fight(dt)) return;
+    if (this.fight(dt) || isStaying) return;
+    this.watchStuck();
     this.travel(dt);
   }
 

@@ -44,7 +44,7 @@ const RUN_DISTANCE = 3.3;
 const FOV = 58;
 const RUN_FOV = 63;
 /** 镜头离墙、屋顶、水面至少多远。 */
-const MARGIN = 0.22;
+const MARGIN = 0.25;
 /** 贴墙时一下拉近，离开墙慢慢退回去，1/秒。 */
 const EASE_OUT = 3.5;
 /** 跟上人的快慢，1/秒：平着紧跟，上下台阶松一点。 */

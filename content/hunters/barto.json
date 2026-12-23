@@ -26,6 +26,7 @@
     "assist": 7,
     "pullTo": 1.5,
     "pullSpeed": 11,
+    "pullSeconds": 1.4,
     "holdSeconds": 1.5,
     "cable": 34
   },

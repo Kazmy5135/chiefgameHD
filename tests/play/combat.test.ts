@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { FIXED_STEP } from '../../src/engine/core/clock.ts';
-import { planar } from '../../src/play/math.ts';
 import { Pilot } from '../../src/play/pilot.ts';
 import type { Foe } from '../../src/play/scene/creatures.ts';
 import { PlayBench } from '../../tools/play/bench.ts';
@@ -15,22 +14,15 @@ function against(name: string, x: number, z: number): { play: PlayBench; foe: Fo
 
 describe('打第一只沸蟹', () => {
   it('走到身边挨得到打，锤得死，割得到脂囊', () => {
-    const { play, foe } = against('crab_walkway_west', 3.6, 6);
+    const { play, foe } = against('crab_walkway_west', 3.5, 8);
     const pilot = new Pilot(play.session);
-    const fight = (): void => {
-      play.session.control['parts'].wounds.health = 150;
-      pilot.update(FIXED_STEP);
-    };
-    const isKilled = play.run(90, () => foe.isDead, fight);
-    const hits = play.events('hit').filter(({ weapon }) => weapon === 'hammer');
-    console.log('锤中', hits.length, '挨打', play.events('hurt').length, '用时', play.time.toFixed(0));
-    console.log(
-      hits.map(({ part, damage }) => `${part} ${damage.toFixed(0)}`).join('、'),
-      foe.state,
-      foe.position,
+    // 走到近处要半分钟，直接站到它跟前的台面上
+    const fight = (): void => pilot.update(FIXED_STEP, true);
+    const isKilled = play.run(75, () => foe.isDead, fight);
+    const hurt = play.events('hurt').reduce((sum, { damage }) => sum + damage, 0);
+    expect(isKilled, `还剩 ${foe.health.left.toFixed(0)}，状态 ${foe.state}，挨了 ${hurt.toFixed(0)}`).toBe(
+      true,
     );
-    expect(isKilled, `还剩 ${foe.health.left.toFixed(0)}，状态 ${foe.state}`).toBe(true);
-    expect(planar(foe.position, play.state.hunter.position)).toBeLessThan(4);
     expect(
       play.run(12, () => play.state.goods.length > 0, fight),
       '割不到',

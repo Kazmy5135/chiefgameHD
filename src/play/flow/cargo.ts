@@ -92,14 +92,14 @@ export class Cargo {
     this.run.emit({ type: 'lifted', good: item.meat.snapshot(), position: [...item.position] });
   }
 
-  /** 放在身前；掉进水里会找不着，所以落在脚边有地的地方。 */
+  /** 放在身前；身前没地就放在最近踩实的地方，不会掉进深水里找不着。 */
   putDown(): void {
     const { run, carried } = this;
     if (!carried) return;
     this.carried = undefined;
     const ahead = add(run.body.position, scale(headingOf(run.facing), 0.8));
     const ground = run.terrain.groundAt(ahead);
-    this.lay(carried, ground ? [ahead[0], ground.height, ahead[2]] : run.body.position);
+    this.lay(carried, ground ? [ahead[0], ground.height, ahead[2]] : run.body.lastFirm);
     run.emit({ type: 'dropped', good: carried.snapshot(), position: [...run.body.position] });
   }
 

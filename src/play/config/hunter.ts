@@ -100,6 +100,8 @@ export const hunterSchema = z.strictObject({
     /** 把轻的拽到身前多远、多快；钩住重的能连多久。 */
     pullTo: z.number().positive(),
     pullSpeed: z.number().positive(),
+    /** 最多拽这么久，卡住了就算了，秒。 */
+    pullSeconds: z.number().positive(),
     holdSeconds: z.number().positive(),
     /** 钩着能绕锚点的大家伙时，钢缆能放多长。 */
     cable: z.number().positive(),

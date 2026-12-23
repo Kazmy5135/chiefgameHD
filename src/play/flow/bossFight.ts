@@ -33,6 +33,7 @@ export class BossFight {
       stage: this.stage,
       softLeft: this.softLeft,
       softTotal: level.boss.softSeconds,
+      dryPatch: boss.dryPatch,
       cable: { turns: this.turns, needed: level.boss.turns },
     };
   }

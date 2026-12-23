@@ -191,16 +191,23 @@ export class HunterControl implements HunterState {
       return;
     }
     const isAiming = action.is('hook_throw', 'charge');
-    const isRunning = controls.intent.isRunning && !isAiming;
-    let speed = parts.cargo.carried ? move.laden : isRunning ? move.run : move.walk;
-    if (isAiming) speed *= move.busy;
-    if (body.isWading) speed *= move.wading;
-    if (heading === undefined) speed = 0;
+    const speed = heading === undefined ? 0 : this.pace(isAiming);
     const face = isAiming ? controls.intent.yaw : heading;
     if (face !== undefined) this.turn(face, move.turn, dt);
     const direction = headingOf(heading ?? run.facing);
     body.update([direction[0] * speed, direction[2] * speed], move.response, false, dt);
     this.step(dt);
+  }
+
+  /** 这会儿走多快：扛着、瞄着、蹚水都慢。 */
+  private pace(isAiming: boolean): number {
+    const { controls, hunter, body } = this.run;
+    const { move } = hunter;
+    const isRunning = controls.intent.isRunning && !isAiming;
+    let speed = this.parts.cargo.carried ? move.laden : isRunning ? move.run : move.walk;
+    if (isAiming) speed *= move.busy;
+    if (body.isWading) speed *= move.wading;
+    return speed;
   }
 
   private turn(goal: number, rate: number, dt: number): void {
