@@ -1,0 +1,21 @@
+{
+  "model": "foliage",
+  "doubleSided": true,
+  "params": {
+    "rootColor": "#2C2A18",
+    "leafColor": "#6A7232",
+    "dryColor": "#A8965A",
+    "dryAmount": 0.35,
+    "pieceRange": 0.8,
+    "veinRange": 0.7,
+    "roughness": 0.5,
+    "translucency": 0.6,
+    "grungeTile": 0.12
+  },
+  "textures": {
+    "grungeMap": "materials/grunge.png"
+  },
+  "average": {
+    "albedo": "#5E6230"
+  }
+}

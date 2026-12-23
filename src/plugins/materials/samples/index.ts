@@ -1,8 +1,8 @@
 import { singleNodeModel, type MeshPrimitive, type ModelGenerator } from '#engine';
 import { z } from 'zod';
-import { ball, block, eyeball, flame, porthole, ropeCoil } from './shapes.ts';
+import { ball, block, eyeball, flame, porthole, ropeCoil, tuft } from './shapes.ts';
 
-const SHAPES = { ball, block, eyeball, flame, porthole, ropeCoil } satisfies Record<
+const SHAPES = { ball, block, eyeball, flame, porthole, ropeCoil, tuft } satisfies Record<
   string,
   () => MeshPrimitive[]
 >;

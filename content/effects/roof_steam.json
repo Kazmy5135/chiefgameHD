@@ -7,7 +7,7 @@
           "type": "dome",
           "radius": 1
         },
-        "rate": 40,
+        "rate": 60,
         "life": [2.5, 5.5],
         "speed": [0.4, 1.2],
         "spread": 25,
@@ -26,7 +26,7 @@
         "size": [2, 4.5],
         "flipbook": "effects/flipbooks/steam_puff",
         "color": [0.97, 0.98, 1.0],
-        "density": 0.105,
+        "density": 0.072,
         "sizeOverLife": [
           [0, 0.45],
           [0.4, 0.9],
