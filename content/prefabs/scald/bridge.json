@@ -28,13 +28,6 @@
       "components": { "Transform": { "position": [-30, 2, -56.8] }, "Shelter": { "size": [5.2, 2.9, 3] } }
     },
     {
-      "name": "sovereign_backlight",
-      "components": {
-        "Transform": { "position": [-20, 3, -72] },
-        "FogBank": { "size": [60, 14, 14], "density": 0.05, "steam": 0.3 }
-      }
-    },
-    {
       "name": "hut_floor",
       "components": { "Transform": { "position": [-30, 0.4, -56.8] }, "Walkable": { "size": [5.2, 0.2, 3] } }
     },

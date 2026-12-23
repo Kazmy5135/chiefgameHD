@@ -34,27 +34,6 @@
     { "prefab": "prefabs/lamp_amber", "components": { "Transform": { "position": [2.069, 3.75, -6.687] } } },
     { "prefab": "prefabs/lamp_amber", "components": { "Transform": { "position": [6.826, 3.75, -1.552] } } },
     {
-      "name": "top_steam",
-      "components": {
-        "Transform": { "position": [0, 11.1, 0] },
-        "Emitter": { "effect": "effects/chimney_steam", "rate": 0.6 }
-      }
-    },
-    {
-      "name": "back_mouth_steam",
-      "components": {
-        "Transform": { "position": [0, 1, -3.7], "rotation": [-90, 0, 0] },
-        "Emitter": { "effect": "effects/steam_seam" }
-      }
-    },
-    {
-      "name": "side_mouth_steam",
-      "components": {
-        "Transform": { "position": [-3.7, 1, 0], "rotation": [0, 0, 90] },
-        "Emitter": { "effect": "effects/steam_seam" }
-      }
-    },
-    {
       "name": "shelter_0",
       "components": { "Transform": { "position": [0, 2.3, 0] }, "Shelter": { "size": [16.666, 4.6, 6.8] } }
     },

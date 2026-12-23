@@ -26,20 +26,6 @@
       }
     },
     {
-      "name": "chimney",
-      "components": {
-        "Transform": { "position": [0, 14.5, 0] },
-        "Emitter": { "effect": "effects/chimney_steam" }
-      }
-    },
-    {
-      "name": "flange_leak",
-      "components": {
-        "Transform": { "position": [2.4, 2.3, 1.75], "rotation": [0, 0, -60] },
-        "Emitter": { "effect": "effects/steam_seam" }
-      }
-    },
-    {
       "name": "hoop_rivets_0",
       "components": {
         "Transform": { "position": [0, 2.2, 0], "rotation": [0, 7.5, 0] },

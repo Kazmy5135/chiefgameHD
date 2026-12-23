@@ -4,14 +4,5 @@
       "gltf": "models/blockout/valve.glb",
       "materials": { "copper": "materials/copper_aged", "brass": "materials/brass_worn" }
     }
-  },
-  "children": [
-    {
-      "name": "flange_leak",
-      "components": {
-        "Transform": { "position": [0.3, 1.3, 0], "rotation": [0, 0, -50] },
-        "Emitter": { "effect": "effects/steam_seam" }
-      }
-    }
-  ]
+  }
 }
