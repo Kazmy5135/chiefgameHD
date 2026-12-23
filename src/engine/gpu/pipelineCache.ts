@@ -63,7 +63,7 @@ export class PipelineCache {
     const groupLayouts = this.groupLayouts(program, true);
     const pipeline = this.device.createComputePipeline({
       label: shader.path,
-      layout: this.device.createPipelineLayout({ bindGroupLayouts: groupLayouts }),
+      layout: this.pipelineLayout(program, groupLayouts),
       compute: { module: program.module },
     });
     const bound = { pipeline, program, groupLayouts };
@@ -80,7 +80,7 @@ export class PipelineCache {
     const groupLayouts = this.groupLayouts(program, false);
     const pipeline = this.device.createRenderPipeline({
       label: shader.path,
-      layout: this.device.createPipelineLayout({ bindGroupLayouts: groupLayouts }),
+      layout: this.pipelineLayout(program, groupLayouts),
       vertex: { module: program.module, entryPoint: desc.vertex, buffers: [...(desc.buffers ?? [])] },
       fragment:
         desc.fragment === null
@@ -107,6 +107,14 @@ export class PipelineCache {
       this.layouts.set(key, layout);
     }
     return layout;
+  }
+
+  /** 着色器没用到的组留空，画之前就不必绑：加载时跑的 pass（生成 mip）还没有 frame 组。 */
+  private pipelineLayout(program: Program, layouts: readonly GPUBindGroupLayout[]): GPUPipelineLayout {
+    const used = new Set(program.reflection.bindings.map(({ group }) => group));
+    return this.device.createPipelineLayout({
+      bindGroupLayouts: layouts.map((layout, group) => (used.has(group) ? layout : null)),
+    });
   }
 
   private groupLayouts(program: Program, isCompute: boolean): GPUBindGroupLayout[] {
