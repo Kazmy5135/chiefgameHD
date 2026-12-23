@@ -22,6 +22,11 @@ fn clearOfLens(viewDepth: f32) -> f32 {
   return smoothstep(0.7, 2.2, viewDepth);
 }
 
+// 镜头钻进一团汽里，整屏就只剩它的颜色：汽团越大，离得越远就要开始让开
+fn clearOfPuff(viewDepth: f32, radius: f32) -> f32 {
+  return smoothstep(0.7, 1.9, viewDepth / max(radius, 0.8));
+}
+
 // 没有厚度的东西：在表面后面就看不见，留一点过渡免得锯齿
 fn exposedThin(pixel: vec2f, viewDepth: f32) -> f32 {
   return saturate((sceneDepthAt(pixel) - viewDepth) * 40.0 + 1.0);

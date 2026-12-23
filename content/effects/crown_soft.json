@@ -7,8 +7,8 @@
           "type": "dome",
           "radius": 1.3
         },
-        "rate": 112,
-        "life": [1.4, 3],
+        "rate": 90,
+        "life": [1.2, 2.4],
         "speed": [0.1, 0.5],
         "spread": 180,
         "throttle": 0.4,
@@ -21,10 +21,10 @@
       "motion": "effects/motions/steam_rise",
       "appearance": {
         "kind": "smoke",
-        "size": [0.7, 1.5],
+        "size": [0.6, 1.3],
         "flipbook": "effects/flipbooks/steam_wisp",
         "color": [0.97, 0.98, 1.0],
-        "density": 0.9,
+        "density": 0.75,
         "sizeOverLife": [
           [0, 0.3],
           [0.2, 0.8],

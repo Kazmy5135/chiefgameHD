@@ -57,12 +57,17 @@ describe('打旧王', () => {
     play.start();
     play.teleport(-20, -54);
     const pilot = new Pilot(play.session);
+    /** 每次拽下来，血最少打到剩几成。 */
+    const lowest: number[] = [];
     /** 镜头离开人去看它时，它在哪几个阶段。 */
     const watched = new Set<string | undefined>();
     // 只看打得通打不通，不让倒地打断
     const keepPlaying = (): void => {
       play.session.control['parts'].wounds.health = 150;
       pilot.update(FIXED_STEP);
+      const falls = play.events('boss').filter(({ phase }) => phase === 'down').length;
+      const { boss } = play.state;
+      if (falls > 0 && boss) lowest[falls - 1] = boss.health / boss.healthMax;
       if (play.session.view) watched.add(play.state.boss?.stage);
     };
     // 够等两轮雨：头一轮没打死，要等下一轮才淋得软
@@ -71,7 +76,9 @@ describe('打旧王', () => {
     expect(play.events('creature')[0]).toMatchObject({ event: 'state', name: 'asleep' });
     const phases = play.events('boss').map(({ phase }) => phase);
     expect(isCarrying, phases.join('、')).toBe(true);
-    // 晴天拽下来它会爬回去，要再拽一次
+    // 头一次拽下来打不死，最多剩三成就爬回去，要再拽一次
+    expect(lowest[0]).toBeGreaterThanOrEqual(0.3);
+    expect(lowest.at(-1)).toBe(0);
     expect(phases.slice(0, 4)).toEqual(['woken', 'loosened', 'dragged', 'down']);
     expect(phases.slice(-2)).toEqual(['exposed', 'dead']);
     // 头一次绕三圈，往后两圈；拽下来的路上不再多绕

@@ -481,7 +481,13 @@
         "after": 0.8
       },
       "soften": "king_soften",
-      "retreat": "king_retreat",
+      "retreat": [
+        "king_retreat",
+        {
+          "cue": "king_roar",
+          "after": 1.5
+        }
+      ],
       "death": "king_death",
       "dead": {
         "cue": "king_last_sucker",
