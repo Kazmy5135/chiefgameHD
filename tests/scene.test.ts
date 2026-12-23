@@ -17,7 +17,7 @@ import {
 import { EntityFactory } from '../src/engine/scene/entityFactory.ts';
 import type { EntityConfig } from '../src/engine/scene/sceneConfig.ts';
 import { transformSystem } from '../src/engine/scene/transformSystem.ts';
-import { findGround, isSheltered } from '../src/engine/scene/volumes.ts';
+import { findGround, isSheltered, isSolid } from '../src/engine/scene/volumes.ts';
 import { Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
 import { readContent } from '../tools/lib/content.ts';
 
@@ -172,5 +172,14 @@ describe('地面和遮雨', () => {
     expect(isSheltered(world, [1.3, 1, 0])).toBe(true);
     expect(isSheltered(world, [0.9, 1, 0.9])).toBe(false);
     expect(isSheltered(world, [0, 4.5, 0])).toBe(false);
+  });
+
+  it('走不进去的盒子和遮雨的盒子互不相干', () => {
+    const scene = createScene();
+    scene.spawn({ components: { Transform: { position: [5, 0, 0] }, Solid: { size: [1, 2, 1] } } });
+    scene.late();
+    expect(isSolid(scene.world, [5.4, 0.9, 0])).toBe(true);
+    expect(isSolid(scene.world, [5.6, 0.9, 0])).toBe(false);
+    expect(isSheltered(scene.world, [5, 0, 0])).toBe(false);
   });
 });

@@ -22,9 +22,7 @@ struct Frame {
   // 主光照度，勒克斯
   sunIlluminance: vec3f,
   wetness: f32,
-  skyZenith: vec3f,
   steam: f32,
-  skyHorizon: vec3f,
   fogDensity: f32,
   fogColor: vec3f,
   fogHeight: f32,

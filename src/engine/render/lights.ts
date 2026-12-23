@@ -49,7 +49,10 @@ export function packLights(lights: readonly SceneLight[], layout: StructLayout):
     const [width, height] = config.kind === 'rect' ? config.size : [0, 0];
     const shape = { radius: config.radius, halfWidth: width / 2, halfHeight: height / 2 };
     const values = { position, direction, right, intensity, shadowLayer, kind: KINDS[config.kind] };
-    buffer.setAll({ ...values, ...shape, range: config.range, ...spotCone(config) }, i);
+    buffer.setAll(
+      { ...values, ...shape, range: config.range, specular: config.specular, ...spotCone(config) },
+      i,
+    );
   });
   return buffer;
 }

@@ -1,6 +1,6 @@
 import { mat4, vec3, type Mat4 } from 'wgpu-matrix';
 import type { World } from '../ecs/world.ts';
-import { Shelter, Walkable, WorldMatrix } from './components.ts';
+import { Shelter, Solid, Walkable, WorldMatrix } from './components.ts';
 
 type Point = ArrayLike<number>;
 
@@ -11,7 +11,7 @@ export interface GroundHit {
 }
 
 /** 脚底能跨上的台阶高度，米。 */
-const STEP_HEIGHT = 0.6;
+const STEP_HEIGHT = 0.65;
 
 /**
  * 某点正下方的可站立面：不高于脚底加 stepHeight 的最高一块。没有就是 undefined，下面只有水。
@@ -29,7 +29,16 @@ export function findGround(world: World, position: Point, stepHeight = STEP_HEIG
 
 /** 某点在不在能躲雨的盒子里。 */
 export function isSheltered(world: World, position: Point): boolean {
-  for (const [, { size }, { current }] of world.query(Shelter, WorldMatrix)) {
+  return isInsideAny(world, Shelter, position);
+}
+
+/** 某点在不在走不进去的盒子里。 */
+export function isSolid(world: World, position: Point): boolean {
+  return isInsideAny(world, Solid, position);
+}
+
+function isInsideAny(world: World, box: typeof Shelter | typeof Solid, position: Point): boolean {
+  for (const [, { size }, { current }] of world.query(box, WorldMatrix)) {
     if (!isNearby(current, size, position)) continue;
     const local = vec3.transformMat4(asVector(position), mat4.inverse(current));
     if (size.every((length, axis) => Math.abs(local[axis]) <= length / 2)) return true;
