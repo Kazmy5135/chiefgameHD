@@ -43,7 +43,7 @@
   "hook_pull": { "duration": 0.8, "release": 0.22, "cancel": 0.5, "next": 0.7, "turn": [0, 0.8] },
   "roll": {
     "duration": 0.75,
-    "safe": [0, 0.25],
+    "safe": [0, 0.5],
     "cancel": 0.55,
     "next": 0.55,
     "turn": [0, 0.04],

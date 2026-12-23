@@ -496,6 +496,7 @@
       "asleep": "king_asleep"
     },
     "signals": {
+      "poised": "king_poised",
       "unstick": "king_unstick",
       "quake": "king_quake",
       "slip": "king_slip",

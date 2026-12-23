@@ -225,8 +225,8 @@
       }
     },
     "limbs": {
-      "arm_l3": { "health": 160, "loosen": { "damage": 80, "seconds": 4 }, "tear": 0.8, "cut": 3 },
-      "arm_l4": { "health": 160, "loosen": { "damage": 80, "seconds": 4 }, "tear": 0.8, "cut": 3 }
+      "arm_l3": { "health": 130, "loosen": { "damage": 65, "seconds": 4 }, "tear": 0.8, "cut": 3 },
+      "arm_l4": { "health": 130, "loosen": { "damage": 65, "seconds": 4 }, "tear": 0.8, "cut": 3 }
     }
   },
   "meters": {
@@ -325,6 +325,11 @@
     "grip_l4": { "bone": "arm_l4_11", "direction": [0, -1, 0], "effect": "effects/grip_dust" },
     "grip_r4": { "bone": "arm_r4_11", "direction": [0, -1, 0], "effect": "effects/grip_dust" },
     "splash": { "bone": "body", "effect": "effects/body_splash" },
+    "gasp": { "bone": "crown", "offset": [0, 1.2, 1.2], "effect": "effects/king_gasp" },
+    "strain_mid_l": { "bone": "arm_l1_08", "effect": "effects/seam_glow" },
+    "strain_mid_r": { "bone": "arm_r1_08", "effect": "effects/seam_glow" },
+    "strain_low_l": { "bone": "arm_l1_11", "effect": "effects/seam_glow" },
+    "strain_low_r": { "bone": "arm_r1_11", "effect": "effects/seam_glow" },
     "pound_l": { "bone": "arm_l1_tip", "effect": "effects/ground_hit_large" },
     "pound_r": { "bone": "arm_r1_tip", "effect": "effects/ground_hit_large" },
     "arch_shake": {
