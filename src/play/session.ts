@@ -188,7 +188,7 @@ export class PlaySession {
       director.countDeath();
       this.emit({ type: 'down', position: [...body.position] });
     }
-    body.update([0, 0], 6, false, dt);
+    body.update([0, 0], 6, dt);
     this.downFor += dt;
     if (this.downFor < this.hunter.hurt.downSeconds) return;
     this.downFor = 0;
@@ -257,8 +257,9 @@ export class PlaySession {
     };
     const sky = new Sky(weather, level.rain.threshold);
     const wounds = new Wounds(run);
-    const [hammer, hook, cargo, boss] = [new Hammer(run), new Hook(run), new Cargo(run), new BossFight(run)];
-    const interactions = new Interactions(run, cargo, hook, boss, () => this.settle('delivered'));
+    const [hammer, hook, cargo] = [new Hammer(run), new Hook(run), new Cargo(run)];
+    const boss = new BossFight(run, hook);
+    const interactions = new Interactions(run, cargo, boss, () => this.settle('delivered'));
     const director = new Director(run, { boss, cargo, wounds, sky, interactions });
     const control = new HunterControl(run, { hammer, hook, wounds, cargo, interactions });
     return { run, sky, wounds, hammer, hook, cargo, boss, interactions, director, control };

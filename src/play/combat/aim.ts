@@ -51,7 +51,7 @@ export function aimedAt(run: Run, eye: ReadonlyVec3): Aimed | undefined {
   return best;
 }
 
-export function chestOf({ body }: Run): Vec3 {
+export function chestOf({ body }: Pick<Run, 'body'>): Vec3 {
   return [body.position[0], body.position[1] + CHEST, body.position[2]];
 }
 

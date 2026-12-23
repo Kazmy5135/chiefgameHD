@@ -187,7 +187,7 @@ export class HunterControl implements HunterState {
       const forward = headingOf(run.facing);
       if (heading !== undefined && action.within(action.timing?.turn)) this.turn(heading, move.turn, dt);
       const response = action.drive === 0 ? 10 : 30;
-      body.update([forward[0] * action.drive, forward[2] * action.drive], response, action.is('roll'), dt);
+      body.update([forward[0] * action.drive, forward[2] * action.drive], response, dt);
       return;
     }
     const isAiming = action.is('hook_throw', 'charge');
@@ -195,7 +195,7 @@ export class HunterControl implements HunterState {
     const face = isAiming ? controls.intent.yaw : heading;
     if (face !== undefined) this.turn(face, move.turn, dt);
     const direction = headingOf(heading ?? run.facing);
-    body.update([direction[0] * speed, direction[2] * speed], move.response, false, dt);
+    body.update([direction[0] * speed, direction[2] * speed], move.response, dt);
     this.step(dt);
   }
 

@@ -1,5 +1,6 @@
 import type { GameState } from '#game';
 import { clamp, planar, type ReadonlyVec3, turnBetween, yawTo } from './math.ts';
+import { PilotKing } from './pilotKing.ts';
 import type { PlaySession } from './session.ts';
 import type { Foe } from './scene/creatures.ts';
 
@@ -13,13 +14,16 @@ const TURN_RATE = 9;
  */
 export class Pilot {
   private readonly session: PlaySession;
+  private readonly king: PilotKing;
   private leg = 0;
+  private wasLaden = false;
   private clock = 0;
   private stuckAt = 0;
   private last: ReadonlyVec3 = [0, 0, 0];
 
   constructor(session: PlaySession) {
     this.session = session;
+    this.king = new PilotKing(session, this);
   }
 
   private get state(): GameState {
@@ -39,7 +43,7 @@ export class Pilot {
     });
     if (this.state.mode !== 'playing') return;
     if (this.useNearby()) return;
-    if (this.fight(dt) || isStaying) return;
+    if (this.king.update(dt) || this.fight(dt) || isStaying) return;
     this.watchStuck();
     this.travel(dt);
   }
@@ -113,8 +117,17 @@ export class Pilot {
     const route = this.session.level.routes.to_king;
     if (sky.stage !== 'clear' && sky.rainIn < 4 && hunter.isSheltered) return;
     this.leg = clamp(this.leg, 0, route.length - 1);
+    const isLaden = hunter.carrying !== undefined;
+    if (isLaden !== this.wasLaden) this.leg = this.nearestLeg(route);
+    this.wasLaden = isLaden;
     const [x, z] = route[this.leg];
     if (this.goTo(x, z, dt)) this.leg += hunter.carrying ? -1 : 1;
+  }
+
+  private nearestLeg(route: readonly (readonly [number, number])[]): number {
+    const [x, , z] = this.state.hunter.position;
+    const gaps = route.map((point) => Math.hypot(point[0] - x, point[1] - z));
+    return gaps.indexOf(Math.min(...gaps));
   }
 
   private watchStuck(): void {

@@ -84,7 +84,6 @@ export const levelSchema = z.strictObject({
   ),
   boss: z.strictObject({
     creature: z.string(),
-    limbFactor: z.number().positive(),
     limbsNeeded: z.number().int().positive(),
     /** 站在锚点旁多近、按住几秒一圈、几圈。实体名字，或直接写位置。 */
     anchors: z.array(point).min(1),

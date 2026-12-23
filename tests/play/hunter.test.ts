@@ -48,13 +48,15 @@ describe('走跑翻滚', () => {
     expect(play.events('footstep').length).toBeGreaterThan(1);
   });
 
-  it('往栈道边上跑不会掉下去，翻滚会；掉下去扣血，自己爬回来', () => {
+  it('往栈道边上跑、滚都不会掉下去，被打飞会；掉下去扣血，自己爬回来', () => {
     const play = bench();
     play.teleport(4.2, 5, -Math.PI / 2);
     Object.assign(play.controls.intent, { forward: 1, isRunning: true });
     play.run(2);
-    expect(play.events('fell_in')).toHaveLength(0);
     play.controls.press('roll');
+    play.run(2);
+    expect(play.events('fell_in')).toHaveLength(0);
+    play.session.body.push([-9, 2, 0]);
     play.run(4);
     expect(play.events('fell_in').length).toBeGreaterThan(0);
     expect(play.events('climbed_out').length).toBeGreaterThan(0);

@@ -9,14 +9,18 @@ type Stage = BossState['stage'];
 /** Boss 打到哪一步：读它自己的状态和标签，加上绕了几圈钢缆。 */
 export class BossFight {
   private readonly run: Run;
+  private readonly hook: Hook;
   private stage: Stage = 'legs';
   private wasAwake = false;
   private wasDown = false;
   private turns = 0;
   private softLeft = 0;
+  /** 钢缆正绷着：开始绕了，还没把它拽下来。 */
+  private isTaut = false;
 
-  constructor(run: Run) {
+  constructor(run: Run, hook: Hook) {
     this.run = run;
+    this.hook = hook;
   }
 
   /** 醒了才给界面看。 */
@@ -42,19 +46,26 @@ export class BossFight {
     return this.wasAwake ? this.stage : undefined;
   }
 
-  canWind(latched: Foe | undefined): boolean {
-    return latched?.isBoss === true && this.stage === 'drag' && this.turns < this.run.level.boss.turns;
+  canWind(): boolean {
+    return (
+      this.hook.latched?.isBoss === true && this.stage === 'drag' && this.turns < this.run.level.boss.turns
+    );
+  }
+
+  /** 正在绕：钢缆绷住它，它就不出招。 */
+  tighten(): void {
+    this.isTaut = true;
   }
 
   /** 绕上一圈；绕够了就把它拽下来。 */
-  wind(anchor: ReadonlyVec3, hook: Hook): void {
-    const { level, emit, foes } = this.run;
+  wind(anchor: ReadonlyVec3): void {
+    const { level, emit } = this.run;
     this.turns++;
     emit({ type: 'cable', turn: this.turns, turns: level.boss.turns, position: [...anchor] });
     if (this.turns < level.boss.turns) return;
-    foes.boss!.signal('dragged');
+    emit({ type: 'taut', position: [...anchor] });
     emit({ type: 'boss', phase: 'dragged' });
-    hook.stretch(DRAG_SECONDS);
+    this.hook.stretch(DRAG_SECONDS);
   }
 
   update(dt: number): void {
@@ -65,6 +76,7 @@ export class BossFight {
       this.wasAwake = true;
       emit({ type: 'boss', phase: 'woken' });
     }
+    if (this.isTaut) this.haul(boss);
     const stage = this.read(boss);
     this.softLeft = stage === 'soft' ? Math.max(0, this.softLeft - dt) : 0;
     if (stage === this.stage) return;
@@ -78,6 +90,17 @@ export class BossFight {
       this.softLeft = this.run.level.boss.softSeconds;
       emit({ type: 'boss', phase: 'exposed' });
     } else if (stage === 'dying') emit({ type: 'boss', phase: 'dead' });
+  }
+
+  /** 它正忙着（断腕、换手）时听不见，所以每步都说一遍，直到它照做。 */
+  private haul(boss: Foe): void {
+    if (boss.isDead || boss.tags.includes('dragged')) this.isTaut = false;
+    else if (!this.hook.latched) {
+      this.isTaut = false;
+      this.turns = 0;
+      boss.signal('untether');
+    } else if (this.turns >= this.run.level.boss.turns) boss.signal('dragged');
+    else if (!boss.tags.includes('tethered')) boss.signal('tether');
   }
 
   private read(boss: Foe): Stage {

@@ -104,7 +104,6 @@
     "stoker": { "damageFactor": 2.5, "block": 0.9, "carve": [{ "good": "stoker_shoulder", "seconds": 3 }] },
     "old_boiler": { "damageFactor": 2.5 },
     "eaves_sovereign": {
-      "damageFactor": 3.3333,
       "block": 1.4,
       "carve": [
         { "good": "king_arm", "seconds": 3 },
@@ -115,7 +114,6 @@
   },
   "boss": {
     "creature": "eaves_sovereign",
-    "limbFactor": 3,
     "limbsNeeded": 2,
     "anchors": [
       [-7.6, 0.7, -47.4],

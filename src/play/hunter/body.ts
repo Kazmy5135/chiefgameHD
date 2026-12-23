@@ -76,15 +76,15 @@ export class Body {
     if (y > 0) this.velocity[1] = Math.max(this.velocity[1], y);
   }
 
-  /** wish 是水平想走多快；response 是跟得多紧。mayFall 时边沿拦不住（翻滚）。 */
-  update(wish: readonly [number, number], response: number, mayFall: boolean, dt: number): void {
+  /** wish 是水平想走多快；response 是跟得多紧。自己走、滚都会停在边沿，被打飞才掉得下去。 */
+  update(wish: readonly [number, number], response: number, dt: number): void {
     // 半空里使不上劲，水里拖着走不远
     const share = follow(this.isGrounded || this.isDrowned ? response : response * 0.15, dt);
     this.velocity[0] += (wish[0] - this.velocity[0]) * share;
     this.velocity[2] += (wish[1] - this.velocity[2]) * share;
     const [dx, dz] = [this.velocity[0] * dt, this.velocity[2] * dt];
     const isShoved = Math.hypot(this.shove[0], this.shove[2]) > 0.5;
-    if (Math.hypot(dx, dz) > 1e-6 && !this.walk(dx, dz, mayFall || isShoved || !this.isGrounded)) {
+    if (Math.hypot(dx, dz) > 1e-6 && !this.walk(dx, dz, isShoved || !this.isGrounded)) {
       this.velocity[0] = this.velocity[2] = 0;
     }
     if (isShoved) this.shift(this.shove[0] * dt, this.shove[2] * dt);

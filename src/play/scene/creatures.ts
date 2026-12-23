@@ -107,10 +107,9 @@ export class Foe {
     return Math.abs(values[channel]) >= box.exposed.min ? box.exposed.multiplier : box.multiplier;
   }
 
-  /** 打一下。伤害照单人难度放大，支撑腕另有倍率；返回的伤害换算回人打出的。 */
+  /** 打一下。伤害照单人难度放大，返回的伤害换算回人打出的。 */
   strike({ from, sphere, damage, impact, kind }: Blow): HitOutcome {
-    const isLimb = this.isBoss && this.creature.vitals.limbs.has(sphere.part);
-    const factor = isLimb ? this.boss.limbFactor : this.config.damageFactor;
+    const factor = this.config.damageFactor;
     const direction = normalize(sub(sphere.position, from));
     // 命中点放在球心朝人的这一侧，够近，不会算到别的部位上
     const position = add(sphere.position, scale(direction, -sphere.radius * 0.2));

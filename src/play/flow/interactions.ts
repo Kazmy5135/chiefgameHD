@@ -3,7 +3,6 @@ import { isInZone } from '../config/level.ts';
 import { distance, planar, yawTo } from '../math.ts';
 import type { Run } from '../run.ts';
 import { type Foe, nearest } from '../scene/creatures.ts';
-import type { Hook } from '../combat/hook.ts';
 import { chestOf } from '../combat/aim.ts';
 import type { BossFight } from './bossFight.ts';
 import type { Cargo } from './cargo.ts';
@@ -31,7 +30,6 @@ export class Interactions {
   work: WorkState | undefined;
   private readonly run: Run;
   private readonly cargo: Cargo;
-  private readonly hook: Hook;
   private readonly boss: BossFight;
   private readonly settle: () => void;
   /** 每只死了的怪割走了几样。 */
@@ -40,10 +38,9 @@ export class Interactions {
   private held = 0;
   private lifting: (() => void) | undefined;
 
-  constructor(run: Run, cargo: Cargo, hook: Hook, boss: BossFight, settle: () => void) {
+  constructor(run: Run, cargo: Cargo, boss: BossFight, settle: () => void) {
     this.run = run;
     this.cargo = cargo;
-    this.hook = hook;
     this.boss = boss;
     this.settle = settle;
   }
@@ -76,6 +73,7 @@ export class Interactions {
       return;
     }
     controls.take('use');
+    if (offer.verb === 'wind') this.boss.tighten();
     const before = this.held;
     this.held = Math.min(seconds, this.held + dt);
     this.run.facing = yawTo(body.position, offer.position);
@@ -115,10 +113,10 @@ export class Interactions {
   private offerWind(): Offer | undefined {
     const { level, body } = this.run;
     const { anchors, anchorReach, secondsPerTurn } = level.boss;
-    if (!this.boss.canWind(this.hook.latched)) return undefined;
+    if (!this.boss.canWind()) return undefined;
     const anchor = anchors.find((position) => planar(position, body.position) < anchorReach);
     if (!anchor) return undefined;
-    const finish = (): void => this.boss.wind(anchor, this.hook);
+    const finish = (): void => this.boss.wind(anchor);
     return { verb: 'wind', position: anchor, seconds: secondsPerTurn, key: anchor, work: 'wind', finish };
   }
 
