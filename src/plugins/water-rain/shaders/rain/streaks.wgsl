@@ -24,7 +24,7 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
     return hidden;
   }
   let toCamera = distance(center, eye);
-  let fade = smoothstep(0.35, 1.0, toCamera) * (1.0 - smoothstep(0.8, 1.0, toCamera / rainLook.radius));
+  let fade = smoothstep(0.8, 1.6, toCamera) * (1.0 - smoothstep(0.8, 1.0, toCamera / rainLook.radius));
   let exposure = rainExposure(center);
   if (fade * exposure < 0.01) {
     return hidden;

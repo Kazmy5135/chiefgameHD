@@ -34,7 +34,8 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
 #endif
   // 天空用照亮场景的那种，湿的和干的同一块料才一样亮。背景里的云没有那么亮，积水里看不清一朵朵云
   let path = shadePath(ray, hit, true, u32(BOUNCES), vec3u(pixel, frame.frameIndex));
-  textureStore(rayColor, tile, vec4f(path.radiance * frame.exposure, path.distance));
+  let radiance = guardColor(path.radiance, vec3f(0.0), BRIGHTEST_RADIANCE);
+  textureStore(rayColor, tile, vec4f(radiance * frame.exposure, path.distance));
 }
 
 fn seenOnScreen(position: vec3f) -> vec4f {

@@ -2,10 +2,12 @@ import { type Entity, Name, type World } from '#engine';
 import { Body, Creature } from '../../plugins/creatures/bridge/components.ts';
 import { hitCreature, signalCreature } from '../../plugins/creatures/index.ts';
 import type { Creature as Simulated } from '../../plugins/creatures/creature/creature.ts';
+import { rotate } from '../../plugins/creatures/kit.ts';
 import type { LevelConfig } from '../config/level.ts';
 import {
   add,
   distance,
+  dot,
   headingOf,
   normalize,
   planar,
@@ -18,11 +20,14 @@ import {
 /** 离怪身子中心多近算躲在它底下，米。 */
 const UNDERNEATH = 1.5;
 
-/** 怪身上能打的一处。 */
-export interface HurtSphere {
-  readonly part: string;
+export interface Ball {
   readonly position: Vec3;
   readonly radius: number;
+}
+
+/** 怪身上能打的一处。 */
+export interface HurtSphere extends Ball {
+  readonly part: string;
 }
 
 export interface Blow {
@@ -104,6 +109,16 @@ export class Foe {
   heldPosition(target: string): ReadonlyVec3 | undefined {
     const held = this.creature.held;
     return held?.target === target ? (held.position as Vec3) : undefined;
+  }
+
+  /** 头和身子占的地方，跟着骨头动。触手不算，它们到处甩。 */
+  bulk(): Ball[] {
+    const { pose } = this.creature;
+    return this.config.bulk.map(({ bone, at, radius }) => {
+      const index = pose.skeleton.indexOf(bone);
+      const offset = rotate(at, pose.worldRotation[index]);
+      return { position: add(pose.worldPosition[index] as Vec3, offset as Vec3), radius };
+    });
   }
 
   spheres(): HurtSphere[] {
@@ -225,11 +240,28 @@ export class Foes {
     return this.all.find((foe) => foe.isBoss);
   }
 
+  /** 从 from 看向 to，走到几成会碰到哪只大家伙的身子；一路没有就是 1。已经在它身子里的不算。 */
+  clearShare(from: ReadonlyVec3, to: ReadonlyVec3, margin: number): number {
+    const bulks = this.within(from, distance(from, to)).flatMap((foe) => foe.bulk());
+    return Math.min(1, ...bulks.map(({ position, radius }) => entry(position, radius + margin, from, to)));
+  }
+
   /** 离人 range 米以内的，不管死活。 */
   within(point: ReadonlyVec3, range: number): Foe[] {
     // 先按身子粗筛，大家伙的腕能伸出十来米
     return this.all.filter((foe) => planar(foe.position, point) < range + (foe.isBoss ? 14 : 4));
   }
+}
+
+/** 线段进球的地方占全长几成；没碰到、起点就在球里都是 1。 */
+function entry(center: ReadonlyVec3, radius: number, from: ReadonlyVec3, to: ReadonlyVec3): number {
+  const [travel, offset] = [sub(to, from), sub(from, center)];
+  const a = dot(travel, travel);
+  const b = dot(offset, travel);
+  const c = dot(offset, offset) - radius * radius;
+  const inside = b * b - a * c;
+  if (c <= 0 || b >= 0 || inside < 0) return 1;
+  return Math.min(1, (-b - Math.sqrt(inside)) / a);
 }
 
 export function nearest(spheres: readonly HurtSphere[], point: ReadonlyVec3): HurtSphere | undefined {

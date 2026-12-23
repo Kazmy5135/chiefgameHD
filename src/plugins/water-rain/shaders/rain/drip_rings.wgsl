@@ -44,6 +44,8 @@ fn fragmentMain(ring: Ring) -> @location(0) vec4f {
     let offset = (radius - front * (1.0 - 0.3 * f32(i))) / drawn;
     coverage += exp(-offset * offset) * width / drawn * (1.0 - 0.3 * f32(i));
   }
-  let amount = min(coverage, 1.0) * (1.0 - ring.life) * smoothstep(RING_RADIUS, RING_RADIUS * 0.8, radius);
+  // 远处的圈比像素细得多，一滴接一滴叠起来只剩一片白，看不出是圈，压淡。
+  let legible = mix(1.0, 0.12, smoothstep(0.06, 0.35, pixel));
+  let amount = legible * min(coverage, 1.0) * (1.0 - ring.life) * smoothstep(RING_RADIUS, RING_RADIUS * 0.8, radius);
   return vec4f(ring.light * amount, amount * 0.4);
 }

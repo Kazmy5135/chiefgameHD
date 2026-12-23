@@ -33,7 +33,9 @@ fn hiddenSplash() -> Splash {
 
 fn splashVertex(vertex: u32, event: SplashEvent) -> Splash {
   // 方片往相机挪了 0.6 倍半宽，最远的角离落点不到 2.3 倍。
-  if (isOffscreen(event.center, event.size * 2.3 + 0.004)) {
+  // 贴着镜头的水花会糊成一大片白，不画。
+  let tooClose = distance(event.center, frame.cameraPosition) < 1.5;
+  if (tooClose || isOffscreen(event.center, event.size * 2.3 + 0.004)) {
     return hiddenSplash();
   }
   let corner = quadCorner(vertex);

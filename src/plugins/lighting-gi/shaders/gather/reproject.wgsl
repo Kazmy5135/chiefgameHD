@@ -4,6 +4,7 @@
 // 刚露出来的地方不会一片噪点。需要 define DIVISOR。
 #include "engine/shaders/gbuffer.wgsl"
 #include "plugins/lighting-gi/shaders/common/fill_ray_queue.wgsl"
+#include "plugins/lighting-gi/shaders/common/guard.wgsl"
 #include "plugins/lighting-gi/shaders/common/guide.wgsl"
 #include "plugins/lighting-gi/shaders/common/tile.wgsl"
 #include "plugins/lighting-gi/shaders/common/rest.wgsl"
@@ -90,7 +91,8 @@ fn reproject(point: ShadingPoint) -> History {
     length += candidate.historyLength * weight;
     total += weight;
   }
-  if (total < 0.01) {
+  // 历史坏了就当没有，这一帧拿探针垫底重新积累
+  if (total < 0.01 || !isFiniteNumber(total) || !isFiniteNumber(length) || !isFiniteColor(color.rgb)) {
     return History(vec4f(0.0), 0.0);
   }
   return History(vec4f(color.rgb * frame.exposureChange, color.a) / total, length / total);

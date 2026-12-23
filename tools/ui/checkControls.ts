@@ -50,6 +50,7 @@ await withPreview(async (page, url) => {
   await page.keyboard.press('Enter');
   await modeIs(page, 'playing');
 
+  await buryKing(page);
   await learnTip(page);
   await measureFrames(page);
   await openWithoutGpu(page, new URL('/', url).href);
@@ -82,6 +83,23 @@ async function restartTwice(page: Page): Promise<void> {
   await page.keyboard.press('Enter');
   await modeIs(page, 'playing');
   await expectThat(page, () => window.game.log.at(-1) === 'restart', '重来要按两次');
+}
+
+/** 旧王死了，血条先留一下再收；再来一趟碰上活的又出来。 */
+async function buryKing(page: Page): Promise<void> {
+  const isShown = (): boolean => document.querySelector<HTMLElement>('.boss')!.hidden === false;
+  await page.evaluate(() => window.game.show('dead'));
+  await page.waitForTimeout(1000);
+  await expectThat(page, isShown, '旧王刚死，血条还在');
+  await page.waitForTimeout(2200);
+  await expectThat(
+    page,
+    () => document.querySelector<HTMLElement>('.boss')!.hidden === true,
+    '过几秒血条收掉',
+  );
+  await page.evaluate(() => window.game.show('king'));
+  await page.waitForTimeout(100);
+  await expectThat(page, isShown, '活的旧王又有血条');
 }
 
 async function learnTip(page: Page): Promise<void> {

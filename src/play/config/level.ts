@@ -24,6 +24,8 @@ const condition = z.strictObject({
   /** 肩上扛着哪样；哪样掉在地上。 */
   carrying: z.string().optional(),
   dropped: z.string().optional(),
+  /** 和 dropped 一起写：那件是扛过又掉的，还是刚割下来没扛过。 */
+  wasLifted: z.boolean().optional(),
   boss: z.array(bossStage).optional(),
   sky: z.array(z.enum(['clear', 'warning', 'rain'])).optional(),
   isSheltered: z.boolean().optional(),
@@ -82,7 +84,8 @@ export const levelSchema = z.strictObject({
     z.strictObject({
       stage: z.string(),
       objective: z.string(),
-      waypoint: point.optional(),
+      /** 写 anchor 就指离人最近的铁座。 */
+      waypoint: z.union([point, z.literal('anchor')]).optional(),
       when: condition.default({}),
     }),
   ),
@@ -111,6 +114,10 @@ export const levelSchema = z.strictObject({
       pull: z.strictObject({ speed: z.number().positive(), seconds: z.number().positive() }).optional(),
       /** 人走不进它身子多近，0 是能从底下钻。 */
       block: z.number().min(0).default(0),
+      /** 头和身子占的几个球，跟着骨头走，镜头不钻进去；at 是骨头自己的坐标。 */
+      bulk: z
+        .array(z.strictObject({ bone: z.string(), at: point, radius: z.number().positive() }))
+        .default([]),
       carve: z.array(z.strictObject({ good: z.string(), seconds: z.number().positive() })).default([]),
     }),
   ),

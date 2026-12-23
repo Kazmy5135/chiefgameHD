@@ -33,6 +33,14 @@ fn pixelWidth(position: vec3f) -> f32 {
   return 2.0 * distance(position, frame.cameraPosition) / (length(row) * frame.resolution.y);
 }
 
+/**
+ * 比一个像素细的水丝画成 drawn 宽以后该淡到几成。照实按宽窄比算，十几米外一缕缕的水就全没了；
+ * 真的水旁边还裹着碎沫和更细的丝，所以淡得慢一些。
+ */
+fn threadFade(width: f32, drawn: f32) -> f32 {
+  return sqrt(saturate(width / drawn));
+}
+
 /** 以 center 为心、半径 reach 米的东西整个在画面外。看不见的方片先剔掉，不去算光。 */
 fn isOffscreen(center: vec3f, reach: f32) -> bool {
   let clip = frame.viewProjection * vec4f(center, 1.0);

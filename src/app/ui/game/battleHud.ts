@@ -84,7 +84,7 @@ export class BattleHud {
     this.gauge.update(sky, hunter.isSheltered, state.boss?.stage === 'soft');
     this.vitals.update(hunter, elapsed);
     this.crosshair.update(hunter);
-    this.boss.update(state.boss);
+    this.boss.update(state.boss, elapsed);
     this.tips.update(elapsed);
     this.setObjective(state.objective);
     this.waymark.update(state);

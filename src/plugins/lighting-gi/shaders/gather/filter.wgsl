@@ -4,6 +4,7 @@
 // 需要 define STRIDE、DIVISOR。
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/math.wgsl"
+#include "plugins/lighting-gi/shaders/common/guard.wgsl"
 #include "plugins/lighting-gi/shaders/common/guide.wgsl"
 #include "plugins/lighting-gi/shaders/common/rest.wgsl"
 
@@ -60,7 +61,13 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
       total += weight;
     }
   }
-  textureStore(output, id.xy, sum / total);
+  let blurred = sum / total;
+  // 邻居的法线、深度坏了，权重跟着坏；这一格就不抹
+  if (!isFiniteColor(blurred.rgb) || !isFiniteNumber(blurred.a)) {
+    textureStore(output, id.xy, centerColor);
+    return;
+  }
+  textureStore(output, id.xy, blurred);
 }
 
 fn tilePosition(tile: vec2u, viewDepth: f32) -> vec3f {

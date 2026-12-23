@@ -7,6 +7,7 @@ import { restPose, type Anchor } from './modelGeometry.ts';
 import { TOP_LEVEL_NODES, TopLevel, type PlacedInstance } from './topLevel.ts';
 import type { TraceSource, TracedModel, TracedSurface } from './traceSource.ts';
 import { WordStore } from './wordStore.ts';
+import { isInWorld } from './worldLimits.ts';
 
 /** 材质记录：albedo.rgb 和漫反射全局光照里自发光算几成 | emissive.rgb 空一个。 */
 const MATERIAL_WORDS = 8;
@@ -90,7 +91,10 @@ export class TraceScene {
     this.placements = next;
 
     const instancesOf = (moving: boolean): PlacedInstance[] =>
-      [...next.values()].filter(({ isMoving }) => isMoving === moving).flatMap(({ instances }) => instances);
+      [...next.values()]
+        .filter(({ isMoving }) => isMoving === moving)
+        .flatMap(({ instances }) => instances)
+        .filter(isPlaceable);
     if (stillChanged) this.topLevel.setStill(instancesOf(false));
     const moving = instancesOf(true);
     if (moving.length > 0 || hadMoving) this.topLevel.setMoving(moving, isFresh);
@@ -207,6 +211,12 @@ function moveInstance({ record, bounds }: PlacedInstance, local: Float32Array, m
     for (let column = 0; column < 4; column++) rows[row * 4 + column] = inverse[column * 4 + row];
   }
   writeWorldBounds(bounds, local, matrix);
+}
+
+/** 摆坏了的不进光追，等它好了再放回来：光线和它求交会得出坏值，再经探针反复弹开。 */
+function isPlaceable({ record, bounds }: PlacedInstance): boolean {
+  const rows = new Float32Array(record.buffer, 0, 12);
+  return isInWorld(bounds) && rows.every(Number.isFinite);
 }
 
 /** 盒子变换后的外包盒。稍微放大，抵消逆矩阵和单精度的舍入。 */

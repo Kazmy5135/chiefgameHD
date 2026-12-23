@@ -3,7 +3,7 @@ import { Pilot } from './pilot.ts';
 import { PlaySession } from './session.ts';
 
 export { EyeCamera, type HunterCamera, ShoulderCamera } from './camera/shoulderCamera.ts';
-export { Controls, type HunterIntent, type Press } from './hunter/intent.ts';
+export { Controls, type HunterIntent, PITCH_RANGE, type Press } from './hunter/intent.ts';
 export { Pilot };
 export { PlaySession } from './session.ts';
 
