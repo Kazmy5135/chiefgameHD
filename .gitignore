@@ -7,3 +7,6 @@ output
 .vscode
 .idea
 .DS_Store
+# 本地看效果用的，不进仓库：没定稿的模型，和引用它们的场景、机位
+public/assets/models/_local
+content/**/_*.json

@@ -3,11 +3,13 @@ import type { Entity, World } from '../ecs/world.ts';
 import { computeGlobals, createRestPose } from '../animation/pose.ts';
 import type { MaterialLibrary, Material } from '../render/materials/materialLibrary.ts';
 import type { MeshUploader } from '../render/meshBuffers.ts';
-import type { RenderPrimitive } from '../render/renderPrimitive.ts';
+import type { LodGroup } from '../render/lod.ts';
+import type { RenderPrimitive, SkinPalette } from '../render/renderPrimitive.ts';
 import { Model, ModelInstance, type ModelConfig, type ModelInstanceData } from '../scene/components.ts';
 import type { Random } from '../core/random.ts';
+import { boundingSphere } from './geometry.ts';
 import { parseGlb } from './gltfLoader.ts';
-import type { ModelAsset, ModelNode } from './model.ts';
+import type { MeshPrimitive, ModelAsset, ModelLod, ModelNode } from './model.ts';
 import type { ModelGenerators } from './modelGenerators.ts';
 
 /** 给带 Model 的实体加载模型、材质，挂上 ModelInstance。运行中新造的实体也会自动处理。 */
@@ -60,7 +62,9 @@ export class ModelSpawner {
 
   private async instantiate(model: ModelConfig, seed: number): Promise<ModelInstanceData> {
     const asset = await this.loadAsset(model);
-    const names = [...new Set(asset.nodes.flatMap((node) => node.primitives.map((p) => p.material)))];
+    const names = [
+      ...new Set(asset.nodes.flatMap(levelsOf).flatMap((l) => l.primitives.map((p) => p.material))),
+    ];
     const unknown = Object.keys(model.materials).filter((name) => !names.includes(name));
     if (unknown.length > 0) {
       throw new Error(`模型 ${asset.name} 没有材质 ${unknown.join('、')}，它有：${names.join('、')}`);
@@ -71,6 +75,8 @@ export class ModelSpawner {
     const pose = createRestPose(asset);
     const globals = new Float32Array(asset.nodes.length * 16);
     computeGlobals(asset, pose, globals);
+    const palettes = asset.skins.map(({ joints }, skin) => this.meshes.createPalette(skin, joints.length));
+    const lodGroups = this.lodGroupsOf(asset, materials, palettes, model);
     return {
       asset,
       pose,
@@ -78,9 +84,9 @@ export class ModelSpawner {
       globals,
       previousGlobals: globals.slice(),
       motion: 'new',
-      primitives: asset.nodes.flatMap((node, index) =>
-        this.primitivesOf(asset, node, index, materials, model),
-      ),
+      primitives: lodGroups.flatMap(({ levels: [finest] }) => finest.primitives),
+      lodGroups,
+      palettes,
       seed,
     };
   }
@@ -109,26 +115,40 @@ export class ModelSpawner {
     return this.materials.fromConfig(embedded, `${asset.name}/${name}`);
   }
 
-  private primitivesOf(
+  private lodGroupsOf(
     asset: ModelAsset,
-    node: ModelNode,
-    index: number,
     materials: ReadonlyMap<string, Material>,
+    palettes: readonly SkinPalette[],
     { castShadow }: ModelConfig,
-  ): RenderPrimitive[] {
-    return node.primitives.map((primitive) => {
-      const mesh = this.meshes.upload(primitive);
-      const skin = mesh.skin ? node.skin : undefined;
-      const jointCount = skin === undefined ? 0 : asset.skins[skin].joints.length;
+  ): LodGroup[] {
+    return asset.nodes.flatMap((node, index) => {
+      const levels = levelsOf(node);
+      const place = (primitive: MeshPrimitive): RenderPrimitive => {
+        const mesh = this.meshes.upload(primitive);
+        const palette = mesh.skin && node.skin !== undefined ? palettes[node.skin] : undefined;
+        return {
+          mesh,
+          node: index,
+          castShadow,
+          material: materials.get(primitive.material)!,
+          skinned: palette && this.meshes.createSkinned(mesh, palette),
+        };
+      };
+      const meshes = levels.flatMap(({ primitives }) => primitives);
+      if (meshes.length === 0) return [];
       return {
-        mesh,
         node: index,
-        castShadow,
-        material: materials.get(primitive.material)!,
-        skinned: skin === undefined ? undefined : this.meshes.createSkinned(mesh, skin, jointCount),
+        bounds: boundingSphere(meshes.map(({ positions }) => positions)),
+        levels: levels.map(({ error, primitives }) => ({ error, primitives: primitives.map(place) })),
+        current: 0,
       };
     });
   }
+}
+
+/** 由细到粗，第一个就是节点自己的网格。 */
+function levelsOf({ primitives, lods = [] }: ModelNode): ModelLod[] {
+  return [{ error: 0, primitives }, ...lods];
 }
 
 /** 模型里直接写材质库的名字就不用在场景里再映射。`#` 后面只用来区分同一材质的几套图集。 */
