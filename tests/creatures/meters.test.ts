@@ -109,7 +109,15 @@ describe('抬脚前挪重心', () => {
     const phases = [0, 0.75, 0.5, 0.25];
     const feet = Object.entries(RESTS).map(([id, rest], i) => ({ id, rest, phase: phases[i] }));
     const gait = new Gait(feet, config, new Random(3));
-    const sway = new BodySway({ frequency: 1.5, damping: 0.9, footfall: 0, shift: 0.5, tilt: 0, lean: 0 });
+    const sway = new BodySway({
+      frequency: 1.5,
+      damping: 0.9,
+      footfall: 0,
+      shift: 0.5,
+      tilt: 0,
+      brace: 0,
+      lean: 0,
+    });
     const root = {
       position: [0, 0, 0] as Vec3,
       rotation: quat.identity(),

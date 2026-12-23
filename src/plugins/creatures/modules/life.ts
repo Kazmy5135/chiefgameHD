@@ -61,7 +61,9 @@ export class LifeSigns {
     );
   }
 
-  add(target: Float64Array, life: number, dt: number): void {
+  add(target: Float64Array, strength: number, dt: number): void {
+    // 换动作时的惯性会把强度带到零以下一点。
+    const life = Math.max(0, strength);
     for (const breath of this.breaths.values()) this.advanceBreath(breath, dt, life);
     for (const { channel, by, advance } of this.signs) {
       target[channel] += advance(dt, life) * life * (by === undefined ? 1 : target[by]);

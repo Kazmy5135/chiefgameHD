@@ -35,6 +35,8 @@ export const swaySchema = z.strictObject({
   shift: z.number().min(0).max(1),
   /** 抬脚那侧往下塌的角度。 */
   tilt: z.number().min(0),
+  /** 抬脚前（见步态的 anticipate）身体先往对面歪的角度，和 tilt 同一种量法。 */
+  brace: z.number().min(0).default(0),
   /** 每 1 米/秒² 的加速度让身体往后仰多少度。 */
   lean: z.number().min(0),
 });

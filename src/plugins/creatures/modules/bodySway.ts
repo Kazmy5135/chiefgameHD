@@ -66,18 +66,18 @@ export class BodySway {
       const local = unrotate(vec3.sub(foot.position, root.position as Vec3), root.rotation);
       vec3.add(all, local, all);
       grounded++;
-      if (foot.swing) vec3.add(unsupported, vec3.normalize([local[0], 0, local[2]]), unsupported);
+      const sag = foot.swing ? this.config.tilt : -this.config.brace * foot.unloading;
+      vec3.addScaled(unsupported, vec3.normalize([local[0], 0, local[2]]), sag, unsupported);
       const load = foot.swing ? 0 : 1 - foot.unloading;
       vec3.addScaled(support, local, load, support);
       planted += load;
     }
     if (planted === 0 || planted === grounded) return { shift: [0, 0, 0], tilt: [0, 0, 0] };
     const toSupport = vec3.sub(vec3.scale(support, 1 / planted), vec3.scale(all, 1 / grounded));
-    const share = this.config.tilt / grounded;
     return {
       shift: vec3.scale(toSupport, this.config.shift),
       // 右手系：往 +Z 塌是绕 +X 转，往 +X 塌是绕 -Z 转。
-      tilt: [unsupported[2] * share, 0, -unsupported[0] * share],
+      tilt: [unsupported[2] / grounded, 0, -unsupported[0] / grounded],
     };
   }
 }
