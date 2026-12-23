@@ -1,4 +1,4 @@
-import { Document, type Accessor } from '@gltf-transform/core';
+import { Document, type Accessor, type Node } from '@gltf-transform/core';
 import { mat4 } from 'wgpu-matrix';
 import { describe, expect, it } from 'vitest';
 import { parseGlb } from '../src/engine/assets/gltfLoader.ts';
@@ -84,6 +84,21 @@ describe('各级合进一个 GLB', () => {
     expect(corners(positions, indices)).toEqual(
       corners(before.getAttribute('POSITION')!.getArray()!, before.getIndices()!.getArray()!),
     );
+  });
+
+  it('只在远处出现的蒙皮件用最细一级的骨架，没绑骨的件不带骨架', () => {
+    const [finest, coarse] = [buildLevel({ hull: 2 }), buildLevel({ hull: 1, tail: 3 })];
+    const skin = finest.createSkin('rig');
+    const find = (document: Document, name: string): Node =>
+      document
+        .getRoot()
+        .listNodes()
+        .find((node) => node.getName() === name)!;
+    find(coarse, 'tail').setSkin(coarse.createSkin('rig'));
+    mergeLods(finest, [{ document: coarse, error: 0.01 }]);
+    expect(find(finest, 'tail').getSkin()).toBe(skin);
+    expect(find(finest, 'tail_lod1').getSkin()).toBe(skin);
+    expect(find(finest, 'hull_lod1').getSkin()).toBeNull();
   });
 
   it('低级别用了新材质会报错', () => {

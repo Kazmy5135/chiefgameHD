@@ -54,7 +54,7 @@ function selectLevel({ bounds, levels, current }: LodGroup, matrix: Mat4, view: 
   const { camera, height, maxPixelError, isCut } = view;
   const scale = Math.max(...mat4.getScaling(matrix));
   const center = vec3.transformMat4([bounds[0], bounds[1], bounds[2]], matrix);
-  const toSurface = vec3.distance(center, [...Array.from(camera.position)]) - bounds[3] * scale;
+  const toSurface = vec3.distance(center, Array.from(camera.position)) - bounds[3] * scale;
   // 投影矩阵第二行是 1 / tan(半视角)
   const pixelsPerMeter = (height * camera.projection[5]) / (2 * Math.max(MIN_DISTANCE, toSurface));
   const pixelError = (level: number): number => levels[level].error * scale * pixelsPerMeter;

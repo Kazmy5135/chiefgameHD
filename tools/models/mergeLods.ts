@@ -19,11 +19,13 @@ export function mergeLods(document: Document, lods: readonly LodSource[]): void 
     copy: meshCopier(document),
   }));
 
+  const [skin] = document.getRoot().listSkins();
   for (const { nodes: extra } of coarser) {
     for (const [name, node] of extra) {
       if (nodes.has(name)) continue;
       // 只在远处出现的件，最细一级里没有它
       const placeholder = document.createNode(name).setMatrix(node.getWorldMatrix());
+      if (node.getSkin()) placeholder.setSkin(skin ?? null);
       document.getRoot().listScenes()[0].addChild(placeholder);
       nodes.set(name, placeholder);
     }
@@ -54,8 +56,7 @@ function attachLevel(
   { level, error, mesh }: { level: number; error: number; mesh: Mesh | null | undefined },
 ): void {
   const child = document.createNode(`${node.getName()}_lod${level}`).setExtras({ lod: { level, error } });
-  const [skin] = document.getRoot().listSkins();
-  if (mesh) child.setMesh(mesh).setSkin(node.getSkin() ?? skin ?? null);
+  if (mesh) child.setMesh(mesh).setSkin(node.getSkin());
   node.addChild(child);
 }
 
