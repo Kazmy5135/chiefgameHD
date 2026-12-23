@@ -96,8 +96,10 @@ fn addFogBanks(position: vec3f, medium: ptr<function, Medium>) {
     let flow = vec3f(0.0, fogBanks.items[i].rise * frame.time, 0.0);
     let noise = sampleShapeNoise((position - flow) / fogBanks.items[i].grain);
     let bite = fogBanks.items[i].breakup * (1.3 - noise.g * 1.2 - noise.a * 0.4);
-    let strands = mix(1.0, smoothstep(0.42, 0.82, noise.r * 0.7 + noise.g * 0.3), fogBanks.items[i].wisps);
-    let density = fogBanks.items[i].density * smoothstep(0.0, 0.6, inside - bite) * strands;
+    // 噪声取中间值的地方连成一条条弯丝，再让它一段有一段没有
+    let ridge = 1.0 - abs(noise.r * 2.0 - 1.0);
+    let strands = smoothstep(0.55, 0.98, ridge) * smoothstep(0.25, 0.7, noise.g);
+    let density = fogBanks.items[i].density * smoothstep(0.0, 0.6, inside - bite) * mix(1.0, strands, fogBanks.items[i].wisps);
     let scattering = fogBanks.items[i].color * density;
     (*medium).scattering += scattering;
     (*medium).ambientScattering += scattering * fogBanks.items[i].ambient;

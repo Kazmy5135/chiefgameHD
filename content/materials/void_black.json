@@ -1,0 +1,21 @@
+{
+  "model": "layered_metal",
+  "params": {
+    "baseColor": "#0A0B0D",
+    "roughness": 1,
+    "metallic": 1,
+    "toneRange": 0,
+    "roughnessRange": 0,
+    "reliefStrength": 0,
+    "cavityDepth": 0
+  },
+  "textures": {
+    "reliefMap": "materials/cast_iron.png",
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png",
+    "detailMap": "materials/orange_peel.png"
+  },
+  "average": {
+    "albedo": "#0A0B0D"
+  }
+}

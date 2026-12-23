@@ -1,0 +1,11 @@
+{
+  "kettle_crab": { "shell": "iron", "fat": "flesh", "belly": "flesh", "*": "horn" },
+  "roof_lamp": { "sac": "flesh", "*": "iron" },
+  "false_rivet": { "eye": "flesh", "*": "iron" },
+  "pipe_worm": { "ring_*": "flesh", "*": "iron" },
+  "false_eaves": { "roof": "iron", "leg_*": "wood", "*": "flesh" },
+  "rain_catcher": { "gullet": "flesh", "leg_*": "flesh", "*": "iron" },
+  "stoker": { "shoulder_*": "flesh", "leg_*": "horn", "*": "iron" },
+  "eaves_sovereign": { "eyes": "flesh", "arm_*": "plated", "*": "horn" },
+  "old_boiler": { "seam_*": "flesh", "hand_*": "flesh", "*": "iron" }
+}

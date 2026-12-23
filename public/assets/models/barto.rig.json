@@ -1,0 +1,343 @@
+{
+ "bones": [
+  {
+   "name": "root",
+   "parent": null
+  },
+  {
+   "name": "pelvis",
+   "parent": "root"
+  },
+  {
+   "name": "spine_1",
+   "parent": "pelvis"
+  },
+  {
+   "name": "spine_2",
+   "parent": "spine_1"
+  },
+  {
+   "name": "chest",
+   "parent": "spine_2"
+  },
+  {
+   "name": "neck",
+   "parent": "chest"
+  },
+  {
+   "name": "head",
+   "parent": "neck"
+  },
+  {
+   "name": "vest_front_l",
+   "parent": "pelvis"
+  },
+  {
+   "name": "vest_front_r",
+   "parent": "pelvis"
+  },
+  {
+   "name": "vest_side_l",
+   "parent": "pelvis"
+  },
+  {
+   "name": "vest_side_r",
+   "parent": "pelvis"
+  },
+  {
+   "name": "vest_back",
+   "parent": "pelvis"
+  },
+  {
+   "name": "clavicle_l",
+   "parent": "chest"
+  },
+  {
+   "name": "arm_l_upper",
+   "parent": "clavicle_l"
+  },
+  {
+   "name": "arm_l_fore",
+   "parent": "arm_l_upper"
+  },
+  {
+   "name": "arm_l_twist",
+   "parent": "arm_l_fore"
+  },
+  {
+   "name": "arm_l_hand",
+   "parent": "arm_l_fore"
+  },
+  {
+   "name": "fingers_l_1",
+   "parent": "arm_l_hand"
+  },
+  {
+   "name": "fingers_l_2",
+   "parent": "fingers_l_1"
+  },
+  {
+   "name": "fingers_l_3",
+   "parent": "fingers_l_2"
+  },
+  {
+   "name": "thumb_l_1",
+   "parent": "arm_l_hand"
+  },
+  {
+   "name": "thumb_l_2",
+   "parent": "thumb_l_1"
+  },
+  {
+   "name": "thumb_l_3",
+   "parent": "thumb_l_2"
+  },
+  {
+   "name": "leg_l_thigh",
+   "parent": "pelvis"
+  },
+  {
+   "name": "leg_l_shin",
+   "parent": "leg_l_thigh"
+  },
+  {
+   "name": "leg_l_boot",
+   "parent": "leg_l_shin"
+  },
+  {
+   "name": "leg_l_toe",
+   "parent": "leg_l_boot"
+  },
+  {
+   "name": "pouch_l",
+   "parent": "pelvis"
+  },
+  {
+   "name": "clavicle_r",
+   "parent": "chest"
+  },
+  {
+   "name": "arm_r_upper",
+   "parent": "clavicle_r"
+  },
+  {
+   "name": "arm_r_fore",
+   "parent": "arm_r_upper"
+  },
+  {
+   "name": "arm_r_twist",
+   "parent": "arm_r_fore"
+  },
+  {
+   "name": "arm_r_hand",
+   "parent": "arm_r_fore"
+  },
+  {
+   "name": "fingers_r_1",
+   "parent": "arm_r_hand"
+  },
+  {
+   "name": "fingers_r_2",
+   "parent": "fingers_r_1"
+  },
+  {
+   "name": "fingers_r_3",
+   "parent": "fingers_r_2"
+  },
+  {
+   "name": "thumb_r_1",
+   "parent": "arm_r_hand"
+  },
+  {
+   "name": "thumb_r_2",
+   "parent": "thumb_r_1"
+  },
+  {
+   "name": "thumb_r_3",
+   "parent": "thumb_r_2"
+  },
+  {
+   "name": "leg_r_thigh",
+   "parent": "pelvis"
+  },
+  {
+   "name": "leg_r_shin",
+   "parent": "leg_r_thigh"
+  },
+  {
+   "name": "leg_r_boot",
+   "parent": "leg_r_shin"
+  },
+  {
+   "name": "leg_r_toe",
+   "parent": "leg_r_boot"
+  },
+  {
+   "name": "pouch_r",
+   "parent": "pelvis"
+  },
+  {
+   "name": "jaw",
+   "parent": "head"
+  },
+  {
+   "name": "eye_l",
+   "parent": "head"
+  },
+  {
+   "name": "lid_l",
+   "parent": "head"
+  },
+  {
+   "name": "lidlow_l",
+   "parent": "head"
+  },
+  {
+   "name": "brow_l",
+   "parent": "head"
+  },
+  {
+   "name": "eye_r",
+   "parent": "head"
+  },
+  {
+   "name": "lid_r",
+   "parent": "head"
+  },
+  {
+   "name": "lidlow_r",
+   "parent": "head"
+  },
+  {
+   "name": "brow_r",
+   "parent": "head"
+  }
+ ],
+ "sockets": {
+  "grip_l": "arm_l_hand",
+  "sole_l": "leg_l_boot",
+  "ball_l": "leg_l_toe",
+  "grip_r": "arm_r_hand",
+  "sole_r": "leg_r_boot",
+  "ball_r": "leg_r_toe",
+  "carry": "chest",
+  "stow_hammer": "chest",
+  "stow_hook": "pelvis",
+  "back_box": "pelvis"
+ },
+ "clips": {
+  "barto_grip": 1.0
+ },
+ "forward": "+Z",
+ "up": "+Y",
+ "units": "m",
+ "rest": "两臂张开 45 度，胳膊手指伸直，掌心朝身体",
+ "axes": "+Y 指向下一节，+X 是铰链；肘、膝、手指弯曲绕 +X 转负角；躯干和头与世界同向，往前弯是正角",
+ "grip_radius": 0.022,
+ "grips": {
+  "fingers_l_1": [
+   -0.61379,
+   0.0,
+   0.0,
+   0.78947
+  ],
+  "fingers_l_2": [
+   -0.25777,
+   0.0,
+   0.0,
+   0.96621
+  ],
+  "fingers_l_3": [
+   -0.49868,
+   0.0,
+   0.0,
+   0.86679
+  ],
+  "thumb_l_1": [
+   -0.02133,
+   0.10209,
+   -0.45524,
+   0.88424
+  ],
+  "thumb_l_2": [
+   -0.4131,
+   0.0,
+   0.0,
+   0.91068
+  ],
+  "thumb_l_3": [
+   -0.19766,
+   0.0,
+   0.0,
+   0.98027
+  ],
+  "fingers_r_1": [
+   -0.61379,
+   0.0,
+   0.0,
+   0.78947
+  ],
+  "fingers_r_2": [
+   -0.25777,
+   0.0,
+   0.0,
+   0.96621
+  ],
+  "fingers_r_3": [
+   -0.49868,
+   0.0,
+   0.0,
+   0.86679
+  ],
+  "thumb_r_1": [
+   -0.02133,
+   -0.10209,
+   0.45524,
+   0.88424
+  ],
+  "thumb_r_2": [
+   -0.4131,
+   0.0,
+   0.0,
+   0.91068
+  ],
+  "thumb_r_3": [
+   -0.19766,
+   0.0,
+   0.0,
+   0.98027
+  ]
+ },
+ "twist": {
+  "arm_l_twist": {
+   "from": "arm_l_hand",
+   "amount": 0.5
+  },
+  "arm_r_twist": {
+   "from": "arm_r_hand",
+   "amount": 0.5
+  }
+ },
+ "ik": {
+  "arm_l": [
+   "arm_l_upper",
+   "arm_l_fore",
+   "arm_l_hand"
+  ],
+  "leg_l": [
+   "leg_l_thigh",
+   "leg_l_shin",
+   "leg_l_boot"
+  ],
+  "arm_r": [
+   "arm_r_upper",
+   "arm_r_fore",
+   "arm_r_hand"
+  ],
+  "leg_r": [
+   "leg_r_thigh",
+   "leg_r_shin",
+   "leg_r_boot"
+  ]
+ }
+}

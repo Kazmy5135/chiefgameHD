@@ -31,10 +31,10 @@ export type Sphere = ArrayLike<number>;
 export class Frustum {
   /** 一个平面四个数，挨着放。 */
   private readonly planes: Float32Array;
-  private readonly within: Sphere | undefined;
+  private readonly within: Float32Array | undefined;
 
   constructor(viewProjection: Mat4, within?: Sphere) {
-    this.within = within;
+    this.within = within && Float32Array.from(within);
     const m = mat4.transpose(viewProjection);
     const row = (i: number): Float32Array => m.subarray(i * 4, i * 4 + 4) as Float32Array;
     const [x, y, z, w] = [row(0), row(1), row(2), row(3)];
@@ -48,20 +48,25 @@ export class Frustum {
   }
 
   intersects(sphere: Sphere): boolean {
-    if (this.within && !overlaps(this.within, sphere)) return false;
-    // 一帧要算上万次，所以写成平铺的循环，不解构，也不套回调
-    const { planes } = this;
+    return this.intersectsAt(Float32Array.from(sphere), 0);
+  }
+
+  /** 包围球挨着放在一个数组里，查从 start 起的那一个。一帧要查几万次，所以写成平铺的循环。 */
+  intersectsAt(spheres: Float32Array, start: number): boolean {
+    const x = spheres[start];
+    const y = spheres[start + 1];
+    const z = spheres[start + 2];
+    const radius = spheres[start + 3];
+    const { planes, within } = this;
+    if (within) {
+      const reach = within[3] + radius;
+      if ((x - within[0]) ** 2 + (y - within[1]) ** 2 + (z - within[2]) ** 2 > reach * reach) return false;
+    }
     for (let i = 0; i < planes.length; i += 4) {
-      const distance =
-        planes[i] * sphere[0] + planes[i + 1] * sphere[1] + planes[i + 2] * sphere[2] + planes[i + 3];
-      if (distance < -sphere[3]) return false;
+      if (planes[i] * x + planes[i + 1] * y + planes[i + 2] * z + planes[i + 3] < -radius) return false;
     }
     return true;
   }
-}
-
-function overlaps(a: Sphere, b: Sphere): boolean {
-  return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 <= (a[3] + b[3]) ** 2;
 }
 
 export function lookAt(position: ArrayLike<number>, target: ArrayLike<number>): Mat4 {

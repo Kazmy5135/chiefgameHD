@@ -1,0 +1,8 @@
+{
+  "variantOf": {
+    "effect": "effects/hit_iron",
+    "scale": 1.4,
+    "time": 1.1,
+    "amount": 1.7
+  }
+}

@@ -5,10 +5,18 @@
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/math.wgsl"
 #include "plugins/lighting-gi/shaders/common/guide.wgsl"
+#include "plugins/lighting-gi/shaders/common/rest.wgsl"
 
-@group(1) @binding(0) var source: texture_2d<f32>;
-@group(1) @binding(1) var guide: texture_2d<f32>;
-@group(1) @binding(2) var output: texture_storage_2d<rgba16float, write>;
+struct Params {
+  // 歇着的格子不抹。写进历史的那一道要用：没有新光线还接着抹，接触阴影会越来越糊
+  // 见 rest.wgsl
+  rest: vec2f,
+}
+
+@group(1) @binding(0) var<uniform> params: Params;
+@group(1) @binding(1) var source: texture_2d<f32>;
+@group(1) @binding(2) var guide: texture_2d<f32>;
+@group(1) @binding(3) var output: texture_storage_2d<rgba16float, write>;
 
 // 模糊半径相对命中距离的比例，和下限（米）
 const REACH = 0.25;
@@ -20,6 +28,10 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   let centerColor = textureLoad(source, id.xy, 0);
   if (center.viewDepth <= 0.0) {
     textureStore(output, id.xy, vec4f(0.0));
+    return;
+  }
+  if (isResting(id.xy, center.historyLength, params.rest)) {
+    textureStore(output, id.xy, centerColor);
     return;
   }
   let position = tilePosition(id.xy, center.viewDepth);

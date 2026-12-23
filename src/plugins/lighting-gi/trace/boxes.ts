@@ -2,8 +2,10 @@
 type MutableBox = Float32Array | Float64Array;
 
 export function resetBox(box: MutableBox, at: number): void {
-  box.fill(Infinity, at, at + 3);
-  box.fill(-Infinity, at + 3, at + 6);
+  for (let axis = 0; axis < 3; axis++) {
+    box[at + axis] = Infinity;
+    box[at + axis + 3] = -Infinity;
+  }
 }
 
 /** 撑大 box[at…]，把 other[from…] 也包进来。 */

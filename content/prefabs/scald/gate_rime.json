@@ -1,0 +1,389 @@
+{
+  "children": [
+    {
+      "name": "rime_0",
+      "components": {
+        "Transform": {
+          "position": [-1.35, 0.12, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_1",
+      "components": {
+        "Transform": {
+          "position": [-1.38, 0.54, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_2",
+      "components": {
+        "Transform": {
+          "position": [-1.36, 0.96, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_3",
+      "components": {
+        "Transform": {
+          "position": [-1.37, 1.38, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_4",
+      "components": {
+        "Transform": {
+          "position": [-1.37, 1.82, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_5",
+      "components": {
+        "Transform": {
+          "position": [-1.36, 2.23, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_6",
+      "components": {
+        "Transform": {
+          "position": [1.38, 0.1, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_7",
+      "components": {
+        "Transform": {
+          "position": [1.36, 0.53, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_8",
+      "components": {
+        "Transform": {
+          "position": [1.37, 0.95, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_9",
+      "components": {
+        "Transform": {
+          "position": [1.35, 1.4, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_10",
+      "components": {
+        "Transform": {
+          "position": [1.38, 1.82, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_11",
+      "components": {
+        "Transform": {
+          "position": [1.36, 2.26, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_12",
+      "components": {
+        "Transform": {
+          "position": [-1.39, 2.66, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_13",
+      "components": {
+        "Transform": {
+          "position": [-0.98, 2.63, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_14",
+      "components": {
+        "Transform": {
+          "position": [-0.57, 2.63, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_15",
+      "components": {
+        "Transform": {
+          "position": [-0.17, 2.65, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_16",
+      "components": {
+        "Transform": {
+          "position": [0.21, 2.61, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_17",
+      "components": {
+        "Transform": {
+          "position": [0.6, 2.61, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_18",
+      "components": {
+        "Transform": {
+          "position": [0.98, 2.61, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_19",
+      "components": {
+        "Transform": {
+          "position": [1.38, 2.61, 0.19]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_20",
+      "components": {
+        "Transform": {
+          "position": [-0.93, 0.01, 0.34]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_21",
+      "components": {
+        "Transform": {
+          "position": [-0.48, 0, 0.34]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_22",
+      "components": {
+        "Transform": {
+          "position": [-0.04, -0.01, 0.34]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_23",
+      "components": {
+        "Transform": {
+          "position": [0.43, 0, 0.34]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "rime_24",
+      "components": {
+        "Transform": {
+          "position": [0.9, 0.04, 0.34]
+        },
+        "Emitter": {
+          "effect": "effects/gate_rime"
+        }
+      }
+    },
+    {
+      "name": "cold_leak_0",
+      "components": {
+        "Transform": {
+          "position": [-1.36, 0.75, 0.62]
+        },
+        "Light": {
+          "kind": "point",
+          "color": "#8fc0ff",
+          "intensity": 1,
+          "range": 1.5,
+          "radius": 0.05,
+          "specular": 0
+        }
+      }
+    },
+    {
+      "name": "cold_leak_1",
+      "components": {
+        "Transform": {
+          "position": [-1.36, 1.95, 0.62]
+        },
+        "Light": {
+          "kind": "point",
+          "color": "#8fc0ff",
+          "intensity": 1,
+          "range": 1.5,
+          "radius": 0.05,
+          "specular": 0
+        }
+      }
+    },
+    {
+      "name": "cold_leak_2",
+      "components": {
+        "Transform": {
+          "position": [1.36, 0.75, 0.62]
+        },
+        "Light": {
+          "kind": "point",
+          "color": "#8fc0ff",
+          "intensity": 1,
+          "range": 1.5,
+          "radius": 0.05,
+          "specular": 0
+        }
+      }
+    },
+    {
+      "name": "cold_leak_3",
+      "components": {
+        "Transform": {
+          "position": [1.36, 1.95, 0.62]
+        },
+        "Light": {
+          "kind": "point",
+          "color": "#8fc0ff",
+          "intensity": 1,
+          "range": 1.5,
+          "radius": 0.05,
+          "specular": 0
+        }
+      }
+    },
+    {
+      "name": "cold_leak_4",
+      "components": {
+        "Transform": {
+          "position": [-0.55, 2.7, 0.62]
+        },
+        "Light": {
+          "kind": "point",
+          "color": "#8fc0ff",
+          "intensity": 1,
+          "range": 1.5,
+          "radius": 0.05,
+          "specular": 0
+        }
+      }
+    },
+    {
+      "name": "cold_leak_5",
+      "components": {
+        "Transform": {
+          "position": [0.55, 2.7, 0.62]
+        },
+        "Light": {
+          "kind": "point",
+          "color": "#8fc0ff",
+          "intensity": 1,
+          "range": 1.5,
+          "radius": 0.05,
+          "specular": 0
+        }
+      }
+    },
+    {
+      "name": "cold_mist",
+      "components": {
+        "Transform": {
+          "position": [0, 1.2, -0.7]
+        },
+        "FogBank": {
+          "size": [2.5, 2.4, 1.1],
+          "density": 0.5,
+          "ambient": 0,
+          "color": "#8fb8e8"
+        }
+      }
+    }
+  ]
+}

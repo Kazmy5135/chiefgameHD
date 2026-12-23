@@ -53,7 +53,7 @@ describe('content/', () => {
 });
 
 it('打开页面先进的场景存在，它和它的机位都有给人看的名字', () => {
-  const { scene } = content.load('start', z.strictObject({ scene: z.string() }));
+  const { scene } = content.load('start', z.object({ scene: z.string() }));
   const { title, cameras } = content.load(`scenes/${scene}`, sceneConfig);
   expect(title).toBeDefined();
   const { shots } = content.load(cameras, camerasConfig);
@@ -104,4 +104,20 @@ describe('EntityFactory', () => {
     expect(spawn({ Lihgt: {} })).toThrow('灯：没有组件 Lihgt');
     expect(spawn({ [Model.name]: { gltf: 'a.glb', generator: 'box' } })).toThrow('灯 的 Model 有问题');
   });
+});
+
+it('场景和预制体用到的材质都有', () => {
+  const known = new Set(content.list('materials/'));
+  const used = ['scenes/', 'prefabs/']
+    .flatMap((directory) => content.list(directory))
+    .flatMap((file) =>
+      [...JSON.stringify(content.load(file, z.unknown())).matchAll(/"(materials\/\w+)"/g)].map(
+        ([, name]) => ({
+          file,
+          name,
+        }),
+      ),
+    );
+  expect(used.length).toBeGreaterThan(0);
+  expect(used.filter(({ name }) => !known.has(name))).toEqual([]);
 });

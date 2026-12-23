@@ -1,0 +1,28 @@
+# 门框：外 3.2 x 2.95，净口 2.4 x 2.45。整件铸铁，前面一圈法兰压封条，外沿一圈凸棱，两脚用角铁撑在台面上
+frame_body = extrude2d(cut4(-1.60, -0.02, 1.60, 2.95, 0.05), -0.22, 0.19, holes=[cut4(-1.20, 0.02, 1.20, 2.45, 0.05)]) | bevel(sharp, 0.014) | mat("iron_cast")
+frame_flange = extrude2d(cut4(-1.40, -0.015, 1.40, 2.65, 0.06), 0.175, 0.235, holes=[cut4(-1.225, 0.02, 1.225, 2.43, 0.06)]) | bevel(sharp, 0.010) | mat("iron_cast")
+frame_rib = extrude2d([(-1.605, -0.02), (-1.505, -0.02), (-1.505, 2.85), (1.505, 2.85), (1.505, -0.02), (1.605, -0.02), (1.605, 2.955), (-1.605, 2.955)], 0.16, 0.232) | bevel(sharp, 0.012) | mat("iron_cast")
+frame_rivet = inst(rv(0.027) | mat("iron_cast"), at=[(1.452*(2*(i % 2) - 1), 0.22 + 0.30*(i // 2), 0.19) for i in range(16)] + [(-1.26 + 0.28*i, 2.75, 0.19) for i in range(10)], name="frame_rivet")
+def foot(s) = extrude2d([(1.59*s, 0), (1.59*s, 0.40), (1.65*s, 0.40), (1.86*s, 0.055), (1.86*s, 0)], -0.17, 0.14) | bevel(sharp, 0.010)
+frame_foot = foot(1) | add(foot(-1)) | mat("iron_cast")
+foot_bolt = inst(bolt(0.030, 0.045) | rot(-90, 0, 0) | mat("iron_cast"), at=[(1.80, 0.09, -0.09), (1.80, 0.09, 0.06), (-1.80, 0.09, -0.09), (-1.80, 0.09, 0.06)], name="foot_bolt")
+# 铰链座：上下各一对耳朵夹住门上的套筒，一根销子穿过
+def seat(y) = box(0.215, 0.085, 0.27, at=(1.405, y + 0.145, 0.315)) | bevel(sharp, 0.012) | add(box(0.215, 0.085, 0.27, at=(1.405, y - 0.145, 0.315)) | bevel(sharp, 0.012)) | add(cyl(0.040, 0.44, segs=10 + HI*16, axis="y", at=(1.30, y, 0.37)))
+frame_seat = seat(0.55) | add(seat(2.06)) | mat("iron_cast")
+# 左边三只锁座
+def keep(y) = box(0.115, 0.19, 0.20, at=(-1.395, y, 0.30)) | bevel(sharp, 0.014)
+frame_keep = keep(0.62) | add(keep(1.15)) | add(keep(1.98)) | mat("iron_cast")
+# 右边外侧的冷媒管：一去一回，上头打个弯
+_pc = [(1.70, 0.42, -0.10), (1.70, 1.2, -0.10), (1.70, 2.0, -0.10), (1.70, 2.56, -0.10)] + [(1.70, 2.56 + 0.10*sin(pi*i/8), -0.10*cos(pi*i/8)) for i in range(1, 8)] + [(1.70, 2.56, 0.10), (1.70, 2.0, 0.10), (1.70, 1.2, 0.10), (1.70, 0.42, 0.10)]
+cold_pipe = sweep(ngon(0.036, 8 + HI*16), _pc) | mat("iron_cast")
+pipe_clip = [box(0.13, 0.055, 0.30, at=(1.665, y, 0)) | bevel(sharp, 0.010) for y in [0.75, 1.55, 2.35]] | mat("iron_cast")
+# 挂秤的扁铁臂：从门框左边伸出去，头上一只环
+scale_arm = box(0.62, 0.095, 0.075, at=(-1.90, 2.86, 0.10)) | bevel(sharp, 0.010) | add(box(0.055, 0.74, 0.20, at=(-1.625, 2.555, 0.10)) | bevel(sharp, 0.010)) | mat("iron_cast")
+scale_brace = sweep(rrect(0.022, 0.032, 0.2), [(-1.635, 2.27, 0.10), (-1.74, 2.33, 0.10), (-1.86, 2.46, 0.10), (-1.95, 2.62, 0.10), (-1.985, 2.82, 0.10)]) | subsurf(L - 1) | mat("iron_cast")
+arm_bolt = inst(bolt(0.024, 0.026) | rot(0, -90, 0) | mat("iron_cast"), at=[(-1.652, 2.25 + 0.0*i, 0.045 + 0.11*i) for i in range(2)] + [(-1.652, 2.72, 0.045 + 0.11*i) for i in range(2)], name="arm_bolt")
+scale_ring = torus(0.040, 0.013, segs=14 + HI*18, rings=6 + HI*6) | rot(0, 90, 0) | move(-2.10, 2.785, 0.10) | mat("iron_cast")
+# 门框两边补到棚柱的铁板：竖着三块搭着，钉两道横带。左右各一片，柱子内边在 x = 2.68
+def side(s) = box(0.40, 2.94, 0.018, at=(1.78*s, 1.46, -0.185)) | bevel(sharp, 0.005) | add(box(0.40, 2.90, 0.018, at=(2.14*s, 1.45, -0.170)) | bevel(sharp, 0.005)) | add(box(0.40, 2.94, 0.018, at=(2.47*s, 1.46, -0.186)) | bevel(sharp, 0.005))
+side_plate = side(1) | add(side(-1)) | mat("iron_plate")
+side_band = [box(1.08, 0.10, 0.024, at=(s*2.13, y, -0.150)) | bevel(sharp, 0.007) for (s, y) in [(1, 0.35), (1, 1.50), (1, 2.62), (-1, 0.35), (-1, 1.50), (-1, 2.62)]] | mat("iron_cast")
+side_rivet = inst(rv(0.022) | mat("iron_cast"), at=[((1 - 2*(i // 18))*(1.72 + 0.164*(i % 6)), 0.35 + 1.15*((i // 6) % 3) - 0.03*((i // 6) % 3 // 2), -0.139) for i in range(36)], name="side_rivet")

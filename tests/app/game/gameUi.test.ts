@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import type { Good, Settlement, SkyState } from '#game';
 import { Settings } from '../../../src/game/settings.ts';
 import { pressureOf } from '../../../src/app/ui/game/gauge.ts';
@@ -7,7 +8,8 @@ import { clockTime, money, qualityName, uiText } from '../../../src/app/ui/game/
 import { bearing } from '../../../src/app/ui/game/waymark.ts';
 import { readContent } from '../../../tools/lib/content.ts';
 
-const text = readContent().load('ui/scald_eaves', uiText);
+const content = readContent();
+const text = content.load('ui/scald_eaves', uiText);
 const good = (kind: string, price: number, quality = 1): Good => ({ kind, price, quality, isHeavy: false });
 
 describe('天气表', () => {
@@ -90,4 +92,15 @@ it('设置记在本机，被人改坏了就用默认的', () => {
   expect(new Settings(storage)).toMatchObject({ volume: 0.8, quality: 'high' });
   store.set('chiefgame.settings', '{坏的');
   expect(new Settings(storage).sensitivity).toBe(1);
+});
+
+it('关卡和货单里用到的编号都有中文', () => {
+  const tables = { objective: text.objectives, line: text.lines, tip: text.tips, good: text.meats };
+  const used = content
+    .list('play/')
+    .flatMap((file) => [
+      ...JSON.stringify(content.load(file, z.unknown())).matchAll(/"(objective|line|tip|good)":"(\w+)"/g),
+    ]);
+  const missing = used.filter(([, kind, id]) => !(id in tables[kind as keyof typeof tables]));
+  expect(missing.map(([, kind, id]) => `${kind} ${id}`)).toEqual([]);
 });
