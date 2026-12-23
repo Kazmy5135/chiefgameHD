@@ -1,4 +1,4 @@
-import { defineComponent, findGround, type World } from '#engine';
+import { defineComponent, findGround, type Levels, type World } from '#engine';
 import { vec3 } from 'wgpu-matrix';
 import { z } from 'zod';
 
@@ -23,12 +23,15 @@ export interface FootingPoint {
   readonly matrix: Float32Array;
 }
 
-/** 某点脚下的面。下面没有能站的，或者站的地方淹在水里，就是水面。 */
-export function footingUnder(world: World, position: readonly number[], waterLevel: number): FootingPoint {
+/** 某点脚下的面。站的地方淹在水里就是水面；下面没有能站的，有水是水面，没水是最低处的泥地。 */
+export function footingUnder(world: World, position: readonly number[], levels: Levels): FootingPoint {
   const [x, , z] = position;
   const ground = findGround(world, position);
-  if (!ground || ground.height < waterLevel + SUBMERGED) {
-    return { material: 'water', matrix: standing(x, waterLevel, z, [0, 1, 0]) };
+  if (levels.hasWater && (!ground || ground.height < levels.water + SUBMERGED)) {
+    return { material: 'water', matrix: standing(x, levels.water, z, [0, 1, 0]) };
+  }
+  if (!ground) {
+    return { material: 'mud', matrix: standing(x, levels.lowestGround, z, [0, 1, 0]) };
   }
   const material = world.get(ground.entity, Footing)?.material ?? 'wood';
   return { material, matrix: standing(x, ground.height, z, ground.normal) };
