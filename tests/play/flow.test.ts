@@ -90,11 +90,13 @@ describe('一局的头和尾', () => {
     play.start();
     const { boss } = play.session['parts']!;
     Object.defineProperty(boss, 'current', { value: 'drag' });
+    const { hook } = play.session['parts']!;
+    Object.defineProperty(hook, 'latched', { value: { isBoss: true } });
     const [east, west] = boss.anchors.map(({ position }) => position);
     const pointedFrom = (x: number, z: number): unknown => {
       play.teleport(x, z);
       play.run(0.05);
-      expect(play.state.objective).toBe('drag_king');
+      expect(play.state.objective).toBe('wind_king');
       return play.state.waypoint;
     };
     expect(pointedFrom(west[0] + 3, west[2])).toEqual(west);

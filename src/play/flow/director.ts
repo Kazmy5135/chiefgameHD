@@ -1,5 +1,6 @@
 import type { Position } from '#game';
 import { type Condition, isInZone, type LevelConfig } from '../config/level.ts';
+import type { Hook } from '../combat/hook.ts';
 import type { Wounds } from '../hunter/wounds.ts';
 import { planar } from '../math.ts';
 import type { Run } from '../run.ts';
@@ -7,11 +8,13 @@ import type { Sky } from '../scene/sky.ts';
 import type { Anchor, BossFight } from './bossFight.ts';
 import type { Cargo } from './cargo.ts';
 import type { Interactions } from './interactions.ts';
+import { Nudge } from './nudge.ts';
 
 type Objective = LevelConfig['objectives'][number];
 
 export interface DirectorParts {
   readonly boss: BossFight;
+  readonly hook: Hook;
   readonly cargo: Cargo;
   readonly wounds: Wounds;
   readonly sky: Sky;
@@ -33,6 +36,7 @@ export class Director {
   private readonly said = new Set<number>();
   private objective: Objective;
   private anchor: Anchor;
+  private readonly nudge: Nudge;
 
   constructor(run: Run, parts: DirectorParts) {
     this.run = run;
@@ -41,6 +45,7 @@ export class Director {
     [this.checkpoint] = run.level.checkpoints;
     this.objective = run.level.objectives[run.level.objectives.length - 1];
     [this.anchor] = parts.boss.anchors;
+    this.nudge = new Nudge(run.level.nudge);
   }
 
   get stage(): string {
@@ -78,6 +83,23 @@ export class Director {
       if (line !== undefined) emit({ type: 'line', id: line });
       if (tip !== undefined) emit({ type: 'tip', id: tip });
     });
+    this.remind(dt);
+  }
+
+  /** 卡住了就把该干什么说得更直白。 */
+  private remind(dt: number): void {
+    const { boss, cargo, sky, wounds } = this.parts;
+    const { limbs, cable, health = 0 } = boss.state ?? {};
+    const situation = {
+      objective: this.current,
+      // 打掉几百血算一步，磨一下不算
+      progress: [limbs?.severed, cable?.turns, Math.ceil(health / 300), cargo.packed.length].join('/'),
+      position: this.run.body.position,
+      waypoint: this.waypoint,
+      isWaiting: wounds.isDown || (sky.isRaining && wounds.isSheltered && !boss.isFighting),
+    };
+    const { nudge } = this.objective;
+    if (this.nudge.update(situation, dt) && nudge !== undefined) this.run.emit({ type: 'line', id: nudge });
   }
 
   /** 倒一次：扣时间，记一笔。打着 Boss 倒的，回到它跟前的屋檐，不用从头跑过来。 */
@@ -108,7 +130,7 @@ export class Director {
   }
 
   private holds(when: Condition): boolean {
-    return this.holdsForPlace(when) && this.holdsForThings(when);
+    return this.holdsForPlace(when) && this.holdsForThings(when) && this.holdsForBoss(when);
   }
 
   private holdsForPlace({
@@ -138,17 +160,23 @@ export class Director {
     );
   }
 
-  private holdsForThings({ carrying, dropped, wasLifted, boss, near, canCarve }: Condition): boolean {
+  private holdsForBoss({ boss, hooked }: Condition): boolean {
+    const { current } = this.parts.boss;
+    return (
+      (boss === undefined || (current !== undefined && boss.includes(current))) &&
+      (hooked === undefined || (this.parts.hook.latched?.isBoss === true) === hooked)
+    );
+  }
+
+  private holdsForThings({ carrying, dropped, wasLifted, near, canCarve }: Condition): boolean {
     const { parts } = this;
     const { cargo } = parts;
-    const stage = parts.boss.current;
     return (
       (carrying === undefined || cargo.carried?.kind === carrying) &&
       (dropped === undefined ||
         cargo.dropped.some(
           ({ meat }) => meat.kind === dropped && (wasLifted === undefined || meat.wasLifted === wasLifted),
         )) &&
-      (boss === undefined || (stage !== undefined && boss.includes(stage))) &&
       (near === undefined || this.isNear(near)) &&
       (canCarve === undefined || parts.interactions.canCarve() === canCarve)
     );
