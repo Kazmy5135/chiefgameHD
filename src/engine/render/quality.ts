@@ -14,6 +14,8 @@ export interface EngineQuality {
   readonly localShadowSize: number;
   /** 局部灯阴影的总层数：聚光灯占 1 层，点光占 6 层。 */
   readonly localShadowLayers: number;
+  /** 天空贴图的边长，像素；要是 64 的倍数。 */
+  readonly skyMapSize: number;
   /** 贴图最长边，像素；更大的丢掉最大的几级。 */
   readonly maxTextureSize: number;
   /** 常驻贴图一共能占多少显存，MB。超了会警告，pnpm check 会失败。 */
@@ -31,6 +33,7 @@ export const ENGINE_QUALITY: PerTier<EngineQuality> = {
     shadowSamples: 4,
     localShadowSize: 256,
     localShadowLayers: 6,
+    skyMapSize: 768,
     maxTextureSize: 1024,
     textureBudget: 384,
     warmupFrames: 16,
@@ -42,6 +45,7 @@ export const ENGINE_QUALITY: PerTier<EngineQuality> = {
     shadowSamples: 8,
     localShadowSize: 512,
     localShadowLayers: 12,
+    skyMapSize: 1024,
     maxTextureSize: 2048,
     textureBudget: 768,
     warmupFrames: 24,
@@ -53,6 +57,7 @@ export const ENGINE_QUALITY: PerTier<EngineQuality> = {
     shadowSamples: 12,
     localShadowSize: 512,
     localShadowLayers: 24,
+    skyMapSize: 1536,
     maxTextureSize: 2048,
     textureBudget: 1024,
     warmupFrames: 32,
@@ -64,6 +69,7 @@ export const ENGINE_QUALITY: PerTier<EngineQuality> = {
     shadowSamples: 32,
     localShadowSize: 1024,
     localShadowLayers: 24,
+    skyMapSize: 2048,
     maxTextureSize: 4096,
     textureBudget: 2048,
     warmupFrames: 64,

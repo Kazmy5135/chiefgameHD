@@ -1,5 +1,5 @@
-import { findGround, WorldMatrix, type Engine } from '#engine';
-import { isSolid, PlayerStart } from '../../plugins/world/index.ts';
+import { findGround, isSolid, WorldMatrix, type Engine } from '#engine';
+import { PlayerStart } from '../../plugins/world/index.ts';
 import { directionOf, gazeBetween, turnGaze, type Gaze } from './gaze.ts';
 import { isIdle, type MoveIntent, type ViewInput } from './input.ts';
 import { Walker, type Terrain } from './walker.ts';
