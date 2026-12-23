@@ -1,12 +1,22 @@
-import type { BuiltGeometry } from './geometryBuild.ts';
+import { buildGeometry, type BuiltGeometry } from './geometryBuild.ts';
 import type { BuildRequest, BuildResponse } from './geometryWorker.ts';
-import type { GeometryOptions, SourceModel, SourceNode } from './modelGeometry.ts';
+import { geometryReady, type GeometryOptions, type SourceModel, type SourceNode } from './modelGeometry.ts';
 
-/** 谁来给模型建底层树。测试里直接当场算。 */
+/** 谁来给模型建底层树。 */
 export type BuildGeometry = (model: SourceModel, options: GeometryOptions) => Promise<BuiltGeometry>;
 
 /** 同时开几个 Worker。几何要复制一份过去，开多了占内存，也抢主线程的核。 */
 const WORKERS = 3;
+
+/** 网页里交给 Worker；Node 里（软件渲染、单元测试）没有 Worker，当场建。 */
+export function createGeometryBuilder(): BuildGeometry {
+  return typeof Worker === 'undefined' ? buildHere : new GeometryWorkers().build;
+}
+
+async function buildHere(model: SourceModel, options: GeometryOptions): Promise<BuiltGeometry> {
+  await geometryReady;
+  return buildGeometry(model, options);
+}
 
 interface Job {
   readonly resolve: (geometry: BuiltGeometry) => void;
@@ -19,7 +29,7 @@ interface Lane {
 }
 
 /** 把建树放到主线程之外，载入时页面不卡。第一次用到才开 Worker。 */
-export class GeometryWorkers {
+class GeometryWorkers {
   private readonly lanes: Lane[] = [];
   private nextId = 0;
 

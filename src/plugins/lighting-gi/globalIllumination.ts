@@ -4,7 +4,7 @@ import { addAmbientOcclusion } from './occlusion/ambientOcclusion.ts';
 import { ProbeVolume } from './probes/probeVolume.ts';
 import type { LightingGiQuality } from './quality.ts';
 import { Reflections } from './reflections/reflections.ts';
-import { GeometryWorkers } from './trace/geometryWorkers.ts';
+import { createGeometryBuilder } from './trace/geometryWorkers.ts';
 import { SceneBuffers } from './trace/sceneBuffers.ts';
 import type { TraceSource } from './trace/traceSource.ts';
 
@@ -15,7 +15,7 @@ export class GlobalIllumination implements RenderFeature {
   private readonly quality: LightingGiQuality;
   private readonly device: GPUDevice;
   private readonly source: TraceSource;
-  private readonly workers = new GeometryWorkers();
+  private readonly buildGeometry = createGeometryBuilder();
   private scene: SceneBuffers;
   private readonly probes: ProbeVolume;
   private readonly gather: DiffuseGather | undefined;
@@ -45,7 +45,7 @@ export class GlobalIllumination implements RenderFeature {
   }
 
   private createScene(): SceneBuffers {
-    return new SceneBuffers(this.device, this.quality, this.workers.build);
+    return new SceneBuffers(this.device, this.quality, this.buildGeometry);
   }
 
   private addPasses(graph: RenderGraph, frame: FrameContext): void {
