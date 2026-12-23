@@ -35,6 +35,7 @@ export class HingeChain {
   readonly angles: Float64Array;
   private readonly hinges: readonly Hinge[];
   private readonly preferredTip: number;
+  private wantedTip: number;
   private readonly jointU: Float64Array;
   private readonly jointV: Float64Array;
   private readonly step: Float64Array;
@@ -46,6 +47,7 @@ export class HingeChain {
   constructor(hinges: readonly Hinge[], preferredTip: number) {
     this.hinges = hinges;
     this.preferredTip = preferredTip;
+    this.wantedTip = preferredTip;
     const count = hinges.length;
     this.flex = Float64Array.from(hinges, ({ bindAngle, min, max }, i) =>
       clamp(i === 0 ? bindAngle : hinges[i - 1].bindAngle - bindAngle, min, max),
@@ -74,8 +76,9 @@ export class HingeChain {
     });
   }
 
-  /** 返回末端离目标还差多少米。 */
-  solve(u: number, v: number): number {
+  /** 返回末端离目标还差多少米。curl 是末节这会儿比平常的朝向再往下扣多少，弧度。 */
+  solve(u: number, v: number, curl = 0): number {
+    this.wantedTip = this.preferredTip - curl;
     let error = this.distance(u, v);
     for (let i = 0; i < ITERATIONS; i++) {
       const relax = i < RELAX_ITERATIONS;
@@ -128,7 +131,7 @@ export class HingeChain {
     const [tipU, tipV] = this.tip;
     let errorU = u - tipU;
     let errorV = v - tipV;
-    const tipError = this.angles[count - 1] - this.preferredTip;
+    const tipError = this.angles[count - 1] - this.wantedTip;
     let uu = DAMPING;
     let uv = 0;
     let vv = DAMPING;

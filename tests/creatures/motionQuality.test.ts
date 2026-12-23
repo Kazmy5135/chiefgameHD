@@ -5,8 +5,17 @@ import { quat, type Quat, type Vec3, vec3 } from '../../src/plugins/creatures/ma
 import { HOME, SCENES } from '../../tools/creatures/scenes.ts';
 import { Stage } from '../../tools/creatures/stage.ts';
 
-const WALKERS = ['kettle_crab', 'false_rivet', 'stoker', 'false_eaves', 'rain_catcher', 'old_boiler'];
-const CREATURES = [...WALKERS, ...Object.keys(HOME)];
+const WALKERS = [
+  'kettle_crab',
+  'false_rivet',
+  'stoker',
+  'false_eaves',
+  'rain_catcher',
+  'old_boiler',
+  'roof_lamp',
+  'pipe_worm',
+];
+const CREATURES = [...new Set([...WALKERS, ...Object.keys(HOME)])];
 /** 设计稿：滑步不超过 2 厘米。 */
 const SLIDE_LIMIT = 0.02;
 /** 任何骨头一步之内转的角度，度。相当于每秒 40 多圈，再快就是跳帧。 */

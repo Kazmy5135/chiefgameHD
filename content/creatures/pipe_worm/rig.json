@@ -1,0 +1,271 @@
+{
+  "springs": {
+    "default": {
+      "frequency": 5,
+      "damping": 0.8
+    },
+    "body": {
+      "frequency": 4.2,
+      "damping": 0.62,
+      "response": 0.4
+    },
+    "petal": {
+      "frequency": 7,
+      "damping": 0.5,
+      "response": 0.5
+    },
+    "spine": {
+      "frequency": 5,
+      "damping": 0.55,
+      "response": 0.5
+    }
+  },
+  "dofs": {
+    "front_petal_1.open": {
+      "bone": "front_petal_1",
+      "rotate": [0.0, 1.0, 0],
+      "range": [0, 75],
+      "spring": "petal"
+    },
+    "front_petal_2.open": {
+      "bone": "front_petal_2",
+      "rotate": [-0.866, 0.5, 0],
+      "range": [0, 75],
+      "spring": "petal"
+    },
+    "front_petal_3.open": {
+      "bone": "front_petal_3",
+      "rotate": [-0.866, -0.5, 0],
+      "range": [0, 75],
+      "spring": "petal"
+    },
+    "front_petal_4.open": {
+      "bone": "front_petal_4",
+      "rotate": [0.0, -1.0, 0],
+      "range": [0, 75],
+      "spring": "petal"
+    },
+    "front_petal_5.open": {
+      "bone": "front_petal_5",
+      "rotate": [0.866, -0.5, 0],
+      "range": [0, 75],
+      "spring": "petal"
+    },
+    "front_petal_6.open": {
+      "bone": "front_petal_6",
+      "rotate": [0.866, 0.5, 0],
+      "range": [0, 75],
+      "spring": "petal"
+    },
+    "back_petal_1.open": {
+      "bone": "back_petal_1",
+      "rotate": [0.0, -1.0, 0],
+      "range": [0, 75],
+      "spring": "petal"
+    },
+    "back_petal_2.open": {
+      "bone": "back_petal_2",
+      "rotate": [0.866, -0.5, 0],
+      "range": [0, 75],
+      "spring": "petal"
+    },
+    "back_petal_3.open": {
+      "bone": "back_petal_3",
+      "rotate": [0.866, 0.5, 0],
+      "range": [0, 75],
+      "spring": "petal"
+    },
+    "back_petal_4.open": {
+      "bone": "back_petal_4",
+      "rotate": [0.0, 1.0, 0],
+      "range": [0, 75],
+      "spring": "petal"
+    },
+    "back_petal_5.open": {
+      "bone": "back_petal_5",
+      "rotate": [-0.866, 0.5, 0],
+      "range": [0, 75],
+      "spring": "petal"
+    },
+    "back_petal_6.open": {
+      "bone": "back_petal_6",
+      "rotate": [-0.866, -0.5, 0],
+      "range": [0, 75],
+      "spring": "petal"
+    }
+  },
+  "params": {
+    "spine.stiff": {
+      "range": [0, 1],
+      "spring": "spine"
+    },
+    "spine.gap": {
+      "range": [0, 1.2],
+      "spring": "spine"
+    },
+    "spine.slide": {
+      "range": [-0.6, 1.6],
+      "spring": "spine"
+    },
+    "spine.lift": {
+      "range": [-0.1, 0.4],
+      "spring": "spine"
+    }
+  },
+  "legTypes": {
+    "default": {
+      "swivel": [-60, 60],
+      "hinges": [
+        [-70, 70],
+        [0, 150]
+      ],
+      "tipAngle": -82
+    }
+  },
+  "legs": {
+    "leg_l1": {
+      "swivel": "leg_l1_upper",
+      "hinges": ["leg_l1_upper", "leg_l1_lower"],
+      "foot": "leg_l1_foot",
+      "phase": 0.0
+    },
+    "leg_r1": {
+      "swivel": "leg_r1_upper",
+      "hinges": ["leg_r1_upper", "leg_r1_lower"],
+      "foot": "leg_r1_foot",
+      "phase": 0.08
+    },
+    "leg_l2": {
+      "swivel": "leg_l2_upper",
+      "hinges": ["leg_l2_upper", "leg_l2_lower"],
+      "foot": "leg_l2_foot",
+      "phase": 0.83
+    },
+    "leg_r2": {
+      "swivel": "leg_r2_upper",
+      "hinges": ["leg_r2_upper", "leg_r2_lower"],
+      "foot": "leg_r2_foot",
+      "phase": 0.91
+    },
+    "leg_l3": {
+      "swivel": "leg_l3_upper",
+      "hinges": ["leg_l3_upper", "leg_l3_lower"],
+      "foot": "leg_l3_foot",
+      "phase": 0.66
+    },
+    "leg_r3": {
+      "swivel": "leg_r3_upper",
+      "hinges": ["leg_r3_upper", "leg_r3_lower"],
+      "foot": "leg_r3_foot",
+      "phase": 0.74
+    },
+    "leg_l4": {
+      "swivel": "leg_l4_upper",
+      "hinges": ["leg_l4_upper", "leg_l4_lower"],
+      "foot": "leg_l4_foot",
+      "phase": 0.49
+    },
+    "leg_r4": {
+      "swivel": "leg_r4_upper",
+      "hinges": ["leg_r4_upper", "leg_r4_lower"],
+      "foot": "leg_r4_foot",
+      "phase": 0.57
+    },
+    "leg_l5": {
+      "swivel": "leg_l5_upper",
+      "hinges": ["leg_l5_upper", "leg_l5_lower"],
+      "foot": "leg_l5_foot",
+      "phase": 0.32
+    },
+    "leg_r5": {
+      "swivel": "leg_r5_upper",
+      "hinges": ["leg_r5_upper", "leg_r5_lower"],
+      "foot": "leg_r5_foot",
+      "phase": 0.4
+    },
+    "leg_l6": {
+      "swivel": "leg_l6_upper",
+      "hinges": ["leg_l6_upper", "leg_l6_lower"],
+      "foot": "leg_l6_foot",
+      "phase": 0.15
+    },
+    "leg_r6": {
+      "swivel": "leg_r6_upper",
+      "hinges": ["leg_r6_upper", "leg_r6_lower"],
+      "foot": "leg_r6_foot",
+      "phase": 0.23
+    },
+    "leg_l7": {
+      "swivel": "leg_l7_upper",
+      "hinges": ["leg_l7_upper", "leg_l7_lower"],
+      "foot": "leg_l7_foot",
+      "phase": 0.98
+    },
+    "leg_r7": {
+      "swivel": "leg_r7_upper",
+      "hinges": ["leg_r7_upper", "leg_r7_lower"],
+      "foot": "leg_r7_foot",
+      "phase": 0.06
+    },
+    "leg_l8": {
+      "swivel": "leg_l8_upper",
+      "hinges": ["leg_l8_upper", "leg_l8_lower"],
+      "foot": "leg_l8_foot",
+      "phase": 0.81
+    },
+    "leg_r8": {
+      "swivel": "leg_r8_upper",
+      "hinges": ["leg_r8_upper", "leg_r8_lower"],
+      "foot": "leg_r8_foot",
+      "phase": 0.89
+    },
+    "leg_l9": {
+      "swivel": "leg_l9_upper",
+      "hinges": ["leg_l9_upper", "leg_l9_lower"],
+      "foot": "leg_l9_foot",
+      "phase": 0.64
+    },
+    "leg_r9": {
+      "swivel": "leg_r9_upper",
+      "hinges": ["leg_r9_upper", "leg_r9_lower"],
+      "foot": "leg_r9_foot",
+      "phase": 0.72
+    }
+  },
+  "tentacles": {
+    "front": {
+      "bones": "front",
+      "count": 5,
+      "lag": 0.02,
+      "stiffness": [9, 7],
+      "damping": 0.7,
+      "drag": 0.6,
+      "maxBend": [55, 55],
+      "radius": [0.125, 0.125],
+      "spring": "body",
+      "coil": 3,
+      "post": 0.17,
+      "wave": {
+        "period": [1.6, 2.6],
+        "count": 0.9
+      }
+    },
+    "back": {
+      "bones": "back",
+      "count": 5,
+      "lag": 0.02,
+      "stiffness": [9, 7],
+      "damping": 0.7,
+      "drag": 0.6,
+      "maxBend": [55, 55],
+      "radius": [0.125, 0.125],
+      "spring": "body",
+      "coil": 3,
+      "post": 0.17,
+      "wave": {
+        "period": [1.6, 2.6],
+        "count": 0.9
+      }
+    }
+  }
+}

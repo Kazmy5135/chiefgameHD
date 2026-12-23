@@ -55,6 +55,8 @@ const LEG: readonly Channel[] = [
   { name: 'out', min: -3, max: 3, rest: 0, spring: 'default' },
   { name: 'up', min: -3, max: 3, rest: 0, spring: 'default' },
   { name: 'along', min: -3, max: 3, rest: 0, spring: 'default' },
+  /** 离地时末节比 tipAngle 再往下、往里扣多少度。 */
+  { name: 'curl', min: -180, max: 180, rest: 0, spring: 'default' },
   /** 离地时乱蹬的幅度，米。 */
   { name: 'flail', min: 0, max: 2, rest: 0, spring: 'default' },
 ];

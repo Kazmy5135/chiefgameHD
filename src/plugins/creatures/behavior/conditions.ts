@@ -101,6 +101,10 @@ const CONDITIONS: Readonly<Record<string, PartType<Condition>>> = {
   ),
   /** 进这个状态以来挨了这么多伤害。 */
   hurt: part(z.number().positive(), (amount) => test(({ memory }) => memory.damageTaken >= amount)),
+  /** 比目标的脚底高多少米：吊得太高，甩过去也够不着人。 */
+  above: part(bounds, (range) =>
+    test(({ actor, target }) => !!target && within(actor.mover.position[1] - target.position[1], range)),
+  ),
   /** 往目标的方向 ahead 米处，地面比脚下高多少，米：要不要爬上去。 */
   rise: part(bounds.extend({ ahead: z.number().positive() }), ({ ahead, ...range }) =>
     test(({ actor, target, world }) => {

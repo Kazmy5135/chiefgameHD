@@ -16,7 +16,7 @@ interface Leg {
   /** 静止时脚朝外的水平方向，模型空间。 */
   readonly outward: Vec3;
   readonly noise: readonly [SmoothNoise, SmoothNoise, SmoothNoise];
-  readonly channels: Readonly<Record<'grip' | 'out' | 'up' | 'along' | 'flail', number>>;
+  readonly channels: Readonly<Record<'grip' | 'out' | 'up' | 'along' | 'curl' | 'flail', number>>;
   /** 悬空时脚相对身体的位置，模型空间。 */
   readonly hanging: Vec3;
   readonly bodyBone: number;
@@ -83,6 +83,7 @@ export class Legs {
           out: channel('out'),
           up: channel('up'),
           along: channel('along'),
+          curl: channel('curl'),
           flail: channel('flail'),
         },
         hanging: [...limb.restFoot],
@@ -113,20 +114,13 @@ export class Legs {
   solve(pose: Pose, values: ArrayLike<number>, ground: Ground, dt: number): number {
     const locked = values[this.lock] > 0.5;
     for (const { limb } of this.legs) limb.beginStep();
-    vec3.scale(this.drawn, 1 - follow(YIELD_RELEASE, dt), this.drawn);
-    this.shiftBody(pose, this.drawn);
-    for (let round = 0; round < YIELD_ROUNDS; round++) {
-      const pull = this.solvePlanted(pose, locked ? Infinity : YIELD_LIMIT);
-      if (vec3.length(pull) < 1e-4) break;
-      vec3.scale(pull, YIELD_SHARE, pull);
-      vec3.add(this.drawn, pull, this.drawn);
-      this.shiftBody(pose, pull);
-    }
+    this.yieldBody(pose, locked ? Infinity : YIELD_LIMIT, dt);
     let worst = 0;
     for (const leg of this.legs) {
       const { foot, limb } = leg;
       if (foot.airborne) this.hang(leg, pose, values, ground, dt);
-      const error = limb.solve(pose, foot.position);
+      const curl = foot.airborne ? values[leg.channels.curl] : 0;
+      const error = limb.solve(pose, foot.position, curl);
       const stuck = locked && !foot.swing;
       if (foot.airborne || (error > LET_GO && !stuck)) {
         // 以实际够到的位置为准，再落地时从那里出发，不会跳。
@@ -142,6 +136,19 @@ export class Legs {
   /** 各条腿的关节角度，度；测试和调试用。 */
   jointAngles(): number[][] {
     return this.legs.map(({ limb }) => limb.jointAngles);
+  }
+
+  /** 踩地的脚够不着时，身体往那边让一点。 */
+  private yieldBody(pose: Pose, limit: number, dt: number): void {
+    vec3.scale(this.drawn, 1 - follow(YIELD_RELEASE, dt), this.drawn);
+    this.shiftBody(pose, this.drawn);
+    for (let round = 0; round < YIELD_ROUNDS; round++) {
+      const pull = this.solvePlanted(pose, limit);
+      if (vec3.length(pull) < 1e-4) return;
+      vec3.scale(pull, YIELD_SHARE, pull);
+      vec3.add(this.drawn, pull, this.drawn);
+      this.shiftBody(pose, pull);
+    }
   }
 
   /** 够不着的脚合起来想把身体往哪拽：每个方向取最使劲的那只脚。 */

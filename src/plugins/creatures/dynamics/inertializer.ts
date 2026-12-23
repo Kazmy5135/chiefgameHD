@@ -25,6 +25,12 @@ export class Inertializer {
     this.pending = Math.max(this.pending, duration);
   }
 
+  /** 各通道换了主人（两头互换）：第 i 个接着用 from[i] 的值和速度，再慢慢过渡到新动作。 */
+  permute(from: readonly number[], duration: number): void {
+    for (const list of [this.output, this.velocity]) list.set(from.map((source) => list[source]));
+    this.trigger(duration);
+  }
+
   /** 把 target 就地改成混合后的值。 */
   update(target: Float64Array, dt: number): void {
     if (this.pending > 0 && this.primed) this.capture(target, dt);

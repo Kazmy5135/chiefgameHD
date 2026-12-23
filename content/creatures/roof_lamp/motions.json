@@ -1,0 +1,2088 @@
+{
+  "lamp_disguise": {
+    "duration": 8,
+    "loop": true,
+    "blend": 0.5,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "hang.front": 0.0,
+          "hang.side": 1.04,
+          "leg_*.out": -0.557,
+          "leg_*.up": -0.19,
+          "leg_*.curl": 64,
+          "leg_*.along": 0,
+          "hang.length": 0.35,
+          "hang.drive": 0.4,
+          "gaze.focus": 0,
+          "pupil_*.open": 0,
+          "glow": 0.6,
+          "life": 0.25,
+          "neck.wave": 0
+        }
+      },
+      {
+        "at": 1,
+        "pose": {
+          "hang.front": 2.6,
+          "hang.side": -0.36
+        }
+      },
+      {
+        "at": 2,
+        "pose": {
+          "hang.front": 0.0,
+          "hang.side": -1.04
+        }
+      },
+      {
+        "at": 2.6,
+        "pose": {
+          "glow": 0.6
+        }
+      },
+      {
+        "at": 3,
+        "pose": {
+          "hang.front": -2.6,
+          "hang.side": 0.36
+        }
+      },
+      {
+        "at": 3,
+        "pose": {
+          "glow": 0.53
+        }
+      },
+      {
+        "at": 3.5,
+        "pose": {
+          "glow": 0.6
+        }
+      },
+      {
+        "at": 4,
+        "pose": {
+          "hang.front": -0.0,
+          "hang.side": 1.04
+        }
+      },
+      {
+        "at": 5,
+        "pose": {
+          "hang.front": 2.6,
+          "hang.side": -0.36
+        }
+      },
+      {
+        "at": 6,
+        "pose": {
+          "hang.front": 0.0,
+          "hang.side": -1.04
+        }
+      },
+      {
+        "at": 6.6,
+        "pose": {
+          "glow": 0.6
+        }
+      },
+      {
+        "at": 7,
+        "pose": {
+          "hang.front": -2.6,
+          "hang.side": 0.36
+        }
+      },
+      {
+        "at": 7,
+        "pose": {
+          "glow": 0.53
+        }
+      },
+      {
+        "at": 7.5,
+        "pose": {
+          "glow": 0.6
+        }
+      }
+    ]
+  },
+  "lamp_loom": {
+    "duration": 3.4,
+    "loop": true,
+    "blend": 0.45,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "leg_*.out": -0.2,
+          "leg_*.up": -0.2,
+          "leg_*.curl": 25,
+          "hang.length": 0.8,
+          "gaze.focus": 1,
+          "pupil_*.open": 7,
+          "glow": 0.62,
+          "neck.wave": 2
+        }
+      },
+      {
+        "at": 1.1,
+        "pose": {
+          "hang.length": 0.74,
+          "sac.swell": 0.04,
+          "pupil_*.open": 9
+        }
+      },
+      {
+        "at": 1.7,
+        "pose": {
+          "leg_l*.out": -0.12,
+          "leg_r*.out": -0.26
+        }
+      },
+      {
+        "at": 2.4,
+        "pose": {
+          "hang.length": 0.83,
+          "sac.swell": -0.02,
+          "pupil_*.open": 5
+        }
+      }
+    ],
+    "stagger": {
+      "leg_l*.out": 0.09,
+      "leg_r*.out": 0.07
+    }
+  },
+  "lamp_crawl": {
+    "duration": 0.8,
+    "loop": true,
+    "blend": 0.3,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "leg_*.out": -0.2,
+          "leg_*.up": -0.2,
+          "leg_*.curl": 25,
+          "hang.length": 0.8,
+          "gaze.focus": 1,
+          "pupil_*.open": 7,
+          "glow": 0.62,
+          "neck.wave": 2,
+          "root.steer": 0,
+          "hook_1.open": 0,
+          "hook_2.open": 0,
+          "hook_3.open": 0
+        }
+      },
+      {
+        "at": 0.05,
+        "pose": {
+          "hook_1.open": 55,
+          "root.steer": 0.1
+        }
+      },
+      {
+        "at": 0.17,
+        "ease": "in",
+        "pose": {
+          "root.steer": 1
+        }
+      },
+      {
+        "at": 0.3,
+        "pose": {
+          "hook_1.open": 48,
+          "root.steer": 1
+        }
+      },
+      {
+        "at": 0.37,
+        "ease": "out",
+        "pose": {
+          "hook_1.open": 0,
+          "root.steer": 0.05
+        }
+      },
+      {
+        "at": 0.4,
+        "pose": {
+          "hook_2.open": 0,
+          "hook_3.open": 0,
+          "neck.side_b": 9
+        }
+      },
+      {
+        "at": 0.45,
+        "pose": {
+          "hook_2.open": 55,
+          "hook_3.open": 30,
+          "root.steer": 0.1
+        }
+      },
+      {
+        "at": 0.57,
+        "ease": "in",
+        "pose": {
+          "root.steer": 1
+        }
+      },
+      {
+        "at": 0.7,
+        "pose": {
+          "hook_2.open": 48,
+          "hook_3.open": 26,
+          "root.steer": 1
+        }
+      },
+      {
+        "at": 0.77,
+        "ease": "out",
+        "pose": {
+          "hook_2.open": 0,
+          "hook_3.open": 0,
+          "root.steer": 0.05
+        }
+      },
+      {
+        "at": 0.79,
+        "pose": {
+          "neck.side_b": -9
+        }
+      }
+    ]
+  },
+  "lamp_alert": {
+    "duration": 0.8,
+    "blend": 0.1,
+    "variation": 0.03,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "leg_*.out": -0.557,
+          "leg_*.up": -0.19,
+          "leg_*.curl": 64,
+          "leg_*.along": 0,
+          "hang.length": 0.35,
+          "hang.front": 0,
+          "hang.side": 0,
+          "hang.drive": 3,
+          "life": 0,
+          "gaze.focus": 1,
+          "pupil_*.open": 0,
+          "glow": 0.6,
+          "neck.wave": 0
+        }
+      },
+      {
+        "at": 0.4,
+        "ease": "hold",
+        "pose": {
+          "pupil_*.open": 0,
+          "hang.drive": 3,
+          "life": 0
+        }
+      },
+      {
+        "at": 0.62,
+        "pose": {
+          "pupil_*.open": 11,
+          "glow": 0.66
+        }
+      },
+      {
+        "at": 0.66,
+        "pose": {
+          "leg_*.out": -0.52,
+          "leg_*.up": -0.19,
+          "leg_*.curl": 60
+        }
+      },
+      {
+        "at": 0.8,
+        "pose": {
+          "hang.drive": 0,
+          "hang.length": 0.4,
+          "life": 1,
+          "pupil_*.open": 9,
+          "leg_*.out": -0.35,
+          "leg_*.up": -0.2,
+          "leg_*.curl": 40
+        }
+      }
+    ],
+    "stagger": {
+      "leg_*.out": 0.015
+    }
+  },
+  "lamp_hit": {
+    "duration": 0.4,
+    "blend": 0.05,
+    "keys": [
+      {
+        "at": 0.05,
+        "ease": "snap",
+        "pose": {
+          "leg_*.out": -0.05,
+          "leg_*.curl": 40,
+          "neck.bend_a": 34,
+          "sac.swell": -0.12,
+          "pupil_*.open": 16,
+          "glow": 0.8
+        }
+      },
+      {
+        "at": 0.12,
+        "pose": {
+          "neck.bend_b": -46
+        }
+      },
+      {
+        "at": 0.2,
+        "pose": {
+          "leg_*.out": -0.3,
+          "neck.bend_a": -12,
+          "neck.bend_c": 40,
+          "sac.swell": 0.08
+        }
+      },
+      {
+        "at": 0.28,
+        "pose": {
+          "neck.bend_b": 20,
+          "hook_1.open": 14,
+          "hook_2.open": 10
+        }
+      },
+      {
+        "at": 0.34,
+        "pose": {
+          "neck.bend_c": -10,
+          "sac.swell": 0,
+          "hook_1.open": 0,
+          "hook_2.open": 0
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "dust",
+        "from": 0.18,
+        "to": 0.36
+      }
+    ]
+  },
+  "lamp_rain": {
+    "duration": 3.1,
+    "loop": true,
+    "blend": 0.6,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "leg_*.out": -0.557,
+          "leg_*.up": -0.19,
+          "leg_*.curl": 64,
+          "leg_*.along": 0,
+          "hang.length": 0.45,
+          "pupil_*.open": 0,
+          "gaze.focus": 1,
+          "glow": 0.56,
+          "sac.sway": 9,
+          "hang.side": 1.5,
+          "hang.drive": 0.3
+        }
+      },
+      {
+        "at": 0.35,
+        "pose": {
+          "sac.sway": -7,
+          "sac.swell": 0.03
+        }
+      },
+      {
+        "at": 0.75,
+        "pose": {
+          "sac.sway": 6,
+          "sac.rock": 8
+        }
+      },
+      {
+        "at": 1.2,
+        "pose": {
+          "sac.sway": -10,
+          "sac.swell": -0.03,
+          "hang.side": -1.5
+        }
+      },
+      {
+        "at": 1.7,
+        "pose": {
+          "sac.sway": 5,
+          "sac.rock": -9
+        }
+      },
+      {
+        "at": 2.2,
+        "pose": {
+          "sac.sway": -4,
+          "sac.swell": 0.03
+        }
+      },
+      {
+        "at": 2.6,
+        "pose": {
+          "sac.sway": 7,
+          "sac.rock": 5
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "drip",
+        "from": 1.1,
+        "to": 1.3,
+        "strength": 0.4
+      }
+    ]
+  },
+  "lamp_pour": {
+    "duration": 3.9,
+    "blend": 0.2,
+    "variation": 0.02,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "leg_*.out": -0.2,
+          "leg_*.up": -0.2,
+          "leg_*.curl": 25,
+          "hang.length": 0.8,
+          "hang.front": 0,
+          "hang.side": 0,
+          "hang.drive": 0
+        }
+      },
+      {
+        "at": 0.3,
+        "pose": {
+          "hang.drive": 1.2,
+          "sac.swell": 0,
+          "glow": 0.62,
+          "valve_*.open": 0,
+          "pupil_*.open": 8
+        }
+      },
+      {
+        "at": 0.55,
+        "pose": {
+          "hang.length": 0.72,
+          "sac.swell": 0.07
+        }
+      },
+      {
+        "at": 0.75,
+        "pose": {
+          "sac.swell": 0.05
+        }
+      },
+      {
+        "at": 0.95,
+        "pose": {
+          "leg_*.out": -0.1,
+          "leg_*.up": 0,
+          "leg_*.curl": 0,
+          "hang.length": 0.62,
+          "sac.swell": 0.14,
+          "glow": 0.8,
+          "pupil_*.open": 14
+        }
+      },
+      {
+        "at": 1.12,
+        "pose": {
+          "sac.swell": 0.12
+        }
+      },
+      {
+        "at": 1.4,
+        "pose": {
+          "leg_*.out": -0.02,
+          "leg_*.up": 0.16,
+          "leg_*.curl": -20,
+          "hang.length": 0.55,
+          "sac.swell": 0.23,
+          "glow": 1,
+          "pupil_*.open": 19,
+          "life": 0.2,
+          "valve_*.open": 0
+        }
+      },
+      {
+        "at": 1.6,
+        "ease": "hold",
+        "pose": {
+          "valve_*.open": 0,
+          "sac.swell": 0.23,
+          "hang.length": 0.55,
+          "glow": 1
+        }
+      },
+      {
+        "at": 1.65,
+        "ease": "snap",
+        "pose": {
+          "valve_*.open": 80,
+          "sac.swell": 0.1
+        }
+      },
+      {
+        "at": 1.9,
+        "pose": {
+          "leg_*.out": 0.02,
+          "leg_*.up": 0.2,
+          "leg_*.curl": -10,
+          "sac.swell": -0.22,
+          "hang.length": 0.5,
+          "glow": 0.35,
+          "hang.drive": 0.6
+        }
+      },
+      {
+        "at": 1.95,
+        "ease": "snap",
+        "pose": {
+          "hang.length": 0.3
+        }
+      },
+      {
+        "at": 2.15,
+        "pose": {
+          "glow": 0.08,
+          "pupil_*.open": 2,
+          "hang.length": 0.36,
+          "hang.drive": 0,
+          "valve_*.open": 60,
+          "life": 0.5
+        }
+      },
+      {
+        "at": 2.5,
+        "pose": {
+          "leg_*.out": -0.3,
+          "leg_*.up": -0.28,
+          "leg_*.curl": 20,
+          "hang.length": 0.88,
+          "sac.swell": -0.24
+        }
+      },
+      {
+        "at": 3.1,
+        "pose": {
+          "valve_*.open": 8,
+          "sac.swell": -0.2,
+          "glow": 0.12,
+          "hang.length": 0.86
+        }
+      },
+      {
+        "at": 3.9,
+        "pose": {
+          "leg_*.out": -0.2,
+          "leg_*.up": -0.2,
+          "leg_*.curl": 25,
+          "sac.swell": -0.06,
+          "glow": 0.4,
+          "pupil_*.open": 6,
+          "valve_*.open": 0,
+          "hang.length": 0.8
+        }
+      }
+    ],
+    "stagger": {
+      "leg_*.out": 0.02,
+      "leg_*.up": 0.03
+    },
+    "hits": [
+      {
+        "from": 1.66,
+        "to": 1.95,
+        "bone": "body",
+        "drop": true,
+        "radius": 1.05,
+        "damage": 35,
+        "kind": "scald"
+      }
+    ],
+    "warnings": [
+      {
+        "from": 0.5,
+        "to": 1.9,
+        "bone": "body",
+        "drop": true,
+        "radius": 1.4
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "drip",
+        "from": 0.8,
+        "to": 1.6,
+        "strength": 0.6
+      },
+      {
+        "emitter": "pour",
+        "from": 1.62,
+        "to": 1.98
+      },
+      {
+        "emitter": "drip",
+        "from": 1.98,
+        "to": 3,
+        "strength": 0.3
+      }
+    ],
+    "signals": [
+      {
+        "at": 1.64,
+        "name": "poured"
+      }
+    ]
+  },
+  "lamp_whip": {
+    "duration": 1.4,
+    "blend": 0.12,
+    "variation": 0.03,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "leg_*.out": -0.2,
+          "leg_*.up": -0.2,
+          "leg_*.curl": 25,
+          "hang.length": 0.8,
+          "hang.front": 0,
+          "hang.drive": 0
+        }
+      },
+      {
+        "at": 0.12,
+        "pose": {
+          "hang.drive": 0.9,
+          "neck.bend_c": 0
+        }
+      },
+      {
+        "at": 0.38,
+        "pose": {
+          "leg_*.out": -0.377,
+          "leg_*.up": -0.25,
+          "leg_*.curl": 15,
+          "hang.front": -58,
+          "hang.drive": 1.1,
+          "hang.length": 0.8,
+          "neck.bend_c": 40,
+          "neck.bend_b": 30,
+          "neck.bend_a": 20,
+          "pupil_*.open": 14,
+          "glow": 0.75,
+          "body.pitch": 20
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "hang.front": -58,
+          "neck.bend_c": -45,
+          "root.track": 0,
+          "gaze.focus": 1
+        }
+      },
+      {
+        "at": 0.52,
+        "ease": "snap",
+        "pose": {
+          "hang.front": 62,
+          "hang.drive": 2.6
+        }
+      },
+      {
+        "at": 0.56,
+        "pose": {
+          "neck.bend_b": -40,
+          "hang.length": 0.9
+        }
+      },
+      {
+        "at": 0.62,
+        "pose": {
+          "leg_*.out": -0.3,
+          "leg_*.up": -0.28,
+          "leg_*.curl": 0,
+          "neck.bend_a": -30,
+          "gaze.focus": 0,
+          "neck.bend_c": 0,
+          "body.pitch": -30
+        }
+      },
+      {
+        "at": 0.72,
+        "pose": {
+          "hang.drive": 2.2,
+          "hang.front": 58,
+          "neck.bend_b": 0
+        }
+      },
+      {
+        "at": 0.84,
+        "pose": {
+          "hang.drive": 0,
+          "neck.bend_a": 0
+        }
+      },
+      {
+        "at": 1.0,
+        "pose": {
+          "leg_*.out": -0.2,
+          "leg_*.up": -0.2,
+          "leg_*.curl": 25,
+          "body.pitch": 6,
+          "gaze.focus": 0
+        }
+      },
+      {
+        "at": 1.4,
+        "pose": {
+          "leg_*.out": -0.2,
+          "leg_*.up": -0.2,
+          "leg_*.curl": 25,
+          "hang.length": 0.8,
+          "hang.drive": 0,
+          "hang.front": 0,
+          "body.pitch": 0
+        }
+      }
+    ],
+    "hits": [
+      {
+        "from": 0.52,
+        "to": 0.8,
+        "bone": "body",
+        "offset": [0, -0.68, 0],
+        "radius": 0.5,
+        "damage": 15,
+        "push": 1.5,
+        "kind": "slam"
+      }
+    ],
+    "warnings": [
+      {
+        "from": 0.1,
+        "to": 0.6,
+        "bone": "body",
+        "drop": true,
+        "radius": 1.8
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "dust",
+        "from": 0.55,
+        "to": 0.8
+      }
+    ]
+  },
+  "lamp_slip": {
+    "duration": 0.24,
+    "blend": 0.04,
+    "variation": 0,
+    "keys": [
+      {
+        "at": 0.03,
+        "ease": "snap",
+        "pose": {
+          "hook_1.open": 60,
+          "hang.side": 40,
+          "hang.drive": 1.3,
+          "neck.side_c": 40,
+          "sac.swell": 0.08,
+          "pupil_*.open": 20,
+          "life": 0
+        }
+      },
+      {
+        "at": 0.12,
+        "pose": {
+          "leg_l*.out": 0.0,
+          "leg_r*.out": -0.4,
+          "leg_*.curl": 0,
+          "neck.side_b": -30
+        }
+      },
+      {
+        "at": 0.2,
+        "pose": {
+          "hook_2.open": 40,
+          "hook_3.open": 30,
+          "body.roll": -14
+        }
+      },
+      {
+        "at": 0.24,
+        "pose": {
+          "hook_2.open": 60,
+          "hook_3.open": 60
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "dust",
+        "from": 0,
+        "to": 0.24
+      }
+    ]
+  },
+  "lamp_air": {
+    "duration": 0.5,
+    "loop": true,
+    "blend": 0.12,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "leg_*.out": 0.0,
+          "leg_*.up": 0.22,
+          "leg_*.curl": -25,
+          "leg_*.flail": 0.12,
+          "leg_*.grip": 0,
+          "neck.limp": 0.8,
+          "neck.stretch": 0.6,
+          "body.pitch": -14,
+          "sac.swell": 0.06,
+          "pupil_*.open": 16,
+          "hook_*.open": 40
+        }
+      }
+    ]
+  },
+  "lamp_stun": {
+    "duration": 2.5,
+    "blend": 0.05,
+    "variation": 0.04,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "leg_*.out": 0.0,
+          "leg_*.up": 0.25,
+          "leg_*.curl": 0,
+          "leg_*.grip": 0,
+          "leg_*.flail": 0.05,
+          "neck.limp": 1,
+          "neck.stretch": 0.5,
+          "body.roll": 0,
+          "body.pitch": -10,
+          "root.steer": 0,
+          "root.track": 0
+        }
+      },
+      {
+        "at": 0.06,
+        "ease": "snap",
+        "pose": {
+          "body.y": -0.26,
+          "body.roll": 38,
+          "body.pitch": 16,
+          "sac.swell": -0.22,
+          "sac.y": 0.06,
+          "pupil_*.open": 20
+        }
+      },
+      {
+        "at": 0.2,
+        "pose": {
+          "body.y": -0.14,
+          "sac.swell": 0.16,
+          "sac.y": 0,
+          "glow": 0.85
+        }
+      },
+      {
+        "at": 0.34,
+        "pose": {
+          "body.y": -0.24,
+          "body.roll": 30,
+          "sac.swell": -0.08,
+          "glow": 0.4
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "leg_*.flail": 0.22,
+          "sac.swell": 0.04,
+          "body.roll": 34
+        }
+      },
+      {
+        "at": 0.95,
+        "pose": {
+          "leg_*.up": 0.2,
+          "leg_*.out": -0.15,
+          "leg_*.curl": 25,
+          "leg_*.flail": 0.2,
+          "body.roll": 24,
+          "body.yaw": 16,
+          "pupil_*.open": 3
+        }
+      },
+      {
+        "at": 1.4,
+        "pose": {
+          "leg_*.out": 0.05,
+          "leg_*.curl": -10,
+          "leg_*.flail": 0.16,
+          "body.roll": 37,
+          "body.yaw": -10,
+          "body.y": -0.2,
+          "glow": 0.55
+        }
+      },
+      {
+        "at": 1.9,
+        "pose": {
+          "leg_*.flail": 0.08,
+          "leg_*.up": 0.1,
+          "leg_*.curl": 0,
+          "body.roll": 28,
+          "body.yaw": 4,
+          "body.y": -0.24,
+          "pupil_*.open": 9
+        }
+      },
+      {
+        "at": 2.12,
+        "ease": "hold",
+        "pose": {
+          "leg_*.grip": 0
+        }
+      },
+      {
+        "at": 2.14,
+        "pose": {
+          "leg_*.grip": 1,
+          "leg_*.flail": 0,
+          "body.y": -0.2
+        }
+      },
+      {
+        "at": 2.5,
+        "pose": {
+          "body.y": 0,
+          "body.roll": 0,
+          "body.pitch": 0,
+          "body.yaw": 0,
+          "neck.limp": 0.75
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "crash",
+        "from": 0,
+        "to": 0.15
+      },
+      {
+        "emitter": "splash",
+        "from": 0,
+        "to": 0.4
+      }
+    ]
+  },
+  "lamp_spider": {
+    "duration": 0.62,
+    "loop": true,
+    "blend": 0.25,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0.1,
+          "body.y": -0.05,
+          "sac.y": -0.09,
+          "neck.limp": 0.75,
+          "neck.stretch": 0.55,
+          "neck.pitch": 70,
+          "pupil_*.open": 8,
+          "glow": 0.62,
+          "body.pitch": 5
+        }
+      },
+      {
+        "at": 0.07,
+        "pose": {
+          "root.steer": 1
+        }
+      },
+      {
+        "at": 0.37,
+        "pose": {
+          "root.steer": 1,
+          "sac.y": -0.1,
+          "sac.rock": -9
+        }
+      },
+      {
+        "at": 0.43,
+        "pose": {
+          "root.steer": 0.05,
+          "body.pitch": -5
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "body.y": 0.05,
+          "sac.y": 0.05,
+          "sac.rock": 6
+        }
+      },
+      {
+        "at": 0.6,
+        "pose": {
+          "root.steer": 0.05
+        }
+      }
+    ]
+  },
+  "lamp_crouch": {
+    "duration": 0.35,
+    "blend": 0.1,
+    "keys": [
+      {
+        "at": 0.2,
+        "pose": {
+          "body.y": -0.17,
+          "sac.y": 0.05,
+          "sac.swell": -0.06,
+          "root.steer": 0,
+          "body.pitch": -12,
+          "neck.limp": 0.3,
+          "neck.pitch": 90
+        }
+      },
+      {
+        "at": 0.3,
+        "ease": "hold",
+        "pose": {
+          "body.y": -0.17
+        }
+      },
+      {
+        "at": 0.35,
+        "ease": "snap",
+        "pose": {
+          "body.y": 0.2,
+          "body.pitch": -20
+        }
+      }
+    ]
+  },
+  "lamp_hood_ready": {
+    "duration": 0.8,
+    "blend": 0.15,
+    "variation": 0.03,
+    "keys": [
+      {
+        "at": 0.1,
+        "pose": {
+          "root.steer": 0,
+          "body.y": 0.05,
+          "pupil_*.open": 14
+        }
+      },
+      {
+        "at": 0.45,
+        "pose": {
+          "body.y": -0.22,
+          "body.pitch": -10,
+          "sac.swell": -0.08,
+          "sac.y": 0.05,
+          "glow": 0.8,
+          "neck.limp": 0.4
+        }
+      },
+      {
+        "at": 0.55,
+        "pose": {
+          "body.roll": 3
+        }
+      },
+      {
+        "at": 0.63,
+        "pose": {
+          "body.roll": -3,
+          "body.y": -0.24
+        }
+      },
+      {
+        "at": 0.72,
+        "pose": {
+          "body.roll": 0,
+          "body.y": -0.24,
+          "root.track": 0.2
+        }
+      },
+      {
+        "at": 0.8,
+        "ease": "snap",
+        "pose": {
+          "body.y": 0.22,
+          "body.pitch": -24,
+          "sac.swell": 0.08
+        }
+      }
+    ],
+    "warnings": [
+      {
+        "from": 0.1,
+        "to": 0.8,
+        "offset": [0, 0, 0.3],
+        "end": [0, 0, 2.5],
+        "radius": 0.5
+      }
+    ]
+  },
+  "lamp_hood": {
+    "duration": 0.36,
+    "blend": 0.05,
+    "variation": 0,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "leg_*.out": 0.0,
+          "leg_*.up": -0.1,
+          "leg_*.curl": 0,
+          "leg_*.grip": 0,
+          "body.pitch": -24,
+          "neck.limp": 0.7,
+          "neck.stretch": 0.7
+        }
+      },
+      {
+        "at": 0.14,
+        "pose": {
+          "leg_*.out": 0.03,
+          "leg_*.up": 0.42,
+          "leg_*.curl": -45,
+          "body.pitch": -8,
+          "pupil_*.open": 20,
+          "glow": 0.9
+        }
+      },
+      {
+        "at": 0.26,
+        "pose": {
+          "leg_*.up": 0.2,
+          "leg_*.curl": -10,
+          "body.pitch": 0
+        }
+      },
+      {
+        "at": 0.36,
+        "pose": {
+          "leg_*.out": -0.25,
+          "leg_*.up": -0.2,
+          "leg_*.curl": 50
+        }
+      }
+    ],
+    "hits": [
+      {
+        "from": 0.16,
+        "to": 0.33,
+        "bone": "body",
+        "offset": [0, -0.25, 0],
+        "radius": 0.42,
+        "damage": 10,
+        "kind": "hood"
+      }
+    ]
+  },
+  "lamp_smother": {
+    "duration": 1,
+    "loop": true,
+    "blend": 0.12,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "leg_*.out": -0.3,
+          "leg_*.up": -0.28,
+          "leg_*.curl": 42,
+          "sac.swell": 0.08,
+          "sac.y": 0.05,
+          "glow": 0.9,
+          "pupil_*.open": 17,
+          "neck.limp": 0.85,
+          "neck.stretch": 0.5,
+          "gaze.focus": 0,
+          "valve_*.open": 30
+        }
+      },
+      {
+        "at": 0.22,
+        "pose": {
+          "leg_l*.out": -0.2,
+          "leg_l*.up": -0.24,
+          "body.roll": 5,
+          "sac.swell": -0.06
+        }
+      },
+      {
+        "at": 0.45,
+        "pose": {
+          "leg_l*.out": -0.33,
+          "body.roll": -3,
+          "valve_*.open": 60,
+          "sac.swell": 0.1
+        }
+      },
+      {
+        "at": 0.7,
+        "pose": {
+          "leg_r*.out": -0.2,
+          "leg_r*.up": -0.24,
+          "body.roll": -6,
+          "body.pitch": 5,
+          "sac.swell": -0.05
+        }
+      },
+      {
+        "at": 0.9,
+        "pose": {
+          "leg_r*.out": -0.33,
+          "body.pitch": -3
+        }
+      }
+    ],
+    "hits": [
+      {
+        "from": 0.05,
+        "to": 1,
+        "bone": "body",
+        "offset": [0, -0.4, 0],
+        "radius": 0.35,
+        "damage": 10,
+        "repeat": 1,
+        "kind": "scald"
+      }
+    ],
+    "stagger": {
+      "leg_l*.out": 0.03,
+      "leg_r*.out": 0.03
+    },
+    "emit": [
+      {
+        "emitter": "drip",
+        "from": 0,
+        "to": 1
+      }
+    ]
+  },
+  "lamp_recover": {
+    "duration": 1.5,
+    "blend": 0.08,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0
+        }
+      },
+      {
+        "at": 0.08,
+        "ease": "snap",
+        "pose": {
+          "body.y": -0.2,
+          "body.pitch": 16,
+          "sac.swell": -0.16
+        }
+      },
+      {
+        "at": 0.26,
+        "pose": {
+          "body.y": -0.1,
+          "body.roll": 9,
+          "sac.swell": 0.09
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "body.y": -0.18,
+          "body.roll": -8,
+          "pupil_*.open": 2,
+          "glow": 0.45
+        }
+      },
+      {
+        "at": 0.8,
+        "pose": {
+          "body.roll": 5,
+          "body.pitch": -4,
+          "body.yaw": 9
+        }
+      },
+      {
+        "at": 1.1,
+        "pose": {
+          "body.y": -0.08,
+          "body.yaw": -7,
+          "sac.swell": 0.04,
+          "root.track": 0
+        }
+      },
+      {
+        "at": 1.5,
+        "pose": {
+          "body.y": 0,
+          "body.yaw": 0,
+          "root.steer": 1,
+          "root.track": 1,
+          "body.roll": 0
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "crash",
+        "from": 0,
+        "to": 0.12
+      }
+    ]
+  },
+  "lamp_land": {
+    "duration": 0.5,
+    "blend": 0.1,
+    "keys": [
+      {
+        "at": 0.06,
+        "ease": "snap",
+        "pose": {
+          "hook_1.open": 60,
+          "hook_2.open": 60,
+          "hook_3.open": 60
+        }
+      },
+      {
+        "at": 0.12,
+        "ease": "snap",
+        "pose": {
+          "hook_1.open": 0,
+          "hook_2.open": 0,
+          "hook_3.open": 0,
+          "neck.bend_c": 26
+        }
+      },
+      {
+        "at": 0.24,
+        "pose": {
+          "neck.bend_b": -20,
+          "neck.bend_c": 0
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "neck.bend_b": 0
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "dust",
+        "from": 0.08,
+        "to": 0.3
+      }
+    ]
+  },
+  "lamp_death": {
+    "duration": 2.1,
+    "blend": 0.08,
+    "variation": 0.03,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "leg_*.out": -0.2,
+          "leg_*.up": -0.2,
+          "leg_*.curl": 25,
+          "sac.swell": 0.04,
+          "glow": 0.8,
+          "pupil_*.open": 20,
+          "life": 0.6,
+          "valve_*.open": 0
+        }
+      },
+      {
+        "at": 0,
+        "pose": {
+          "hang.length": 0.8
+        }
+      },
+      {
+        "at": 0.08,
+        "ease": "snap",
+        "pose": {
+          "sac.swell": -0.1,
+          "valve_1.open": 80,
+          "valve_2.open": 20
+        }
+      },
+      {
+        "at": 0.35,
+        "pose": {
+          "glow": 0.72,
+          "sac.swell": -0.12
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "leg_l1.out": -0.2,
+          "leg_l1.up": -0.2,
+          "leg_l1.curl": 25
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "hang.length": 0.88
+        }
+      },
+      {
+        "at": 0.6,
+        "pose": {
+          "leg_l1.out": -0.12
+        }
+      },
+      {
+        "at": 0.64,
+        "pose": {
+          "leg_l2.out": -0.2,
+          "leg_l2.up": -0.2,
+          "leg_l2.curl": 25
+        }
+      },
+      {
+        "at": 0.74,
+        "pose": {
+          "leg_l2.out": -0.12
+        }
+      },
+      {
+        "at": 0.78,
+        "pose": {
+          "leg_l3.out": -0.2,
+          "leg_l3.up": -0.2,
+          "leg_l3.curl": 25
+        }
+      },
+      {
+        "at": 0.8,
+        "pose": {
+          "glow": 0.45,
+          "sac.swell": -0.18
+        }
+      },
+      {
+        "at": 0.88,
+        "pose": {
+          "leg_l3.out": -0.12
+        }
+      },
+      {
+        "at": 0.9199999999999999,
+        "ease": "inOut",
+        "pose": {
+          "leg_l1.out": -0.557,
+          "leg_l1.up": -0.19,
+          "leg_l1.curl": 64
+        }
+      },
+      {
+        "at": 0.92,
+        "pose": {
+          "leg_l4.out": -0.2,
+          "leg_l4.up": -0.2,
+          "leg_l4.curl": 25
+        }
+      },
+      {
+        "at": 1.02,
+        "pose": {
+          "leg_l4.out": -0.12
+        }
+      },
+      {
+        "at": 1.06,
+        "ease": "inOut",
+        "pose": {
+          "leg_l2.out": -0.557,
+          "leg_l2.up": -0.19,
+          "leg_l2.curl": 64
+        }
+      },
+      {
+        "at": 1.06,
+        "pose": {
+          "leg_r4.out": -0.2,
+          "leg_r4.up": -0.2,
+          "leg_r4.curl": 25
+        }
+      },
+      {
+        "at": 1.1600000000000001,
+        "pose": {
+          "leg_r4.out": -0.12
+        }
+      },
+      {
+        "at": 1.2,
+        "ease": "inOut",
+        "pose": {
+          "leg_l3.out": -0.557,
+          "leg_l3.up": -0.19,
+          "leg_l3.curl": 64
+        }
+      },
+      {
+        "at": 1.2,
+        "pose": {
+          "pupil_*.open": 6
+        }
+      },
+      {
+        "at": 1.2000000000000002,
+        "pose": {
+          "leg_r3.out": -0.2,
+          "leg_r3.up": -0.2,
+          "leg_r3.curl": 25
+        }
+      },
+      {
+        "at": 1.3,
+        "pose": {
+          "glow": 0.22,
+          "sac.swell": -0.22
+        }
+      },
+      {
+        "at": 1.3000000000000003,
+        "pose": {
+          "leg_r3.out": -0.12
+        }
+      },
+      {
+        "at": 1.34,
+        "ease": "inOut",
+        "pose": {
+          "leg_l4.out": -0.557,
+          "leg_l4.up": -0.19,
+          "leg_l4.curl": 64
+        }
+      },
+      {
+        "at": 1.34,
+        "pose": {
+          "leg_r2.out": -0.2,
+          "leg_r2.up": -0.2,
+          "leg_r2.curl": 25
+        }
+      },
+      {
+        "at": 1.4400000000000002,
+        "pose": {
+          "leg_r2.out": -0.12
+        }
+      },
+      {
+        "at": 1.48,
+        "ease": "inOut",
+        "pose": {
+          "leg_r4.out": -0.557,
+          "leg_r4.up": -0.19,
+          "leg_r4.curl": 64
+        }
+      },
+      {
+        "at": 1.48,
+        "pose": {
+          "leg_r1.out": -0.2,
+          "leg_r1.up": -0.2,
+          "leg_r1.curl": 25
+        }
+      },
+      {
+        "at": 1.58,
+        "pose": {
+          "leg_r1.out": -0.12
+        }
+      },
+      {
+        "at": 1.62,
+        "ease": "inOut",
+        "pose": {
+          "leg_r3.out": -0.557,
+          "leg_r3.up": -0.19,
+          "leg_r3.curl": 64
+        }
+      },
+      {
+        "at": 1.7,
+        "pose": {
+          "glow": 0.1,
+          "sac.swell": -0.25
+        }
+      },
+      {
+        "at": 1.76,
+        "ease": "inOut",
+        "pose": {
+          "leg_r2.out": -0.557,
+          "leg_r2.up": -0.19,
+          "leg_r2.curl": 64
+        }
+      },
+      {
+        "at": 1.9,
+        "ease": "inOut",
+        "pose": {
+          "leg_r1.out": -0.557,
+          "leg_r1.up": -0.19,
+          "leg_r1.curl": 64
+        }
+      },
+      {
+        "at": 1.9,
+        "pose": {
+          "pupil_*.open": 1,
+          "life": 0,
+          "gaze.focus": 0
+        }
+      },
+      {
+        "at": 2,
+        "pose": {
+          "hang.length": 0.5,
+          "hang.drive": 0
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "splash",
+        "from": 0,
+        "to": 0.4
+      },
+      {
+        "emitter": "pour",
+        "from": 0.1,
+        "to": 1.3,
+        "strength": 0.35
+      },
+      {
+        "emitter": "drip",
+        "from": 1.3,
+        "to": 2.1,
+        "strength": 0.4
+      }
+    ]
+  },
+  "lamp_death_ground": {
+    "duration": 2.1,
+    "blend": 0.08,
+    "variation": 0.03,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "leg_*.out": 0.0,
+          "leg_*.up": -0.1,
+          "leg_*.curl": 0,
+          "sac.swell": 0.04,
+          "glow": 0.8,
+          "pupil_*.open": 20,
+          "life": 0.6,
+          "valve_*.open": 0
+        }
+      },
+      {
+        "at": 0,
+        "pose": {
+          "leg_*.grip": 0,
+          "neck.limp": 1,
+          "neck.stretch": 0.5,
+          "root.steer": 0,
+          "root.track": 0
+        }
+      },
+      {
+        "at": 0.08,
+        "ease": "snap",
+        "pose": {
+          "sac.swell": -0.1,
+          "valve_1.open": 80,
+          "valve_2.open": 20
+        }
+      },
+      {
+        "at": 0.12,
+        "pose": {
+          "body.y": -0.05,
+          "body.roll": -8
+        }
+      },
+      {
+        "at": 0.35,
+        "pose": {
+          "glow": 0.72,
+          "sac.swell": -0.12
+        }
+      },
+      {
+        "at": 0.45,
+        "pose": {
+          "body.y": -0.2,
+          "body.roll": 24
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "leg_l1.out": 0,
+          "leg_l1.up": 0,
+          "leg_l1.curl": 0
+        }
+      },
+      {
+        "at": 0.6,
+        "pose": {
+          "leg_l1.out": -0.12
+        }
+      },
+      {
+        "at": 0.64,
+        "pose": {
+          "leg_l2.out": 0,
+          "leg_l2.up": 0,
+          "leg_l2.curl": 0
+        }
+      },
+      {
+        "at": 0.74,
+        "pose": {
+          "leg_l2.out": -0.12
+        }
+      },
+      {
+        "at": 0.78,
+        "pose": {
+          "leg_l3.out": 0,
+          "leg_l3.up": 0,
+          "leg_l3.curl": 0
+        }
+      },
+      {
+        "at": 0.8,
+        "pose": {
+          "glow": 0.45,
+          "sac.swell": -0.18
+        }
+      },
+      {
+        "at": 0.88,
+        "pose": {
+          "leg_l3.out": -0.12
+        }
+      },
+      {
+        "at": 0.9199999999999999,
+        "ease": "inOut",
+        "pose": {
+          "leg_l1.out": -0.557,
+          "leg_l1.up": -0.19,
+          "leg_l1.curl": 64
+        }
+      },
+      {
+        "at": 0.92,
+        "pose": {
+          "leg_l4.out": 0,
+          "leg_l4.up": 0,
+          "leg_l4.curl": 0
+        }
+      },
+      {
+        "at": 1.0,
+        "ease": "in",
+        "pose": {
+          "body.y": -0.33,
+          "body.roll": 82
+        }
+      },
+      {
+        "at": 1.02,
+        "pose": {
+          "leg_l4.out": -0.12
+        }
+      },
+      {
+        "at": 1.06,
+        "ease": "inOut",
+        "pose": {
+          "leg_l2.out": -0.557,
+          "leg_l2.up": -0.19,
+          "leg_l2.curl": 64
+        }
+      },
+      {
+        "at": 1.06,
+        "pose": {
+          "leg_r4.out": 0,
+          "leg_r4.up": 0,
+          "leg_r4.curl": 0
+        }
+      },
+      {
+        "at": 1.1600000000000001,
+        "pose": {
+          "leg_r4.out": -0.12
+        }
+      },
+      {
+        "at": 1.2,
+        "ease": "inOut",
+        "pose": {
+          "leg_l3.out": -0.557,
+          "leg_l3.up": -0.19,
+          "leg_l3.curl": 64
+        }
+      },
+      {
+        "at": 1.2,
+        "pose": {
+          "pupil_*.open": 6
+        }
+      },
+      {
+        "at": 1.2,
+        "pose": {
+          "body.roll": 74,
+          "body.y": -0.31
+        }
+      },
+      {
+        "at": 1.2000000000000002,
+        "pose": {
+          "leg_r3.out": 0,
+          "leg_r3.up": 0,
+          "leg_r3.curl": 0
+        }
+      },
+      {
+        "at": 1.3,
+        "pose": {
+          "glow": 0.22,
+          "sac.swell": -0.22
+        }
+      },
+      {
+        "at": 1.3000000000000003,
+        "pose": {
+          "leg_r3.out": -0.12
+        }
+      },
+      {
+        "at": 1.34,
+        "ease": "inOut",
+        "pose": {
+          "leg_l4.out": -0.557,
+          "leg_l4.up": -0.19,
+          "leg_l4.curl": 64
+        }
+      },
+      {
+        "at": 1.34,
+        "pose": {
+          "leg_r2.out": 0,
+          "leg_r2.up": 0,
+          "leg_r2.curl": 0
+        }
+      },
+      {
+        "at": 1.4,
+        "pose": {
+          "body.roll": 80,
+          "body.y": -0.33
+        }
+      },
+      {
+        "at": 1.4400000000000002,
+        "pose": {
+          "leg_r2.out": -0.12
+        }
+      },
+      {
+        "at": 1.48,
+        "ease": "inOut",
+        "pose": {
+          "leg_r4.out": -0.557,
+          "leg_r4.up": -0.19,
+          "leg_r4.curl": 64
+        }
+      },
+      {
+        "at": 1.48,
+        "pose": {
+          "leg_r1.out": 0,
+          "leg_r1.up": 0,
+          "leg_r1.curl": 0
+        }
+      },
+      {
+        "at": 1.58,
+        "pose": {
+          "leg_r1.out": -0.12
+        }
+      },
+      {
+        "at": 1.62,
+        "ease": "inOut",
+        "pose": {
+          "leg_r3.out": -0.557,
+          "leg_r3.up": -0.19,
+          "leg_r3.curl": 64
+        }
+      },
+      {
+        "at": 1.7,
+        "pose": {
+          "glow": 0.1,
+          "sac.swell": -0.25
+        }
+      },
+      {
+        "at": 1.76,
+        "ease": "inOut",
+        "pose": {
+          "leg_r2.out": -0.557,
+          "leg_r2.up": -0.19,
+          "leg_r2.curl": 64
+        }
+      },
+      {
+        "at": 1.9,
+        "ease": "inOut",
+        "pose": {
+          "leg_r1.out": -0.557,
+          "leg_r1.up": -0.19,
+          "leg_r1.curl": 64
+        }
+      },
+      {
+        "at": 1.9,
+        "pose": {
+          "pupil_*.open": 1,
+          "life": 0,
+          "gaze.focus": 0
+        }
+      },
+      {
+        "at": 1.9,
+        "pose": {
+          "body.roll": 79
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "splash",
+        "from": 0,
+        "to": 0.4
+      },
+      {
+        "emitter": "pour",
+        "from": 0.1,
+        "to": 1.3,
+        "strength": 0.35
+      },
+      {
+        "emitter": "drip",
+        "from": 1.3,
+        "to": 2.1,
+        "strength": 0.4
+      }
+    ]
+  },
+  "lamp_dead": {
+    "duration": 4,
+    "loop": true,
+    "blend": 0.4,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "leg_*.out": -0.557,
+          "leg_*.up": -0.19,
+          "leg_*.curl": 64,
+          "leg_*.along": 0,
+          "glow": 0.03,
+          "pupil_*.open": 1,
+          "sac.swell": -0.25,
+          "life": 0,
+          "gaze.focus": 0,
+          "valve_1.open": 80,
+          "valve_2.open": 20,
+          "hang.length": 0.5
+        }
+      }
+    ]
+  },
+  "lamp_dead_ground": {
+    "duration": 4,
+    "loop": true,
+    "blend": 0.4,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "leg_*.out": -0.557,
+          "leg_*.up": -0.19,
+          "leg_*.curl": 64,
+          "leg_*.along": 0,
+          "glow": 0.03,
+          "pupil_*.open": 1,
+          "sac.swell": -0.25,
+          "life": 0,
+          "gaze.focus": 0,
+          "valve_1.open": 80,
+          "valve_2.open": 20,
+          "leg_*.grip": 0,
+          "neck.limp": 1,
+          "neck.stretch": 0.5,
+          "body.roll": 79,
+          "body.y": -0.33
+        }
+      }
+    ]
+  }
+}

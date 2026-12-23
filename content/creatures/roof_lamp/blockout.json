@@ -1,0 +1,402 @@
+{
+  "name": "roof_lamp",
+  "bones": {
+    "body": {
+      "at": [0, 0.6, 0],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, -0.2, 0],
+          "to": [0, 0.52, 0],
+          "radius": 0.3,
+          "tip": 0.12,
+          "sides": 14
+        },
+        {
+          "kind": "limb",
+          "from": [0, -0.08, 0],
+          "to": [0, 0.61, 0],
+          "radius": 0.1,
+          "tip": 0.06,
+          "sides": 10
+        }
+      ]
+    },
+    "neck": {
+      "parent": "body",
+      "at": [0, 0.6, 0],
+      "to": [0, 1.5, 0],
+      "count": 9,
+      "radius": [0.032, 0.028],
+      "material": "rust",
+      "belly": [0, 0, 1]
+    },
+    "hook_1": {
+      "parent": "neck_tip",
+      "at": [0.0, 1.53, 0.022],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "limb",
+          "to": [0.0, 1.58, 0.1],
+          "radius": 0.016,
+          "tip": 0.013
+        },
+        {
+          "kind": "limb",
+          "from": [0.0, 0.05, 0.078],
+          "to": [0.0, 1.68, 0.075],
+          "radius": 0.013,
+          "tip": 0.005
+        }
+      ]
+    },
+    "hook_2": {
+      "parent": "neck_tip",
+      "at": [0.0191, 1.53, -0.011],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "limb",
+          "to": [0.0866, 1.58, -0.05],
+          "radius": 0.016,
+          "tip": 0.013
+        },
+        {
+          "kind": "limb",
+          "from": [0.0675, 0.05, -0.039],
+          "to": [0.0649, 1.68, -0.0375],
+          "radius": 0.013,
+          "tip": 0.005
+        }
+      ]
+    },
+    "hook_3": {
+      "parent": "neck_tip",
+      "at": [-0.0191, 1.53, -0.011],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "limb",
+          "to": [-0.0866, 1.58, -0.05],
+          "radius": 0.016,
+          "tip": 0.013
+        },
+        {
+          "kind": "limb",
+          "from": [-0.0675, 0.05, -0.039],
+          "to": [-0.0649, 1.68, -0.0375],
+          "radius": 0.013,
+          "tip": 0.005
+        }
+      ]
+    },
+    "leg_l1_upper": {
+      "parent": "body",
+      "at": [0.088, 0.4, 0.2125],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "limb",
+          "to": [0.1676, 0.42, 0.4047],
+          "radius": 0.018,
+          "tip": 0.015
+        },
+        {
+          "kind": "ball",
+          "size": [0.022, 0.022, 0.022]
+        }
+      ]
+    },
+    "leg_l1_mid": {
+      "parent": "leg_l1_upper",
+      "at": [0.1676, 0.42, 0.4047],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "limb",
+          "to": [0.2105, 0.208, 0.5081],
+          "radius": 0.015,
+          "tip": 0.012
+        },
+        {
+          "kind": "ball",
+          "size": [0.022, 0.022, 0.022]
+        }
+      ]
+    },
+    "leg_l1_lower": {
+      "parent": "leg_l1_mid",
+      "at": [0.2105, 0.208, 0.5081],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "limb",
+          "to": [0.2323, 0, 0.5608],
+          "radius": 0.012,
+          "tip": 0.004
+        },
+        {
+          "kind": "ball",
+          "size": [0.022, 0.022, 0.022]
+        }
+      ]
+    },
+    "leg_l1_foot": {
+      "parent": "leg_l1_lower",
+      "at": [0.2323, 0, 0.5608]
+    },
+    "leg_l2_upper": {
+      "parent": "body",
+      "at": [0.2125, 0.4, 0.088],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "limb",
+          "to": [0.4047, 0.42, 0.1676],
+          "radius": 0.018,
+          "tip": 0.015
+        },
+        {
+          "kind": "ball",
+          "size": [0.022, 0.022, 0.022]
+        }
+      ]
+    },
+    "leg_l2_mid": {
+      "parent": "leg_l2_upper",
+      "at": [0.4047, 0.42, 0.1676],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "limb",
+          "to": [0.5081, 0.208, 0.2105],
+          "radius": 0.015,
+          "tip": 0.012
+        },
+        {
+          "kind": "ball",
+          "size": [0.022, 0.022, 0.022]
+        }
+      ]
+    },
+    "leg_l2_lower": {
+      "parent": "leg_l2_mid",
+      "at": [0.5081, 0.208, 0.2105],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "limb",
+          "to": [0.5608, 0, 0.2323],
+          "radius": 0.012,
+          "tip": 0.004
+        },
+        {
+          "kind": "ball",
+          "size": [0.022, 0.022, 0.022]
+        }
+      ]
+    },
+    "leg_l2_foot": {
+      "parent": "leg_l2_lower",
+      "at": [0.5608, 0, 0.2323]
+    },
+    "leg_l3_upper": {
+      "parent": "body",
+      "at": [0.2125, 0.4, -0.088],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "limb",
+          "to": [0.4047, 0.42, -0.1676],
+          "radius": 0.018,
+          "tip": 0.015
+        },
+        {
+          "kind": "ball",
+          "size": [0.022, 0.022, 0.022]
+        }
+      ]
+    },
+    "leg_l3_mid": {
+      "parent": "leg_l3_upper",
+      "at": [0.4047, 0.42, -0.1676],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "limb",
+          "to": [0.5081, 0.208, -0.2105],
+          "radius": 0.015,
+          "tip": 0.012
+        },
+        {
+          "kind": "ball",
+          "size": [0.022, 0.022, 0.022]
+        }
+      ]
+    },
+    "leg_l3_lower": {
+      "parent": "leg_l3_mid",
+      "at": [0.5081, 0.208, -0.2105],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "limb",
+          "to": [0.5608, 0, -0.2323],
+          "radius": 0.012,
+          "tip": 0.004
+        },
+        {
+          "kind": "ball",
+          "size": [0.022, 0.022, 0.022]
+        }
+      ]
+    },
+    "leg_l3_foot": {
+      "parent": "leg_l3_lower",
+      "at": [0.5608, 0, -0.2323]
+    },
+    "leg_l4_upper": {
+      "parent": "body",
+      "at": [0.088, 0.4, -0.2125],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "limb",
+          "to": [0.1676, 0.42, -0.4047],
+          "radius": 0.018,
+          "tip": 0.015
+        },
+        {
+          "kind": "ball",
+          "size": [0.022, 0.022, 0.022]
+        }
+      ]
+    },
+    "leg_l4_mid": {
+      "parent": "leg_l4_upper",
+      "at": [0.1676, 0.42, -0.4047],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "limb",
+          "to": [0.2105, 0.208, -0.5081],
+          "radius": 0.015,
+          "tip": 0.012
+        },
+        {
+          "kind": "ball",
+          "size": [0.022, 0.022, 0.022]
+        }
+      ]
+    },
+    "leg_l4_lower": {
+      "parent": "leg_l4_mid",
+      "at": [0.2105, 0.208, -0.5081],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "limb",
+          "to": [0.2323, 0, -0.5608],
+          "radius": 0.012,
+          "tip": 0.004
+        },
+        {
+          "kind": "ball",
+          "size": [0.022, 0.022, 0.022]
+        }
+      ]
+    },
+    "leg_l4_foot": {
+      "parent": "leg_l4_lower",
+      "at": [0.2323, 0, -0.5608]
+    },
+    "sac": {
+      "parent": "body",
+      "at": [0, 0.42, 0],
+      "material": "glow",
+      "shapes": [
+        {
+          "kind": "ball",
+          "center": [0, -0.17, 0],
+          "size": [0.165, 0.17, 0.165]
+        },
+        {
+          "kind": "ball",
+          "center": [0, -0.17, 0.155],
+          "size": [0.004, 0.1, 0.016],
+          "material": "iron"
+        }
+      ]
+    },
+    "pupil_l": {
+      "parent": "sac",
+      "at": [0, 0.25, 0],
+      "material": "iron",
+      "shapes": [
+        {
+          "kind": "ball",
+          "center": [0.004, 0, 0.158],
+          "size": [0.012, 0.085, 0.014]
+        }
+      ]
+    },
+    "valve_1": {
+      "parent": "sac",
+      "at": [0.0318, 0.088, 0.0318],
+      "material": "flesh",
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, 0.01, 0],
+          "to": [0.0085, 0.035, 0.0085],
+          "radius": 0.03,
+          "tip": 0.012
+        }
+      ]
+    },
+    "valve_2": {
+      "parent": "sac",
+      "at": [0.0318, 0.088, -0.0318],
+      "material": "flesh",
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, 0.01, 0],
+          "to": [0.0085, 0.035, -0.0085],
+          "radius": 0.03,
+          "tip": 0.012
+        }
+      ]
+    },
+    "valve_3": {
+      "parent": "sac",
+      "at": [-0.0318, 0.088, -0.0318],
+      "material": "flesh",
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, 0.01, 0],
+          "to": [-0.0085, 0.035, -0.0085],
+          "radius": 0.03,
+          "tip": 0.012
+        }
+      ]
+    },
+    "valve_4": {
+      "parent": "sac",
+      "at": [-0.0318, 0.088, 0.0318],
+      "material": "flesh",
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, 0.01, 0],
+          "to": [-0.0085, 0.035, 0.0085],
+          "radius": 0.03,
+          "tip": 0.012
+        }
+      ]
+    }
+  }
+}

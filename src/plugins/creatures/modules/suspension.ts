@@ -1,3 +1,4 @@
+import { FIXED_STEP } from '#engine';
 import { z } from 'zod';
 import { DEGREES } from '../math/scalar.ts';
 import { orientation, rotate, UP, type Vec3, vec3, yawDirection, yawRotation } from '../math/vector.ts';
@@ -18,6 +19,8 @@ export const suspensionSchema = z.strictObject({
   drive: z.string(),
   /** 使满劲时跟得多快，赫兹。 */
   power: z.number().positive(),
+  /** 挨一单位冲击，荡起来多快，米/秒。 */
+  impulse: z.number().min(0).default(0),
   /** 摆动的阻力，1/秒。 */
   drag: z.number().min(0),
   /** 收放链子时上下弹。 */
@@ -29,6 +32,8 @@ export const suspensionSchema = z.strictObject({
 export type SuspensionConfig = z.output<typeof suspensionSchema>;
 
 const GRAVITY = 9.8;
+/** 自己使劲时不光往那边拽，也刹得住：阻尼按使劲的快慢算，不会越荡越高翻到梁上去。 */
+const STEADY = 1.3;
 
 /** 摆：重力往回拉，吊点一动它就荡，自己也能使劲荡。力气用完，剩下的全是惯性。 */
 export class Suspension {
@@ -70,6 +75,11 @@ export class Suspension {
     this.active = true;
   }
 
+  /** 挨了一下，顺着力荡出去。 */
+  push(force: Readonly<Vec3>): void {
+    vec3.addScaled(this.before, force as Vec3, -this.config.impulse * FIXED_STEP, this.before);
+  }
+
   update(anchor: Readonly<Vec3>, yaw: number, values: ArrayLike<number>, dt: number): void {
     if (!this.active) {
       this.length = Math.max(vec3.distance(anchor as Vec3, this.bob), 0.05);
@@ -84,9 +94,13 @@ export class Suspension {
 
     const force: Vec3 = [0, -GRAVITY, 0];
     const wanted = this.wanted(anchor, yaw, values);
-    const drive = values[channels.drive] * (2 * Math.PI * config.power) ** 2;
+    const effort = Math.max(0, values[channels.drive]);
+    const drive = effort * (2 * Math.PI * config.power) ** 2;
     vec3.addScaled(force, vec3.sub(wanted, this.bob), drive, force);
-    const velocity = vec3.scale(vec3.sub(this.bob, this.before), Math.exp(-config.drag * dt) / dt);
+    const velocity = vec3.scale(
+      vec3.sub(this.bob, this.before),
+      Math.exp(-(config.drag + STEADY * Math.sqrt(drive)) * dt) / dt,
+    );
     vec3.copy(this.bob, this.before);
     vec3.addScaled(velocity, force, dt, velocity);
     vec3.addScaled(this.bob, velocity, dt, this.bob);

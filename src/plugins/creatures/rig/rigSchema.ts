@@ -47,6 +47,8 @@ const legType = z.strictObject({
   hinges: z.array(range).min(1),
   /** 脚够得着时，末节尽量保持的朝向，度；与 hinges 第一个同一种量法。 */
   tipAngle: z.number(),
+  /** 脚能从根部底下收到另一侧去：灯笼肋合拢时梢都聚在正中。 */
+  inward: z.boolean().default(false),
 });
 
 const leg = z.strictObject({

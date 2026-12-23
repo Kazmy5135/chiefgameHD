@@ -52,7 +52,7 @@ export class Appendages {
   private readonly grasps: readonly Grasp[];
   private bases: Readonly<Record<string, Vec3[]>> = {};
   /** 掉头之后，写给一头的通道换到另一头：第 i 个通道的目标从哪一个取。 */
-  private readonly swapped: readonly number[];
+  readonly swapped: readonly number[];
   private settled = false;
   private teleports = 0;
 
@@ -119,6 +119,7 @@ export class Appendages {
     if (this.teleports !== mover.teleports) {
       this.teleports = mover.teleports;
       this.settled = false;
+      for (const tentacle of this.tentacles.values()) tentacle.reset();
     }
     if (spine) {
       if (!this.settled) spine.reset(mover);
@@ -128,7 +129,7 @@ export class Appendages {
     vec3.copy(mover.position, pose.originPosition);
     quat.copy(mover.rotation, pose.originRotation);
     if (!suspension) return;
-    if (mover.mode === 'attached') {
+    if (mover.hung) {
       if (!this.settled) suspension.settle(mover.position, values);
       suspension.update(mover.position, mover.yaw, values, dt);
       suspension.place(pose, this.socket(suspension), mover.yaw);
@@ -151,6 +152,7 @@ export class Appendages {
       chain.update(pose, pull || undefined, dt);
     }
     for (const [id, tentacle] of this.tentacles) this.updateTentacle(id, tentacle, step, mover, dt);
+    this.spine?.carry((id) => this.tentacles.get(id)!.strand.points, step.world.ground, dt);
     for (const limb of this.severed.values()) limb.update(pose, step.world.ground, dt);
     this.settled = true;
     pose.updateWorld();
@@ -200,7 +202,7 @@ export class Appendages {
     mover: Mover,
     dt: number,
   ): void {
-    const hung = this.suspension?.config.tentacle === id && mover.mode === 'attached';
+    const hung = this.suspension?.config.tentacle === id && mover.hung;
     const carrying = grabbed !== undefined && this.ownerOf(grabbed.bone) === tentacle;
     const held = carrying ? world.targets.find((target) => target.id === grabbed.target) : undefined;
     tentacle.update(

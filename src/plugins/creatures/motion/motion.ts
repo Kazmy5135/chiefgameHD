@@ -41,7 +41,11 @@ function source(configs: MotionsConfig, name: string, from: string): MotionConfi
 function compileTracks(config: MotionConfig, rig: Rig): Map<number, Track> {
   const { channels, min, max } = rig;
   const keys = new Map<number, Key[]>();
-  for (const { at, ease, pose } of [...config.keys].sort((a, b) => a.at - b.at)) {
+  const starts = new Map<number, number>();
+  const ordered = [...config.keys].sort((a, b) => a.at - b.at);
+  for (const { at, ease, pose } of ordered) {
+    // 写明了缓动的，从上一个关键姿态才开始动；没写的从头慢慢过去。
+    const before = ease === 'auto' ? undefined : ordered.findLast((key) => key.at < at);
     if (at > config.duration) throw new Error(`关键帧 ${at} 秒超出了时长 ${config.duration} 秒`);
     for (const [pattern, value] of Object.entries(pose)) {
       channels.match(pattern).forEach((channel, order) => {
@@ -51,6 +55,7 @@ function compileTracks(config: MotionConfig, rig: Rig): Map<number, Track> {
         }
         const time = Math.min(at + order * (config.stagger[pattern] ?? 0), config.duration);
         const track = keys.get(channel) ?? [];
+        if (track.length === 0) starts.set(channel, before ? time - (at - before.at) : 0);
         // 同一时刻写了两次就听后写的：先用 `*` 定全体，再单独改其中一个。
         if (track.at(-1)?.time === time) track.pop();
         track.push({ time, value, weight: 1, ease });
@@ -58,11 +63,13 @@ function compileTracks(config: MotionConfig, rig: Rig): Map<number, Track> {
       });
     }
   }
-  return new Map([...keys].map(([channel, track]) => [channel, new Track(closeEnds(track, config))]));
+  return new Map(
+    [...keys].map(([channel, track]) => [channel, new Track(closeEnds(track, starts.get(channel)!, config))]),
+  );
 }
 
-/** 单次动作的头尾接回站姿；循环动作把首尾接成一圈。 */
-function closeEnds(keys: readonly Key[], { duration, loop }: MotionConfig): Key[] {
+/** 单次动作的头尾接回站姿，start 是离开站姿的时刻；循环动作把首尾接成一圈。 */
+function closeEnds(keys: readonly Key[], start: number, { duration, loop }: MotionConfig): Key[] {
   const first = keys[0];
   const last = keys.at(-1)!;
   if (loop) {
@@ -70,7 +77,7 @@ function closeEnds(keys: readonly Key[], { duration, loop }: MotionConfig): Key[
     const tail = last.time < duration ? [{ ...first, time: first.time + duration }] : [];
     return [...head, ...keys, ...tail];
   }
-  const head = first.time > 0 ? [{ ...first, time: 0, weight: 0 }] : [];
+  const head = first.time > 0 ? [{ ...first, time: start, weight: 0 }] : [];
   const tail = last.time < duration ? [{ ...last, time: duration, weight: 0, ease: 'auto' as const }] : [];
   return [...head, ...keys, ...tail];
 }

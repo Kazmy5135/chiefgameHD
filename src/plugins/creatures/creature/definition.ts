@@ -18,7 +18,13 @@ import { supportSchema } from './appendages.ts';
 import { moverSchema } from './mover.ts';
 
 /** 特效挂在哪根骨头上；长什么样归 vfx。 */
-const emitter = z.strictObject({ bone: z.string(), offset: triple.default([0, 0, 0]), effect: z.string() });
+const emitter = z.strictObject({
+  bone: z.string(),
+  offset: triple.default([0, 0, 0]),
+  effect: z.string(),
+  /** 一直开着，强度就是这个通道的值：灯囊的光。 */
+  channel: z.string().optional(),
+});
 
 /** 身上能让别的怪待的位置，沿一圈均匀排开。 */
 const slotRing = z.strictObject({

@@ -93,20 +93,26 @@ function shot(): Shot {
   };
 }
 
-const frames: Uint8Array[] = [];
-const sheet: Uint8Array[] = [];
-const from = Number(values.from);
-// 演示时第一秒在歇着，从快要起手时开始画。
-stage.run(from > 0 || !showcase ? from : 0.85);
-const steps = Math.round(seconds / FIXED_STEP);
-const sheetFrames = Number(values.frames);
-const everyFrame = Math.round(1 / FIXED_STEP / ANIMATION_FPS);
 const notices = (values.notify?.split(',') ?? []).map((entry) => entry.split('@'));
-for (let i = 0; i <= steps; i++) {
+
+/** 走一步，到点的消息先告诉怪物。 */
+function advance(): void {
   for (const [event, at] of notices) {
     if (Math.round(Number(at) / FIXED_STEP) === Math.round(stage.time / FIXED_STEP)) creature.notify(event);
   }
   stage.step();
+}
+
+const frames: Uint8Array[] = [];
+const sheet: Uint8Array[] = [];
+const from = Number(values.from);
+// 演示时第一秒在歇着，从快要起手时开始画。
+for (let left = from > 0 || !showcase ? from : 0.85; left > FIXED_STEP / 2; left -= FIXED_STEP) advance();
+const steps = Math.round(seconds / FIXED_STEP);
+const sheetFrames = Number(values.frames);
+const everyFrame = Math.round(1 / FIXED_STEP / ANIMATION_FPS);
+for (let i = 0; i <= steps; i++) {
+  advance();
   const due = sheet.length < sheetFrames && i >= (sheet.length * steps) / (sheetFrames - 1);
   if (i % everyFrame !== 0 && !due) continue;
   const { pixels } = drawStage(stage, shot());

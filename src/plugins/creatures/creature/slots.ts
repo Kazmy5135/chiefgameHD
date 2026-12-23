@@ -16,6 +16,8 @@ export interface Slot {
   readonly kind: string;
   /** 由哪只怪提供；场景提供的没有。 */
   readonly host?: number;
+  /** 趴在上面，不是吊在下面；只对会吊着的怪有区别。 */
+  readonly perch?: boolean;
   /** 现在能不能进。 */
   readonly open: () => boolean;
   readonly read: () => SlotPose;

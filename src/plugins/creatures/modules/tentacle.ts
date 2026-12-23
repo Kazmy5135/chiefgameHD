@@ -1,7 +1,17 @@
 import { FIXED_STEP, type Random } from '#engine';
 import type { Ground } from '../creature/ground.ts';
 import { DEGREES, follow, lerp, saturate, smoothstep } from '../math/scalar.ts';
-import { quat, type Quat, rotate, unrotate, UP, type Vec3, vec3, yawRotation } from '../math/vector.ts';
+import {
+  orientation,
+  quat,
+  type Quat,
+  rotate,
+  unrotate,
+  UP,
+  type Vec3,
+  vec3,
+  yawRotation,
+} from '../math/vector.ts';
 import { isLeft, mirrorName } from '../rig/mirror.ts';
 import type { Pose } from '../rig/pose.ts';
 import type { Rig } from '../rig/rig.ts';
@@ -39,6 +49,8 @@ const REACH_ROUNDS = 5;
 /** 够东西时最多伸到全长的几成。 */
 const SLACK = 0.97;
 const GRAVITY = 9.8;
+/** 两头都钉住的链子比直线距离长几成。 */
+const PIN_SLACK = 1.025;
 /** 最多记多久以前的形状，秒。 */
 const MEMORY = 3;
 /** 接触点之前多少节开始把腹面转过去。 */
@@ -97,20 +109,26 @@ export class Tentacle {
     return vec3.add(rotate(at, pose.worldRotation[this.parent]), pose.worldPosition[this.parent]);
   }
 
+  /** 被直接挪到了别处：下一步重新摆好，不从老地方甩过来。 */
+  reset(): void {
+    this.settled = false;
+    this.delay.clear();
+  }
+
   update(step: TentacleStep, dt: number): void {
     const { pose, values, ground } = step;
     const read: Read = (channel) => values[this.channels[channel]];
     pose.updateBone(this.root);
     const frame = step.base ? quat.identity() : pose.worldRotation[this.parent];
     const anchor = pose.worldPosition[this.root];
-    const stretch = read('stretch');
+    const stretch = step.pin ? this.slack(anchor, step.pin) : read('stretch');
     this.track(step.target, anchor, read, dt);
 
     let directions = this.shape.directions(read, step.base, dt);
     directions = this.reach(directions, frame, anchor, read, stretch);
     const grasp = saturate(read('wrap'));
     const lag = this.config.lag * read('lag') * (1 - grasp);
-    const points = this.trace(this.delay.pass(directions, lag, dt), frame, anchor, stretch);
+    const points = this.trace(this.trail(directions, step.base, lag, dt), frame, anchor, stretch);
     const { pinned, bellies } = this.hold(points, step, grasp, stretch);
     const settings: StrandStep = {
       limp: read('limp'),
@@ -126,6 +144,20 @@ export class Tentacle {
     const rootDirection = vec3.normalize(vec3.sub(points[1], points[0]));
     this.strand.update(points, rootDirection, settings, dt);
     this.strand.write(pose, settings);
+  }
+
+  /** 力从根传到梢，一节比一节晚。沿着别处给的走向时，只有弯曲晚，走向本身不晚。 */
+  private trail(directions: Vec3[], base: readonly Vec3[] | undefined, lag: number, dt: number): Vec3[] {
+    if (!base) return this.delay.pass(directions, lag, dt);
+    const frames = base.map((along) => orientation(UP, along));
+    const bends = directions.map((direction, i) => unrotate(direction, frames[i]));
+    return this.delay.pass(bends, lag, dt).map((bend, i) => rotate(bend, frames[i]));
+  }
+
+  /** 吊着时链环自己套紧、放开：总比两头的距离长出一点，才弯得起来。 */
+  private slack(anchor: Readonly<Vec3>, pin: Readonly<Vec3>): number {
+    const length = this.strand.lengths.reduce((sum, value) => sum + value, 0);
+    return (vec3.distance(anchor as Vec3, pin as Vec3) / length) * PIN_SLACK;
   }
 
   private get contactNode(): number {

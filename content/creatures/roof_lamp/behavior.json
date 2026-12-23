@@ -1,0 +1,741 @@
+{
+  "initial": "disguise",
+  "interrupts": [
+    {
+      "when": {
+        "signal": "dead",
+        "mode": "walk"
+      },
+      "to": "death_ground",
+      "except": ["dead"]
+    },
+    {
+      "when": {
+        "signal": "dead",
+        "mode": "leap"
+      },
+      "to": "death_fall",
+      "except": ["dead"]
+    },
+    {
+      "when": {
+        "signal": "dead"
+      },
+      "to": "death",
+      "except": ["dead"]
+    },
+    {
+      "when": {
+        "signal": "broken",
+        "mode": "attached"
+      },
+      "to": "slip",
+      "except": ["dead", "broken", "leaping"]
+    },
+    {
+      "when": {
+        "signal": "broken",
+        "mode": "walk"
+      },
+      "to": "stunned",
+      "except": ["dead", "broken"]
+    },
+    {
+      "when": {
+        "signal": "hit",
+        "mode": "attached"
+      },
+      "to": [
+        {
+          "to": "flinch"
+        }
+      ],
+      "except": ["dead", "broken", "leaping", "disguised", "attack"]
+    }
+  ],
+  "states": {
+    "disguise": {
+      "posture": "lamp_disguise",
+      "do": {
+        "face": {}
+      },
+      "look": "target",
+      "tags": ["disguised"],
+      "next": [
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "spider"
+        },
+        {
+          "when": {
+            "signal": "hit"
+          },
+          "to": "alert"
+        },
+        {
+          "when": {
+            "rain": "falling"
+          },
+          "to": "shelter"
+        },
+        {
+          "when": {
+            "lasting": {
+              "seconds": 1.1,
+              "when": {
+                "distance": {
+                  "max": 2.2
+                }
+              }
+            }
+          },
+          "to": "alert"
+        }
+      ],
+      "scald": 20
+    },
+    "alert": {
+      "posture": "lamp_loom",
+      "enter": "lamp_alert",
+      "do": {
+        "face": {}
+      },
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "stalk"
+        }
+      ],
+      "scald": 20
+    },
+    "stalk": {
+      "posture": "lamp_crawl",
+      "do": {
+        "followRail": {
+          "speed": 1.35,
+          "within": 0.25
+        }
+      },
+      "next": [
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "spider"
+        },
+        {
+          "when": {
+            "arrived": true
+          },
+          "to": "loom"
+        },
+        {
+          "when": {
+            "time": 0.5,
+            "distance": {
+              "max": 1.1
+            },
+            "above": {
+              "max": 3.75
+            }
+          },
+          "to": [
+            {
+              "to": "whip"
+            }
+          ]
+        },
+        {
+          "when": {
+            "rain": "falling",
+            "time": 2
+          },
+          "to": "shelter"
+        },
+        {
+          "when": {
+            "railEnd": true,
+            "distance": {
+              "min": 1.6,
+              "max": 4
+            },
+            "time": 2.5,
+            "rain": "dry"
+          },
+          "to": "pounce_down"
+        },
+        {
+          "when": {
+            "lasting": {
+              "seconds": 6,
+              "when": {
+                "distance": {
+                  "min": 6
+                }
+              }
+            }
+          },
+          "to": "disguise"
+        }
+      ],
+      "scald": 20
+    },
+    "loom": {
+      "posture": "lamp_loom",
+      "do": {
+        "followRail": {
+          "speed": 0.25,
+          "within": 0.6
+        }
+      },
+      "next": [
+        {
+          "when": {
+            "lasting": {
+              "seconds": 1.2,
+              "when": {
+                "distance": {
+                  "max": 0.35
+                }
+              }
+            }
+          },
+          "to": [
+            {
+              "to": "pour"
+            }
+          ]
+        },
+        {
+          "when": {
+            "time": 0.4,
+            "distance": {
+              "min": 0.05,
+              "max": 1.1
+            },
+            "above": {
+              "max": 3.75
+            }
+          },
+          "to": [
+            {
+              "to": "whip"
+            }
+          ]
+        },
+        {
+          "when": {
+            "rain": "falling",
+            "time": 2
+          },
+          "to": "shelter"
+        },
+        {
+          "when": {
+            "time": 0.4,
+            "not": {
+              "arrived": true
+            }
+          },
+          "to": "stalk"
+        },
+        {
+          "when": {
+            "time": [3, 5],
+            "rain": "dry"
+          },
+          "to": [
+            {
+              "to": "pounce_down"
+            }
+          ]
+        },
+        {
+          "when": {
+            "time": 6
+          },
+          "to": "stalk"
+        }
+      ],
+      "scald": 20
+    },
+    "pour": {
+      "posture": "lamp_loom",
+      "enter": "lamp_pour",
+      "tags": ["attack"],
+      "cooldown": [14, 16],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "stalk"
+        }
+      ],
+      "scald": 20
+    },
+    "whip": {
+      "posture": "lamp_loom",
+      "enter": "lamp_whip",
+      "do": {
+        "face": {}
+      },
+      "tags": ["attack"],
+      "cooldown": [4, 5],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "stalk"
+        }
+      ],
+      "scald": 20
+    },
+    "shelter": {
+      "posture": "lamp_rain",
+      "do": {
+        "face": {}
+      },
+      "next": [
+        {
+          "when": {
+            "rain": "dry"
+          },
+          "to": "disguise"
+        },
+        {
+          "when": {
+            "lasting": {
+              "seconds": 1.2,
+              "when": {
+                "distance": {
+                  "max": 0.35
+                }
+              }
+            }
+          },
+          "to": [
+            {
+              "to": "pour"
+            }
+          ]
+        }
+      ],
+      "scald": 20
+    },
+    "flinch": {
+      "posture": "lamp_loom",
+      "enter": "lamp_hit",
+      "do": {
+        "face": {}
+      },
+      "cooldown": [1.2, 2],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "stalk"
+        }
+      ],
+      "scald": 20
+    },
+    "pounce_down": {
+      "posture": "lamp_air",
+      "do": {
+        "dropDown": {
+          "time": 0.5,
+          "height": 0.5,
+          "scatter": [0.2, 0.8]
+        }
+      },
+      "tags": ["leaping"],
+      "cooldown": [12, 18],
+      "next": [
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "recover"
+        }
+      ],
+      "scald": 20
+    },
+    "slip": {
+      "posture": "lamp_loom",
+      "enter": "lamp_slip",
+      "tags": ["leaping", "broken"],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "fall"
+        }
+      ],
+      "scald": 20
+    },
+    "fall": {
+      "posture": "lamp_air",
+      "do": {
+        "dropDown": {
+          "time": 0.5,
+          "height": 0.5,
+          "scatter": [0.1, 0.4]
+        }
+      },
+      "tags": ["leaping", "broken"],
+      "next": [
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "stunned"
+        }
+      ],
+      "scald": 20
+    },
+    "stunned": {
+      "posture": "lamp_spider",
+      "enter": "lamp_stun",
+      "tags": ["broken"],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "spider"
+        }
+      ],
+      "scald": 20
+    },
+    "spider": {
+      "posture": "lamp_spider",
+      "do": {
+        "strafe": {
+          "distance": [1, 2.2],
+          "speed": 3.6,
+          "switchEvery": [0.8, 2],
+          "pause": [0.1, 0.4]
+        }
+      },
+      "next": [
+        {
+          "when": {
+            "time": [5, 8],
+            "slot": {
+              "kind": "beam",
+              "within": 6
+            }
+          },
+          "to": "jump_ready"
+        },
+        {
+          "when": {
+            "rain": "incoming",
+            "slot": {
+              "kind": "beam",
+              "within": 6
+            }
+          },
+          "to": "jump_ready"
+        },
+        {
+          "when": {
+            "rain": "falling",
+            "slot": {
+              "kind": "beam",
+              "within": 6
+            }
+          },
+          "to": "jump_ready"
+        },
+        {
+          "when": {
+            "distance": {
+              "min": 3.5
+            }
+          },
+          "to": "chase"
+        },
+        {
+          "when": {
+            "time": [0.6, 1.6],
+            "distance": {
+              "min": 0.4,
+              "max": 2
+            },
+            "bearing": {
+              "max": 35,
+              "abs": true
+            }
+          },
+          "to": [
+            {
+              "to": "hood_ready"
+            }
+          ]
+        }
+      ],
+      "scald": 20
+    },
+    "chase": {
+      "posture": "lamp_spider",
+      "do": {
+        "approach": {
+          "speed": 3.6,
+          "stop": 1.1
+        }
+      },
+      "next": [
+        {
+          "when": {
+            "arrived": true
+          },
+          "to": "spider"
+        },
+        {
+          "when": {
+            "time": 4,
+            "slot": {
+              "kind": "beam",
+              "within": 6
+            }
+          },
+          "to": "jump_ready"
+        },
+        {
+          "when": {
+            "rain": "falling",
+            "slot": {
+              "kind": "beam",
+              "within": 6
+            }
+          },
+          "to": "jump_ready"
+        }
+      ],
+      "scald": 20
+    },
+    "hood_ready": {
+      "posture": "lamp_spider",
+      "enter": "lamp_hood_ready",
+      "do": {
+        "face": {}
+      },
+      "tags": ["attack"],
+      "cooldown": [6, 8],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "hood"
+        }
+      ],
+      "scald": 20
+    },
+    "hood": {
+      "posture": "lamp_air",
+      "enter": "lamp_hood",
+      "do": {
+        "leapAtTarget": {
+          "time": 0.36,
+          "height": 1.35,
+          "reach": 2.5,
+          "lead": 0.1
+        }
+      },
+      "tags": ["attack", "leaping"],
+      "next": [
+        {
+          "when": {
+            "signal": "landed:hood"
+          },
+          "to": "hooded"
+        },
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "recover"
+        }
+      ],
+      "scald": 20
+    },
+    "hooded": {
+      "posture": "lamp_smother",
+      "do": {
+        "cling": {
+          "time": 0.12,
+          "height": -0.2
+        }
+      },
+      "look": "target",
+      "tags": ["attack", "leaping"],
+      "next": [
+        {
+          "when": {
+            "signal": "hit"
+          },
+          "to": "hood_off"
+        },
+        {
+          "when": {
+            "time": 3
+          },
+          "to": "hood_off"
+        }
+      ],
+      "scald": 20
+    },
+    "hood_off": {
+      "posture": "lamp_air",
+      "do": {
+        "dropDown": {
+          "time": 0.42,
+          "height": 0.45,
+          "scatter": [1, 1.5]
+        }
+      },
+      "tags": ["leaping"],
+      "next": [
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "recover"
+        }
+      ],
+      "scald": 20
+    },
+    "recover": {
+      "posture": "lamp_spider",
+      "enter": "lamp_recover",
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "spider"
+        }
+      ],
+      "scald": 20
+    },
+    "jump_ready": {
+      "posture": "lamp_spider",
+      "enter": "lamp_crouch",
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "jump"
+        }
+      ],
+      "scald": 20
+    },
+    "jump": {
+      "posture": "lamp_air",
+      "do": {
+        "leapToSlot": {
+          "time": 0.5,
+          "height": 0.35,
+          "kind": "beam",
+          "within": 7
+        }
+      },
+      "tags": ["leaping"],
+      "next": [
+        {
+          "when": {
+            "mode": "attached"
+          },
+          "to": "grab"
+        },
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "spider"
+        }
+      ],
+      "scald": 20
+    },
+    "grab": {
+      "posture": "lamp_loom",
+      "enter": "lamp_land",
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "stalk"
+        }
+      ],
+      "scald": 20
+    },
+    "death": {
+      "posture": "lamp_dead",
+      "enter": "lamp_death",
+      "look": "none",
+      "tags": ["dead"],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "dead"
+        }
+      ]
+    },
+    "dead": {
+      "posture": "lamp_dead",
+      "look": "none",
+      "tags": ["dead"]
+    },
+    "death_fall": {
+      "posture": "lamp_air",
+      "do": {
+        "dropDown": {
+          "time": 0.35,
+          "height": 0.1,
+          "scatter": [0, 0.2]
+        }
+      },
+      "tags": ["dead"],
+      "next": [
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "death_ground"
+        }
+      ]
+    },
+    "death_ground": {
+      "posture": "lamp_dead_ground",
+      "enter": "lamp_death_ground",
+      "look": "none",
+      "tags": ["dead"],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "dead_ground"
+        }
+      ]
+    },
+    "dead_ground": {
+      "posture": "lamp_dead_ground",
+      "look": "none",
+      "tags": ["dead"]
+    }
+  }
+}
