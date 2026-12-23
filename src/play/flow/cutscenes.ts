@@ -23,6 +23,10 @@ export class Cutscenes {
     this.level = run.level;
   }
 
+  get isWeighing(): boolean {
+    return this.current === 'weigh';
+  }
+
   /** 门转开，人自己走出来。 */
   enter(): void {
     const { gate } = this.level;

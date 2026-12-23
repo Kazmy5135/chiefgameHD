@@ -189,6 +189,8 @@ export class Foe {
 /** 场上全部的怪，每步更新；新出来的自动加进来。 */
 export class Foes {
   readonly all: Foe[] = [];
+  /** 刚出场、还没报过的。 */
+  readonly newcomers: Foe[] = [];
   private readonly world: World;
   private readonly level: LevelConfig;
   private readonly known = new Map<Entity, Foe>();
@@ -206,6 +208,7 @@ export class Foes {
       if (!foe) {
         foe = new Foe(this.world, entity, definition.replace(/^creatures\//, ''), this.level);
         this.known.set(entity, foe);
+        this.newcomers.push(foe);
       }
       this.all.push(foe);
     }
