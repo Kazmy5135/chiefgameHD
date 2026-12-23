@@ -37,7 +37,9 @@ export { ContentLibrary } from './content/contentLibrary.ts';
 export { color, rotation, triple, type Triple } from './content/values.ts';
 export { Random } from './core/random.ts';
 export { FIXED_STEP } from './core/clock.ts';
-export { waterDepthAt, Weather, type WeatherState } from './weather/weather.ts';
+export { waterDepthAt, type Levels } from './scene/levels.ts';
+export { sceneConfig } from './scene/sceneConfig.ts';
+export { Weather, type WeatherState } from './weather/weather.ts';
 
 export type * from './render/feature.ts';
 export { QUALITY_TIERS, type PerTier, type QualityTier } from './render/quality.ts';

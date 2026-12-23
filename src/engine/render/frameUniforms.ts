@@ -3,6 +3,7 @@ import type { PipelineCache } from '../gpu/pipelineCache.ts';
 import type { ShaderLibrary } from '../gpu/shaderLibrary.ts';
 import { StructBuffer, type StructLayout } from '../gpu/structLayout.ts';
 import type { UniformArena } from '../gpu/uniformArena.ts';
+import type { Levels } from '../scene/levels.ts';
 import type { WeatherState } from '../weather/weather.ts';
 import { Frustum, type CameraState, type View } from './view.ts';
 
@@ -15,6 +16,7 @@ export interface FrameState {
   readonly frameIndex: number;
   readonly exposure: number;
   readonly weather: WeatherState;
+  readonly levels: Levels;
 }
 
 interface ViewOptions {
@@ -60,6 +62,8 @@ export class FrameUniforms {
       frameIndex: state.frameIndex,
       exposure: state.exposure,
       ...weatherUniforms(state.weather),
+      waterLevel: state.levels.water,
+      lowestGround: state.levels.lowestGround,
     });
     const resources: GPUBindingResource[] = [this.arena.push(data.bytes), ...this.samplers];
     const frameGroup = this.device.createBindGroup({
@@ -84,7 +88,6 @@ function weatherUniforms(weather: WeatherState): Record<string, number | ArrayLi
     fogColor: weather.fogColor,
     fogHeight: weather.fogHeight,
     wind: weather.wind,
-    waterLevel: weather.waterLevel,
   };
 }
 

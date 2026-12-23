@@ -6,6 +6,10 @@ export class LoadingScreen {
   private readonly root = document.querySelector<HTMLElement>('#loading')!;
   private readonly status = document.querySelector<HTMLElement>('#loading-status')!;
 
+  set title(title: string) {
+    this.root.querySelector('h1')!.textContent = title;
+  }
+
   /** done 为 0–1；说清正在做什么。 */
   show(status: string, done: number): void {
     this.status.textContent = status;

@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -26,6 +26,15 @@ const files = new Map<string, unknown>([
   ['prefabs/lamp', { components: model('lamp.glb') }],
   ['scenes/town', { entities: [{ name: 'path', components: { ...place, ...model('path.glb') } }] }],
 ]);
+
+/** GLB 开头那段 JSON 里的节点名。 */
+function nodeNames(file: string): string[] {
+  const bytes = readFileSync(file);
+  const { nodes } = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12))) as {
+    nodes: { name?: string }[];
+  };
+  return nodes.map(({ name }) => name ?? '');
+}
 
 describe('applyModelSet', () => {
   it('不指定时用 current.json 写的那套', () => {
@@ -63,6 +72,23 @@ describe('applyModelSet', () => {
     });
   });
 
+  it('挂在骨头上的子实体移到换上的第一件底下，不然找不到骨头', () => {
+    const wake = { components: { Attachment: { node: 'foot' } } };
+    const all = new Map(files).set('prefabs/dome', {
+      components: model('dome.glb'),
+      children: [{ name: 'lamp' }, wake],
+    });
+    expect(applyModelSet(all, 'fine').get('prefabs/dome')).toMatchObject({
+      children: [
+        { name: 'lamp' },
+        { components: { Model: { gltf: 'fine/dome.glb' } }, children: [wake] },
+        { components: { Model: { gltf: 'fine/deck.glb' } } },
+      ],
+    });
+    all.set('prefabs/path', { components: model('path.glb'), children: [wake] });
+    expect(() => applyModelSet(all, 'fine')).toThrow('path.glb 被拿掉了');
+  });
+
   it('几件合成一件：原来的拿掉，合好的加进场景', () => {
     expect(applyModelSet(files, 'fine').get('scenes/town')).toEqual({
       entities: [
@@ -90,6 +116,18 @@ describe.each(content.list('model_sets/').filter((file) => !file.endsWith('curre
     for (const from of Object.keys(replace)) expect(written).toContain(`"${from}"`);
     for (const { gltf } of [...Object.values(replace), ...Object.values(add)].flat())
       expect(existsSync(path.join(ROOT, 'public/assets', gltf)), gltf).toBe(true);
+  });
+
+  it('挂在骨头上的，换上的模型里都有那根骨头', () => {
+    const files = applyModelSet(original, file.replace('model_sets/', ''));
+    const prefabs = [...files].filter(([name]) => name.startsWith('prefabs/'));
+    const worn = prefabs.flatMap(([, prefab]) => entityConfig.parse(prefab).children);
+    for (const { components, children } of worn) {
+      const wanted = children.flatMap((child) => child.components.Attachment?.node ?? []);
+      if (wanted.length === 0) continue;
+      const { gltf } = components.Model as { gltf: string };
+      expect(nodeNames(path.join(ROOT, 'public/assets', gltf)), gltf).toEqual(expect.arrayContaining(wanted));
+    }
   });
 
   it('空着拿掉的部件，有另加的模型顶上', () => {

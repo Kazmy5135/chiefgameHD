@@ -47,7 +47,7 @@ export function applyModelSet(files: ReadonlyMap<string, unknown>, name?: string
   return replaced;
 }
 
-/** 换上的几件都挂成子实体：原来的实体还在，灯、挡雨、碰撞都不受影响。 */
+/** 换上的几件都挂成子实体：原来的实体还在，灯、挡雨、碰撞都不受影响。挂在骨头上的跟着换上的第一件走。 */
 function replaceModels(node: unknown, replace: ModelSet['replace']): unknown {
   if (Array.isArray(node)) return node.map((item) => replaceModels(item, replace));
   if (!isObject(node)) return node;
@@ -58,7 +58,13 @@ function replaceModels(node: unknown, replace: ModelSet['replace']): unknown {
   const { Model: model, ...components } = fields.components;
   const source = sourceOf(model as Json);
   if (typeof source !== 'string' || !Object.hasOwn(replace, source)) return fields;
-  return { ...fields, components, children: [...listOf(fields.children), ...replace[source].map(toEntity)] };
+  const [attached, others] = partition(listOf(fields.children), isAttached);
+  const pieces = replace[source].map(toEntity);
+  if (attached.length > 0) {
+    if (pieces.length === 0) throw new Error(`${source} 被拿掉了，挂在它骨头上的没处挂`);
+    pieces[0] = { ...pieces[0], children: attached };
+  }
+  return { ...fields, components, children: [...others, ...pieces] };
 }
 
 /** 模型文件；生成器做的看它读哪份配置，如怪物的方块骨架 `creatures/old_boiler/blockout`。 */
@@ -68,6 +74,14 @@ function sourceOf({ gltf, params }: Json): unknown {
 
 function toEntity({ gltf, materials, position, rotation }: Piece): Json {
   return { components: { Transform: { position, rotation }, Model: { gltf, materials } } };
+}
+
+function isAttached(child: unknown): boolean {
+  return isObject(child) && isObject(child.components) && 'Attachment' in child.components;
+}
+
+function partition<T>(items: readonly T[], test: (item: T) => boolean): [T[], T[]] {
+  return [items.filter(test), items.filter((item) => !test(item))];
 }
 
 function isObject(value: unknown): value is Json {

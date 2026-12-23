@@ -7,7 +7,7 @@ const weatherState = z.strictObject({
   rain: z.number().min(0).max(1),
   /** 露天表面的湿润程度，雨停后慢慢降。 */
   wetness: z.number().min(0).max(1),
-  /** 水面比平时高多少，米。平时的水面在 y = 0。 */
+  /** 水面比平时高多少，米。现在的水面在哪问 Levels，不要直接用它。 */
   waterLevel: z.number().min(0),
   /** 蒸汽量，乘到各处冒汽的强度上。 */
   steam: z.number().min(0).max(1),
@@ -125,11 +125,6 @@ export class Weather {
     ]);
     return { ...this.cycle.base, ...Object.fromEntries(animated) } as WeatherState;
   }
-}
-
-/** 高度 y 的地方水有多深，米；在水面以上是 0。踩没踩水、蹚水慢多少都问它。 */
-export function waterDepthAt({ state }: Weather, y: number): number {
-  return Math.max(state.waterLevel - y, 0);
 }
 
 function sampleTrack(track: Track, phase: number, period: number): number | number[] {

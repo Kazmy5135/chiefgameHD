@@ -106,7 +106,7 @@
     "hurtboxes": {
       "tank": { "bone": "tank", "offset": [0, 0.6, 0], "radius": 0.72, "multiplier": 0.4 },
       "gauge": { "bone": "gauge", "offset": [0, 0.45, 0.06], "radius": 0.26, "multiplier": 0.6 },
-      "drain": { "bone": "wheel", "offset": [0, 0, -0.08], "radius": 0.22, "multiplier": 0.4 },
+      "drain": { "bone": "wheel", "offset": [-0.06, 0, -0.05], "radius": 0.22, "multiplier": 0.4 },
       "funnel": { "bone": "funnel", "offset": [0, 0.4, 0], "radius": 0.6, "multiplier": 1 },
       "gullet": { "bone": "funnel", "offset": [0, 0.92, 0], "radius": 0.5, "multiplier": 2 },
       "arm": { "bone": "arm_fore", "offset": [0, -0.2, 0], "radius": 0.4, "multiplier": 1 },

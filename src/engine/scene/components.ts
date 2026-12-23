@@ -102,8 +102,8 @@ export const Solid = defineComponent('Solid', z.strictObject({ size: triple }));
 export const Slot = defineComponent(
   'Slot',
   z.strictObject({
-    /** 给谁用，和怪物配置里的 slot.kind 对应。 */
-    kind: z.enum(['wall_rivet', 'roof_rivet', 'pipe_mouth', 'lamp_hook']),
+    /** 给谁用，名字随便起，和怪物配置里要找的 kind 一致就行。 */
+    kind: z.string(),
     count: z.number().int().positive().default(1),
     /** 一圈的半径，米。只有一处时为 0。 */
     radius: z.number().min(0).default(0),

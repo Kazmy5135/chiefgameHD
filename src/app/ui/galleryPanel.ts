@@ -10,7 +10,8 @@ export interface GalleryActions {
   /** 再点同一个动作会从头演。 */
   selectItem(label: string): void;
   setQuality(tier: QualityTier): void;
-  leave(): void;
+  /** 回到来时的场景。 */
+  readonly home: { readonly title: string; leave(): void };
 }
 
 /** 展台的控制栏：挑怪、挑动作。 */
@@ -39,8 +40,9 @@ export class GalleryPanel {
     this.creatures = new ChoiceRow('怪物', choices, actions.selectCreature);
     this.bar = new ControlBar(tier, actions.setQuality);
     this.bar.hint.textContent = '拖动画面绕着看　滚轮拉近拉远　再点同一个动作从头演';
-    const leave = textButton('回沸雨檐城', '回到正式场景', actions.leave);
-    this.bar.mount([this.items, this.timeline.root], [this.creatures.root, leave]);
+    const { title, leave } = actions.home;
+    const back = textButton(`回${title}`, '回到来时的场景', leave);
+    this.bar.mount([this.items, this.timeline.root], [this.creatures.root, back]);
   }
 
   /** 换了一只怪：动作清单跟着换。 */

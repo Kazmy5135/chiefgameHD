@@ -141,7 +141,7 @@ export const ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
     return {
       enter: ({ actor, world, random, memory }) => {
         memory.arrived = false;
-        goal = nearestShelter(world.shelters, actor.mover.position, actor.radius, () => random.range(-1, 1));
+        goal = nearestShelter(world, actor.mover.position, actor.radius, () => random.range(-1, 1));
       },
       update: (situation) => {
         if (!goal) return STAY;

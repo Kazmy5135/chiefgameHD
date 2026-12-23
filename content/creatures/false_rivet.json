@@ -4,6 +4,8 @@
   "motions": "creatures/false_rivet/motions",
   "behavior": "creatures/false_rivet/behavior",
   "radius": 0.17,
+  "girth": 0.3,
+  "ledge": 0.5,
   "move": { "acceleration": 14, "braking": 18, "turnRate": 540, "turnAcceleration": 4000 },
   "gait": {
     "topSpeed": 3.5,
@@ -42,7 +44,7 @@
   },
   "emitters": {
     "rust_dust": { "bone": "pin", "effect": "effects/rust_dust" },
-    "drill_sparks": { "bone": "drill_point", "effect": "effects/rust_sparks" },
+    "drill_sparks": { "bone": "drill_point", "effect": "effects/rust_sparks_small" },
     "death_gas": { "bone": "body", "effect": "effects/death_gas_small" }
   }
 }
