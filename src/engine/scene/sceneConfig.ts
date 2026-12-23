@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { color, triple } from '../content/values.ts';
+import { levelsConfig } from './levels.ts';
 
 type ComponentData = Record<string, Record<string, unknown>>;
 
@@ -23,13 +24,18 @@ export const entityConfig: z.ZodType<EntityConfig> = z.lazy(() =>
 );
 
 export const sceneConfig = z.strictObject({
+  /** 给人看的名字；只给工具用的场景可以不写。 */
+  title: z.string().optional(),
   weather: z.string(),
   look: z.string(),
   cameras: z.string(),
+  levels: levelsConfig,
   entities: z.array(entityConfig),
 });
 
 const cameraShot = z.strictObject({
+  /** 给人看的名字；不写就显示它的代号。 */
+  label: z.string().optional(),
   position: triple,
   target: triple,
   /** 竖直视场角，度。 */

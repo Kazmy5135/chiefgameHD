@@ -1,6 +1,7 @@
 import type { ContentLibrary, Engine } from '#engine';
 import { CreatureExhibit, listExhibits, showExhibit, viewExhibit } from '../plugins/creatures/index.ts';
 import type { AppOptions } from './options.ts';
+import { titleOf } from './sceneTitle.ts';
 import { reopen, type Session } from './session.ts';
 import { GalleryPanel } from './ui/galleryPanel.ts';
 import type { ViewInput } from './view/input.ts';
@@ -49,7 +50,10 @@ export function openGallery(
     selectCreature,
     selectItem,
     setQuality: (quality) => reopen({ quality, creature: creature.id, weather: weather.phase.toFixed(1) }),
-    leave: () => reopen({ scene: undefined, creature: undefined, weather: undefined }),
+    home: {
+      title: titleOf(content, options.from),
+      leave: () => reopen({ scene: options.from, from: undefined, creature: undefined, weather: undefined }),
+    },
   });
   selectCreature(creature.id);
 

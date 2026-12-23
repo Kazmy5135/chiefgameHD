@@ -111,7 +111,8 @@
       "name": "catwalk",
       "components": {
         "Transform": { "position": [-1.7, 0.23, -1.2] },
-        "Walkable": { "size": [1.5, 0.2, 8.5] }
+        "Walkable": { "size": [1.5, 0.2, 8.5] },
+        "Footing": { "material": "metal" }
       }
     },
     {

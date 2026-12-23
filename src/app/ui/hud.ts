@@ -5,15 +5,6 @@ import { ControlBar, textButton } from './controlBar.ts';
 import { ChoiceRow, type Choice } from './element.ts';
 import { Timeline } from './timeline.ts';
 
-/** 机位的名字；场景里没写在这里的机位用它自己的代号。 */
-const SHOT_LABELS: Readonly<Record<string, string>> = {
-  '01_dry': '大穹顶',
-  '02_rain': '黑雨',
-  '03_belly': '锅炉肚子',
-  '04_bridge': '旧王桥拱',
-  '05_aerial': '鸟瞰',
-};
-
 const MODES: readonly Choice<Exclude<ViewMode, 'shot'>>[] = [
   { value: 'fly', label: '自由飞', hint: '自由飞（F）' },
   { value: 'walk', label: '下地走', hint: '第一人称走栈道（G）' },
@@ -48,10 +39,11 @@ export class Hud {
     actions: HudActions,
   ) {
     this.view = view;
-    const shots = Object.keys(engine.shots).map((value, i) => {
-      const label = SHOT_LABELS[value] ?? value;
-      return { value, label, hint: `${label}（${i + 1}）` };
-    });
+    const shots = Object.entries(engine.shots).map(([value, { label = value }], i) => ({
+      value,
+      label,
+      hint: `${label}（${i + 1}）`,
+    }));
     this.shots = new ChoiceRow('机位', shots, actions.selectShot);
     this.modes = new ChoiceRow('怎么看', MODES, actions.setMode);
     this.timeline = new Timeline(engine.weather, weather);

@@ -1,5 +1,6 @@
 import sharp from 'sharp';
 import type { Page } from 'playwright-core';
+import type { QualityTier } from '../../src/engine/index.ts';
 import { captureShot, requireHardwareAdapter, requireNoErrors } from '../lib/page.ts';
 
 const SIZE = { width: 960, height: 540 };
@@ -13,17 +14,33 @@ export interface SceneCheck {
   readonly id: string;
   readonly name: string;
   readonly scene: string;
+  readonly quality: QualityTier;
   /** 除了场景用到的，还依赖哪些输入，写法见 lib/checkInputs.ts。 */
   readonly inputs?: readonly string[];
   /** 不通过就抛出，通过时返回要打印的几行。 */
   run(page: Page): Promise<string[]>;
 }
 
-/** 同一个场景的排在一起，只打开一次页面。 */
+/** 同一个场景、同一档画质的只打开一次页面。 */
 export const SCENE_CHECKS: readonly SceneCheck[] = [
-  { id: 'shaders', name: '着色器', scene: 'test_bench', inputs: ['shaders:'], run: checkShaders },
-  { id: 'test_bench', name: '试验台', scene: 'test_bench', run: checkScene },
-  { id: 'scald_eaves', name: '沸雨檐城', scene: 'scald_eaves', run: checkScene },
+  {
+    id: 'shaders',
+    name: '着色器',
+    scene: 'test_bench',
+    quality: 'high',
+    inputs: ['shaders:'],
+    run: checkShaders,
+  },
+  { id: 'test_bench', name: '试验台', scene: 'test_bench', quality: 'high', run: checkScene },
+  { id: 'scald_eaves', name: '沸雨檐城', scene: 'scald_eaves', quality: 'high', run: checkScene },
+  {
+    id: 'scald_eaves_medium',
+    name: '沸雨檐城，中画质',
+    scene: 'scald_eaves',
+    quality: 'medium',
+    run: checkRain,
+  },
+  { id: 'scald_eaves_low', name: '沸雨檐城，低画质', scene: 'scald_eaves', quality: 'low', run: checkRain },
 ];
 
 async function checkShaders(page: Page): Promise<string[]> {
@@ -50,6 +67,14 @@ async function checkScene(page: Page): Promise<string[]> {
   const report = [await textureReport(page), `${shots.length} 个机位正常，截图可重现`];
   await requireNoErrors(page);
   return [...report, await timingReport(page, shots[0])];
+}
+
+/** 中、低档各有自己的一套 pass，雨里用到的最全；只看有没有画面、有没有报错。 */
+async function checkRain(page: Page): Promise<string[]> {
+  await requireHardwareAdapter(page);
+  await requireContent('02_rain', await captureShot(page, { shot: '02_rain', ...SIZE }));
+  await requireNoErrors(page);
+  return [await textureReport(page), '02_rain 正常'];
 }
 
 async function requireContent(shot: string, image: Buffer): Promise<void> {

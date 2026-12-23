@@ -215,5 +215,5 @@
       "tags": ["dead"]
     }
   },
-  "entrance": { "state": "stalk", "speed": 2.2 }
+  "entrance": { "state": "stalk", "speed": 2.2, "rouse": "wake", "arrive": "alert" }
 }

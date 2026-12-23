@@ -1,8 +1,17 @@
 import type { Random } from '#engine';
 import type { Ground } from '../creature/ground.ts';
-import { clamp, lerp, saturate, smoothstep } from '../math/scalar.ts';
-import { rotate, type Vec3, vec3, yawRotation, quat, type Quat } from '../math/vector.ts';
+import { clamp, lerp, saturate } from '../math/scalar.ts';
+import { horizontalDistance, quat, type Quat, rotate, type Vec3, vec3, yawRotation } from '../math/vector.ts';
 import type { GaitConfig } from './gaitSchema.ts';
+import {
+  besideLedge,
+  clearTime,
+  type Crossing,
+  edgeTime,
+  LEDGE,
+  surveySwing,
+  swingPoint,
+} from './swingPath.ts';
 
 /** 怪物整体这一步怎么动，由位移模块给出。 */
 export interface RootMotion {
@@ -31,9 +40,15 @@ export interface Footfall {
 
 interface Swing {
   elapsed: number;
-  readonly duration: number;
+  duration: number;
   readonly from: Vec3;
   readonly to: Vec3;
+  /** 路上的台沿，起脚那一步看好。 */
+  crossing: Crossing;
+  /** 眼下要过的地面多高：台沿上方算台沿，往下放了算落点。 */
+  level: number;
+  /** 在台沿前等脚提够，已经等了多久。 */
+  waited: number;
   readonly lift: number;
   readonly scatter: Vec3;
 }
@@ -50,15 +65,43 @@ export interface Foot {
   unloading: number;
   /** 离地悬着，由动作控制，不归步态管。 */
   airborne: boolean;
+  /** 上一步脚离要去的高度还差多少，米：正的是提不到，负的是放不到。 */
+  short: number;
 }
 
 const MOVING_SPEED = 0.05;
 /** 迈步过了这个比例就不再修正落点，否则落地前脚会在地面上横着找位置。 */
 const COMMIT = 0.7;
-/** 抬脚占整步的比例，剩下的时间是落下。 */
-const RAISE = 0.4;
 /** 原地挪步用的时间相对慢走时一步的比例。 */
 const SETTLE_PACE = 0.85;
+/** 上下台阶时每高一米多花这一步的几成时间。 */
+const CLIMB_TIME = 1.1;
+/** 看几秒以后脚要站的地方，身体先往那个高度起几成。 */
+const LOOK_AHEAD = 0.6;
+const REACHING = 0.3;
+/** 迈着的脚要踩的高度算几成重量。 */
+const REACHING_LOAD = 0.5;
+/** 迈着的脚提不到、放不到要去的高度时，身体往上撑、往下蹲：每秒补差的几倍；用不着了每秒松掉几成。 */
+const HEAVE = 8;
+const HEAVE_RELEASE = 2.5;
+/** 脚比前面的台面低这么多就过不去，米；等身体撑起来最多这么久，等身体蹲下去最多这么久，秒。 */
+const BLOCKED = 0.02;
+const PATIENCE = 2;
+const DANGLING = 0.25;
+/** 身子还在台面上方时，最多蹲到比台面低多少，米；再低髋就比脚低，腿弯不过来。 */
+const SQUAT = 0.25;
+/** 落地时离落点还有这么远，说明腿不够长，米。 */
+const MISSED = 0.1;
+const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
+const mean = (values: readonly number[]): number => sum(values) / values.length;
+
+/** 脚底下的情形。 */
+export interface Footing {
+  /** 踩着的地方平均多高，世界坐标。 */
+  readonly height: number;
+  /** 最高和最低的脚差多少，米。 */
+  readonly step: number;
+}
 
 /**
  * 多足步态。踩地的脚钉在世界坐标上；到了自己的相位，或者被身体拖得太远，才抬起来迈到下一个落点。
@@ -70,6 +113,12 @@ export class Gait {
   private readonly random: Random;
   private readonly radius: number;
   private phase: number;
+  /** 脚平均踩得多高。 */
+  private support = 0;
+  /** 为了让脚提过台沿、放到台下，身体多撑起来（负的是蹲下去）多少，米。 */
+  private heave = 0;
+  /** 踩着的腿已经伸直了，身体再撑脚就要离地。 */
+  strained = false;
 
   constructor(feet: readonly FootOptions[], config: GaitConfig, random: Random) {
     this.config = config;
@@ -86,17 +135,50 @@ export class Gait {
       swing: undefined,
       unloading: 0,
       airborne: false,
+      short: 0,
     }));
   }
 
   /** 把所有脚直接放到该站的位置。 */
   reset(root: RootMotion, spread: number, ground: Ground): void {
+    this.support = root.position[1];
     for (const foot of this.feet) {
       foot.swing = undefined;
       foot.unloading = 0;
       foot.airborne = false;
       vec3.copy(ground.project(this.restPoint(foot, root, spread, 0)).position, foot.position);
     }
+    this.support = mean(this.feet.map(({ position }) => position[1]));
+  }
+
+  /** 身体由踩着的脚撑着；前面要上台阶，身体先起来一些，要下台阶先蹲一些。全都悬着就没有。 */
+  footing(root: RootMotion, spread: number, ground: Ground, dt: number): Footing | undefined {
+    const grounded = this.feet.filter(({ airborne }) => !airborne);
+    if (grounded.length === 0) {
+      this.support = root.position[1];
+      this.heave = 0;
+      return undefined;
+    }
+    const heights = grounded.map(({ swing, position }) => swing?.level ?? position[1]);
+    const load = grounded.map(({ swing }) => (swing ? REACHING_LOAD : 1));
+    this.support = sum(heights.map((height, i) => height * load[i])) / sum(load);
+    const expected = mean(
+      grounded.map((foot) => ground.project(this.restPoint(foot, root, spread, LOOK_AHEAD)).position[1]),
+    );
+    const short = grounded.map((foot) => (foot.swing ? foot.short : 0));
+    const up = this.strained ? 0 : Math.max(0, ...short);
+    // 有脚正在台沿上方就先顾它，等它过去了再蹲。
+    const crossing = grounded.some(({ swing }) => swing && swing.level > swing.to[1]);
+    const lift = up || (crossing ? 0 : Math.min(0, ...short));
+    if (lift === 0) this.heave *= 1 - saturate(HEAVE_RELEASE * dt);
+    else this.heave += lift * HEAVE * dt;
+    const [low, high] = [Math.min(...heights), Math.max(...heights)];
+    const level = clamp(lerp(this.support, expected, REACHING), low, high);
+    this.heave = clamp(this.heave, low - level, high - level);
+    const [x, , z] = root.position;
+    const under = ground.project([x, Math.max(root.position[1], this.support), z]).position[1];
+    const height = Math.max(level + this.heave, Math.min(under - SQUAT, high));
+    return { height, step: high - low };
   }
 
   /** 掉头往回走：原来最后迈的腿变成最先迈的。 */
@@ -193,6 +275,9 @@ export class Gait {
       duration: duration * (1 + this.random.range(-time, time)),
       from: [...foot.position],
       to: [...foot.position],
+      crossing: { top: foot.position[1], up: undefined, down: undefined },
+      level: foot.position[1],
+      waited: 0,
       lift: 1 + this.random.range(-time, time),
       scatter: [this.random.range(-place, place), 0, this.random.range(-place, place)],
     };
@@ -203,38 +288,65 @@ export class Gait {
     swing: Swing,
     step: { root: RootMotion; spread: number; ground: Ground; stance: number; effort: number; dt: number },
   ): Footfall[] {
-    swing.elapsed += step.dt;
-    const t = saturate(swing.elapsed / swing.duration);
-    if (t < COMMIT || vec3.equals(swing.from, swing.to)) {
-      // 落点取着地期的正中：脚先伸到身前，身体从上面走过去，再留在身后。
+    // 落点取着地期的正中：脚先伸到身前，身体从上面走过去，再留在身后。
+    const foothold = (): Vec3 => {
       const lead = swing.duration - swing.elapsed + step.stance / 2;
       const target = vec3.add(this.restPoint(foot, step.root, step.spread, lead), swing.scatter);
-      vec3.copy(step.ground.project(target).position, swing.to);
+      return step.ground.project(target).position;
+    };
+    if (swing.elapsed === 0) {
+      const body = foot.carrier ?? step.root;
+      const { top } = surveySwing(swing.from, foothold(), step.ground);
+      swing.duration *= 1 + CLIMB_TIME * (top - Math.min(swing.from[1], foothold()[1]));
+      vec3.add(swing.scatter, besideLedge(foothold(), body.position, step.ground), swing.scatter);
+      vec3.copy(foothold(), swing.to);
+      swing.crossing = surveySwing(swing.from, swing.to, step.ground);
+    } else if (swing.elapsed < COMMIT * swing.duration) {
+      const place = foothold();
+      // 踩台阶上还是台阶下，起脚时就定了，半路改主意脚会一窜。
+      if (Math.abs(place[1] - swing.to[1]) < LEDGE) vec3.copy(place, swing.to);
     }
-    if (t >= 1) {
-      vec3.copy(swing.to, foot.position);
+    const lift = lerp(...this.config.lift, step.effort) * swing.lift;
+    const point = this.proceed(foot, swing, lift, step.ground, step.dt);
+    if (swing.elapsed >= swing.duration) {
+      // 腿伸不到那么远，就踩在伸得到的地方。
+      const missed = horizontalDistance(foot.position, swing.to) > MISSED;
+      vec3.copy(missed ? step.ground.project(foot.position).position : swing.to, foot.position);
       foot.swing = undefined;
       const strength = clamp(0.35 + 0.65 * step.effort, 0, 1) * swing.lift;
       return [{ foot: foot.id, position: [...foot.position], strength: Math.min(1, strength) }];
     }
-    this.place(foot, swing, t, lerp(...this.config.lift, step.effort) * swing.lift);
+    vec3.copy(point, foot.position);
     return [];
   }
 
-  /** 脚先提起来，再往前送，最后直着扎下去。 */
-  private place(foot: Foot, swing: Swing, t: number, lift: number): void {
-    vec3.lerp(swing.from, swing.to, smoothstep((t - 0.05) / 0.85), foot.position);
-    const raise = t < RAISE ? smoothstep(t / RAISE) : 1 - ((t - RAISE) / (1 - RAISE)) ** 2.5;
-    // 跨台阶时从高的那头算抬脚高度，脚不会穿过台阶沿。
-    const step = Math.abs(swing.to[1] - swing.from[1]) * 0.5;
-    foot.position[1] += (lift + step) * raise;
+  /**
+   * 往下走一点。前面的台面比脚高就停在台沿外面，脚放不到底就悬着，等身体撑起来、蹲下去；
+   * 等太久就从这儿重新迈。返回脚这一步该去的地方。
+   */
+  private proceed(foot: Foot, swing: Swing, lift: number, ground: Ground, dt: number): Vec3 {
+    const next = Math.min(swing.elapsed + dt, swing.duration);
+    const point = swingPoint(swing, lift, next / swing.duration);
+    const high = Math.max(swing.from[1], swing.to[1]);
+    const blocked = ground.project([point[0], high, point[2]]).position[1] > foot.position[1] + BLOCKED;
+    if (blocked) [point[0], , point[2]] = foot.position;
+    swing.level = next < clearTime(swing.crossing) * swing.duration ? swing.crossing.top : swing.to[1];
+    const dangling = next === swing.duration && foot.short < -BLOCKED;
+    if (dangling || (blocked && next >= edgeTime(swing.crossing) * swing.duration)) {
+      swing.waited += dt;
+      if (swing.waited > (dangling ? DANGLING : PATIENCE)) this.release(foot);
+    } else swing.elapsed = next;
+    return point;
   }
 
   /** ahead 秒之后脚该站的地方（没有投到地面）。 */
   private restPoint(foot: Foot, body: RootMotion, spread: number, ahead: number): Vec3 {
     const root = foot.carrier ?? body;
+    // 身体正蹲着也照脚踩的高度找地方，不然台面会漏掉，踩到台板底下去。
+    const level = foot.carrier ? root.position[1] : Math.max(root.position[1], this.support);
     const turned = quat.mul(yawRotation(root.yawRate * ahead), root.rotation as Quat);
     const offset = rotate([foot.rest[0] * spread, 0, foot.rest[2] * spread], turned);
-    return vec3.addScaled(vec3.add(root.position as Vec3, offset), root.velocity as Vec3, ahead);
+    const point = vec3.addScaled(vec3.add(root.position as Vec3, offset), root.velocity as Vec3, ahead);
+    return [point[0], level, point[2]];
   }
 }

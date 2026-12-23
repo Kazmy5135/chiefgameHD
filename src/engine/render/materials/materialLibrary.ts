@@ -1,6 +1,7 @@
 import type { BakedMaps } from '../../assets/model.ts';
 import type { ContentLibrary } from '../../content/contentLibrary.ts';
 import type { Defines } from '../../gpu/preprocess.ts';
+import { loadOnce } from '../../core/loadOnce.ts';
 import type { PipelineCache } from '../../gpu/pipelineCache.ts';
 import type { ShaderLibrary } from '../../gpu/shaderLibrary.ts';
 import { StructBuffer } from '../../gpu/structLayout.ts';
@@ -55,9 +56,7 @@ export class MaterialLibrary {
       const config = this.content.load(path, materialConfig);
       if (acceptsBakedMaps(this.models.get(config.model))) return this.loadBaked(path, config, maps);
     }
-    const known = this.named.get(path) ?? this.create(this.content.load(path, materialConfig), path);
-    this.named.set(path, known);
-    return known;
+    return loadOnce(this.named, path, () => this.create(this.content.load(path, materialConfig), path));
   }
 
   private loadBaked(path: string, config: MaterialConfig, maps: BakedMaps): Promise<Material> {
@@ -68,16 +67,12 @@ export class MaterialLibrary {
       defines: { ...config.defines, BAKED: true },
       textures: { ...config.textures, bakedNormalMap: maps.normal, bakedMaskMap: maps.masks },
     };
-    const known = byPath.get(path) ?? this.create(combined, path);
-    byPath.set(path, known);
-    return known;
+    return loadOnce(byPath, path, () => this.create(combined, path));
   }
 
   /** 模型文件自带的材质。 */
   fromConfig(config: MaterialConfig, label: string): Promise<Material> {
-    const known = this.embedded.get(config) ?? this.create(config, label);
-    this.embedded.set(config, known);
-    return known;
+    return loadOnce(this.embedded, config, () => this.create(config, label));
   }
 
   private async create(config: MaterialConfig, label: string): Promise<Material> {

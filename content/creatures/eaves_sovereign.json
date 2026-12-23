@@ -217,6 +217,14 @@
     "stump_r3": { "bone": "arm_r3_03", "offset": [-0.844, 0.096, -0.341], "effect": "effects/stump_bleed" },
     "stump_l4": { "bone": "arm_l4_03", "offset": [0.378, 0.142, -0.712], "effect": "effects/stump_bleed" },
     "stump_r4": { "bone": "arm_r4_03", "offset": [-0.378, 0.142, -0.712], "effect": "effects/stump_bleed" },
-    "splash": { "bone": "body", "effect": "effects/body_splash" }
+    "splash": { "bone": "body", "effect": "effects/body_splash" },
+    "pound_l": { "bone": "arm_l1_tip", "effect": "effects/ground_hit_large" },
+    "pound_r": { "bone": "arm_r1_tip", "effect": "effects/ground_hit_large" },
+    "arch_shake": {
+      "bone": "body",
+      "offset": [0, 3, 0],
+      "direction": [0, -1, 0],
+      "effect": "effects/arch_shake"
+    }
   }
 }

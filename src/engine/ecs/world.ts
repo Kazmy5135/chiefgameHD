@@ -15,21 +15,27 @@ export function defineComponent<S extends z.ZodType>(name: string, schema: S): C
 /** 只在运行时存在、不写进配置的组件。 */
 export interface RuntimeComponent<T> {
   readonly name: string;
-  /** 只用于类型推断，运行时不存在。 */
-  readonly type?: T;
+  /** 归还数据占的显存。组件被移走后由 World.releaseRemoved 调。 */
+  release?(value: T): void;
 }
 
-export function defineRuntimeComponent<T>(name: string): RuntimeComponent<T> {
-  return { name };
+export function defineRuntimeComponent<T>(name: string, release?: (value: T) => void): RuntimeComponent<T> {
+  return { name, release };
 }
 
 type AnyComponent<T> = ComponentType<T> | RuntimeComponent<T>;
 type ComponentData<C> =
   C extends ComponentType<infer T> ? T : C extends RuntimeComponent<infer T> ? T : never;
 
+interface Store {
+  readonly component: AnyComponent<unknown>;
+  readonly values: Map<Entity, unknown>;
+}
+
 /** 实体和组件的存储。系统通过 query 遍历，不保存对组件的长期引用。 */
 export class World {
-  private readonly stores = new Map<string, Map<Entity, unknown>>();
+  private readonly stores = new Map<string, Store>();
+  private removed: (() => void)[] = [];
   private readonly alive = new Set<Entity>();
   private nextEntity: Entity = 1;
 
@@ -41,7 +47,7 @@ export class World {
 
   destroy(entity: Entity): void {
     this.alive.delete(entity);
-    for (const store of this.stores.values()) store.delete(entity);
+    for (const store of this.stores.values()) this.drop(store, entity);
   }
 
   get entities(): ReadonlySet<Entity> {
@@ -50,12 +56,12 @@ export class World {
 
   set<T>(entity: Entity, component: AnyComponent<T>, value: T): T {
     if (!this.alive.has(entity)) throw new Error(`实体 ${entity} 不存在`);
-    this.store(component.name).set(entity, value);
+    this.store(component).values.set(entity, value);
     return value;
   }
 
   get<T>(entity: Entity, component: AnyComponent<T>): T | undefined {
-    return this.stores.get(component.name)?.get(entity) as T | undefined;
+    return this.stores.get(component.name)?.values.get(entity) as T | undefined;
   }
 
   /** 确定存在时用；没有就报错。 */
@@ -66,14 +72,15 @@ export class World {
   }
 
   remove(entity: Entity, component: AnyComponent<unknown>): void {
-    this.stores.get(component.name)?.delete(entity);
+    const store = this.stores.get(component.name);
+    if (store) this.drop(store, entity);
   }
 
   /** 遍历同时拥有这些组件的实体。把数量最少的组件写在最前面最快。 */
   *query<const C extends readonly AnyComponent<unknown>[]>(
     ...components: C
   ): Generator<[Entity, ...{ [K in keyof C]: ComponentData<C[K]> }]> {
-    const stores = components.map(({ name }) => this.store(name));
+    const stores = components.map((component) => this.store(component).values);
     const [first, ...rest] = stores;
     for (const [entity, value] of first) {
       const values = [value];
@@ -92,14 +99,31 @@ export class World {
   clear(): void {
     this.alive.clear();
     this.nextEntity = 1;
-    for (const store of this.stores.values()) store.clear();
+    for (const store of this.stores.values()) {
+      for (const entity of store.values.keys()) this.drop(store, entity);
+    }
   }
 
-  private store(name: string): Map<Entity, unknown> {
-    let store = this.stores.get(name);
+  /**
+   * 归还移走的组件占的显存。实体随时会被移走，点一下按钮就行，而那时可能有一帧录好了还没交给显卡；
+   * 所以攒着，由引擎在两帧之间调。
+   */
+  releaseRemoved(): void {
+    for (const release of this.removed) release();
+    this.removed = [];
+  }
+
+  private drop({ component, values }: Store, entity: Entity): void {
+    const value = values.get(entity);
+    if ('release' in component && value !== undefined) this.removed.push(() => component.release?.(value));
+    values.delete(entity);
+  }
+
+  private store(component: AnyComponent<unknown>): Store {
+    let store = this.stores.get(component.name);
     if (!store) {
-      store = new Map();
-      this.stores.set(name, store);
+      store = { component, values: new Map() };
+      this.stores.set(component.name, store);
     }
     return store;
   }

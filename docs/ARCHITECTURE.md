@@ -10,7 +10,7 @@
 ## 1. 总规则
 
 - **单位**：米、秒、千克。配置里的角度用度，代码里用弧度。
-- **坐标**：右手系，**+Y 向上**，水面 y = 0。角色和模型的正前方是 **+Z**（与 glTF 一致），相机看向自己的 **-Z**。
+- **坐标**：右手系，**+Y 向上**。水面和地面多高由场景定，见[高低](#高低)。角色和模型的正前方是 **+Z**（与 glTF 一致），相机看向自己的 **-Z**。
 - **旋转**：配置里写欧拉角 `[x, y, z]`，顺序 XYZ（与 three.js 默认一致）；运行时是四元数 xyzw。
 - **矩阵**：列主序，`clip = projection * view * world * position`。
 - **深度**：反向，`depth32float`，近平面 1，无穷远 0。没画到东西的地方是 0，也就是天空。
@@ -157,6 +157,10 @@ stages: {
 
 **单个纹理或缓冲不要超过 32 MB**（1080p 的 rgba16float 是 16 MB）。实测这台机器开着别的程序时，更大的资源会被系统放进内存，读写从 200 GB/s 掉到 3.5 GB/s，一次清空就要几毫秒。要更大的数据就拆成几个资源。截图档不管帧率，可以超。
 
+**只有换世界、换画质会重开页面**，所以模型、贴图、材质和管线的缓存只加不减，不用管释放；同一页里只在一个世界内走动。以后要做不刷新的传送，先给这几张缓存加上释放。
+
+实体自己占的显存要还：怪一只只地换，每只的蒙皮缓冲都是新建的。运行时组件占着显存时，给 `defineRuntimeComponent` 传归还的函数，实体移走后引擎在两帧之间调它。
+
 ### 绑定约定
 
 | 组 | 用途 | 谁来绑 |
@@ -276,6 +280,10 @@ stages: {
 | `Solid` | 走不进去的盒子：柱子、墙、木桶，查 `isSolid(world, position)` |
 | `Slot` | 怪物能待的位置：钉眼、管口、挂灯的梁；一处，或绕实体 +Y 的一圈（第一处在 +X，往 +Z 数，`skip` 跳过用不了的） |
 
+### 出错时
+
+任何一帧抛错、显卡停止响应，画面都会盖住，说明原因，给一个「重新打开」。所以该有的东西没有就直接抛错，写清是哪个文件的什么问题，不要吞掉，也不要自己弹提示。后台加载用 `loadOnce`：失败的不留在缓存里，下次要时重新加载。
+
 ### 改姿势
 
 `Animator` 可以不写。每帧 animation 阶段先把 `ModelInstance.pose` 恢复成静止姿势，有 `Animator` 的再叠动画；`procedural` 阶段的系统接着改 `pose.translation / rotation / scale`（按节点下标，局部空间），改完引擎算矩阵。节点名在 `asset.nodes`，静止姿势在 `restPose`。整套姿势都自己算的怪物就不挂 `Animator`。
@@ -284,11 +292,23 @@ stages: {
 
 ### 天气
 
-`Weather` 是唯一的时钟：雨强、湿润、蒸汽、雾、风、主光、天空、曝光都从它读，WGSL 里对应 `frame.rain` 等。雨的预警、开始、结束由关键帧决定，玩法系统读 `weather.state.rain`，不要自己计时。水面平时在 y = 0，暴雨时涨 `weather.state.waterLevel` 米（WGSL 里 `frame.waterLevel`）；踩没踩水、水多深问 `waterDepthAt(weather, y)`，不要拿高度和 0 比。要加字段，改 `weather.ts` 和 `frame.wgsl` 各一处，并在提交里说明。
+`Weather` 是唯一的时钟：雨强、湿润、蒸汽、雾、风、主光、天空、曝光都从它读，WGSL 里对应 `frame.rain` 等。雨的预警、开始、结束由关键帧决定，玩法系统读 `weather.state.rain`，不要自己计时。要加字段，改 `weather.ts` 和 `frame.wgsl` 各一处，并在提交里说明。
 
 天空是一层按体积算的低云，代码在 `render/sky/`。随时刻变的写在关键帧里：`cloudCover` 盖多满、`cloudBase` 多低、`cloudGap` 漏光的云缝开多大、`skyZenith` 云上天光的颜色、`skyHorizon` 远处雾的颜色。不变的写在 `clouds`：云缝的方向和大小、云团大小、飘的速度、各种光的倍数。云一轮 256 帧画完，按它显示出来那一刻的天气画，不会滞后；切机位会立刻重画，只跳时刻则要八秒左右才完全跟上。
 
 `clouds.brightness.lighting` 只影响天空照亮场景的强度，不影响看见的天空。天空盖几成雾由 `effects/atmosphere/` 的 `skyFog` 定。
+
+### 高低
+
+有没有水、水面多高、地面最低多低，写在场景 JSON 的 `levels` 里：`{ "water": 0, "lowestGround": -0.6 }`，没有水的场景不写 `water`。引擎每帧把暴雨涨的（天气的 `waterLevel`）算进去：
+
+| 要知道 | 系统里 | 渲染模块里 | 着色器里 |
+| :-- | :-- | :-- | :-- |
+| 有没有水 | `context.levels.hasWater` | `frame.levels.hasWater` | |
+| 现在的水面，米 | `context.levels.water` | `frame.levels.water` | `frame.waterLevel` |
+| 最低的地面，米 | `context.levels.lowestGround` | `frame.levels.lowestGround` | `frame.lowestGround` |
+
+没有水时水面取一个极低的值，所以「高出水面多少」「在不在水下」照常算就对，不用另写一支。要找雾从哪里起、东西掉到哪里为止这类底，用 `max(水面, 最低的地面)`。**不要拿高度和 0 比**，也不要直接读天气的 `waterLevel`。踩没踩水、水多深问 `waterDepthAt(levels, y)`。
 
 ## 9. 材质
 

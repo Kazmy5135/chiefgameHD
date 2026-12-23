@@ -77,9 +77,11 @@ for (const [name, mesh] of models)
 const notes = await readFile(path.join(directory, 'notes.md'), 'utf8');
 await writeJson('content/cameras/scald_eaves.json', buildCameras(layout, notes));
 await writeJson('content/scenes/scald_blockout.json', {
+  title: '沸雨檐城（灰模）',
   weather: 'weather/scald_cycle',
   look: 'looks/amber_and_ash',
   cameras: 'cameras/scald_eaves',
+  levels: { water: 0, lowestGround: -0.6 },
   entities: [...WATER, ...parts.map(toEntity)],
 });
 console.log(`${parts.length} 个部件，${models.size} 个模型`);

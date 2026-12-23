@@ -1,9 +1,10 @@
 import { createGpu, Engine, Model, ModelInstance } from '#engine';
 import { PLUGINS } from '../plugins/index.ts';
 import { createAutomation } from './automation.ts';
-import { enableShaderReload, openContent, shaderSources } from './bundle.ts';
+import { enableShaderReload, openContent, shaderSources, START_SCENE } from './bundle.ts';
 import { readOptions, type AppOptions } from './options.ts';
 import { play } from './play.ts';
+import { titleOf } from './sceneTitle.ts';
 import { LoadingScreen } from './ui/loadingScreen.ts';
 
 const PROGRESS_MS = 100;
@@ -14,11 +15,13 @@ const canvas = document.querySelector<HTMLCanvasElement>('#view')!;
 const loading = new LoadingScreen();
 
 async function start(options: AppOptions): Promise<void> {
+  const content = openContent(options.models);
+  document.title = loading.title = titleOf(content, options.scene);
   loading.show('正在唤醒显卡', 0);
   const gpu = await createGpu();
+  void gpu.lost.then(fail);
   const assetUrl = `${import.meta.env.BASE_URL}assets/`;
-  const { quality: tier, seed, models } = options;
-  const content = openContent(models);
+  const { quality: tier, seed } = options;
   const engine = new Engine({ gpu, canvas, content, shaderSources, assetUrl, tier, seed });
   await engine.install(PLUGINS);
   const scene = `scenes/${options.scene}`;
@@ -28,7 +31,7 @@ async function start(options: AppOptions): Promise<void> {
     window.automation = createAutomation(engine, content, canvas, scene);
   } else {
     loading.show('正在点灯', MODELS_SHARE);
-    await play(engine, content, canvas, options);
+    await play(engine, content, canvas, options, fail);
   }
   loading.finish();
 }
@@ -48,9 +51,12 @@ async function reportModels(engine: Engine, isLoaded: Promise<void>): Promise<vo
   }
 }
 
-start(readOptions(location.search)).catch((error: unknown) => {
+/** 载入时、玩的时候出错都到这里：盖住画面，说清原因。 */
+function fail(error: unknown): void {
   const reason = error instanceof Error ? error.message : String(error);
-  window.startupError = reason;
+  window.startupError ??= reason;
   loading.fail(reason);
   console.error(error);
-});
+}
+
+start(readOptions(location.search, START_SCENE)).catch(fail);

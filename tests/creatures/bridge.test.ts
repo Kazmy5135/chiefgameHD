@@ -7,6 +7,7 @@ import { ModelGenerators } from '../../src/engine/assets/modelGenerators.ts';
 import { computeGlobals, createRestPose } from '../../src/engine/animation/pose.ts';
 import { FIXED_STEP } from '../../src/engine/core/clock.ts';
 import {
+  Attachment,
   Emitter,
   Model,
   ModelInstance,
@@ -14,6 +15,7 @@ import {
   Parent,
   SCENE_COMPONENTS,
   Transform,
+  WorldMatrix,
 } from '../../src/engine/scene/components.ts';
 import { EntityFactory } from '../../src/engine/scene/entityFactory.ts';
 import { sceneConfig } from '../../src/engine/scene/sceneConfig.ts';
@@ -31,7 +33,10 @@ import {
   showExhibit,
   viewExhibit,
 } from '../../src/plugins/creatures/index.ts';
+import { WaterDisturber } from '../../src/plugins/water-rain/components.ts';
 import { readContent } from '../../tools/lib/content.ts';
+import { SCENERY_COMPONENTS } from '../../tools/lib/sceneComponents.ts';
+import { LEVELS } from '../calmLevels.ts';
 
 const content = readContent();
 const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSchema));
@@ -46,7 +51,8 @@ class Bench {
 
   constructor() {
     registerBasicShapes(this.generators);
-    for (const component of SCENE_COMPONENTS) this.factory.registerComponent(component);
+    for (const component of [...SCENE_COMPONENTS, ...SCENERY_COMPONENTS])
+      this.factory.registerComponent(component);
     void creaturesPlugin.setup({
       world: this.world,
       content,
@@ -68,7 +74,14 @@ class Bench {
     for (let i = 0; i < Math.round(seconds / FIXED_STEP); i++) {
       this.time += FIXED_STEP;
       this.loadModels();
-      const context = { world: this.world, weather, dt: FIXED_STEP, time: this.time, alpha: 1 };
+      const context = {
+        world: this.world,
+        weather,
+        dt: FIXED_STEP,
+        levels: LEVELS,
+        time: this.time,
+        alpha: 1,
+      };
       this.systems.run('fixed', context);
       this.systems.run('procedural', context);
     }
@@ -78,7 +91,11 @@ class Bench {
   private loadModels(): void {
     for (const [entity, { generator, params }] of [...this.world.query(Model)]) {
       const asset = this.world.get(entity, ModelInstance)?.asset ?? this.generators.build(generator!, params);
-      this.world.set(entity, ModelInstance, { asset, pose: createRestPose(asset) } as ModelInstanceData);
+      this.world.set(entity, ModelInstance, {
+        asset,
+        pose: createRestPose(asset),
+        globals: new Float32Array(asset.nodes.length * 16),
+      } as ModelInstanceData);
     }
   }
 
@@ -92,7 +109,10 @@ class Bench {
   }
 
   refresh(): void {
-    transformSystem.update({ world: this.world, weather, dt: 0, time: 0, alpha: 1 });
+    for (const [, { asset, pose, globals }] of this.world.query(ModelInstance)) {
+      computeGlobals(asset, pose, globals);
+    }
+    transformSystem.update({ world: this.world, weather, dt: 0, levels: LEVELS, time: 0, alpha: 1 });
   }
 }
 
@@ -135,9 +155,8 @@ describe('接进引擎', () => {
     const crab = bench.stage('kettle_crab');
     bench.run(1, 20);
     const { rendered } = bench.world.require(crab, Body);
-    const { asset, pose } = bench.world.require(crab, ModelInstance);
-    const globals = new Float32Array(asset.nodes.length * 16);
-    computeGlobals(asset, pose, globals);
+    const { globals } = bench.world.require(crab, ModelInstance);
+    bench.refresh();
     const foot = rendered.skeleton.indexOf('leg_l1_foot');
     const inModel = unrotate(
       vec3.sub(rendered.worldPosition[foot], rendered.originPosition),
@@ -145,6 +164,31 @@ describe('接进引擎', () => {
     );
     const drawn = globals.subarray(foot * 16 + 12, foot * 16 + 15);
     inModel.forEach((value, axis) => expect(drawn[axis]).toBeCloseTo(value, 4));
+  });
+
+  it.each([
+    'eaves_sovereign',
+    'false_eaves',
+    'false_rivet',
+    'kettle_crab',
+    'old_boiler',
+    'pipe_worm',
+    'rain_catcher',
+    'roof_lamp',
+    'stoker',
+  ])('%s 的推水点挂在脚上，跟着骨骼走', (name) => {
+    const { entities } = content.load('scenes/creature_arch', sceneConfig);
+    for (const entity of entities) if ('Vault' in entity.components) bench.spawn(entity);
+    const creature = bench.stage(name);
+    bench.run(0.5, 20);
+    bench.refresh();
+    const { rendered } = bench.world.require(creature, Body);
+    const wakes = [...bench.world.query(WaterDisturber, Attachment, WorldMatrix)];
+    expect(wakes.length).toBeGreaterThan(0);
+    for (const [, , { node }, { current }] of wakes) {
+      const foot = rendered.worldPosition[rendered.skeleton.indexOf(node)];
+      foot.forEach((value, axis) => expect(current[12 + axis]).toBeCloseTo(value, 2));
+    }
   });
 
   it('不在最外层就说清楚', () => {

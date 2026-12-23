@@ -1,5 +1,5 @@
 /**
- * 像人一样打开网页用一遍：载入、换机位、停天气、下地走、藏界面、看怪物，每步截一张图到 output/ui/。
+ * 像人一样打开网页用一遍：载入、换机位、停天气、下地走、藏界面、看怪物、显卡停了再重开，每步截一张图到 output/ui/。
  *   pnpm check:ui            跑源码
  *   pnpm check:ui --built    跑 pnpm build 的成品
  */
@@ -28,6 +28,7 @@ await withBrowserPage(
     page.on('pageerror', (error) => problems.push(error.message));
     await page.setViewportSize({ width: 1600, height: 900 });
     await watchFreezes(page);
+    await keepDevice(page);
     const started = performance.now();
     await page.goto(url);
     await page.screenshot({ path: path.join(out, '0_loading.png') });
@@ -64,6 +65,7 @@ await withBrowserPage(
 
     await visitGallery(page);
     if (problems.length > 0) throw new Error(`页面有问题：\n${problems.join('\n')}`);
+    await loseDevice(page);
   },
   { isFirstVisit: true },
 );
@@ -86,9 +88,20 @@ async function visitGallery(page: Page): Promise<void> {
   await page.mouse.wheel(0, -400);
   await snapshot(page, '6_gallery_turned');
   await page.click('button:has-text("回沸雨檐城")');
-  await page.waitForURL((address) => !address.search.includes('scene='));
+  await page.waitForURL(/scene=scald_eaves/);
   await waitUntilOpen(page);
   expectThat(await page.isVisible('button:has-text("大穹顶")'), true, '回到正式场景');
+}
+
+/** 玩着玩着显卡停了：要盖住画面说清原因，点一下能重新打开。 */
+async function loseDevice(page: Page): Promise<void> {
+  await page.evaluate(() => window.gpuDevice!.destroy());
+  await page.waitForSelector('#loading.failed', { timeout: LOAD_TIMEOUT_MS });
+  expectThat((await page.textContent('#loading-status'))?.startsWith('显卡停止响应了'), true, '说了显卡停了');
+  await snapshot(page, '7_device_lost');
+  await page.click('button:has-text("重新打开")');
+  await page.waitForSelector('#loading.failed', { state: 'detached' });
+  await waitUntilOpen(page);
 }
 
 async function waitUntilOpen(page: Page): Promise<void> {
@@ -102,6 +115,18 @@ async function waitUntilOpen(page: Page): Promise<void> {
 async function snapshot(page: Page, name: string): Promise<void> {
   await page.waitForTimeout(600);
   await page.screenshot({ path: path.join(out, `${name}.png`) });
+}
+
+/** 留下页面用的显卡设备，好让它停掉。 */
+async function keepDevice(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const { prototype } = GPUAdapter;
+    const request = prototype.requestDevice;
+    prototype.requestDevice = async function (...options) {
+      window.gpuDevice = await request.apply(this, options);
+      return window.gpuDevice;
+    };
+  });
 }
 
 /** 记下主线程每次超过 50 毫秒的停顿。 */
@@ -123,5 +148,6 @@ function expectThat(actual: unknown, expected: unknown, meaning: string): void {
 declare global {
   interface Window {
     freezes: number[];
+    gpuDevice?: GPUDevice;
   }
 }

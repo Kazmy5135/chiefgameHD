@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createRestPose } from '../../src/engine/animation/pose.ts';
 import type { ModelAsset } from '../../src/engine/assets/model.ts';
+import { BodyPlans } from '../../src/plugins/creatures/bridge/bodyPlans.ts';
 import { vec3 } from '../../src/plugins/creatures/math/vector.ts';
 import { fitSkeleton, mapModel, modelMapSchema } from '../../src/plugins/creatures/rig/modelMap.ts';
 import { Pose } from '../../src/plugins/creatures/rig/pose.ts';
@@ -8,6 +9,7 @@ import { Retarget } from '../../src/plugins/creatures/rig/retarget.ts';
 import { Rig } from '../../src/plugins/creatures/rig/rig.ts';
 import { rigSchema } from '../../src/plugins/creatures/rig/rigSchema.ts';
 import { Skeleton } from '../../src/plugins/creatures/rig/skeleton.ts';
+import { readContent } from '../../tools/lib/content.ts';
 
 type Entry = readonly [name: string, parent: number, translation: number[], rotation?: number[]];
 
@@ -110,5 +112,14 @@ describe('骨架对照', () => {
 
   it('对照表写错怪物骨头时说清楚', () => {
     expect(() => mapModel(base, formal, { ...map, bones: { shell: 'rign' } })).toThrow('模型里没有骨头 rign');
+  });
+
+  it('写了对照表，却和身上的正式模型对不上，说清楚两边各是什么', () => {
+    const plans = new BodyPlans(readContent());
+    const wearing = (name: string): ModelAsset => ({ ...formal, name });
+    const fit = (name: string) => () => plans.fit('creatures/old_boiler', [wearing(name)]);
+    expect(fit('models/_local/old_drum.glb')).toThrow('对照表写的是 models/old_drum.glb');
+    // 方块骨架不用对照
+    expect(() => plans.fit('creatures/old_boiler', [])).not.toThrow();
   });
 });
