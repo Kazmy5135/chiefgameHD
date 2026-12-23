@@ -1,0 +1,1 @@
+{ "gravity": 1.8, "drag": 0.6, "collision": { "mode": "stick", "flow": 0.05, "spread": 0.14 } }

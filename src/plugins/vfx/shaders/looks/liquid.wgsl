@@ -60,7 +60,7 @@ fn shadeLiquid(sprite: Sprite, particle: Particle, footprint: Footprint) -> vec4
   let opacity = 1.0 - layers[layer].look.x * (1.0 - rim * mix(1.0, 0.7, film));
   let radiance = shadeLitSurface(sprite, normal, layers[layer].color * opacity, layers[layer].roughness);
   // 单滴的水快门开着的时候一直在走，拖得越长，每处被它挡住的时间越短；成片的水前后相接，不变淡
-  let smear = select(mix(inverseSqrt(max(slenderness, 1.0)), 1.0, film), 1.0, isStuck);
+  let smear = select(mix(pow(max(slenderness, 1.0), -0.35), 1.0, film), 1.0, isStuck);
   let shown = coverage * smear * exposedLiquid(sprite, isStuck);
   return vec4f(radiance, opacity) * shown;
 }
