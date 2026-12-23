@@ -7,7 +7,7 @@
         "Model": {
           "generator": "cylinder",
           "params": { "radiusTop": 0.07, "radiusBottom": 0.36, "height": 0.2, "open": true },
-          "materials": { "default": "materials/iron_shade" }
+          "materials": { "default": "materials/iron_cast" }
         }
       }
     },

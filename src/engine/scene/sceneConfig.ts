@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { triple } from '../content/values.ts';
+import { color, triple } from '../content/values.ts';
 
 type ComponentData = Record<string, Record<string, unknown>>;
 
@@ -40,6 +40,10 @@ const cameraShot = z.strictObject({
   weatherTime: z.number().default(0),
   /** 对应的效果图文件名。 */
   concept: z.string().optional(),
+  /** 效果图上量好的颜色，对比工具逐点算色差。uv 从左上角算起，0–1。 */
+  samples: z
+    .array(z.strictObject({ label: z.string(), uv: z.tuple([z.number(), z.number()]), color }))
+    .default([]),
 });
 export type CameraShot = z.output<typeof cameraShot>;
 

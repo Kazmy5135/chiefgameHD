@@ -1,10 +1,9 @@
-import path from 'node:path';
 import { chromium, type Page } from 'playwright-core';
 import { createServer } from 'vite';
 import type { Automation } from '../../src/app/automation.ts';
 import { withGpuLock } from './gpuLock.ts';
+import { ROOT } from './paths.ts';
 
-export const ROOT = path.resolve(import.meta.dirname, '../..');
 const START_TIMEOUT_MS = 60_000;
 
 export interface PageOptions {

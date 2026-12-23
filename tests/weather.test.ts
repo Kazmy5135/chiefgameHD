@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
-import { loadContent } from './content.ts';
+import { readContent } from '../tools/lib/content.ts';
 
-const cycle = loadContent().load('weather/scald_cycle', weatherCycleSchema);
+const cycle = readContent().load('weather/scald_cycle', weatherCycleSchema);
 
 describe('Weather', () => {
   it('90 秒一轮，雨下约 25 秒', () => {

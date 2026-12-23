@@ -1,5 +1,6 @@
 {
   "model": "aged_metal",
   "params": { "baseColor": "#a8603c", "agedColor": "#33190f", "roughness": 0.42, "wear": 0.55, "scale": 1.6 },
+  "doubleSided": true,
   "average": { "albedo": "#6e3420" }
 }

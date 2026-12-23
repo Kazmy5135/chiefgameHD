@@ -7,9 +7,9 @@ import { Model, Parent, SCENE_COMPONENTS, Transform } from '../src/engine/scene/
 import { EntityFactory } from '../src/engine/scene/entityFactory.ts';
 import { camerasConfig, entityConfig, sceneConfig } from '../src/engine/scene/sceneConfig.ts';
 import { weatherCycleSchema } from '../src/engine/weather/weather.ts';
-import { loadContent } from './content.ts';
+import { readContent } from '../tools/lib/content.ts';
 
-const content = loadContent();
+const content = readContent();
 const SCHEMAS: Record<string, z.ZodType> = {
   'scenes/': sceneConfig,
   'prefabs/': entityConfig,

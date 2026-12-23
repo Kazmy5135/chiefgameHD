@@ -5,7 +5,7 @@
 import path from 'node:path';
 import { Document, NodeIO, type Accessor } from '@gltf-transform/core';
 import { mat4, quat } from 'wgpu-matrix';
-import { ROOT } from '../lib/page.ts';
+import { ROOT } from '../lib/paths.ts';
 
 const JOINTS = 8;
 const LENGTH = 1.5;

@@ -6,7 +6,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { captureShot, requireHardwareAdapter, requireNoErrors, ROOT, withScenePage } from './lib/page.ts';
+import { captureShot, requireHardwareAdapter, requireNoErrors, withScenePage } from './lib/page.ts';
+import { ROOT } from './lib/paths.ts';
 
 const { values } = parseArgs({
   options: {

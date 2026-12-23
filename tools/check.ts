@@ -1,6 +1,6 @@
 /** 全部检查，互不依赖的并行跑，最后汇总。运行：pnpm check */
 import { spawn } from 'node:child_process';
-import { ROOT } from './lib/page.ts';
+import { ROOT } from './lib/paths.ts';
 
 const CHECKS: Readonly<Record<string, string>> = {
   类型: 'tsc --noEmit',
