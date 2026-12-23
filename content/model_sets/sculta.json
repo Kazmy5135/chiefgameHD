@@ -1,0 +1,152 @@
+{
+  "note": "Sculta 流水线的成品，打开场景默认用它。没列出的还是灰模。",
+  "replace": {
+    "models/blockout/dome.glb": [
+      {
+        "gltf": "models/scald_dome.glb",
+        "materials": {
+          "materials/furnace_core#parts": "materials/furnace_glow"
+        }
+      },
+      {
+        "gltf": "models/round_deck.glb"
+      }
+    ],
+    "models/blockout/lamp_post.glb": [
+      {
+        "gltf": "models/lamp_post.glb"
+      }
+    ],
+    "models/blockout/lamp_red.glb": [
+      {
+        "gltf": "models/oil_lamp_red.glb"
+      }
+    ],
+    "models/blockout/lamp_amber.glb": [
+      {
+        "gltf": "models/oil_lamp.glb"
+      }
+    ],
+    "models/blockout/valve.glb": [
+      {
+        "gltf": "models/steam_valve.glb"
+      }
+    ],
+    "models/blockout/lid.glb": [
+      {
+        "gltf": "models/cauldron_lid.glb"
+      }
+    ],
+    "models/blockout/belly.glb": [
+      {
+        "gltf": "models/boiler_belly.glb"
+      }
+    ],
+    "models/blockout/bridge.glb": [
+      {
+        "gltf": "models/stone_bridge.glb",
+        "position": [0, 0, -62]
+      },
+      {
+        "gltf": "models/bridge_hut.glb"
+      }
+    ],
+    "models/blockout/shed.glb": [
+      {
+        "gltf": "models/tin_shed.glb"
+      },
+      {
+        "gltf": "models/barrel.glb",
+        "position": [-2.6, 0.5, 0.6],
+        "rotation": [0, 20, 0]
+      },
+      {
+        "gltf": "models/barrel.glb",
+        "position": [-2, 0.5, -0.5],
+        "rotation": [0, 140, 0]
+      },
+      {
+        "gltf": "models/barrel.glb",
+        "position": [2.7, 0.5, 0.4],
+        "rotation": [0, 250, 0]
+      },
+      {
+        "gltf": "models/meat_hook.glb",
+        "position": [-1.1, 3.62, 0.2],
+        "rotation": [0, -17, 0]
+      },
+      {
+        "gltf": "models/meat_hook.glb",
+        "position": [0, 3.62, 0.2],
+        "rotation": [0, 8, 0]
+      },
+      {
+        "gltf": "models/meat_hook.glb",
+        "position": [1.1, 3.62, 0.2],
+        "rotation": [0, 33, 0]
+      }
+    ],
+    "models/blockout/walkway_0.glb": [],
+    "models/blockout/walkway_1.glb": [],
+    "models/blockout/walkway_2.glb": [],
+    "models/blockout/walkway_3.glb": [],
+    "models/blockout/walkway_4.glb": [],
+    "models/blockout/walkway_5.glb": [],
+    "models/blockout/walkway_6.glb": [],
+    "models/blockout/boiler.glb": [
+      {
+        "gltf": "models/standing_boiler.glb",
+        "materials": {
+          "materials/furnace_core#parts": "materials/furnace_glow"
+        }
+      }
+    ],
+    "models/blockout/steam_main.glb": [
+      {
+        "gltf": "models/steam_main.glb"
+      }
+    ],
+    "models/blockout/gate.glb": [
+      {
+        "gltf": "models/gate_hut.glb"
+      }
+    ],
+    "models/blockout/plaza.glb": [
+      {
+        "gltf": "models/plaza_deck.glb"
+      },
+      {
+        "gltf": "models/plaza_huts.glb"
+      },
+      {
+        "gltf": "models/plaza_scrap.glb"
+      }
+    ],
+    "models/blockout/shell.glb": [],
+    "creatures/old_boiler/blockout": [
+      {
+        "gltf": "models/old_drum.glb"
+      }
+    ],
+    "creatures/false_eaves/blockout": [
+      {
+        "gltf": "models/false_eaves.glb"
+      }
+    ],
+    "creatures/rain_catcher/blockout": [
+      {
+        "gltf": "models/rain_catcher.glb"
+      }
+    ],
+    "creatures/stoker/blockout": [
+      {
+        "gltf": "models/stoker.glb"
+      }
+    ],
+    "creatures/eaves_sovereign/blockout": [
+      {
+        "gltf": "models/eaves_king.glb"
+      }
+    ]
+  }
+}
