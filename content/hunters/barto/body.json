@@ -69,7 +69,7 @@
     { "bone": "arm_l_twist", "channel": "arm_l.roll", "axis": [0.7071, -0.7071, 0], "share": 0.5 },
     { "bone": "arm_r_twist", "channel": "arm_r.roll", "axis": [-0.7071, -0.7071, 0], "share": -0.5 }
   ],
-  "chain": { "bones": "chain", "count": 18, "radius": 0.018, "maxBend": 75, "drag": 1.2 },
+  "chain": { "bones": "chain", "count": 18, "radius": 0.018, "maxBend": 75, "drag": 4 },
   "stow": [{ "bone": "hammer", "at": "stow_hammer", "by": "hammer.stow", "turn": [90, 30, 90] }],
   "thrown": "hook",
   "reach": {
