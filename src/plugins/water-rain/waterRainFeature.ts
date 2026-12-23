@@ -45,7 +45,7 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
     const { ambient, restless } = water.boil;
     const omen = wetState.omenAt(frame.weather, frame.time);
     const eye = frame.view.position;
-    wake.register(graph, frame, water.wake, scene.pushes(eye, frame.weather.state.waterLevel, frame.dt), [
+    wake.register(graph, frame, water.wake, scene.pushes(eye, frame.levels.water, frame.dt), [
       drips,
       seeps,
     ]);
