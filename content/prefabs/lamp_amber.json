@@ -13,8 +13,8 @@
         "Light": {
           "kind": "point",
           "color": "#ffc98a",
-          "intensity": 40,
-          "range": 6,
+          "intensity": 55,
+          "range": 9,
           "radius": 0.1,
           "castShadow": true,
           "flicker": 0.12

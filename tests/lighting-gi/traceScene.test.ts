@@ -133,6 +133,23 @@ describe('BVH 构建', () => {
   });
 });
 
+/** 二十个球依次摆到这几步的位置，最后一步按切镜头处理，返回顶层树和实例。 */
+async function runThrough(steps: readonly number[]): Promise<Uint32Array> {
+  const random = new Random(5);
+  const source = new FakeSource();
+  const asset = model('ball', sphere(0.5));
+  const balls = Array.from({ length: 20 }, () => ({
+    key: source.add(asset, mat4.identity()),
+    speed: randomVector(random, 2),
+  }));
+  const scene = await openScene(source);
+  steps.forEach((step, i) => {
+    for (const { key, speed } of balls) source.move(key, mat4.translation(vec3.mulScalar(speed, step)));
+    scene.update(source, i === steps.length - 1);
+  });
+  return scene.nodes.words.slice(0, scene.nodes.length);
+}
+
 describe('光追场景', () => {
   test('两级 BVH 和逐三角形求交结果一致，含旋转、非等比缩放和镜像', async () => {
     const random = new Random(2);
@@ -167,6 +184,28 @@ describe('光追场景', () => {
     }
     expect(scene.triangles.length).toBe(triangleWords);
     expect(scene.triangles.dirty.to).toBe(0);
+  });
+
+  test('很多东西各动各的，只更新盒子也打得准；越散越远也不会漏', async () => {
+    const random = new Random(4);
+    const source = new FakeSource();
+    const asset = model('ball', sphere(1.2));
+    const paths = Array.from({ length: 40 }, () => ({
+      key: source.add(asset, mat4.identity()),
+      from: randomVector(random, 1),
+      speed: randomVector(random, 1),
+    }));
+    const scene = await openScene(source);
+    for (let step = 0; step < 6; step++) {
+      for (const { key, from, speed } of paths)
+        source.move(key, mat4.translation(vec3.addScaled(from, speed, step)));
+      scene.update(source);
+      expectSameHits(source, scene, random, 150);
+    }
+  });
+
+  test('切镜头那一帧的树只和当下的场景有关，截图才能重现', async () => {
+    expect(await runThrough([1, 5, 9, 3])).toEqual(await runThrough([7, 3]));
   });
 
   test('还没建好的模型先不参与，建好后自己出现；开始动时先留着原来的样子', async () => {

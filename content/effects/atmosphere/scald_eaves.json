@@ -1,5 +1,5 @@
 {
-  "tint": [3.2, 3.8, 4.8],
+  "tint": [3.6, 3.8, 4.1],
   "clearDistance": [18, 74],
   "patchScale": 9,
   "patchAmount": 0.6,
@@ -7,9 +7,12 @@
   "mistHeight": 0.6,
   "mistScale": 2.2,
   "mistRise": 0.22,
+  "mistClumpScale": 46,
+  "mistCover": 0.42,
   "steamCoupling": 0.35,
   "anisotropy": 0.55,
   "sunScattering": 4,
+  "shaftSpread": 0.06,
   "lampScattering": 0.2,
   "skyScattering": 0.45,
   "skyFog": 0.25

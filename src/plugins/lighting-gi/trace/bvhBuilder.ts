@@ -1,3 +1,4 @@
+import { growBox, halfArea, resetBox } from './boxes.ts';
 import { LEAF_CAPACITY, LEFT_CHILD, NODE_WORDS, RIGHT_CHILD, UNREACHABLE, leafReference } from './format.ts';
 
 /** 包围盒数组：每个图元 6 个数，min.xyz max.xyz。 */
@@ -191,23 +192,4 @@ class Builder {
     }
     return box;
   }
-}
-
-type MutableBox = Float32Array | Float64Array;
-
-function resetBox(box: MutableBox, at: number): void {
-  box.fill(Infinity, at, at + 3);
-  box.fill(-Infinity, at + 3, at + 6);
-}
-
-function growBox(box: MutableBox, at: number, other: ArrayLike<number>, from: number): void {
-  for (let axis = 0; axis < 3; axis++) {
-    if (other[from + axis] < box[at + axis]) box[at + axis] = other[from + axis];
-    if (other[from + axis + 3] > box[at + axis + 3]) box[at + axis + 3] = other[from + axis + 3];
-  }
-}
-
-function halfArea(box: ArrayLike<number>): number {
-  const [x, y, z] = [box[3] - box[0], box[4] - box[1], box[5] - box[2]];
-  return x < 0 ? 0 : x * y + y * z + z * x;
 }

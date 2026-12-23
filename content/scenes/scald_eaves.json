@@ -15,8 +15,8 @@
     {
       "name": "belly_gleam",
       "components": {
-        "Transform": { "position": [15.6, 0, -27] },
-        "SunGleam": { "radius": 6, "spread": 8, "reach": 3.2, "strength": 6 }
+        "Transform": { "position": [16, 0, -29] },
+        "SunGleam": { "radius": 5, "spread": 9, "reach": 5, "strength": 3.2 }
       }
     },
     {
@@ -360,9 +360,9 @@
         "Creature": {
           "ambush": {
             "path": [
-              [44, 0, 22],
-              [44, 0, 4],
-              [38, 0, 0],
+              [46, 0, 22],
+              [46, 0, 2],
+              [41, 0, -1.5],
               [8, 0, 0]
             ]
           }

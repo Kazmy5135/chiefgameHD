@@ -18,7 +18,7 @@
         "Light": {
           "kind": "point",
           "color": "#ffab52",
-          "intensity": 100,
+          "intensity": 75,
           "range": 12,
           "radius": 0.1,
           "castShadow": true,
