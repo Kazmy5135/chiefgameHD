@@ -71,7 +71,8 @@ export class TraceScene {
     await Promise.all([...source.models()].map((traced) => this.variantOf(traced).ready));
   }
 
-  update(source: TraceSource): void {
+  /** isFresh：切过镜头、从头开始的一帧，结果不能和之前跑过什么有关。 */
+  update(source: TraceSource, isFresh = false): void {
     const next = new Map<Entity, Placement>();
     let stillChanged = false;
     for (const traced of source.models()) {
@@ -87,9 +88,9 @@ export class TraceScene {
 
     const instancesOf = (moving: boolean): PlacedInstance[] =>
       [...next.values()].filter(({ isMoving }) => isMoving === moving).flatMap(({ instances }) => instances);
-    if (stillChanged) this.topLevel.rebuild('still', instancesOf(false));
+    if (stillChanged) this.topLevel.setStill(instancesOf(false));
     const moving = instancesOf(true);
-    if (moving.length > 0 || hadMoving) this.topLevel.rebuild('moving', moving);
+    if (moving.length > 0 || hadMoving) this.topLevel.setMoving(moving, isFresh);
   }
 
   /** 没变就原样返回上一帧的；几何还没建好时也先用上一帧的，新来的则没有。动过一次的以后都算会动，免得来回重建静止的大树。 */
