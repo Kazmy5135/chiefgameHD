@@ -1,0 +1,28 @@
+{
+ "bones": [
+  {
+   "name": "root",
+   "parent": null
+  },
+  {
+   "name": "scale_needle",
+   "parent": "root"
+  },
+  {
+   "name": "scale_hook",
+   "parent": "root"
+  }
+ ],
+ "sockets": {
+  "meat": "scale_hook"
+ },
+ "clips": {
+  "scale_show": 4.0
+ },
+ "forward": "+Z",
+ "up": "+Y",
+ "units": "m",
+ "scale_needle": "绕 Z 转，0 空秤，-360 度满量程",
+ "scale_hook": "沿 Y 往下沉 0 到 0.08 米，绕 Z、X 晃",
+ "place": "挂在 rift_gate 的 socket_scale，或任何有梁的地方"
+}
