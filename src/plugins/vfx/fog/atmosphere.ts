@@ -22,12 +22,17 @@ export const atmosphereSchema = z.strictObject({
   mistHeight: z.number().positive(),
   mistScale: z.number().positive(),
   mistRise: z.number(),
+  /** 那层汽聚成一团一团：团有多大（米）、水面盖住几成。团和团之间水面是干净的。 */
+  mistClumpScale: z.number().positive(),
+  mistCover: z.number().min(0).max(1),
   /** 粒子喷出的汽有多少算进雾里：决定汽柱挡光柱、被灯照出光晕的程度。 */
   steamCoupling: z.number().min(0).max(1),
   /** 雾滴的前向散射，越大逆光越亮。 */
   anisotropy: z.number().min(0).max(0.95),
   /** 主光、灯、天光在雾里的亮度倍数；1 是物理上的值。 */
   sunScattering: z.number().min(0),
+  /** 光柱边上化开多宽，米。太阳有大小、雾里光会来回弹，光柱的边不是一刀切的。 */
+  shaftBlur: z.number().min(0),
   lampScattering: z.number().min(0),
   skyScattering: z.number().min(0),
   /** 雾在天空上盖几成。天空自己带着远处的雾，盖满会把云糊掉。 */

@@ -30,7 +30,7 @@ fn injectFog(@builtin(global_invocation_id) voxel: vec3u) {
 
   let medium = mediumAt(position);
   let voxelSize = depthFromFogSlice(uvw.z + 1.0 / size.z) - viewDepth;
-  let direct = directLight(position, uvw.xy, viewDepth, voxelSize, random.x);
+  let direct = directLight(position, uvw.xy, viewDepth, voxelSize, random);
   let light = medium.scattering * direct + medium.ambientScattering * ambientLight(position);
   let fresh = vec4f(light, medium.extinction);
   textureStore(output, voxel, blendHistory(fresh, center));
@@ -55,18 +55,28 @@ fn ambientLight(position: vec3f) -> vec3f {
   return 0.5 * (sampleIrradiance(position, up) + sampleIrradiance(position, -up)) * atmosphere.skyScattering;
 }
 
+// 查太阳影子的位置在垂直于光的方向上散开，几帧平均下来光柱的边就化开了
+fn softShaftPoint(position: vec3f, random: vec3f) -> vec3f {
+  let axis = select(vec3f(1.0, 0.0, 0.0), vec3f(0.0, 0.0, 1.0), abs(frame.sunDirection.x) > 0.7);
+  let right = normalize(cross(axis, frame.sunDirection));
+  let up = cross(frame.sunDirection, right);
+  let angle = random.y * 2.0 * PI;
+  let away = sqrt(random.z) * atmosphere.shaftBlur;
+  return position + (right * cos(angle) + up * sin(angle)) * away;
+}
+
 // 主光和灯。各向同性的散射把光均匀分到整个球面，所以除以 4π
-fn directLight(position: vec3f, uv: vec2f, viewDepth: f32, voxelSize: f32, noise: f32) -> vec3f {
+fn directLight(position: vec3f, uv: vec2f, viewDepth: f32, voxelSize: f32, random: vec3f) -> vec3f {
   let toCamera = normalize(frame.cameraPosition - position);
 
-  let sun = shadowedSun(position, noise);
+  let sun = shadowedSun(softShaftPoint(position, random), random.x);
   let sunShade = steamOpticalDepth(position, sun.direction, 0.0);
   let sunScatter = multipleScattering(sunShade, dot(-sun.direction, toCamera), atmosphere.anisotropy);
   var light = sun.irradiance * sunScatter * atmosphere.sunScattering * frame.exposure / (4.0 * PI);
 
   var cursor = beginLights(clusterIndex(uv, viewDepth));
   while (nextLight(&cursor)) {
-    let lamp = shadowedLight(lights[cursor.light], position, voxelSize, noise);
+    let lamp = shadowedLight(lights[cursor.light], position, voxelSize, random.x);
     let scatter = multipleScattering(0.0, dot(-lamp.direction, toCamera), atmosphere.anisotropy);
     light += lamp.irradiance * scatter * atmosphere.lampScattering * frame.exposure / (4.0 * PI);
   }

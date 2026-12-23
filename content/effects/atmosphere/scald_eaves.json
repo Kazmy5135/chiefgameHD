@@ -7,9 +7,12 @@
   "mistHeight": 0.6,
   "mistScale": 2.2,
   "mistRise": 0.22,
+  "mistClumpScale": 46,
+  "mistCover": 0.42,
   "steamCoupling": 0.35,
   "anisotropy": 0.55,
   "sunScattering": 4,
+  "shaftBlur": 0.22,
   "lampScattering": 0.2,
   "skyScattering": 0.45,
   "skyFog": 0.25
