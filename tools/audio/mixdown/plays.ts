@@ -91,6 +91,7 @@ const HUNTER: Script = [
   [30, hurt('snap', 14)],
   [31, hurt('scald', 4)],
   [31.5, hurt('scald', 4)],
+  [32.9, { type: 'charged', position: WALKWAY }],
   [33, { type: 'cut', position: AHEAD, isDone: false }],
   [34, { type: 'cut', position: AHEAD, isDone: true }],
   [35.5, { type: 'gained', good, position: AHEAD }],

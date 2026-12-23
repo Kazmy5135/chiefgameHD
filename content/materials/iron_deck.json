@@ -2,7 +2,7 @@
   "model": "layered_metal",
   "doubleSided": true,
   "params": {
-    "baseColor": "#3A3F45",
+    "baseColor": "#30343A",
     "roughness": 0.7,
     "metallic": 0.4,
     "toneRange": 0.2,
@@ -11,7 +11,7 @@
     "reliefStrength": 0.13,
     "cavityDepth": 0.25,
     "grungeTile": 5,
-    "paintColor": "#33383E",
+    "paintColor": "#2A2E33",
     "paintRoughness": 0.7,
     "paintMetallic": 0.35,
     "paintAmount": 0.94,

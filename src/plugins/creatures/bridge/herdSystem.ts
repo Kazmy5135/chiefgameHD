@@ -17,9 +17,10 @@ import type { Creature as SimulatedCreature } from '../creature/creature.ts';
 import type { CreatureDefinition } from '../creature/definition.ts';
 import { type CreatureEvent, CreatureSimulation } from '../creature/simulation.ts';
 import type { Surroundings, Target } from '../creature/surroundings.ts';
-import { rotate, yawOf } from '../math/vector.ts';
+import { quat, rotate, vec3, yawOf } from '../math/vector.ts';
 import { Pose } from '../rig/pose.ts';
 import { BodyPlans, wornModels } from './bodyPlans.ts';
+import { shareAfter } from './bodySystem.ts';
 import { Body, Creature, Encounter, Herd, type HerdData, Hunter } from './components.ts';
 import { HunterTargets } from './hunterTargets.ts';
 import { RainForecast } from './rainForecast.ts';
@@ -112,6 +113,7 @@ export class HerdSystem implements System {
     world.set(entity, Body, {
       creature,
       rendered: new Pose(definition.rig.skeleton),
+      drawnStep: -1,
       emitters: this.attachEmitters(entity, definition),
       retargets,
     });
@@ -141,8 +143,11 @@ export class HerdSystem implements System {
 
   private place(world: World): void {
     for (const [, { creature }, transform] of world.query(Body, Transform)) {
-      transform.position.set(creature.pose.originPosition);
-      transform.rotation.set(creature.pose.originRotation);
+      const { previousPose: from, pose: to } = creature;
+      // 引擎再在两个固定步之间插值，和 bodySystem 画的姿态对得上
+      const share = shareAfter(creature, 1);
+      transform.position.set(vec3.lerp(from.originPosition, to.originPosition, share));
+      transform.rotation.set(quat.slerp(from.originRotation, to.originRotation, share));
     }
   }
 }

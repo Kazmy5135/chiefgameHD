@@ -1,4 +1,4 @@
-import { rotate, type Vec3, vec3, yawRotation } from '../math/vector.ts';
+import type { Vec3 } from '../math/vector.ts';
 import type { Ground } from './ground.ts';
 import type { Hold, Wall } from './holds.ts';
 
@@ -55,9 +55,12 @@ export function outOfBox(box: Box, point: Readonly<Vec3>): Vec3 {
   return spin(box, point, box.yaw ?? 0);
 }
 
-function spin({ min, max }: Box, point: Readonly<Vec3>, yaw: number): Vec3 {
-  const center = vec3.lerp(min as Vec3, max as Vec3, 0.5);
-  return vec3.add(center, rotate(vec3.sub(point as Vec3, center), yawRotation(yaw)));
+/** 绕盒子的竖轴转；每只怪每步要对着几十个盒子算，不建中间量。 */
+function spin({ min, max }: Box, [x, y, z]: Readonly<Vec3>, yaw: number): Vec3 {
+  const [centerX, centerZ] = [(min[0] + max[0]) / 2, (min[2] + max[2]) / 2];
+  const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
+  const [dx, dz] = [x - centerX, z - centerZ];
+  return [centerX + dx * cos + dz * sin, y, centerZ + dz * cos - dx * sin];
 }
 
 /** 盒子离这一点水平不超过 reach 米。 */

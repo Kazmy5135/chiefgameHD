@@ -1,6 +1,7 @@
 import { type ContentLibrary, Random, type System, type SystemContext } from '#engine';
 import { GameEventReader, gameState, playerSettings } from '#game';
 import { AudioScene } from './audioScene.ts';
+import { Backlog } from './backlog.ts';
 import { type AudioConfig, loadAudioConfig } from './config.ts';
 import { loadTapes } from './mix/bank.ts';
 
@@ -20,6 +21,7 @@ export class AudioSystem implements System {
   readonly phase = 'late';
   private readonly content: ContentLibrary;
   private readonly events = new GameEventReader();
+  private readonly backlog = new Backlog();
   private context: AudioContext | undefined;
   private scene: AudioScene | undefined;
   private previous = 0;
@@ -31,14 +33,18 @@ export class AudioSystem implements System {
 
   update({ world, weather, levels, time }: SystemContext): void {
     const game = gameState(world);
-    const events = this.events.read(world);
+    const fresh = this.events.read(world);
     if (!game) {
       if (this.isPlaying) this.scene?.stop();
       this.isPlaying = false;
       return;
     }
     this.context ??= this.open();
-    if (!this.scene || this.context.state !== 'running') return;
+    if (!this.scene || this.context.state !== 'running') {
+      this.backlog.add(fresh);
+      return;
+    }
+    const events = [...this.backlog.take(), ...fresh];
     this.isPlaying = true;
     const now = this.context.currentTime;
     const elapsed = Math.min(now - this.previous, MAX_ELAPSED);

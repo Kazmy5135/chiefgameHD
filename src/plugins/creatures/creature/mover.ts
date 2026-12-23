@@ -105,6 +105,11 @@ export class Mover implements RootMotion {
     return this.leap ? 'leap' : this.slot ? 'attached' : 'walk';
   }
 
+  /** 待在哪只怪身上。 */
+  get host(): number | undefined {
+    return this.slot?.host;
+  }
+
   /** 正吊在位置下面，不是踩着、嵌着、趴着。 */
   get hung(): boolean {
     return this.drop > 0 && this.slot !== undefined && !this.slot.perch;
