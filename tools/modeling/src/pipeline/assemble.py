@@ -57,6 +57,7 @@ class Asset:
     places: list             # 静态件的 bone 写「件」的名字，矩阵相对这个件
     layout: dict = field(default_factory=dict)     # 静态件：件名 -> [世界矩阵]，第一个用来烘焙
     prepare: object = None       # 函数 (parts)：就地加工 Sculta 出的网格。parts[部件名]["lo"/"hi"][2] 是 [(材质, V, F, uv)]；高模的 uv 换成 (n,1) 就是自定义遮罩，进遮罩的 A 通道
+    extra: tuple = ()            # 还要装进来的别的 Sculta 目录名（人的头和身体分开做，最后合成一件）；部件名不能重
     clips: dict = field(default_factory=dict)      # 名字 -> (时长, fps, 函数 t -> {骨骼: 局部矩阵})
     sockets: dict = field(default_factory=dict)    # 名字 -> (骨骼, 世界矩阵)。节点叫 socket_<名字>；脚尖 *_foot、钳尖 *_point 原样
     rig_notes: dict = field(default_factory=dict)
@@ -83,13 +84,16 @@ def log(t0, msg):
 
 
 def load_units(asset, work):
-    files = sculta.build(asset.name, work)
     parts = {}
-    for q in ("lo", "hi"):
-        for f in files[q]:
-            meshes, nodes = glb.read_parts(f)
-            for name, mi, M in nodes:
-                parts.setdefault(name, {})[q] = (f.stem.split(".")[0], mi, meshes[mi], M)
+    for src in (asset.name, *asset.extra):
+        own = src == asset.name; files = sculta.build(src, work if own else work / src); tag = "" if own else src + "/"
+        for q in ("lo", "hi"):
+            for f in files[q]:
+                meshes, nodes = glb.read_parts(f)
+                for name, mi, M in nodes:
+                    if not own and q in parts.get(name, {}):
+                        raise ValueError(f"{src} 的部件 {name} 和别的目录重名")
+                    parts.setdefault(name, {})[q] = (tag + f.stem.split(".")[0], mi, meshes[mi], M)
     return parts
 
 
@@ -214,6 +218,8 @@ def finish_mask(units, fas, soft, base, pos, own, cover):
     m = k == "wood"; A[m] = surface.near_fasteners(P[m], fas)
     m = k == "horn"; B[m] = thin[m]; A[m] = surface.near_points(P[m], soft, 0.015, 0.08)
     m = k == "flesh"; B[m] = thin[m]
+    B[cover & np.array([u["mats"][0] == "human_skin" for u in units])[ui]] = 0      # 人皮的 B 是胡茬多浓，要的部件用 Place.mask 自己填
+    m = k == "cloth"; B[m] = per(lambda p: p.touch)[m]                          # 衣服的 B 是常磨的地方
     for i in np.flatnonzero(kinds == "pane"):
         u = units[i]; m = cover & (ui == i); q = xf.apply(np.linalg.inv(u["M"] @ np.linalg.inv(u["L"])), P[m]) * np.linalg.norm((u["M"] @ np.linalg.inv(u["L"]))[:3, :3], axis=0)
         r = np.hypot(q[:, 0], q[:, 1]); A[m] = surface.ramp(-0.04, 0.0, r - (u["place"].uv_r or r.max(initial=0)))

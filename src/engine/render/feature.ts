@@ -3,6 +3,7 @@ import type { GraphBuffer, GraphTexture, RasterContext, RenderGraph } from '../g
 import type { ShaderRef } from '../gpu/preprocess.ts';
 import type { Levels } from '../scene/levels.ts';
 import type { Weather } from '../weather/weather.ts';
+import type { Economy } from './frameBudget.ts';
 import type { QualityTier } from './quality.ts';
 import type { CameraState, View, ViewSize } from './view.ts';
 
@@ -60,6 +61,8 @@ export interface FrameContext {
   readonly weather: Weather;
   readonly levels: Levels;
   readonly tier: QualityTier;
+  /** 帧率不够时要省到第几档；截图和测量时总是 0。 */
+  readonly economy: Economy;
   readonly view: View;
   readonly time: number;
   readonly dt: number;

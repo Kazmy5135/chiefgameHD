@@ -1,0 +1,2 @@
+# 绕在锅炉铁底座上的钢缆，一圈的二十四分之一：沿 +Z 直着画，长 1、半径 1，弯成弧和六股的拧纹在 king_cable.py 里做
+cable = loft([(i/(4 + HI*92), ngon(1, 8 + HI*40)) for i in range(5 + HI*92)], exact=true) | mat("steel_hook")

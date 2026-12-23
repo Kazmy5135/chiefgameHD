@@ -33,7 +33,7 @@
     },
     {
       "name": "shelter",
-      "components": { "Transform": { "position": [0, 2.6, 0] }, "Shelter": { "size": [7, 8, 14] } }
+      "components": { "Transform": { "position": [0, 1.8, 0] }, "Shelter": { "size": [7, 6.4, 14] } }
     },
     {
       "name": "pipe_mouth_low",
@@ -149,6 +149,10 @@
         "Transform": { "position": [-2.2, -0.22, 5.9] },
         "Walkable": { "size": [3.4, 0.2, 6.2] }
       }
+    },
+    {
+      "name": "mouth_rim_left",
+      "components": { "Transform": { "position": [-4.05, 2.5, 6.3] }, "Solid": { "size": [0.3, 4.2, 1.5] } }
     }
   ]
 }
