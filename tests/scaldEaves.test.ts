@@ -7,7 +7,7 @@ import { camerasConfig, sceneConfig } from '../src/engine/scene/sceneConfig.ts';
 import { findGround, isSheltered, isSolid } from '../src/engine/scene/volumes.ts';
 import { transformSystem } from '../src/engine/scene/transformSystem.ts';
 import { Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
-import { Creature, Vault } from '../src/plugins/creatures/index.ts';
+import { Creature, SlotRail, Vault } from '../src/plugins/creatures/index.ts';
 import { FogBank } from '../src/plugins/vfx/emitters/components.ts';
 import { BoilSpot, SunGleam, WaterBody } from '../src/plugins/water-rain/components.ts';
 import { ExposureZone, PlayerStart } from '../src/plugins/world/components.ts';
@@ -19,7 +19,17 @@ const content = readContent();
 function spawnScene(name: string): World {
   const world = new World();
   const factory = new EntityFactory(world, content);
-  const added = [Creature, Vault, FogBank, PlayerStart, ExposureZone, WaterBody, SunGleam, BoilSpot];
+  const added = [
+    Creature,
+    SlotRail,
+    Vault,
+    FogBank,
+    PlayerStart,
+    ExposureZone,
+    WaterBody,
+    SunGleam,
+    BoilSpot,
+  ];
   for (const component of [...SCENE_COMPONENTS, ...added]) factory.registerComponent(component);
   for (const entity of content.load(`scenes/${name}`, sceneConfig).entities) factory.spawn(entity);
   const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSchema));

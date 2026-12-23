@@ -47,14 +47,16 @@
       "name": "west_hook",
       "components": {
         "Transform": { "position": [21, 3.3, 22] },
-        "Slot": { "kind": "lamp_hook", "facing": "down", "slide": 1.2 }
+        "Slot": { "kind": "lamp_hook", "facing": "down" },
+        "SlotRail": { "travel": 1.2 }
       }
     },
     {
       "name": "east_hook",
       "components": {
         "Transform": { "position": [40, 3.3, 14], "rotation": [0, 90, 0] },
-        "Slot": { "kind": "lamp_hook", "facing": "down", "slide": 1.7 }
+        "Slot": { "kind": "lamp_hook", "facing": "down" },
+        "SlotRail": { "travel": 1.7 }
       }
     },
     {

@@ -86,14 +86,16 @@
       "name": "back_mouth",
       "components": {
         "Transform": { "position": [0, 1, -3.6], "rotation": [-90, 0, 0] },
-        "Slot": { "kind": "pipe_mouth", "slide": 3 }
+        "Slot": { "kind": "pipe_mouth" },
+        "SlotRail": { "travel": 3 }
       }
     },
     {
       "name": "side_mouth",
       "components": {
         "Transform": { "position": [-3.6, 1, 0], "rotation": [0, 0, 90] },
-        "Slot": { "kind": "pipe_mouth", "slide": 3 }
+        "Slot": { "kind": "pipe_mouth" },
+        "SlotRail": { "travel": 3 }
       }
     },
     {
