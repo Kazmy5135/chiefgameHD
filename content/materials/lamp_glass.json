@@ -1,4 +1,26 @@
 {
-  "params": { "baseColor": "#ffb04a", "emissive": [14, 6.6, 1.7], "roughness": 0.35 },
-  "average": { "albedo": "#ffb04a", "emissive": [14, 6.6, 1.7] }
+  "model": "glass",
+  "alphaMode": "blend",
+  "params": {
+    "transmission": "#F2E2C4",
+    "thickness": 0.4,
+    "roughness": 0.08,
+    "scaleColor": "#6A5A44",
+    "scaleAmount": 0.05,
+    "runsAmount": 0.15,
+    "grimeColor": "#1A120A",
+    "grimeAmount": 0.8,
+    "grungeTile": 0.35,
+    "flowTile": 0.4,
+    "glowLuminance": 11,
+    "glowFocus": 0.85
+  },
+  "textures": {
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
+  },
+  "average": {
+    "albedo": "#8C877D",
+    "emissive": [940, 380, 52]
+  }
 }

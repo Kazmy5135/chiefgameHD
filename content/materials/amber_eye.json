@@ -1,0 +1,17 @@
+{
+  "model": "eye",
+  "params": {
+    "irisDepth": 0.1,
+    "irisColor": "#C46E1E",
+    "innerColor": "#FFA83E",
+    "glowLuminance": 4
+  },
+  "textures": {
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
+  },
+  "average": {
+    "albedo": "#A15D1B",
+    "emissive": [98, 31, 3.1]
+  }
+}
