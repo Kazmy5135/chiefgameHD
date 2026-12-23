@@ -29,8 +29,17 @@ export interface ModelNode {
   readonly rotation: ArrayLike<number>;
   readonly scale: ArrayLike<number>;
   readonly primitives: readonly MeshPrimitive[];
+  /** 同一个网格更粗的几级，由细到粗。光追和碰撞只用 primitives。 */
+  readonly lods?: readonly ModelLod[];
   /** 指向 ModelAsset.skins；没有蒙皮则为 undefined。 */
   readonly skin?: number;
+}
+
+/** 网格的一级简化。primitives 为空表示到这一级就不画了。 */
+export interface ModelLod {
+  /** 和最细一级最多差多少，米。 */
+  readonly error: number;
+  readonly primitives: readonly MeshPrimitive[];
 }
 
 /** 一段网格配一种材质。顶点数据留在内存里，供光追建 BVH、做碰撞用。 */

@@ -4,14 +4,18 @@
   "cameras": "cameras/scald_eaves",
   "entities": [
     {
-      "name": "water_placeholder",
+      "name": "marsh",
       "components": {
-        "Model": {
-          "generator": "plane",
-          "params": { "size": [300, 300] },
-          "materials": { "default": "materials/puddle" },
-          "castShadow": false
-        }
+        "Transform": { "position": [0, 0, -20] },
+        "WaterBody": { "profile": "water/scald_marsh", "lee": 60 }
+      },
+      "children": []
+    },
+    {
+      "name": "belly_gleam",
+      "components": {
+        "Transform": { "position": [15.6, 0, -27] },
+        "SunGleam": { "radius": 6, "spread": 8, "reach": 10, "strength": 25 }
       },
       "children": []
     },
@@ -478,7 +482,7 @@
     {
       "name": "fords",
       "components": {
-        "Transform": { "position": [0, 0, 0] },
+        "Transform": { "position": [0, -0.15, 0] },
         "Model": { "gltf": "models/blockout/fords.glb", "materials": {} }
       },
       "children": []

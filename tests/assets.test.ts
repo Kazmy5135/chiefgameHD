@@ -84,6 +84,8 @@ describe('glTF', async () => {
       previousGlobals: new Float32Array(),
       motion: 'new',
       primitives: [],
+      lodGroups: [],
+      palettes: [],
       seed: 0,
     };
     world.set(entity, ModelInstance, model);

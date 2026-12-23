@@ -10,14 +10,21 @@ export interface RenderPrimitive {
   readonly skinned: SkinnedMesh | undefined;
 }
 
-/** 每个蒙皮实例自己的顶点输出和骨骼矩阵。位置有两份，轮流写，另一份就是上一帧。 */
-export interface SkinnedMesh {
+/** 一个实例的一副骨架的蒙皮矩阵，用这副骨架的网格共用。 */
+export interface SkinPalette {
   /** ModelAsset.skins 的下标。 */
   readonly skin: number;
-  readonly palette: Float32Array<ArrayBuffer>;
-  readonly paletteBuffer: GPUBuffer;
+  readonly matrices: Float32Array<ArrayBuffer>;
+  readonly buffer: GPUBuffer;
+}
+
+/** 每个蒙皮实例自己的顶点输出。位置有两份，轮流写，另一份就是上一帧。 */
+export interface SkinnedMesh {
+  readonly palette: SkinPalette;
   readonly positions: readonly [GPUBuffer, GPUBuffer];
   readonly attributes: GPUBuffer;
   /** 本帧写哪一份位置。 */
   current: 0 | 1;
+  /** 最近一次写是在第几帧。中间断过，另一份就不是上一帧。 */
+  lastFrame: number | undefined;
 }

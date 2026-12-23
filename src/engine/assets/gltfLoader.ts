@@ -4,12 +4,14 @@ import {
   type Animation,
   type Document,
   type Material,
+  type Mesh,
   type Node,
   type Texture,
   type TextureInfo,
 } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, type EmissiveStrength } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
+import { z } from 'zod';
 import type { MaterialConfig } from '../render/materials/materialConfig.ts';
 import { computeNormals, computeTangents } from './geometry.ts';
 import type {
@@ -18,6 +20,7 @@ import type {
   BakedMaps,
   MeshPrimitive,
   ModelAsset,
+  ModelLod,
   ModelNode,
   Skin,
 } from './model.ts';
@@ -27,6 +30,8 @@ const EMISSIVE_NITS = 100;
 const TRIANGLES = 4;
 /** 用第二套 UV 的贴图是随模型烘的。 */
 const ATLAS_TEXCOORD = 1;
+/** 写在低级别节点的 extras.lod 里，见 docs/ARCHITECTURE.md「模型分级」。 */
+const lodExtras = z.object({ lod: z.object({ level: z.int().positive(), error: z.number().positive() }) });
 
 /** 解析 GLB。支持多材质、蒙皮、动画、meshopt 压缩和量化；不支持形变目标。 */
 export async function parseGlb(bytes: Uint8Array, name: string): Promise<ModelAsset> {
@@ -45,7 +50,7 @@ function convertDocument(document: Document, name: string): ModelAsset {
   const order: { node: Node; parent: number }[] = [];
   const visit = (node: Node, parent: number): void => {
     const index = order.push({ node, parent }) - 1;
-    for (const child of node.listChildren()) visit(child, index);
+    for (const child of node.listChildren()) if (!readLod(child)) visit(child, index);
   };
   for (const node of scene.listChildren()) visit(node, -1);
   const indexOf = new Map(order.map(({ node }, index) => [node, index]));
@@ -57,6 +62,7 @@ function convertDocument(document: Document, name: string): ModelAsset {
     const maps = convertBakedMaps(material, images, `模型 ${name} 的材质 ${key}`);
     return maps ? [[key, maps]] : [];
   });
+  const meshes = new MeshStore(materialNames, name);
   const nodes = order.map(({ node, parent }): ModelNode => {
     const skin = node.getSkin();
     return {
@@ -65,7 +71,8 @@ function convertDocument(document: Document, name: string): ModelAsset {
       translation: node.getTranslation(),
       rotation: node.getRotation(),
       scale: node.getScale(),
-      primitives: convertPrimitives(node, materialNames, name),
+      primitives: meshes.get(node.getMesh()),
+      lods: convertLods(node, meshes),
       skin: skin ? skins.indexOf(skin) : undefined,
     };
   });
@@ -82,9 +89,46 @@ function convertDocument(document: Document, name: string): ModelAsset {
   };
 }
 
-function convertPrimitives(node: Node, names: ReadonlyMap<Material, string>, model: string): MeshPrimitive[] {
-  const primitives = node.getMesh()?.listPrimitives() ?? [];
-  return primitives.map((primitive) => {
+function readLod(node: Node): { level: number; error: number } | undefined {
+  return lodExtras.safeParse(node.getExtras()).data?.lod;
+}
+
+/** 低级别是最细那个节点的子节点，位置和它重合。 */
+function convertLods(node: Node, meshes: MeshStore): ModelLod[] {
+  return node
+    .listChildren()
+    .flatMap((child) => {
+      const lod = readLod(child);
+      return lod ? [{ ...lod, primitives: meshes.get(child.getMesh()) }] : [];
+    })
+    .sort((a, b) => a.level - b.level)
+    .map(({ error, primitives }) => ({ error, primitives }));
+}
+
+/** 同一个网格只转换一次：多个节点共用时显存里只有一份，还能合批。 */
+class MeshStore {
+  private readonly names: ReadonlyMap<Material, string>;
+  private readonly model: string;
+  private readonly converted = new Map<Mesh, readonly MeshPrimitive[]>();
+
+  constructor(names: ReadonlyMap<Material, string>, model: string) {
+    this.names = names;
+    this.model = model;
+  }
+
+  get(mesh: Mesh | null): readonly MeshPrimitive[] {
+    if (!mesh) return [];
+    let primitives = this.converted.get(mesh);
+    if (!primitives) {
+      primitives = convertPrimitives(mesh, this.names, this.model);
+      this.converted.set(mesh, primitives);
+    }
+    return primitives;
+  }
+}
+
+function convertPrimitives(mesh: Mesh, names: ReadonlyMap<Material, string>, model: string): MeshPrimitive[] {
+  return mesh.listPrimitives().map((primitive) => {
     if (primitive.getMode() !== TRIANGLES) throw new Error(`模型 ${model} 有非三角形网格`);
     const positions = floats(primitive.getAttribute('POSITION')!);
     const count = positions.length / 3;

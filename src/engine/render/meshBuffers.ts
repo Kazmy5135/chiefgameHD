@@ -1,5 +1,6 @@
+import { boundingSphere } from '../assets/geometry.ts';
 import type { MeshPrimitive } from '../assets/model.ts';
-import type { SkinnedMesh } from './renderPrimitive.ts';
+import type { SkinnedMesh, SkinPalette } from './renderPrimitive.ts';
 
 /** 除位置外的顶点数据：法线 snorm16x4、切线 snorm16x4、uv float32x2、颜色 unorm8x4、图集 uv unorm16x2。 */
 const ATTRIBUTE_STRIDE = 32;
@@ -72,27 +73,28 @@ export class MeshUploader {
       indexCount: mesh.indices.length,
       vertexCount: mesh.positions.length / 3,
       skin: mesh.joints && this.create(packSkin(mesh), GPUBufferUsage.STORAGE),
-      bounds: boundingSphere(mesh.positions),
+      bounds: boundingSphere([mesh.positions]),
     };
     this.cache.set(mesh, buffers);
     return buffers;
   }
 
-  createSkinned(mesh: MeshBuffers, skin: number, jointCount: number): SkinnedMesh {
+  createPalette(skin: number, jointCount: number): SkinPalette {
+    const matrices = new Float32Array(jointCount * 16);
+    const usage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST;
+    return { skin, matrices, buffer: this.device.createBuffer({ size: matrices.byteLength, usage }) };
+  }
+
+  createSkinned(mesh: MeshBuffers, palette: SkinPalette): SkinnedMesh {
     const usage = GPUBufferUsage.VERTEX | GPUBufferUsage.STORAGE;
     const positions = (): GPUBuffer =>
       this.device.createBuffer({ size: mesh.vertexCount * POSITION_STRIDE, usage });
-    const palette = new Float32Array(jointCount * 16);
     return {
-      skin,
       palette,
-      paletteBuffer: this.device.createBuffer({
-        size: palette.byteLength,
-        usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
-      }),
       positions: [positions(), positions()],
       attributes: this.device.createBuffer({ size: mesh.vertexCount * ATTRIBUTE_STRIDE, usage }),
       current: 0,
+      lastFrame: undefined,
     };
   }
 
@@ -142,20 +144,4 @@ function packSkin({ joints, weights }: MeshPrimitive): Uint16Array<ArrayBuffer> 
     for (let k = 0; k < 4; k++) packed[i * 2 + 4 + k] = Math.round((weights[i + k] / total) * 65535);
   }
   return packed;
-}
-
-function boundingSphere(positions: Float32Array): Float32Array {
-  const low = [Infinity, Infinity, Infinity];
-  const high = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < positions.length; i++) {
-    low[i % 3] = Math.min(low[i % 3], positions[i]);
-    high[i % 3] = Math.max(high[i % 3], positions[i]);
-  }
-  const center = low.map((value, k) => (value + high[k]) / 2);
-  let radius = 0;
-  for (let i = 0; i < positions.length; i += 3) {
-    const [x, y, z] = [positions[i] - center[0], positions[i + 1] - center[1], positions[i + 2] - center[2]];
-    radius = Math.max(radius, Math.hypot(x, y, z));
-  }
-  return new Float32Array([...center, radius]);
 }
