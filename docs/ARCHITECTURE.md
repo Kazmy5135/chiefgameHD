@@ -364,6 +364,8 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 | `pnpm dev` | 开发，改代码、配置、WGSL 即时生效 |
 | `pnpm check` | 类型、lint、单元测试、显卡检查，并行跑，一分钟左右 |
 | `pnpm check:gpu` | 用真显卡编译全部着色器变体，渲染测试场景，打印适配器名；是软件渲染就失败 |
+| `pnpm shaders [路径里的字]` | 编译全部 WGSL 或路径匹配的几个，三秒内出结果，不占显卡 |
+| `pnpm shot --scene scald_blockout --shot 01_dry --software` | 在处理器上渲染一张 640×360 小图，十几秒，不占显卡、不用排队；加 `--texture gNormal --scale 1` 看中间贴图 |
 | `pnpm shot --scene scald_blockout --shot 01_dry --weather 18 --quality capture` | 截图到 `output/`。省略 `--shot` 截全部机位，省略 `--weather` 用机位自己的时刻；另有 `--seed`、`--size` |
 | `pnpm measure --scene scald_blockout --shot 01_dry` | 逐 pass 的显卡毫秒数，和占显存最多的贴图；`--only gi.` 只看某个模块 |
 | `pnpm textures --kind color a.png` · `pnpm textures b.glb` | 把贴图压成 KTX2，见第 11 节 |
@@ -372,6 +374,8 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 | `pnpm import-layout` | 灰模脚本 → 机位、场景、GLB |
 
 平时调效果用 `--quality high`，一张不到两秒；`capture` 档累积 128 帧，出最终图用。`compare` 和 `import-layout` 要先设 `CHIEFGAME_CONCEPT_DIR`。
+
+改着色器先跑 `pnpm shaders` 和 `--software`，确认没错再排队用真显卡。要单独跑某个 pass 试参数，拿 `tools/software/` 里的 `createSoftwareGpu`、`createSoftwareEngine`、`readTexture` 写几行临时脚本就行，放 `output/` 下不提交。软件适配器只在 Windows 上有，它的毫秒数没有参考价值。
 
 这台机器大家共用，**同一时间只允许一个跑 WebGPU 的浏览器**。工具会自己排队（系统临时目录里的锁），不要绕过它自己起浏览器。
 

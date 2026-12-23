@@ -158,6 +158,13 @@ export class Engine {
     this.selectShot(cameras.default);
   }
 
+  /** 从头加载场景，摆好机位，跳到天气的某一秒并渲染稳定；省略 weatherTime 用机位自己的。结果只取决于参数。 */
+  async stage(scene: string, shot: string, weatherTime?: number): Promise<void> {
+    await this.loadScene(scene);
+    const { weatherTime: preset } = this.selectShot(shot);
+    await this.settleAt(weatherTime ?? preset);
+  }
+
   selectShot(name: string): CameraShot {
     const shot = this.shots[name];
     if (!shot) throw new Error(`没有机位 ${name}，已有：${Object.keys(this.shots).join('、')}`);
@@ -173,10 +180,10 @@ export class Engine {
   }
 
   /**
-   * 跳到一轮天气的某一秒并渲染出稳定的一帧，截图用。
+   * 跳到一轮天气的某一秒并渲染出稳定的一帧。
    * 先不渲染地模拟几秒，让怪物进入这一刻该有的状态；再渲染几帧让时域效果稳定；最后按档位累积。
    */
-  async settleAt(weatherTime: number): Promise<void> {
+  private async settleAt(weatherTime: number): Promise<void> {
     const { warmupFrames, accumulatedFrames } = ENGINE_QUALITY[this.options.tier];
     const steps = SETTLE_STEPS + warmupFrames;
     this.weather.offset += weatherTime - this.weather.phase(this.clock.time + steps * FIXED_STEP);
