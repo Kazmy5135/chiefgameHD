@@ -3,7 +3,7 @@ import { computeGlobals, createRestPose } from '../../src/engine/animation/pose.
 import { ModelGenerators } from '../../src/engine/assets/modelGenerators.ts';
 import { FIXED_STEP } from '../../src/engine/core/clock.ts';
 import { Random } from '../../src/engine/core/random.ts';
-import { SystemScheduler } from '../../src/engine/ecs/systems.ts';
+import { type SystemContext, SystemScheduler } from '../../src/engine/ecs/systems.ts';
 import { type Entity, World } from '../../src/engine/ecs/world.ts';
 import type { ModelAsset } from '../../src/engine/assets/model.ts';
 import type { PluginContext } from '../../src/engine/plugin.ts';
@@ -88,6 +88,8 @@ class Bench {
         globals,
       } as unknown as ModelInstanceData);
     }
+    // 站立面按世界矩阵查，先算好，第一步才踩得到地
+    transformSystem.update({ world: this.world } as SystemContext);
   }
 
   /** 画一帧，中间走 steps 个固定步。 */
@@ -186,6 +188,19 @@ describe('接上玩法', () => {
     };
     expect(sway('sweep')).toBeGreaterThan(0.03);
     expect(sway('scald')).toBeLessThan(0.01);
+  });
+
+  it('铁链垂到地上摊着，不悬在空中；站在台沿外就往下掉', () => {
+    const lowest = (): number =>
+      Math.min(...[9, 14, 18].map((link) => bench.at(`chain_${String(link).padStart(2, '0')}`)[1]));
+    for (let i = 0; i < 150; i++) bench.frame(1, 1);
+    expect(Math.abs(lowest())).toBeLessThan(0.08);
+    for (let i = 0; i < 90; i++) {
+      bench.frame(1, 1, (hunter) => {
+        hunter.position = [80, 0, 0];
+      });
+    }
+    expect(lowest()).toBeLessThan(-0.6);
   });
 
   it('掉到台沿外：腿悬着，不去够底下的地', () => {

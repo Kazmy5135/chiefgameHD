@@ -26,6 +26,17 @@ describe('声音的配置', () => {
     for (const name of cues) if (!events.includes(name)) expect(config.cues.has(name), name).toBe(true);
   });
 
+  it('cues.json 里每一条都有人用', () => {
+    const users = [
+      'content/audio/soundscape.json',
+      'content/audio/creatures.json',
+      'src/plugins/audio/scene/hunterSounds.ts',
+    ].map((file) => readFileSync(file, 'utf8'));
+    const isUsed = (name: string): boolean =>
+      users.some((text) => text.includes(`"${name}"`) || text.includes(`'${name}'`));
+    expect([...config.cues.keys()].filter((name) => !isUsed(name))).toEqual([]);
+  });
+
   it('素材都在，总量不超过 15 MB', () => {
     const files = Object.values(bank.tapes).map((path) => `public/assets/${path}`);
     for (const file of files) expect(existsSync(file), file).toBe(true);

@@ -1,8 +1,9 @@
 import type { Random } from '#engine';
-import type { Cue } from '../config.ts';
+import type { BusName, Cue } from '../config.ts';
 import type { SoundBank } from './bank.ts';
-import { amplitude, SILENT } from './decibels.ts';
+import { amplitude } from './decibels.ts';
 import type { Desk } from './desk.ts';
+import { moveTo, type Strip, Strips } from './strips.ts';
 
 type Point = ArrayLike<number>;
 
@@ -19,8 +20,8 @@ interface Voice {
   readonly name: string;
   readonly priority: number;
   readonly source: AudioBufferSourceNode;
-  readonly level: GainNode;
-  readonly panner: PannerNode | undefined;
+  readonly strip: Strip;
+  readonly bus: BusName;
   readonly begins: number;
 }
 
@@ -38,14 +39,13 @@ export interface Playing {
 const MAX_VOICES = 36;
 /** 掐掉一声时用几秒收掉，太短会咔嗒。 */
 const CUT_FADE = 0.03;
+/** 传到耳边比这还轻就不放：底噪盖得住，省下建节点的时间。分贝。 */
+const BURIED = -34;
+/** 挪动不到这么远不重摆，米。 */
+const NUDGE = 0.08;
 /** 让位的时间比声音本身短一点。 */
 const DUCK_SECONDS = 0.35;
-/** 每远一截，高频被雾和水汽吃掉的截止频率降到 1/e，米。 */
-const HAZE = 38;
-const HAZE_STARTS = 8;
 const SEMITONE = 2 ** (1 / 12);
-/** 两只耳朵认前后左右的那一套最费，左右音量差就够了。 */
-const PANNING: PanningModelType = 'equalpower';
 
 /** 一声一声的都从这里放。管随机变化、距离、同时几个、不够时掐谁。 */
 export class Voices {
@@ -53,6 +53,7 @@ export class Voices {
   private readonly bank: SoundBank;
   private readonly cues: ReadonlyMap<string, Cue>;
   private readonly random: Random;
+  private readonly strips: Strips;
   private readonly playing = new Set<Voice>();
   private readonly lastBegan = new Map<string, number>();
   private readonly ear = [0, 0, 0];
@@ -62,6 +63,7 @@ export class Voices {
     this.bank = bank;
     this.cues = cues;
     this.random = random;
+    this.strips = new Strips(desk);
   }
 
   get count(): number {
@@ -91,15 +93,15 @@ export class Voices {
     const when = context.currentTime + after;
     const distance = position ? this.distanceTo(position) : 0;
     const loudness = cue.gain + gain - 20 * Math.log10(Math.max(distance / cue.reach, 1));
-    if (loudness <= SILENT || !this.makeRoom(name, cue, when)) return undefined;
+    if (loudness <= BURIED || !this.makeRoom(name, cue, when)) return undefined;
 
     const clip = this.bank.pick(this.choose(cue.sounds ?? [name]));
     const bend = cue.transpose + this.random.range(-cue.pitch, cue.pitch);
     const source = this.desk.source(clip, when, SEMITONE ** bend);
-    const level = new GainNode(context, { gain: amplitude(cue.gain + gain + this.random.range(-1.2, 0.6)) });
-    const panner = position && this.place(position, cue.reach);
-    this.wire(source, level, panner, distance, cue);
-    const voice: Voice = { name, priority: cue.priority, source, level, panner, begins: when };
+    const level = amplitude(cue.gain + gain + this.random.range(-1.2, 0.6));
+    const strip = this.strips.take({ cue, gain: level, position, distance });
+    source.connect(strip.entry);
+    const voice: Voice = { name, priority: cue.priority, source, strip, bus: cue.bus, begins: when };
     this.playing.add(voice);
     source.onended = () => this.release(voice);
     this.lastBegan.set(name, when);
@@ -113,9 +115,15 @@ export class Voices {
 
   private handle(voice: Voice): Playing {
     const { playing, desk } = this;
+    let at: Point | undefined;
     return {
       move: (to) => {
-        if (voice.panner) moveTo(voice.panner, to);
+        const { panner } = voice.strip;
+        // 响完的通道可能已经给了别的声音，不能再挪
+        if (!panner || !playing.has(voice)) return;
+        if (at && Math.hypot(to[0] - at[0], to[1] - at[1], to[2] - at[2]) < NUDGE) return;
+        at = [to[0], to[1], to[2]];
+        moveTo(panner, at);
       },
       stop: (fade = CUT_FADE) => this.cut(voice, fade),
       cancel: () => {
@@ -144,35 +152,6 @@ export class Voices {
     return true;
   }
 
-  private place(position: Point, reach: number): PannerNode {
-    return new PannerNode(this.desk.context, {
-      panningModel: PANNING,
-      distanceModel: 'inverse',
-      refDistance: reach,
-      rolloffFactor: 1,
-      positionX: position[0],
-      positionY: position[1],
-      positionZ: position[2],
-    });
-  }
-
-  private wire(
-    source: AudioNode,
-    level: GainNode,
-    panner: PannerNode | undefined,
-    distance: number,
-    { bus }: Cue,
-  ): void {
-    let end: AudioNode = source;
-    if (distance > HAZE_STARTS) {
-      const frequency = 16000 * Math.exp(-(distance - HAZE_STARTS) / HAZE);
-      end = end.connect(new BiquadFilterNode(this.desk.context, { type: 'lowpass', frequency, Q: 0.5 }));
-    }
-    end = end.connect(level);
-    if (panner) end = end.connect(panner);
-    end.connect(this.desk.input(bus));
-  }
-
   private cut(voice: Voice, fade: number): void {
     if (!this.playing.delete(voice)) return;
     const { currentTime } = this.desk.context;
@@ -180,19 +159,14 @@ export class Voices {
       voice.source.stop();
       return;
     }
-    voice.level.gain.setTargetAtTime(0, currentTime, fade / 4);
+    voice.strip.level.gain.setTargetAtTime(0, currentTime, fade / 4);
     voice.source.stop(currentTime + fade * 1.5);
   }
 
+  /** 真的响完了，通道才收回去。 */
   private release(voice: Voice): void {
     this.playing.delete(voice);
-    voice.level.disconnect();
-    voice.panner?.disconnect();
+    voice.source.disconnect();
+    this.strips.giveBack(voice.strip, voice.bus);
   }
-}
-
-function moveTo(panner: PannerNode, position: Point): void {
-  panner.positionX.value = position[0];
-  panner.positionY.value = position[1];
-  panner.positionZ.value = position[2];
 }

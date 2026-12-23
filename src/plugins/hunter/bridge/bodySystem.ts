@@ -13,18 +13,8 @@ import {
   type World,
 } from '#engine';
 import { GameEventReader, gameState } from '#game';
-import {
-  type Ground,
-  Pose,
-  quat,
-  type Quat,
-  rotate,
-  unrotate,
-  type Vec3,
-  vec3,
-  yawOf,
-} from '../../creatures/kit.ts';
-import { Figure } from '../body/figure.ts';
+import { Pose, quat, type Quat, rotate, unrotate, type Vec3, vec3, yawOf } from '../../creatures/kit.ts';
+import { Figure, type Footing } from '../body/figure.ts';
 import type { HunterState } from '../hunterState.ts';
 import { HunterBody, Live, type LiveBody } from './components.ts';
 import { readHunter } from './readHunter.ts';
@@ -110,12 +100,21 @@ export class BodySystem {
   }
 }
 
-function groundOf(world: World): Ground {
+/** 没有东西托着的地方，地面当在这么深的地方，米。 */
+const ABYSS = -100;
+
+function groundOf(world: World): Footing {
   return {
     project: ([x, y, z]) => {
       const hit = findGround(world, [x, y, z]);
       if (!hit || hit.height < y - EDGE) return { position: [x, y, z], normal: [0, 1, 0] };
       return { position: [x, hit.height, z], normal: [...hit.normal] };
+    },
+    open: {
+      project: ([x, y, z]) => {
+        const hit = findGround(world, [x, y, z]);
+        return { position: [x, hit?.height ?? ABYSS, z], normal: [...(hit?.normal ?? [0, 1, 0])] as Vec3 };
+      },
     },
   };
 }

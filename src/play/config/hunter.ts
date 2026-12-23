@@ -62,6 +62,8 @@ export type Blow = z.output<typeof blow>;
 export const hunterSchema = z.strictObject({
   /** 身体的预制体。 */
   body: z.string(),
+  /** 扛东西的挂点，身子模型里的节点名。 */
+  shoulder: z.string(),
   actions: z.string(),
   health: z.number().positive(),
   radius: z.number().positive(),

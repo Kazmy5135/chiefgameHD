@@ -31,6 +31,8 @@ const version = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROO
 execFileSync('pnpm', ['build'], { cwd: ROOT, stdio: 'inherit', shell: true });
 await rm(next, { recursive: true, force: true });
 await cp(path.join(ROOT, 'dist'), next, { recursive: true });
+// 不放在 public 里：Vite 用同步版清空 dist，遇到中文文件名会直接崩掉
+await cp(path.join(ROOT, 'tools/package/怎么玩.txt'), path.join(next, '怎么玩.txt'));
 await writeFile(path.join(next, '版本.txt'), `${version}\n`);
 
 const report = await withBrowserPage(() => servePackage(next), tryOut, { job: 'check', isFirstVisit: true });

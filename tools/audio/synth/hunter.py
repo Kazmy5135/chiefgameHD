@@ -329,12 +329,6 @@ def coins(rng: Rng, i: int) -> np.ndarray:
     return mix(*layers, (strike(rng, plate(rng, 160, 12, 2.4, 2000), 0.09, 2.5, -6), -3, 0.02))
 
 
-@shot("hunter", "ui_tick", 3)
-def ui_tick(rng: Rng, i: int) -> np.ndarray:
-    """菜单上移动：指节碰一下铁牌。"""
-    return mix((strike(rng, plate(rng, 480, 16, highest=5000), 0.07, 0.8, -5), 0), (thump(120, 200, 0.05), -6))
-
-
 # ---- 后补的几样 ----
 
 

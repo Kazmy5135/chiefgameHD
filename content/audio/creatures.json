@@ -273,7 +273,8 @@
     "signals": {
       "spurt": "funnel_spray",
       "gush": "funnel_dump",
-      "shattered": "funnel_shatter"
+      "shattered": "funnel_shatter",
+      "impact": "funnel_fall"
     }
   },
   "stoker": {
@@ -490,10 +491,14 @@
       "dead": {
         "cue": "king_last_sucker",
         "after": 3.5
-      }
+      },
+      "landed": "king_crash",
+      "tearing": "king_tearing",
+      "death_down": "king_death"
     },
     "loops": {
-      "exposed": "king_exposed"
+      "exposed": "king_exposed",
+      "tethered": "king_tethered"
     },
     "signals": {
       "unstick": "king_unstick",

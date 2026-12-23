@@ -57,6 +57,8 @@ export class Cargo {
   readonly dropped: Dropped[] = [];
   private readonly run: Run;
   private reported = 1;
+  /** 肩上那件的实体。 */
+  private shouldered: Entity | undefined;
 
   constructor(run: Run) {
     this.run = run;
@@ -88,6 +90,7 @@ export class Cargo {
     this.dropped.splice(this.dropped.indexOf(item), 1);
     this.run.despawn(item.entity);
     this.carried = item.meat;
+    this.shoulder(item.meat.kind);
     this.reported = item.meat.quality;
     this.run.emit({ type: 'lifted', good: item.meat.snapshot(), position: [...item.position] });
   }
@@ -96,7 +99,7 @@ export class Cargo {
   putDown(): void {
     const { run, carried } = this;
     if (!carried) return;
-    this.carried = undefined;
+    this.unload();
     const ahead = add(run.body.position, scale(headingOf(run.facing), 0.8));
     const ground = run.terrain.groundAt(ahead);
     this.lay(carried, ground ? [ahead[0], ground.height, ahead[2]] : run.body.lastFirm);
@@ -106,7 +109,22 @@ export class Cargo {
   /** 交货：肩上的也算进去。 */
   handOver(): void {
     if (this.carried) this.packed.push(this.carried);
+    this.unload();
+  }
+
+  /** 跟着肩上的挂点走，人怎么颠它怎么颠。 */
+  private shoulder(kind: string): void {
+    const { goods, hunter, spawn, figure } = this.run;
+    const prefab = goods.goods[kind].carriedPrefab;
+    if (!prefab) throw new Error(`${kind} 是大件，要写 carriedPrefab 才扛得起来`);
+    const components = { Attachment: { node: hunter.shoulder } };
+    this.shouldered = spawn({ name: `carried_${kind}`, prefab, components }, figure);
+  }
+
+  private unload(): void {
     this.carried = undefined;
+    if (this.shouldered !== undefined) this.run.despawn(this.shouldered);
+    this.shouldered = undefined;
   }
 
   update(isRaining: boolean, isHunterSheltered: boolean, dt: number): void {

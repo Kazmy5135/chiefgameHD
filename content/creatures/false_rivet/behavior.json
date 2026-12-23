@@ -1,5 +1,6 @@
 {
   "initial": "embedded",
+  "polite": true,
   "interrupts": [
     { "when": { "signal": "dead" }, "to": "death", "except": ["dead"] },
     { "when": { "slotLost": true, "mode": "attached" }, "to": "fall_off", "except": ["dead"] },
