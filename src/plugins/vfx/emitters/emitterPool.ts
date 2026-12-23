@@ -74,6 +74,7 @@ export class EmitterPool {
   private allocator: BlockAllocator;
   private readonly density: number;
   private readonly instances = new Map<string, Instance>();
+  /** 因为槽不够没播过的层；每种只报一次，不刷屏。 */
   private readonly rejected = new Set<string>();
   /** 每个喷口开过几次；喷完就把槽还回去，靠它让下一次和这一次不一样。 */
   private readonly plays = new Map<string, number>();
@@ -166,11 +167,10 @@ export class EmitterPool {
     const population = peakPopulation(layer.emission, Math.max(1, rate) * this.density);
     const blocks = this.allocator.allocate(Math.ceil(population / BLOCK_SIZE));
     if (!blocks) {
-      if (!this.rejected.has(key)) console.warn(`[vfx] 粒子槽用完了，${layer.name} 这次不播`);
-      this.rejected.add(key);
+      if (!this.rejected.has(layer.name)) console.warn(`[vfx] 粒子槽用完了，${layer.name} 有几次没播`);
+      this.rejected.add(layer.name);
       return undefined;
     }
-    this.rejected.delete(key);
     const play = this.plays.get(key) ?? 0;
     this.plays.set(key, play + 1);
     const identity = Math.imul(entity, 0x9e3779b1) ^ Math.imul(layer.index + 1, 0x85ebca6b);
