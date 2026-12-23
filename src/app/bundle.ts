@@ -1,5 +1,6 @@
 /** 把 WGSL 和 JSON 配置打进包里，并接上开发时的热更新。 */
 import { ContentLibrary, type Engine } from '#engine';
+import { applyModelSet } from './modelSet.ts';
 
 const shaderModules = import.meta.glob<string>('/src/**/*.wgsl', {
   query: '?raw',
@@ -12,11 +13,14 @@ export const shaderSources: ReadonlyMap<string, string> = new Map(
   Object.entries(shaderModules).map(([path, source]) => [path.replace('/src/', ''), source]),
 );
 
-export const content = new ContentLibrary(
-  new Map(
-    Object.entries(contentModules).map(([path, data]) => [path.replace(/^\/content\/|\.json$/g, ''), data]),
-  ),
+const contentFiles: ReadonlyMap<string, unknown> = new Map(
+  Object.entries(contentModules).map(([path, data]) => [path.replace(/^\/content\/|\.json$/g, ''), data]),
 );
+
+/** 全部配置，模型已经换成指定的那一套。 */
+export function openContent(modelSet?: string): ContentLibrary {
+  return new ContentLibrary(applyModelSet(contentFiles, modelSet));
+}
 
 /** 改 WGSL 立即生效，出错时保留旧画面；改别的文件由 Vite 整页刷新。 */
 export function enableShaderReload(engine: Engine): void {

@@ -1,5 +1,5 @@
 import { chromium, type Page } from 'playwright-core';
-import { createServer } from 'vite';
+import { createServer, preview } from 'vite';
 import type { Automation } from '../../src/app/automation.ts';
 import { withGpuLock } from './gpuLock.ts';
 import { ROOT } from './paths.ts';
@@ -10,17 +10,31 @@ export interface PageOptions {
   readonly scene: string;
   readonly quality: string;
   readonly seed: number;
+  /** 用哪一套模型；省略时用配置里写的。 */
+  readonly models?: string;
 }
 
 /** 起一个临时服务和一个无头 Chrome，打开场景，做完就关。用真显卡，不弹窗。 */
-export function withScenePage<T>(options: PageOptions, work: (page: Page) => Promise<T>): Promise<T> {
+export function withScenePage<T>(
+  { seed, models, ...options }: PageOptions,
+  work: (page: Page) => Promise<T>,
+): Promise<T> {
+  return withBrowserPage(serveSource, async (page, url) => {
+    const query = new URLSearchParams({ ...options, seed: String(seed), automated: '1' });
+    if (models !== undefined) query.set('models', models);
+    await page.goto(`${url}?${query}`);
+    await waitUntilReady(page);
+    return work(page);
+  });
+}
+
+/** 排到显卡后起服务和浏览器，交出一个空白页和网址。 */
+export function withBrowserPage<T>(
+  serve: () => Promise<SiteServer>,
+  work: (page: Page, url: string) => Promise<T>,
+): Promise<T> {
   return withGpuLock(async () => {
-    const server = await createServer({
-      root: ROOT,
-      logLevel: 'error',
-      server: { port: 0, host: '127.0.0.1', watch: null, hmr: false, forwardConsole: false },
-    });
-    await server.listen();
+    const server = await serve();
     const browser = await chromium.launch({
       channel: 'chrome',
       headless: true,
@@ -31,15 +45,34 @@ export function withScenePage<T>(options: PageOptions, work: (page: Page) => Pro
       page.on('console', (message) => {
         if (message.type() === 'error') console.error(`[页面] ${message.text()}`);
       });
-      const query = new URLSearchParams({ ...options, seed: String(options.seed), automated: '1' });
-      await page.goto(`${server.resolvedUrls!.local[0]}?${query}`);
-      await waitUntilReady(page);
-      return await work(page);
+      return await work(page, server.url);
     } finally {
       await browser.close();
       await server.close();
     }
   });
+}
+
+export interface SiteServer {
+  readonly url: string;
+  close(): Promise<void>;
+}
+
+/** 直接跑源码。 */
+export async function serveSource(): Promise<SiteServer> {
+  const server = await createServer({
+    root: ROOT,
+    logLevel: 'error',
+    server: { port: 0, host: '127.0.0.1', watch: null, hmr: false, forwardConsole: false },
+  });
+  await server.listen();
+  return { url: server.resolvedUrls!.local[0], close: () => server.close() };
+}
+
+/** 跑构建好的成品，先要 pnpm build。 */
+export async function serveBuilt(): Promise<SiteServer> {
+  const server = await preview({ root: ROOT, logLevel: 'error', preview: { port: 0, host: '127.0.0.1' } });
+  return { url: server.resolvedUrls!.local[0], close: () => server.close() };
 }
 
 async function waitUntilReady(page: Page): Promise<void> {
