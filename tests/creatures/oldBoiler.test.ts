@@ -61,26 +61,28 @@ describe('老汽包', () => {
     feet(boiler).forEach((foot, i) => expect(vec3.distance(foot, planted[i])).toBeLessThan(0.02));
   });
 
-  it.each([0, 1, 2, 3])(
-    '第 %i 阶段：从落雨到停雨四只脚一步不挪，绝不踩、不坐、不冲，雨里爆缝也一样',
-    (level) => {
-      for (const seed of [1, 2, 3, 4]) {
-        const z = [0.5, 3, 6, 9][seed - 1];
-        const { stage, boiler } = awake({ weather: 35, hunter: [0, 0, z], seed }, { stage: level });
-        if (seed % 2 === 0) closeValves(boiler, 5);
-        while (stage.time < 30 + FIXED_STEP) stage.run(FIXED_STEP);
-        const planted = feet(boiler);
-        let moved = 0;
-        const entries = record(stage, RAIN_LENGTH - 0.1, () => {
-          feet(boiler).forEach((foot, i) => {
-            moved = Math.max(moved, vec3.distance(foot, planted[i]));
-          });
+  describe.each([0, 1, 2, 3])('爆过 %i 次缝，从落雨到停雨', (level) => {
+    // 双数种子关着五只阀，会在雨里爆缝。
+    it.each([
+      [1, 0.5],
+      [2, 3],
+      [3, 6],
+      [4, 9],
+    ])('种子 %i：四只脚一步不挪，不踩、不坐、不冲', (seed, z) => {
+      const { stage, boiler } = awake({ weather: 35, hunter: [0, 0, z], seed }, { stage: level });
+      if (seed % 2 === 0) closeValves(boiler, 5);
+      while (stage.time < 30 + FIXED_STEP) stage.run(FIXED_STEP);
+      const planted = feet(boiler);
+      let moved = 0;
+      const entries = record(stage, RAIN_LENGTH - 0.1, () => {
+        feet(boiler).forEach((foot, i) => {
+          moved = Math.max(moved, vec3.distance(foot, planted[i]));
         });
-        expect(moved, `种子 ${seed}`).toBeLessThan(0.02);
-        expect(names(entries).filter((state) => /stomp|sit|charge|prowl/.test(state))).toEqual([]);
-      }
-    },
-  );
+      });
+      expect(moved).toBeLessThan(0.02);
+      expect(names(entries).filter((state) => /stomp|sit|charge|prowl/.test(state))).toEqual([]);
+    });
+  });
 
   it.each([
     [0, false],
@@ -220,29 +222,22 @@ describe('老汽包', () => {
     expect(sprayed(3)).toBe(false);
   });
 
-  it('第一次爆缝前不冲、不坐、不漏灰、不侧喷；之后都会', () => {
-    const used = (stageMeter: number): Set<string> => {
-      const all = new Set<string>();
-      for (const [seed, z] of [
-        [1, 0.5],
-        [2, 9],
-        [3, 3],
-      ]) {
-        const { stage } = awake(
-          { weather: DRY, hunter: [0, 0, z], seed, still: z < 1 },
-          { stage: stageMeter },
-        );
-        for (const state of names(record(stage, 45))) all.add(state);
-      }
-      return all;
-    };
-    const early = used(0);
-    const late = used(2);
-    for (const state of ['charge', 'sit', 'ash', 'vent']) {
-      expect(early.has(state), state).toBe(false);
-      expect(late.has(state), state).toBe(true);
+  it.each([
+    [0, false],
+    [2, true],
+  ])('爆过 %i 次缝：会不会冲、坐、漏灰、侧喷：%s', (level, unlocked) => {
+    const used = new Set<string>();
+    const places = [
+      [1, 0.5],
+      [2, 9],
+      [3, 3],
+    ] as const;
+    for (const [seed, z] of places) {
+      const { stage } = awake({ weather: DRY, hunter: [0, 0, z], seed, still: z < 1 }, { stage: level });
+      for (const state of names(record(stage, 45))) used.add(state);
     }
-    expect([...early].some((state) => state.startsWith('stomp'))).toBe(true);
+    for (const state of ['charge', 'sit', 'ash', 'vent']) expect(used.has(state), state).toBe(unlocked);
+    expect([...used].some((state) => state.startsWith('stomp'))).toBe(true);
   });
 
   it('远处没人就站着；外壳很厚，缝里才打得死；死后不再动手', () => {
