@@ -11,6 +11,12 @@ import {
 } from '../math.ts';
 import type { Terrain } from '../scene/terrain.ts';
 
+/** 会动的大家伙，镜头也不许钻进去。 */
+export interface Bulk {
+  /** 从 from 看向 to，走到几成会碰到它们；一路没有就是 1。 */
+  clearShare(from: ReadonlyVec3, to: ReadonlyVec3, margin: number): number;
+}
+
 /** 镜头每帧的结果，直接交给引擎。 */
 export interface CameraView {
   readonly position: Vec3;
@@ -41,6 +47,8 @@ const HEAD = 1.62;
 const SHOULDER = 0.48;
 const DISTANCE = 2.9;
 const RUN_DISTANCE = 3.3;
+/** 抬头看时镜头最多往下绕这么多弧度，再抬头只转不沉，不会掉到脚底下。 */
+const LOWEST_ORBIT = 0.42;
 const FOV = 58;
 const RUN_FOV = 63;
 /** 镜头离墙、屋顶、水面至少多远。 */
@@ -51,13 +59,16 @@ const LIFT = 0.42;
 const CROWDED_SHOULDER = 0.66;
 /** 贴墙时一下拉近，离开墙慢慢退回去，1/秒。 */
 const EASE_OUT = 3.5;
+/** 大家伙挤过来时拉近的快慢，1/秒：它自己在动，一下到位会一跳一跳的，来不及躲开的先透掉。 */
+const EASE_IN = 14;
 /** 跟上人的快慢，1/秒：平着紧跟，上下台阶松一点。 */
 const FOLLOW = 22;
 const FOLLOW_HEIGHT = 9;
 
-/** 越肩：人在画面左边，准星在右上，墙和屋顶挡住时往前收。 */
+/** 越肩：人在画面左边，准星在右上，墙、屋顶和大家伙挡住时往前收。 */
 export class ShoulderCamera implements HunterCamera {
   private readonly terrain: Terrain;
+  private readonly bulk: Bulk;
   private anchor: Vec3 | undefined;
   private reach = DISTANCE;
   private side = SHOULDER;
@@ -65,8 +76,9 @@ export class ShoulderCamera implements HunterCamera {
   private jolt = 0;
   private clock = 0;
 
-  constructor(terrain: Terrain) {
+  constructor(terrain: Terrain, bulk: Bulk) {
     this.terrain = terrain;
+    this.bulk = bulk;
   }
 
   kick(amount: number): void {
@@ -75,6 +87,7 @@ export class ShoulderCamera implements HunterCamera {
 
   cut(): void {
     this.anchor = undefined;
+    this.reach = DISTANCE;
   }
 
   update({ feet, yaw, pitch, isRunning, isLaden }: CameraSubject, elapsed: number): CameraView {
@@ -83,7 +96,7 @@ export class ShoulderCamera implements HunterCamera {
     this.track(feet, elapsed);
     const head = add(this.anchor!, [0, HEAD, 0]);
     const forward = directionOf(yaw, pitch);
-    const back = scale(forward, -1);
+    const back = scale(directionOf(yaw, Math.min(pitch, LOWEST_ORBIT)), -1);
 
     // 先从头往肩外挪，再往后退；两段各查一次墙，窄地方自己收窄
     const crowd = clamp((CROWDED - this.reach) / CROWDED, 0, 1);
@@ -92,8 +105,11 @@ export class ShoulderCamera implements HunterCamera {
     this.side = this.settle(this.side, shoulder * this.terrain.clearShare(head, wide, MARGIN), elapsed);
     const pivot = add(head, add(scale(rightOf(yaw), this.side), [0, LIFT * crowd, 0]));
     const wanted = isRunning ? RUN_DISTANCE : isLaden ? DISTANCE + 0.5 : DISTANCE;
-    const clear = this.terrain.clearShare(pivot, add(pivot, scale(back, wanted)), MARGIN);
-    this.reach = this.settle(this.reach, wanted * clear, elapsed);
+    const far = add(pivot, scale(back, wanted));
+    const walled = wanted * this.terrain.clearShare(pivot, far, MARGIN);
+    const free = Math.min(walled, wanted * this.bulk.clearShare(pivot, far, MARGIN));
+    const eased = this.reach + (free - this.reach) * follow(free < this.reach ? EASE_IN : EASE_OUT, elapsed);
+    this.reach = Math.min(walled, eased);
     const position = add(pivot, scale(back, Math.max(0.15, this.reach)));
     position[1] = Math.max(position[1], this.floorUnder(position) + MARGIN);
 
