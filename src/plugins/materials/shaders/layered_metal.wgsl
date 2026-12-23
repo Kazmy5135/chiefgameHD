@@ -7,6 +7,7 @@
 #include "plugins/materials/shaders/layers/paint.wgsl"
 #include "plugins/materials/shaders/layers/grime.wgsl"
 #include "plugins/materials/shaders/layers/heat.wgsl"
+#include "plugins/materials/shaders/lib/seepage.wgsl"
 #include "plugins/materials/shaders/lib/state.wgsl"
 
 struct MaterialParams {
@@ -31,6 +32,8 @@ struct MaterialParams {
   oxideAmount: f32,
   oxideRunsAmount: f32,
   oxideCling: f32,
+  oxideEdge: f32,
+  oxideSeep: f32,
   runsTint: vec3f,
   runsRoughness: f32,
   runsAmount: f32,
@@ -57,6 +60,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
   let traces = readTraces(site, grungeMap, flowMap, m.grungeTile, m.flowTile);
   let relief = sampleRelief(reliefMap, site, m.reliefTile);
   let height = relief.height;
+  let seep = m.oxideSeep * seepageAbove(input, site);
 
   var finish = bareFinish(
     m.baseColor * mottleTone(traces, m.toneRange),
@@ -70,7 +74,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
   );
   finish = applyOxide(
     finish, site, traces, height,
-    Oxide(m.oxideCrust, m.oxideBloom, m.oxideAmount, m.oxideRunsAmount, m.oxideCling, m.grungeTile),
+    Oxide(m.oxideCrust, m.oxideBloom, m.oxideAmount, m.oxideRunsAmount, seep, m.oxideCling, m.oxideEdge, m.grungeTile),
   );
   finish = applyRuns(finish, site, traces, Runs(m.runsTint, m.runsRoughness, m.runsAmount, m.flowTile));
   finish = applyWear(finish, site, traces, height, Wear(m.wearColor, m.wearRoughness, 1.0, m.wearAmount));

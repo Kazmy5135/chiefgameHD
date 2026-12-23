@@ -7,6 +7,7 @@ export const glass = defineModel(
     ...GRIME_DEFAULTS,
     transmission: hex('#C98A35'),
     thickness: 1,
+    bodyAmount: 0.3,
     roughness: 0.1,
     scaleColor: hex('#A89878'),
     scaleRoughness: 0.8,
@@ -19,6 +20,7 @@ export const glass = defineModel(
     glowColor: hex('#FFB04A'),
     glowLuminance: 0,
     glowFocus: 0,
+    glowRange: 1,
     interiorAmount: 0,
     interiorDepth: 0.15,
   },
@@ -60,6 +62,22 @@ export const flame = defineModel(
     luminance: 9000,
     riseSpeed: 0.7,
     flickerAmount: 0.35,
+  },
+  { grungeMap: { fallback: 'black' } },
+);
+
+/** 炉膛里的火：炭块和火舌。 */
+export const ember = defineModel(
+  'ember',
+  {
+    emberColor: hex('#C02A08'),
+    fireColor: hex('#FF6A18'),
+    hotColor: hex('#FFB347'),
+    luminance: 8,
+    contrast: 2,
+    crustAmount: 0.3,
+    riseSpeed: 0.25,
+    grungeTile: 1.2,
   },
   { grungeMap: { fallback: 'black' } },
 );

@@ -85,7 +85,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
   let edge = max(0.015, pixel * 1.5);
   let pupil = 1.0 - smoothstep(-edge, edge, outsidePupil(offset, pupilState(input, m.pupilWidth) * 0.5));
 
-  var iris = mix(m.irisColor, m.innerColor, inner) * (0.45 + 1.1 * fibres);
+  var iris = mix(m.irisColor, m.innerColor, inner) * (0.7 + 0.6 * fibres);
   iris = mix(iris, m.rimColor, rim * 0.9) * (1.0 - 0.97 * pupil);
   let grunge = sampleSolid(grungeMap, site, 0.2);
   let sclera = scleraAt(surfaceOffset, grunge.g, pixel);

@@ -728,6 +728,24 @@
           }
         },
         {
+          "name": "furnace_glow",
+          "components": {
+            "Transform": {
+              "position": [3.4, 0.3, -1.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "porthole"
+              },
+              "materials": {
+                "default": "materials/furnace_glow",
+                "frame": "materials/iron_cast"
+              }
+            }
+          }
+        },
+        {
           "name": "flame",
           "components": {
             "Transform": {
@@ -1015,6 +1033,23 @@
           }
         },
         {
+          "name": "reed_grass",
+          "components": {
+            "Transform": {
+              "position": [3.35, 0, -0.9]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "tuft"
+              },
+              "materials": {
+                "default": "materials/reed_grass"
+              }
+            }
+          }
+        },
+        {
           "name": "warm_key",
           "components": {
             "Transform": {
@@ -1056,6 +1091,76 @@
         }
       },
       "children": [
+        {
+          "name": "iron_deck_block",
+          "components": {
+            "Transform": {
+              "position": [-2.23, 0, -1.35],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/iron_deck"
+              }
+            }
+          }
+        },
+        {
+          "name": "iron_deck_ball",
+          "components": {
+            "Transform": {
+              "position": [-2.8, 0, -1.2]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/iron_deck"
+              }
+            }
+          }
+        },
+        {
+          "name": "iron_plate_block",
+          "components": {
+            "Transform": {
+              "position": [-3.48, 0, -1.35],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/iron_plate"
+              }
+            }
+          }
+        },
+        {
+          "name": "iron_plate_ball",
+          "components": {
+            "Transform": {
+              "position": [-4.05, 0, -1.2]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/iron_plate"
+              }
+            }
+          }
+        },
         {
           "name": "charred_wood_ball",
           "components": {
