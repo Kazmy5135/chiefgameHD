@@ -29,6 +29,12 @@ describe('自动降档', () => {
     expect(budget.thrift).toBe(THRIFT_LADDER.at(-1));
   });
 
+  it('显卡刚好擦着边、隔一帧就赶不上一次，也降', () => {
+    const budget = new FrameBudget();
+    run(budget, 4, 23, 14.5);
+    expect(budget.thrift).toBe(THRIFT_LADDER[1]);
+  });
+
   it('是主线程慢就不降，降了也没用', () => {
     const budget = new FrameBudget();
     run(budget, 60, 25, 9);
