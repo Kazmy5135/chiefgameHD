@@ -18,7 +18,7 @@ type Piece = z.output<typeof piece>;
 /** 一套模型。没列的照旧用场景和预制体里写的那个。 */
 export const modelSet = z.strictObject({
   note: z.string(),
-  /** 场景和预制体里写的模型，各换成哪几件；空的就是拿掉。 */
+  /** 场景和预制体里写的模型（或生成器读的配置），各换成哪几件；空的就是拿掉。 */
   replace: z.record(z.string(), z.array(piece)),
   /** 往哪个场景另外加几件，给几件灰模合成一件的模型用。 */
   add: z.record(z.string(), z.array(piece)).default({}),
@@ -56,9 +56,14 @@ function replaceModels(node: unknown, replace: ModelSet['replace']): unknown {
   );
   if (!isObject(fields.components) || !isObject(fields.components.Model)) return fields;
   const { Model: model, ...components } = fields.components;
-  const { gltf } = model as Json;
-  if (typeof gltf !== 'string' || !Object.hasOwn(replace, gltf)) return fields;
-  return { ...fields, components, children: [...listOf(fields.children), ...replace[gltf].map(toEntity)] };
+  const source = sourceOf(model as Json);
+  if (typeof source !== 'string' || !Object.hasOwn(replace, source)) return fields;
+  return { ...fields, components, children: [...listOf(fields.children), ...replace[source].map(toEntity)] };
+}
+
+/** 模型文件；生成器做的看它读哪份配置，如怪物的方块骨架 `creatures/old_boiler/blockout`。 */
+function sourceOf({ gltf, params }: Json): unknown {
+  return gltf ?? (isObject(params) ? params.config : undefined);
 }
 
 function toEntity({ gltf, materials, position, rotation }: Piece): Json {

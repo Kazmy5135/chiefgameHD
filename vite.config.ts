@@ -21,5 +21,11 @@ export default defineConfig({
   base: './',
   plugins: [shaderReload()],
   build: { target: 'es2024', chunkSizeWarningLimit: 2000 },
-  test: { include: ['tests/**/*.test.ts'], environment: 'node', maxWorkers: 4 },
+  test: {
+    include: ['tests/**/*.test.ts'],
+    environment: 'node',
+    maxWorkers: 4,
+    // 怪物的测试一条要模拟几分钟，几个会话一起跑时默认的 5 秒不够
+    testTimeout: 20_000,
+  },
 });

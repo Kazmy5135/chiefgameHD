@@ -1,0 +1,674 @@
+{
+  "initial": "idle",
+  "interrupts": [
+    {
+      "when": {
+        "signal": "dead",
+        "mode": "walk"
+      },
+      "to": "death",
+      "except": ["dead"]
+    },
+    {
+      "when": {
+        "signal": "dead"
+      },
+      "to": "death_drop",
+      "except": ["dead"]
+    },
+    {
+      "when": {
+        "signal": "hit:cryo",
+        "mode": "walk"
+      },
+      "to": "stiff",
+      "except": ["dead", "broken"]
+    },
+    {
+      "when": {
+        "signal": "broken",
+        "mode": "walk"
+      },
+      "to": "stiff",
+      "except": ["dead", "broken"]
+    },
+    {
+      "when": {
+        "signal": "broken",
+        "mode": "attached"
+      },
+      "to": "spat_out",
+      "except": ["dead", "broken"]
+    },
+    {
+      "when": {
+        "signal": "hit",
+        "mode": "walk"
+      },
+      "to": [
+        {
+          "to": "flinch"
+        }
+      ],
+      "except": ["dead", "broken", "attack", "disguised", "leaping"]
+    }
+  ],
+  "states": {
+    "idle": {
+      "posture": "pipe_idle",
+      "look": "none",
+      "tags": ["disguised"],
+      "next": [
+        {
+          "when": {
+            "signal": "hit"
+          },
+          "to": "alert"
+        },
+        {
+          "when": {
+            "distance": {
+              "max": 3.2
+            },
+            "time": 0.6
+          },
+          "to": "alert"
+        },
+        {
+          "when": {
+            "rain": {
+              "incoming": 10
+            },
+            "slot": {
+              "kind": "pipe_mouth",
+              "within": 14
+            }
+          },
+          "to": "to_pipe"
+        },
+        {
+          "when": {
+            "rain": "falling",
+            "slot": {
+              "kind": "pipe_mouth",
+              "within": 14
+            }
+          },
+          "to": "to_pipe"
+        }
+      ],
+      "scald": 20
+    },
+    "alert": {
+      "posture": "pipe_run",
+      "enter": "pipe_alert",
+      "do": {
+        "face": {}
+      },
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "hunt"
+        }
+      ],
+      "scald": 20
+    },
+    "hunt": {
+      "posture": "pipe_run",
+      "do": {
+        "approach": {
+          "speed": 3.4,
+          "stop": 0.45
+        }
+      },
+      "next": [
+        {
+          "when": {
+            "rain": {
+              "incoming": 10
+            },
+            "slot": {
+              "kind": "pipe_mouth",
+              "within": 14
+            }
+          },
+          "to": "to_pipe"
+        },
+        {
+          "when": {
+            "rain": "falling",
+            "slot": {
+              "kind": "pipe_mouth",
+              "within": 14
+            }
+          },
+          "to": "to_pipe"
+        },
+        {
+          "when": {
+            "time": 0.2,
+            "distance": {
+              "max": 1.3
+            },
+            "bearing": {
+              "max": 24,
+              "abs": true
+            }
+          },
+          "to": [
+            {
+              "to": "snap",
+              "weight": 3,
+              "when": {
+                "rain": "dry",
+                "distance": {
+                  "max": 1
+                }
+              }
+            },
+            {
+              "to": "wrap",
+              "weight": 2,
+              "when": {
+                "distance": {
+                  "min": 0.3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "when": {
+            "time": 0.35,
+            "bearing": {
+              "min": 115,
+              "abs": true
+            }
+          },
+          "to": [
+            {
+              "to": "turn"
+            }
+          ]
+        },
+        {
+          "when": {
+            "time": [7, 11],
+            "slot": {
+              "kind": "pipe_mouth",
+              "within": 14
+            }
+          },
+          "to": [
+            {
+              "to": "to_pipe",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "when": {
+            "time": [1.2, 2.4],
+            "distance": {
+              "max": 1.6
+            }
+          },
+          "to": "circle"
+        },
+        {
+          "when": {
+            "time": 0.5,
+            "arrived": true
+          },
+          "to": "circle"
+        }
+      ],
+      "scald": 20
+    },
+    "circle": {
+      "posture": "pipe_run",
+      "do": {
+        "wander": {
+          "speed": 3,
+          "radius": 1.8,
+          "rest": [0, 0.15],
+          "heading": "front"
+        }
+      },
+      "next": [
+        {
+          "when": {
+            "rain": {
+              "incoming": 10
+            },
+            "slot": {
+              "kind": "pipe_mouth",
+              "within": 14
+            }
+          },
+          "to": "to_pipe"
+        },
+        {
+          "when": {
+            "rain": "falling",
+            "slot": {
+              "kind": "pipe_mouth",
+              "within": 14
+            }
+          },
+          "to": "to_pipe"
+        },
+        {
+          "when": {
+            "time": [0.9, 1.8]
+          },
+          "to": "hunt"
+        }
+      ],
+      "scald": 20
+    },
+    "turn": {
+      "posture": "pipe_run",
+      "enter": "pipe_reverse",
+      "cooldown": [1.2, 2],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "hunt"
+        }
+      ],
+      "scald": 20
+    },
+    "snap": {
+      "posture": "pipe_run",
+      "enter": "pipe_snap",
+      "do": {
+        "face": {}
+      },
+      "tags": ["attack"],
+      "cooldown": [2.5, 3.2],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "circle"
+        }
+      ],
+      "scald": 20
+    },
+    "wrap": {
+      "posture": "pipe_run",
+      "enter": "pipe_wrap",
+      "do": {
+        "face": {}
+      },
+      "tags": ["attack", "holding"],
+      "cooldown": [10, 12],
+      "next": [
+        {
+          "when": {
+            "signal": "landed:wrap"
+          },
+          "to": "cinch"
+        },
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "circle"
+        }
+      ],
+      "scald": 20
+    },
+    "cinch": {
+      "posture": "pipe_hold",
+      "enter": "pipe_cinch",
+      "tags": ["attack", "holding"],
+      "next": [
+        {
+          "when": {
+            "hurt": 40
+          },
+          "to": "let_go"
+        },
+        {
+          "when": {
+            "signal": "reverse"
+          },
+          "to": "drag"
+        }
+      ],
+      "scald": 20
+    },
+    "drag": {
+      "posture": "pipe_drag",
+      "do": {
+        "seekExposure": {
+          "speed": 1.9,
+          "travel": 4,
+          "clearance": 0.6
+        }
+      },
+      "tags": ["attack", "holding"],
+      "next": [
+        {
+          "when": {
+            "hurt": 40
+          },
+          "to": "let_go"
+        },
+        {
+          "when": {
+            "time": 3
+          },
+          "to": "let_go"
+        }
+      ],
+      "scald": 20
+    },
+    "let_go": {
+      "posture": "pipe_run",
+      "enter": "pipe_let_go",
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "circle"
+        }
+      ],
+      "scald": 20
+    },
+    "to_pipe": {
+      "posture": "pipe_run",
+      "do": {
+        "seekSlot": {
+          "kind": "pipe_mouth",
+          "within": 16,
+          "speed": 4.4,
+          "stop": 0.9,
+          "heading": "front"
+        }
+      },
+      "cooldown": [9, 14],
+      "next": [
+        {
+          "when": {
+            "arrived": true,
+            "time": 0.2
+          },
+          "to": "climb_in"
+        },
+        {
+          "when": {
+            "time": 7
+          },
+          "to": "hunt"
+        }
+      ],
+      "scald": 20
+    },
+    "climb_in": {
+      "posture": "pipe_air",
+      "do": {
+        "leapToSlot": {
+          "time": 0.34,
+          "height": 0.06
+        }
+      },
+      "tags": ["leaping"],
+      "next": [
+        {
+          "when": {
+            "mode": "attached"
+          },
+          "to": "enter_pipe"
+        },
+        {
+          "when": {
+            "mode": "walk",
+            "time": 0.5
+          },
+          "to": "hunt"
+        }
+      ],
+      "scald": 20
+    },
+    "enter_pipe": {
+      "posture": "pipe_inside",
+      "enter": "pipe_enter",
+      "tags": ["hidden"],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "inside"
+        }
+      ]
+    },
+    "inside": {
+      "posture": "pipe_inside",
+      "look": "none",
+      "tags": ["hidden"],
+      "next": [
+        {
+          "when": {
+            "time": [1, 2.6]
+          },
+          "to": "emerge"
+        }
+      ]
+    },
+    "emerge": {
+      "posture": "pipe_inside",
+      "do": {
+        "emerge": {
+          "kind": "pipe_exit",
+          "within": 30
+        }
+      },
+      "tags": ["hidden"],
+      "next": [
+        {
+          "when": {
+            "time": 0.1
+          },
+          "to": "peek"
+        }
+      ]
+    },
+    "peek": {
+      "posture": "pipe_lurk",
+      "enter": "pipe_peek",
+      "tags": ["hidden"],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "lurk"
+        }
+      ]
+    },
+    "lurk": {
+      "posture": "pipe_lurk",
+      "tags": ["hidden"],
+      "next": [
+        {
+          "when": {
+            "time": 0.3,
+            "distance": {
+              "max": 5
+            },
+            "bearing": {
+              "max": 24,
+              "abs": true
+            }
+          },
+          "to": [
+            {
+              "to": "blast"
+            }
+          ]
+        },
+        {
+          "when": {
+            "time": [1.2, 2.5],
+            "rain": "dry",
+            "not": {
+              "rain": {
+                "incoming": 10
+              }
+            }
+          },
+          "to": "come_out"
+        },
+        {
+          "when": {
+            "time": [3, 5]
+          },
+          "to": "withdraw"
+        }
+      ]
+    },
+    "blast": {
+      "posture": "pipe_lurk",
+      "enter": "pipe_blast",
+      "tags": ["attack", "hidden"],
+      "cooldown": [8, 10],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "lurk"
+        }
+      ]
+    },
+    "withdraw": {
+      "posture": "pipe_inside",
+      "enter": "pipe_withdraw",
+      "tags": ["hidden"],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "inside"
+        }
+      ]
+    },
+    "come_out": {
+      "posture": "pipe_air",
+      "do": {
+        "dropDown": {
+          "time": 0.45,
+          "height": 0.12,
+          "ahead": 0.9
+        }
+      },
+      "tags": ["leaping"],
+      "next": [
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "hunt"
+        }
+      ],
+      "scald": 20
+    },
+    "spat_out": {
+      "posture": "pipe_air",
+      "do": {
+        "dropDown": {
+          "time": 0.4,
+          "height": 0.1,
+          "ahead": 1.2
+        }
+      },
+      "tags": ["leaping", "broken"],
+      "next": [
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "stiff"
+        }
+      ],
+      "scald": 20
+    },
+    "stiff": {
+      "posture": "pipe_run",
+      "enter": "pipe_stiff",
+      "tags": ["broken"],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "circle"
+        }
+      ],
+      "scald": 20
+    },
+    "flinch": {
+      "posture": "pipe_run",
+      "enter": "pipe_hit",
+      "cooldown": [1.5, 2.5],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "hunt"
+        }
+      ],
+      "scald": 20
+    },
+    "death_drop": {
+      "posture": "pipe_air",
+      "do": {
+        "dropDown": {
+          "time": 0.4,
+          "height": 0.1,
+          "ahead": 1.4
+        }
+      },
+      "tags": ["dead"],
+      "next": [
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "death"
+        }
+      ]
+    },
+    "death": {
+      "posture": "pipe_dead",
+      "enter": "pipe_death",
+      "look": "none",
+      "tags": ["dead"],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "dead"
+        }
+      ]
+    },
+    "dead": {
+      "posture": "pipe_dead",
+      "look": "none",
+      "tags": ["dead"]
+    }
+  }
+}

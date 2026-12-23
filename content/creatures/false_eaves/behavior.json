@@ -1,0 +1,225 @@
+{
+  "initial": "disguise",
+  "interrupts": [
+    { "when": { "signal": "dead" }, "to": "death", "except": ["dead"] },
+    {
+      "when": { "meter": { "name": "nails", "min": 4 } },
+      "to": "struggle",
+      "except": ["dead", "nailed", "holding"]
+    },
+    { "when": { "signal": "broken:leg_l1" }, "to": "kneel_l", "except": ["dead", "nailed", "down"] },
+    { "when": { "signal": "broken:leg_r1" }, "to": "kneel_r", "except": ["dead", "nailed", "down"] },
+    { "when": { "signal": "broken" }, "to": "ruffle", "except": ["dead", "nailed", "down"] }
+  ],
+  "states": {
+    "disguise": {
+      "posture": "roof_disguise",
+      "tags": ["shelter", "hidden"],
+      "next": [
+        { "when": { "signal": "hit" }, "to": "rise" },
+        { "when": { "distance": { "max": 3 } }, "to": "alert" },
+        { "when": { "rain": "falling" }, "to": "bask" }
+      ]
+    },
+    "alert": {
+      "posture": "roof_peek",
+      "enter": "roof_alert",
+      "tags": ["shelter", "hidden"],
+      "next": [{ "when": { "motionDone": true }, "to": "lurk" }]
+    },
+    "lurk": {
+      "posture": "roof_peek",
+      "tags": ["shelter", "hidden"],
+      "next": [
+        { "when": { "signal": "hit" }, "to": "rise" },
+        { "when": { "distance": { "max": -0.75 } }, "to": "lured" },
+        { "when": { "distance": { "min": 5 } }, "to": "disguise" },
+        { "when": { "time": [16, 24], "rain": "dry" }, "to": "rise" }
+      ]
+    },
+    "bask": {
+      "posture": "roof_rain",
+      "tags": ["shelter", "hidden"],
+      "next": [
+        { "when": { "signal": "hit" }, "to": "rise" },
+        { "when": { "distance": { "max": -0.75 } }, "to": "lured" },
+        { "when": { "rain": "dry" }, "to": "disguise" }
+      ]
+    },
+    "lured": {
+      "posture": "roof_lured",
+      "tags": ["shelter", "hidden"],
+      "next": [
+        { "when": { "signal": "hit" }, "to": "bite" },
+        { "when": { "distance": { "min": -0.5 }, "time": 0.4 }, "to": "lurk" },
+        { "when": { "rain": "falling", "time": 3 }, "to": "carry" },
+        {
+          "when": { "not": { "rain": "falling" }, "time": [0.9, 2] },
+          "to": [
+            { "to": "bite", "weight": 3 },
+            { "to": "carry", "weight": 1 }
+          ]
+        }
+      ]
+    },
+    "rise": {
+      "posture": "roof_stand",
+      "enter": "roof_rise",
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "stalk": {
+      "posture": "roof_walk",
+      "do": { "approach": { "speed": 0.95, "stop": 0 } },
+      "next": [
+        {
+          "when": { "distance": { "max": -0.75 }, "time": 0.3 },
+          "to": [
+            { "to": "bite", "weight": 3 },
+            { "to": "carry", "weight": 2 }
+          ]
+        },
+        {
+          "when": { "distance": { "max": 0.7 }, "time": [0.2, 0.8] },
+          "to": [
+            { "to": "stomp_l1", "when": { "bearing": { "min": 0, "max": 85 } } },
+            { "to": "stomp_r1", "when": { "bearing": { "min": -85, "max": 0 } } },
+            { "to": "stomp_l2", "when": { "bearing": { "min": 85, "max": 180 } } },
+            { "to": "stomp_r2", "when": { "bearing": { "min": -180, "max": -85 } } }
+          ]
+        },
+        { "when": { "distance": { "min": 3 }, "time": 6 }, "to": "settle" },
+        { "when": { "distance": { "min": 2 }, "not": { "rain": "dry" }, "time": 2 }, "to": "settle" }
+      ]
+    },
+    "stomp_l1": {
+      "posture": "roof_stand",
+      "enter": "roof_stomp_l1",
+      "tags": ["attack"],
+      "do": { "face": {} },
+      "cooldown": [3.5, 4.5],
+      "group": "stomp",
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "stomp_r1": {
+      "posture": "roof_stand",
+      "enter": "roof_stomp_r1",
+      "tags": ["attack"],
+      "do": { "face": {} },
+      "cooldown": [3.5, 4.5],
+      "group": "stomp",
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "stomp_l2": {
+      "posture": "roof_stand",
+      "enter": "roof_stomp_l2",
+      "tags": ["attack"],
+      "cooldown": [3.5, 4.5],
+      "group": "stomp",
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "stomp_r2": {
+      "posture": "roof_stand",
+      "enter": "roof_stomp_r2",
+      "tags": ["attack"],
+      "cooldown": [3.5, 4.5],
+      "group": "stomp",
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "bite": {
+      "posture": "roof_stand",
+      "enter": "roof_bite",
+      "tags": ["attack"],
+      "cooldown": [7, 9],
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "carry": {
+      "posture": "roof_haul",
+      "enter": "roof_carry",
+      "tags": ["attack", "holding"],
+      "cooldown": [18, 22],
+      "next": [{ "when": { "motionDone": true }, "to": "haul" }]
+    },
+    "haul": {
+      "posture": "roof_haul",
+      "tags": ["attack", "holding"],
+      "do": { "seekExposure": { "speed": 1.4, "travel": 4, "clearance": 1.8 } },
+      "next": [
+        { "when": { "hurt": 150 }, "to": "drop" },
+        { "when": { "distance": { "min": -0.4 }, "time": 0.2 }, "to": "drop" },
+        { "when": { "arrived": true }, "to": "drop" },
+        { "when": { "time": 5 }, "to": "drop" }
+      ]
+    },
+    "drop": {
+      "posture": "roof_stand",
+      "enter": "roof_drop",
+      "tags": ["attack", "holding"],
+      "next": [{ "when": { "motionDone": true }, "to": "retreat" }]
+    },
+    "retreat": {
+      "posture": "roof_walk",
+      "look": "none",
+      "do": { "seekExposure": { "speed": 1.1, "travel": 5, "clearance": 1 } },
+      "next": [{ "when": { "any": [{ "arrived": true }, { "time": 7 }] }, "to": "settle" }]
+    },
+    "settle": {
+      "posture": "roof_disguise",
+      "enter": "roof_settle",
+      "next": [
+        { "when": { "signal": "hit" }, "to": "rise" },
+        { "when": { "motionDone": true }, "to": "disguise" }
+      ]
+    },
+    "ruffle": {
+      "posture": "roof_stand",
+      "enter": "roof_ruffle",
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "kneel_l": {
+      "posture": "roof_kneeled_l",
+      "enter": "roof_kneel_l",
+      "tags": ["down"],
+      "next": [{ "when": { "motionDone": true, "time": 8 }, "to": "unkneel_l" }]
+    },
+    "unkneel_l": {
+      "posture": "roof_stand",
+      "enter": "roof_unkneel_l",
+      "tags": ["down"],
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "kneel_r": {
+      "posture": "roof_kneeled_r",
+      "enter": "roof_kneel_r",
+      "tags": ["down"],
+      "next": [{ "when": { "motionDone": true, "time": 8 }, "to": "unkneel_r" }]
+    },
+    "unkneel_r": {
+      "posture": "roof_stand",
+      "enter": "roof_unkneel_r",
+      "tags": ["down"],
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "struggle": {
+      "posture": "roof_nailed",
+      "enter": "roof_struggle",
+      "tags": ["nailed", "shelter"],
+      "next": [{ "when": { "motionDone": true }, "to": "nailed" }]
+    },
+    "nailed": {
+      "posture": "roof_nailed",
+      "tags": ["nailed", "shelter"],
+      "next": [{ "when": { "rain": "falling" }, "to": "nailed_rain" }]
+    },
+    "nailed_rain": {
+      "posture": "roof_nailed",
+      "tags": ["nailed", "shelter"],
+      "next": [{ "when": { "rain": "dry", "time": 2 }, "to": "death" }]
+    },
+    "death": {
+      "posture": "roof_dead",
+      "enter": "roof_death",
+      "look": "none",
+      "tags": ["dead"]
+    }
+  }
+}

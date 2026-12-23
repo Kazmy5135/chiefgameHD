@@ -7,13 +7,13 @@
           "type": "disc",
           "radius": 0.55
         },
-        "rate": 20,
-        "life": [6, 8],
-        "speed": [2.2, 3.2],
-        "spread": 8,
+        "rate": 11,
+        "life": [3.5, 7],
+        "speed": [1.2, 2.2],
+        "spread": 10,
         "gust": {
-          "amount": 0.3,
-          "period": 1.8
+          "amount": 0.5,
+          "period": 2.6
         }
       },
       "motion": "effects/motions/chimney_plume",

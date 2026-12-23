@@ -1,0 +1,13 @@
+{
+  "components": {
+    "Creature": {
+      "definition": "creatures/rain_catcher"
+    },
+    "Model": {
+      "generator": "creature_blockout",
+      "params": {
+        "config": "creatures/rain_catcher/blockout"
+      }
+    }
+  }
+}

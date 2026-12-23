@@ -1,0 +1,13 @@
+{
+  "components": {
+    "Creature": {
+      "definition": "creatures/kettle_crab"
+    },
+    "Model": {
+      "generator": "creature_blockout",
+      "params": {
+        "config": "creatures/kettle_crab/blockout"
+      }
+    }
+  }
+}

@@ -1,10 +1,7 @@
 // check: SHADOW_SAMPLES=4u
 // 稠的液滴和流痕：由厚度推出凸起的表面，再走引擎的完整光照，所以有真的高光。
-#include "engine/shaders/shading.wgsl"
-#include "engine/shaders/indirect.wgsl"
 #include "engine/shaders/noise.wgsl"
-#include "plugins/vfx/shaders/lib/sprite_vertex.wgsl"
-#include "plugins/vfx/shaders/lib/scene_depth.wgsl"
+#include "plugins/vfx/shaders/lib/lit_surface.wgsl"
 
 // 表面高度，0–1；0 以下没有液体
 fn liquidHeight(local: vec2f, particle: Particle, slenderness: f32) -> f32 {
@@ -35,22 +32,7 @@ fn shadeLiquid(sprite: Sprite, particle: Particle, footprint: Footprint) -> vec4
   let bulge = select(0.8, 0.45, particle.isStuck != 0u) / sqrt(max(height, 0.05));
   let slope = vec2f(gradient.x, gradient.y / slenderness) * bulge;
 
-  var point: ShadingPoint;
-  point.position = sprite.worldPosition;
-  point.viewDepth = viewDepthOf(sprite.worldPosition);
-  point.normal = normalize(sprite.axisFront - right * slope.x - sprite.axisUp * slope.y);
-  point.view = normalize(frame.cameraPosition - sprite.worldPosition);
-  point.albedo = layers[layer].color;
-  point.occlusion = 1.0;
-  point.roughness = layers[layer].look.x;
-  point.metallic = 0.0;
-  point.pixel = sprite.position.xy;
-  point.uv = sprite.position.xy * frame.inverseResolution;
-  point.param = 0.0;
-  point.shadingModel = SHADING_STANDARD;
-
-  let fresnel = fresnelSchlick(specularF0(point), saturate(dot(point.normal, point.view)));
-  let ambient = sampleIrradiance(point.position, point.normal) * point.albedo
-    + sampleIrradiance(point.position, reflect(-point.view, point.normal)) * fresnel;
-  return vec4f(shadeDirect(point) + ambient, coverage * exposedThin(sprite.position.xy, point.viewDepth));
+  let normal = normalize(sprite.axisFront - right * slope.x - sprite.axisUp * slope.y);
+  let radiance = shadeLitSurface(sprite, normal, layers[layer].color, layers[layer].look.x);
+  return vec4f(radiance, coverage * exposedThin(sprite.position.xy, viewDepthOf(sprite.worldPosition)));
 }

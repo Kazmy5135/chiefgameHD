@@ -10,7 +10,7 @@ fn hazeFragment(sprite: Sprite) -> @location(0) vec4f {
   let particle = particles[sprite.slot];
   let viewDepth = viewDepthOf(sprite.worldPosition);
   let falloff = saturate(1.0 - dot(sprite.local, sprite.local));
-  let mask = falloff * falloff * sprite.curves.y * exposedFraction(sprite.position.xy, viewDepth, sprite.extent.x * 0.5);
+  let mask = falloff * falloff * sprite.curves.y * exposedFraction(sceneDepthAt(sprite.position.xy), viewDepth, sprite.extent.x * 0.5);
 
   let flow = sprite.worldPosition * 9.0 - vec3f(0.0, frame.time * 5.0, 0.0);
   let wobble = vec2f(sampleShapeNoise(flow).b, sampleShapeNoise(flow + vec3f(2.7, 5.1, 1.3)).b) - 0.5;

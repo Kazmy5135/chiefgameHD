@@ -1,0 +1,160 @@
+import { z } from 'zod';
+import type { Slot } from '../creature/slots.ts';
+import { type Vec3, UP, vec3, yawDirection } from '../math/vector.ts';
+import { part, type PartType } from './registry.ts';
+import { type Activity, STAY } from './situation.ts';
+import { goTowards, HEADINGS, yawToTarget } from './steering.ts';
+
+const pair = z.tuple([z.number(), z.number()]);
+const heading = z.enum(HEADINGS).default('front');
+const speed = z.number().positive();
+
+const leapToSlot = z.strictObject({
+  time: z.number().positive(),
+  height: z.number().min(0),
+  kind: z.string().optional(),
+  within: z.number().positive().default(6),
+});
+
+/** 跟「位置」打交道的活动：跑去占、跳上去、在上面挪、跳下来。 */
+export const SLOT_ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
+  /** 占一个空位并跑到它底下；位置没了就重新找。 */
+  seekSlot: part(
+    z.strictObject({
+      kind: z.string(),
+      within: z.number().positive(),
+      speed,
+      stop: z.number().min(0),
+      heading,
+    }),
+    (params) => ({
+      enter: ({ memory }) => {
+        memory.arrived = false;
+        memory.slot = undefined;
+      },
+      update: (situation) => {
+        const { actor, memory, slots } = situation;
+        if (!memory.slot || !slots.has(memory.slot) || !memory.slot.open()) {
+          memory.slot = slots.nearest(params.kind, actor.mover.position, params.within, actor.id);
+          if (memory.slot) slots.claim(memory.slot, actor.id);
+        }
+        if (!memory.slot) return STAY;
+        const { intent, remaining } = goTowards(
+          situation,
+          memory.slot.read().position,
+          params.speed,
+          params.heading,
+        );
+        memory.arrived = remaining <= params.stop;
+        return intent;
+      },
+    }),
+  ),
+
+  /** 跳到占好的位置上；写了 kind 就先另占一个最近的。 */
+  leapToSlot: part(leapToSlot, (params) => ({
+    enter: ({ actor, memory, slots }) => {
+      if (params.kind !== undefined) {
+        memory.slot = slots.nearest(params.kind, actor.mover.position, params.within, actor.id);
+        if (memory.slot) slots.claim(memory.slot, actor.id);
+      }
+      if (memory.slot) actor.mover.startLeap(memory.slot, params.time, params.height);
+    },
+    update: () => STAY,
+  })),
+
+  /** 扑向目标脚下，最多跳 reach 米。落点在起跳时定死，提前量按 lead 秒算。 */
+  leapAtTarget: part(
+    z.strictObject({
+      time: z.number().positive(),
+      height: z.number().min(0),
+      reach: z.number().positive(),
+      lead: z.number().min(0),
+    }),
+    (params) => ({
+      enter: ({ actor, target, world, slots }) => {
+        slots.release(actor.id);
+        const from = actor.mover.position;
+        const goal = target
+          ? vec3.addScaled(target.position as Vec3, target.velocity as Vec3, params.lead)
+          : vec3.add(from, yawDirection(actor.mover.yaw));
+        const offset = vec3.sub(goal, from);
+        offset[1] = 0;
+        const distance = Math.max(vec3.length(offset), 1e-6);
+        const landing = vec3.addScaled(from, offset, Math.min(1, params.reach / distance));
+        actor.mover.startLeap(world.ground.project(landing).position, params.time, params.height);
+      },
+      update: () => STAY,
+    }),
+  ),
+
+  /** 沿着待的横梁挪到目标头顶上；within 米以内算到了。吊着的一路转着看他。 */
+  followRail: part(z.strictObject({ speed, within: z.number().positive() }), (params) => ({
+    update: (situation) => {
+      const { actor, target, memory } = situation;
+      const { rail, position } = actor.mover;
+      const facing = yawToTarget(situation);
+      if (!rail || !target) return STAY;
+      const along = vec3.dot(vec3.sub(target.position as Vec3, position), rail);
+      memory.arrived = Math.abs(along) <= params.within;
+      const pace = memory.arrived ? 0 : Math.sign(along) * params.speed;
+      return { velocity: vec3.scale(rail, pace), facing };
+    },
+  })),
+
+  /** 从另一个同类位置冒出来：管子从别的法兰钻出来。优先挑没人占的、离目标近的。 */
+  emerge: part(z.strictObject({ kind: z.string(), within: z.number().positive() }), (params) => ({
+    enter: ({ actor, memory, slots, target }) => {
+      const near = target?.position ?? actor.mover.position;
+      const slot = slots.nearest(params.kind, near, params.within, actor.id);
+      if (!slot) return;
+      memory.slot = slot;
+      slots.claim(slot, actor.id);
+      actor.mover.attach(slot);
+    },
+    update: () => STAY,
+  })),
+
+  /** 从挂着的地方跳回地面，落在附近；写了 ahead 就落在正前方那么远。 */
+  dropDown: part(
+    z.strictObject({
+      time: z.number().positive(),
+      height: z.number().min(0),
+      scatter: pair.default([0, 0]),
+      ahead: z.number().min(0).optional(),
+    }),
+    (params) => ({
+      enter: ({ actor, memory, random, slots, world }) => {
+        slots.release(actor.id);
+        memory.slot = undefined;
+        const { yaw, position } = actor.mover;
+        const heading = params.ahead === undefined ? random.range(-Math.PI, Math.PI) : yaw;
+        const distance = params.ahead ?? random.range(...params.scatter);
+        const landing = vec3.addScaled(position, yawDirection(heading), distance);
+        actor.mover.startLeap(world.ground.project(landing).position, params.time, params.height);
+      },
+      update: () => STAY,
+    }),
+  ),
+
+  /** 骑到目标头上，跟着他走。离头顶 height 米，花 time 秒落稳。 */
+  cling: part(z.strictObject({ time: z.number().positive(), height: z.number().default(0) }), (params) => ({
+    enter: ({ actor, target, slots }) => {
+      if (!target) return;
+      const { yaw } = actor.mover;
+      const head: Slot = {
+        kind: 'head',
+        perch: true,
+        open: () => true,
+        read: () => ({
+          position: vec3.addScaled(target.position as Vec3, UP as Vec3, target.height + params.height),
+          up: UP,
+          forward: yawDirection(yaw),
+        }),
+      };
+      slots.release(actor.id);
+      actor.mover.startLeap(head, params.time, 0);
+    },
+    update: () => STAY,
+  })),
+};

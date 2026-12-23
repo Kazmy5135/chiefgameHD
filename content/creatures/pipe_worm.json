@@ -1,0 +1,240 @@
+{
+  "name": "过路管",
+  "rig": "creatures/pipe_worm/rig",
+  "motions": "creatures/pipe_worm/motions",
+  "behavior": "creatures/pipe_worm/behavior",
+  "radius": 0.13,
+  "move": {
+    "acceleration": 12,
+    "braking": 14,
+    "turnRate": 210,
+    "turnAcceleration": 900,
+    "headFirst": true
+  },
+  "gait": {
+    "topSpeed": 5,
+    "period": [0.36, 0.16],
+    "duty": [0.55, 0.45],
+    "lift": [0.05, 0.07],
+    "settle": 0.05,
+    "stretch": 0.16,
+    "jitter": {
+      "time": 0.12,
+      "place": 0.01
+    }
+  },
+  "spine": {
+    "middle": "middle",
+    "front": "front",
+    "back": "back",
+    "height": 0.21,
+    "wave": {
+      "length": 1.5,
+      "amplitude": 0.13
+    },
+    "fullSpeed": 2.7,
+    "stiff": "spine.stiff",
+    "gap": "spine.gap",
+    "slide": "spine.slide",
+    "lift": "spine.lift"
+  },
+  "life": [
+    {
+      "kind": "breath",
+      "channel": "spine.lift",
+      "amplitude": 0.008,
+      "period": 2.2
+    },
+    {
+      "kind": "twitch",
+      "channel": "front_petal_*.open",
+      "amplitude": 10,
+      "every": [1, 4],
+      "decay": 0.15
+    },
+    {
+      "kind": "twitch",
+      "channel": "back_petal_*.open",
+      "amplitude": 8,
+      "every": [2, 6],
+      "decay": 0.15
+    }
+  ],
+  "recoil": [
+    {
+      "channel": "front.side_b",
+      "from": "side",
+      "gain": 26,
+      "frequency": 4,
+      "damping": 0.35,
+      "limit": 40
+    },
+    {
+      "channel": "back.side_b",
+      "from": "side",
+      "gain": 26,
+      "frequency": 3.6,
+      "damping": 0.35,
+      "limit": 40
+    },
+    {
+      "channel": "spine.slide",
+      "from": "front",
+      "gain": 0.05,
+      "frequency": 4,
+      "damping": 0.4,
+      "limit": 0.15
+    }
+  ],
+  "vitals": {
+    "health": 260,
+    "poise": 90,
+    "poiseRecovery": 8,
+    "hurtboxes": {
+      "ring_front": {
+        "bone": "front_0*",
+        "radius": 0.15,
+        "multiplier": 1.5
+      },
+      "ring_back": {
+        "bone": "back_0*",
+        "radius": 0.15,
+        "multiplier": 1.5
+      },
+      "segment_front": {
+        "bone": "front_0*",
+        "offset": [0, 0, 0.135],
+        "radius": 0.17,
+        "multiplier": 0.3
+      },
+      "segment_back": {
+        "bone": "back_0*",
+        "offset": [0, 0, -0.135],
+        "radius": 0.17,
+        "multiplier": 0.3
+      },
+      "segment_middle": {
+        "bone": "middle",
+        "radius": 0.17,
+        "multiplier": 0.3
+      }
+    }
+  },
+  "emitters": {
+    "back_5_glow": {
+      "bone": "back_05",
+      "effect": "effects/seam_glow"
+    },
+    "back_5_leak": {
+      "bone": "back_05",
+      "offset": [0, 0.12, 0],
+      "effect": "effects/steam_leak"
+    },
+    "back_4_glow": {
+      "bone": "back_04",
+      "effect": "effects/seam_glow"
+    },
+    "back_4_leak": {
+      "bone": "back_04",
+      "offset": [0, 0.12, 0],
+      "effect": "effects/steam_leak"
+    },
+    "back_3_glow": {
+      "bone": "back_03",
+      "effect": "effects/seam_glow"
+    },
+    "back_3_leak": {
+      "bone": "back_03",
+      "offset": [0, 0.12, 0],
+      "effect": "effects/steam_leak"
+    },
+    "back_2_glow": {
+      "bone": "back_02",
+      "effect": "effects/seam_glow"
+    },
+    "back_2_leak": {
+      "bone": "back_02",
+      "offset": [0, 0.12, 0],
+      "effect": "effects/steam_leak"
+    },
+    "back_1_glow": {
+      "bone": "back_01",
+      "effect": "effects/seam_glow"
+    },
+    "back_1_leak": {
+      "bone": "back_01",
+      "offset": [0, 0.12, 0],
+      "effect": "effects/steam_leak"
+    },
+    "middle_glow": {
+      "bone": "middle",
+      "effect": "effects/seam_glow"
+    },
+    "middle_leak": {
+      "bone": "middle",
+      "offset": [0, 0.12, 0],
+      "effect": "effects/steam_leak"
+    },
+    "front_1_glow": {
+      "bone": "front_01",
+      "effect": "effects/seam_glow"
+    },
+    "front_1_leak": {
+      "bone": "front_01",
+      "offset": [0, 0.12, 0],
+      "effect": "effects/steam_leak"
+    },
+    "front_2_glow": {
+      "bone": "front_02",
+      "effect": "effects/seam_glow"
+    },
+    "front_2_leak": {
+      "bone": "front_02",
+      "offset": [0, 0.12, 0],
+      "effect": "effects/steam_leak"
+    },
+    "front_3_glow": {
+      "bone": "front_03",
+      "effect": "effects/seam_glow"
+    },
+    "front_3_leak": {
+      "bone": "front_03",
+      "offset": [0, 0.12, 0],
+      "effect": "effects/steam_leak"
+    },
+    "front_4_glow": {
+      "bone": "front_04",
+      "effect": "effects/seam_glow"
+    },
+    "front_4_leak": {
+      "bone": "front_04",
+      "offset": [0, 0.12, 0],
+      "effect": "effects/steam_leak"
+    },
+    "front_5_glow": {
+      "bone": "front_05",
+      "effect": "effects/seam_glow"
+    },
+    "front_5_leak": {
+      "bone": "front_05",
+      "offset": [0, 0.12, 0],
+      "effect": "effects/steam_leak"
+    },
+    "front_steam": {
+      "bone": "front_tip",
+      "effect": "effects/steam_jet"
+    },
+    "front_drool": {
+      "bone": "front_tip",
+      "effect": "effects/rust_water"
+    },
+    "back_steam": {
+      "bone": "back_tip",
+      "effect": "effects/steam_jet"
+    },
+    "back_drool": {
+      "bone": "back_tip",
+      "effect": "effects/rust_water"
+    }
+  }
+}

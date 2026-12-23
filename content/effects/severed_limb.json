@@ -1,0 +1,119 @@
+{
+  "layers": [
+    {
+      "name": "spurts",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.07
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 20
+          },
+          {
+            "time": 0.08,
+            "count": 12
+          },
+          {
+            "time": 0.55,
+            "count": 14
+          },
+          {
+            "time": 0.62,
+            "count": 8
+          },
+          {
+            "time": 1.1,
+            "count": 10
+          },
+          {
+            "time": 1.17,
+            "count": 6
+          },
+          {
+            "time": 1.65,
+            "count": 7
+          }
+        ],
+        "life": [3, 6],
+        "speed": [1.2, 3.2],
+        "spread": 14,
+        "prewarm": false
+      },
+      "motion": "effects/motions/ink",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.014, 0.045],
+        "color": "#3a0f0a",
+        "roughness": 0.14,
+        "streak": 0.04,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "drips",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.05
+        },
+        "rate": 7,
+        "duration": 9,
+        "life": [2, 4],
+        "speed": [0, 0.2],
+        "spread": 40,
+        "prewarm": false
+      },
+      "motion": "effects/motions/ink",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.012, 0.028],
+        "color": "#3a0f0a",
+        "roughness": 0.14,
+        "streak": 0.03
+      }
+    },
+    {
+      "name": "warmth",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.08
+        },
+        "rate": 8,
+        "duration": 4,
+        "life": [0.8, 1.8],
+        "speed": [0.2, 0.6],
+        "spread": 25,
+        "prewarm": false
+      },
+      "motion": "effects/motions/steam_rise",
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.25, 0.5],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": [0.9, 0.82, 0.76],
+        "density": 0.2,
+        "sizeOverLife": [
+          [0, 0.3],
+          [0.3, 0.8],
+          [1, 1.5]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.1, 1],
+          [0.45, 0.55],
+          [1, 0]
+        ],
+        "erosion": 0.6,
+        "anisotropy": 0.6
+      }
+    }
+  ]
+}
