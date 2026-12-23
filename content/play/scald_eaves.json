@@ -146,6 +146,14 @@
       "stage": "haul",
       "objective": "pick_up",
       "when": {
+        "dropped": "king_arm",
+        "wasLifted": true
+      }
+    },
+    {
+      "stage": "haul",
+      "objective": "lift_arm",
+      "when": {
         "dropped": "king_arm"
       }
     },
@@ -173,7 +181,7 @@
     {
       "stage": "king",
       "objective": "drag_king",
-      "waypoint": [-7.6, 0.7, -47.4],
+      "waypoint": "anchor",
       "when": {
         "boss": ["drag"]
       }

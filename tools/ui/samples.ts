@@ -131,6 +131,9 @@ const BATTLES = {
     },
     events: [hurtFrom(0.4, -1)],
   },
+  dead: {
+    state: { ...PLAYING, objective: 'lift_arm', boss: { ...KING, stage: 'dying', health: 0, softLeft: 0 } },
+  },
   carry: {
     state: {
       ...PLAYING,
