@@ -3,6 +3,7 @@ import {
   Emitter,
   type Entity,
   Interpolated,
+  type Levels,
   Parent,
   type PluginContext,
   type System,
@@ -41,9 +42,9 @@ export class HerdSystem implements System {
     this.plans = new BodyPlans(context.content);
   }
 
-  update({ world, weather, time, dt }: SystemContext): void {
+  update({ world, weather, levels, time, dt }: SystemContext): void {
     if ([...world.query(Creature)].length + [...world.query(Hunter)].length === 0) return;
-    const herd = [...world.query(Herd)][0]?.[1] ?? this.gather(world);
+    const herd = [...world.query(Herd)][0]?.[1] ?? this.gather(world, levels);
     this.syncMembers(world, herd);
     holdMeters(world);
     const { ground, shelters, holds, solids, walls } = herd.perception;
@@ -56,9 +57,9 @@ export class HerdSystem implements System {
     this.place(world);
   }
 
-  private gather(world: World): HerdData {
+  private gather(world: World, levels: Levels): HerdData {
     const simulation = new CreatureSimulation(this.context.random);
-    const perception = new ScenePerception(world);
+    const perception = new ScenePerception(world, levels);
     perception.offerSlots(world, simulation.slots);
     return world.set(world.create(), Herd, { simulation, perception, members: new Map(), reports: [] });
   }
