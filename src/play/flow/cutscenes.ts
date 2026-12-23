@@ -39,7 +39,9 @@ export class Cutscenes {
     const { scale } = this.level;
     this.begin('weigh', scale.view, onDone);
     this.play(scale.entity, scale.clip);
-    const { world, spawn } = this.run;
+    const { world, spawn, body } = this.run;
+    body.place(scale.stand.position);
+    this.run.facing = (scale.stand.facing * Math.PI) / 180;
     spawn(
       {
         name: 'weighed_meat',
