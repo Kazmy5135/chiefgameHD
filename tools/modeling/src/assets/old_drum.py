@@ -1,10 +1,11 @@
 """老汽包：会走的卧式锅炉。部件摆放、骨骼、软连接。单位米，+Y 上，+Z 前，左侧是 +X。尺寸依据 DESIGN.md 1.4-9，骨架在 src/sculta/old_drum/skeleton.json。"""
 import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
 
-from assets import _soft
+from assets import _gen_hand, _soft
 from assets._heavy import FRONT, SIDES, Skeleton, bundles, emboss, same_view
 from scipy.spatial.transform import Rotation
 
@@ -21,6 +22,8 @@ CAP_F, CAP_R = 4.93, -4.93
 BUDGET_MB = 48                  # Boss 上限 48
 VIEW = dict(at=(0, 4.6, 0.6), dist=33, h=5.0, fov=24, r=10)
 
+GEN = {s: _gen_hand.load(f"drum_{s}") for s in "lr"}; GEN = GEN if all(GEN.values()) else None      # 图片生成的白模加工的手，左右各一只；缺数据时重出会报错，见 _gen_hand.require
+OLD_FINGERS = Path(__file__).resolve().parents[1] / "sculta/old_drum/fingers_hand_made.json"          # 手工那只手的手指关节，只在 HAND_MADE_HANDS=1 时用
 Z = lambda z: T(0, AXIS, z) @ FRONT                              # 筒坐标：脚本里写的就是模型轴
 lateral = lambda c, n: np.abs(n[:, 2]) < 0.985
 # 筒圈：里面的孔壁看不见，不要
@@ -64,6 +67,16 @@ def hand_skin(sk, s):
     return fn
 
 
+def gen_skin(sk, s, M, chain):
+    """生成的手连胳膊：腕上 13 厘米以外按胳膊那条链，以内照数据里的权重。"""
+    h = GEN[s]; A = np.linalg.inv(M); order = [4, 0, 1, 2, 3]; pick = [1 + 3 * b + j for b in order for j in range(3)]; names = [f"finger_{s}{f}_{k}" for f in range(1, 6) for k in (1, 2, 3)]
+
+    def fn(P):
+        na, C = chain(P); Q = P @ A[:3, :3].T + A[:3, 3]; W = h.weights(Q); far = (Q[:, 1] > 0.13)[:, None]
+        return na + names, np.concatenate([C[:, :2] * far, np.where(far, C[:, 2:4], W[:, [16, 0]]), W[:, pick] * ~far], 1)
+    return fn
+
+
 def seam_skin(i, a, b, z0):
     """环缝里的肉和筋：两头跟着筒圈，中间一半跟着最近的两根 flesh 骨头，能一块块往外鼓。"""
     fb = [f"flesh_{i}_{k}" for k in (1, 2, 3, 4)]
@@ -75,6 +88,11 @@ def seam_skin(i, a, b, z0):
     return fn
 
 
+# 站姿上四指并拢、自然垂着微微弯，照设定图 10，左右手不一样。食指到小指：(往中间收, 指根弯, 中节弯, 末节弯)，度。
+# 按成品的骨局部轴：绕 X 负角往掌心弯。sk.pose 的手指轴是反的，所以不经过它，直接写进结果
+RELAX = {"l": ((7, 4, 6, 4), (2.5, 2, 5, 3), (-3, 4, 7, 4), (-9, 7, 9, 5)), "r": ((6, 1, 4, 3), (2.5, 4, 8, 4), (-4, 6, 9, 5), (-10, 5, 7, 4))}
+
+
 def concept_pose(sk, open=0.0, hands=True):
     """设定图 10 的姿势：炉门敞开、两手垂下来、烟囱盖翻开。环缝静止就是设定图的开度；open 再拉开（-GAP 是合拢）。"""
     d = {"ring_2": T(0, 0, open), "ring_1": T(0, 0, open), "ring_4": T(0, 0, -open), "ring_5": T(0, 0, -open), "stack_lid": R("x", -48), "needle_l": R("z", -118), "needle_r": R("z", -118), "door_l": R("y", 104), "door_r": R("y", -96)}
@@ -83,8 +101,12 @@ def concept_pose(sk, open=0.0, hands=True):
             d |= sk.aim([(f"arm_{s}_upper", (x * 0.52, -0.46, 0.72), (x * 0.5, 0.7, 0.1)), (f"arm_{s}_fore", (-x * 0.22, -0.80, 0.56), (x * 0.15, 0.5, 0.8)), (f"arm_{s}_hand", (-x * 0.04, -0.90, 0.42), (0, 0.42, 0.90))])
             for f in range(1, 6):
                 for k in (1, 2, 3):
-                    d[f"finger_{s}{f}_{k}"] = R("x", (7, 5, 4)[k - 1] * (0.5 + 0.22 * f)) if f > 1 else R("y", x * 6)
-    return sk.pose(d)
+                    if f == 1:
+                        d[f"finger_{s}{f}_{k}"] = R("y", x * 6)
+    out = sk.pose(d)
+    if hands:
+        out |= {f"finger_{s}{f}_{k}": R("z", x * q[0] * (k == 1)) @ R("x", -q[k]) for s, x in SIDES.items() for f, q in zip(range(2, 6), RELAX[s]) for k in (1, 2, 3)}
+    return out
 
 
 def show(sk):
@@ -191,6 +213,12 @@ def hand_detail(V, N):
 
 
 def prepare(parts):
+    if GEN:                                                       # 胳膊连手整件换掉，左右各一件；原来的三个部件不用了
+        flesh, horn = parts["hand"]["lo"][2][0][0], parts["nail"]["lo"][2][0][0]
+        for n in ("arm", "hand", "nail"):
+            parts.pop(n)
+        for s, h in GEN.items():
+            parts[f"arm_{s}"] = h.part(flesh); parts |= {f"nail_{s}{(2, 3, 4, 5, 1)[b]}": q for b, q in enumerate(h.nails(horn))}
     for i in range(1, 6):
         parts[f"ring_{i}"]["lo"][2][:] = [strip_uv(p, 0.8401) for p in parts[f"ring_{i}"]["lo"][2]]
     # 环缝的肌肉：顺着缝绕筒身走的长束，粗细不一，一段鼓一段收
@@ -219,8 +247,9 @@ def prepare(parts):
         parts["seam_flesh"][q][2][:] = [(m, V, F[np.ptp(V[F][..., 1], axis=1) > 1e-4], uv) for m, V, F, uv in parts["seam_flesh"][q][2]]
     for n, h, fn in (("seam_flesh", 0.018, muscle), ("tendon_a", 0.009, sinew), ("tendon_b", 0.009, sinew), ("tendon_c", 0.009, sinew)):
         parts[n]["hi"][2][:] = cached_sculpt(n, parts[n]["hi"][2], h, fn)
-    parts["hand"]["hi"][2][:] = cached_sculpt("hand", parts["hand"]["hi"][2], 0.006, hand_detail)
-    parts["arm"]["hi"][2][:] = cached_sculpt("arm", parts["arm"]["hi"][2], 0.010, arm_detail)
+    if not GEN:
+        parts["hand"]["hi"][2][:] = cached_sculpt("hand", parts["hand"]["hi"][2], 0.006, hand_detail)
+        parts["arm"]["hi"][2][:] = cached_sculpt("arm", parts["arm"]["hi"][2], 0.010, arm_detail)
     emboss(parts["seam_flesh"], muscle)
     for n, h, fn in (("knee_flesh", 0.012, knee), ("gum_up", 0.012, gum(-1)), ("gum_low", 0.012, gum(1)), ("throat", 0.020, cavity)):
         parts[n]["hi"][2][:] = cached_sculpt(n, parts[n]["hi"][2], h, fn)
@@ -228,12 +257,18 @@ def prepare(parts):
     m, V, F, uv = parts["throat_end"]["hi"][2][0]; Q, G, _ = _soft.weld(V, F); H = Q + 0.16 * _soft.vertex_normals(Q, G); G = G[(H[G][..., 1] < -1.18).all(1)]
     parts["throat_end"]["hi"][2].append((m, H, G, uv if uv is None else np.zeros((len(H), uv.shape[1]))))
     # 手臂发红的地方：肩、肘、腕；手：指节
-    m, V, F, w = parts["arm"]["hi"][2][0]; y = V[:, 1]; b = lambda c, w: np.clip(1 - ((y - c) / w) ** 2, 0, 1) ** 2; r = 0.10 + 0.75 * b(1.70, 0.30) * np.clip(0.55 + V[:, 2] * 3, 0.2, 1) + 0.45 * b(0.0, 0.45) + 0.40 * b(3.25, 0.25) + 0.12 * np.asarray(w).reshape(len(V), -1)[:, 0]; parts["arm"]["hi"][2][:] = [(m, V, F, np.clip(r, 0, 1)[:, None])]
+    if not GEN:
+        m, V, F, w = parts["arm"]["hi"][2][0]; y = V[:, 1]; b = lambda c, w: np.clip(1 - ((y - c) / w) ** 2, 0, 1) ** 2; r = 0.10 + 0.75 * b(1.70, 0.30) * np.clip(0.55 + V[:, 2] * 3, 0.2, 1) + 0.45 * b(0.0, 0.45) + 0.40 * b(3.25, 0.25) + 0.12 * np.asarray(w).reshape(len(V), -1)[:, 0]; parts["arm"]["hi"][2][:] = [(m, V, F, np.clip(r, 0, 1)[:, None])]
     parts["cap_rim"]["lo"][2][:] = [strip_uv(p, 99.0) for p in parts["cap_rim"]["lo"][2]]
 
 
 def make():
+    _gen_hand.require(GEN)
     sk = Skeleton("old_drum", {"arm_": (0, 1, 0), "finger_": (0, 1, 0)}); pl = []
+    if not GEN:                                                   # 手工的手配它自己的手指关节
+        for n, (a, b) in json.loads(OLD_FINGERS.read_text(encoding="utf8")).items():
+            for m, k in ((n, 1), (n.replace("_l", "_r", 1), -1)):
+                sk.at[m], sk.to[m] = np.array(a) * [k, 1, 1], np.array(b) * [k, 1, 1]; sk.M[m] = bone_frame(sk.at[m], sk.to[m], (0, 1, 0))
     def add(part, M, bone, **k):
         pl.append(Place(part, M, bone, **k))
     # ----- 筒圈、铆钉、纵缝 -----
@@ -297,7 +332,13 @@ def make():
     # ----- 手 -----
     for s, x in SIDES.items():
         up = [f"arm_{s}_{k}" for k in ("slide", "upper", "fore", "hand")]; A = sk.M[up[1]]; m = A @ S(x, 1, 1); a0 = sk.at[up[1]]; d = A[:3, 1]
-        add("arm", m @ S(1.18, 1, 1.18), up[1], atlas="flesh", group="arm", skin=chain_skin(up, [a0 - d * 2.0, a0, sk.at[up[2]], sk.at[up[3]], sk.to[up[3]]], (0.28, 0.27, 0.10)))
+        chain = chain_skin(up, [a0 - d * 2.0, a0, sk.at[up[2]], sk.at[up[3]], sk.to[up[3]]], (0.28, 0.27, 0.10))
+        if GEN:
+            g = sk.M[up[3]] @ (_gen_hand.C_L if s == "l" else _gen_hand.C_R); add(f"arm_{s}", g, up[1], atlas="arms", group=f"arm_{s}", skin=gen_skin(sk, s, g, chain))
+            for f in range(1, 6):
+                add(f"nail_{s}{f}", g, f"finger_{s}{f}_3", atlas="flesh", group=f"arm_{s}", tex=1.5, near=-1, lod_max=1)
+            continue
+        add("arm", m @ S(1.18, 1, 1.18), up[1], atlas="flesh", group="arm", skin=chain)
         add("hand", sk.M[up[3]] @ S(x * 1.25, 1.25, 1.25), up[3], atlas="flesh", group="hand", tex=1.5, skin=hand_skin(sk, s))
         for f in range(1, 6):
             n = f"finger_{s}{f}_3"; q = 1.05 * (1.02, 1.0, 1.05, 0.98, 0.85)[f - 1]; r = 1.25 * (0.0402, 0.0378, 0.0389, 0.0371, 0.0330)[f - 1]
@@ -350,7 +391,7 @@ def make():
     for s, x in SIDES.items():
         for n, b in ((1, "ring_2"), (2, "body"), (3, "ring_4")):
             sockets[f"vent_{s}{n}"] = (b, w[f"valve_{s}{n}"] @ T(-x * 0.44, -0.38, 0) @ R("x", 90))
-        sockets[f"palm_{s}"] = (f"arm_{s}_hand", w[f"arm_{s}_hand"] @ T(0, 0.31, -0.10))
+        sockets[f"palm_{s}"] = (f"arm_{s}_hand", w[f"arm_{s}_hand"] @ T(0, 0.31, -0.08 if GEN else -0.10))
         for n in (1, 2):
             sockets[f"foot_{s}{n}"] = (f"leg_{s}{n}_foot", w[f"leg_{s}{n}_foot"])
     notes = {"forward": "+Z", "up": "+Y", "units": "m", "rest": "手臂伸直在外面（炉门关着时要先让 arm_*_slide 沿手臂方向退 4.2 米，不然穿门）、炉门关着、眼皮睁开、烟囱盖合着、环缝开着 0.34 米（设定图的样子）；合拢：ring_2 沿 z -0.34、ring_1 再 -0.34、ring_4 +0.34、ring_5 再 +0.34"}
