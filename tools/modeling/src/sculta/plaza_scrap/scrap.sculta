@@ -1,0 +1,16 @@
+#! use pipe
+# 断管：积木见 lib_pipe.sculta；断口撕得参差。煤渣堆：一个矮坡，上面撒大大小小的渣块
+cu_run = pipe_run(6) | mat("copper_aged")
+cu_collar = pipe_collar() | mat("copper_aged")
+cu_bend_90 = pipe_bend(90) | mat("copper_aged")
+cu_torn = pipe_torn(3) | mat("copper_aged")
+fe_run = pipe_run(8) | mat("iron_cast")
+fe_mouth = pipe_mouth() | mat("iron_cast")
+fe_torn = pipe_torn(5) | mat("iron_cast")
+MN = 20 + HI*28
+MR = 6 + HI*14
+heap = loft([(-0.04 + 0.50*pow(i/MR, 0.85), [(q*cos(2*pi*j/MN), q*sin(2*pi*j/MN)) for (j, q) in [(j, (1.30*(MR - i)/MR + 0.01)*(1 + 0.16*sin(4*pi*j/MN + 1) + 0.09*sin(10*pi*j/MN))*(1 + (0.05 + HI*0.10)*(rand(i, j) - 0.5))) for j in range(MN)]]) for i in range(MR + 1)], exact=true) | mat("iron_cast")
+def lump(s) = loft([(-0.5, ngon(0.45, 7)), (-0.15, [(( 0.85 + 0.35*rand(i, s))*cos(2*pi*i/7), (0.85 + 0.35*rand(i + 9, s))*sin(2*pi*i/7)) for i in range(7)]), (0.30, [((0.70 + 0.35*rand(i + 20, s))*cos(2*pi*i/7), (0.70 + 0.35*rand(i + 30, s))*sin(2*pi*i/7)) for i in range(7)]), (0.55, ngon(0.35, 7))], exact=true) | subsurf(HI)
+lump_a = lump(1) | mat("iron_cast")
+lump_b = lump(2) | mat("iron_cast")
+lump_c = lump(3) | mat("iron_cast")

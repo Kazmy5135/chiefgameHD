@@ -1,0 +1,5 @@
+# 筒圈 1、2：从前往后数。叠板的起止角、缓波各不相同；
+_A1 = angs(2.342, 3.239)
+_A2 = angs(0.25, 1.15)
+ring_1 = skin(_A1, 0.4) | cut(_bore) | mat("M2_copper")
+ring_2 = skin(_A2, 1.7) | cut(_bore) | mat("M2_copper")

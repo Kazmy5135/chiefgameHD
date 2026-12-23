@@ -1,0 +1,17 @@
+#! use wood port
+# 雨棚的骨架：柱、梁、檩、斜撑、铁靴。柱子原点在水面，梁和檩沿 X 居中
+post_front = timber(-0.80, 3.22, 0.120, 0.120, 101, 0.070, 0.012, 7, 0.06) | mat("wood_post")
+post_back = timber(-0.80, 4.38, 0.120, 0.120, 102, 0.070, 0.012, 8, 0.06) | mat("wood_post")
+purlin = beam(6.95, 0.080, 0.095, 103, 6) | rot(0, 90, 0) | mat("wood_post")
+rail_thin = beam(6.80, 0.055, 0.065, 104, 6) | rot(0, 90, 0) | mat("wood_post")
+knee = beam(0.92, 0.045, 0.055, 105) | mat("wood_post")
+joist = beam(7.00, 0.075, 0.105, 106, 6) | rot(0, 90, 0) | move(0, 0, 0.30) | mat("wood_post")
+shoe_up = hoopband(0.121, 0.121, 0.30) | bevel(sharp, 0.004) | move(0, 0, 0.50) | mat("iron_cast")
+shoe_low = hoopband(0.126, 0.126, 0.26, 0.018) | bevel(sharp, 0.004) | move(0, 0, -0.08) | mat("iron_cast")
+shoe_bolt = inst(bandbolt(0.022) | mat("iron_cast"), at=[(x, y, z) for (x, y, z) in [(-0.055, -0.135, 0.57), (0.055, -0.135, 0.57), (-0.055, -0.135, 0.73), (0.055, -0.135, 0.73), (-0.055, -0.144, -0.02), (0.055, -0.144, -0.02), (-0.055, -0.144, 0.11), (0.055, -0.144, 0.11)]], rot=[(90, 0, 0) for i in range(8)], name="shoe_bolt")
+# 过路管的管口 P3，在后墙朝外
+port = pipe_port() | mat("iron_cast")
+port_back = pipe_port_back() | mat("iron_cast")
+# 价目牌：两根绳吊在前梁上的一块破板
+price_board = plank(0.95, 0.42, 0.030, 131) | rot(90, 0, 0) | move(0, 0, -0.42) | mat("wood_plank")
+price_rope = tube([(0, 0, 0.12), (0, 0.004, -0.10), (0, -0.012, -0.26)], r=0.010) | mat("rope")

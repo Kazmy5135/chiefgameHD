@@ -1,0 +1,9 @@
+# 檐牙：钉子一样的长牙，根在原点，尖朝 -Z，微微往 -Y 弯；四种长短
+def tooth(h, w, s, k) = loft([(0 - h*q, [(w*r*cos(2*pi*i/12)*(1 + 0.06*sin(5*i + s)) + k*q*q*0.012, w*0.92*r*sin(2*pi*i/12)*(1 + 0.06*sin(3*i + s)) - 0.028*q*q) for i in range(12)]) for (q, r) in [(-0.07, 0.94), (0.03, 1.0), (0.22, 0.90), (0.48, 0.68), (0.74, 0.40), (0.92, 0.16), (1.0, 0.04)]], exact=true) | subsurf(L - 1) | mat("ivory_tooth")
+tooth_1 = tooth(0.245, 0.034, 0.3, 1)
+tooth_2 = tooth(0.215, 0.030, 1.9, -1)
+tooth_3 = tooth(0.262, 0.035, 3.1, -0.5)
+tooth_4 = tooth(0.228, 0.032, 4.6, 0.6)
+# 牙床：一条鼓鼓囊囊的肉棱，十六个包，沿 X
+G = 64
+gum = loft([((i/G - 0.5)*3.24, [((0.025 + 0.011*pow(abs(sin(pi*16*(i/G - 0.5)*3.24/3.2)), 1.5))*cos(2*pi*k/8) + 0.004*sin(i*1.1), (0.024 + 0.010*pow(abs(sin(pi*16*(i/G - 0.5)*3.24/3.2)), 1.5))*sin(2*pi*k/8) + 0.004*sin(i*0.7)) for k in range(8)]) for i in range(G + 1)], exact=true) | subsurf(L - 1) | rot(0, 90, 0) | mat("wet_flesh")

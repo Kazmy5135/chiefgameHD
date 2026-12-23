@@ -1,0 +1,19 @@
+# 水下铺石：4 x 4 米一块，十六格乱石拼，外圈对齐，转 90 度也能接上。顶面 z = 0
+def lx(i, j, s) = i - 2 + 0.44*(rand(i*5 + j, s) - 0.5)*min(1, i*(4 - i))
+def ly(i, j, s) = j - 2 + 0.44*(rand(i*5 + j, s + 50) - 0.5)*min(1, j*(4 - j))
+# 一格的四个角、中心、下沉多少
+def cells(s, ns) = [(n, lx(i, j, s), ly(i, j, s), lx(i + 1, j, s), ly(i + 1, j, s), lx(i + 1, j + 1, s), ly(i + 1, j + 1, s), lx(i, j + 1, s), ly(i, j + 1, s)) for (n, i, j) in [(n, n // 4, n % 4) for n in ns]]
+def ring(n, s, ax, ay, bx, by, cx, cy, dx, dy, k) = [((ax + bx + cx + dx)/4 + (x - (ax + bx + cx + dx)/4)*k, (ay + by + cy + dy)/4 + (y - (ay + by + cy + dy)/4)*k) for (x, y) in [(px + (qx - px)*t, py + (qy - py)*t) for (px, py, qx, qy, t) in [(ax, ay, bx, by, 0.10 + 0.10*rand(n, s + 1)), (ax, ay, bx, by, 0.86 + 0.08*rand(n, s + 2)), (bx, by, cx, cy, 0.10 + 0.10*rand(n, s + 3)), (bx, by, cx, cy, 0.86 + 0.08*rand(n, s + 4)), (cx, cy, dx, dy, 0.10 + 0.10*rand(n, s + 5)), (cx, cy, dx, dy, 0.86 + 0.08*rand(n, s + 6)), (dx, dy, ax, ay, 0.10 + 0.10*rand(n, s + 7)), (dx, dy, ax, ay, 0.86 + 0.08*rand(n, s + 8))]]]
+def patch(s, ns) = [loft([(-0.22, ring(n, s, ax, ay, bx, by, cx, cy, dx, dy, 0.88)), (-0.035, ring(n, s, ax, ay, bx, by, cx, cy, dx, dy, 0.950)), (-0.008, ring(n, s, ax, ay, bx, by, cx, cy, dx, dy, 0.925)), (0, ring(n, s, ax, ay, bx, by, cx, cy, dx, dy, 0.86))], exact=true) | subsurf(HI) | rot(3*rand(n, s + 20) - 1.5, 3*rand(n, s + 21) - 1.5, 0) | move(0, 0, -0.05*rand(n, s + 22)) for (n, ax, ay, bx, by, cx, cy, dx, dy) in cells(s, ns)]
+# 远处换成每块石头一个平面
+def far(s, ns) = [loft([(-0.10, ring(n, s, ax, ay, bx, by, cx, cy, dx, dy, 0.95)), (-0.004, ring(n, s, ax, ay, bx, by, cx, cy, dx, dy, 0.93))], exact=true) | rot(3*rand(n, s + 20) - 1.5, 3*rand(n, s + 21) - 1.5, 0) | move(0, 0, -0.05*rand(n, s + 22)) for (n, ax, ay, bx, by, cx, cy, dx, dy) in cells(s, ns)]
+pave_a = patch(11, [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]) | mat("pier_stone")
+pave_b = patch(23, [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]) | mat("pier_stone")
+pave_c = patch(37, [0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15]) | mat("pier_stone")
+pave_loose_a = patch(41, [3, 4, 5, 7, 9, 11, 12, 13, 14]) | mat("pier_stone")
+pave_loose_b = patch(58, [4, 8, 9, 10, 11, 13, 14, 15]) | mat("pier_stone")
+pave_a_far = far(11, [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]) | mat("pier_stone")
+pave_b_far = far(23, [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]) | mat("pier_stone")
+pave_c_far = far(37, [0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15]) | mat("pier_stone")
+pave_loose_a_far = far(41, [3, 4, 5, 7, 9, 11, 12, 13, 14]) | mat("pier_stone")
+pave_loose_b_far = far(58, [4, 8, 9, 10, 11, 13, 14, 15]) | mat("pier_stone")
