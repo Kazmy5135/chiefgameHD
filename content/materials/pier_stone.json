@@ -1,0 +1,37 @@
+{
+  "model": "mineral",
+  "params": {
+    "baseColor": "#5E5C52",
+    "roughness": 0.82,
+    "patchColor": "#4C4A42",
+    "patchAmount": 0.35,
+    "pieceRange": 0.7,
+    "glossAmount": 0.08,
+    "glossRoughness": 0.4,
+    "reliefTile": 1.4,
+    "reliefStrength": 0.42,
+    "cavityDepth": 0.5,
+    "grungeTile": 2.2,
+    "flowTile": 2.6,
+    "toneRange": 0.7,
+    "roughnessRange": 0.25,
+    "runsTint": "#8A8074",
+    "runsRoughness": -0.1,
+    "runsAmount": 0.22,
+    "wearColor": "#7C776B",
+    "wearRoughness": 0.75,
+    "wearAmount": 0.6,
+    "slimeAmount": 0.9,
+    "grimeColor": "#1C1914",
+    "grimeAmount": 0.65,
+    "dustAmount": 0.1
+  },
+  "textures": {
+    "reliefMap": "materials/stone",
+    "grungeMap": "materials/grunge",
+    "flowMap": "materials/flow"
+  },
+  "average": {
+    "albedo": "#49473F"
+  }
+}

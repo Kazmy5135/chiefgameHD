@@ -1,0 +1,24 @@
+{
+  "model": "glass",
+  "blend": "transparent",
+  "params": {
+    "transmission": "#C98A35",
+    "thickness": 1.2,
+    "roughness": 0.1,
+    "scaleColor": "#9A8A6C",
+    "scaleAmount": 0.1,
+    "scaleLine": 0.04,
+    "scaleLineWidth": 0.02,
+    "runsAmount": 0.22,
+    "grimeAmount": 0.7,
+    "grungeTile": 0.45,
+    "flowTile": 0.6
+  },
+  "textures": {
+    "grungeMap": "materials/grunge",
+    "flowMap": "materials/flow"
+  },
+  "average": {
+    "albedo": "#6E4A29"
+  }
+}

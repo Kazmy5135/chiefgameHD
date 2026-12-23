@@ -1,0 +1,29 @@
+{
+  "model": "mineral",
+  "params": {
+    "baseColor": "#4A4030",
+    "roughness": 0.7,
+    "patchColor": "#342C20",
+    "patchAmount": 0.4,
+    "pieceRange": 0,
+    "glossRoughness": 0.18,
+    "glossAmount": 0.45,
+    "reliefTile": 1.6,
+    "reliefStrength": 0.38,
+    "cavityDepth": 0.35,
+    "grungeTile": 2.4,
+    "flowTile": 2.4,
+    "toneRange": 0.7,
+    "roughnessRange": 0.35,
+    "grimeColor": "#1E1910",
+    "grimeAmount": 0.4
+  },
+  "textures": {
+    "reliefMap": "materials/sludge",
+    "grungeMap": "materials/grunge",
+    "flowMap": "materials/flow"
+  },
+  "average": {
+    "albedo": "#3F3628"
+  }
+}

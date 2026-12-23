@@ -1,0 +1,15 @@
+{
+  "model": "flame",
+  "blend": "transparent",
+  "params": {
+    "coreColor": "#FFC878",
+    "luminance": 7000
+  },
+  "textures": {
+    "grungeMap": "materials/grunge"
+  },
+  "average": {
+    "albedo": "#191919",
+    "emissive": [5400, 2800, 890]
+  }
+}

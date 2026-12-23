@@ -1,0 +1,33 @@
+{
+  "model": "flesh",
+  "params": {
+    "baseColor": "#B9AB98",
+    "roughness": 0.5,
+    "deepColor": "#7E6654",
+    "deepAmount": 0.16,
+    "raisedColor": "#D4C6AE",
+    "raisedLevel": 0.72,
+    "raisedAmount": 0.35,
+    "raisedRoughness": 0.34,
+    "flushColor": "#A65E4C",
+    "flushAmount": 0.75,
+    "peelColor": "#D8CCB8",
+    "peelAmount": 0.04,
+    "toneRange": 0.5,
+    "roughnessRange": 0.22,
+    "reliefTile": 0.25,
+    "reliefStrength": 0.4,
+    "cavityDepth": 0.35,
+    "grungeTile": 0.6,
+    "flowTile": 0.8,
+    "translucency": 0.45
+  },
+  "textures": {
+    "reliefMap": "materials/wrinkled_skin",
+    "grungeMap": "materials/grunge",
+    "flowMap": "materials/flow"
+  },
+  "average": {
+    "albedo": "#B8A895"
+  }
+}
