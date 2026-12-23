@@ -7,6 +7,8 @@ import type { SystemContext } from '../src/engine/ecs/systems.ts';
 import type { Entity } from '../src/engine/ecs/world.ts';
 import { World } from '../src/engine/ecs/world.ts';
 import { extractInstances } from '../src/engine/render/instances.ts';
+import type { RenderPrimitive } from '../src/engine/render/renderPrimitive.ts';
+import type { Sphere } from '../src/engine/render/view.ts';
 import {
   ModelInstance,
   SCENE_COMPONENTS,
@@ -128,6 +130,27 @@ describe('会不会动', () => {
     expect(still()).toEqual([]);
     late();
     expect(still()).toEqual([]);
+  });
+
+  it('没动的位置留着用；还没算过位置时不留，动起来以后每帧重算', () => {
+    const { world, spawn, late } = createScene();
+    const crate = spawn({ components: { Transform: { position: [3, 0, 0] } } });
+    const mesh = { bounds: new Float32Array([0, 0, 0, 1]) };
+    const box = { mesh, node: 0, material: {}, skinned: undefined } as unknown as RenderPrimitive;
+    const lodGroups = [
+      { node: 0, bounds: mesh.bounds, levels: [{ error: 0, primitives: [box] }], current: 0 },
+    ];
+    world.set(crate, ModelInstance, { ...armInstance(), lodGroups });
+    const placed = (): Sphere => extractInstances(world).batches[0].instances[0].bounds;
+    placed();
+    late();
+    const still = placed();
+    expect(still[0]).toBe(3);
+    late();
+    expect(placed()).toBe(still);
+    world.require(crate, Transform).position[0] = 7;
+    late();
+    expect(placed()[0]).toBe(7);
   });
 
   it('只有骨头在动也算会动', () => {

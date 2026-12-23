@@ -83,6 +83,8 @@ declare global {
 
 /** 无头 Chrome 只在有提交时派发 WebGPU 的异步回调；定时空提交，等结果的脚本才不会卡死。 */
 const HEARTBEAT_MS = 50;
+/** 实时播放用的画布大小；截图、录像时各自另定。 */
+const LIVE_SIZE = { width: 1920, height: 1080 };
 const JPEG_QUALITY = 0.92;
 /** 换上展台的怪画几帧才稳，时域效果也够收敛。 */
 const ENTER_FRAMES = 12;
@@ -93,6 +95,7 @@ export function createAutomation(
   canvas: HTMLCanvasElement,
   scene: string,
 ): Automation {
+  Object.assign(canvas, LIVE_SIZE);
   window.setInterval(() => engine.gpu.device.queue.submit([]), HEARTBEAT_MS);
   const { vendor, architecture, description, isFallbackAdapter } = engine.gpu.adapter;
   let follow = (): void => {};

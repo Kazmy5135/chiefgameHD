@@ -1,8 +1,4 @@
 // 把蒙皮顶点变到模型空间，之后所有 pass 当普通网格画。
-struct Params {
-  vertexCount: u32,
-}
-
 struct SkinVertex {
   // 两个 u16 一组的骨头下标
   joints: vec2u,
@@ -10,21 +6,20 @@ struct SkinVertex {
   weights: vec2u,
 }
 
-@group(1) @binding(0) var<uniform> params: Params;
-@group(1) @binding(1) var<storage, read> sourcePositions: array<f32>;
+@group(1) @binding(0) var<storage, read> sourcePositions: array<f32>;
 // 每顶点 8 个 u32：法线 2、切线 2、uv 2、颜色 1、图集 uv 1
-@group(1) @binding(2) var<storage, read> sourceAttributes: array<u32>;
-@group(1) @binding(3) var<storage, read> skinVertices: array<SkinVertex>;
-@group(1) @binding(4) var<storage, read> palette: array<mat4x4f>;
-@group(1) @binding(5) var<storage, read_write> positions: array<f32>;
-@group(1) @binding(6) var<storage, read_write> attributes: array<u32>;
+@group(1) @binding(1) var<storage, read> sourceAttributes: array<u32>;
+@group(1) @binding(2) var<storage, read> skinVertices: array<SkinVertex>;
+@group(1) @binding(3) var<storage, read> palette: array<mat4x4f>;
+@group(1) @binding(4) var<storage, read_write> positions: array<f32>;
+@group(1) @binding(5) var<storage, read_write> attributes: array<u32>;
 
 const ATTRIBUTE_WORDS = 8u;
 
 @compute @workgroup_size(64)
 fn main(@builtin(global_invocation_id) id: vec3u) {
   let vertex = id.x;
-  if (vertex >= params.vertexCount) {
+  if (vertex >= arrayLength(&skinVertices)) {
     return;
   }
   let skin = skinVertices[vertex];

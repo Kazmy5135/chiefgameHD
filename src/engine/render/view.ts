@@ -29,7 +29,8 @@ export type Sphere = ArrayLike<number>;
 
 /** 五个或六个朝内的平面 [nx, ny, nz, d]；无穷远投影没有远平面，可以另给一个球限定范围。 */
 export class Frustum {
-  private readonly planes: Float32Array[] = [];
+  /** 一个平面四个数，挨着放。 */
+  private readonly planes: Float32Array;
   private readonly within: Sphere | undefined;
 
   constructor(viewProjection: Mat4, within?: Sphere) {
@@ -39,18 +40,23 @@ export class Frustum {
     const [x, y, z, w] = [row(0), row(1), row(2), row(3)];
     const candidates = [vec4.add(w, x), vec4.subtract(w, x), vec4.add(w, y), vec4.subtract(w, y), z];
     candidates.push(vec4.subtract(w, z));
-    for (const plane of candidates) {
+    const planes = candidates.flatMap((plane) => {
       const length = vec3.length(plane);
-      if (length > 1e-6) this.planes.push(vec4.scale(plane, 1 / length) as Float32Array);
-    }
+      return length > 1e-6 ? [...vec4.scale(plane, 1 / length)] : [];
+    });
+    this.planes = new Float32Array(planes);
   }
 
   intersects(sphere: Sphere): boolean {
     if (this.within && !overlaps(this.within, sphere)) return false;
-    // 一帧要算上万次，不解构：解构 Float32Array 会走迭代器
-    return this.planes.every(
-      (plane) => plane[0] * sphere[0] + plane[1] * sphere[1] + plane[2] * sphere[2] + plane[3] >= -sphere[3],
-    );
+    // 一帧要算上万次，所以写成平铺的循环，不解构，也不套回调
+    const { planes } = this;
+    for (let i = 0; i < planes.length; i += 4) {
+      const distance =
+        planes[i] * sphere[0] + planes[i + 1] * sphere[1] + planes[i + 2] * sphere[2] + planes[i + 3];
+      if (distance < -sphere[3]) return false;
+    }
+    return true;
   }
 }
 

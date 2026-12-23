@@ -32,6 +32,21 @@ export type DispatchSize =
   | { readonly groups: readonly [number, number, number] }
   | { readonly indirect: GPUBuffer | GraphBuffer; readonly offset?: number };
 
+/** 同一个着色器连着派发很多次，合成一个 pass：几百个网格各开一个 pass，光登记和录制就要好几毫秒。 */
+export interface ComputeBatch extends PassBase {
+  /** 它的 @group(1) 只能绑图外的缓冲，谁先谁后由调用者负责。 */
+  readonly shader: ShaderRef;
+  dispatch(context: ComputeBatchContext): void;
+}
+
+export interface ComputeBatchContext {
+  readonly encoder: GPUComputePassEncoder;
+  /** 重载着色器后会换。留着绑定组跨帧用时，换了就要重建。 */
+  readonly layout: GPUBindGroupLayout;
+  /** 按变量名建一个 pass 组。 */
+  createGroup(bindings: Bindings): GPUBindGroup;
+}
+
 export interface ColorTarget {
   readonly target: GraphTexture | GraphTextureView;
   /** 给出则先清成这个颜色，否则接着原内容画。 */

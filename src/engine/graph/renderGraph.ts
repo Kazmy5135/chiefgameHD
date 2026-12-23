@@ -10,6 +10,7 @@ import type {
   Bindings,
   BindingValue,
   ColorTarget,
+  ComputeBatch,
   ComputePass,
   DepthTarget,
   DispatchSize,
@@ -143,6 +144,24 @@ export class RenderGraph {
     };
   }
 
+  computeBatch(pass: ComputeBatch): void {
+    const { shaders, pipelines, timer } = this.services;
+    const record = this.record(pass.name, shaders.program(pass.shader), {});
+    record.prepare = () => pipelines.prepareCompute(pass.shader);
+    record.execute = (commands) => {
+      const bound = pipelines.compute(pass.shader);
+      const encoder = commands.beginComputePass({ label: pass.name, timestampWrites: timer.next(pass.name) });
+      encoder.setPipeline(bound.pipeline);
+      encoder.setBindGroup(BindGroup.frame, pass.frameGroup ?? this.frameGroup);
+      pass.dispatch({
+        encoder,
+        layout: bound.groupLayouts[BindGroup.pass],
+        createGroup: (bindings) => this.createPassGroup(bound, bindings)!,
+      });
+      encoder.end();
+    };
+  }
+
   /** 用一个大三角形铺满目标。着色器里 include `engine/shaders/fullscreen.wgsl` 并写自己的片元入口。 */
   fullscreen(pass: FullscreenPass): void {
     const { shader, blend, ...rest } = pass;
@@ -252,10 +271,16 @@ export class RenderGraph {
   execute(encoder: GPUCommandEncoder): void {
     const { pool } = this.services;
     const { passes, lifetimes } = schedule(this.passes);
+    const starting = passes.map((): GraphResource[] => []);
+    const ending = passes.map((): GraphResource[] => []);
+    for (const [resource, { first, last }] of lifetimes) {
+      starting[first].push(resource);
+      ending[last].push(resource);
+    }
     passes.forEach((pass, index) => {
-      for (const [resource, { first }] of lifetimes) if (first === index) allocate(resource, pool);
+      for (const resource of starting[index]) allocate(resource, pool);
       pass.execute(encoder);
-      for (const [resource, { last }] of lifetimes) if (last === index) release(resource, pool);
+      for (const resource of ending[index]) release(resource, pool);
     });
   }
 
