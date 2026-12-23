@@ -23,6 +23,10 @@ export class Cutscenes {
     this.level = run.level;
   }
 
+  get isWeighing(): boolean {
+    return this.current === 'weigh';
+  }
+
   /** 门转开，人自己走出来。 */
   enter(): void {
     const { gate } = this.level;
@@ -35,7 +39,9 @@ export class Cutscenes {
     const { scale } = this.level;
     this.begin('weigh', scale.view, onDone);
     this.play(scale.entity, scale.clip);
-    const { world, spawn } = this.run;
+    const { world, spawn, body } = this.run;
+    body.place(scale.stand.position);
+    this.run.facing = (scale.stand.facing * Math.PI) / 180;
     spawn(
       {
         name: 'weighed_meat',

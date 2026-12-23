@@ -14,7 +14,17 @@ export function rotate(vector: Readonly<Vec3>, rotation: Readonly<Quat>, out?: V
 
 /** 世界方向换到 rotation 的局部。 */
 export function unrotate(vector: Readonly<Vec3>, rotation: Readonly<Quat>, out?: Vec3): Vec3 {
-  return vec3.transformQuat(vector as Vec3, quat.conjugate(rotation as Quat), out);
+  // 等于先把 rotation 取共轭再转；这里一步里要调几千次，省下那个中间量
+  const [x, y, z] = vector;
+  const [qx, qy, qz, qw] = rotation;
+  const crossX = qz * y - qy * z;
+  const crossY = qx * z - qz * x;
+  const crossZ = qy * x - qx * y;
+  const result = out ?? [0, 0, 0];
+  result[0] = x + 2 * (crossX * qw - qy * crossZ + qz * crossY);
+  result[1] = y + 2 * (crossY * qw - qz * crossX + qx * crossZ);
+  result[2] = z + 2 * (crossZ * qw - qx * crossY + qy * crossX);
+  return result;
 }
 
 export function yawRotation(yaw: number): Quat {

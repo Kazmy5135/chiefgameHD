@@ -65,6 +65,17 @@ export class Wounds {
   }
 
   private takeStrikes(time: number): void {
+    // 怪只在换状态时报，一出场就睡着、打着盹的没人说，替它们说一声
+    for (const { entity, kind: creature, state: name, position } of this.run.foes.newcomers.splice(0))
+      this.run.emit({
+        type: 'creature',
+        entity,
+        creature,
+        event: 'state',
+        name,
+        position: [...position],
+        strength: 1,
+      });
     const reports = creatureReports(this.run.world, this.seen);
     this.seen = time;
     for (const { entity, event } of reports) {

@@ -86,6 +86,7 @@ export class Renderer {
   private frameIndex = 0;
   private hasRehearsed = false;
   private previousViewProjection: Mat4 | undefined;
+  private previousExposure: number | undefined;
 
   constructor(
     gpu: Gpu,
@@ -127,6 +128,7 @@ export class Renderer {
     this.services.history.invalidate();
     this.sunShadows.reset();
     this.previousViewProjection = undefined;
+    this.previousExposure = undefined;
     this.frameIndex = 0;
   }
 
@@ -278,8 +280,10 @@ export class Renderer {
   ): FrameState {
     // EV100 的定义：亮度 1.2 × 2^EV 对应中间调上限
     const exposure = 1 / (1.2 * 2 ** (weather.state.exposure - exposureOffset));
+    const exposureChange = this.previousExposure === undefined ? 1 : exposure / this.previousExposure;
+    this.previousExposure = exposure;
     const { frameIndex } = this;
-    return { width, height, time, dt, exposure, frameIndex, weather: weather.state, levels };
+    return { width, height, time, dt, exposure, exposureChange, frameIndex, weather: weather.state, levels };
   }
 }
 

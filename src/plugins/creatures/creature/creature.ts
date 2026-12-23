@@ -6,7 +6,6 @@ import type { Actor, Peer } from '../behavior/situation.ts';
 import { type HitPlace, hitCenter, type Strike, Strikes } from '../combat/strikes.ts';
 import { type HitOutcome, type IncomingHit, Vitals } from '../combat/vitals.ts';
 import { SpringBank } from '../dynamics/springBank.ts';
-import { saturate } from '../math/scalar.ts';
 import { unrotate, vec3, type Vec3 } from '../math/vector.ts';
 import { BodySway, SWAY_CHANNELS } from '../modules/bodySway.ts';
 import { Bumpers } from '../modules/bumpers.ts';
@@ -22,9 +21,10 @@ import { Pose } from '../rig/pose.ts';
 import { Appendages } from './appendages.ts';
 import { confine } from './confine.ts';
 import { type CreatureDefinition, hangingDrop } from './definition.ts';
+import { type Emission, EmitterMix } from './emission.ts';
 import { createDriver, type DriverOptions } from './driver.ts';
 import { FLAT_GROUND } from './ground.ts';
-import { type AuthoredMove, type MoveIntent, Mover } from './mover.ts';
+import { authoredMove, type MoveIntent, Mover } from './mover.ts';
 import { sidestep } from './obstacles.ts';
 import type { SlotBoard } from './slots.ts';
 import { isNear, isSheltered, RAIN_THRESHOLD, type Surroundings, type Target } from './surroundings.ts';
@@ -42,6 +42,9 @@ const EYE_LEVEL = 0.85;
 const LEG_ROOM = 2;
 /** 没写 girth 的，身子占活动半径的几成：腿能跨、能收，只有身子会被挡住。 */
 const BODY_SHARE = 0.7;
+/** 没事这么久以后才算闲着，秒；水平走得比 STILL 慢算没挪，米/秒。 */
+const CALM_AFTER = 1;
+const STILL = 0.02;
 /** 离开雨以后每秒干掉几秒的量。 */
 const DRYING = 2;
 /** 动作发这个开头的信号就断掉那条肢体，演示断腕用。 */
@@ -76,10 +79,16 @@ export class Creature implements Actor {
   readonly girth: number;
   readonly ledge: number | undefined;
   readonly pose: Pose;
-  /** 上一步的姿态，画面在两步之间插值。 */
+  /** 这一次走完，隔几个固定步才走下一次，由模拟按离人多远来定。 */
+  pace = 1;
+  /** 走完这一次以后又过了几个固定步。 */
+  waited = 0;
+  /** 一共走过几次，没变就是姿态也没变。 */
+  steps = 0;
+  /** 上一次的姿态，画面在两次之间插值。 */
   readonly previousPose: Pose;
   /** 本步开着的特效和强度。 */
-  readonly emitters = new Map<string, number>();
+  readonly emitters: ReadonlyMap<string, number>;
   /** 腿够不着落点的最大误差，米；调参时应接近 0。 */
   legError = 0;
   readonly legs: Legs | undefined;
@@ -101,8 +110,7 @@ export class Creature implements Actor {
     Record<'forward' | 'side' | 'steer' | 'track' | 'tempo' | 'life', number>
   >;
   private readonly grips: readonly number[];
-  /** 强度跟着通道走的特效。 */
-  private readonly steady: readonly (readonly [emitter: string, channel: number])[];
+  private readonly emission: EmitterMix;
   private readonly scaldFactor: number;
   private driver: Driver;
   private state: StateConfig | undefined;
@@ -111,7 +119,8 @@ export class Creature implements Actor {
   /** 正抓着谁、抓在哪根骨头上。 */
   private grabbed: { readonly target: string; readonly bone: number } | undefined;
   private settled = false;
-  private isResting = false;
+  /** 连着多久没事了，秒。 */
+  private calmTime = 0;
   private ground = FLAT_GROUND;
 
   constructor(
@@ -152,9 +161,8 @@ export class Creature implements Actor {
       life: rig.channels.indexOf('life'),
     };
     this.grips = [...rig.legs.keys()].map((leg) => rig.channels.indexOf(`${leg}.grip`));
-    this.steady = Object.entries(config.emitters).flatMap(([name, { channel }]) =>
-      channel === undefined ? [] : [[name, rig.channels.indexOf(channel)] as const],
-    );
+    this.emission = new EmitterMix(config.emitters, rig.channels);
+    this.emitters = this.emission.strengths;
     this.scaldFactor = scaldFactor;
     this.driver = createDriver(definition.behavior, this, random, driving);
     this.meters = new Meters(config.meters, rig.channels, random.fork());
@@ -174,8 +182,9 @@ export class Creature implements Actor {
   }
 
   step({ world, slots, peers, pacing }: Company, dt: number): StepReport {
-    if (!this.isResting) this.previousPose.copyFrom(this.pose);
-    this.isResting = false;
+    this.previousPose.copyFrom(this.pose);
+    this.steps++;
+    this.waited = 0;
     this.ground = world.ground;
     this.sufferRain(world, dt);
     const senses = { world, slots, peers, pacing, signals: this.pending, damage: this.pendingDamage };
@@ -190,7 +199,9 @@ export class Creature implements Actor {
       this.pending.add(signal);
       if (signal === REVERSE) this.reverse();
       if (signal.startsWith(SEVER)) limbs.sever(this.appendages.rename(signal.slice(SEVER.length)));
-      if (signal.startsWith(SEVERED)) this.sever(signal.slice(SEVERED.length));
+      if (!signal.startsWith(SEVERED)) continue;
+      const limb = signal.slice(SEVERED.length);
+      this.appendages.sever(limb, limbs.cutOf(limb));
     }
     if (this.player.playCount !== playCount) this.strikes.reset();
 
@@ -207,13 +218,26 @@ export class Creature implements Actor {
       dt,
     );
     this.updateGrab(strikes, signals);
+    this.calmTime = this.isBusy(focus) ? 0 : this.calmTime + dt;
     return { footfalls, strikes, signals };
   }
 
-  /** 这一步不走，画面停在原处。 */
-  rest(): void {
-    if (!this.isResting) this.previousPose.copyFrom(this.pose);
-    this.isResting = true;
+  /** 这一步算坏了（出了无穷大或非数）：退回上一步的姿态，站回 position，身上带惯性的都重新摆。 */
+  rewind(position: Readonly<Vec3>, yaw: number): void {
+    this.pose.copyFrom(this.previousPose);
+    this.mover.rewind(position, yaw);
+    this.settled = false;
+  }
+
+  /** 好一会儿没盯着谁、没挪地方、没挨打，只在那儿喘气。 */
+  get isCalm(): boolean {
+    return this.calmTime > CALM_AFTER && this.pending.size === 0;
+  }
+
+  private isBusy(focus: Target | undefined): boolean {
+    const { mover, pending, grabbed, tags } = this;
+    const isMoving = mover.mode === 'leap' || vec3.length(mover.velocity) > STILL || this.emerging;
+    return isMoving || focus !== undefined || pending.size > 0 || !!grabbed || tags.includes('attack');
   }
 
   /** 挨一下。身体当场晃，状态反应由行为按信号决定。 */
@@ -286,10 +310,6 @@ export class Creature implements Actor {
     return place.drop ? this.ground.project(center).position : center;
   };
 
-  private sever(limb: string): void {
-    this.appendages.sever(limb, this.vitals.limbs.cutOf(limb));
-  }
-
   private updateGrab(strikes: readonly Strike[], signals: readonly string[]): void {
     for (const { target, kind, hold, evaded } of strikes) {
       if (evaded) continue;
@@ -311,24 +331,13 @@ export class Creature implements Actor {
     if (this.vitals.drain(scald * world.rain * dt)) this.pending.add('dead');
   }
 
-  private authoredMove(): AuthoredMove {
-    const { channel, values } = this;
-    const tempo = values[channel.tempo];
-    return {
-      forward: values[channel.forward] * tempo,
-      side: values[channel.side] * tempo,
-      steer: values[channel.steer],
-      track: values[channel.track],
-    };
-  }
-
   /** 身子挪一步，柱子、墙和台沿挡得住它。 */
   private travel(intent: MoveIntent, world: Surroundings, focus: Target | undefined, dt: number): void {
     const { mover, girth } = this;
     const from = [...mover.position];
     const walked = mover.mode === 'walk';
     const footing = this.legs?.footing(mover, this.values, world.ground, dt);
-    mover.update(intent, this.authoredMove(), { ground: world.ground, footing }, dt);
+    mover.update(intent, authoredMove(this.values, this.channel), { ground: world.ground, footing }, dt);
     if (mover.mode !== 'walk') return;
     const { feelers } = this.definition.config;
     const speed = vec3.length(mover.velocity);
@@ -392,16 +401,11 @@ export class Creature implements Actor {
   }
 
   private updateEmitters(): void {
-    this.emitters.clear();
-    const active = [
-      ...Object.entries(this.state?.emit ?? {}),
-      ...this.meters.emissions(),
-      ...this.steady.map(([name, channel]) => [name, saturate(this.values[channel])] as const),
-      ...this.player.activeEmitters(this.values).map(({ emitter, strength }) => [emitter, strength] as const),
-    ];
-    for (const [written, strength] of active) {
-      const name = this.appendages.rename(written);
-      this.emitters.set(name, Math.max(strength, this.emitters.get(name) ?? 0));
-    }
+    const { state, meters, player, values, appendages } = this;
+    const active = player
+      .activeEmitters(values)
+      .map(({ emitter, strength }): Emission => [emitter, strength]);
+    const sources = [...Object.entries(state?.emit ?? {}), ...meters.emissions(), ...active];
+    this.emission.update(sources, values, (name) => appendages.rename(name));
   }
 }

@@ -256,6 +256,14 @@ CARVE = {"leg": (0.0042, leg_big, leg_fine), "sleeve": (0.0038, sleeve_big, slee
          "strap": (0.0035, None, strap_fine), "collar": (0.0035, None, collar_fine), "shirt": (0.006, None, shirt_fine), "chest_skin": (0.0040, None, skin_fine)}
 
 
+def tuck_shirt(parts):
+    """背心盖住的衬衫往里收 16 毫米，袖窿和领口边上留 2 厘米过渡。远处几级减面以后两层不会互相穿。"""
+    for q in ("lo", "hi"):
+        for i, (m, V, F, uv) in enumerate(parts["shirt"][q][2]):
+            a, f = vest_edges(V); d = 0.016 * sstep(0.0, 0.020, np.minimum(a, f)); n = V * [1 / 0.27 ** 2, 0, 1 / 0.17 ** 2]; n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9
+            parts["shirt"][q][2][i] = (m, V - n * d[:, None] - np.outer(d * sstep(1.52, 1.60, V[:, 1]), [0, 1, 0]), F, uv)
+
+
 def lay_collar(parts):
     """领面搭在背心上面：陷进背心的地方顶出来，里面离 5 毫米，外面离 9.5 毫米。"""
     _, V, F, _ = parts["vest"]["hi"][2][0]; N = _soft.vertex_normals(V, F); out = (N * V * [3.3, 0.6, 5.0]).sum(1) > 0; V, N = V[out], N[out]; t = cKDTree(V)
@@ -284,7 +292,7 @@ def prepare(parts):
         parts[n]["hi"][2][:] = [(m, V, F, np.zeros((len(V), 2))) for m, V, F, _ in _soft.sculpt_cached("barto", n, parts[n]["hi"][2], h, fine)]
         if big:
             emboss(parts[n], big, 1.0)
-    lay_collar(parts)
+    tuck_shirt(parts); lay_collar(parts)
 
 
 # ===== 遮罩 =====

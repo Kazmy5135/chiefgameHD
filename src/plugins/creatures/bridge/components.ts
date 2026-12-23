@@ -112,6 +112,8 @@ export const Hunter = defineComponent(
 export interface CreatureBody {
   readonly creature: SimulatedCreature;
   readonly rendered: Pose;
+  /** rendered 正好是怪第几次走完的样子；还在插值的是 -1。 */
+  drawnStep: number;
   /** 特效名 → 挂在身上的子实体。 */
   readonly emitters: ReadonlyMap<string, Entity>;
   readonly retargets: ReadonlyMap<ModelAsset, Retarget>;

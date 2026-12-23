@@ -33,6 +33,8 @@ struct Frame {
   lowestGround: f32,
   // 这一帧画面整体挪了多少，像素，向右向下为正
   jitter: vec2f,
+  // 这一帧的曝光是上一帧的几倍；上一帧存下的、乘过曝光的颜色要先乘它。刚切过镜头时是 1
+  exposureChange: f32,
 }
 
 @group(0) @binding(0) var<uniform> frame: Frame;

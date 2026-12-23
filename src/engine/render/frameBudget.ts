@@ -24,8 +24,10 @@ export const THRIFT_LADDER: readonly Thrift[] = [
 /** 60 帧，留一点余量给显示器的误差。 */
 const TARGET_MS = 1000 / 60;
 const SLOW_MS = TARGET_MS * 1.1;
-/** 显卡占到一帧的这么多，才算是它拖慢的；不到就是主线程慢，省画质没有用。 */
+/** 显卡自己就要画满目标的这么多，而且占到实际一帧的这么多，才算是它拖慢的；不然是主线程慢，省画质没有用。 */
 const GPU_BUSY = 0.8;
+/** 主线程慢时显卡会自动降频，单看它画多久会冤枉它，所以还要和实际一帧比。 */
+const GPU_SHARE = 0.7;
 /** 显卡只用到一帧的这么多，退回好一级也撑得住。 */
 const GPU_RELAXED = 0.65;
 /** 连着慢这么久才降，偶尔一顿不算。 */
@@ -55,7 +57,8 @@ export class FrameBudget {
     const interval = Math.min(sinceLast, LONGEST_INTERVAL_MS);
     this.interval += (interval - this.interval) * SMOOTHING;
     const seconds = interval / 1000;
-    const isSlow = this.interval > SLOW_MS && (gpu === undefined || gpu > TARGET_MS * GPU_BUSY);
+    const gpuLimit = Math.max(TARGET_MS * GPU_BUSY, this.interval * GPU_SHARE);
+    const isSlow = this.interval > SLOW_MS && (gpu === undefined || gpu > gpuLimit);
     const isRelaxed = this.interval < SLOW_MS && gpu !== undefined && gpu < TARGET_MS * GPU_RELAXED;
     this.slowFor = isSlow ? this.slowFor + seconds : 0;
     this.relaxedFor = isRelaxed ? this.relaxedFor + seconds : 0;

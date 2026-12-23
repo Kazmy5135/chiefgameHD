@@ -50,6 +50,20 @@ export interface AuthoredMove {
   readonly track: number;
 }
 
+/** 从各通道此刻的值里取出整体移动；channel 是各通道的编号。 */
+export function authoredMove(
+  values: ArrayLike<number>,
+  channel: Readonly<Record<keyof AuthoredMove | 'tempo', number>>,
+): AuthoredMove {
+  const tempo = values[channel.tempo];
+  return {
+    forward: values[channel.forward] * tempo,
+    side: values[channel.side] * tempo,
+    steer: values[channel.steer],
+    track: values[channel.track],
+  };
+}
+
 interface Leap {
   readonly from: Vec3;
   readonly fromRotation: Quat;
@@ -105,6 +119,11 @@ export class Mover implements RootMotion {
     return this.leap ? 'leap' : this.slot ? 'attached' : 'walk';
   }
 
+  /** 待在哪只怪身上。 */
+  get host(): number | undefined {
+    return this.slot?.host;
+  }
+
   /** 正吊在位置下面，不是踩着、嵌着、趴着。 */
   get hung(): boolean {
     return this.drop > 0 && this.slot !== undefined && !this.slot.perch;
@@ -148,6 +167,19 @@ export class Mover implements RootMotion {
     this.winding = undefined;
     vec3.zero(this.walk);
     this.climb = 0;
+  }
+
+  /** 算坏了，退回还好着的时候：站回那里，不留速度；挂着的还挂着。 */
+  rewind(position: Readonly<Vec3>, yaw: number): void {
+    const { slot } = this;
+    this.place(position, yaw);
+    this.slot = slot;
+    this.slid = 0;
+    this.winding = slot && this.windInto(slot);
+    this.hanging = undefined;
+    vec3.zero(this.velocity);
+    this.yawRate = 0;
+    this.teleports++;
   }
 
   /** 直接挂上去，出场时用。 */
@@ -247,11 +279,13 @@ export class Mover implements RootMotion {
     vec3.zero(this.walk);
   }
 
-  /** 临界阻尼：起得慢、停得稳。 */
+  /** 临界阻尼：起得慢、停得稳。直接用解出来的式子，远处的怪一步顶八步也不会越跳越高。 */
   private rise(height: number, dt: number): void {
-    const pull = (height - this.position[1]) * CLIMB_RATE ** 2 - 2 * CLIMB_RATE * this.climb;
-    this.climb += pull * dt;
-    this.position[1] += this.climb * dt;
+    const keep = Math.exp(-CLIMB_RATE * dt);
+    const offset = this.position[1] - height;
+    const slope = this.climb + CLIMB_RATE * offset;
+    this.position[1] = height + (offset + slope * dt) * keep;
+    this.climb = (this.climb - CLIMB_RATE * slope * dt) * keep;
   }
 
   private heading(velocity: Vec3): Vec3 {

@@ -20,6 +20,7 @@ interface Offer {
   readonly seconds?: number;
   /** 同一件事的记号，换了就从头来。 */
   readonly key: unknown;
+  /** 手上在干什么活；只是按住、不动手的没有。 */
   readonly work?: WorkState['kind'];
   finish(): void;
 }
@@ -76,8 +77,10 @@ export class Interactions {
     if (offer.verb === 'wind') this.boss.tighten();
     const before = this.held;
     this.held = Math.min(seconds, this.held + dt);
-    this.run.facing = yawTo(body.position, offer.position);
-    this.work = { kind: offer.work!, progress: this.held / seconds, grip: offer.position };
+    if (offer.work) {
+      this.run.facing = yawTo(body.position, offer.position);
+      this.work = { kind: offer.work, progress: this.held / seconds, grip: offer.position };
+    }
     const isDone = this.held >= seconds;
     if (
       offer.verb === 'carve' &&
@@ -106,8 +109,11 @@ export class Interactions {
     const { level, body } = this.run;
     const { carried, packed } = this.cargo;
     const [x, , z] = body.position;
-    if ((!carried && packed.length === 0) || !isInZone(level.zones[level.settleAt], x, z)) return undefined;
-    return { verb: 'settle', position: [...body.position], key: 'settle', finish: this.settle };
+    const { inside, wants, leaveSeconds } = level.settle;
+    if ((!carried && packed.length === 0) || !isInZone(level.zones[inside], x, z)) return undefined;
+    const offer = { position: [...body.position] as Position, finish: this.settle };
+    if (carried?.kind === wants) return { ...offer, verb: 'settle', key: 'settle' };
+    return { ...offer, verb: 'leave', key: 'leave', seconds: leaveSeconds };
   }
 
   private offerWind(): Offer | undefined {

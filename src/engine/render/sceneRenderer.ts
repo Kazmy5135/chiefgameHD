@@ -5,7 +5,7 @@ import type { RasterContext } from '../graph/index.ts';
 import type { Entity, World } from '../ecs/world.ts';
 import { DrawState } from './drawState.ts';
 import type { SceneDrawer, SceneDrawOptions, ScenePass } from './feature.ts';
-import { extractInstances, type Batch, type InstanceList } from './instances.ts';
+import { InstanceExtractor, type Batch, type InstanceList } from './instances.ts';
 import type { Material } from './materials/materialLibrary.ts';
 import { STANDARD_MODEL } from './materials/materialModels.ts';
 import { DEPTH_VERTEX_LAYOUT, MESH_VERTEX_LAYOUT } from './meshBuffers.ts';
@@ -51,6 +51,7 @@ export class SceneRenderer implements SceneDrawer {
   private readonly visible = new Uint32Array(MAX_VISIBLE);
   private readonly visibleBuffer: GPUBuffer;
   private visibleCount = 0;
+  private readonly extractor = new InstanceExtractor();
   private list: InstanceList = NOTHING;
   /** list 里的批次按用途分好，各个视角直接取。 */
   private sorted = sortByUse(NOTHING.batches);
@@ -85,9 +86,9 @@ export class SceneRenderer implements SceneDrawer {
   prepare(world: World): void {
     this.visibleCount = 0;
     this.drawGroups.clear();
-    const { still } = this.list;
-    this.list = extractInstances(world);
-    this.sorted = sortByUse(this.list.batches);
+    const { still, batches } = this.list;
+    this.list = this.extractor.extract(world);
+    if (this.list.batches !== batches) this.sorted = sortByUse(this.list.batches);
     if (!isSameList(still, this.list.still)) this.version++;
     const { byteLength } = this.list.data;
     if (byteLength > 0 && (this.instanceBuffer?.size ?? 0) < byteLength) {
@@ -149,6 +150,7 @@ export class SceneRenderer implements SceneDrawer {
     const state = new DrawState(encoder);
     for (const batch of batches) {
       const { mesh, material, skinned } = batch.primitive;
+      const { positions, attributes, indices } = mesh.buffers;
       if (isRehearsal) {
         setPipeline(this.pipelineFor(material, pass));
         continue;
@@ -157,16 +159,16 @@ export class SceneRenderer implements SceneDrawer {
       if (range.count === 0) continue;
       const { groupLayouts } = setPipeline(this.pipelineFor(material, pass));
       state.setGroup(BindGroup.draw, this.drawGroup(groupLayouts[BindGroup.draw]));
-      state.setVertices(0, skinned ? skinned.positions[skinned.current] : mesh.positions);
+      state.setVertices(0, skinned ? skinned.positions[skinned.current] : positions);
       if (pass !== 'depth' || material.shapesDepth) {
         state.setGroup(BindGroup.material, material.bindGroup);
-        state.setVertices(1, skinned?.attributes ?? mesh.attributes);
-        state.setVertices(2, skinned ? skinned.positions[1 - skinned.current] : mesh.positions);
-        state.setVertices(3, mesh.positions);
-        state.setVertices(4, mesh.attributes);
+        state.setVertices(1, skinned?.attributes ?? attributes);
+        state.setVertices(2, skinned ? skinned.positions[1 - skinned.current] : positions);
+        state.setVertices(3, positions);
+        state.setVertices(4, attributes);
       }
-      state.setIndices(mesh.indices);
-      encoder.drawIndexed(mesh.indexCount, range.count, 0, 0, range.first);
+      state.setIndices(indices);
+      encoder.drawIndexed(mesh.indexCount, range.count, mesh.firstIndex, mesh.baseVertex, range.first);
     }
   }
 

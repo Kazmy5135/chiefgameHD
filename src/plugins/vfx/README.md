@@ -36,10 +36,10 @@
 | 怪物，开着就一直喷 | `ink_jet` 旧王喷墨 · `coal_spit` 炉口的火 · `hot_ash` 漏热灰 · `embers` 火炭 · `valve_blast` 六阀齐喷 · `whistle_steam` 汽笛 · `steam_jet` `crab_vent` `steam_leak` 由大到小的漏汽 · `crab_shell_steam` 开壳 · `stoker_steam` `kettle_steam` `creature_scald` `nerve_steam` 身上冒的汽 · `death_gas` `death_gas_small` 死后跑的气 · `stoker_smoke` 黑烟 |
 | 怪物，水、血、灰 | `water_jet` `water_leak` `water_dump` `gutter_spill` 喷、漏、泼、淌的水 · `hot_drool` `rust_water` 口水、锈水 · `lamp_pour` `lamp_drip` `lamp_splash` 灯油 · `stump_bleed` 断口的血 · `roof_dust` `ceiling_dust` `rust_dust` `arch_shake` 抖下来的灰 |
 | 怪物，砸和裂 | `ground_hit` `ground_hit_large` `body_splash` 砸地、整个摔下来，跟着脚下的材质和干湿变 · `frost_crack` `frost_crack_large` 结霜、冷缩开裂，大的盖得住一整只桶 · `seam_glow` `lamp_glow` `stoker_glow` 缝里透的光 |
-| 玩法：打中 | `hit_iron` 火星和漆皮 · `hit_horn` 碎屑 · `hit_flesh` 血沫和水珠，各有大一号的 `_heavy` · `hit_wood` `hit_stone` 打在场景上 · `hammer_slam` 蓄力砸地的一圈 · `hammer_tap` 轻的 |
+| 玩法：打中 | `hit_iron` 火星和漆皮 · `hit_horn` 碎屑 · `hit_flesh` 血沫和水珠，各有大一号的 `_heavy` · `hit_wood` `hit_stone` 打在场景上 · `hammer_slam` 蓄力砸地的一圈 · `hammer_tap` 轻的 · `hammer_vent` 锤头蓄满喷的一口汽，挂 socket_steam |
 | 玩法：钩链和肉 | `chain_shake` 链子绷直抖水，沿 +Y 长 1 米，按链长拉长 · `drag_scrape` 拖着走的刮痕和水花 · `limb_cut` 割断的断面 · `carried_drip` 扛着走一路滴 |
-| 玩法：人 | `soak_steam` 淋雨冒汽 · `step_splash` 脚步 · `wade_splash` 蹚水 · `roll_splash` 翻滚 · `plunge` 掉进水里 |
-| 旧王的神经冠 | `crown_soften` 淋软的那一下 · `crown_soft` 软着的时候一直开 |
+| 玩法：人 | `soak_steam` 淋雨冒汽 · `step_splash` 湿地上的脚步 · `wade_splash` 蹚水 · `roll_splash` 干地和湿地上翻滚；踩水、水里翻滚、落水的水花在 water-rain |
+| 旧王的神经冠 | `crown_soften` 淋软的那一下 · `crown_soft` 软着的时候一直开 · `grip_dust` 支撑腕从拱上打滑漏的灰和石渣，快断时 rate 开到 3 |
 | 触发一次，实体放在水面高度 | `ink_slick` 墨在水里化开 · `blood_slick` 血 |
 
 ## 玩法里的特效

@@ -58,6 +58,25 @@ export const SCRIPTS: Readonly<Record<string, Script>> = {
     from: 0.35,
     seconds: 2.6,
   },
+  swing_2: {
+    cues: [
+      { at: 0.3, action: 'swing_1' },
+      { at: 0.85, action: 'swing_2' },
+    ],
+    from: 0.85,
+    seconds: 1.15,
+  },
+  // 跑着出锤：锤已经在肩上，直接抡
+  run_swing: {
+    cues: [
+      { at: 0.2, walk: [0, 4.8] },
+      { at: 1.5, action: 'swing_1' },
+      { at: 1.6, walk: [0, 1.5] },
+      { at: 2.45, walk: [0, 0] },
+    ],
+    from: 1.45,
+    seconds: 1.4,
+  },
   walk_throw: {
     cues: [
       { at: 0.2, walk: [0, 3] },

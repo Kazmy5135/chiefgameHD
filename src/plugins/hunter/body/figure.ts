@@ -33,6 +33,11 @@ const CLIMB_RATE = 13;
 /** 离得比这还远就是传送（重来、换段），直接站过去，米。 */
 const TELEPORT = 2.5;
 
+/** 脚下的地。台沿外面脚当成平着伸出去，不去够；铁链按 open，没有东西托着就往下掉。 */
+export interface Footing extends Ground {
+  readonly open?: Ground;
+}
+
 /** 猎手的身子：读人物状态，出骨架姿态。不碰引擎，也不改状态。接引擎的在 bridge/。 */
 export class Figure {
   readonly definition: HunterDefinition;
@@ -102,7 +107,7 @@ export class Figure {
     this.recoil.hit(unrotate(force, yawRotation(this.yaw)), '');
   }
 
-  step(state: HunterState, ground: Ground, dt: number): Footfall[] {
+  step(state: HunterState, ground: Footing, dt: number): Footfall[] {
     const { pose, legs, springs } = this;
     this.previousPose.copyFrom(pose);
     if (vec3.distance(pose.originPosition, state.position as Vec3) > TELEPORT) this.settled = false;
@@ -169,7 +174,7 @@ export class Figure {
     return goal;
   }
 
-  private assemble(state: HunterState, root: StrideRoot, ground: Ground, dt: number): void {
+  private assemble(state: HunterState, root: StrideRoot, ground: Footing, dt: number): void {
     const { pose, hands } = this;
     const { rig } = this.definition;
     const { values } = this;
@@ -189,7 +194,7 @@ export class Figure {
       if (this.settled) flap.update(pose, undefined, dt);
       else flap.reset(pose);
     }
-    this.trail.update(pose, ground, dt);
+    this.trail.update(pose, ground.open ?? ground, dt);
     pose.updateWorld();
   }
 }

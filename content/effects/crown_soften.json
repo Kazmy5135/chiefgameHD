@@ -22,8 +22,8 @@
           }
         ],
         "life": [1.2, 2.8],
-        "speed": [1.6, 4.2],
-        "spread": 55,
+        "speed": [0.8, 2.6],
+        "spread": 180,
         "prewarm": false
       },
       "motion": {

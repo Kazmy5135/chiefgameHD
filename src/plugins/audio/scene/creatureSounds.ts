@@ -11,6 +11,8 @@ interface Throat {
   cries: Playing[];
   /** 还没轮到响的，换了状态就作废。 */
   waiting: Playing[];
+  /** 这个状态里该一直响的，和正在响的那一声。 */
+  loopCue: string | undefined;
   loop: Playing | undefined;
 }
 
@@ -45,8 +47,7 @@ export class CreatureSounds {
     throat.loop?.stop(0.25);
     throat.loop = undefined;
     this.cry(throat, voice.states[name], position);
-    const loop = voice.loops[name];
-    if (loop) throat.loop = this.voices.play(loop, { position: raised(position, voice.height) });
+    throat.loopCue = voice.loops[name];
   }
 
   /** 每帧：声音跟着怪走；怪没了，声音也收掉。 */
@@ -60,12 +61,20 @@ export class CreatureSounds {
       throat.cries = throat.cries.filter(({ isOver }) => !isOver);
       const mouth = raised(position, throat.height);
       for (const playing of throat.cries) playing.move(mouth);
-      throat.loop?.move(mouth);
+      this.keepLooping(throat, mouth);
     }
   }
 
   stop(): void {
     for (const [entity, throat] of this.throats) this.hush(entity, throat);
+  }
+
+  /** 走近了才起，挤掉了等有空再起。 */
+  private keepLooping(throat: Throat, mouth: ArrayLike<number>): void {
+    const { loop, loopCue } = throat;
+    if (loop && !loop.isOver) loop.move(mouth);
+    else if (loopCue && this.voices.fits(loopCue, mouth))
+      throat.loop = this.voices.play(loopCue, { position: mouth });
   }
 
   private cry(throat: Throat, list: CueList | undefined, at: ArrayLike<number>): void {
@@ -80,7 +89,7 @@ export class CreatureSounds {
   private throatOf(entity: Entity, { height }: CreatureVoice): Throat {
     const known = this.throats.get(entity);
     if (known) return known;
-    const throat: Throat = { height, cries: [], waiting: [], loop: undefined };
+    const throat: Throat = { height, cries: [], waiting: [], loopCue: undefined, loop: undefined };
     this.throats.set(entity, throat);
     return throat;
   }
