@@ -503,10 +503,10 @@
       }
     },
     {
-      "name": "worm_belly_high",
+      "name": "worm_dome_side",
       "prefab": "prefabs/creatures/pipe_worm",
       "components": {
-        "Transform": { "position": [12.07, 1.65, -28.11] },
+        "Transform": { "position": [-8.2, 1, -16] },
         "Creature": { "slot": "pipe_exit" }
       }
     },

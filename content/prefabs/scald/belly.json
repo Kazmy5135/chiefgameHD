@@ -108,6 +108,27 @@
       }
     },
     {
+      "name": "wall_left",
+      "components": {
+        "Transform": { "position": [-4.1, 2.5, -0.75] },
+        "Solid": { "size": [0.3, 4.2, 12.5] }
+      }
+    },
+    {
+      "name": "wall_right",
+      "components": {
+        "Transform": { "position": [4.1, 2.5, 0] },
+        "Solid": { "size": [0.3, 4.2, 14] }
+      }
+    },
+    {
+      "name": "wall_end",
+      "components": {
+        "Transform": { "position": [0, 2.5, -7.1] },
+        "Solid": { "size": [8, 4.2, 0.3] }
+      }
+    },
+    {
       "name": "catwalk",
       "components": {
         "Transform": { "position": [-1.7, 0.23, -1.2] },

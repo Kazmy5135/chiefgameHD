@@ -211,6 +211,34 @@
       }
     },
     {
+      "name": "drum_wall_0",
+      "components": {
+        "Transform": { "position": [0, 2.3, 0] },
+        "Solid": { "size": [6.65, 4.6, 2.76] }
+      }
+    },
+    {
+      "name": "drum_wall_1",
+      "components": {
+        "Transform": { "position": [0, 2.3, 0], "rotation": [0, 45, 0] },
+        "Solid": { "size": [6.65, 4.6, 2.76] }
+      }
+    },
+    {
+      "name": "drum_wall_2",
+      "components": {
+        "Transform": { "position": [0, 2.3, 0], "rotation": [0, 90, 0] },
+        "Solid": { "size": [6.65, 4.6, 2.76] }
+      }
+    },
+    {
+      "name": "drum_wall_3",
+      "components": {
+        "Transform": { "position": [0, 2.3, 0], "rotation": [0, 135, 0] },
+        "Solid": { "size": [6.65, 4.6, 2.76] }
+      }
+    },
+    {
       "name": "leg_0",
       "components": {
         "Transform": { "position": [8.281, 1.5, 2.126], "rotation": [0, -14.4, 0] },
