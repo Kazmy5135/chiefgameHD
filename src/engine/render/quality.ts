@@ -57,7 +57,7 @@ export const ENGINE_QUALITY: PerTier<EngineQuality> = {
     shadowSamples: 12,
     localShadowSize: 512,
     localShadowLayers: 24,
-    skyMapSize: 1536,
+    skyMapSize: 1280,
     maxTextureSize: 2048,
     textureBudget: 1024,
     warmupFrames: 32,

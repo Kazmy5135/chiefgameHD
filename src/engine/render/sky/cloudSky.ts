@@ -1,12 +1,15 @@
+import { FIXED_STEP } from '../../core/clock.ts';
 import type { UniformValues } from '../../gpu/structLayout.ts';
 import type { GraphTexture, RenderGraph } from '../../graph/index.ts';
 import type { FrameContext } from '../feature.ts';
 import { cloudLayerAt, driftedBy } from './cloudLayer.ts';
 
 const FORMAT: GPUTextureFormat = 'rg11b10ufloat';
-/** 一张贴图分成 8×8 块，每帧画一块，64 帧画完一轮。 */
-const TILES_PER_SIDE = 8;
-const TILE_COUNT = TILES_PER_SIDE ** 2;
+/** 每帧横着隔 16 个、竖着隔 8 个像素画一个，128 帧画完一轮。隔着画，每帧里云多云少都差不多，耗时才平稳。 */
+const STRIDE = [16, 8] as const;
+const ROUND_FRAMES = STRIDE[0] * STRIDE[1];
+/** 一轮画完、再完全显出来要两轮。云按那一刻的天气画，看起来就不滞后。 */
+const LEAD_SECONDS = 2 * ROUND_FRAMES * FIXED_STEP;
 const WORKGROUP = 8;
 const NOISE_SIZE = 128;
 /** 最糊的一级还剩多少像素宽：每个像素约 7 度，只看得出哪边亮。 */
@@ -19,7 +22,7 @@ interface SkyMap {
 }
 
 /**
- * 云层天空。云变得慢，不必每帧全算：分块画进一张贴图，画完一轮就顶替旧的；
+ * 云层天空。云变得慢，不必每帧全算：分很多帧画进一张贴图，画完一轮就顶替旧的；
  * 新旧两张慢慢过渡，并按风把它们推到现在的位置，看起来一直在连续地动。
  * 背景、倒影、全局光照都读这张贴图，见 engine/shaders/sky.wgsl。
  */
@@ -32,7 +35,8 @@ export class CloudSky {
   private next: SkyMap;
   /** 正在画的这一轮用的云层参数。 */
   private layer: UniformValues = {};
-  private tile = 0;
+  /** 这一轮画到第几帧。 */
+  private progress = 0;
   private isNoiseBaked = false;
 
   constructor(device: GPUDevice, size: number) {
@@ -72,17 +76,18 @@ export class CloudSky {
     // 切镜头、跳时刻后旧图都作废，两张都一次画完
     if (frameIndex === 0) {
       this.layer = cloudLayerAt(weather, time);
-      this.tile = 0;
+      this.progress = 0;
       for (const map of [this.previous, this.current]) {
         map.time = time;
-        this.draw(graph, targets.get(map)!, noise, [0, 0], this.size);
+        this.draw(graph, targets.get(map)!, noise, [1, 1], [0, 0]);
         this.buildMips(graph, targets.get(map)!);
       }
     }
-    this.drawNextTile(graph, targets.get(this.next)!, noise, () => {
-      this.layer = cloudLayerAt(weather, time);
-      this.next.time = time;
-    });
+    if (this.progress === 0) {
+      this.next.time = time + LEAD_SECONDS;
+      this.layer = cloudLayerAt(weather, this.next.time);
+    }
+    this.drawNextPart(graph, targets.get(this.next)!, noise);
 
     const { clouds, state } = weather;
     graph.shared.skyMap = targets.get(this.current)!;
@@ -91,42 +96,40 @@ export class CloudSky {
       drift: driftedBy(clouds.drift, time - this.current.time),
       previousDrift: driftedBy(clouds.drift, time - this.previous.time),
       height: state.cloudBase + clouds.thickness / 2,
-      weight: this.tile / TILE_COUNT,
+      weight: this.progress / ROUND_FRAMES,
       blurredLevel: this.mipCount - 1,
       lighting: clouds.brightness.lighting,
     };
   }
 
-  private drawNextTile(
-    graph: RenderGraph,
-    target: GraphTexture,
-    noise: GraphTexture,
-    startRound: () => void,
-  ): void {
-    if (this.tile === 0) startRound();
-    const side = this.size / TILES_PER_SIDE;
-    const offset = [(this.tile % TILES_PER_SIDE) * side, Math.floor(this.tile / TILES_PER_SIDE) * side];
-    this.draw(graph, target, noise, offset, side);
-    this.tile++;
-    if (this.tile < TILE_COUNT) return;
+  private drawNextPart(graph: RenderGraph, target: GraphTexture, noise: GraphTexture): void {
+    const offset = [this.progress % STRIDE[0], Math.floor(this.progress / STRIDE[0])];
+    this.draw(graph, target, noise, STRIDE, offset);
+    this.progress++;
+    if (this.progress < ROUND_FRAMES) return;
     this.buildMips(graph, target);
     [this.previous, this.current, this.next] = [this.current, this.next, this.previous];
-    this.tile = 0;
+    this.progress = 0;
   }
 
   private draw(
     graph: RenderGraph,
     target: GraphTexture,
     cloudNoise: GraphTexture,
+    stride: readonly [number, number],
     offset: readonly number[],
-    side: number,
   ): void {
-    const groups = Math.ceil(side / WORKGROUP);
+    const [x, y] = stride.map((step) => Math.ceil(this.size / step / WORKGROUP));
     graph.compute({
       name: 'sky.clouds',
       shader: { path: 'engine/render/shaders/sky/render_clouds.wgsl' },
-      bindings: { layer: this.layer, cloudNoise, tile: { offset }, output: target.view({ mip: 0 }) },
-      dispatch: { groups: [groups, groups, 1] },
+      bindings: {
+        layer: this.layer,
+        cloudNoise,
+        lattice: { stride, offset },
+        output: target.view({ mip: 0 }),
+      },
+      dispatch: { groups: [x, y, 1] },
     });
   }
 
