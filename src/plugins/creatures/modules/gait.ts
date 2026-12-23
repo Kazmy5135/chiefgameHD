@@ -115,14 +115,17 @@ export class Gait {
     this.startSwing(foot, this.config.period[0] * 0.25);
   }
 
-  update(root: RootMotion, spread: number, ground: Ground, dt: number): Footfall[] {
+  /** locked 时不再起脚，已经在迈的照常落下。 */
+  update(root: RootMotion, spread: number, ground: Ground, dt: number, locked = false): Footfall[] {
     const speed = Math.hypot(root.velocity[0], root.velocity[2]) + Math.abs(root.yawRate) * this.radius;
     const effort = saturate(speed / this.config.topSpeed);
-    const period = lerp(...this.config.period, effort);
+    const { stride = Infinity } = this.config;
+    const period = Math.min(lerp(...this.config.period, effort), stride / speed);
     const duty = lerp(...this.config.duty, effort);
     const moving = speed > MOVING_SPEED;
-    if (moving) {
-      this.phase = (this.phase + dt / period) % 1;
+    if (moving) this.phase = (this.phase + dt / period) % 1;
+    if (locked) for (const foot of this.feet) foot.unloading = 0;
+    else if (moving) {
       this.startScheduled(root, spread, ground, period, duty);
     } else {
       this.startSettling(root, spread, ground, dt);

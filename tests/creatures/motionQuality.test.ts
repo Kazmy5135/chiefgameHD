@@ -11,6 +11,7 @@ const WALKERS = [
   'stoker',
   'false_eaves',
   'rain_catcher',
+  'old_boiler',
   'roof_lamp',
   'pipe_worm',
 ];

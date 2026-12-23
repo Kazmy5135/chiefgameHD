@@ -1,6 +1,6 @@
 import { mirrorName } from '../rig/mirror.ts';
 import type { Rig } from '../rig/rig.ts';
-import type { MotionConfig, MotionsConfig } from './motionSchema.ts';
+import type { Gate, MotionConfig, MotionsConfig } from './motionSchema.ts';
 import { type Key, Track } from './track.ts';
 
 /** 编译好的动作：每个通道一条曲线，通道已换成下标。 */
@@ -84,6 +84,8 @@ function closeEnds(keys: readonly Key[], start: number, { duration, loop }: Moti
 
 function mirrorMotion(config: MotionConfig, rig: Rig): MotionConfig {
   const flip = ([x, y, z]: readonly [number, number, number]): [number, number, number] => [-x, y, z];
+  const flipGate = (gate: Gate | undefined): Gate | undefined =>
+    gate && { ...gate, channel: mirrorName(gate.channel) };
   return {
     ...config,
     keys: config.keys.map((key) => ({
@@ -98,14 +100,24 @@ function mirrorMotion(config: MotionConfig, rig: Rig): MotionConfig {
     stagger: Object.fromEntries(
       Object.entries(config.stagger).map(([name, value]) => [mirrorName(name), value]),
     ),
-    hits: config.hits.map((hit) => ({ ...hit, bone: mirrorName(hit.bone), offset: flip(hit.offset) })),
+    hits: config.hits.map((hit) => ({
+      ...hit,
+      gate: flipGate(hit.gate),
+      bone: mirrorName(hit.bone),
+      offset: flip(hit.offset),
+    })),
     warnings: config.warnings.map((warning) => ({
       ...warning,
+      gate: flipGate(warning.gate),
       bone: warning.bone && mirrorName(warning.bone),
       tentacle: warning.tentacle && mirrorName(warning.tentacle),
       offset: flip(warning.offset),
       end: warning.end && flip(warning.end),
     })),
-    emit: config.emit.map((emission) => ({ ...emission, emitter: mirrorName(emission.emitter) })),
+    emit: config.emit.map((emission) => ({
+      ...emission,
+      gate: flipGate(emission.gate),
+      emitter: mirrorName(emission.emitter),
+    })),
   };
 }

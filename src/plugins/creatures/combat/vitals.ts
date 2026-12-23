@@ -13,6 +13,8 @@ const hurtbox = z.strictObject({
   offset: triple.default([0, 0, 0]),
   radius: z.number().positive(),
   multiplier: z.number().min(0),
+  /** 打它疼但不要命：伤害照算、能逼它松手，只是不扣总血。 */
+  vital: z.boolean().default(true),
   /** 弱点：某个通道的绝对值不小于 min 时露出来，改用这里的倍率。 */
   exposed: z.strictObject({ channel: z.string(), min: z.number(), multiplier: z.number() }).optional(),
 });
@@ -98,7 +100,7 @@ export class Vitals {
   }
 
   receive(hit: IncomingHit, pose: Pose, values: ArrayLike<number>): HitOutcome {
-    const { part, multiplier, exposed, channel } = this.nearest(hit.position, pose);
+    const { part, multiplier, exposed, channel, vital } = this.nearest(hit.position, pose);
     const open = exposed && channel !== undefined && Math.abs(values[channel]) >= exposed.min;
     const damage = hit.damage * (open ? exposed.multiplier : multiplier);
     const steady = this.poise > 0;
@@ -109,7 +111,7 @@ export class Vitals {
     if (this.limbs.has(part)) {
       return { part, damage, broken, killed: false, limb: this.limbs.hurt(part, damage) };
     }
-    return { part, damage, broken, killed: this.drain(damage), limb: undefined };
+    return { part, damage, broken, killed: this.drain(vital ? damage : 0), limb: undefined };
   }
 
   /** 各部位的球，世界坐标；瞄准和调试用。 */

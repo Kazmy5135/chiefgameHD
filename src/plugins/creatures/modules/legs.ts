@@ -43,6 +43,7 @@ export class Legs {
   readonly gait: Gait;
   private readonly legs: readonly Leg[];
   private readonly spread: number;
+  private readonly lock: number;
   private readonly carried: boolean;
   /** 踩着地的脚把身体拽离动作位置多少，世界坐标。身体让脚，脚不让身体，所以不会打滑。 */
   private readonly drawn: Vec3 = [0, 0, 0];
@@ -60,6 +61,7 @@ export class Legs {
       return { id, phase: leg.phase, limb, carrier, rest };
     });
     this.spread = channels.indexOf('stance.spread');
+    this.lock = channels.indexOf('stance.lock');
     this.gait = new Gait(
       limbs.map(({ id, phase, rest, carrier }) => ({ id, phase, rest, carrier })),
       config,
@@ -105,28 +107,22 @@ export class Legs {
       if (gripping && leg.foot.airborne) this.gait.land(leg.foot);
       if (!gripping) this.lift(leg, pose);
     }
-    return this.gait.update(root, values[this.spread], ground, dt);
+    return this.gait.update(root, values[this.spread], ground, dt, values[this.lock] > 0.5);
   }
 
   /** 身体姿态定了之后，让每条腿够到脚的位置。返回踩地的脚最多差多少，米。 */
   solve(pose: Pose, values: ArrayLike<number>, ground: Ground, dt: number): number {
+    const locked = values[this.lock] > 0.5;
     for (const { limb } of this.legs) limb.beginStep();
-    vec3.scale(this.drawn, 1 - follow(YIELD_RELEASE, dt), this.drawn);
-    this.shiftBody(pose, this.drawn);
-    for (let round = 0; round < YIELD_ROUNDS; round++) {
-      const pull = this.solvePlanted(pose);
-      if (vec3.length(pull) < 1e-4) break;
-      vec3.scale(pull, YIELD_SHARE, pull);
-      vec3.add(this.drawn, pull, this.drawn);
-      this.shiftBody(pose, pull);
-    }
+    this.yieldBody(pose, locked ? Infinity : YIELD_LIMIT, dt);
     let worst = 0;
     for (const leg of this.legs) {
       const { foot, limb } = leg;
       if (foot.airborne) this.hang(leg, pose, values, ground, dt);
       const curl = foot.airborne ? values[leg.channels.curl] : 0;
       const error = limb.solve(pose, foot.position, curl);
-      if (foot.airborne || error > LET_GO) {
+      const stuck = locked && !foot.swing;
+      if (foot.airborne || (error > LET_GO && !stuck)) {
         // 以实际够到的位置为准，再落地时从那里出发，不会跳。
         vec3.copy(pose.worldPosition[limb.footBone], foot.position);
         if (!foot.airborne && !foot.swing) this.gait.release(foot);
@@ -142,15 +138,28 @@ export class Legs {
     return this.legs.map(({ limb }) => limb.jointAngles);
   }
 
+  /** 踩地的脚够不着时，身体往那边让一点。 */
+  private yieldBody(pose: Pose, limit: number, dt: number): void {
+    vec3.scale(this.drawn, 1 - follow(YIELD_RELEASE, dt), this.drawn);
+    this.shiftBody(pose, this.drawn);
+    for (let round = 0; round < YIELD_ROUNDS; round++) {
+      const pull = this.solvePlanted(pose, limit);
+      if (vec3.length(pull) < 1e-4) return;
+      vec3.scale(pull, YIELD_SHARE, pull);
+      vec3.add(this.drawn, pull, this.drawn);
+      this.shiftBody(pose, pull);
+    }
+  }
+
   /** 够不着的脚合起来想把身体往哪拽：每个方向取最使劲的那只脚。 */
-  private solvePlanted(pose: Pose): Vec3 {
+  private solvePlanted(pose: Pose, limit: number): Vec3 {
     const least: Vec3 = [0, 0, 0];
     const most: Vec3 = [0, 0, 0];
     for (const { foot, limb } of this.legs) {
       if (foot.airborne || foot.swing) continue;
       limb.solve(pose, foot.position);
       const gap = vec3.sub(foot.position, pose.worldPosition[limb.footBone]);
-      if (vec3.length(gap) > YIELD_LIMIT) continue;
+      if (vec3.length(gap) > limit) continue;
       vec3.min(least, gap, least);
       vec3.max(most, gap, most);
     }

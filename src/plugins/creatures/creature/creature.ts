@@ -161,7 +161,13 @@ export class Creature implements Actor {
     const footfalls = this.moveBody(world, focus, dt);
     this.updateEmitters();
     this.vitals.recover(dt);
-    const strikes = this.strikes.update(this.player.activeHits(), this.locate, this.pose, world.targets, dt);
+    const strikes = this.strikes.update(
+      this.player.activeHits(this.values),
+      this.locate,
+      this.pose,
+      world.targets,
+      dt,
+    );
     this.updateGrab(strikes, signals);
     return { footfalls, strikes, signals };
   }
@@ -205,20 +211,22 @@ export class Creature implements Actor {
   /** 当前要给人看的危险范围，世界坐标。 */
   warnings(): { from: Vec3; to: Vec3; radius: number }[] {
     const root = this.pose.skeleton.names[0];
-    return this.player.activeWarnings().map(({ bone = root, tentacle, drop, offset, end, radius }) => {
-      if (tentacle !== undefined) {
-        const { goal } = this.appendages.tentacles.get(this.appendages.rename(tentacle))!;
-        const point = this.ground.project(goal).position;
-        return { from: point, to: point, radius };
-      }
-      const from = this.locate({ bone, offset, drop });
-      return { from, to: this.locate({ bone, offset: end ?? offset, drop }), radius };
-    });
+    return this.player
+      .activeWarnings(this.values)
+      .map(({ bone = root, tentacle, drop, offset, end, radius }) => {
+        if (tentacle !== undefined) {
+          const { goal } = this.appendages.tentacles.get(this.appendages.rename(tentacle))!;
+          const point = this.ground.project(goal).position;
+          return { from: point, to: point, radius };
+        }
+        const from = this.locate({ bone, offset, drop });
+        return { from, to: this.locate({ bone, offset: end ?? offset, drop }), radius };
+      });
   }
 
   hits(): { position: Vec3; radius: number }[] {
     return this.player
-      .activeHits()
+      .activeHits(this.values)
       .map((window) => ({ position: this.locate(window), radius: window.radius }));
   }
 
@@ -322,7 +330,7 @@ export class Creature implements Actor {
       ...Object.entries(this.state?.emit ?? {}),
       ...this.meters.emissions(),
       ...this.steady.map(([name, channel]) => [name, saturate(this.values[channel])] as const),
-      ...this.player.activeEmitters().map(({ emitter, strength }) => [emitter, strength] as const),
+      ...this.player.activeEmitters(this.values).map(({ emitter, strength }) => [emitter, strength] as const),
     ];
     for (const [written, strength] of active) {
       const name = this.appendages.rename(written);

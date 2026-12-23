@@ -1,0 +1,580 @@
+{
+  "name": "老汽包",
+  "rig": "creatures/old_boiler/rig",
+  "motions": "creatures/old_boiler/motions",
+  "behavior": "creatures/old_boiler/behavior",
+  "radius": 3,
+  "move": { "acceleration": 2.2, "braking": 1.6, "turnRate": 14, "turnAcceleration": 10 },
+  "gait": {
+    "topSpeed": 4,
+    "period": [5.2, 1.3],
+    "stride": 3.6,
+    "duty": [0.83, 0.56],
+    "lift": [0.42, 0.55],
+    "settle": 0.45,
+    "stretch": 1.5,
+    "anticipate": 0.55,
+    "jitter": { "time": 0.07, "place": 0.08 }
+  },
+  "sway": {
+    "frequency": 0.75,
+    "damping": 0.36,
+    "footfall": 0.5,
+    "shift": 0.65,
+    "tilt": 2.2,
+    "brace": 2,
+    "lean": 1.6
+  },
+  "life": [
+    { "kind": "breath", "channel": "body.y", "amplitude": 0.035, "period": 7.3 },
+    { "kind": "drift", "channel": "body.x", "amplitude": 0.05, "frequency": 0.22 },
+    { "kind": "drift", "channel": "ring_1.yaw", "amplitude": 1.2, "frequency": 0.3 },
+    { "kind": "drift", "channel": "ring_5.yaw", "amplitude": 1.2, "frequency": 0.26 },
+    {
+      "kind": "twitch",
+      "channel": "eye_*.press",
+      "amplitude": 0.07,
+      "every": [1.5, 7],
+      "decay": 0.4
+    },
+    { "kind": "twitch", "channel": "cap.open", "amplitude": 10, "every": [2, 6], "decay": 0.25 },
+    { "kind": "drift", "channel": "ring_*.roll", "amplitude": 1.3, "frequency": 4, "by": "strain" },
+    { "kind": "drift", "channel": "ring_*.pitch", "amplitude": 0.7, "frequency": 5, "by": "strain" },
+    { "kind": "drift", "channel": "body.roll", "amplitude": 3.2, "frequency": 0.7, "by": "strain" },
+    { "kind": "drift", "channel": "body.x", "amplitude": 0.16, "frequency": 0.6, "by": "strain" },
+    { "kind": "drift", "channel": "needle.*", "amplitude": 9, "frequency": 6, "by": "strain" },
+    { "kind": "drift", "channel": "stack.*", "amplitude": 2, "frequency": 5, "by": "strain" },
+    {
+      "kind": "drift",
+      "channel": "valve_*.shake",
+      "amplitude": 2.5,
+      "frequency": 6,
+      "by": "strain"
+    },
+    { "kind": "drift", "channel": "ring_*.roll", "amplitude": 1.5, "frequency": 12, "by": "shriek" },
+    {
+      "kind": "drift",
+      "channel": "whistle_*.rock",
+      "amplitude": 9,
+      "frequency": 13,
+      "by": "shriek"
+    },
+    { "kind": "drift", "channel": "valve_*.shake", "amplitude": 6, "frequency": 13, "by": "shriek" },
+    { "kind": "drift", "channel": "drum.rattle", "amplitude": 3, "frequency": 12, "by": "shriek" },
+    { "kind": "drift", "channel": "cap.open", "amplitude": 30, "frequency": 7, "by": "shriek" },
+    { "kind": "drift", "channel": "needle.*", "amplitude": 14, "frequency": 13, "by": "shriek" },
+    { "kind": "drift", "channel": "body.y", "amplitude": 0.03, "frequency": 9, "by": "shriek" }
+  ],
+  "drag": [
+    {
+      "channel": "ring_1.roll",
+      "source": "body.roll",
+      "amount": 0.45,
+      "frequency": 1.5,
+      "damping": 0.2
+    },
+    { "channel": "ring_1.yaw", "source": "body.x", "amount": 5, "frequency": 1.5, "damping": 0.22 },
+    {
+      "channel": "ring_1.pitch",
+      "source": "body.y",
+      "amount": -6,
+      "frequency": 1.5,
+      "damping": 0.22
+    },
+    {
+      "channel": "ring_2.roll",
+      "source": "body.roll",
+      "amount": 0.45,
+      "frequency": 1.35,
+      "damping": 0.2
+    },
+    { "channel": "ring_2.yaw", "source": "body.x", "amount": 5, "frequency": 1.35, "damping": 0.22 },
+    {
+      "channel": "ring_2.pitch",
+      "source": "body.y",
+      "amount": -6,
+      "frequency": 1.35,
+      "damping": 0.22
+    },
+    {
+      "channel": "ring_4.roll",
+      "source": "body.roll",
+      "amount": 0.45,
+      "frequency": 1.05,
+      "damping": 0.2
+    },
+    {
+      "channel": "ring_4.yaw",
+      "source": "body.x",
+      "amount": -5,
+      "frequency": 1.05,
+      "damping": 0.22
+    },
+    {
+      "channel": "ring_4.pitch",
+      "source": "body.y",
+      "amount": 6,
+      "frequency": 1.05,
+      "damping": 0.22
+    },
+    {
+      "channel": "ring_5.roll",
+      "source": "body.roll",
+      "amount": 0.45,
+      "frequency": 0.85,
+      "damping": 0.2
+    },
+    {
+      "channel": "ring_5.yaw",
+      "source": "body.x",
+      "amount": -5,
+      "frequency": 0.85,
+      "damping": 0.22
+    },
+    {
+      "channel": "ring_5.pitch",
+      "source": "body.y",
+      "amount": 6,
+      "frequency": 0.85,
+      "damping": 0.22
+    },
+    { "channel": "body.roll", "source": "body.x", "amount": 4, "frequency": 0.55, "damping": 0.2 },
+    {
+      "channel": "stack.roll",
+      "source": "body.x",
+      "amount": 22,
+      "frequency": 0.95,
+      "damping": 0.13
+    },
+    {
+      "channel": "stack.roll",
+      "source": "body.roll",
+      "amount": 1.3,
+      "frequency": 0.95,
+      "damping": 0.13
+    },
+    {
+      "channel": "stack.pitch",
+      "source": "body.z",
+      "amount": -20,
+      "frequency": 0.9,
+      "damping": 0.13
+    },
+    {
+      "channel": "stack.pitch",
+      "source": "body.pitch",
+      "amount": 1.3,
+      "frequency": 0.9,
+      "damping": 0.13
+    },
+    {
+      "channel": "stack.pitch",
+      "source": "body.y",
+      "amount": 16,
+      "frequency": 1.7,
+      "damping": 0.13
+    },
+    { "channel": "cap.open", "source": "body.y", "amount": 120, "frequency": 2.4, "damping": 0.14 },
+    {
+      "channel": "valve_l1.shake",
+      "source": "body.y",
+      "amount": 26,
+      "frequency": 4.5,
+      "damping": 0.12
+    },
+    {
+      "channel": "valve_r2.shake",
+      "source": "body.y",
+      "amount": 26,
+      "frequency": 4,
+      "damping": 0.12
+    },
+    {
+      "channel": "valve_l3.shake",
+      "source": "body.y",
+      "amount": -26,
+      "frequency": 4.2,
+      "damping": 0.12
+    },
+    {
+      "channel": "valve_r3.shake",
+      "source": "body.y",
+      "amount": 26,
+      "frequency": 4.4,
+      "damping": 0.12
+    },
+    {
+      "channel": "whistle_1.rock",
+      "source": "body.x",
+      "amount": 40,
+      "frequency": 3.6,
+      "damping": 0.1
+    },
+    {
+      "channel": "whistle_2.rock",
+      "source": "body.x",
+      "amount": 36,
+      "frequency": 3,
+      "damping": 0.1
+    },
+    {
+      "channel": "whistle_3.rock",
+      "source": "body.x",
+      "amount": 32,
+      "frequency": 2.5,
+      "damping": 0.1
+    },
+    { "channel": "needle.left", "source": "body.y", "amount": 90, "frequency": 3, "damping": 0.15 },
+    {
+      "channel": "needle.right",
+      "source": "body.y",
+      "amount": 90,
+      "frequency": 2.7,
+      "damping": 0.15
+    }
+  ],
+  "recoil": [
+    {
+      "channel": "ring_*.roll",
+      "from": "side",
+      "gain": -0.12,
+      "frequency": 1.6,
+      "damping": 0.15,
+      "limit": 3
+    },
+    {
+      "channel": "stack.roll",
+      "from": "side",
+      "gain": -0.3,
+      "frequency": 1.1,
+      "damping": 0.14,
+      "limit": 6
+    },
+    {
+      "channel": "drum.rattle",
+      "from": "any",
+      "gain": 0.6,
+      "frequency": 8,
+      "damping": 0.12,
+      "limit": 4
+    },
+    {
+      "channel": "needle.*",
+      "from": "any",
+      "gain": 2.4,
+      "frequency": 4,
+      "damping": 0.15,
+      "limit": 26
+    },
+    {
+      "channel": "eye_*.press",
+      "from": "any",
+      "gain": 0.03,
+      "frequency": 3,
+      "damping": 0.4,
+      "limit": 0.06
+    },
+    {
+      "channel": "hand_l.pitch",
+      "part": "hand_l",
+      "from": "any",
+      "gain": -8,
+      "frequency": 2,
+      "damping": 0.3,
+      "limit": 50
+    },
+    {
+      "channel": "arm_l.slide",
+      "part": "hand_l",
+      "from": "any",
+      "gain": -0.12,
+      "frequency": 1.3,
+      "damping": 0.4,
+      "limit": 0.6
+    },
+    {
+      "channel": "hand_r.pitch",
+      "part": "hand_r",
+      "from": "any",
+      "gain": -8,
+      "frequency": 2,
+      "damping": 0.3,
+      "limit": 50
+    },
+    {
+      "channel": "arm_r.slide",
+      "part": "hand_r",
+      "from": "any",
+      "gain": -0.12,
+      "frequency": 1.3,
+      "damping": 0.4,
+      "limit": 0.6
+    }
+  ],
+  "vitals": {
+    "health": 9000,
+    "poise": 1000000,
+    "poiseRecovery": 1000,
+    "hurtboxes": {
+      "shell_1": { "bone": "ring_1", "offset": [0, 0, 0.85], "radius": 2.6, "multiplier": 0.1 },
+      "shell_2": { "bone": "ring_2", "offset": [0, 0, 0.85], "radius": 2.6, "multiplier": 0.1 },
+      "shell_3": { "bone": "ring_3", "offset": [0, 0, 0.85], "radius": 2.6, "multiplier": 0.1 },
+      "shell_4": { "bone": "ring_4", "offset": [0, 0, -0.85], "radius": 2.6, "multiplier": 0.1 },
+      "shell_5": { "bone": "ring_5", "offset": [0, 0, -0.85], "radius": 2.6, "multiplier": 0.1 },
+      "seam_1": {
+        "bone": "meat_1",
+        "offset": [0, 0, 0.42],
+        "radius": 2.6,
+        "multiplier": 0.1,
+        "exposed": { "channel": "ring_1.gap", "min": 0.12, "multiplier": 2 }
+      },
+      "seam_2": {
+        "bone": "meat_2",
+        "offset": [0, 0, 0.42],
+        "radius": 2.6,
+        "multiplier": 0.1,
+        "exposed": { "channel": "ring_2.gap", "min": 0.12, "multiplier": 2 }
+      },
+      "seam_3": {
+        "bone": "meat_3",
+        "offset": [0, 0, 0.42],
+        "radius": 2.6,
+        "multiplier": 0.1,
+        "exposed": { "channel": "ring_4.gap", "min": 0.12, "multiplier": 2 }
+      },
+      "seam_4": {
+        "bone": "meat_4",
+        "offset": [0, 0, 0.42],
+        "radius": 2.6,
+        "multiplier": 0.1,
+        "exposed": { "channel": "ring_5.gap", "min": 0.12, "multiplier": 2 }
+      },
+      "hand_l": {
+        "bone": "arm_l_hand",
+        "offset": [0, 0, 0.1],
+        "radius": 0.6,
+        "multiplier": 1,
+        "vital": false
+      },
+      "valve_l1": { "bone": "valve_l1", "radius": 0.45, "multiplier": 0.1 },
+      "valve_l2": { "bone": "valve_l2", "radius": 0.45, "multiplier": 0.1 },
+      "valve_l3": { "bone": "valve_l3", "radius": 0.45, "multiplier": 0.1 },
+      "leg_l1": { "bone": "leg_l1_shin", "offset": [0, -0.6, -0.2], "radius": 1, "multiplier": 0.1 },
+      "leg_l2": { "bone": "leg_l2_shin", "offset": [0, -0.6, -0.2], "radius": 1, "multiplier": 0.1 }
+    }
+  },
+  "meters": {
+    "pressure": {
+      "range": [0, 100],
+      "flow": [
+        { "rate": 5, "when": { "rain": "falling" } },
+        { "rate": 0.5, "when": { "not": { "rain": "falling" } } },
+        { "rate": -0.6, "when": { "meter": { "name": "valve_l1", "max": 0.5 } } },
+        { "rate": -0.6, "when": { "meter": { "name": "valve_l2", "max": 0.5 } } },
+        { "rate": -0.6, "when": { "meter": { "name": "valve_l3", "max": 0.5 } } },
+        { "rate": -0.6, "when": { "meter": { "name": "valve_r1", "max": 0.5 } } },
+        { "rate": -0.6, "when": { "meter": { "name": "valve_r2", "max": 0.5 } } },
+        { "rate": -0.6, "when": { "meter": { "name": "valve_r3", "max": 0.5 } } }
+      ],
+      "on": [{ "signal": "burst", "to": 30 }],
+      "drive": [
+        {
+          "channel": "needle.*",
+          "curve": [
+            [0, 0],
+            [100, 270]
+          ]
+        },
+        {
+          "channel": "strain",
+          "by": "voice",
+          "curve": [
+            [55, 0],
+            [80, 0.6],
+            [100, 1]
+          ]
+        },
+        {
+          "channel": "shriek",
+          "by": "voice",
+          "curve": [
+            [78, 0],
+            [100, 1]
+          ]
+        }
+      ],
+      "emit": [
+        {
+          "emitter": "seam_1",
+          "curve": [
+            [60, 0],
+            [80, 0.35],
+            [100, 0.8]
+          ]
+        },
+        {
+          "emitter": "seam_2",
+          "curve": [
+            [60, 0],
+            [80, 0.35],
+            [100, 0.8]
+          ]
+        },
+        {
+          "emitter": "seam_3",
+          "curve": [
+            [60, 0],
+            [80, 0.35],
+            [100, 0.8]
+          ]
+        },
+        {
+          "emitter": "seam_4",
+          "curve": [
+            [60, 0],
+            [80, 0.35],
+            [100, 0.8]
+          ]
+        },
+        {
+          "emitter": "whistles",
+          "curve": [
+            [80, 0],
+            [100, 1]
+          ]
+        }
+      ]
+    },
+    "stage": {
+      "range": [0, 3],
+      "on": [{ "signal": "burst", "add": 1 }],
+      "drive": [
+        {
+          "channel": "ring_2.gap",
+          "by": "seams",
+          "curve": [
+            [0, 0],
+            [1, 0.35]
+          ]
+        },
+        {
+          "channel": "ring_4.gap",
+          "by": "seams",
+          "curve": [
+            [1, 0],
+            [2, 0.35]
+          ]
+        },
+        {
+          "channel": "ring_1.gap",
+          "by": "seams",
+          "curve": [
+            [2, 0],
+            [3, 0.35]
+          ]
+        },
+        {
+          "channel": "ring_5.gap",
+          "by": "seams",
+          "curve": [
+            [2, 0],
+            [3, 0.35]
+          ]
+        }
+      ]
+    },
+    "cap": {
+      "range": [0, 100],
+      "flow": [
+        { "rate": 70, "when": { "rain": "falling" } },
+        { "rate": -40, "when": { "not": { "rain": "falling" } } }
+      ],
+      "drive": [
+        {
+          "channel": "cap.open",
+          "curve": [
+            [0, 0],
+            [100, 100]
+          ]
+        }
+      ]
+    },
+    "frost_l": {
+      "range": [0, 8],
+      "flow": [{ "rate": -1 }],
+      "on": [{ "signal": "hit:cryo:valve_l1", "to": 8 }]
+    },
+    "valve_l1": {
+      "range": [0, 1],
+      "on": [
+        { "signal": "hit:valve:valve_l1", "to": 1 },
+        { "signal": "burst", "to": 0, "chance": 0.34 },
+        { "signal": "pried_l", "to": 0 }
+      ],
+      "drive": [
+        {
+          "channel": "valve_l1.turn",
+          "curve": [
+            [0, 0],
+            [1, 720]
+          ]
+        }
+      ]
+    },
+    "valve_l2": {
+      "range": [0, 1],
+      "on": [
+        { "signal": "hit:valve:valve_l2", "to": 1 },
+        { "signal": "burst", "to": 0, "chance": 0.34 }
+      ],
+      "drive": [
+        {
+          "channel": "valve_l2.turn",
+          "curve": [
+            [0, 0],
+            [1, 720]
+          ]
+        }
+      ]
+    },
+    "valve_l3": {
+      "range": [0, 1],
+      "on": [
+        { "signal": "hit:valve:valve_l3", "to": 1 },
+        { "signal": "burst", "to": 0, "chance": 0.34 }
+      ],
+      "drive": [
+        {
+          "channel": "valve_l3.turn",
+          "curve": [
+            [0, 0],
+            [1, 720]
+          ]
+        }
+      ]
+    }
+  },
+  "emitters": {
+    "seam_1": { "bone": "meat_1", "offset": [0, 0, 0.42], "effect": "effects/seam_steam" },
+    "seam_2": { "bone": "meat_2", "offset": [0, 0, 0.42], "effect": "effects/seam_steam" },
+    "seam_3": { "bone": "meat_3", "offset": [0, 0, 0.42], "effect": "effects/seam_steam" },
+    "seam_4": { "bone": "meat_4", "offset": [0, 0, 0.42], "effect": "effects/seam_steam" },
+    "seam_blast": { "bone": "body", "offset": [0, 0, 0], "effect": "effects/seam_burst" },
+    "whistles": { "bone": "whistle_2", "offset": [0, 0.6, 0], "effect": "effects/whistle_steam" },
+    "smoke": { "bone": "stack", "offset": [0, 3.1, 0], "effect": "effects/stack_smoke" },
+    "ash": { "bone": "hatch", "offset": [0, -0.1, -0.6], "effect": "effects/hot_ash" },
+    "embers": { "bone": "hatch", "offset": [0, -0.1, -0.6], "effect": "effects/embers" },
+    "cinders": { "bone": "body", "offset": [0, -2.4, 0], "effect": "effects/roof_dust" },
+    "maw_steam": { "bone": "maw", "offset": [0, 0, 0.2], "effect": "effects/hot_drool" },
+    "vent_l1": { "bone": "valve_l1", "offset": [0.2, -0.2, 0], "effect": "effects/valve_jet" },
+    "vent_l2": { "bone": "valve_l2", "offset": [0.2, -0.2, 0], "effect": "effects/valve_jet" },
+    "vent_l3": { "bone": "valve_l3", "offset": [0.2, -0.2, 0], "effect": "effects/valve_jet" },
+    "step_l1": { "bone": "leg_l1_foot", "offset": [0, 0, 0], "effect": "effects/ground_hit" },
+    "step_l2": { "bone": "leg_l2_foot", "offset": [0, 0, 0], "effect": "effects/ground_hit" },
+    "vent_r1": { "bone": "valve_r1", "offset": [-0.2, -0.2, 0], "effect": "effects/valve_jet" },
+    "vent_r2": { "bone": "valve_r2", "offset": [-0.2, -0.2, 0], "effect": "effects/valve_jet" },
+    "vent_r3": { "bone": "valve_r3", "offset": [-0.2, -0.2, 0], "effect": "effects/valve_jet" },
+    "step_r1": { "bone": "leg_r1_foot", "offset": [0, 0, 0], "effect": "effects/ground_hit" },
+    "step_r2": { "bone": "leg_r2_foot", "offset": [0, 0, 0], "effect": "effects/ground_hit" }
+  }
+}

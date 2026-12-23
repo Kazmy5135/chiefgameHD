@@ -2,7 +2,14 @@ import { triple } from '#engine';
 import { z } from 'zod';
 import { EASING_NAMES } from '../math/easing.ts';
 
-const window = { from: z.number().min(0), to: z.number().min(0) };
+/** 某个通道此刻的值在范围里才算数：关掉的阀不喷。 */
+const gate = z.strictObject({
+  channel: z.string(),
+  min: z.number().default(-Infinity),
+  max: z.number().default(Infinity),
+});
+
+const window = { from: z.number().min(0), to: z.number().min(0), gate: gate.optional() };
 
 /** 打人的球，跟着骨头走。 */
 const hit = z.strictObject({
@@ -78,6 +85,7 @@ const mirrored = z.strictObject({ mirrorOf: z.string() });
 export const motionsSchema = z.record(z.string(), z.union([authored, mirrored]));
 
 export type MotionConfig = z.output<typeof authored>;
+export type Gate = z.output<typeof gate>;
 export type HitWindow = z.output<typeof hit>;
 export type WarningWindow = z.output<typeof warning>;
 export type MotionsConfig = z.output<typeof motionsSchema>;

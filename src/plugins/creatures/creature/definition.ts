@@ -110,6 +110,9 @@ export function loadDefinition(
     for (const { bone } of [...motion.hits, ...motion.warnings]) {
       if (bone !== undefined) rig.skeleton.match(bone);
     }
+    for (const { gate } of [...motion.hits, ...motion.warnings, ...motion.emit]) {
+      if (gate) rig.channels.indexOf(gate.channel);
+    }
   }
   return { path, config, rig, motions, behavior };
 }

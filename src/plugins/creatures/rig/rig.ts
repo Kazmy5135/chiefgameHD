@@ -44,6 +44,8 @@ const COMMON: readonly Channel[] = [
   { name: 'tempo', min: 0.2, max: 2, rest: 1, spring: 'instant' },
   { name: 'life', min: 0, max: 4, rest: 1, spring: 'default' },
   { name: 'stance.spread', min: 0.2, max: 2, rest: 1, spring: 'instant' },
+  /** 1 时踩着的脚一步不挪，够不着就拽身体；迈到一半的先落下。 */
+  { name: 'stance.lock', min: 0, max: 1, rest: 0, spring: 'instant' },
 ];
 
 /** 每条腿自带的通道，`leg_<名>.` 开头。 */

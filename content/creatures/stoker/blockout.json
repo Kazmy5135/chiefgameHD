@@ -48,16 +48,14 @@
     },
     "door": {
       "parent": "chest",
-      "at": [0.47, 1.42, 0.84],
-      "shapes": [
-        { "kind": "box", "center": [-0.47, 0, 0.02], "size": [0.92, 0.7, 0.07], "turn": [15, 0, 0] }
-      ],
+      "at": [-0.47, 1.42, 0.84],
+      "shapes": [{ "kind": "box", "center": [0.47, 0, 0.02], "size": [0.92, 0.7, 0.07], "turn": [15, 0, 0] }],
       "material": "rust"
     },
     "latch": {
       "parent": "door",
-      "at": [-0.4, 1.42, 0.92],
-      "shapes": [{ "kind": "box", "center": [0.16, 0, 0], "size": [0.5, 0.08, 0.07] }],
+      "at": [0.4, 1.42, 0.92],
+      "shapes": [{ "kind": "box", "center": [-0.16, 0, 0], "size": [0.5, 0.08, 0.07] }],
       "material": "brass"
     },
     "eye_l": {
