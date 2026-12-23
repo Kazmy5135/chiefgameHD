@@ -13,6 +13,7 @@ import { BoilSpot, Seep, SunGleam, WaterBody } from '../src/plugins/water-rain/c
 import { ExposureZone, PlayerStart } from '../src/plugins/world/components.ts';
 import { exposureOffsetAt } from '../src/plugins/world/exposure.ts';
 import { readContent } from '../tools/lib/content.ts';
+import { LEVELS } from './calmLevels.ts';
 
 const content = readContent();
 
@@ -34,7 +35,7 @@ function spawnScene(name: string): World {
   for (const component of [...SCENE_COMPONENTS, ...added]) factory.registerComponent(component);
   for (const entity of content.load(`scenes/${name}`, sceneConfig).entities) factory.spawn(entity);
   const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSchema));
-  transformSystem.update({ world, weather, dt: 0, time: 0, alpha: 1 });
+  transformSystem.update({ world, weather, dt: 0, levels: LEVELS, time: 0, alpha: 1 });
   return world;
 }
 

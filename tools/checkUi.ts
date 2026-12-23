@@ -88,7 +88,7 @@ async function visitGallery(page: Page): Promise<void> {
   await page.mouse.wheel(0, -400);
   await snapshot(page, '6_gallery_turned');
   await page.click('button:has-text("回沸雨檐城")');
-  await page.waitForURL((address) => !address.search.includes('scene='));
+  await page.waitForURL(/scene=scald_eaves/);
   await waitUntilOpen(page);
   expectThat(await page.isVisible('button:has-text("大穹顶")'), true, '回到正式场景');
 }

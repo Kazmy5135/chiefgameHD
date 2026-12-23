@@ -1,3 +1,4 @@
+import type { Levels } from '../scene/levels.ts';
 import type { Weather } from '../weather/weather.ts';
 import type { World } from './world.ts';
 
@@ -14,6 +15,7 @@ export type SystemPhase = (typeof SYSTEM_PHASES)[number];
 export interface SystemContext {
   readonly world: World;
   readonly weather: Weather;
+  readonly levels: Levels;
   /** 这一步推进的秒数；fixed 阶段恒为 1/60。 */
   readonly dt: number;
   /** 模拟时间，秒。 */

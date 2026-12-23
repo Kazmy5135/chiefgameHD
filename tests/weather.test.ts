@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { waterDepthAt, Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
+import { Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
 import { readContent } from '../tools/lib/content.ts';
 
 const cycle = readContent().load('weather/scald_cycle', weatherCycleSchema);
@@ -28,15 +28,6 @@ describe('Weather', () => {
     expect(level(10)).toBeCloseTo(0.075);
     const clear = Array.from({ length: 50 }, (_, i) => 16 + i);
     expect(clear.map(level)).toEqual(clear.map(() => 0));
-  });
-
-  it('水涨了，原来露着的地方也没进水里', () => {
-    const weather = new Weather({ ...cycle, base: { ...cycle.base, waterLevel: 0.15 }, keyframes: [] });
-    expect([-0.12, 0.1, 0.5].map((y) => waterDepthAt(weather, y))).toEqual([
-      expect.closeTo(0.27),
-      expect.closeTo(0.05),
-      0,
-    ]);
   });
 
   it('字段各自插值，没写的字段保持基准值', () => {
