@@ -92,6 +92,12 @@ describe.each(content.list('model_sets/').filter((file) => !file.endsWith('curre
       expect(existsSync(path.join(ROOT, 'public/assets', gltf)), gltf).toBe(true);
   });
 
+  it('空着拿掉的部件，有另加的模型顶上', () => {
+    const removed = Object.keys(replace).filter((from) => replace[from].length === 0);
+    // 漏写 add 时格式照样对，场景里却少一整条栈道
+    if (removed.length > 0) expect(Object.values(add).flat(), removed.join('、')).not.toHaveLength(0);
+  });
+
   it('换完的场景和预制体仍符合格式', () => {
     const replaced = new ContentLibrary(applyModelSet(original, file.replace('model_sets/', '')));
     for (const scene of replaced.list('scenes/')) replaced.load(scene, sceneConfig);

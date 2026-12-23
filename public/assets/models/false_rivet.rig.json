@@ -1,0 +1,147 @@
+{
+ "bones": [
+  {
+   "name": "root",
+   "parent": null
+  },
+  {
+   "name": "body",
+   "parent": "root"
+  },
+  {
+   "name": "cap",
+   "parent": "body"
+  },
+  {
+   "name": "eye_ball",
+   "parent": "cap"
+  },
+  {
+   "name": "eyelid_up",
+   "parent": "cap"
+  },
+  {
+   "name": "eyelid_low",
+   "parent": "cap"
+  },
+  {
+   "name": "pin",
+   "parent": "body"
+  },
+  {
+   "name": "drill_1",
+   "parent": "pin"
+  },
+  {
+   "name": "drill_2",
+   "parent": "pin"
+  },
+  {
+   "name": "drill_3",
+   "parent": "pin"
+  },
+  {
+   "name": "leg_l1_coxa",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l1_upper",
+   "parent": "leg_l1_coxa"
+  },
+  {
+   "name": "leg_l1_lower",
+   "parent": "leg_l1_upper"
+  },
+  {
+   "name": "leg_l1_foot",
+   "parent": "leg_l1_lower"
+  },
+  {
+   "name": "leg_l2_coxa",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l2_upper",
+   "parent": "leg_l2_coxa"
+  },
+  {
+   "name": "leg_l2_lower",
+   "parent": "leg_l2_upper"
+  },
+  {
+   "name": "leg_l2_foot",
+   "parent": "leg_l2_lower"
+  },
+  {
+   "name": "leg_r1_coxa",
+   "parent": "body"
+  },
+  {
+   "name": "leg_r1_upper",
+   "parent": "leg_r1_coxa"
+  },
+  {
+   "name": "leg_r1_lower",
+   "parent": "leg_r1_upper"
+  },
+  {
+   "name": "leg_r1_foot",
+   "parent": "leg_r1_lower"
+  },
+  {
+   "name": "leg_r2_coxa",
+   "parent": "body"
+  },
+  {
+   "name": "leg_r2_upper",
+   "parent": "leg_r2_coxa"
+  },
+  {
+   "name": "leg_r2_lower",
+   "parent": "leg_r2_upper"
+  },
+  {
+   "name": "leg_r2_foot",
+   "parent": "leg_r2_lower"
+  }
+ ],
+ "sockets": {
+  "drill_point": "pin"
+ },
+ "clips": {
+  "rivet_folded": 1.0
+ },
+ "forward": "+Z",
+ "up": "+Y",
+ "units": "m",
+ "variants": {
+  "copper": {
+   "materials/iron_cast": "materials/copper_aged"
+  }
+ },
+ "instanced": true,
+ "limits_deg": {
+  "eyelid_up": {
+   "x": [
+    -10,
+    0
+   ]
+  },
+  "eyelid_low": {
+   "x": [
+    0,
+    10
+   ]
+  },
+  "eye_ball": {
+   "y": [
+    -35,
+    35
+   ],
+   "x": [
+    -3,
+    3
+   ]
+  }
+ }
+}

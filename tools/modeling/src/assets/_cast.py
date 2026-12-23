@@ -60,12 +60,37 @@ def iron(seed, big=0.010, mid=0.0045, pit=0.0022, scale=1.0):
     return fn
 
 
+def dents(P, size, share, seed):
+    """零散的浅坑，边沿是圆的、不挤边：坑边一尖，烘出来就算凸棱，材质会沿着它磨出一圈圈亮纹。返回 -1..0。"""
+    Q = P / size + 0.10 * np.stack([soft.fbm(P / size * 1.3 + k * 9.1, 2, seed + 40 + k) for k in range(3)], 1)
+    a, _, g = soft.worley(Q, seed).T; x = a / (0.22 + 0.22 * g / share)
+    return np.where(g < share, -np.clip(1 - x ** 2, 0, 1) ** 2.5 * (0.4 + 0.6 * g / share), 0)
+
+
+def lumps(seed, amp=1.0):
+    """钳子的铸铁：大块的缓起伏，上面零散几个小坑和磕碰，其余地方干净。磨亮只留给真正的棱。"""
+    def fn(P, N):
+        s = seed; b = dents(P, 0.095, 0.55, s + 2); c = dents(P, 0.038, 0.34, s + 3)
+        d = 0.0110 * soft.fbm(P * 7.5, 2, s) + 0.0060 * soft.fbm(P * 17, 2, s + 1) + 0.0062 * b + 0.0026 * c + 0.0002 * soft.fbm(P * 60, 2, s + 4)
+        return amp * d, 0.55 * soft.sstep(0.3, 0.9, -b) * soft.sstep(-0.1, 0.4, soft.fbm(P * 16, 3, s + 8)) + 0.5 * soft.sstep(0.3, 0.9, -c)
+    return fn
+
+
 def horn(seed, amp=1.0, along=1):
     """甲壳：细麻点、浅磕痕、顺着生长方向一圈圈的细棱。along 是长向。"""
     def fn(P, N):
         s = seed; stretch = np.full(3, 9.0); stretch[along] = 60.0
         c = craters(P, 0.026, 0.40, s, 0.10) * soft.sstep(-0.2, 0.3, soft.fbm(P * 6, 2, s + 1)); b = craters(P, 0.085, 0.30, s + 2)
         d = 0.0013 * c + 0.0032 * b + 0.0011 * soft.fbm(P * stretch, 3, s + 3) + 0.0018 * soft.fbm(P * 13, 3, s + 4)
+        return amp * d, np.zeros(len(P))
+    return fn
+
+
+def fibre(seed, amp=1.0):
+    """蟹腿的角质：顺着 Y 的缓起伏，加几处浅磕痕。细竖纹由材质出，这里再刻沟会叠成木头。"""
+    def fn(P, N):
+        s = seed; Q = P + 0.006 * np.stack([soft.fbm(P * 7 + k * 5.3, 2, s + 20 + k) for k in range(3)], 1) * [1, 0, 1]
+        d = 0.0016 * soft.fbm(Q * [16.0, 2.0, 16.0], 2, s) + 0.0014 * soft.fbm(P * 13, 2, s + 6) + 0.0026 * dents(P, 0.085, 0.30, s + 2)
         return amp * d, np.zeros(len(P))
     return fn
 
