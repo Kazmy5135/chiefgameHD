@@ -336,7 +336,8 @@ export class Creature implements Actor {
     const { mover, girth } = this;
     const from = [...mover.position];
     const walked = mover.mode === 'walk';
-    const footing = this.legs?.footing(mover, this.values, world.ground, dt);
+    // 脚还没摆好，先照身子底下的地面
+    const footing = this.settled ? this.legs?.footing(mover, this.values, world.ground, dt) : undefined;
     mover.update(intent, authoredMove(this.values, this.channel), { ground: world.ground, footing }, dt);
     if (mover.mode !== 'walk') return;
     const { feelers } = this.definition.config;
@@ -395,7 +396,8 @@ export class Creature implements Actor {
     appendages.move({ pose, values, world, focus, limbs: this.vitals.limbs, grabbed }, mover, dt);
     if (appendages.spine) solveLegs();
     this.sway?.update(mover, legs?.gait.feet ?? [], footfalls, dt);
-    if (!this.settled) this.previousPose.copyFrom(pose);
+    // 重新摆也摆坏了，就留着上一个好的姿态，好退回去
+    if (!this.settled && pose.isSound) this.previousPose.copyFrom(pose);
     this.settled = true;
     return footfalls;
   }
