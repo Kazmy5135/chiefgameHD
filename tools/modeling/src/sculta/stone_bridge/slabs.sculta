@@ -1,0 +1,5 @@
+# 由 src/assets/stone_bridge.py 的 write_stones 生成，别手改
+flag_0 = flag(801, 1.5500, 0.1500, 1.0000) | mat("pier_stone")
+flag_1 = flag(811, 1.5500, 0.1500, 1.0000) | mat("pier_stone")
+flag_2 = flag(821, 1.5500, 0.1500, 1.0000) | mat("pier_stone")
+flag_3 = flag(831, 1.5500, 0.1500, 1.0000) | mat("pier_stone")

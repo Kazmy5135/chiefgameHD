@@ -1,0 +1,2 @@
+skin_seam = seamed(0, 0.5, 0.3) | mat("copper_aged")
+skin_seam_off = seamed(8*D, 1.7, 0.8) | mat("copper_aged")

@@ -35,14 +35,22 @@ export interface BoundPipeline<T extends GPUComputePipeline | GPURenderPipeline>
   readonly groupLayouts: readonly GPUBindGroupLayout[];
 }
 
+/** 一类管线：编好的，和正在后台编的。 */
+class PipelineStore<T extends GPUComputePipeline | GPURenderPipeline> {
+  readonly ready = new Map<string, BoundPipeline<T>>();
+  readonly building = new Map<string, Promise<void>>();
+}
+
 /** 按内容缓存管线和绑定组布局；着色器热更新后整体重建。 */
 export class PipelineCache {
   readonly frameLayout: GPUBindGroupLayout;
   private readonly device: GPUDevice;
   private readonly shaders: ShaderLibrary;
   private readonly layouts = new Map<string, GPUBindGroupLayout>();
-  private readonly computePipelines = new Map<string, BoundPipeline<GPUComputePipeline>>();
-  private readonly rasterPipelines = new Map<string, BoundPipeline<GPURenderPipeline>>();
+  private computePipelines = new PipelineStore<GPUComputePipeline>();
+  private rasterPipelines = new PipelineStore<GPURenderPipeline>();
+
+  private readonly rehearsed = new Set<string>();
 
   constructor(device: GPUDevice, shaders: ShaderLibrary) {
     this.device = device;
@@ -50,52 +58,70 @@ export class PipelineCache {
     const frame = shaders.program({ path: 'engine/shaders/frame.wgsl' });
     this.frameLayout = this.groupLayout(layoutEntries(frame.reflection.bindings, BindGroup.frame, false));
     shaders.onReload(() => {
-      this.computePipelines.clear();
-      this.rasterPipelines.clear();
+      // 换掉整个对象，还在后台编的旧管线编好了也进不来
+      this.computePipelines = new PipelineStore();
+      this.rasterPipelines = new PipelineStore();
+      this.rehearsed.clear();
     });
   }
 
+  /** 没编过就当场编，会卡住页面；玩的时候先用 prepareCompute 编好。 */
   compute(shader: ShaderRef): BoundPipeline<GPUComputePipeline> {
+    const { ready } = this.computePipelines;
     const key = shaderKey(shader);
-    const known = this.computePipelines.get(key);
+    const known = ready.get(key);
     if (known) return known;
-    const program = this.shaders.program(shader);
-    const groupLayouts = this.groupLayouts(program, true);
-    const pipeline = this.device.createComputePipeline({
-      label: shader.path,
-      layout: this.pipelineLayout(program, groupLayouts),
-      compute: { module: program.module },
-    });
+    const { program, groupLayouts } = this.program(shader, true);
+    const pipeline = this.device.createComputePipeline(this.describeCompute(program, groupLayouts));
     const bound = { pipeline, program, groupLayouts };
-    this.computePipelines.set(key, bound);
+    ready.set(key, bound);
     return bound;
   }
 
   raster(desc: RasterPipelineDesc, targets: TargetFormats): BoundPipeline<GPURenderPipeline> {
-    const { shader, ...state } = desc;
-    const key = `${shaderKey(shader)}|${JSON.stringify(state)}|${targets.color.join()}|${targets.depth}`;
-    const known = this.rasterPipelines.get(key);
+    const { ready } = this.rasterPipelines;
+    const key = rasterKey(desc, targets);
+    const known = ready.get(key);
     if (known) return known;
-    const program = this.shaders.program(shader);
-    const groupLayouts = this.groupLayouts(program, false);
-    const pipeline = this.device.createRenderPipeline({
-      label: shader.path,
-      layout: this.pipelineLayout(program, groupLayouts),
-      vertex: { module: program.module, entryPoint: desc.vertex, buffers: [...(desc.buffers ?? [])] },
-      fragment:
-        desc.fragment === null
-          ? undefined
-          : {
-              module: program.module,
-              entryPoint: desc.fragment,
-              targets: targets.color.map((format) => ({ format, blend: desc.blend })),
-            },
-      primitive: { topology: desc.topology ?? 'triangle-list', cullMode: desc.cull ?? 'none' },
-      depthStencil: targets.depth && depthStencilState(targets.depth, desc.depth ?? {}),
-    });
+    const { program, groupLayouts } = this.program(desc.shader, false);
+    const pipeline = this.device.createRenderPipeline(
+      this.describeRaster(program, groupLayouts, desc, targets),
+    );
     const bound = { pipeline, program, groupLayouts };
-    this.rasterPipelines.set(key, bound);
+    ready.set(key, bound);
     return bound;
+  }
+
+  /** 在后台编，编好时完成；页面照常响应，几条一起编也快得多。 */
+  prepareCompute(shader: ShaderRef): Promise<void> {
+    const store = this.computePipelines;
+    return prepare(store, shaderKey(shader), async () => {
+      const { program, groupLayouts } = this.program(shader, true);
+      const desc = this.describeCompute(program, groupLayouts);
+      return { pipeline: await this.device.createComputePipelineAsync(desc), program, groupLayouts };
+    });
+  }
+
+  prepareRaster(desc: RasterPipelineDesc, targets: TargetFormats): Promise<void> {
+    const store = this.rasterPipelines;
+    return prepare(store, rasterKey(desc, targets), async () => {
+      const { program, groupLayouts } = this.program(desc.shader, false);
+      const described = this.describeRaster(program, groupLayouts, desc, targets);
+      return { pipeline: await this.device.createRenderPipelineAsync(described), program, groupLayouts };
+    });
+  }
+
+  /** 同一个 key 只彩排一次。 */
+  async rehearse(key: string, collect: () => Promise<unknown>): Promise<void> {
+    if (this.rehearsed.has(key)) return;
+    await collect();
+    this.rehearsed.add(key);
+  }
+
+  /** 着色器和它各组的布局，不用等管线编好。 */
+  program(shader: ShaderRef, isCompute: boolean): { program: Program; groupLayouts: GPUBindGroupLayout[] } {
+    const program = this.shaders.program(shader);
+    return { program, groupLayouts: this.groupLayouts(program, isCompute) };
   }
 
   /** 内容相同的布局返回同一个对象，不同材质的管线因此能共用 pass 组。 */
@@ -107,6 +133,32 @@ export class PipelineCache {
       this.layouts.set(key, layout);
     }
     return layout;
+  }
+
+  private describeCompute(
+    program: Program,
+    layouts: readonly GPUBindGroupLayout[],
+  ): GPUComputePipelineDescriptor {
+    const layout = this.pipelineLayout(program, layouts);
+    return { label: program.ref.path, layout, compute: { module: program.module } };
+  }
+
+  private describeRaster(
+    program: Program,
+    layouts: readonly GPUBindGroupLayout[],
+    desc: RasterPipelineDesc,
+    targets: TargetFormats,
+  ): GPURenderPipelineDescriptor {
+    const { module } = program;
+    const colors = targets.color.map((format) => ({ format, blend: desc.blend }));
+    return {
+      label: program.ref.path,
+      layout: this.pipelineLayout(program, layouts),
+      vertex: { module, entryPoint: desc.vertex, buffers: [...(desc.buffers ?? [])] },
+      fragment: desc.fragment === null ? undefined : { module, entryPoint: desc.fragment, targets: colors },
+      primitive: { topology: desc.topology ?? 'triangle-list', cullMode: desc.cull ?? 'none' },
+      depthStencil: targets.depth && depthStencilState(targets.depth, desc.depth ?? {}),
+    };
   }
 
   /** 着色器没用到的组留空，画之前就不必绑：加载时跑的 pass（生成 mip）还没有 frame 组。 */
@@ -126,6 +178,27 @@ export class PipelineCache {
         : this.groupLayout(layoutEntries(bindings, group, isCompute)),
     );
   }
+}
+
+function rasterKey({ shader, ...state }: RasterPipelineDesc, { color, depth }: TargetFormats): string {
+  return `${shaderKey(shader)}|${JSON.stringify(state)}|${color.join()}|${depth}`;
+}
+
+function prepare<T extends GPUComputePipeline | GPURenderPipeline>(
+  { ready, building }: PipelineStore<T>,
+  key: string,
+  build: () => Promise<BoundPipeline<T>>,
+): Promise<void> {
+  if (ready.has(key)) return Promise.resolve();
+  let promise = building.get(key);
+  if (!promise) {
+    promise = build().then((bound) => {
+      ready.set(key, bound);
+      building.delete(key);
+    });
+    building.set(key, promise);
+  }
+  return promise;
 }
 
 /** 深度反向：近处 1、远处 0，所以默认比较是 greater-equal。 */

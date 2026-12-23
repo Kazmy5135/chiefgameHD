@@ -112,7 +112,7 @@
       "swivel": "leg_l3_coxa",
       "hinges": ["leg_l3_femur", "leg_l3_tibia", "leg_l3_tip"],
       "foot": "leg_l3_foot",
-      "phase": 0
+      "phase": 0.12
     }
   },
   "aims": {

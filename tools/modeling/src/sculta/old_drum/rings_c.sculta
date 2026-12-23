@@ -1,0 +1,14 @@
+# 筒圈 5（最后），加全部铆钉。铆钉按筒圈分组，跟着各自的骨头走。
+_A5 = angs(2.445, 3.239)
+ring_5 = skin(_A5, 5.6) | cut(_bore) | mat("M2_copper")
+# 大圆头铆钉：半径 7.2 厘米，几乎是半个球，从正面看圆边上一颗颗鼓出来
+_r = revolve([(0, 0.068), (0.046 - 0.026*HI, 0.053 + 0.012*HI)] + [(0.072*sin(pi/2*i/6), 0.066*cos(pi/2*i/6) + 0.002) for i in range(2, 2 + 3*HI)] + [(0.070, 0.022), (0.076, -0.004 - 0.020*(1 - HI))] + [(0.076, -0.03) for i in range(HI)], segs=8 + HI*28) | mat("M1_iron")
+# 每圈 88 颗：两端各 44。角度从 0 起每 8.18 度一颗
+def ringrv(n) = inst(_r, at=[(2.534*cos(2*pi*i/44), 2.534*sin(2*pi*i/44), 0.738*(1 - 2*(i // 44))) for i in range(88)], rot=[(0, 90, 360*i/44) for i in range(88)], name=n)
+rv_ends = ringrv("rv_ends")
+# 纵缝两侧的铆钉，局部原点在缝上（角度 0），摆放时转过去
+rv_seam = inst(rv(0.050) | mat("M1_iron"), at=[((2.500 + 0.030*(i // 4))*cos(0.044*(2*(i // 4) - 1)), 2.51*sin(0.044*(2*(i // 4) - 1)), (-0.52 + 0.25*(i % 4) + 0.29*floor((i % 4)/2))) for i in range(8)], rot=[(0, 90, 2.5*(2*(i // 4) - 1)) for i in range(8)], name="rv_seam")
+# 纵缝上撕开的口子：两片往外翻的铜唇，中间是肉。局部原点在筒轴，口子在角度 0，沿 Z 长 0.62
+_lip = sheet([[(2.512 + 0.055*pow(j/3, 1.5)*pow(sin(pi*i/12), 0.7), (0.012 + 0.052*pow(sin(pi*i/12), 0.8)*(1 + 0.20*sin(i*2.3)))*(1.55 - 0.55*j/3), -0.31 + 0.62*i/12 + 0.012*sin(i*1.7)) for i in range(13)] for j in range(4)], t=0.014) | subsurf(L - 1)
+tear_lip = _lip | mat("M2_copper")
+tear_flesh = sphere(1, segs=12 + HI*28, rings=8 + HI*16) | scale(0.014, 0.060, 0.27) | move(2.512, 0, 0) | mat("M5_flesh")

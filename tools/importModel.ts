@@ -9,7 +9,7 @@
  *   <名>.lods.json                    { "errors": [各级偏差，米] }；自己出了低级别时必须有
  *   <名>[_图集]_normal.png、_mask.png  GLB 里没嵌贴图时用
  *   <名>.rig.json                     原样抄过去
- * 出一个 GLB：各级合一、贴图压成 KTX2、网格无损压缩。默认放 models/_local/，不进仓库。
+ * 出一个 GLB：各级合一、贴图压成 KTX2、网格用 meshopt 压缩。默认放 models/_local/，不进仓库。
  */
 import { access, copyFile, mkdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -28,7 +28,7 @@ import { compressTextures } from './textures/compressModel.ts';
 const MAX_TEXTURE = 2048;
 /** 见 docs/ARCHITECTURE.md「资产」。 */
 const MAX_FILE_MB = 20;
-const MAX_BOSS_FILE_MB = 30;
+const MAX_BOSS_FILE_MB = 48;
 
 const errorsSchema = z.array(z.number().positive()).min(1);
 
@@ -71,7 +71,7 @@ async function importModel(input: string): Promise<void> {
   console.log(`${path.relative(ROOT, output)}：${size.toFixed(1)} MB，${describe(document)}`);
   if (bare.length > 0) console.log(`  没有烘焙贴图的材质：${bare.join('、')}`);
   if (size > MAX_FILE_MB) {
-    console.warn(`  注意：单个文件上限 ${MAX_FILE_MB} MB，只有 Boss 整套放宽到 ${MAX_BOSS_FILE_MB} MB`);
+    console.warn(`  注意：导入后的整包上限 ${MAX_FILE_MB} MB，只有 Boss 放宽到 ${MAX_BOSS_FILE_MB} MB`);
   }
 }
 

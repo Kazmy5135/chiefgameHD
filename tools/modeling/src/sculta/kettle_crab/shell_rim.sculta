@@ -1,0 +1,3 @@
+# 壳沿卷边：跟着眉弓起伏的一圈闭合扫掠。正前 60 度是脸，点加密到三倍，近看眉弓不出折线
+def ra(i) = 0 - pi/2 - pi/6 + (pi/3)*min(i, 88)/88 + (5*pi/3)*max(0, i - 88)/146
+shell_rim = sweep([(0.026*cos(2*pi*i/10), 0.030*sin(2*pi*i/10)) for i in range(10)], [sp(1.292, ra(i), -0.004) for i in range(234)], closed=true) | subsurf(L-1) | mat("iron_cast")

@@ -25,6 +25,15 @@ interface Channel {
   readonly delay?: number;
 }
 
+/** shapes 里的一根骨头，通道到 1 时的转角和位移。 */
+interface ShapedBone {
+  readonly channel: number;
+  readonly bone: number;
+  readonly axis: Vec3;
+  readonly degrees: number;
+  readonly move: Vec3;
+}
+
 interface DegreeOfFreedom {
   readonly channel: number;
   readonly bone: number;
@@ -87,6 +96,7 @@ export class Rig {
   /** 左右镜像动作时，这些通道的值要取反（绕竖轴转、左右平移等）。 */
   readonly antisymmetric: ReadonlySet<string>;
   private readonly dofs: readonly DegreeOfFreedom[];
+  private readonly shaped: readonly ShapedBone[];
   private readonly cones: readonly Cone[];
 
   constructor(config: RigConfig, skeleton: Skeleton) {
@@ -117,6 +127,15 @@ export class Rig {
       kind: rotate ? 'rotate' : move ? 'move' : 'scale',
       rate,
     }));
+    this.shaped = Object.entries(config.shapes).flatMap(([name, { bones }]) =>
+      Object.entries(bones).map(([bone, { axis, degrees, move }]) => ({
+        channel: this.channels.indexOf(name),
+        bone: skeleton.indexOf(bone),
+        axis: vec3.normalize(axis),
+        degrees,
+        move,
+      })),
+    );
     this.cones = Object.entries(config.cones).map(
       ([bone, cone]) => new Cone(bone, cone, skeleton, this.channels),
     );
@@ -143,6 +162,12 @@ export class Rig {
   /** 把通道值变成骨骼的局部位移和旋转。同一根骨头的多个自由度按配置里的先后由外到内。 */
   apply(values: ArrayLike<number>, turned: ArrayLike<number>, pose: Pose): void {
     pose.resetLocal();
+    for (const { channel, bone, axis, degrees, move } of this.shaped) {
+      const value = values[channel];
+      vec3.addScaled(pose.shift[bone], move, value, pose.shift[bone]);
+      const turn = quat.fromAxisAngle(axis, value * degrees * DEGREES);
+      quat.mul(pose.rotation[bone], turn, pose.rotation[bone]);
+    }
     for (const { channel, bone, axis, kind, rate } of this.dofs) {
       const value = rate ? turned[channel] : values[channel];
       if (kind === 'move') vec3.addScaled(pose.shift[bone], axis, value, pose.shift[bone]);
@@ -160,9 +185,13 @@ export class Rig {
       const channel = { name, min: range[0], max: range[1], rest, spring };
       return isLeft(name) ? [channel, { ...channel, name: mirrorName(name) }] : [channel];
     });
+    const shapes = Object.entries(config.shapes).map(([name, { rest, spring }]) => {
+      return { name, min: 0, max: 1, rest, spring };
+    });
     return [
       ...COMMON,
       ...params,
+      ...shapes,
       ...[...dofs].map(([name, { range, spring, delay }]) => {
         if (range[0] > 0 || range[1] < 0) throw new Error(`自由度 ${name} 的范围要包含 0，也就是静止姿态`);
         return { name, min: range[0], max: range[1], rest: 0, spring, delay };

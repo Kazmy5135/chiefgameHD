@@ -27,6 +27,8 @@ struct Frame {
   fogColor: vec3f,
   fogHeight: f32,
   wind: vec3f,
+  // 水面现在的高度，米。平时是 0，暴雨时涨
+  waterLevel: f32,
 }
 
 @group(0) @binding(0) var<uniform> frame: Frame;

@@ -1,0 +1,18 @@
+#! dev
+# 半张脸（+X 一侧，另一侧镜像摆放；越过正中的 10 厘米由 kettle_crab.py 的 trim_face 裁掉）：额脊、眼窝、眼后的护檐、下颌和嵌口器的凹槽，用平滑布尔融进碗的前脸。
+# 平滑布尔最多 96 格，整个躯干一起做只有 2.2 厘米一格，边会锯齿；切成 0.8 米的小块就能到 9 毫米。
+# 额脊：绕过眼窝下沿，正中往下垂一点，两端沉进碗里
+def lip(x) = (x, -1.075*sqrt(max(0, 1 - pow(x/1.17, 2))) + 0.13*sstep(0.50, 0.74, x), -0.062 - 0.034*(1 + cos(pi*max(-1, min(1, (abs(x) - 0.335)/0.2)))) - 0.012*(1 + cos(pi*max(-1, min(1, x/0.16)))) + 0.05*sstep(0.50, 0.74, x))
+_base = bowl(3, 0.020) | intersect(box(0.88, 0.80, 0.44, at=(0.34, -0.90, -0.105)))
+_ridge = sweep([(0.034*cos(2*pi*i/12), 0.026*sin(2*pi*i/12)) for i in range(12)], [lip(-0.09 + 0.83*i/44) for i in range(45)])
+_hole = sphere(0.086, segs=36, rings=22) | scale(1.28, 1.4, 0.98) | rot(0, 0, 16) | move(0.346, -1.10, -0.008)
+# 下颌：前脸往下鼓出来，把口器抱在中间。每圈 (高, 半宽, 往前多远)
+def jaw(w, d) = [(w*cos(2*pi*i/28)*pow(abs(cos(2*pi*i/28)) + 0.0001, -0.25), -0.52 + (d + 0.52)*sin(2*pi*i/28)*pow(abs(sin(2*pi*i/28)) + 0.0001, -0.25)) for i in range(28)]
+_jaw = loft([(-0.565, jaw(0.10, -0.62)), (-0.545, jaw(0.20, -0.74)), (-0.48, jaw(0.30, -0.835)), (-0.38, jaw(0.40, -0.905)), (-0.26, jaw(0.50, -0.965)), (-0.14, jaw(0.56, -1.005)), (-0.05, jaw(0.54, -0.99)), (0.0, jaw(0.44, -0.92))], exact=true) | intersect(box(0.9, 1.4, 1.2, at=(0.351, -0.7, -0.3)))
+# 口器的凹槽：上宽下窄，槽底比下颌面深 6 厘米左右
+def slot(w, y) = [(-w, -1.30), (w, -1.30), (w, y), (w*0.7, y + 0.02), (-w*0.7, y + 0.02), (-w, y)]
+_slot = loft([(-0.60, slot(0.10, -0.66)), (-0.50, slot(0.185, -0.765)), (-0.36, slot(0.285, -0.845)), (-0.22, slot(0.325, -0.905)), (-0.128, slot(0.300, -0.945))], exact=true)
+# 眼后护檐：挡住眉弓底下的空当，壳合上时看不进去
+_hood = sphere(1, segs=36, rings=22) | scale(0.250, 0.110, 0.215) | move(0.335, -0.925, 0.070)
+_face = _base | smooth_add(_jaw, 0.050, voxel_size=0.009) | smooth_add(_ridge, 0.040, voxel_size=0.009) | smooth_add(_hood, 0.040, voxel_size=0.009) | smooth_cut(_slot, 0.026, voxel_size=0.009) | smooth_cut(_hole, 0.022, voxel_size=0.009)
+face_half = _face | decimate(ratio=pow(DR, 1.25)) | mat("keratin")

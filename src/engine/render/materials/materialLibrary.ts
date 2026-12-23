@@ -14,6 +14,8 @@ export interface Material {
   readonly config: MaterialConfig;
   /** 加到场景 pass 着色器上的 define。 */
   readonly defines: Defines;
+  /** 只写深度时也要跑材质：镂空的算透明度，自己会动的算位移。 */
+  readonly shapesDepth: boolean;
   readonly bindGroup: GPUBindGroup;
 }
 
@@ -103,9 +105,12 @@ export class MaterialLibrary {
       }),
     );
     const layout = this.pipelines.groupLayout(layoutEntries(bindings, BindGroup.material, false));
+    const isMasked = config.alphaMode === 'mask';
+    const defines = { ...config.defines, SURFACE_MODEL: model.shader, ALPHA_MASK: isMasked };
     return {
       config,
-      defines: { ...config.defines, SURFACE_MODEL: model.shader, ALPHA_MASK: config.alphaMode === 'mask' },
+      defines: model.displaces ? { ...defines, DISPLACED: true } : defines,
+      shapesDepth: isMasked || model.displaces === true,
       bindGroup: this.device.createBindGroup({ label, layout, entries }),
     };
   }

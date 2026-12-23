@@ -232,8 +232,9 @@ describe('展台', () => {
       const { points } = creature.appendages.tentacles.get(id)!.strand;
       // 拱从 5 米高开始弯，抓住了梢就在上头
       expect(Math.max(...points.map(([, y]) => y))).toBeGreaterThan(5);
-      // 拱面是半宽 8、高 7 的半个椭圆
-      const outward = points.filter(([, y]) => y > 5).map(([x, y]) => Math.hypot(x / 8, (y - 5) / 7));
+      // 拱面是半宽 8、高 7 的半个椭圆；前面一对绕出拱口搭在拱圈上，出了拱就不算
+      const within = points.filter(([, y, z]) => y > 5 && z < 2.1);
+      const outward = within.map(([x, y]) => Math.hypot(x / 8, (y - 5) / 7));
       expect(Math.max(...outward)).toBeLessThan(1);
     }
   });

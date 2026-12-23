@@ -10,12 +10,12 @@
     "stride": 1.2,
     "period": [0.86, 0.3],
     "duty": [0.62, 0.5],
-    "lift": [0.2, 0.3],
+    "lift": [0.34, 0.36],
     "settle": 0.12,
     "stretch": 0.46,
     "jitter": { "time": 0.1, "place": 0.05 }
   },
-  "sway": { "frequency": 2, "damping": 0.45, "footfall": 0.3, "shift": 0.35, "tilt": 4, "lean": 1.1 },
+  "sway": { "frequency": 2, "damping": 0.45, "footfall": 1.0, "shift": 0.35, "tilt": 4, "lean": 1.1 },
   "life": [
     { "kind": "breath", "channel": "body.y", "amplitude": 0.015, "period": 3.7 },
     { "kind": "breath", "channel": "body.x", "amplitude": 0.03, "period": 5.3 },

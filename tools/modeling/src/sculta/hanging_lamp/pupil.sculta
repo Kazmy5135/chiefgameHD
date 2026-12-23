@@ -1,0 +1,19 @@
+# 竖瞳：膜上一条竖缝，两边各一道肉唇。局部原点同灯囊；左右两半分别跟 pupil_l、pupil_r
+# u 横向 -1..1，v 竖向 -1..1。正中在原点下 0.025，半高 0.095，半宽 0.0135；e 是这个高度在囊面上的角度
+def wv(v) = pow(max(0, 1 - v*v), 0.8)
+_nu = 4 + HI*4
+_nv = 12 + HI*24
+def vd(v) = -0.025 - SM + 0.095*v
+def ve(v) = asin(min(0, vd(v))/SW + max(0, vd(v))/SU)
+# 每一行先算好 (囊面半径, 高, 半宽)，逐点只剩内联公式，不然宏调用超限
+def row(R, z, w) = [((R + 0.0024 - HI*0.0012*(1 - pow(i/_nu*2 - 1, 2)))*sin((i/_nu*2 - 1)*w/R), -(R + 0.0024 - HI*0.0012*(1 - pow(i/_nu*2 - 1, 2)))*cos((i/_nu*2 - 1)*w/R), z) for i in range(_nu + 1)]
+pupil = sheet([row(sr(e), sz(e), w) for (e, w) in [(ve(v), 0.0135*(0.05 + 0.95*wv(v))) for v in [j/_nv*2 - 1 for j in range(_nv + 1)]]], t=0.0002) | mat("tar")
+# 肉唇从正中往上下两头各扫一段，越走越细，两边在尖上合拢
+def lipt(s, d) = sweep([(0.0046*cos(2*pi*i/(5 + HI*7)), 0.0046*sin(2*pi*i/(5 + HI*7))) for i in range(5 + HI*7)], [((R + 0.0012)*sin(x/R), -(R + 0.0012)*cos(x/R), z) for (R, z, x) in [(sr(e), sz(e), x) for (e, x) in [(ve(v*1.04), s*(0.0007 + 0.0162*wv(v))) for v in [d*0.99*i/(_nv/2) for i in range(_nv/2 + 1)]]]], scale_end=0.18)
+pupil_lip = [lipt(1, 1), lipt(1, -1), lipt(-1, 1), lipt(-1, -1)] | mat("wet_flesh")
+
+# 囊底：一圈肉环，四瓣肉盖，每瓣两根细肉爪，先往外鼓再朝下弯，尖头往里勾。瓣的局部原点在根上，沿 +Z 长（摆放时朝下），-Y 朝外
+sac_ring = [torus(0.047, 0.0135, segs=20 + HI*44, rings=6 + HI*14) | move(0, 0, -0.1690), cyl(0.047, 0.012, segs=12 + HI*20) | move(0, 0, -0.160)] | mat("wet_flesh")
+def finger(cx, k) = loft([(-0.012, sec(0.0090, 0.0090, 8, e=1, cx=cx*0.90, cy=0.002)), (0.000, sec(0.0128, 0.0130, 8, e=1, cx=cx*0.96, cy=-0.004)), (0.013*k, sec(0.0146, 0.0150, 8, e=1, cx=cx, cy=-0.0125)), (0.029*k, sec(0.0134, 0.0142, 8, e=1, cx=cx*1.02, cy=-0.0190)), (0.047*k, sec(0.0102, 0.0110, 8, e=1, cx=cx*1.02, cy=-0.0190)), (0.065*k, sec(0.0066, 0.0072, 8, e=1, cx=cx, cy=-0.0125)), (0.082*k, sec(0.0033, 0.0036, 8, e=1, cx=cx*0.97, cy=-0.0020)), (0.096*k, sec(0.0005, 0.0005, 8, e=1, cx=cx*0.93, cy=0.0090))], exact=true) | subsurf(HI*2)
+valve_a = finger(0.0230, 1.0) | mat("wet_flesh")
+valve_b = finger(-0.0230, 0.96) | mat("wet_flesh")
