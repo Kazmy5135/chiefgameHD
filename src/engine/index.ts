@@ -53,6 +53,7 @@ export type * from './graph/passTypes.ts';
 export type { ShaderRef } from './gpu/preprocess.ts';
 
 export { type MaterialModel } from './render/materials/materialModels.ts';
+export { type TextureRecord } from './render/materials/textureUsage.ts';
 export type * from './assets/model.ts';
 export { GeometryBuilder, singleNodeModel, computeNormals, computeTangents } from './assets/geometry.ts';
 export { type ModelGenerator } from './assets/modelGenerators.ts';

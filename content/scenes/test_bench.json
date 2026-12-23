@@ -488,6 +488,18 @@
       ]
     },
     {
+      "name": "crate",
+      "components": {
+        "Transform": {
+          "position": [2.75, 0.3, 0.45],
+          "rotation": [0, -20, 0]
+        },
+        "Model": {
+          "gltf": "models/test_crate.glb"
+        }
+      }
+    },
+    {
       "name": "lamp",
       "prefab": "prefabs/oil_lamp",
       "components": {

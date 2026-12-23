@@ -328,7 +328,10 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 
 ## 11. 资产
 
-- 模型用 GLB，可用 meshopt 压缩。贴图目前读 PNG、WebP；KTX2（BC7 / BC5）还没接，贴图显存吃紧时先做它。放 `public/assets/<类别>/`，**一律走 Git LFS**（`.gitattributes` 已配）。
+- 模型用 GLB，可用 meshopt 压缩，放 `public/assets/<类别>/`，**一律走 Git LFS**（`.gitattributes` 已配）。
+- **贴图压成 KTX2**，显存是 PNG 的四分之一，读得也快：`pnpm textures --kind color hull.png`（底色、自发光 → BC7 sRGB；`data` 粗糙度等 → BC7；`normal` → BC5），GLB 直接 `pnpm textures crab.glb`，内嵌贴图原地换掉。种类压错了加载时会报错。
+  四个通道互不相关的平铺遮罩压了会糊，1024 以内的留 PNG。压缩过的只提交 KTX2，原图不进仓库。
+- **贴图总量有预算**：high 档 1024 MB，`pnpm check` 超了就失败；调试面板和 `pnpm measure` 看现在用了多少、最大的是哪几张。大致分法：建筑和道具 500，怪物 350（一只 40），共用材质 100，特效 50。
 - 单个文件不超过 20 MB，单张贴图不超过 2048。角色一套不超过 40 MB。
 - 能用参数生成的就写生成器，不存网格。
 - 只提交有权使用的资产，来源写进同目录的 `SOURCES.md`。
@@ -342,7 +345,8 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 | `pnpm check` | 类型、lint、单元测试、显卡检查，并行跑，一分钟左右 |
 | `pnpm check:gpu` | 用真显卡编译全部着色器变体，渲染测试场景，打印适配器名；是软件渲染就失败 |
 | `pnpm shot --scene scald_blockout --shot 01_dry --weather 18 --quality capture` | 截图到 `output/`。省略 `--shot` 截全部机位，省略 `--weather` 用机位自己的时刻；另有 `--seed`、`--size` |
-| `pnpm measure --scene scald_blockout --shot 01_dry` | 逐 pass 的显卡毫秒数；`--only gi.` 只看某个模块 |
+| `pnpm measure --scene scald_blockout --shot 01_dry` | 逐 pass 的显卡毫秒数，和占显存最多的贴图；`--only gi.` 只看某个模块 |
+| `pnpm textures --kind color a.png` · `pnpm textures b.glb` | 把贴图压成 KTX2，见第 11 节 |
 | `pnpm compare --scene scald_blockout --shot 01_dry` | 和效果图比：并排、轮廓叠加、色差热图，再按取样点逐点报色差 |
 | `pnpm compare --image a.png --concept b.png` | 任意两张图比 |
 | `pnpm import-layout` | 灰模脚本 → 机位、场景、GLB |

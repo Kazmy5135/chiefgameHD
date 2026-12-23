@@ -1,11 +1,12 @@
+import { BLOCK_BYTES } from '../../src/engine/assets/ktx2.ts';
+
 /**
  * BC7 编码，只用模式 6：一块 4×4 像素共用一对 RGBA 端点，16 级插值。
- * 烟的受光和不透明度变化平缓，这一种模式就够准，误差一般在 1/255 上下。
+ * 写实的底色、粗糙度、烟的受光都够准（底色约 50 分贝）；四个通道互不相关的遮罩只有 30 出头，留 PNG 更好。
  */
 const WEIGHTS = [0, 4, 9, 13, 17, 21, 26, 30, 34, 38, 43, 47, 51, 55, 60, 64];
 const POWER_ITERATIONS = 4;
 const REFINEMENTS = 2;
-export const BLOCK_BYTES = 16;
 
 type Color = [number, number, number, number];
 

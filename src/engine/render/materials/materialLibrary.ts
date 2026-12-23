@@ -75,7 +75,11 @@ export class MaterialLibrary {
         }
         const slot = slots[binding.name];
         if (!slot) throw new Error(`材质模型 ${config.model} 没有登记贴图 ${binding.name}`);
-        const texture = await this.textures.load(config.textures[binding.name], slot);
+        const texture = await this.textures.load(
+          config.textures[binding.name],
+          slot,
+          `${label}/${binding.name}`,
+        );
         return { binding: binding.binding, resource: texture.createView() };
       }),
     );
