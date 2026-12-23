@@ -126,14 +126,15 @@ export class CreatureSimulation {
     this.failures.add(failure);
   }
 
-  private paceOf({ mover, isCalm }: Creature, targets: readonly Target[]): Pace {
+  private paceOf({ mover, isCalm, definition }: Creature, targets: readonly Target[]): Pace {
     const { attention } = this;
     if (attention === undefined) return FULL_PACE;
-    if (targets.length === 0 || mover.mode === 'leap') return PLAY_PACE;
+    const usual = definition.config.everyStep ? FULL_PACE : PLAY_PACE;
+    if (targets.length === 0 || mover.mode === 'leap') return usual;
     const distance = Math.min(...targets.map(({ position }) => horizontalDistance(position, mover.position)));
     const calm = isCalm ? CALM_PACES.find(({ beyond }) => distance > beyond) : undefined;
     if (calm) return calm;
-    return distance > attention ? FAR_PACE : PLAY_PACE;
+    return distance > attention ? FAR_PACE : usual;
   }
 
   private settleInSlot(creature: Creature, kind: string): void {
