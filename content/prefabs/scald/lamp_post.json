@@ -1,0 +1,9 @@
+{
+  "components": {
+    "Model": {
+      "gltf": "models/blockout/lamp_post.glb",
+      "materials": { "wood2": "materials/wood_post", "iron": "materials/iron_cast" }
+    }
+  },
+  "children": [{ "prefab": "prefabs/lamp_red", "components": { "Transform": { "position": [0.9, 3.1, 0] } } }]
+}

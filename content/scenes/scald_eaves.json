@@ -1,0 +1,314 @@
+{
+  "weather": "weather/scald_cycle",
+  "look": "looks/amber_and_ash",
+  "cameras": "cameras/scald_eaves",
+  "entities": [
+    {
+      "name": "water_placeholder",
+      "components": {
+        "Model": {
+          "generator": "plane",
+          "params": { "size": [300, 300] },
+          "materials": { "default": "materials/puddle" },
+          "castShadow": false
+        }
+      }
+    },
+    {
+      "name": "dome",
+      "prefab": "prefabs/scald/dome",
+      "components": { "Transform": { "position": [-8, 0, -16] } }
+    },
+    {
+      "name": "walkway_0",
+      "components": {
+        "Transform": { "position": [5.6, 0, 19], "rotation": [-180, -6.226, -180] },
+        "Model": {
+          "gltf": "models/blockout/walkway_0.glb",
+          "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
+        }
+      },
+      "children": [
+        {
+          "name": "floor",
+          "components": {
+            "Transform": { "position": [0, 0.4, 11.065] },
+            "Walkable": { "size": [2.4, 0.2, 23.131] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "walkway_1",
+      "components": {
+        "Transform": { "position": [3.2, 0, -3], "rotation": [-180, -30.069, -180] },
+        "Model": {
+          "gltf": "models/blockout/walkway_1.glb",
+          "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
+        }
+      },
+      "children": [
+        {
+          "name": "floor",
+          "components": {
+            "Transform": { "position": [0, 0.4, 4.391] },
+            "Walkable": { "size": [2.4, 0.2, 9.782] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "walkway_2",
+      "components": {
+        "Transform": { "position": [3.2, 0, -3], "rotation": [-180, 71.996, -180] },
+        "Model": {
+          "gltf": "models/blockout/walkway_2.glb",
+          "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
+        }
+      },
+      "children": [
+        {
+          "name": "floor",
+          "components": {
+            "Transform": { "position": [0, 0.4, 4.206] },
+            "Walkable": { "size": [2.4, 0.2, 9.412] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "walkway_3",
+      "components": {
+        "Transform": { "position": [11.2, 0, -5.6], "rotation": [-180, -4.984, -180] },
+        "Model": {
+          "gltf": "models/blockout/walkway_3.glb",
+          "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
+        }
+      },
+      "children": [
+        {
+          "name": "floor",
+          "components": {
+            "Transform": { "position": [0, 0.4, 17.265] },
+            "Walkable": { "size": [2.4, 0.2, 35.531] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "walkway_4",
+      "components": {
+        "Transform": { "position": [-12.5, 0, -24], "rotation": [-180, -32.574, -180] },
+        "Model": {
+          "gltf": "models/blockout/walkway_4.glb",
+          "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
+        }
+      },
+      "children": [
+        {
+          "name": "floor",
+          "components": {
+            "Transform": { "position": [0, 0.4, 10.68] },
+            "Walkable": { "size": [2.4, 0.2, 22.36] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "walkway_5",
+      "components": {
+        "Transform": { "position": [-24, 0, -42], "rotation": [-180, -12.095, -180] },
+        "Model": {
+          "gltf": "models/blockout/walkway_5.glb",
+          "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
+        }
+      },
+      "children": [
+        {
+          "name": "floor",
+          "components": {
+            "Transform": { "position": [0, 0.4, 7.159] },
+            "Walkable": { "size": [2.4, 0.2, 15.318] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "lamp_post_0",
+      "prefab": "prefabs/scald/lamp_post",
+      "components": { "Transform": { "position": [6.1, 0, 5.2], "rotation": [-180, -11.941, -180] } }
+    },
+    {
+      "name": "lamp_post_1",
+      "prefab": "prefabs/scald/lamp_post",
+      "components": { "Transform": { "position": [1.4, 0, -8.6], "rotation": [0, 51.566, 0] } }
+    },
+    {
+      "name": "lamp_post_2",
+      "prefab": "prefabs/scald/lamp_post",
+      "components": { "Transform": { "position": [11.6, 0, -18.5], "rotation": [-180, 0.091, -180] } }
+    },
+    {
+      "name": "lamp_post_3",
+      "prefab": "prefabs/scald/lamp_post",
+      "components": { "Transform": { "position": [-19.6, 0, -33.5] } }
+    },
+    {
+      "name": "shed",
+      "prefab": "prefabs/scald/shed",
+      "components": { "Transform": { "position": [14.6, 0, -7.6], "rotation": [0, -28.648, 0] } }
+    },
+    {
+      "name": "belly",
+      "prefab": "prefabs/scald/belly",
+      "components": { "Transform": { "position": [15.8, 0, -28], "rotation": [0, -17.189, 0] } }
+    },
+    {
+      "name": "lid",
+      "prefab": "prefabs/scald/lid",
+      "components": { "Transform": { "position": [3.4, 0, -28], "rotation": [0, 2.865, 0] } }
+    },
+    {
+      "name": "boiler_0",
+      "prefab": "prefabs/scald/boiler",
+      "components": { "Transform": { "position": [-34, 0, -47], "rotation": [0, 28.648, 0] } }
+    },
+    {
+      "name": "boiler_1",
+      "prefab": "prefabs/scald/boiler",
+      "components": { "Transform": { "position": [-4, 0, -46], "rotation": [0, 5.73, 0] } }
+    },
+    {
+      "name": "boiler_2",
+      "prefab": "prefabs/scald/boiler",
+      "components": { "Transform": { "position": [6.5, 0, -51], "rotation": [0, -5.73, 0] } }
+    },
+    {
+      "name": "boiler_3",
+      "prefab": "prefabs/scald/boiler",
+      "components": { "Transform": { "position": [15.5, 0, -46.5], "rotation": [0, -17.189, 0] } }
+    },
+    {
+      "name": "boiler_4",
+      "prefab": "prefabs/scald/boiler",
+      "components": { "Transform": { "position": [32, 0, -50], "rotation": [0, -22.918, 0] } }
+    },
+    { "name": "bridge", "prefab": "prefabs/scald/bridge" },
+    {
+      "name": "valve",
+      "prefab": "prefabs/scald/valve",
+      "components": { "Transform": { "position": [6.6, 0, -13], "rotation": [0, -14.324, 0] } }
+    },
+    {
+      "name": "steam_main",
+      "components": {
+        "Transform": { "position": [0, 0, 0] },
+        "Model": {
+          "gltf": "models/blockout/steam_main.glb",
+          "materials": { "copper": "materials/copper_aged", "iron": "materials/iron_cast" }
+        }
+      }
+    },
+    {
+      "name": "placeholder_sovereign",
+      "components": {
+        "Transform": { "position": [-20, 0, -61] },
+        "Model": { "gltf": "models/blockout/placeholder_sovereign.glb", "materials": {} }
+      }
+    },
+    { "name": "gate", "prefab": "prefabs/scald/gate" },
+    {
+      "name": "walkway_6",
+      "components": {
+        "Transform": { "position": [5.6, 0, 20], "rotation": [-180, 72.121, -180] },
+        "Model": {
+          "gltf": "models/blockout/walkway_6.glb",
+          "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
+        }
+      },
+      "children": [
+        {
+          "name": "floor",
+          "components": {
+            "Transform": { "position": [0, 0.4, 6.515] },
+            "Walkable": { "size": [2.4, 0.2, 14.029] }
+          }
+        }
+      ]
+    },
+    { "name": "plaza", "prefab": "prefabs/scald/plaza" },
+    {
+      "name": "shell",
+      "prefab": "prefabs/scald/shell",
+      "components": { "Transform": { "position": [3.5, 0, -47.5] } }
+    },
+    {
+      "name": "placeholder_drum",
+      "components": {
+        "Transform": { "position": [30, 0.5, 16], "rotation": [0, -90, 0] },
+        "Model": {
+          "gltf": "models/blockout/placeholder_drum.glb",
+          "materials": {
+            "copper": "materials/copper_aged",
+            "iron": "materials/iron_cast",
+            "brass": "materials/brass_worn"
+          }
+        }
+      }
+    },
+    {
+      "name": "fords",
+      "children": [
+        {
+          "name": "ford_shed_plaza",
+          "components": {
+            "Transform": { "position": [18, -0.22, -0.5], "rotation": [0, 12.529, 0] },
+            "Walkable": { "size": [3, 0.2, 10.22] }
+          }
+        },
+        {
+          "name": "ford_grating_south",
+          "components": {
+            "Transform": { "position": [5.85, -0.22, -43.75], "rotation": [0, -147.926, 0] },
+            "Walkable": { "size": [3, 0.2, 9.851] }
+          }
+        },
+        {
+          "name": "ford_grating_north",
+          "components": {
+            "Transform": { "position": [1.75, -0.22, -52.25], "rotation": [0, -159.775, 0] },
+            "Walkable": { "size": [3, 0.2, 11.124] }
+          }
+        },
+        {
+          "name": "ford_shoal",
+          "components": {
+            "Transform": { "position": [-18, -0.22, -52] },
+            "Walkable": { "size": [20, 0.2, 12] }
+          }
+        },
+        {
+          "name": "ford_sovereign_arch",
+          "components": {
+            "Transform": { "position": [-20, -0.22, -62] },
+            "Walkable": { "size": [15.2, 0.2, 8] }
+          }
+        },
+        {
+          "name": "ford_zero_arch",
+          "components": {
+            "Transform": { "position": [0, -0.22, -61.5] },
+            "Walkable": { "size": [15.2, 0.2, 9] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "player_start",
+      "components": {
+        "Transform": { "position": [5, 0.5, 13.5], "rotation": [0, -173.8, 0] },
+        "PlayerStart": {}
+      }
+    }
+  ]
+}

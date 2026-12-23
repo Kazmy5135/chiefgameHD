@@ -1,0 +1,113 @@
+{
+  "components": {
+    "Model": {
+      "gltf": "models/blockout/plaza.glb",
+      "materials": {
+        "iron": "materials/iron_cast",
+        "wood2": "materials/wood_post",
+        "tin": "materials/corrugated_iron"
+      }
+    }
+  },
+  "children": [
+    { "prefab": "prefabs/lamp_red", "components": { "Transform": { "position": [21, 2.55, 22] } } },
+    { "prefab": "prefabs/lamp_red", "components": { "Transform": { "position": [31, 2.55, 25.5] } } },
+    { "prefab": "prefabs/lamp_red", "components": { "Transform": { "position": [40, 2.55, 14] } } },
+    {
+      "name": "west_hut",
+      "components": { "Transform": { "position": [21, 1.95, 22] }, "Shelter": { "size": [4, 2.9, 2.4] } }
+    },
+    {
+      "name": "pump_hut",
+      "components": { "Transform": { "position": [31, 1.9, 25.5] }, "Shelter": { "size": [3.2, 2.8, 3.2] } }
+    },
+    {
+      "name": "east_hut",
+      "components": { "Transform": { "position": [40, 1.95, 14] }, "Shelter": { "size": [2.2, 2.9, 5] } }
+    },
+    {
+      "name": "under_drum",
+      "components": { "Transform": { "position": [30, 1.7, 16] }, "Shelter": { "size": [7, 2.4, 3.2] } }
+    },
+    {
+      "name": "west_mouth",
+      "components": {
+        "Transform": { "position": [21, 0.95, 23.2], "rotation": [-90, 0, 0] },
+        "Slot": { "kind": "pipe_mouth" }
+      }
+    },
+    {
+      "name": "pump_mouth",
+      "components": {
+        "Transform": { "position": [32.6, 0.95, 25.5], "rotation": [0, 0, 90] },
+        "Slot": { "kind": "pipe_mouth" }
+      }
+    },
+    {
+      "name": "west_hook",
+      "components": {
+        "Transform": { "position": [21, 3.3, 22] },
+        "Slot": { "kind": "lamp_hook", "facing": "down" }
+      }
+    },
+    {
+      "name": "east_hook",
+      "components": {
+        "Transform": { "position": [40, 3.3, 14] },
+        "Slot": { "kind": "lamp_hook", "facing": "down" }
+      }
+    },
+    {
+      "name": "floor",
+      "components": { "Transform": { "position": [30, 0.4, 16] }, "Walkable": { "size": [24, 0.2, 24] } }
+    },
+    {
+      "name": "west_post_0",
+      "components": { "Transform": { "position": [19.2, 1.5, 21] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "west_post_1",
+      "components": { "Transform": { "position": [19.2, 1.5, 23] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "west_post_2",
+      "components": { "Transform": { "position": [22.8, 1.5, 21] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "west_post_3",
+      "components": { "Transform": { "position": [22.8, 1.5, 23] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "pump_post_0",
+      "components": { "Transform": { "position": [29.6, 1.5, 24.1] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "pump_post_1",
+      "components": { "Transform": { "position": [29.6, 1.5, 26.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "pump_post_2",
+      "components": { "Transform": { "position": [32.4, 1.5, 24.1] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "pump_post_3",
+      "components": { "Transform": { "position": [32.4, 1.5, 26.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "east_post_0",
+      "components": { "Transform": { "position": [39.1, 1.5, 11.7] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "east_post_1",
+      "components": { "Transform": { "position": [39.1, 1.5, 16.3] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "east_post_2",
+      "components": { "Transform": { "position": [40.9, 1.5, 11.7] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "east_post_3",
+      "components": { "Transform": { "position": [40.9, 1.5, 16.3] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    }
+  ]
+}
