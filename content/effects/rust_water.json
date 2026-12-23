@@ -1,0 +1,31 @@
+{
+  "layers": [
+    {
+      "name": "stream",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0.02 },
+        "rate": 130,
+        "life": [1.6, 2.6],
+        "speed": [0.5, 1],
+        "spread": 5,
+        "gust": { "amount": 0.5, "period": 0.2 },
+        "prewarm": false
+      },
+      "motion": { "gravity": 1, "drag": 0.3, "collision": { "mode": "stick", "flow": 0.05, "spread": 0.5 } },
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.025, 0.05],
+        "color": "#5a2a12",
+        "roughness": 0.12,
+        "streak": 0.06,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ],
+        "clarity": 0.35,
+        "tear": 0.3
+      }
+    }
+  ]
+}

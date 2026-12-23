@@ -1,0 +1,87 @@
+{
+  "layers": [
+    {
+      "name": "jet",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0.07 },
+        "rate": 170,
+        "throttle": 0.5,
+        "life": [0.5, 1.3],
+        "speed": [14, 18],
+        "spread": 5,
+        "gust": { "amount": 0.22, "period": 0.1 },
+        "prewarm": false
+      },
+      "motion": "effects/motions/steam_jet",
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.9, 1.6],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": [0.97, 0.98, 1.0],
+        "density": 1.0,
+        "sizeOverLife": [
+          [0, 0.09],
+          [0.1, 0.32],
+          [0.45, 0.9],
+          [1, 1.9]
+        ],
+        "opacityOverLife": [
+          [0, 0.25],
+          [0.04, 1],
+          [0.35, 0.6],
+          [1, 0]
+        ],
+        "streak": 0.05,
+        "erosion": 0.55,
+        "anisotropy": 0.6
+      }
+    },
+    {
+      "name": "bloom",
+      "emission": {
+        "shape": { "type": "sphere", "radius": 0.2 },
+        "rate": 46,
+        "throttle": 0.5,
+        "life": [1.6, 3.4],
+        "speed": [5, 9],
+        "spread": 16,
+        "gust": { "amount": 0.4, "period": 0.3 },
+        "prewarm": false
+      },
+      "motion": "effects/motions/steam_rise",
+      "appearance": {
+        "kind": "smoke",
+        "size": [1.5, 2.6],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": [0.97, 0.98, 1.0],
+        "density": 0.5,
+        "sizeOverLife": [
+          [0, 0.2],
+          [0.3, 0.85],
+          [1, 1.7]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.12, 1],
+          [0.45, 0.5],
+          [1, 0]
+        ],
+        "erosion": 0.55,
+        "anisotropy": 0.6
+      }
+    },
+    {
+      "name": "heat",
+      "emission": {
+        "shape": { "type": "sphere", "radius": 0.1 },
+        "rate": 12,
+        "life": [0.4, 0.9],
+        "speed": [6, 10],
+        "spread": 8,
+        "prewarm": false
+      },
+      "motion": "effects/motions/heat",
+      "appearance": "effects/appearances/heat"
+    }
+  ]
+}

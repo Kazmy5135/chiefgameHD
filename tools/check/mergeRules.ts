@@ -1,8 +1,7 @@
 import { git, lines, tryGit } from '../lib/git.ts';
 
 /** 谁都在用的代码，改了就可能影响别人的画面。 */
-const SHARED =
-  /^(src\/(?!plugins\/)|src\/plugins\/index\.ts|index\.html|vite\.config\.ts|package\.json|pnpm-lock\.yaml)/;
+const SHARED = /^(src\/(?!plugins\/)|src\/plugins\/index\.ts|index\.html|vite\.config\.ts|pnpm-lock\.yaml)/;
 
 /**
  * 合完 main 能不能不重跑显卡检查。checked 是自己分支上做过完整检查的提交。

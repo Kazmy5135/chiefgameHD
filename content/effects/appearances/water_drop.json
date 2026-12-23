@@ -1,0 +1,13 @@
+{
+  "kind": "liquid",
+  "size": [0.012, 0.045],
+  "color": [0.34, 0.38, 0.38],
+  "roughness": 0.05,
+  "streak": 0.03,
+  "clarity": 0.72,
+  "opacityOverLife": [
+    [0, 1],
+    [0.85, 1],
+    [1, 0]
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "gravity": 1,
+  "drag": 0.15,
+  "turbulence": { "strength": 0.5, "scale": 0.7, "growth": 0.8 },
+  "collision": { "mode": "stick", "flow": 0.14, "spread": 1.2 }
+}

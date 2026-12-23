@@ -1,6 +1,7 @@
 import { bakeCurves } from './curves.ts';
 import { RecordLayout } from './gpuRecord.ts';
-import type { Appearance, AppearanceKind, Emission, Motion } from './schema.ts';
+import type { Appearance, AppearanceKind } from './appearanceSchema.ts';
+import type { Emission, Motion } from './schema.ts';
 
 /** 一层特效解析完引用之后的完整配置。 */
 export interface ResolvedLayer {
@@ -20,11 +21,14 @@ export const APPEARANCE_KINDS: Readonly<Record<AppearanceKind, number>> = {
   mote: 5,
   chunk: 6,
   slick: 7,
+  coating: 8,
 };
 const SHAPES = { sphere: 0, disc: 1, box: 2, dome: 3 } as const;
 const FLAG_SUSTAINED = 1;
 const FLAG_OUTWARD = 2;
-const COLLISIONS = { none: 0, slide: 1, bounce: 2, stick: 3 } as const;
+const FLAG_FOLLOW = 4;
+const COLLISIONS = { none: 0, slide: 1, bounce: 2, stick: 3, splash: 4 } as const;
+const PATTERNS = { crust: 0, frost: 1, seam: 2 } as const;
 
 /** 对应 WGSL 的 `struct Layer`。 */
 export const layerLayout = new RecordLayout('Layer', {
@@ -49,6 +53,10 @@ export const layerLayout = new RecordLayout('Layer', {
   collision: 'vec2f',
   kind: 'u32',
   strength: 'f32',
+  temperature: 'f32',
+  roughness: 'f32',
+  streak: 'f32',
+  aspect: 'f32',
   look: 'vec4f',
   color: 'vec3f',
   flipbook: 'u32',
@@ -72,7 +80,7 @@ export function writeLayer(
     spin: motion.spin.map((degrees) => degrees * RADIANS),
     spreadCosine: Math.cos(emission.spread * RADIANS),
     inheritVelocity: emission.inheritVelocity,
-    flags: (emission.sustain > 0 ? FLAG_SUSTAINED : 0) | (emission.aim === 'outward' ? FLAG_OUTWARD : 0),
+    flags: flagsOf(emission),
     gravity: motion.gravity,
     buoyancy: motion.buoyancy,
     cooling: motion.cooling,
@@ -84,7 +92,7 @@ export function writeLayer(
     collisionMode: COLLISIONS[motion.collision.mode],
     collision: collisionParameters(motion.collision),
     kind: APPEARANCE_KINDS[appearance.kind],
-    ...lookFields(appearance),
+    ...looks(appearance),
     flipbook: appearance.kind === 'smoke' ? flipbookIndex(appearance.flipbook) : 0,
     curves: bakeCurves([
       appearance.sizeOverLife,
@@ -112,43 +120,66 @@ function collisionParameters(collision: Motion['collision']): [number, number] {
     case 'bounce':
       return [collision.restitution, collision.friction];
     case 'stick':
-      return [collision.flow, 0];
+      return [collision.flow, collision.spread];
+    case 'splash':
+      return [collision.scatter, collision.shrink];
     default:
       return [0, 0];
   }
 }
 
-/** 各种外观共用三个槽：strength 是浓度或亮度，look 的四个数按 kind 解释，见 layer.wgsl。 */
-function lookFields(look: Appearance): { strength: number; look: number[]; color: number[] } {
-  const white = [1, 1, 1];
+function flagsOf({ sustain, aim, follow }: Emission): number {
+  return (
+    (sustain > 0 ? FLAG_SUSTAINED : 0) | (aim === 'outward' ? FLAG_OUTWARD : 0) | (follow ? FLAG_FOLLOW : 0)
+  );
+}
+
+interface LookFields {
+  readonly strength: number;
+  readonly temperature: number;
+  readonly roughness: number;
+  readonly streak: number;
+  readonly aspect: number;
+  readonly look: readonly number[];
+  readonly color: readonly number[];
+}
+
+/** 温度、粗糙度、拖影、长宽比各种外观通用；strength 是浓度或亮度，look 的几个数按 kind 解释，见 layer.wgsl。 */
+function looks(appearance: Appearance): LookFields {
+  const pick = (key: string, fallback: number): number =>
+    key in appearance ? (appearance as unknown as Record<string, number>)[key] : fallback;
+  return {
+    temperature: pick('temperature', 300),
+    roughness: pick('roughness', 1),
+    streak: pick('streak', 0),
+    aspect: pick('aspect', 1),
+    color: 'color' in appearance ? appearance.color : [1, 1, 1],
+    ...ownFields(appearance),
+  };
+}
+
+function ownFields(look: Appearance): Pick<LookFields, 'strength' | 'look'> {
+  const own = (strength: number, ...values: number[]): Pick<LookFields, 'strength' | 'look'> => ({
+    strength,
+    look: [...values, 0, 0, 0, 0].slice(0, 4),
+  });
   switch (look.kind) {
     case 'smoke':
-      return {
-        strength: look.density,
-        look: [look.erosion, look.anisotropy, 0, 0],
-        color: look.color,
-      };
+      return own(look.density, look.erosion, look.anisotropy, look.luminance);
     case 'spark':
-      return { strength: look.luminance, look: [look.temperature, look.streak, 0, 0], color: white };
-    case 'liquid':
-      return { strength: 1, look: [look.roughness, look.streak, 0, 0], color: look.color };
-    case 'flame':
-      return {
-        strength: look.luminance,
-        look: [look.temperature, look.aspect, look.flicker, 0],
-        color: white,
-      };
     case 'chunk':
-      return {
-        strength: look.luminance,
-        look: [look.temperature, look.roughness, 0, 0],
-        color: look.color,
-      };
+      return own(look.luminance);
+    case 'flame':
+      return own(look.luminance, look.flicker);
+    case 'liquid':
+      return own(1, look.clarity, look.tear);
     case 'slick':
-      return { strength: 1, look: [look.tendrils, 0, 0, 0], color: look.color };
+      return own(1, look.tendrils);
+    case 'coating':
+      return own(look.luminance, PATTERNS[look.pattern]);
     case 'mote':
-      return { strength: look.glint, look: [0, look.anisotropy, 0, 0], color: look.color };
+      return own(look.glint, 0, look.anisotropy);
     case 'haze':
-      return { strength: look.strength, look: [0, 0, 0, 0], color: white };
+      return own(look.strength);
   }
 }

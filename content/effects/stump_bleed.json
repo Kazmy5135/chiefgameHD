@@ -1,0 +1,83 @@
+{
+  "layers": [
+    {
+      "name": "gush",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0.13 },
+        "rate": 190,
+        "duration": 1.1,
+        "life": [2.4, 3.6],
+        "speed": [1.2, 2.8],
+        "spread": 16,
+        "gust": { "amount": 0.7, "period": 0.32 },
+        "prewarm": false
+      },
+      "motion": "effects/motions/ink_heavy",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.05, 0.13],
+        "color": "#1d0a0c",
+        "roughness": 0.12,
+        "streak": 0.06,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ],
+        "tear": 0.35
+      }
+    },
+    {
+      "name": "spatter",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0.15 },
+        "rate": 130,
+        "duration": 1.2,
+        "life": [2, 3.4],
+        "speed": [1.5, 4.6],
+        "spread": 30,
+        "gust": { "amount": 0.9, "period": 0.32 },
+        "prewarm": false
+      },
+      "motion": "effects/motions/ink",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.012, 0.04],
+        "color": "#1d0a0c",
+        "roughness": 0.12,
+        "streak": 0.04,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "drip",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0.14 },
+        "rate": 9,
+        "duration": 11,
+        "life": [2.4, 4],
+        "speed": [0, 0.25],
+        "spread": 40,
+        "gust": { "amount": 0.8, "period": 0.9 },
+        "prewarm": false
+      },
+      "motion": "effects/motions/ink_heavy",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.03, 0.07],
+        "color": "#1d0a0c",
+        "roughness": 0.12,
+        "streak": 0.05,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    }
+  ]
+}

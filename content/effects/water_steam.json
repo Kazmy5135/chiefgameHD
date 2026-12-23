@@ -7,9 +7,9 @@
           "type": "box",
           "size": [1, 0, 1]
         },
-        "rate": 7,
+        "rate": 9,
         "life": [4, 8],
-        "speed": [0.05, 0.3],
+        "speed": [0.02, 0.1],
         "spread": 30,
         "gust": {
           "amount": 0.6,
@@ -18,19 +18,19 @@
         "weather": {
           "channel": "steam",
           "influence": 1,
-          "threshold": 0.22
+          "threshold": 0.45
         }
       },
-      "motion": "effects/motions/surface_steam",
+      "motion": "effects/motions/surface_mist",
       "appearance": {
         "kind": "smoke",
-        "size": [2.2, 4.6],
+        "size": [1.1, 2.2],
         "flipbook": "effects/flipbooks/steam_puff",
         "color": [0.97, 0.98, 1.0],
-        "density": 0.125,
+        "density": 0.06,
         "sizeOverLife": [
-          [0, 0.45],
-          [0.4, 0.9],
+          [0, 0.6],
+          [0.4, 1],
           [1, 1.5]
         ],
         "opacityOverLife": [
@@ -39,8 +39,9 @@
           [0.55, 0.6],
           [1, 0]
         ],
-        "erosion": 0.4,
-        "anisotropy": 0.6
+        "erosion": 0.25,
+        "anisotropy": 0.6,
+        "streak": 1.4
       }
     }
   ]

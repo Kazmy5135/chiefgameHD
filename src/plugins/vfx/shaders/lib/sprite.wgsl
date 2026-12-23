@@ -1,4 +1,4 @@
-// 面片粒子的朝向。受光和绘制两处要用同一套轴，六个方向的光才对得上贴图。
+// 正对相机的一块面片的三根轴。
 #include "engine/shaders/frame.wgsl"
 
 struct SpriteBasis {

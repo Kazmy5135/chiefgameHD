@@ -5,14 +5,14 @@
       "emission": {
         "shape": {
           "type": "disc",
-          "radius": 0.55
+          "radius": 0.4
         },
-        "rate": 11,
-        "life": [3.5, 7],
-        "speed": [1.2, 2.2],
-        "spread": 10,
+        "rate": 9,
+        "life": [7, 13],
+        "speed": [1.4, 2.4],
+        "spread": 7,
         "gust": {
-          "amount": 0.5,
+          "amount": 0.4,
           "period": 2.6
         }
       },

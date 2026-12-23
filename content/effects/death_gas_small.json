@@ -1,0 +1,9 @@
+{
+  "variantOf": {
+    "effect": "effects/death_gas",
+    "scale": 0.2,
+    "time": 0.5,
+    "amount": 0.5,
+    "tint": [1.1, 0.7, 0.5]
+  }
+}
