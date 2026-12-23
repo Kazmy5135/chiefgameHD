@@ -1,4 +1,5 @@
-import { intoBox, outOfBox, type ShelterBox } from '../creature/surroundings.ts';
+import { hasRoom } from '../creature/obstacles.ts';
+import { type Box, intoBox, outOfBox, type ShelterBox, type Surroundings } from '../creature/surroundings.ts';
 import { clamp, wrapAngle } from '../math/scalar.ts';
 import { horizontalDistance, type Vec3, vec3, yawDirection } from '../math/vector.ts';
 
@@ -38,13 +39,53 @@ export function nearestOpening(
   return best;
 }
 
+/** 屋檐底下先试想去的那处，再试正中和四角中间，占了柱子、墙板的不要。 */
+const SPOTS = [
+  [0, 0],
+  [0.5, 0.5],
+  [-0.5, 0.5],
+  [0.5, -0.5],
+  [-0.5, -0.5],
+] as const;
+
+/** 这处屋檐底下身子站得下的地方，先挑想去的那处；一处都没有就是进不去。 */
+function roomUnder(
+  box: ShelterBox,
+  radius: number,
+  solids: readonly Box[],
+  wanted?: Readonly<Vec3>,
+): Vec3 | undefined {
+  const { min, max } = box;
+  const spots = SPOTS.map(([x, z]): Vec3 => {
+    const place = (axis: 0 | 2, share: number): number =>
+      (min[axis] + max[axis]) / 2 + (share * (max[axis] - min[axis])) / 2;
+    return [place(0, x), min[1], place(2, z)];
+  });
+  return [...(wanted ? [wanted] : []), ...spots]
+    .map((spot) => outOfBox(box, spot))
+    .find((spot) => hasRoom(spot, radius, solids));
+}
+
+/** 附近有没有身子进得去的屋檐。 */
+export function hasShelter(
+  { shelters, solids = [] }: Pick<Surroundings, 'shelters' | 'solids'>,
+  position: Readonly<Vec3>,
+  radius: number,
+  reach: number,
+): boolean {
+  return shelters.some((box) => {
+    const center = vec3.lerp(box.min as Vec3, box.max as Vec3, 0.5);
+    return horizontalDistance(center, position) <= reach && roomUnder(box, radius, solids) !== undefined;
+  });
+}
+
 export function nearestShelter(
-  shelters: readonly ShelterBox[],
+  { shelters, solids = [] }: Pick<Surroundings, 'shelters' | 'solids'>,
   position: Readonly<Vec3>,
   radius: number,
   scatter: () => number,
 ): Vec3 | undefined {
-  const inside = shelters.map((box) => {
+  const inside = shelters.flatMap((box) => {
     const { min, max } = box;
     const local = intoBox(box, position);
     const fit = (axis: 0 | 2): number => {
@@ -52,7 +93,8 @@ export function nearestShelter(
       const center = (min[axis] + max[axis]) / 2;
       return clamp(local[axis], center - half, center + half) + scatter() * half * 0.3;
     };
-    return outOfBox(box, [fit(0), min[1], fit(2)]);
+    const place = roomUnder(box, radius, solids, [fit(0), min[1], fit(2)]);
+    return place ? [place] : [];
   });
   const distances = inside.map((point) => horizontalDistance(point, position));
   return inside[distances.indexOf(Math.min(...distances))];

@@ -9,5 +9,51 @@
         "config": "creatures/stoker/blockout"
       }
     }
-  }
+  },
+  "children": [
+    {
+      "name": "leg_l_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "leg_l_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.35
+        }
+      }
+    },
+    {
+      "name": "leg_r_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "leg_r_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.35
+        }
+      }
+    },
+    {
+      "name": "arm_l_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "arm_l_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.35
+        }
+      }
+    },
+    {
+      "name": "arm_r_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "arm_r_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.35
+        }
+      }
+    }
+  ]
 }

@@ -9,5 +9,73 @@
         "config": "creatures/pipe_worm/blockout"
       }
     }
-  }
+  },
+  "children": [
+    {
+      "name": "leg_l1_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "leg_l1_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.06
+        }
+      }
+    },
+    {
+      "name": "leg_r1_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "leg_r1_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.06
+        }
+      }
+    },
+    {
+      "name": "leg_l5_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "leg_l5_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.06
+        }
+      }
+    },
+    {
+      "name": "leg_r5_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "leg_r5_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.06
+        }
+      }
+    },
+    {
+      "name": "leg_l9_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "leg_l9_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.06
+        }
+      }
+    },
+    {
+      "name": "leg_r9_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "leg_r9_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.06
+        }
+      }
+    }
+  ]
 }

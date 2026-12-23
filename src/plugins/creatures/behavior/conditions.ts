@@ -3,6 +3,7 @@ import { isSheltered, RAIN_THRESHOLD } from '../creature/surroundings.ts';
 import { DEGREES, wrapAngle } from '../math/scalar.ts';
 import { horizontalDistance, vec3, yawDirection, yawOf } from '../math/vector.ts';
 import { build, part, type PartType } from './registry.ts';
+import { hasShelter } from './shelters.ts';
 import type { Situation } from './situation.ts';
 
 export interface Condition {
@@ -131,14 +132,9 @@ const CONDITIONS: Readonly<Record<string, PartType<Condition>>> = {
   limbs: part(bounds.extend({ state: z.enum(['severed', 'loose']) }), ({ state, ...range }) =>
     test(({ actor }) => within(actor.vitals.limbs.count(state), range)),
   ),
-  /** 附近有能躲雨的地方。 */
+  /** 附近有身子进得去的躲雨处。 */
   shelter: part(z.strictObject({ within: z.number().positive() }), ({ within: reach }) =>
-    test(({ actor, world }) =>
-      world.shelters.some(({ min, max }) => {
-        const center = [(min[0] + max[0]) / 2, 0, (min[2] + max[2]) / 2];
-        return horizontalDistance(center, actor.mover.position) <= reach;
-      }),
-    ),
+    test(({ actor, world }) => hasShelter(world, actor.mover.position, actor.radius, reach)),
   ),
 };
 

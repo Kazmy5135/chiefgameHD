@@ -36,6 +36,13 @@ describe('发射时钟', () => {
     expect(total(run(clock, 1))).toBe(20);
   });
 
+  it('只有一个的，画质和强度打折后也还放得出来', () => {
+    const single = emission({ bursts: [{ time: 0, count: 1 }] });
+    expect(new EmissionClock(single, 1, 0.5).step(0.1, 0.5, weather).count).toBe(1);
+    expect(new EmissionClock(single, 1, 0.5).step(0.1, 0, weather).count).toBe(0);
+    expect(peakPopulation(single, 0.25)).toBe(1);
+  });
+
   it('长明的只在开头放一次', () => {
     expect(run(new EmissionClock(emission({ sustain: 2 }), 1, 1), 0.1)).toEqual([2, 0, 0, 0, 0, 0]);
   });

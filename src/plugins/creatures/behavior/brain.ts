@@ -94,9 +94,9 @@ export class Brain implements Driver {
     return this.memory.state;
   }
 
-  /** 从头来过：回到出场时的状态，冷却照算。 */
-  restart(): void {
-    this.memory.state = this.config.initial;
+  /** 重新进到某个状态，不写就是出场时的；冷却照算。 */
+  restart(state = this.config.initial): void {
+    this.memory.state = state;
     this.started = false;
   }
 

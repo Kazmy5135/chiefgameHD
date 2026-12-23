@@ -590,41 +590,41 @@
       "bone": "valve_l1",
       "offset": [0.2, -0.2, 0],
       "direction": [0.8, -0.6, 0],
-      "effect": "effects/steam_vent"
+      "effect": "effects/valve_blast"
     },
     "vent_l2": {
       "bone": "valve_l2",
       "offset": [0.2, -0.2, 0],
       "direction": [0.8, -0.6, 0],
-      "effect": "effects/steam_vent"
+      "effect": "effects/valve_blast"
     },
     "vent_l3": {
       "bone": "valve_l3",
       "offset": [0.2, -0.2, 0],
       "direction": [0.8, -0.6, 0],
-      "effect": "effects/steam_vent"
+      "effect": "effects/valve_blast"
     },
-    "step_l1": { "bone": "leg_l1_foot", "offset": [0, 0, 0], "effect": "effects/ground_hit" },
-    "step_l2": { "bone": "leg_l2_foot", "offset": [0, 0, 0], "effect": "effects/ground_hit" },
+    "step_l1": { "bone": "leg_l1_foot", "offset": [0, 0, 0], "effect": "effects/ground_hit_large" },
+    "step_l2": { "bone": "leg_l2_foot", "offset": [0, 0, 0], "effect": "effects/ground_hit_large" },
     "vent_r1": {
       "bone": "valve_r1",
       "offset": [-0.2, -0.2, 0],
       "direction": [-0.8, -0.6, 0],
-      "effect": "effects/steam_vent"
+      "effect": "effects/valve_blast"
     },
     "vent_r2": {
       "bone": "valve_r2",
       "offset": [-0.2, -0.2, 0],
       "direction": [-0.8, -0.6, 0],
-      "effect": "effects/steam_vent"
+      "effect": "effects/valve_blast"
     },
     "vent_r3": {
       "bone": "valve_r3",
       "offset": [-0.2, -0.2, 0],
       "direction": [-0.8, -0.6, 0],
-      "effect": "effects/steam_vent"
+      "effect": "effects/valve_blast"
     },
-    "step_r1": { "bone": "leg_r1_foot", "offset": [0, 0, 0], "effect": "effects/ground_hit" },
-    "step_r2": { "bone": "leg_r2_foot", "offset": [0, 0, 0], "effect": "effects/ground_hit" }
+    "step_r1": { "bone": "leg_r1_foot", "offset": [0, 0, 0], "effect": "effects/ground_hit_large" },
+    "step_r2": { "bone": "leg_r2_foot", "offset": [0, 0, 0], "effect": "effects/ground_hit_large" }
   }
 }

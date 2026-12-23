@@ -48,7 +48,7 @@ export class EmissionClock {
     let count = Math.floor(this.remainder);
     this.remainder -= count;
     for (const burst of emission.bursts) {
-      if (burst.time >= start && burst.time < this.elapsed) count += Math.round(burst.count * strength);
+      if (burst.time >= start && burst.time < this.elapsed) count += burstSize(burst.count, strength);
     }
     if (start === 0) count += emission.sustain;
 
@@ -62,8 +62,13 @@ export class EmissionClock {
 export function peakPopulation(emission: Emission, scale: number): number {
   const { rate, gust, life, bursts, sustain, duration = Infinity } = emission;
   const flowing = rate * (1 + gust.amount) * Math.min(life[1], duration);
-  const burst = bursts.reduce((sum, { count }) => sum + count, 0);
-  return Math.ceil((flowing + burst) * scale) + sustain;
+  const burst = bursts.reduce((sum, { count }) => sum + burstSize(count, scale), 0);
+  return Math.ceil(flowing * scale) + burst + sustain;
+}
+
+/** 只要在喷就至少有一个：整片的霜、灰壳只有一个粒子，画质降了也不能没有。 */
+function burstSize(count: number, strength: number): number {
+  return strength > 0 ? Math.max(1, Math.round(count * strength)) : 0;
 }
 
 function weatherFactor({ weather }: Emission, state: WeatherState): number {
