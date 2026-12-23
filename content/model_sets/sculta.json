@@ -5,7 +5,8 @@
       {
         "gltf": "models/scald_dome.glb",
         "materials": {
-          "materials/furnace_core#parts": "materials/furnace_glow"
+          "materials/furnace_core#parts": "materials/furnace_glow",
+          "materials/copper_aged#parts": "materials/copper_bare"
         }
       },
       {
@@ -62,12 +63,12 @@
       },
       {
         "gltf": "models/barrel.glb",
-        "position": [-2.6, 0.5, 0.6],
+        "position": [-0.95, 0.5, -1.45],
         "rotation": [0, 20, 0]
       },
       {
         "gltf": "models/barrel.glb",
-        "position": [-2, 0.5, -0.5],
+        "position": [-1.75, 0.5, -1.4],
         "rotation": [0, 140, 0]
       },
       {
