@@ -9,7 +9,7 @@
  *   <名>.lods.json                    { "errors": [各级偏差，米] }；自己出了低级别时必须有
  *   <名>[_图集]_normal.png、_mask.png  GLB 里没嵌贴图时用
  *   <名>.rig.json                     原样抄过去
- * 出一个 GLB：各级合一、贴图压成 KTX2、网格无损压缩。默认放 models/_local/，不进仓库。
+ * 出一个 GLB：各级合一、贴图压成 KTX2、网格用 meshopt 压缩。默认放 models/_local/，不进仓库。
  */
 import { access, copyFile, mkdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';

@@ -5,6 +5,7 @@ import { Document } from '@gltf-transform/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { attachMaps } from '../tools/models/attachMaps.ts';
 import { generateLods } from '../tools/models/generateLods.ts';
+import { packMeshes } from '../tools/models/packMeshes.ts';
 
 /** 1 米见方、切成 n×n 格的板，中间鼓起 height 米；另带一颗 2 毫米的小颗粒。 */
 function plate(n: number, height: number): Document {
@@ -78,4 +79,23 @@ describe('GLB 旁边的贴图', () => {
     expect(iron.getOcclusionTextureInfo()!.getTexCoord()).toBe(1);
     expect(copper.getOcclusionTexture()).toBe(iron.getOcclusionTexture());
   });
+});
+
+it('压缩网格时顶点最多挪 0.05 毫米，三角形一个不少', async () => {
+  const document = plate(16, 0.123456);
+  const corners = (): number[][] => {
+    const primitive = document.getRoot().listMeshes()[0].listPrimitives()[0];
+    const position = primitive.getAttribute('POSITION')!;
+    return [...primitive.getIndices()!.getArray()!].map((vertex) => position.getElement(vertex, []));
+  };
+  const key = (point: number[]): string => point.map((value) => value.toFixed(3)).join();
+  const before = corners();
+  packMeshes(document);
+  const after = corners();
+  expect(after.length).toBe(before.length);
+  for (const point of after) {
+    const nearest = Math.min(...before.map((other) => Math.hypot(...other.map((v, i) => v - point[i]))));
+    expect(nearest).toBeLessThan(5.3e-5);
+  }
+  expect(new Set(after.map(key)).size).toBe(new Set(before.map(key)).size);
 });
