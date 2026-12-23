@@ -18,13 +18,16 @@ interface Walker {
   readonly velocity: ReadonlyVec3;
 }
 
-/** 这一步该让怪的身子把人挤开多少，水平的；没挨着是空。它跳起来时不挡，不然落地会把人弹飞。 */
+/**
+ * 这一步该让怪的身子把人挤开多少，水平的；没挨着是空。
+ * 它跳起来时不挡，不然落地会把人弹飞；死了也不挡，不然扛着肉会夹在尸体和瘫下来的腕中间出不去。
+ */
 export function crowdedBy(
   foe: Foe,
   { feet, radius, velocity }: Walker,
   dt: number,
 ): readonly [number, number] | undefined {
-  if (foe.tags.includes('leaping')) return undefined;
+  if (foe.isDead || foe.tags.includes('leaping')) return undefined;
   let [x, z, deepest] = [0, 0, 0];
   const lean = (center: ReadonlyVec3, width: number): void => {
     const overlap = width + radius - planar(center, feet);

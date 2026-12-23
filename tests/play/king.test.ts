@@ -77,7 +77,7 @@ describe('打旧王', () => {
     expect(play.events('cable').length).toBe(2 * play.events('taut').length + 1);
     expect([...watched]).toEqual(['drag', 'hard', 'dying']);
     expect(play.state.hunter.carrying?.kind).toBe('king_arm');
-    // 它的尸体挡人，但挡不住扛肉回去的路
+    // 它的尸体不挡扛肉回去的路
     const isAway = play.run(25, () => play.state.hunter.position[2] > -38, keepPlaying);
     expect(isAway).toBe(true);
   });
