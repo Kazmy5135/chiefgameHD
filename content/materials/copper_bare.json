@@ -5,12 +5,12 @@
     "oxideEdge": 0.12,
     "oxideThin": 1,
     "baseColor": "#B0603F",
-    "roughness": 0.34,
+    "roughness": 0.38,
     "metallic": 1,
     "toneRange": 0.6,
     "roughnessRange": 0.18,
     "reliefTile": 1.8,
-    "reliefStrength": 0.26,
+    "reliefStrength": 0.09,
     "cavityDepth": 0.2,
     "grungeTile": 4.5,
     "flowTile": 5.0,
@@ -36,7 +36,7 @@
     "oxideCling": 0,
     "oxideSeep": 0,
     "detailRoughness": 0.12,
-    "detailStrength": 0.1,
+    "detailStrength": 0.06,
     "detailTile": 0.5
   },
   "textures": {
