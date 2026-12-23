@@ -11,7 +11,7 @@ export interface BvhOptions {
 
 export interface Bvh {
   /** 节点数据，格式见 format.ts；0 号是根。 */
-  readonly nodes: Uint32Array;
+  readonly nodes: Uint32Array<ArrayBuffer>;
   /** 图元的新顺序：叶子里的第 i 个图元是原来的 order[i]。 */
   readonly order: Uint32Array;
 }
@@ -36,8 +36,8 @@ class Builder {
   private readonly bounds: BoundsArray;
   private readonly options: BvhOptions;
   private readonly order: Uint32Array;
-  private readonly floats: Float32Array;
-  private readonly words: Uint32Array;
+  private readonly floats: Float32Array<ArrayBuffer>;
+  private readonly words: Uint32Array<ArrayBuffer>;
   private readonly binCounts = new Uint32Array(BIN_COUNT);
   private readonly binBounds = new Float32Array(BIN_COUNT * 6);
   private readonly rightAreas = new Float64Array(BIN_COUNT);
