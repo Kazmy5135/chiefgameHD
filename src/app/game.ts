@@ -1,9 +1,9 @@
-import { type Engine, Interpolated, Transform, type Plugin, type System, type SystemContext } from '#engine';
-import { type GameControls, GameEventReader } from '#game';
-import { type HunterCamera, PlayPlugin, type PlaySession, ShoulderCamera } from '../play/index.ts';
-import { adaptExposure, exposureOffsetAt } from '../plugins/world/index.ts';
+import type { Engine, Plugin, QualityTier } from '#engine';
+import { type GameControls, GameEventReader, playerSettings } from '#game';
+import { PlayPlugin, type PlaySession } from '../play/index.ts';
+import { GameCamera } from './gameCamera.ts';
 import { GameInput } from './gameInput.ts';
-import type { Session } from './session.ts';
+import { reopen, type Session } from './session.ts';
 import { createGameUi } from './ui/game/index.ts';
 import { WeatherControl } from './weatherControl.ts';
 
@@ -15,16 +15,16 @@ export class GameHost {
   readonly plugin: PlayPlugin;
   /** 按顺序装：玩法先走，镜头跟在后面。 */
   readonly plugins: readonly Plugin[];
+  private readonly tier: QualityTier;
   private engine: Engine | undefined;
-  private camera: HunterCamera | undefined;
+  private readonly camera: GameCamera;
   private stopLeft = 0;
-  private realElapsed = 0;
 
-  constructor(level: string) {
+  constructor(level: string, tier: QualityTier) {
+    this.tier = tier;
     this.plugin = new PlayPlugin(level);
-    // 登记在 late 阶段：固定步走完、画之前，镜头才跟得上这一帧的人
-    const camera: System = { name: 'play.camera', phase: 'late', update: (step) => this.followHunter(step) };
-    this.plugins = [this.plugin, { name: 'play.camera', setup: ({ systems }) => systems.add(camera) }];
+    this.camera = new GameCamera(this.plugin);
+    this.plugins = [this.plugin, this.camera.plugin];
   }
 
   get scene(): string {
@@ -36,16 +36,18 @@ export class GameHost {
     this.engine = engine;
     const { session } = this.plugin;
     const weather = new WeatherControl(engine);
-    const input = new GameInput(canvas, session.controls, () => 1);
+    const input = new GameInput(canvas, session.controls, () => playerSettings().sensitivity);
     session.feel = {
       jolt: (hitStop, kick) => {
         this.stopLeft = Math.max(this.stopLeft, hitStop);
-        this.camera?.kick(kick);
+        this.camera.kick(kick);
       },
     };
     this.showTitle(weather);
     let pending: Promise<void> | undefined;
     const reload = async (isStarting: boolean): Promise<void> => {
+      // 画质要重开页面才换得了，等到重来的时候一起换
+      if (playerSettings().quality !== this.tier) return reopen({ quality: undefined });
       await engine.loadScene(this.scene);
       this.showTitle(weather);
       if (isStarting) this.start(weather);
@@ -60,12 +62,12 @@ export class GameHost {
         pending = undefined;
       },
       update: (elapsed) => {
-        this.realElapsed = elapsed;
+        this.camera.elapsed = elapsed;
         input.update();
         weather.update();
       },
       pace: (elapsed) => this.pace(elapsed),
-      refresh: () => ui.refresh(this.realElapsed),
+      refresh: () => ui.refresh(this.camera.elapsed),
     };
   }
 
@@ -94,7 +96,7 @@ export class GameHost {
     engine.selectShot(shot);
     weather.seek(phase);
     if (!weather.isPaused) weather.toggle();
-    this.camera = undefined;
+    this.camera.stop();
   }
 
   private start(weather: WeatherControl): void {
@@ -103,8 +105,7 @@ export class GameHost {
     if (session.mode !== 'title') return;
     if (weather.isPaused) weather.toggle();
     session.start(engine.weather, engine.clock.time);
-    this.camera = new ShoulderCamera(session.terrain);
-    engine.renderer.resetHistory();
+    this.camera.start(engine);
   }
 
   /** 这一帧世界走几秒：停着不走，打中的一顿走得极慢。 */
@@ -116,35 +117,5 @@ export class GameHost {
     const paced = elapsed - stopped * (1 - HIT_STOP_PACE);
     session.timeScale = elapsed > 0 ? paced / elapsed : 1;
     return paced;
-  }
-
-  private followHunter({ world, alpha }: SystemContext): void {
-    const { engine, camera } = this;
-    if (!engine || !camera) return;
-    const { session } = this.plugin;
-    const { hunter } = session.state;
-    const to = world.require(hunter.entity, Transform).position;
-    const from = world.get(hunter.entity, Interpolated)?.position ?? to;
-    const at = (axis: number): number => from[axis] + (to[axis] - from[axis]) * alpha;
-    const { yaw, pitch } = session.controls.intent;
-    const view = camera.update(
-      {
-        feet: [at(0), at(1), at(2)],
-        yaw,
-        pitch,
-        isRunning: hunter.locomotion.gait === 'run',
-        isLaden: hunter.carrying !== undefined,
-      },
-      this.realElapsed,
-    );
-    const wanted = exposureOffsetAt(world, view.position);
-    const exposureOffset = adaptExposure(engine.camera.exposureOffset, wanted, this.realElapsed);
-    engine.camera = { ...view, exposureOffset };
-    session.camera.position = view.position;
-    session.camera.forward = [
-      view.target[0] - view.position[0],
-      view.target[1] - view.position[1],
-      view.target[2] - view.position[2],
-    ];
   }
 }

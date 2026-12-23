@@ -3,6 +3,7 @@ import { PlaySession } from './session.ts';
 
 export { EyeCamera, type HunterCamera, ShoulderCamera } from './camera/shoulderCamera.ts';
 export { Controls, type HunterIntent, type Press } from './hunter/intent.ts';
+export { Pilot } from './pilot.ts';
 export { PlaySession } from './session.ts';
 
 /** 玩法接进引擎：排在怪物后面走，怪这一步打中了人，这一步就扣血。 */

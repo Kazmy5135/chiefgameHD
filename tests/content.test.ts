@@ -105,3 +105,19 @@ describe('EntityFactory', () => {
     expect(spawn({ [Model.name]: { gltf: 'a.glb', generator: 'box' } })).toThrow('灯 的 Model 有问题');
   });
 });
+
+it('场景和预制体用到的材质都有', () => {
+  const known = new Set(content.list('materials/'));
+  const used = ['scenes/', 'prefabs/']
+    .flatMap((directory) => content.list(directory))
+    .flatMap((file) =>
+      [...JSON.stringify(content.load(file, z.unknown())).matchAll(/"(materials\/\w+)"/g)].map(
+        ([, name]) => ({
+          file,
+          name,
+        }),
+      ),
+    );
+  expect(used.length).toBeGreaterThan(0);
+  expect(used.filter(({ name }) => !known.has(name))).toEqual([]);
+});

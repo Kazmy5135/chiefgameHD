@@ -21,10 +21,10 @@ export interface AppOptions {
   readonly isAutomated: boolean;
 }
 
-/** startScene 是网址里没写场景时打开的那个。 */
-export function readOptions(search: string, startScene: string): AppOptions {
+/** startScene、preferred 是网址里没写场景、画质时用的；工具不看人的设置，一律高画质。 */
+export function readOptions(search: string, startScene: string, preferred: QualityTier): AppOptions {
   const params = new URLSearchParams(search);
-  const quality = params.get('quality') ?? 'high';
+  const quality = params.get('quality') ?? (params.has('automated') ? 'high' : preferred);
   if (!isTier(quality)) throw new Error(`没有画质档位 ${quality}，可用：${QUALITY_TIERS.join('、')}`);
   const weather = params.get('weather');
   return {

@@ -3,3 +3,11 @@ export { Game, GameEventReader, gameState, type GameData } from './components.ts
 export type { CreateGameUi, GameControls, GameUi } from './controls.ts';
 export { GameEventLog, type GameEvent, type GameEventType, type GameRecord, type Surface } from './events.ts';
 export type * from './state.ts';
+export {
+  PLAY_TIERS,
+  playerSettings,
+  readJson,
+  Settings,
+  type PlayTier,
+  type SettingsData,
+} from './settings.ts';
