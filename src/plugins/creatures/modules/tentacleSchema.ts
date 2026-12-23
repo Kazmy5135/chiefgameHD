@@ -18,6 +18,8 @@ export const tentacleSchema = z.strictObject({
   drag: z.number().min(0).default(0.6),
   /** 每节最多弯多少度。 */
   maxBend: taper,
+  /** 每节绕自己最多拧多少度。节短、肉厚的要小，不然蒙皮会拧成麻花。 */
+  maxTwist: z.number().min(0).default(16),
   /** 半径，米。 */
   radius: taper,
   belly: triple.default([0, -1, 0]),

@@ -26,6 +26,8 @@ const SHRINK = 0.72;
 const ROUNDS = 16;
 /** 同样贴合时选弯得少的：每度的代价，米²。 */
 const BEND_COST = 1e-6;
+/** 仰角不翻过头顶：翻过去的等于换个方位，两个关键姿势之间会白转一大圈。 */
+const MAX_PITCH = 100;
 
 export interface FitRequest {
   readonly tentacle: string;
@@ -49,6 +51,13 @@ export function fitTentacle(
   const sense = isLeft(tentacle) && mirrorName(tentacle) !== tentacle ? -1 : 1;
   const { azimuth } = homeDirection(skeleton.offset[nodes[1]]);
   const shape = new TentacleShape(config, azimuth, sense, new Random(1));
+  const ranges = FITTED.map((name) => {
+    const channel = rig.channels.indexOf(`${tentacle}.${name}`);
+    const [min, max] = [rig.min[channel], rig.max[channel]];
+    return name === 'pitch' ? [Math.max(min, -MAX_PITCH), Math.min(max, MAX_PITCH)] : [min, max];
+  });
+  const allowed = (values: Fit): boolean =>
+    FITTED.every((name, i) => values[name] >= ranges[i][0] && values[name] <= ranges[i][1]);
   let travelled = 0;
   const goals = lengths.map((length) => pointAlong(curve, (travelled += length)));
 
@@ -65,8 +74,10 @@ export function fitTentacle(
     });
   };
   const cost = (values: Fit): number =>
-    distances(values).reduce((sum, distance) => sum + distance ** 2, 0) +
-    FITTED.reduce((sum, name) => sum + values[name] ** 2 * BEND_COST, 0);
+    allowed(values)
+      ? distances(values).reduce((sum, distance) => sum + distance ** 2, 0) +
+        FITTED.reduce((sum, name) => sum + values[name] ** 2 * BEND_COST, 0)
+      : Infinity;
 
   const starts = from
     ? [from]

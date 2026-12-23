@@ -29,7 +29,8 @@ function countSnares(seed: number, still: boolean): number {
 
 const total = (counts: readonly number[]): number => counts.reduce((sum, count) => sum + count, 0);
 
-describe('假铆钉钉鞋', () => {
+// 每个种子模拟四十五秒，电脑忙时会超过默认的 5 秒。
+describe('假铆钉钉鞋', { timeout: 20_000 }, () => {
   it('人站着不动，三颗真的会一起钉住他，又不会一直钉着', () => {
     const counts = SEEDS.map((seed) => countSnares(seed, true));
     expect(total(counts)).toBeGreaterThanOrEqual(SEEDS.length);
