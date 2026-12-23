@@ -13,9 +13,9 @@ struct Lattice {
 
 const VIEW_STEPS = 128;
 // 云里每步多长，米
-const FINE_STEP = 16.0;
+const FINE_STEP = 22.0;
 // 远处看不清，步子按距离放大
-const STEP_PER_METER = 0.012;
+const STEP_PER_METER = 0.016;
 const LIGHT_STEPS = 4;
 const SHAFT_STEPS = 8;
 // 光穿过云时只细看眼前这一段，米：再远的遮挡差别不大，只会让整片云一样暗
@@ -52,7 +52,7 @@ fn marchClouds(direction: vec3f, start: f32, end: f32) -> vec3f {
   var stepLength = coarse;
   var transmittance = 1.0;
   var light = vec3f(0.0);
-  for (var i = 0; i < VIEW_STEPS && distance < end && transmittance > 0.03; i++) {
+  for (var i = 0; i < VIEW_STEPS && distance < end && transmittance > 0.05; i++) {
     let position = direction * distance;
     let fine = max(FINE_STEP, distance * STEP_PER_METER);
     let broad = broadSwell(position);
