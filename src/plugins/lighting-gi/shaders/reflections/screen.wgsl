@@ -75,10 +75,10 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
 // 探针隔得远，分不清檐下、缝里这种小地方。漫反射是逐像素追的，知道这里实际收到多少光：
 // 比探针以为的少多少，反射也压低多少
 fn probeReflection(point: ShadingPoint, pixel: vec2u, direction: vec3f) -> vec3f {
-  let reflected = sampleProbesToward(point.position, point.normal, direction) * frame.exposure;
-  let assumed = luminance(sampleProbes(point.position, point.normal)) * frame.exposure;
+  let light = sampleProbesToward(point.position, point.normal, direction);
+  let assumed = luminance(light.facing) * frame.exposure;
   let measured = luminance(textureLoad(diffuseIndirect, pixel, 0).rgb);
-  return reflected * min(1.0, measured / max(assumed, 1e-6));
+  return light.toward * frame.exposure * min(1.0, measured / max(assumed, 1e-6));
 }
 
 fn enqueue(tile: vec2u) {
