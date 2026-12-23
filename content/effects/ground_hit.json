@@ -58,8 +58,8 @@
       "name": "damp",
       "emission": {
         "ground": ["wood", "metal", "stone", "mud"],
-        "shape": { "type": "disc", "radius": 0.4, "inner": 0.1 },
-        "bursts": [{ "time": 0, "count": 12 }],
+        "shape": { "type": "disc", "radius": 0.55, "inner": 0.1 },
+        "bursts": [{ "time": 0, "count": 22 }],
         "life": [0.5, 1.2],
         "aim": "outward",
         "speed": [0.8, 2.4],
@@ -68,7 +68,26 @@
         "prewarm": false
       },
       "motion": "effects/motions/dust_puff",
-      "appearance": "effects/appearances/spray"
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.45, 0.95],
+        "flipbook": "effects/flipbooks/steam_wisp",
+        "color": [0.86, 0.9, 0.93],
+        "density": 0.2,
+        "sizeOverLife": [
+          [0, 0.4],
+          [0.3, 0.95],
+          [1, 1.8]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.06, 1],
+          [0.35, 0.4],
+          [1, 0]
+        ],
+        "erosion": 0.6,
+        "anisotropy": 0.6
+      }
     },
     {
       "name": "film",

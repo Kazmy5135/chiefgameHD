@@ -3,8 +3,8 @@
     {
       "name": "veil",
       "emission": {
-        "shape": { "type": "box", "size": [3.6, 0.3, 1.6] },
-        "rate": 150,
+        "shape": { "type": "box", "size": [7.5, 0.3, 4] },
+        "rate": 190,
         "duration": 0.7,
         "life": [1.6, 3.2],
         "speed": [0.6, 2.4],
@@ -37,8 +37,8 @@
     {
       "name": "water",
       "emission": {
-        "shape": { "type": "box", "size": [4, 0.2, 1.8] },
-        "rate": 700,
+        "shape": { "type": "box", "size": [8, 0.2, 4] },
+        "rate": 900,
         "duration": 0.45,
         "life": [1.2, 1.9],
         "speed": [0.2, 2],
@@ -52,8 +52,8 @@
     {
       "name": "scale",
       "emission": {
-        "shape": { "type": "box", "size": [3.6, 0.2, 1.6] },
-        "rate": 170,
+        "shape": { "type": "box", "size": [7.5, 0.2, 4] },
+        "rate": 220,
         "duration": 0.5,
         "life": [3, 5],
         "speed": [0.2, 2],
