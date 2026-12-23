@@ -42,13 +42,13 @@ await withBrowserPage(
     await warmUp(page);
     await report(page, '正式场景', changes);
 
-    await openScene(page, url, { scene: 'creature_stage', quality: 'high', seed: 1 });
-    const creatures = listExhibits(readContent()).map(({ id, items }) => ({
-      creature: id,
-      show: items[0].label,
-    }));
-    await warmUp(page);
-    await report(page, '展台第一次出怪', creatures);
+    const byScene = Map.groupBy(listExhibits(readContent()), ({ scene }) => scene);
+    for (const [scene, creatures] of byScene) {
+      await openScene(page, url, { scene, quality: 'high', seed: 1 });
+      await warmUp(page);
+      const entrances = creatures.map(({ id, items }) => ({ creature: id, show: items[0].label }));
+      await report(page, `${scene} 第一次出怪`, entrances);
+    }
   },
   { isFirstVisit: true },
 );
