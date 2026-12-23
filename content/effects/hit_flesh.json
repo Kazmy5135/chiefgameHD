@@ -50,7 +50,7 @@
         "bursts": [
           {
             "time": 0,
-            "count": 90
+            "count": 192
           }
         ],
         "life": [2, 3.6],
@@ -61,10 +61,10 @@
       "motion": "effects/motions/ink",
       "appearance": {
         "kind": "liquid",
-        "size": [0.014, 0.055],
+        "size": [0.006, 0.03],
         "color": "#420604",
         "roughness": 0.1,
-        "streak": 0.05,
+        "streak": 0.035,
         "opacityOverLife": [
           [0, 1],
           [0.85, 1],
@@ -93,11 +93,11 @@
       "motion": "effects/motions/water",
       "appearance": {
         "kind": "liquid",
-        "size": [0.1, 0.22],
+        "size": [0.08, 0.18],
         "color": "#420604",
         "roughness": 0.12,
-        "streak": 0.06,
-        "tear": 0.9,
+        "streak": 0.055,
+        "tear": 1,
         "opacityOverLife": [
           [0, 1],
           [0.85, 1],
