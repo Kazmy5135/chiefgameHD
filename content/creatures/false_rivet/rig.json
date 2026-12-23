@@ -32,10 +32,10 @@
     },
     "cap.pitch": { "bone": "cap", "rotate": [1, 0, 0], "range": [-90, 90], "spring": "cap" },
     "cap.roll": { "bone": "cap", "rotate": [0, 0, 1], "range": [-90, 90], "spring": "cap" },
-    "eyelid.up": { "bone": "eyelid_up", "rotate": [-1, 0, 0], "range": [0, 30], "spring": "lid" },
-    "eyelid.low": { "bone": "eyelid_low", "rotate": [1, 0, 0], "range": [0, 30], "spring": "lid" },
-    "eye.yaw": { "bone": "eye_ball", "rotate": [0, 1, 0], "range": [-45, 45], "spring": "eye" },
-    "eye.pitch": { "bone": "eye_ball", "rotate": [1, 0, 0], "range": [-40, 40], "spring": "eye" },
+    "eyelid.up": { "bone": "eyelid_up", "rotate": [-1, 0, 0], "range": [0, 10], "spring": "lid" },
+    "eyelid.low": { "bone": "eyelid_low", "rotate": [1, 0, 0], "range": [0, 10], "spring": "lid" },
+    "eye.yaw": { "bone": "eye_ball", "rotate": [0, 1, 0], "range": [-35, 35], "spring": "eye" },
+    "eye.pitch": { "bone": "eye_ball", "rotate": [1, 0, 0], "range": [-3, 3], "spring": "eye" },
     "pin.extend": { "bone": "pin", "move": [0, -1, 0], "range": [-0.02, 0.1], "spring": "body" },
     "pin.spin": {
       "bone": "pin",
@@ -44,15 +44,13 @@
       "rate": true,
       "spring": "spin"
     },
-    "leg_l1.tuck": { "bone": "leg_l1_upper", "move": [-0.707, 0, -0.707], "range": [0, 0.08] },
-    "leg_l2.tuck": { "bone": "leg_l2_upper", "move": [-0.707, 0, 0.707], "range": [0, 0.08] },
+    "leg_l1.tuck": { "bone": "leg_l1_coxa", "move": [-0.707, 0, -0.707], "range": [0, 0.08] },
+    "leg_l2.tuck": { "bone": "leg_l2_coxa", "move": [-0.707, 0, 0.707], "range": [0, 0.08] },
     "drill_1.open": { "bone": "drill_1", "rotate": [-1, 0, 0], "range": [0, 50] },
     "drill_2.open": { "bone": "drill_2", "rotate": [0.5, 0, 0.866], "range": [0, 50] },
     "drill_3.open": { "bone": "drill_3", "rotate": [0.5, 0, -0.866], "range": [0, 50] }
   },
-  "params": {
-    "eyes.focus": { "range": [0, 1], "rest": 1, "spring": "eye" }
-  },
+  "params": { "eyes.focus": { "range": [0, 1], "rest": 1, "spring": "eye" } },
   "legTypes": {
     "default": {
       "swivel": [-55, 55],
@@ -65,13 +63,13 @@
   },
   "legs": {
     "leg_l1": {
-      "swivel": "leg_l1_upper",
+      "swivel": "leg_l1_coxa",
       "hinges": ["leg_l1_upper", "leg_l1_lower"],
       "foot": "leg_l1_foot",
       "phase": 0
     },
     "leg_l2": {
-      "swivel": "leg_l2_upper",
+      "swivel": "leg_l2_coxa",
       "hinges": ["leg_l2_upper", "leg_l2_lower"],
       "foot": "leg_l2_foot",
       "phase": 0.5
@@ -84,7 +82,7 @@
       "pitch": "eye.pitch",
       "weight": "eyes.focus",
       "deadZone": 6,
-      "glance": [40, 10]
+      "glance": [32, 2]
     }
   }
 }

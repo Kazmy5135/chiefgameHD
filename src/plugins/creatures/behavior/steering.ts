@@ -1,5 +1,5 @@
 import { clamp, wrapAngle } from '../math/scalar.ts';
-import { type Vec3, vec3, yawDirection, yawOf } from '../math/vector.ts';
+import { horizontalDistance, type Vec3, vec3, yawDirection, yawOf } from '../math/vector.ts';
 import type { MoveIntent } from '../creature/mover.ts';
 import type { Situation } from './situation.ts';
 
@@ -73,4 +73,33 @@ export function orbit(
   const correction = clamp(gap - clamp(gap, ...distance), -1, 1);
   const direction = vec3.normalize(vec3.addScaled(around, forward, correction * 1.5));
   return vec3.scale(direction, speed);
+}
+
+/** 合围时离开该站的位置多远，就用多快补上，1/秒。 */
+const SURROUND_GAIN = 4;
+
+/**
+ * 跟着目标走，和 others 一起把它围住：各自往左右两个同伴的正中间挪，间隔就自己拉匀了；
+ * 同时一起绕着目标转，turn 是弧度/秒。distance 是边到边隔多远。
+ */
+export function surround(
+  { actor, target }: Situation,
+  others: readonly Readonly<Vec3>[],
+  { distance, speed, turn }: { distance: number; speed: number; turn: number },
+): Vec3 {
+  if (!target) return [0, 0, 0];
+  const bearing = (position: Readonly<Vec3>): number =>
+    yawOf(vec3.sub(position as Vec3, target.position as Vec3));
+  const own = bearing(actor.mover.position);
+  const full = 2 * Math.PI;
+  const ahead = others.map((position) => (bearing(position) - own + 2 * full) % full);
+  const uneven = others.length > 0 ? (Math.min(...ahead) - (full - Math.max(...ahead))) / 2 : 0;
+  const outward = yawDirection(own);
+  const radius = distance + actor.radius + target.radius;
+  const gap = horizontalDistance(actor.mover.position, target.position) - radius;
+  const around = [outward[2], 0, -outward[0]];
+  const velocity: Vec3 = [target.velocity[0], 0, target.velocity[2]];
+  vec3.addScaled(velocity, outward, -gap * SURROUND_GAIN, velocity);
+  vec3.addScaled(velocity, around, (turn + uneven * SURROUND_GAIN) * radius, velocity);
+  return vec3.scale(velocity, Math.min(1, speed / Math.max(vec3.length(velocity), 1e-6)));
 }

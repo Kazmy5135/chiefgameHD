@@ -20,7 +20,7 @@ export interface Decision {
 export interface Senses {
   readonly world: Surroundings;
   readonly slots: SlotBoard;
-  readonly peers: Iterable<Peer>;
+  readonly peers: readonly Peer[];
   /** 上一步以来发生的事。 */
   readonly signals: ReadonlySet<string>;
   /** 上一步以来掉了多少血。 */

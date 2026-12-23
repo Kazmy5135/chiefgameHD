@@ -25,6 +25,10 @@ const CONDITIONS: Readonly<Record<string, PartType<Condition>>> = {
       return within(gap, range);
     }),
   ),
+  /** 目标走多快，米/秒：站住了才好下手。 */
+  targetSpeed: part(bounds, (range) =>
+    test(({ target }) => !!target && within(Math.hypot(target.velocity[0], target.velocity[2]), range)),
+  ),
   /** 目标偏离正前方多少度，左为正。写 `abs: true` 只看大小。 */
   bearing: part(bounds.extend({ abs: z.boolean().default(false) }), ({ abs, ...range }) =>
     test(({ actor, target }) => {
@@ -90,7 +94,7 @@ const CONDITIONS: Readonly<Record<string, PartType<Condition>>> = {
     bounds.extend({ tag: z.string(), within: z.number().positive().default(Infinity) }),
     ({ tag, within: reach, ...range }) =>
       test(({ actor, peers }) => {
-        const count = [...peers].filter(
+        const count = peers.filter(
           ({ id, mover, tags }) =>
             id !== actor.id &&
             tags.includes(tag) &&

@@ -138,7 +138,7 @@ export class Creature implements Actor {
     return this.state?.tags ?? [];
   }
 
-  step(world: Surroundings, slots: SlotBoard, peers: Iterable<Peer>, dt: number): StepReport {
+  step(world: Surroundings, slots: SlotBoard, peers: readonly Peer[], dt: number): StepReport {
     this.previousPose.copyFrom(this.pose);
     this.ground = world.ground;
     this.sufferRain(world, dt);

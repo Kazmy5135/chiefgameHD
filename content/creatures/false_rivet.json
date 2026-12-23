@@ -19,7 +19,7 @@
     { "kind": "breath", "channel": "body.y", "amplitude": 0.004, "period": 1.1 },
     { "kind": "twitch", "channel": "cap.roll", "amplitude": 7, "every": [0.5, 2.4], "decay": 0.12 },
     { "kind": "twitch", "channel": "cap.pitch", "amplitude": 6, "every": [0.7, 3], "decay": 0.12 },
-    { "kind": "twitch", "channel": "eyelid.*", "amplitude": 8, "every": [1.5, 5], "decay": 0.1 },
+    { "kind": "twitch", "channel": "eyelid.*", "amplitude": 2.7, "every": [1.5, 5], "decay": 0.1 },
     { "kind": "drift", "channel": "drill_*.open", "amplitude": 8, "frequency": 3 }
   ],
   "drag": [

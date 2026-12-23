@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { wrapAngle } from '../math/scalar.ts';
+import { DEGREES, wrapAngle } from '../math/scalar.ts';
 import { horizontalDistance, type Vec3, vec3, yawDirection } from '../math/vector.ts';
 import { part, type PartType } from './registry.ts';
 import { nearestOpening, nearestShelter } from './shelters.ts';
 import { type Activity, STAY } from './situation.ts';
 import { SLOT_ACTIVITIES } from './slotActivities.ts';
-import { facingFor, goTowards, HEADINGS, orbit, yawToTarget } from './steering.ts';
+import { facingFor, goTowards, HEADINGS, orbit, surround, yawToTarget } from './steering.ts';
 
 const pair = z.tuple([z.number(), z.number()]);
 const heading = z.enum(HEADINGS).default('front');
@@ -49,6 +49,28 @@ export const ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
       },
     };
   }),
+
+  /** 和带 tag 标记的同伴一起围住目标，间隔自己拉匀，一起绕着转；turn 是度/秒。 */
+  surround: part(
+    z.strictObject({
+      tag: z.string(),
+      distance: z.number().min(0),
+      speed,
+      turn: z.number().default(0),
+      within: z.number().positive().default(5),
+    }),
+    ({ tag, within, turn, ...ring }) => ({
+      update: (situation) => {
+        const { actor, peers } = situation;
+        const others = peers
+          .filter(({ id, tags }) => id !== actor.id && tags.includes(tag))
+          .map(({ mover }) => mover.position)
+          .filter((position) => horizontalDistance(position, actor.mover.position) <= within);
+        const velocity = surround(situation, others, { ...ring, turn: turn * DEGREES });
+        return { velocity, facing: yawToTarget(situation) };
+      },
+    }),
+  ),
 
   /** 走向目标，边到边剩 stop 米停下。 */
   approach: part(z.strictObject({ speed, stop: z.number().min(0), heading }), (params) => ({

@@ -52,7 +52,7 @@ export interface Situation {
   readonly world: Surroundings;
   readonly slots: SlotBoard;
   /** 场上全部的怪，包括自己。 */
-  readonly peers: Iterable<Peer>;
+  readonly peers: readonly Peer[];
   readonly target: Target | undefined;
   readonly random: Random;
   readonly dt: number;
