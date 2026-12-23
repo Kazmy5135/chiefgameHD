@@ -1,4 +1,5 @@
 // 场景网格的顶点阶段，三种场景 pass 共用。组 3 是实例数据。
+#include "engine/render/shaders/instance_flags.wgsl"
 #include "engine/shaders/surface.wgsl"
 
 struct Instance {
@@ -8,11 +9,6 @@ struct Instance {
   seed: f32,
   flags: u32,
 }
-
-const INSTANCE_SKINNED = 1u;
-const INSTANCE_MOVING = 2u;
-const INSTANCE_YIELDS_TO_HUNTER = 4u;
-const INSTANCE_YIELDS_TO_LENS = 8u;
 
 @group(3) @binding(0) var<storage, read> instances: array<Instance>;
 // 每个视角剔除后留下的实例编号；draw 的 firstInstance 指向其中一段

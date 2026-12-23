@@ -1,4 +1,5 @@
 // 镜头和人之间的东西按网点透掉，露出人来。只有真的挡着的批次才用，见 sceneRenderer.ts。
+#include "engine/render/shaders/instance_flags.wgsl"
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/sampling.wgsl"
 
