@@ -11,9 +11,9 @@ fn sceneDepthAt(pixel: vec2f) -> f32 {
 }
 
 // 前后各厚 halfThickness 的一团，有多大比例既在相机前面、又没被表面挡住
-fn exposedFraction(pixel: vec2f, viewDepth: f32, halfThickness: f32) -> f32 {
+fn exposedFraction(sceneDepth: f32, viewDepth: f32, halfThickness: f32) -> f32 {
   let nearest = max(viewDepth - halfThickness, frame.near);
-  let farthest = min(viewDepth + halfThickness, sceneDepthAt(pixel));
+  let farthest = min(viewDepth + halfThickness, sceneDepth);
   return saturate((farthest - nearest) / (2.0 * halfThickness));
 }
 

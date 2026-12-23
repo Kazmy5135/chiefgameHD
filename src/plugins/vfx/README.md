@@ -55,6 +55,8 @@
 3. 所有粒子汽的浓度撒进一张粗网格：汽柱自己会遮自己，雾和光柱也知道那里有汽。
 4. 变淡先从薄处碎开；和物体相交时按汽团厚度算露出多少。
 
+汽是最费的：又大又软，一层叠一层。所以它缩到半分辨率画（`quality.ts` 的 `smokeReduction`），再按深度盖回去；火花、墨、碎块之后按全分辨率画，靠汽沿深度的分布（`lib/smoke_layer.wgsl`）知道自己身前有多少汽。加新的大片汽时宁可少而厚，别多而薄：耗时只看盖住多少像素、叠几层。
+
 改序列图：改 `content/effects/flipbooks/<名字>.json`，加 `--draft` 十来秒看个大概，满意了再正式烘（约一分钟）。结果是 BC7 的 KTX2，每套约 11 MB；所有序列图装在同一个贴图数组里，整图尺寸和 mip 级数要一样，三套就会超过单个资源 32 MB 的约定，那时先减小 `cellSize`。
 
 ## 看效果
@@ -78,6 +80,7 @@ pnpm measure --scene scald_eaves --shot 02_rain --only vfx.                     
 | `lights/` | 光灭掉的过程 |
 | `textures/` | 序列图加载、平铺噪声体 |
 | `shaders/lib/` | 共用 WGSL；组 1 的 60–69 号绑定归这里 |
+| `shaders/smoke/` | 汽缩小了画、再盖回画面 |
 | `shaders/looks/` | 每种外观一个文件；新外观加一个文件，在 `particles.wgsl` 加一个分支，在 `schema.ts` 加一种 `kind` |
 
 ## 约定

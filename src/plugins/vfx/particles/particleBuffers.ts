@@ -4,10 +4,10 @@ import type { EmitterFrame } from '../emitters/emitterPool.ts';
 const PARTICLE_BYTES = 64;
 const PARTICLE_LIGHT_BYTES = 24;
 
-/** 两组间接绘制参数：[顶点数, 个数, 起始顶点, 起始个体]。个数由 prepare_draw.wgsl 累加。 */
-const DRAW_ARGUMENTS = new Uint32Array([6, 0, 0, 0, 6, 0, 0, 0]);
-export const HAZE_DRAW_OFFSET = 0;
-export const MAIN_DRAW_OFFSET = 16;
+/** 三组间接绘制参数，每组[顶点数, 个数, 起始顶点, 起始个体]。个数由 prepare_draw.wgsl 累加。 */
+const DRAW_ARGUMENTS = new Uint32Array([6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 0, 0]);
+/** 各组在里面的字节偏移，次序和 prepare_draw.wgsl 的 GROUP_* 一致。 */
+export const DRAW_OFFSETS = { haze: 0, smoke: 16, rest: 32 } as const;
 
 /** 粒子系统跨帧的显存。 */
 export class ParticleBuffers {
