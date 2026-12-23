@@ -1,0 +1,87 @@
+{
+  "layers": [
+    {
+      "name": "stream",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0.06 },
+        "rate": 110,
+        "life": [1.6, 2.6],
+        "speed": [0.5, 0.8],
+        "spread": 3,
+        "gust": { "amount": 0.2, "period": 0.3 },
+        "prewarm": false
+      },
+      "motion": "effects/motions/oil",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.1, 0.17],
+        "color": "#2a1908",
+        "roughness": 0.06,
+        "streak": 0.2,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ],
+        "clarity": 0.45
+      }
+    },
+    {
+      "name": "drops",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0.08 },
+        "rate": 110,
+        "life": [1.6, 2.8],
+        "speed": [0.3, 1.6],
+        "spread": 24,
+        "prewarm": false
+      },
+      "motion": "effects/motions/oil",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.015, 0.045],
+        "color": "#2a1908",
+        "roughness": 0.08,
+        "streak": 0.05,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ],
+        "clarity": 0.45
+      }
+    },
+    {
+      "name": "heat",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0.1 },
+        "rate": 14,
+        "life": [0.8, 1.6],
+        "speed": [0.1, 0.5],
+        "spread": 60,
+        "prewarm": false
+      },
+      "motion": "effects/motions/steam_rise",
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.35, 0.7],
+        "flipbook": "effects/flipbooks/steam_wisp",
+        "color": "#b8ab98",
+        "density": 0.25,
+        "sizeOverLife": [
+          [0, 0.3],
+          [0.3, 0.85],
+          [1, 1.5]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.08, 1],
+          [0.4, 0.5],
+          [1, 0]
+        ],
+        "erosion": 0.5,
+        "anisotropy": 0.5
+      }
+    }
+  ]
+}

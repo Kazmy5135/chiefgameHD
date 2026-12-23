@@ -1,0 +1,189 @@
+{
+  "layers": [
+    {
+      "name": "splinters",
+      "emission": {
+        "ground": ["wood"],
+        "shape": { "type": "disc", "radius": 0.35 },
+        "bursts": [{ "time": 0, "count": 64 }],
+        "life": [2.4, 4],
+        "speed": [1.8, 5.6],
+        "spread": 60,
+        "prewarm": false
+      },
+      "motion": "effects/motions/debris",
+      "appearance": "effects/appearances/splinter"
+    },
+    {
+      "name": "grit",
+      "emission": {
+        "ground": ["stone", "metal", "mud"],
+        "shape": { "type": "disc", "radius": 0.35 },
+        "bursts": [{ "time": 0, "count": 46 }],
+        "life": [2, 3.4],
+        "speed": [1.2, 3.8],
+        "spread": 62,
+        "prewarm": false
+      },
+      "motion": "effects/motions/debris",
+      "appearance": {
+        "kind": "chunk",
+        "size": [0.012, 0.045],
+        "color": "#4b463f",
+        "roughness": 0.9,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "dust",
+      "emission": {
+        "ground": ["wood", "stone", "metal"],
+        "shape": { "type": "disc", "radius": 0.4, "inner": 0.12 },
+        "bursts": [{ "time": 0, "count": 30 }],
+        "life": [0.9, 2.2],
+        "aim": "outward",
+        "speed": [0.7, 2.8],
+        "spread": 40,
+        "weather": { "channel": "wetness", "influence": -1 },
+        "prewarm": false
+      },
+      "motion": "effects/motions/dust_puff",
+      "appearance": "effects/appearances/dust"
+    },
+    {
+      "name": "damp",
+      "emission": {
+        "ground": ["wood", "metal", "stone", "mud"],
+        "shape": { "type": "disc", "radius": 0.55, "inner": 0.1 },
+        "bursts": [{ "time": 0, "count": 22 }],
+        "life": [0.5, 1.2],
+        "aim": "outward",
+        "speed": [0.8, 2.4],
+        "spread": 45,
+        "weather": { "channel": "wetness", "influence": 1, "threshold": 0.2 },
+        "prewarm": false
+      },
+      "motion": "effects/motions/dust_puff",
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.45, 0.95],
+        "flipbook": "effects/flipbooks/steam_wisp",
+        "color": [0.86, 0.9, 0.93],
+        "density": 0.2,
+        "sizeOverLife": [
+          [0, 0.4],
+          [0.3, 0.95],
+          [1, 1.8]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.06, 1],
+          [0.35, 0.4],
+          [1, 0]
+        ],
+        "erosion": 0.6,
+        "anisotropy": 0.6
+      }
+    },
+    {
+      "name": "film",
+      "emission": {
+        "ground": ["wood", "metal", "stone", "mud"],
+        "shape": { "type": "disc", "radius": 0.4, "inner": 0.1 },
+        "bursts": [{ "time": 0, "count": 220 }],
+        "life": [0.6, 1.2],
+        "speed": [1.2, 3.6],
+        "spread": 66,
+        "weather": { "channel": "wetness", "influence": 1, "threshold": 0.2 },
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": "effects/appearances/water_drop"
+    },
+    {
+      "name": "sparks",
+      "emission": {
+        "ground": ["metal"],
+        "shape": { "type": "disc", "radius": 0.3 },
+        "bursts": [{ "time": 0, "count": 50 }],
+        "life": [0.4, 1.1],
+        "speed": [2, 6],
+        "spread": 75,
+        "prewarm": false
+      },
+      "motion": "effects/motions/ember",
+      "appearance": "effects/appearances/rust_spark"
+    },
+    {
+      "name": "clods",
+      "emission": {
+        "ground": ["mud"],
+        "shape": { "type": "disc", "radius": 0.3 },
+        "bursts": [{ "time": 0, "count": 60 }],
+        "life": [3, 5],
+        "speed": [1.4, 3.8],
+        "spread": 52,
+        "prewarm": false
+      },
+      "motion": "effects/motions/ink",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.02, 0.08],
+        "color": "#2b231a",
+        "roughness": 0.4,
+        "streak": 0.03,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "crown",
+      "emission": {
+        "ground": ["water"],
+        "shape": { "type": "disc", "radius": 0.42, "inner": 0.25 },
+        "bursts": [{ "time": 0, "count": 300 }],
+        "life": [0.8, 1.4],
+        "speed": [1.8, 4.4],
+        "spread": 36,
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": "effects/appearances/water_drop"
+    },
+    {
+      "name": "sheet",
+      "emission": {
+        "ground": ["water"],
+        "shape": { "type": "disc", "radius": 0.4, "inner": 0.3 },
+        "bursts": [{ "time": 0, "count": 56 }],
+        "life": [0.35, 0.75],
+        "speed": [1.8, 3.6],
+        "spread": 28,
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": "effects/appearances/water_sheet"
+    },
+    {
+      "name": "spray",
+      "emission": {
+        "ground": ["water"],
+        "shape": { "type": "disc", "radius": 0.4 },
+        "bursts": [{ "time": 0, "count": 14 }],
+        "life": [0.7, 1.6],
+        "speed": [0.8, 2.2],
+        "spread": 50,
+        "prewarm": false
+      },
+      "motion": "effects/motions/dust_puff",
+      "appearance": "effects/appearances/spray"
+    }
+  ]
+}

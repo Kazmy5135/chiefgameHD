@@ -1,0 +1,12 @@
+{
+  "kind": "chunk",
+  "size": [0.016, 0.05],
+  "color": "#7a5836",
+  "roughness": 0.85,
+  "aspect": 5,
+  "opacityOverLife": [
+    [0, 1],
+    [0.85, 1],
+    [1, 0]
+  ]
+}

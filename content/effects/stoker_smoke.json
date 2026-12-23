@@ -1,0 +1,60 @@
+{
+  "layers": [
+    {
+      "name": "puffs",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0.1 },
+        "rate": 42,
+        "throttle": 0.5,
+        "life": [1.2, 2.8],
+        "speed": [1.8, 3.2],
+        "spread": 10,
+        "gust": { "amount": 0.6, "period": 0.22 },
+        "inheritVelocity": 0.35,
+        "prewarm": false
+      },
+      "motion": {
+        "buoyancy": 1.2,
+        "cooling": 2,
+        "drag": 1.3,
+        "wind": 0.8,
+        "turbulence": { "strength": 0.7, "scale": 0.7, "growth": 0.6 },
+        "spin": [8, 40],
+        "collision": { "mode": "slide" }
+      },
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.45, 0.85],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": "#191513",
+        "density": 1.3,
+        "sizeOverLife": [
+          [0, 0.35],
+          [0.25, 0.75],
+          [1, 1.9]
+        ],
+        "opacityOverLife": [
+          [0, 0.3],
+          [0.06, 1],
+          [0.45, 0.55],
+          [1, 0]
+        ],
+        "erosion": 0.6,
+        "anisotropy": 0.15
+      }
+    },
+    {
+      "name": "sparks",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0.08 },
+        "rate": 14,
+        "life": [0.5, 1.3],
+        "speed": [2, 4],
+        "spread": 16,
+        "prewarm": false
+      },
+      "motion": "effects/motions/ember",
+      "appearance": "effects/appearances/rust_spark"
+    }
+  ]
+}

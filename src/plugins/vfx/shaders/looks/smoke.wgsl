@@ -1,9 +1,12 @@
 // 汽和烟：形状来自模拟好的序列图，六个方向的受光按每个粒子收到的光合成。
+#include "plugins/vfx/shaders/lib/blackbody.wgsl"
 #include "plugins/vfx/shaders/lib/noise_volume.wgsl"
 #include "plugins/vfx/shaders/lib/sprite_vertex.wgsl"
 #include "plugins/vfx/shaders/lib/scene_depth.wgsl"
 
 const MAX_FLIPBOOKS = 8;
+// 胀大了的汽会碰到格子的边，离边这么近就开始变薄，不然会被直直切掉一块
+const BORDER_FADE = 0.22;
 
 struct FlipbookTable {
   // 列数、行数、运动矢量的倍数
@@ -73,6 +76,17 @@ fn sampleMotion(cell: FlipbookFrame, uv: vec2f) -> vec2f {
   return textureSampleLevel(flipbookMotion, linearClamp, atlasUv(cell, uv), cell.layer, 0.0).rg * 2.0 - 1.0;
 }
 
+// 火：热气越厚的地方越热越亮，边上先冷成暗红，再冷就只剩烟。depth 是这一点的厚度，detail 是 0–1 的花纹
+fn fireGlow(layer: u32, warmth: f32, depth: f32, detail: f32) -> vec3f {
+  let luminance = layers[layer].look.z;
+  if (luminance == 0.0) {
+    return vec3f(0.0);
+  }
+  let hottest = layers[layer].temperature;
+  let temperature = hottest * warmth * (0.74 + 0.2 * smoothstep(0.1, 1.4, depth) + 0.14 * detail);
+  return blackbodyColor(temperature) * blackbodyBrightness(temperature, hottest) * luminance * frame.exposure;
+}
+
 // sceneDepth：身后不透明表面的观察深度
 fn shadeSmoke(sprite: Sprite, particle: Particle, footprint: Footprint, sceneDepth: f32) -> vec4f {
   let layer = particle.layer;
@@ -87,7 +101,9 @@ fn shadeSmoke(sprite: Sprite, particle: Particle, footprint: Footprint, sceneDep
   let threshold = erosion * (1.0 - opacity) * (0.5 + 1.6 * detail.g);
   let firmness = erosion * smoothstep(0.0, 0.55, opacity);
   let torn = max(shape.opticalDepth - threshold, 0.0) * mix(opacity, 1.0, firmness);
-  let depth = torn * layers[layer].strength * mix(1.0, 0.4 + 1.2 * detail.a, 0.5);
+  let border = 1.0 - max(abs(sprite.local.x), abs(sprite.local.y));
+  let inside = smoothstep(0.0, BORDER_FADE, border);
+  let depth = torn * inside * layers[layer].strength * mix(1.0, 0.4 + 1.2 * detail.a, 0.5);
 
   // 汽团当成一个球：只有露在表面前面、相机前面的那一截算数
   let edge = saturate(1.0 - dot(sprite.local, sprite.local));
@@ -101,5 +117,5 @@ fn shadeSmoke(sprite: Sprite, particle: Particle, footprint: Footprint, sceneDep
     + shape.negative.g * unpackSharedExponent((*light)[AXIS_DOWN])
     + shape.positive.b * unpackSharedExponent((*light)[AXIS_BACK])
     + shape.negative.b * unpackSharedExponent((*light)[AXIS_FRONT]);
-  return vec4f(color * layers[layer].color, alpha);
+  return vec4f(color * layers[layer].color + fireGlow(layer, sprite.curves.z, depth, detail.g), alpha);
 }

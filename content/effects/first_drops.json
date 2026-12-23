@@ -16,7 +16,7 @@
           "influence": 1
         }
       },
-      "motion": "effects/motions/surface_steam",
+      "motion": "effects/motions/surface_mist",
       "appearance": {
         "kind": "smoke",
         "size": [0.16, 0.36],
