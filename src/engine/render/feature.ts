@@ -45,6 +45,11 @@ export interface RenderFeature {
    * 截图模拟完几秒、刷出新模型后会再调，没有新东西就立刻返回。
    */
   prepare?(): Promise<void>;
+  /**
+   * 开场调一次。有些 pass 要等有了粒子、下了暴雨才登记，在这里照它们最全的样子登记一遍：
+   * 这张图不会执行，只用来提前编好管线，第一次真的用到时就不会顿。
+   */
+  rehearse?: StageCallback;
 }
 
 /** 当前帧的上下文，每帧新建。 */

@@ -57,10 +57,26 @@ fn transformNormal(world: mat4x4f, normal: vec3f) -> vec3f {
   return cross(y, z) * normal.x + cross(z, x) * normal.y + cross(x, y) * normal.z;
 }
 
+// 材质自己的位移。本帧和上一帧走同一个函数，阴影、主画面、运动矢量就对得上
+fn displaced(vertex: MeshAttributes, instance: Instance, world: vec4f, time: f32) -> vec4f {
+#if DISPLACED
+  let origin = instance.world[3].xyz;
+  let input = DisplaceInput(world.xyz, vertex.restPosition, vertex.uv, vertex.color, origin, instance.seed, time);
+  return vec4f(world.xyz + displace(input), 1.0);
+#else
+  return world;
+#endif
+}
+
 fn transformMesh(vertex: MeshAttributes) -> MeshVarying {
   let instance = instances[visibleInstances[vertex.instanceIndex]];
-  let world = instance.world * vec4f(vertex.position, 1.0);
-  let previousWorld = instance.previousWorld * vec4f(vertex.previousPosition, 1.0);
+  let world = displaced(vertex, instance, instance.world * vec4f(vertex.position, 1.0), frame.time);
+  let previousWorld = displaced(
+    vertex,
+    instance,
+    instance.previousWorld * vec4f(vertex.previousPosition, 1.0),
+    frame.time - frame.deltaTime,
+  );
 
   var out: MeshVarying;
   out.position = frame.viewProjection * world;

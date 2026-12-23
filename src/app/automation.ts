@@ -1,7 +1,7 @@
 import { type ContentLibrary, type Engine, type TextureRecord } from '#engine';
 import { type ExhibitConfig, listExhibits, showExhibit, viewExhibit } from '../plugins/creatures/index.ts';
 import { shaderSources } from './bundle.ts';
-import { playLive, type LiveReport, type LiveStep } from './liveProbe.ts';
+import { playLive, type LiveReport } from './liveProbe.ts';
 import { listShaderVariants } from './shaderVariants.ts';
 
 /** 工具脚本在页面里调用的接口，挂在 window.automation 上。 */
@@ -16,8 +16,8 @@ export interface Automation {
   nextFrame(elapsed: number): Promise<string>;
   /** 正常播放 frames 帧，返回逐 pass 毫秒数。 */
   measure(frames: number): Promise<Record<string, number>>;
-  /** 实时播放，依次换机位、天气、怪，返回每次换完最长的一次停顿。 */
-  playLive(changes: readonly LiveChange[], seconds: number): Promise<LiveReport[]>;
+  /** 换机位、天气或怪，接着实时播几秒，返回最长的一次停顿。 */
+  playLive(change: LiveChange, seconds: number): Promise<LiveReport>;
   /** 常驻贴图占的显存，从大到小。 */
   textures(): { readonly budget: number; readonly total: number; readonly records: readonly TextureRecord[] };
   /** 编译全部 WGSL 文件的全部变体，返回变体数和错误。 */
@@ -125,12 +125,9 @@ export function createAutomation(
       }
       return Object.fromEntries(engine.renderer.timer.milliseconds);
     },
-    playLive(changes, seconds) {
-      const steps = changes.map((change): LiveStep => {
-        const label = Object.values(change).join(' ');
-        return { label, seconds, change: () => applyChange(engine, content, change) };
-      });
-      return playLive(engine, steps);
+    playLive(change, seconds) {
+      applyChange(engine, content, change);
+      return playLive(engine, seconds);
     },
     textures() {
       const { budget, total, records } = engine.textures.usage;

@@ -31,6 +31,22 @@ struct SurfaceInput {
   instanceParams: vec4f,
 }
 
+// 会自己动的材质（随风摆的草）能读到的顶点信息。材质模型登记时写 `displaces: true`，再给出
+// `fn displace(input: DisplaceInput) -> vec3f`，返回顶点在世界空间挪多少米。
+// 位移只能由这里的内容和 frame 里除 time 以外的量算：上一帧的位置是换个 time 再调一次得到的
+struct DisplaceInput {
+  worldPosition: vec3f,
+  localPosition: vec3f,
+  uv: vec2f,
+  color: vec4f,
+  // 物体原点的世界坐标
+  origin: vec3f,
+  // 每个实例一个 0–1 随机数
+  seed: f32,
+  // 秒
+  time: f32,
+}
+
 struct Surface {
   albedo: vec3f,
   roughness: f32,
