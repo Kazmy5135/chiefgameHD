@@ -72,6 +72,7 @@
     {
       "label": "被拽下来",
       "show": "king_drag",
+      "then": ["crash", "landed", "retreat"],
       "from": "hang_2"
     },
     {

@@ -257,6 +257,8 @@ describe('湿檐旧王', { timeout: 20_000 }, () => {
     const king = stage.spawn(KING);
     const seen: string[] = [];
     let exposedAt = 0;
+    const body = king.pose.skeleton.indexOf('body');
+    let [lowest, rebound] = [Infinity, 0];
     stage.run(90, (events) => {
       stage.hunter!.health = 100;
       for (const event of events) if (event.type === 'state') seen.push(event.to);
@@ -265,7 +267,13 @@ describe('湿檐旧王', { timeout: 20_000 }, () => {
       if (king.stateName === 'hang_2' && stage.world.rainIn < 8 && !seen.includes('drag'))
         king.notify('dragged');
       if (king.stateName === 'exposed') exposedAt ||= stage.world.rain;
+      if (king.stateName !== 'crash') return;
+      const height = king.pose.worldPosition[body][1];
+      lowest = Math.min(lowest, height);
+      rebound = Math.max(rebound, height - lowest);
     });
+    // 松了手就往下砸，不先弹回去
+    expect(rebound).toBeLessThan(0.3);
     const order = ['wake', 'hang', 'severed', 'hang_2', 'drag', 'crash', 'soften', 'exposed', 'retreat'];
     const positions = order.map((state) => seen.indexOf(state));
     expect(positions).not.toContain(-1);
