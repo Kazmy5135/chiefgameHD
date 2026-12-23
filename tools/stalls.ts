@@ -78,19 +78,18 @@ async function report(page: Page, title: string, changes: readonly LiveChange[])
   }
 }
 
-/** 记下每条新建的管线。进场以后才建的，就是没有提前编好的。 */
+/** 记下当场编的管线，这些会让画面停一下；在后台编的不算。 */
 async function watchPipelines(page: Page): Promise<void> {
   await page.addInitScript(() => {
     let created: string[] = [];
     const device = GPUDevice.prototype as unknown as Record<string, (desc: { label?: string }) => unknown>;
-    for (const kind of ['Compute', 'Render'])
-      for (const name of [`create${kind}Pipeline`, `create${kind}PipelineAsync`]) {
-        const create = device[name];
-        device[name] = function (desc) {
-          created.push(desc.label ?? '没有名字');
-          return create.call(this, desc);
-        };
-      }
+    for (const name of ['createComputePipeline', 'createRenderPipeline']) {
+      const create = device[name];
+      device[name] = function (desc) {
+        created.push(desc.label ?? '没有名字');
+        return create.call(this, desc);
+      };
+    }
     window.takePipelines = () => {
       const taken = created;
       created = [];

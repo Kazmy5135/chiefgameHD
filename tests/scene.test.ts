@@ -144,8 +144,8 @@ describe('地面和遮雨', () => {
   const { world, spawn, late } = scene;
   const slab = (position: number[], size: number[], rotation = [0, 0, 0]): Entity =>
     spawn({ components: { Transform: { position, rotation }, Walkable: { size } } });
-  slab([0, 0.9, 0], [4, 0.2, 4]);
-  slab([0, 3.9, 0], [4, 0.2, 4]);
+  const lower = slab([0, 0.9, 0], [4, 0.2, 4]);
+  const upper = slab([0, 3.9, 0], [4, 0.2, 4]);
   slab([10, 1, 0], [4, 0.2, 4], [0, 0, 30]);
   spawn({
     components: { Transform: { position: [0, 2, 0], rotation: [0, 45, 0] }, Shelter: { size: [2, 4, 2] } },
@@ -156,6 +156,7 @@ describe('地面和遮雨', () => {
     expect(findGround(world, [1, 1.2, 1])?.height).toBeCloseTo(1);
     expect(findGround(world, [1, 0.7, 1])?.height).toBeCloseTo(1);
     expect(findGround(world, [1, 5, 1])?.height).toBeCloseTo(4);
+    expect([1.2, 5].map((y) => findGround(world, [1, y, 1])?.entity)).toEqual([lower, upper]);
     expect(findGround(world, [1, 0, 1])).toBeUndefined();
     expect(findGround(world, [2.5, 5, 0])).toBeUndefined();
   });
