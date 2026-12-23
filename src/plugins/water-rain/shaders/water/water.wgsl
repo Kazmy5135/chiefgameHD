@@ -112,7 +112,8 @@ fn sprayCover(position: vec2f, cosine: f32, rain: f32) -> f32 {
   let drift = vec2f(0.5, 0.25) * frame.time;
   let wisps = textureSampleLevel(wetDetail, linearRepeat, (position - drift) / 13.0, 1.0).a;
   let thickness = -log(1.0 - min(look.spray, 0.99)) * rain * rain * (0.4 + 1.2 * wisps);
-  return 1.0 - exp(-thickness / cosine);
+  // 水雾是一蓬一蓬的，贴着水看也能从缝里看到倒影，所以斜角封顶，不会整片盖满。
+  return 1.0 - exp(-thickness / (cosine + 0.3));
 }
 
 /** 倒影在相机移动时的走法和水面本身不同：它像是藏在水下同样深的地方。取看得更重的那个。 */
