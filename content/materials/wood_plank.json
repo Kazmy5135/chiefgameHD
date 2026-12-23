@@ -1,7 +1,7 @@
 {
   "model": "timber",
   "params": {
-    "baseColor": "#523222",
+    "baseColor": "#44291A",
     "roughness": 0.34,
     "grainColor": "#1C100A",
     "grainAmount": 0.8,

@@ -1126,6 +1126,111 @@
       },
       "children": [
         {
+          "name": "iron_shell_ball",
+          "components": {
+            "Transform": {
+              "position": [-1.55, 0, -1.2]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/iron_shell"
+              }
+            }
+          }
+        },
+        {
+          "name": "iron_shell_block",
+          "components": {
+            "Transform": {
+              "position": [-0.98, 0, -1.35],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/iron_shell"
+              }
+            }
+          }
+        },
+        {
+          "name": "copper_bare_ball",
+          "components": {
+            "Transform": {
+              "position": [-0.3, 0, -1.2]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/copper_bare"
+              }
+            }
+          }
+        },
+        {
+          "name": "copper_bare_block",
+          "components": {
+            "Transform": {
+              "position": [0.27, 0, -1.35],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/copper_bare"
+              }
+            }
+          }
+        },
+        {
+          "name": "copper_drum_ball",
+          "components": {
+            "Transform": {
+              "position": [0.95, 0, -1.2]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/copper_drum"
+              }
+            }
+          }
+        },
+        {
+          "name": "copper_drum_block",
+          "components": {
+            "Transform": {
+              "position": [1.52, 0, -1.35],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/copper_drum"
+              }
+            }
+          }
+        },
+        {
           "name": "iron_deck_block",
           "components": {
             "Transform": {
