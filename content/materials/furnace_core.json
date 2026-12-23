@@ -1,25 +1,20 @@
 {
-  "model": "glass",
+  "model": "ember",
   "params": {
-    "transmission": "#FFC878",
-    "thickness": 0.6,
-    "roughness": 0.7,
-    "interiorAmount": 1,
-    "interiorDepth": 0.4,
-    "grungeTile": 2.6,
-    "flowTile": 2,
-    "scaleAmount": 0,
-    "runsAmount": 0,
-    "grimeAmount": 0,
-    "glowColor": "#FFB25A",
-    "glowLuminance": 7
+    "emberColor": "#A81E06",
+    "fireColor": "#FF5E14",
+    "hotColor": "#FFA83C",
+    "luminance": 9,
+    "contrast": 2.2,
+    "crustAmount": 0.16,
+    "riseSpeed": 0.25,
+    "grungeTile": 1.1
   },
   "textures": {
-    "grungeMap": "materials/grunge.png",
-    "flowMap": "materials/flow.png"
+    "grungeMap": "materials/grunge.png"
   },
   "average": {
-    "albedo": "#3A2010",
-    "emissive": [4.5, 1.6, 0.3]
+    "albedo": "#140A06",
+    "emissive": [3.6, 0.8, 0.1]
   }
 }

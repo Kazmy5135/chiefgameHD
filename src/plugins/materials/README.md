@@ -10,7 +10,7 @@
 | 层 | 在哪 | 什么时候动它 |
 | :-- | :-- | :-- |
 | 材质配置 | `content/materials/*.json` | 加材质通常只加这个 |
-| 材质模型 | `shaders/*.wgsl` 加 `models/*.ts` 里的默认参数 | 现有九个模型的层次搭不出来时 |
+| 材质模型 | `shaders/*.wgsl` 加 `models/*.ts` 里的默认参数 | 现有十一个模型的层次搭不出来时 |
 | 共用层和图案 | `shaders/layers/`、`shaders/lib/` | 好几种材质都要的新痕迹 |
 
 | 模型 | 用来做 |
@@ -19,9 +19,11 @@
 | `keratin` | 甲壳、足、钳 |
 | `flesh` | 湿肉、膜囊、煮白的皮 |
 | `glass` | 观察窗、玻璃管、灯罩 |
-| `eye`、`flame` | 眼珠、灯火 |
+| `eye` | 眼珠 |
+| `flame`、`ember` | 灯火、炉膛里的炭火 |
 | `timber`、`fiber` | 焦木、绳索 |
 | `mineral` | 石头、泥、焦油、橡胶 |
+| `foliage` | 草叶、芦苇 |
 
 ## 一个像素怎么算出来
 
@@ -39,6 +41,7 @@ Finish ─ finishSurface ─→ Surface  法线、粗糙度抗闪、遮蔽（写
 - 图案按物体空间或 UV 算，不用世界坐标，否则怪物走动时花纹会游。
 - **烘焙贴图**：模型自带法线和遮罩时，引擎打开 `BAKED`，`bake.wgsl` 改从贴图读，其余代码不变。`Site.normal` 已经含烘焙法线，低模的硬边不会切断花纹。
 - **过热、瞳孔、亮度**跟着实体走：只在 `state.wgsl` 里读 `instanceParams`。
+- **锈水从哪淌下来**：`seepageAbove` 在图集里沿重力往上取两次拉长的采样，看上方 0.8 米内有没有缝和铆钉。
 - **流痕要成簇**：直接用 `traces.runs` 是一排等距的竖条，像木板缝；经过 `clustered` 才有疏有密。
 - 有木纹走向的料用 `sampleAlongGrain` 取斑驳，再交给 `tracesFrom`；其余用 `readTraces`。
 - `timber`、`mineral`、`fiber` 的 B、A 顶点色另有含义，读出来以后要清零再交给共用层。

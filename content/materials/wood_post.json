@@ -1,14 +1,14 @@
 {
   "model": "timber",
   "params": {
-    "baseColor": "#382F27",
+    "baseColor": "#4F3A29",
     "roughness": 0.55,
-    "grainColor": "#17120E",
+    "grainColor": "#20140C",
     "grainAmount": 0.7,
-    "bleachColor": "#5A5248",
-    "bleachAmount": 0.18,
+    "bleachColor": "#7C6852",
+    "bleachAmount": 0.12,
     "charColor": "#14100E",
-    "charAmount": 0.25,
+    "charAmount": 0.12,
     "pieceRange": 0.7,
     "toneRange": 0.55,
     "roughnessRange": 0.4,
@@ -19,10 +19,10 @@
     "flowTile": 1.6,
     "runsTint": "#C4C2BE",
     "runsAmount": 0.2,
-    "wearColor": "#6A5C4E",
+    "wearColor": "#8A6C50",
     "wearRoughness": 0.5,
     "wearAmount": 0.35,
-    "tarAmount": 0.3,
+    "tarAmount": 0.22,
     "dustAmount": 0.03
   },
   "textures": {
@@ -31,6 +31,6 @@
     "flowMap": "materials/flow.png"
   },
   "average": {
-    "albedo": "#2C261F"
+    "albedo": "#443224"
   }
 }
