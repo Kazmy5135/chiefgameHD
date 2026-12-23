@@ -51,8 +51,7 @@ fn cloudExtinction(position: vec3f, broad: f32) -> f32 {
   // 细絮从边上往里咬，往上翻得比整体快
   let wisp = (withCloud(position) + vec3f(layer.churn * 0.4, -layer.churn, layer.churn * 0.2)) / tileSize();
   let coarse = textureSampleLevel(cloudNoise, linearRepeat, wisp * 3.3, 0.0).g;
-  let fine = textureSampleLevel(cloudNoise, linearRepeat, wisp * 9.7, 0.0).b;
-  return extinctionOf(body - (1.0 - coarse) * 0.34 - (1.0 - fine) * 0.16, position, broad);
+  return extinctionOf(body - (1.0 - coarse) * 0.44, position, broad);
 }
 
 // 省掉细絮的版本，算光被挡多少时用
@@ -62,7 +61,7 @@ fn smoothExtinction(position: vec3f, broad: f32) -> f32 {
 
 fn extinctionOf(density: f32, position: vec3f, broad: f32) -> f32 {
   // 云缝里不是空的，还飘着透光的薄云
-  return saturate(density * 2.0) * layer.extinction * (1.0 - gapOpening(position, broad) * 0.85);
+  return smoothstep(0.0, 0.6, density) * layer.extinction * (1.0 - gapOpening(position, broad) * 0.85);
 }
 
 // 云团的大形，不大于 0 就是没有云
