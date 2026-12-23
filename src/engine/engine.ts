@@ -155,7 +155,15 @@ export class Engine {
     await this.models.loadAll(this.world);
     // 第一个固定步就可能查地面和遮雨，位置要先算好
     transformSystem.update(this.systemContext(0));
+    await this.renderer.prepare();
     this.selectShot(cameras.default);
+  }
+
+  /** 从头加载场景，摆好机位，跳到天气的某一秒并渲染稳定；省略 weatherTime 用机位自己的。结果只取决于参数。 */
+  async stage(scene: string, shot: string, weatherTime?: number): Promise<void> {
+    await this.loadScene(scene);
+    const { weatherTime: preset } = this.selectShot(shot);
+    await this.settleAt(weatherTime ?? preset);
   }
 
   selectShot(name: string): CameraShot {
@@ -173,7 +181,7 @@ export class Engine {
   }
 
   /**
-   * 跳到一轮天气的某一秒并渲染出稳定的一帧，截图用。
+   * 跳到一轮天气的某一秒并渲染出稳定的一帧。
    * 先不渲染地模拟几秒，让怪物进入这一刻该有的状态；再渲染几帧让时域效果稳定；最后按档位累积。
    */
   async settleAt(weatherTime: number): Promise<void> {
@@ -183,6 +191,7 @@ export class Engine {
     for (let i = 0; i < SETTLE_STEPS; i++) this.advance(FIXED_STEP);
     // 模拟中新造的实体，模型要等到位
     await this.models.loadAll(this.world);
+    await this.renderer.prepare();
     this.renderer.resetHistory();
     for (let i = 0; i < warmupFrames; i++) this.frame(FIXED_STEP);
     if (accumulatedFrames === 1) return;

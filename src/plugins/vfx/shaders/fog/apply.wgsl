@@ -2,11 +2,14 @@
 #include "engine/shaders/fog.wgsl"
 #include "engine/shaders/fullscreen.wgsl"
 #include "engine/shaders/gbuffer.wgsl"
+#include "plugins/vfx/shaders/fog/atmosphere.wgsl"
 
 @fragment
 fn applyFogFragment(input: FullscreenVertex) -> @location(0) vec4f {
   let depth = textureLoad(gDepth, vec2u(input.position.xy), 0);
-  return sampleFogSmooth(input.uv, fogSliceFromDepth(viewDepthFromDepth(depth)));
+  let fog = sampleFogSmooth(input.uv, fogSliceFromDepth(viewDepthFromDepth(depth)));
+  // 天空贴图里已经有远处的雾了，全盖上就是两层
+  return mix(vec4f(0.0, 0.0, 0.0, 1.0), fog, select(1.0, atmosphere.skyFog, depth == 0.0));
 }
 
 // 横竖方向用三次 B 样条，四次线性采样拼成；体素比像素大得多，线性插值会看出格子

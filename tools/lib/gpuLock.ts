@@ -2,16 +2,19 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { WaitingLine } from './waitingLine.ts';
 
-/** 整台机器同一时间只允许一个跑 WebGPU 的浏览器；并行的会话在这里排队。 */
+/** 整台机器同一时间只允许一个跑 WebGPU 的浏览器；并行的会话在这里排队，先到先得。 */
 const LOCK_DIRECTORY = path.join(tmpdir(), 'chiefgame-gpu.lock');
 const OWNER_FILE = path.join(LOCK_DIRECTORY, 'pid');
 const POLL_MS = 500;
-const WAIT_LIMIT_MS = 10 * 60 * 1000;
+const WAIT_LIMIT_MS = 30 * 60 * 1000;
+
+const line = new WaitingLine(path.join(tmpdir(), 'chiefgame-gpu.queue'), isAlive);
 
 export async function withGpuLock<T>(work: () => Promise<T>): Promise<T> {
-  await acquire();
   const release = (): void => rmSync(LOCK_DIRECTORY, { recursive: true, force: true });
+  await acquire();
   const releaseAndQuit = (): never => {
     release();
     process.exit(130);
@@ -26,13 +29,22 @@ export async function withGpuLock<T>(work: () => Promise<T>): Promise<T> {
 }
 
 async function acquire(): Promise<void> {
-  const deadline = Date.now() + WAIT_LIMIT_MS;
-  let isAnnounced = false;
-  while (!tryLock()) {
-    if (Date.now() > deadline) throw new Error(`等显卡锁超过 10 分钟，占用者进程号 ${readOwner()}`);
-    if (!isAnnounced) console.log(`显卡正被别的检查占用（进程 ${readOwner()}），排队中`);
-    isAnnounced = true;
-    await sleep(POLL_MS);
+  const leave = line.join();
+  try {
+    const deadline = Date.now() + WAIT_LIMIT_MS;
+    let announced: number | undefined;
+    for (;;) {
+      const ahead = line.countAhead();
+      if (ahead === 0 && tryLock()) return;
+      if (Date.now() > deadline)
+        throw new Error(`等显卡超过 ${WAIT_LIMIT_MS / 60_000} 分钟，占用者进程号 ${readOwner()}`);
+      if (announced !== ahead)
+        console.log(`显卡正被别的检查占用（进程 ${readOwner()}），前面还有 ${ahead} 个在排队`);
+      announced = ahead;
+      await sleep(POLL_MS);
+    }
+  } finally {
+    leave();
   }
 }
 

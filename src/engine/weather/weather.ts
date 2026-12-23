@@ -21,18 +21,53 @@ const weatherState = z.strictObject({
   sunColor: color,
   /** 主光照度，勒克斯。 */
   sunIlluminance: z.number().min(0),
-  /** 天顶和地平线的亮度，尼特。 */
+  /** 云底的暗处和地平线上的雾有多亮，尼特。 */
   skyZenith: color,
   skyHorizon: color,
+  /** 云盖住多少天，0 晴，1 盖满。 */
+  cloudCover: z.number().min(0).max(1),
+  /** 云底离水面多高，米。暴雨时压低。 */
+  cloudBase: z.number().positive(),
+  /** 漏光的云缝开了多大，0 合上。 */
+  cloudGap: z.number().min(0).max(1),
   /** 场景曝光，EV100；镜头可以再加偏移。 */
   exposure: z.number(),
 });
 
 export type WeatherState = z.output<typeof weatherState>;
 
+/** 不随天气变的云层参数。 */
+const cloudConfig = z.strictObject({
+  /** 从场景指向云缝。 */
+  gapDirection: triple,
+  /** 云缝半径，米。 */
+  gapRadius: z.number().positive(),
+  /** 云层厚度、一团云的大小，米。 */
+  thickness: z.number().positive(),
+  puffSize: z.number().positive(),
+  /** 最浓处的消光系数，1/米。 */
+  extinction: z.number().positive(),
+  /** 整层云飘的速度，[x, z]，米/秒；高处的风和地面的不一样。 */
+  drift: z.tuple([z.number(), z.number()]),
+  /** 云絮往上翻的速度，米/秒。 */
+  churn: z.number(),
+  /** 各种光相对天气颜色的倍数：云上的天光和地面反光乘 skyZenith，云缝的光乘主光，雾乘 skyHorizon。 */
+  brightness: z.strictObject({
+    skylight: z.number().min(0),
+    gap: z.number().min(0),
+    haze: z.number().min(0),
+    bounce: z.number().min(0),
+    /** 照亮场景的天光是看得见的几倍。效果图里天压得暗而地面不暗，照实算地面会全黑。 */
+    lighting: z.number().min(0),
+  }),
+});
+
+export type CloudConfig = z.output<typeof cloudConfig>;
+
 export const weatherCycleSchema = z.strictObject({
   /** 一轮的长度，秒。 */
   period: z.number().positive(),
+  clouds: cloudConfig,
   base: weatherState,
   /** 只写相对 base 有变化的字段；字段之间各自插值，首尾相接。 */
   keyframes: z.array(z.strictObject({ time: z.number().min(0), state: weatherState.partial() })),
@@ -61,6 +96,10 @@ export class Weather {
       if (track.length > 0) this.tracks.set(key, track);
     }
     this.state = this.sample(0);
+  }
+
+  get clouds(): CloudConfig {
+    return this.cycle.clouds;
   }
 
   get period(): number {

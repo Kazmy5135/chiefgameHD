@@ -1,26 +1,10 @@
 // 空气里有多少水汽：随高度变稀的大雾、贴着水面的一层、各处的汽团、粒子喷出来的汽。
 #include "engine/shaders/frame.wgsl"
+#include "plugins/vfx/shaders/fog/atmosphere.wgsl"
 #include "plugins/vfx/shaders/lib/noise_volume.wgsl"
 #include "plugins/vfx/shaders/lib/steam_grid.wgsl"
 
 const MAX_FOG_BANKS = 24;
-
-// 字段含义见 effects/atmosphere.ts
-struct Atmosphere {
-  tint: vec3f,
-  clearDistance: vec2f,
-  patchScale: f32,
-  patchAmount: f32,
-  mistDensity: f32,
-  mistHeight: f32,
-  mistScale: f32,
-  mistRise: f32,
-  steamCoupling: f32,
-  anisotropy: f32,
-  sunScattering: f32,
-  lampScattering: f32,
-  skyScattering: f32,
-}
 
 struct FogBank {
   // 世界坐标到单位球的三行变换
@@ -44,7 +28,6 @@ struct Air {
   travel: vec3f,
 }
 
-@group(1) @binding(65) var<uniform> atmosphere: Atmosphere;
 @group(1) @binding(66) var<uniform> fogBanks: FogBanks;
 @group(1) @binding(67) var<uniform> air: Air;
 
