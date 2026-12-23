@@ -428,7 +428,7 @@ fn displace(input: DisplaceInput) -> vec3f {
 | `pnpm shaders [路径里的字]` | 编译全部 WGSL 或路径匹配的几个，三秒内出结果，不占显卡 |
 | `pnpm shot --scene scald_blockout --shot 01_dry --software` | 在处理器上渲染一张 640×360 小图，十几秒，不占显卡、不用排队；加 `--texture gNormal --scale 1` 看中间贴图 |
 | `pnpm shot --scene scald_blockout --shot 01_dry --weather 18 --quality capture` | 截图到 `output/`。省略 `--shot` 截全部机位，省略 `--weather` 用机位自己的时刻；另有 `--seed`、`--size` |
-| `pnpm measure --scene scald_blockout --shot 01_dry` | 逐 pass 的显卡毫秒数，和占显存最多的贴图；`--only gi.` 只看某个模块 |
+| `pnpm measure --scene scald_blockout --shot 01_dry` | 整帧、各模块、逐 pass 的显卡毫秒数，和占显存最多的贴图。省略 `--shot` 量全部机位；量 `--rounds` 轮取中位数，显卡降频或被别的程序占着的那轮重量；`--only gi.` 只看某个模块 |
 | `pnpm import-model ../chief-assets/out/kettle_crab` | 导入模型，见第 11 节 |
 | `pnpm textures --kind color a.png` · `pnpm textures b.glb` | 把贴图压成 KTX2，见第 11 节 |
 | `pnpm compare --scene scald_blockout --shot 01_dry` | 和效果图比：并排、轮廓叠加、色差热图，再按取样点逐点报色差 |

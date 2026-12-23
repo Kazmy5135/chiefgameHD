@@ -11,6 +11,8 @@ interface Readback {
 export class GpuTimer {
   /** pass 名 → 毫秒。 */
   readonly milliseconds = new Map<string, number>();
+  /** 整帧占显卡多久：从第一个 pass 开始到最后一个结束。各 pass 会重叠，加起来不等于它。 */
+  frameMilliseconds = 0;
   private readonly device: GPUDevice;
   private readonly querySet: GPUQuerySet | undefined;
   private readonly resolveBuffer: GPUBuffer | undefined;
@@ -56,20 +58,19 @@ export class GpuTimer {
 
   private async collect(readback: Readback): Promise<void> {
     await readback.buffer.mapAsync(GPUMapMode.READ);
-    const stamps = new BigInt64Array(readback.buffer.getMappedRange());
+    const stamps = new BigInt64Array(readback.buffer.getMappedRange(), 0, readback.names.length * 2);
     const current = new Map<string, number>();
     readback.names.forEach((name, i) => {
       const elapsed = Math.max(0, Number(stamps[i * 2 + 1] - stamps[i * 2]) / 1e6);
       current.set(name, (current.get(name) ?? 0) + elapsed);
     });
+    this.frameMilliseconds = smooth(this.frameMilliseconds || undefined, spanOf(stamps));
     readback.buffer.unmap();
     this.idle.push(readback);
 
     for (const name of this.milliseconds.keys()) if (!current.has(name)) this.milliseconds.delete(name);
-    for (const [name, elapsed] of current) {
-      const previous = this.milliseconds.get(name) ?? elapsed;
-      this.milliseconds.set(name, previous + (elapsed - previous) * SMOOTHING);
-    }
+    for (const [name, elapsed] of current)
+      this.milliseconds.set(name, smooth(this.milliseconds.get(name), elapsed));
   }
 
   private createReadback(): GPUBuffer {
@@ -78,4 +79,18 @@ export class GpuTimer {
       usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST,
     });
   }
+}
+
+function smooth(previous: number | undefined, current: number): number {
+  return previous === undefined ? current : previous + (current - previous) * SMOOTHING;
+}
+
+/** 时间戳一对一对排，开始在前结束在后；返回最早到最晚隔了多少毫秒。 */
+function spanOf(stamps: BigInt64Array): number {
+  let [first, last] = [stamps[0], stamps[1]];
+  for (let i = 0; i < stamps.length; i += 2) {
+    if (stamps[i] < first) first = stamps[i];
+    if (stamps[i + 1] > last) last = stamps[i + 1];
+  }
+  return Number(last - first) / 1e6;
 }

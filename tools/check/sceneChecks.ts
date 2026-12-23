@@ -68,7 +68,6 @@ async function textureReport(page: Page): Promise<string> {
 
 async function timingReport(page: Page, shot: string): Promise<string> {
   await captureShot(page, { shot, ...MEASURE_SIZE });
-  const timings = await page.evaluate((frames) => window.automation!.measure(frames), MEASURE_FRAMES);
-  const total = Object.values(timings).reduce((sum, ms) => sum + ms, 0);
-  return `耗时：${shot}，1080p high 档合计 ${total.toFixed(1)} 毫秒（仅供参考，受别的程序影响）`;
+  const { frame } = await page.evaluate((frames) => window.automation!.measure(frames), MEASURE_FRAMES);
+  return `耗时：${shot}，1080p high 档整帧 ${frame.toFixed(1)} 毫秒（仅供参考，受别的程序影响）`;
 }
