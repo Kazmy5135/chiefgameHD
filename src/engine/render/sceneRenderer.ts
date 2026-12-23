@@ -137,7 +137,7 @@ export class SceneRenderer implements SceneDrawer {
       encoder.setBindGroup(BindGroup.material, material.bindGroup);
       encoder.setBindGroup(BindGroup.draw, this.drawGroup(layout));
       encoder.setVertexBuffer(0, skinned ? skinned.positions[skinned.current] : mesh.positions);
-      if (pass !== 'depth' || material.config.alphaMode === 'mask') {
+      if (pass !== 'depth' || material.shapesDepth) {
         encoder.setVertexBuffer(1, skinned?.attributes ?? mesh.attributes);
         encoder.setVertexBuffer(2, skinned ? skinned.positions[1 - skinned.current] : mesh.positions);
         encoder.setVertexBuffer(3, mesh.positions);
@@ -158,17 +158,17 @@ export class SceneRenderer implements SceneDrawer {
   }
 
   private pipelineFor(material: Material, pass: ScenePass): RasterPipelineDesc {
-    const { config, defines } = material;
-    const isDepthOnly = pass === 'depth' && config.alphaMode !== 'mask';
+    const { config, defines, shapesDepth } = material;
     const isTransparent = isBlended(material);
+    const isPlainDepth = pass === 'depth' && !shapesDepth;
     return {
-      // 只写深度时材质不起作用，都用同一条管线
-      shader: isDepthOnly
+      // 只写深度、材质又不起作用时，都用同一条管线
+      shader: isPlainDepth
         ? this.shaderFor(pass)
         : { path: SHADERS[pass], defines: { ...this.defines, ...defines } },
       vertex: 'vertexMain',
-      fragment: isDepthOnly ? null : 'fragmentMain',
-      buffers: isDepthOnly ? DEPTH_VERTEX_LAYOUT : MESH_VERTEX_LAYOUT,
+      fragment: pass === 'depth' && config.alphaMode !== 'mask' ? null : 'fragmentMain',
+      buffers: isPlainDepth ? DEPTH_VERTEX_LAYOUT : MESH_VERTEX_LAYOUT,
       // 阴影两面都画，薄铁皮才不会漏光
       cull: config.doubleSided || pass === 'depth' ? 'none' : 'back',
       blend: isTransparent ? PREMULTIPLIED : undefined,

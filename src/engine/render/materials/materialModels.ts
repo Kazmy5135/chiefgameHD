@@ -6,6 +6,8 @@ import type { UniformValue } from '../../gpu/structLayout.ts';
  */
 export interface MaterialModel {
   readonly shader: string;
+  /** 这段 WGSL 里还有 `fn displace(input: DisplaceInput) -> vec3f`：顶点自己会动，如随风摆的草。 */
+  readonly displaces?: boolean;
   /** MaterialParams 每个成员的默认值；材质配置只写要改的。 */
   readonly params: Readonly<Record<string, UniformValue>>;
   /** 每个贴图变量的格式和没指定时的替代。 */
