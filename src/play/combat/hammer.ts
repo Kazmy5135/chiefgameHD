@@ -115,7 +115,7 @@ export class Hammer {
       damage: outcome.damage,
       surface: isShell ? 'shell' : 'flesh',
       power: isSmash ? this.charge : 0,
-      limb: outcome.limb === 'whole' ? undefined : outcome.limb,
+      limb: outcome.limb,
       isWeakSpot: outcome.damage > base * 1.3,
       isKill: outcome.killed,
       hitStop,

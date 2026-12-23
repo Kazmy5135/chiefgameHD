@@ -119,11 +119,7 @@ export class Pilot {
     const isRainy = sky.stage === 'rain' || (sky.stage === 'warning' && sky.rainIn < 4);
     if (isRainy && hunter.isSheltered) return;
     if (isRainy) {
-      const [x, , z] = nearestTo(
-        this.session.level.checkpoints.map(({ position }) => position),
-        hunter.position,
-      );
-      this.goTo(x, z, dt);
+      this.takeShelter(dt);
       this.leg = undefined;
       return;
     }
@@ -134,6 +130,13 @@ export class Pilot {
     this.leg ??= this.nearestLeg(route);
     const [x, z] = route[this.leg];
     if (this.goTo(x, z, dt)) this.leg = clamp(this.leg + (isLaden ? -1 : 1), 0, route.length - 1);
+  }
+
+  /** 往最近的屋檐跑。 */
+  takeShelter(dt: number): void {
+    const eaves = this.session.level.checkpoints.map(({ position }) => position);
+    const [x, , z] = nearestTo(eaves, this.state.hunter.position);
+    this.goTo(x, z, dt);
   }
 
   private nearestLeg(route: readonly (readonly [number, number])[]): number {

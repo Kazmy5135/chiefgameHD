@@ -2,7 +2,6 @@ import { type Entity, Name, type World } from '#engine';
 import { Body, Creature } from '../../plugins/creatures/bridge/components.ts';
 import { hitCreature, signalCreature } from '../../plugins/creatures/index.ts';
 import type { Creature as Simulated } from '../../plugins/creatures/creature/creature.ts';
-import type { HitOutcome } from '../../plugins/creatures/combat/vitals.ts';
 import type { LevelConfig } from '../config/level.ts';
 import {
   add,
@@ -32,6 +31,16 @@ export interface Blow {
   readonly damage: number;
   readonly impact: number;
   readonly kind: 'hammer' | 'smash' | 'hook';
+}
+
+/** 打中的结果。 */
+interface Struck {
+  readonly part: string;
+  readonly damage: number;
+  readonly plated: boolean;
+  readonly killed: boolean;
+  /** 这一下让腕松了手，或者打断了。 */
+  readonly limb: 'loose' | 'severed' | undefined;
 }
 
 /** 场上一只怪。玩法只通过它碰怪物插件，别处不直接读怪物的内部。 */
@@ -119,14 +128,22 @@ export class Foe {
   }
 
   /** 打一下。伤害照单人难度放大，返回的伤害换算回人打出的。 */
-  strike({ from, sphere, damage, impact, kind }: Blow): HitOutcome {
+  strike({ from, sphere, damage, impact, kind }: Blow): Struck {
     const factor = this.config.damageFactor;
     const direction = normalize(sub(sphere.position, from));
     // 命中点放在球心朝人的这一侧，够近，不会算到别的部位上
     const position = add(sphere.position, scale(direction, -sphere.radius * 0.2));
     const hit = { position, direction, damage: damage * factor, impact, kind };
     const outcome = hitCreature(this.world, this.entity, hit);
-    return { ...outcome, damage: outcome.damage / factor };
+    const { part, plated, killed, limb } = outcome;
+    return {
+      part,
+      plated,
+      killed,
+      damage: outcome.damage / factor,
+      // 最后那一下打完它还绷一会儿才断，打的人当时就该知道断定了
+      limb: limb === 'tearing' ? 'severed' : limb === 'whole' ? undefined : limb,
+    };
   }
 
   /** 听见它自己发的信号。 */
