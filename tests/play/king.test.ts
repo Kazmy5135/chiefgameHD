@@ -9,15 +9,12 @@ describe('打旧王', () => {
     play.start();
     play.teleport(-20, -54);
     const pilot = new Pilot(play.session);
-    const isCarrying = play.run(
-      200,
-      () => play.state.hunter.carrying !== undefined,
-      () => {
-        // 只看打得通打不通，不让倒地打断
-        play.session.control['parts'].wounds.health = 150;
-        pilot.update(FIXED_STEP);
-      },
-    );
+    // 只看打得通打不通，不让倒地打断
+    const keepPlaying = (): void => {
+      play.session.control['parts'].wounds.health = 150;
+      pilot.update(FIXED_STEP);
+    };
+    const isCarrying = play.run(200, () => play.state.hunter.carrying !== undefined, keepPlaying);
     // 一出场就睡着的也要说一声，声音靠它放低喘
     expect(play.events('creature')[0]).toMatchObject({ event: 'state', name: 'asleep' });
     const phases = play.events('boss').map(({ phase }) => phase);
@@ -28,5 +25,8 @@ describe('打旧王', () => {
     // 绕三圈算一次，拽下来的路上不再多绕
     expect(play.events('cable').length).toBe(3 * play.events('taut').length);
     expect(play.state.hunter.carrying?.kind).toBe('king_arm');
+    // 它的尸体挡人，但挡不住扛肉回去的路
+    const isAway = play.run(25, () => play.state.hunter.position[2] > -38, keepPlaying);
+    expect(isAway).toBe(true);
   });
 });
