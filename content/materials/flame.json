@@ -2,16 +2,16 @@
   "model": "flame",
   "alphaMode": "blend",
   "params": {
-    "coreColor": "#FFC67A",
-    "luminance": 26,
+    "coreColor": "#FFA848",
+    "luminance": 16,
     "rootColor": "#1A2348",
-    "tipColor": "#FF7A20"
+    "tipColor": "#FF5A14"
   },
   "textures": {
     "grungeMap": "materials/grunge.png"
   },
   "average": {
     "albedo": "#191919",
-    "emissive": [31, 16, 5]
+    "emissive": [19, 7, 1.6]
   }
 }
