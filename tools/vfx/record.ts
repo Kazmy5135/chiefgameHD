@@ -30,14 +30,16 @@ const { values } = parseArgs({
     seconds: { type: 'string', default: '6' },
     quality: { type: 'string', default: 'high' },
     size: { type: 'string', default: '1920x1080' },
+    /** 换一套模型看，名字见 content/model_sets/。 */
+    models: { type: 'string' },
     out: { type: 'string', default: path.join(ROOT, 'output') },
   },
 });
 const [width, height] = values.size.split('x').map(Number);
-const { scene, shot, quality, out } = values;
+const { scene, shot, quality, models, out } = values;
 const weatherTime = Number(values.weather);
 
-await withScenePage({ scene, quality, seed: 1 }, async (page) => {
+await withScenePage({ scene, quality, models, seed: 1 }, async (page) => {
   console.log(`显卡：${await requireHardwareAdapter(page)}`);
   await captureShot(page, { shot, weatherTime, width, height });
   await record(page);
