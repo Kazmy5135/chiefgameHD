@@ -1,0 +1,10 @@
+#! use wood
+# 灯杆：一根方木桩、木横臂、斜撑、铁靴，臂头垂一根直铁杆。照灰模 P.lampPost 和效果图 01 右边那根；原点在桩中心的水面，横臂朝 +X
+post = timber(-0.90, 4.10, 0.112, 0.112, 71, 0.085, 0.012, 8, 0.10) | mat("wood_post")
+arm = timber(-0.05, 0.99, 0.052, 0.064, 72, 0.036, 0.008, 4, 0.06) | rot(90, 0, 90) | move(0, 0, 3.90) | mat("wood_post")
+brace = beam(0.86, 0.038, 0.050, 73) | rot(0, 47.5, 0) | move(0.325, 0, 3.565) | mat("wood_post")
+shoe = hoopband(0.112, 0.112, 0.285, 0.013) | bevel(sharp, 0.004, segs=1 + HI) | move(0, 0, 0.39) | mat("iron_cast")
+shoe_bolt = inst(bandbolt(0.026) | mat("iron_cast"), at=[(0, -0.125, 0.54), (0.125, 0, 0.54), (0, 0.125, 0.54), (-0.125, 0, 0.54)], rot=[(90, 0, 0), (90, 0, 90), (90, 0, 180), (90, 0, 270)], name="shoe_bolt")
+# 直杆穿过横臂，上下各一只方垫片和螺母
+hang_rod = cyl(0.0175, 0.52, segs=8 + HI*16) | move(0.90, 0, 3.74) | mat("iron_cast")
+hang_nut = [box(0.066, 0.066, 0.016) | bevel(all, 0.003, segs=1 + HI) | move(0.90, 0, 3.976), box(0.066, 0.066, 0.016) | bevel(all, 0.003, segs=1 + HI) | move(0.90, 0, 3.824), cyl(0.027, 0.030, segs=6) | bevel(top_rim, 0.004) | move(0.90, 0, 3.997), cyl(0.027, 0.026, segs=6) | bevel(bottom_rim, 0.004) | move(0.90, 0, 3.805)] | mat("iron_cast")

@@ -1,0 +1,7 @@
+# 炉身的铜板，下边在 z = 0，高 h
+def panel(s, h=3.1) = sheet([[(r*sin(a), -r*cos(a), h*i/NZ) for (r, a) in [(RB + dent(j/NA, i/NZ, s), HA*(2*j/NA - 1)) for j in range(NA + 1)]] for i in range(NZ + 1)], t=0.05) | subsurf(HI, crease=true)
+panel_low = panel(6, 1.25) | mat("copper_aged")
+panel_a = panel(1) | mat("copper_aged")
+panel_b = panel(2) | mat("copper_aged")
+# 正面那块开炉口的洞。这块从 2.2 起，炉口在 3.6
+panel_door = panel(5, 3.0) | cut(cyl(0.90, 1.2, segs=32 + HI*32, axis=y) | move(0, -RB, 3.6 - 2.2)) | mat("copper_aged")

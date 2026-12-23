@@ -1,0 +1,3 @@
+# 壳身：一整张厚壳，从壳沿收到顶盖底下
+M = 11
+husk_shell = sheet([[(r*cos(a), r*sin(a), z) for (r, a, z) in [(rr(z, a) + 0.17*pow(1 - i/M, 5), a, z) for (a, lp, z) in [(a, lp, lp + (2.335 - lp)*pow(sin(pi/2*i/M), 1.15)) for (a, lp) in LP]]] for i in range(M + 1)], t=0.09, closed=true) | subsurf(L-1) | mat("iron_cast")

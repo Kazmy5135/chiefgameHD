@@ -1,0 +1,14 @@
+#! use wood
+# 台边：弧形封边梁（18 度一段，桩与桩之间）、底下的托梁圈、木桩三种、铁靴
+FA = pi/20
+def fascia(s, n=8) = sheet([[wp(9.005 + 0.012*(rand(j, s + k) - 0.5), FA*(2*j/n - 1), 0.350 + (k - 1)*0.145 + 0.014*(rand(j, s + k + 7) - 0.5) - 0.05*max(0, rand(j, s + k + 20) - 0.85)*(k - 1)) for k in range(3)] for j in range(n + 1)], t=0.085) | bevel(sharp, 0.010, segs=1 + HI*2) | mat("wood_post")
+fascia_a = fascia(31)
+fascia_b = fascia(47)
+def ringbeam(r) = sheet([[wp(r, FA*2*(2*j/6 - 1), z) for z in [0.17, 0.40]] for j in range(7)], t=0.16) | bevel(sharp, 0.010)
+joist = [ringbeam(6.1), ringbeam(8.45)] | mat("wood_post")
+# 台边木桩，露出台面 0.15
+rim_pile_a = timber(-0.90, 0.655, 0.150, 0.150, 61, 0.080, 0.012, 6, 0.09) | mat("wood_post")
+rim_pile_b = timber(-0.90, 0.645, 0.148, 0.151, 62, 0.060, 0.012, 6, 0.05) | mat("wood_post")
+rim_pile_c = timber(-0.90, 0.665, 0.151, 0.148, 63, 0.095, 0.012, 6, 0.12) | mat("wood_post")
+rim_shoe = hoopband(0.153, 0.153, 0.175) | bevel(sharp, 0.004) | mat("iron_cast")
+rim_bolt = inst(bandbolt(0.028) | mat("iron_cast"), at=[(0, -0.167, 0.095), (0.167, 0, 0.095), (-0.167, 0, 0.095)], rot=[(90, 0, 0), (90, 0, 90), (90, 0, 270)], name="rim_bolt")

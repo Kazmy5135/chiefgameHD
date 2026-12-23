@@ -1,0 +1,12 @@
+#! use lamp
+# 琥珀油灯：穹顶、铁釜、桥边用。红铜罩
+lamp_shade = lamp_shade() | mat("copper_aged")
+lamp_cap = lamp_cap() | mat("copper_aged")
+lamp_wing = lamp_wing() | mat("copper_aged")
+lamp_top_ring = lamp_top_ring() | mat("copper_aged")
+lamp_base = lamp_base() | mat("copper_aged")
+cage_ring = cage_ring() | mat("copper_aged")
+cage_bar = inst(cage_bar() | mat("copper_aged"), at=[(0, 0, 0) for i in range(6)], rot=[(0, 0, 60*i + 22) for i in range(6)], name="cage_bar")
+lamp_burner = lamp_burner() | mat("brass_worn")
+lamp_glass = lamp_glass() | mat("lamp_glass")
+lamp_flame = lamp_flame() | mat("flame")
