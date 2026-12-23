@@ -182,7 +182,9 @@ fn wetten(
   }
   surface.normal = normal;
 
-  let film = max(wetness.film * 0.7, wetness.puddle);
+  // 吸水的粗糙面，雨一停水就渗进去，只剩变暗；要雨一直浇着，表面才蒙着一层亮的水。
+  let drained = 0.75 * porosity * (1.0 - smoothstep(0.0, 0.3, frame.rain));
+  let film = max(wetness.film * 0.7 * (1.0 - drained), wetness.puddle);
   if (surface.shadingModel == SHADING_STANDARD) {
     surface.param = max(surface.param, film);
     surface.roughness = mix(surface.roughness, min(surface.roughness, 0.08), wetness.puddle);
