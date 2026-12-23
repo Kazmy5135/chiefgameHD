@@ -118,6 +118,11 @@ export class StructBuffer {
     return this;
   }
 
+  clear(): this {
+    this.views.u32.fill(0);
+    return this;
+  }
+
   setAll(values: UniformValues, index = 0): this {
     for (const [name, value] of Object.entries(values)) this.set(name, value, index);
     return this;
