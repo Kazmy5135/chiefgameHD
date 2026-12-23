@@ -32,8 +32,7 @@ const RIM = Array.from({ length: 8 }, (_, i) => {
 
 /** 第一人称走路：踩着台面走，走不下深水，也穿不过墙；碰到边沿顺着滑。 */
 export class Walker {
-  /** 脚底。 */
-  private feet: Point;
+  private standing: Point;
   private readonly velocity: [number, number] = [0, 0];
   /** 眼睛跟着的地面高度，上下台阶时平滑过去。 */
   private smoothedGround: number;
@@ -42,19 +41,24 @@ export class Walker {
 
   constructor(terrain: Terrain, start: Point) {
     this.terrain = terrain;
-    this.feet = [start[0], terrain.groundAt(start) ?? start[1], start[2]];
-    this.smoothedGround = this.feet[1];
+    this.standing = [start[0], terrain.groundAt(start) ?? start[1], start[2]];
+    this.smoothedGround = this.standing[1];
+  }
+
+  /** 脚底。 */
+  get feet(): Point {
+    return this.standing;
   }
 
   get eye(): Point {
     const speed = Math.hypot(...this.velocity) / WALK_SPEED;
     const bob = Math.sin((this.walked / STRIDE) * Math.PI * 2) * BOB_HEIGHT * Math.min(speed, 1);
-    return [this.feet[0], this.smoothedGround + EYE_HEIGHT + bob, this.feet[2]];
+    return [this.standing[0], this.smoothedGround + EYE_HEIGHT + bob, this.standing[2]];
   }
 
   update(elapsed: number, yaw: number, { right, forward, isFast }: MoveIntent): void {
     const length = Math.max(1, Math.hypot(right, forward));
-    const wading = this.feet[1] < 0 ? WADE_FACTOR : 1;
+    const wading = this.standing[1] < 0 ? WADE_FACTOR : 1;
     const speed = ((isFast ? RUN_SPEED : WALK_SPEED) * wading) / length;
     const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
     const wanted = [(right * cos + forward * sin) * speed, (right * sin - forward * cos) * speed];
@@ -65,11 +69,12 @@ export class Walker {
     const [dx, dz] = [this.velocity[0] * elapsed, this.velocity[1] * elapsed];
     // 直着走不通就只走一个方向，贴着边沿滑过去
     if (!this.tryMove(dx, dz) && !this.tryMove(dx, 0) && !this.tryMove(0, dz)) this.velocity.fill(0);
-    this.smoothedGround += (this.feet[1] - this.smoothedGround) * (1 - Math.exp(-STEP_SMOOTHING * elapsed));
+    this.smoothedGround +=
+      (this.standing[1] - this.smoothedGround) * (1 - Math.exp(-STEP_SMOOTHING * elapsed));
   }
 
   private tryMove(dx: number, dz: number): boolean {
-    const [x, y, z] = [this.feet[0] + dx, this.feet[1], this.feet[2] + dz];
+    const [x, y, z] = [this.standing[0] + dx, this.standing[1], this.standing[2] + dz];
     const ground = this.terrain.groundAt([x, y, z]);
     if (ground === undefined) return false;
     const isClear = RIM.every(
@@ -78,7 +83,7 @@ export class Walker {
         !this.terrain.isSolid([x + offsetX, ground + WAIST_HEIGHT, z + offsetZ]),
     );
     if (!isClear) return false;
-    this.feet = [x, ground, z];
+    this.standing = [x, ground, z];
     this.walked += Math.hypot(dx, dz);
     return true;
   }

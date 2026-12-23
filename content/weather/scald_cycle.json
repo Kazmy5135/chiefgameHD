@@ -92,7 +92,7 @@
         "fogColor": "#3b4648"
       }
     },
-    { "time": 45, "state": { "wetness": 0.3, "steam": 0.3 } },
+    { "time": 45, "state": { "wetness": 0.3, "steam": 0.3, "fogDensity": 0.005 } },
     { "time": 51, "state": { "wind": [-1.2, 0, 0.6] } },
     { "time": 52, "state": { "wind": [0, 0, 0] } },
     {
@@ -101,7 +101,7 @@
         "rain": 0,
         "wetness": 0.3,
         "steam": 0.3,
-        "fogDensity": 0.015,
+        "fogDensity": 0.006,
         "sunIlluminance": 5,
         "wind": [0, 0, 0],
         "skyZenith": [0.19, 0.29, 0.33],

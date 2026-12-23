@@ -1,4 +1,5 @@
-import { findGround, isSolid, WorldMatrix, type Engine } from '#engine';
+import { findGround, isSolid, Transform, WorldMatrix, type Engine, type Entity } from '#engine';
+import { Hunter } from '../../plugins/creatures/index.ts';
 import { adaptExposure, exposureOffsetAt, PlayerStart } from '../../plugins/world/index.ts';
 import { directionOf, gazeBetween, turnGaze, type Gaze } from './gaze.ts';
 import { isIdle, type MoveIntent, type ViewInput } from './input.ts';
@@ -21,6 +22,8 @@ export class ViewController {
   private readonly input: ViewInput;
   private readonly terrain: Terrain;
   private walker: Walker | undefined;
+  /** 走路的人在场景里的替身，怪物看得见的就是它；没在走就没有。 */
+  private hunter: Entity | undefined;
   private gaze: Gaze;
   private currentMode: ViewMode = 'shot';
   private currentShot: string;
@@ -62,7 +65,9 @@ export class ViewController {
 
   walk(): void {
     const { position, forward } = this.playerStart();
+    this.leaveWalk();
     this.walker = new Walker(this.terrain, position);
+    this.hunter = this.spawnHunter(position);
     this.gaze = gazeBetween([0, 0, 0], forward);
     this.currentMode = 'walk';
     this.input.lockPointer();
@@ -80,6 +85,8 @@ export class ViewController {
     this.gaze = turnGaze(this.gaze, intent.turn);
     if (this.walker) {
       this.walker.update(elapsed, this.gaze.yaw, intent);
+      if (this.hunter !== undefined)
+        this.engine.world.require(this.hunter, Transform).position.set(this.walker.feet);
       this.place(this.walker.eye, WALK_FOV, elapsed);
     } else {
       this.place(this.flown(elapsed, intent), this.engine.camera.fovY, elapsed);
@@ -111,8 +118,18 @@ export class ViewController {
     this.engine.camera = { position, target, fovY, exposureOffset };
   }
 
+  private spawnHunter(position: Point): Entity {
+    const { world } = this.engine;
+    const entity = world.create();
+    world.set(entity, Transform, Transform.schema.parse({ position }));
+    world.set(entity, Hunter, Hunter.schema.parse({}));
+    return entity;
+  }
+
   private leaveWalk(): void {
     this.walker = undefined;
+    if (this.hunter !== undefined) this.engine.world.destroy(this.hunter);
+    this.hunter = undefined;
     this.input.releasePointer();
   }
 

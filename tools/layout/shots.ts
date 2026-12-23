@@ -11,7 +11,7 @@ const CONCEPTS = [
   { shot: '02_rain', concept: '02.jpg', camera: '1', weatherTime: 76 },
   { shot: '03_belly', concept: '03.jpg', camera: '3', weatherTime: 30, exposureOffset: 3.5 },
   { shot: '04_bridge', concept: '04.jpg', camera: '4', weatherTime: 40 },
-  { shot: '05_aerial', concept: '05.jpg', camera: '5', weatherTime: 20 },
+  { shot: '05_aerial', concept: '05.jpg', camera: '5', weatherTime: 48 },
 ] as const;
 
 const CONCEPT_SIZE = [2720, 1530] as const;
