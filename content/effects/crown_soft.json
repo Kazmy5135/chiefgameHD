@@ -1,30 +1,13 @@
 {
   "layers": [
     {
-      "name": "peel",
-      "emission": {
-        "sustain": 1,
-        "life": 1,
-        "follow": true,
-        "prewarm": false
-      },
-      "motion": "effects/motions/still",
-      "appearance": {
-        "kind": "coating",
-        "pattern": "peel",
-        "size": 2.4,
-        "color": "#a8806c",
-        "roughness": 0.25
-      }
-    },
-    {
       "name": "steam",
       "emission": {
         "shape": {
           "type": "dome",
           "radius": 1.3
         },
-        "rate": 110,
+        "rate": 112,
         "life": [1.4, 3],
         "speed": [0.1, 0.5],
         "spread": 180,
@@ -38,10 +21,10 @@
       "motion": "effects/motions/steam_rise",
       "appearance": {
         "kind": "smoke",
-        "size": [0.6, 1.3],
+        "size": [0.7, 1.5],
         "flipbook": "effects/flipbooks/steam_wisp",
         "color": [0.97, 0.98, 1.0],
-        "density": 0.65,
+        "density": 0.9,
         "sizeOverLife": [
           [0, 0.3],
           [0.2, 0.8],
