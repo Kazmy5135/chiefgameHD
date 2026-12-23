@@ -111,7 +111,7 @@
         "aim": "outward",
         "speed": [3, 7],
         "spread": 30,
-        "weather": { "channel": "wetness", "influence": -0.8 },
+        "weather": { "channel": "wetness", "influence": -1 },
         "prewarm": false
       },
       "motion": "effects/motions/dust_puff",

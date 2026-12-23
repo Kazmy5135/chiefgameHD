@@ -16,7 +16,7 @@
         "kind": "smoke",
         "size": [0.7, 1.5],
         "flipbook": "effects/flipbooks/steam_puff",
-        "color": "#8d7a63",
+        "color": "#847a6e",
         "density": 0.7,
         "sizeOverLife": [
           [0, 0.4],

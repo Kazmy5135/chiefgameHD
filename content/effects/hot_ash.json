@@ -15,8 +15,8 @@
     {
       "name": "pour",
       "emission": {
-        "shape": { "type": "disc", "radius": 0.26 },
-        "rate": 70,
+        "shape": { "type": "disc", "radius": 0.36 },
+        "rate": 80,
         "life": [0.7, 1.2],
         "speed": [0.6, 1.8],
         "spread": 12,
@@ -32,7 +32,7 @@
       },
       "appearance": {
         "kind": "smoke",
-        "size": [0.45, 0.8],
+        "size": [0.6, 1.05],
         "flipbook": "effects/flipbooks/steam_puff",
         "color": "#332b26",
         "density": 1.1,
@@ -62,8 +62,8 @@
     {
       "name": "coals",
       "emission": {
-        "shape": { "type": "disc", "radius": 0.26 },
-        "rate": 170,
+        "shape": { "type": "disc", "radius": 0.36 },
+        "rate": 230,
         "life": [4.4, 6],
         "speed": [0.4, 1.8],
         "spread": 18,
