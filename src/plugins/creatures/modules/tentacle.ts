@@ -58,6 +58,8 @@ const GRAVITY = 9.8;
 const PIN_SLACK = 1.025;
 /** 最多记多久以前的形状，秒。 */
 const MEMORY = 3;
+/** 软过几成就算随着惯性荡，得早早避开墙。 */
+const ADRIFT = 0.3;
 /** 换手时垂下来软到几成。 */
 const DROOP = 0.85;
 /** 接触点之前多少节开始把腹面转过去。 */
@@ -147,6 +149,7 @@ export class Tentacle {
       stretch,
       ground,
       walls: step.walls,
+      adrift: limp > ADRIFT || (this.hand.moving && this.hand.hold !== undefined),
       pinned,
       bellies,
     };
