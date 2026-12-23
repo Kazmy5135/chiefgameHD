@@ -35,12 +35,14 @@ export class Ambush implements Driver {
   private readonly states: BehaviorConfig['states'];
   private readonly ahead: Vec3[];
   private readonly rouse: number;
-  private stage: 'waiting' | 'roused' | 'coming' | 'over' = 'waiting';
+  private stage: 'waiting' | 'roused' | 'rising' | 'coming' | 'over' = 'waiting';
 
   constructor(behavior: BehaviorConfig, brain: Brain, actor: Actor, { path, rouse }: AmbushOptions) {
     const { entrance, states } = behavior;
     if (!entrance) throw new Error('行为里没写 entrance，不知道埋伏完怎么走过去');
-    if (!(entrance.state in states)) throw new Error(`entrance 的状态 ${entrance.state} 不存在`);
+    for (const state of [entrance.state, entrance.rouse, entrance.arrive]) {
+      if (state !== undefined && !(state in states)) throw new Error(`entrance 的状态 ${state} 不存在`);
+    }
     this.brain = brain;
     this.actor = actor;
     this.entrance = entrance;
@@ -59,11 +61,22 @@ export class Ambush implements Driver {
     if (this.stage === 'over') return this.brain.update(senses, dt);
     const decision = this.wait(senses, dt);
     const pinned = this.actor.player.playing !== undefined || this.actor.mover.mode !== 'walk';
-    if (this.stage === 'roused' && !pinned && !PINNED.some((tag) => decision.state.tags.includes(tag))) {
-      this.stage = 'coming';
-      this.actor.player.setPosture(this.states[this.entrance.state].posture);
+    if (this.stage !== 'waiting' && !pinned && !PINNED.some((tag) => decision.state.tags.includes(tag))) {
+      this.setOut();
     }
     return decision;
+  }
+
+  /** 能动了：该先醒的先醒，然后上路。 */
+  private setOut(): void {
+    const { rouse, state } = this.entrance;
+    if (this.stage === 'roused' && rouse !== undefined) {
+      this.stage = 'rising';
+      this.brain.restart(rouse);
+      return;
+    }
+    this.stage = 'coming';
+    this.actor.player.setPosture(this.states[state].posture);
   }
 
   private wait(senses: Senses, dt: number): Decision {
@@ -88,7 +101,7 @@ export class Ambush implements Driver {
     const { intent, remaining } = goTowards({ actor, target }, ahead[0], speed, heading);
     if (close || senses.damage > 0 || (ahead.length === 1 && remaining === 0)) {
       this.stage = 'over';
-      this.brain.restart();
+      this.brain.restart(this.entrance.arrive);
       return this.brain.update(senses, dt);
     }
     return { intent, focus: target, state: this.states[this.entrance.state] };

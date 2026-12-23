@@ -20,25 +20,25 @@
     },
     "hoop_1": {
       "parent": "tank",
-      "at": [0, 1.86, 0],
+      "at": [0, 1.7, 0],
       "shapes": [{ "kind": "limb", "to": [0, 1.93, 0], "radius": 0.475, "tip": 0.475, "sides": 10 }],
       "material": "iron"
     },
     "hoop_2": {
       "parent": "tank",
-      "at": [0, 2.24, 0],
+      "at": [0, 2.11, 0],
       "shapes": [{ "kind": "limb", "to": [0, 2.31, 0], "radius": 0.475, "tip": 0.475, "sides": 10 }],
       "material": "iron"
     },
     "hoop_3": {
       "parent": "tank",
-      "at": [0, 2.62, 0],
+      "at": [0, 2.52, 0],
       "shapes": [{ "kind": "limb", "to": [0, 2.69, 0], "radius": 0.475, "tip": 0.475, "sides": 10 }],
       "material": "iron"
     },
     "swell_front": {
       "parent": "tank",
-      "at": [0, 2.24, 0.2],
+      "at": [0, 2.11, 0.2],
       "shapes": [
         { "kind": "box", "center": [-0.2, 0, 0.2], "size": [0.17, 0.8, 0.1] },
         { "kind": "box", "center": [0.2, 0, 0.2], "size": [0.17, 0.8, 0.1] }
@@ -47,19 +47,19 @@
     },
     "swell_back": {
       "parent": "tank",
-      "at": [0, 2.24, -0.2],
+      "at": [0, 2.11, -0.2],
       "shapes": [{ "kind": "box", "center": [0, 0, -0.2], "size": [0.5, 0.8, 0.1] }],
       "material": "copper"
     },
     "swell_l": {
       "parent": "tank",
-      "at": [0.2, 2.24, 0],
+      "at": [0.2, 2.11, 0],
       "shapes": [{ "kind": "box", "center": [0.2, 0, 0], "size": [0.1, 0.8, 0.5] }],
       "material": "copper"
     },
     "gauge": {
       "parent": "tank",
-      "at": [0, 1.75, 0.53],
+      "at": [0.18, 1.6, 0.508],
       "shapes": [
         { "kind": "limb", "to": [0, 2.65, 0.53], "radius": 0.03, "tip": 0.03, "sides": 6 },
         { "kind": "box", "center": [-0.075, 0.45, 0], "size": [0.02, 0.95, 0.05] },
@@ -69,13 +69,13 @@
     },
     "gauge_float": {
       "parent": "gauge",
-      "at": [0, 1.78, 0.55],
+      "at": [0.18, 1.662, 0.508],
       "shapes": [{ "kind": "box", "center": [0, 0, 0.02], "size": [0.12, 0.1, 0.1] }],
       "material": "glow"
     },
     "wheel": {
       "parent": "tank",
-      "at": [0, 1.85, -0.5],
+      "at": [-0.4, 1.77, -0.335],
       "shapes": [
         { "kind": "box", "center": [0, 0, -0.06], "size": [0.36, 0.06, 0.05] },
         { "kind": "box", "center": [0, 0, -0.06], "size": [0.06, 0.36, 0.05] }
@@ -111,13 +111,13 @@
     },
     "rim": {
       "parent": "funnel",
-      "at": [0, 3.98, 0],
+      "at": [0, 3.96, 0],
       "shapes": [{ "kind": "limb", "to": [0, 4.08, 0], "radius": 0.7, "tip": 0.75, "sides": 12 }],
       "material": "copper"
     },
     "teeth": {
       "parent": "funnel",
-      "at": [0, 4.0, 0],
+      "at": [0, 3.86, 0],
       "shapes": [
         { "kind": "box", "center": [0.6, 0.14, 0.0], "size": [0.07, 0.14, 0.07] },
         { "kind": "box", "center": [0.52, 0.14, 0.3], "size": [0.07, 0.14, 0.07] },
@@ -136,13 +136,13 @@
     },
     "gullet": {
       "parent": "funnel",
-      "at": [0, 3.94, 0],
+      "at": [0, 3.55, 0],
       "shapes": [{ "kind": "limb", "to": [0, 4.09, 0], "radius": 0.4, "tip": 0.55, "sides": 10 }],
       "material": "flesh"
     },
     "eye_l1": {
       "parent": "funnel",
-      "at": [0.08, 3.95, 0.766],
+      "at": [0.071, 3.8, 0.672],
       "shapes": [
         { "kind": "ball", "size": [0.07, 0.07, 0.07] },
         { "kind": "box", "center": [0.014, 0.052, 0.026], "size": [0.045, 0.06, 0.045], "material": "iron" }
@@ -151,7 +151,7 @@
     },
     "eye_l2": {
       "parent": "funnel",
-      "at": [0.495, 3.95, 0.59],
+      "at": [0.435, 3.8, 0.518],
       "shapes": [
         { "kind": "ball", "size": [0.07, 0.07, 0.07] },
         { "kind": "box", "center": [0.03, 0.052, 0.001], "size": [0.045, 0.06, 0.045], "material": "iron" }
@@ -160,7 +160,7 @@
     },
     "eye_l3": {
       "parent": "funnel",
-      "at": [0.74, 3.95, 0.212],
+      "at": [0.65, 3.8, 0.186],
       "shapes": [
         { "kind": "ball", "size": [0.07, 0.07, 0.07] },
         { "kind": "box", "center": [0.015, 0.052, -0.026], "size": [0.045, 0.06, 0.045], "material": "iron" }
@@ -169,13 +169,13 @@
     },
     "pipe_base": {
       "parent": "tank",
-      "at": [-0.5, 2.62, 0.05],
+      "at": [-0.5, 2.53, 0.05],
       "shapes": [{ "kind": "box", "center": [0.03, 0, 0], "size": [0.2, 0.2, 0.2] }],
       "material": "brass"
     },
     "pipe_1": {
       "parent": "pipe_base",
-      "at": [-0.56, 2.62, 0.05],
+      "at": [-0.64, 2.52, 0.05],
       "shapes": [
         { "kind": "limb", "to": [-0.56, 2.34, 0.05], "radius": 0.075, "tip": 0.07, "sides": 7 },
         { "kind": "limb", "to": [-0.56, 2.58, 0.05], "radius": 0.095, "tip": 0.095, "sides": 7 }
@@ -184,7 +184,7 @@
     },
     "pipe_2": {
       "parent": "pipe_1",
-      "at": [-0.56, 2.32, 0.05],
+      "at": [-0.64, 2.26, 0.05],
       "shapes": [
         { "kind": "limb", "to": [-0.56, 2.04, 0.05], "radius": 0.075, "tip": 0.07, "sides": 7 },
         { "kind": "limb", "to": [-0.56, 2.28, 0.05], "radius": 0.095, "tip": 0.095, "sides": 7 }
@@ -193,7 +193,7 @@
     },
     "pipe_3": {
       "parent": "pipe_2",
-      "at": [-0.56, 2.02, 0.05],
+      "at": [-0.64, 2, 0.05],
       "shapes": [
         { "kind": "limb", "to": [-0.56, 1.74, 0.05], "radius": 0.075, "tip": 0.07, "sides": 7 },
         { "kind": "limb", "to": [-0.56, 1.98, 0.05], "radius": 0.095, "tip": 0.095, "sides": 7 }
@@ -202,7 +202,7 @@
     },
     "pipe_4": {
       "parent": "pipe_3",
-      "at": [-0.56, 1.72, 0.05],
+      "at": [-0.64, 1.74, 0.05],
       "shapes": [
         { "kind": "limb", "to": [-0.56, 1.44, 0.05], "radius": 0.075, "tip": 0.07, "sides": 7 },
         { "kind": "limb", "to": [-0.56, 1.68, 0.05], "radius": 0.095, "tip": 0.095, "sides": 7 }
@@ -211,7 +211,7 @@
     },
     "pipe_5": {
       "parent": "pipe_4",
-      "at": [-0.56, 1.42, 0.05],
+      "at": [-0.64, 1.48, 0.05],
       "shapes": [
         { "kind": "limb", "to": [-0.56, 1.14, 0.05], "radius": 0.075, "tip": 0.07, "sides": 7 },
         { "kind": "limb", "to": [-0.56, 1.38, 0.05], "radius": 0.095, "tip": 0.095, "sides": 7 }
@@ -220,7 +220,7 @@
     },
     "nozzle": {
       "parent": "pipe_5",
-      "at": [-0.56, 1.12, 0.05],
+      "at": [-0.64, 1.22, 0.05],
       "shapes": [{ "kind": "box", "center": [0, -0.05, 0], "size": [0.26, 0.14, 0.07] }],
       "material": "brass"
     },
@@ -325,7 +325,7 @@
     },
     "eye_r1": {
       "parent": "funnel",
-      "at": [-0.361, 3.95, 0.68],
+      "at": [-0.317, 3.8, 0.597],
       "shapes": [
         { "kind": "ball", "size": [0.07, 0.07, 0.07] },
         { "kind": "box", "center": [0.014, 0.052, 0.026], "size": [0.045, 0.06, 0.045], "material": "iron" }
@@ -334,7 +334,7 @@
     },
     "eye_r2": {
       "parent": "funnel",
-      "at": [-0.68, 3.95, 0.361],
+      "at": [-0.597, 3.8, 0.317],
       "shapes": [
         { "kind": "ball", "size": [0.07, 0.07, 0.07] },
         { "kind": "box", "center": [0.03, 0.052, 0.001], "size": [0.045, 0.06, 0.045], "material": "iron" }
@@ -343,7 +343,7 @@
     },
     "eye_r3": {
       "parent": "funnel",
-      "at": [-0.08, 3.95, -0.766],
+      "at": [-0.071, 3.8, -0.672],
       "shapes": [
         { "kind": "ball", "size": [0.07, 0.07, 0.07] },
         { "kind": "box", "center": [0.015, 0.052, -0.026], "size": [0.045, 0.06, 0.045], "material": "iron" }

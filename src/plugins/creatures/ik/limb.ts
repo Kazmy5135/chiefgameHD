@@ -19,6 +19,8 @@ export class Limb {
   readonly restFoot: Vec3;
   /** 从根部伸直了有多长，米。 */
   readonly length: number;
+  /** 从摆动的那个关节量，最远能伸到多远，米。 */
+  readonly reach: number;
   private readonly hingeBones: readonly number[];
   private readonly parentBone: number;
   private readonly axis: Vec3;
@@ -77,6 +79,7 @@ export class Limb {
       };
     });
     this.length = hinges.reduce((sum, { length }) => sum + length, 0);
+    this.reach = this.length + Math.hypot(this.baseU, this.baseV);
     this.bindAngles = hinges.map(({ bindAngle }) => bindAngle);
     this.chain = new HingeChain(hinges, type.tipAngle * DEGREES);
   }
@@ -84,6 +87,17 @@ export class Limb {
   /** 当前各关节的角度，度：先是根部摆动，再是各铰链的弯曲。 */
   get jointAngles(): number[] {
     return [this.swivel * this.side, ...this.chain.flex].map((angle) => angle / DEGREES);
+  }
+
+  /** 此刻弯成什么样，之后能摆回来。 */
+  get bend(): readonly number[] {
+    return [this.swivel, ...this.chain.flex];
+  }
+
+  set bend([swivel, ...flex]: readonly number[]) {
+    this.swivel = swivel;
+    this.chain.flex.set(flex);
+    this.chain.forward();
   }
 
   beginStep(): void {
