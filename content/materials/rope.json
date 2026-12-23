@@ -1,0 +1,16 @@
+{
+  "model": "fiber",
+  "params": {
+    "tarAmount": 0.15,
+    "grimeAmount": 0.6,
+    "baseColor": "#66523A"
+  },
+  "textures": {
+    "reliefMap": "materials/rope.png",
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
+  },
+  "average": {
+    "albedo": "#66543D"
+  }
+}
