@@ -1,12 +1,13 @@
 import type { Random } from '#engine';
+import type { Pacing } from '../behavior/pacing.ts';
 import type { Strike } from '../combat/strikes.ts';
-import { FORWARD, rotate, type Vec3, vec3 } from '../math/vector.ts';
+import { FORWARD, horizontalDistance, rotate, type Vec3, vec3 } from '../math/vector.ts';
 import type { Footfall } from '../modules/gait.ts';
-import { Creature, type DriverOptions } from './creature.ts';
+import { Creature, type CreatureOptions } from './creature.ts';
 import type { CreatureDefinition, SlotRing } from './definition.ts';
 import { LoopReader } from './loop.ts';
 import { type Slot, SlotBoard } from './slots.ts';
-import type { Surroundings } from './surroundings.ts';
+import type { Surroundings, Target } from './surroundings.ts';
 
 /** 模拟往外说的事：伤害给猎手，落脚给震动、水花和声音，状态给界面和调试。 */
 export type CreatureEvent =
@@ -15,7 +16,7 @@ export type CreatureEvent =
   | { readonly type: 'signal'; readonly creature: number; readonly name: string }
   | { readonly type: 'state'; readonly creature: number; readonly from: string; readonly to: string };
 
-export interface SpawnOptions extends DriverOptions {
+export interface SpawnOptions extends CreatureOptions {
   readonly position: Readonly<Vec3>;
   readonly yaw: number;
   /** 一出场就占着这一类位置里最近的一个，如嵌在墙上。 */
@@ -27,12 +28,20 @@ export interface SpawnOptions extends DriverOptions {
 /** 出场时找位置的范围，米。 */
 const SPAWN_REACH = 30;
 
+/** 远处的怪几步里走一步。 */
+const FAR_EVERY = 4;
+
 /** 场上全部的怪。不依赖引擎，测试和离线导出直接用它。 */
 export class CreatureSimulation {
   readonly creatures = new Map<number, Creature>();
   readonly slots = new SlotBoard();
+  /** 几只小怪一起上时谁先谁后；不写就各打各的。 */
+  pacing: Pacing | undefined;
+  /** 离最近的人比这还远的，隔几步才走一步，省主线程；不写就全走满，米。 */
+  attention: number | undefined;
   private readonly random: Random;
   private nextId = 1;
+  private tick = 0;
 
   constructor(random: Random) {
     this.random = random;
@@ -60,10 +69,17 @@ export class CreatureSimulation {
     const order = [...this.creatures.values()].sort(
       (a, b) => Number(a.mover.mode !== 'walk') - Number(b.mover.mode !== 'walk'),
     );
+    this.pacing?.update(world.targets, order, dt);
+    const { slots, pacing } = this;
+    this.tick++;
     for (const creature of order) {
       const { id } = creature;
+      if (this.isResting(creature, world.targets)) {
+        creature.rest();
+        continue;
+      }
       const from = creature.stateName;
-      const { footfalls, strikes, signals } = creature.step(world, this.slots, order, dt);
+      const { footfalls, strikes, signals } = creature.step({ world, slots, peers: order, pacing }, dt);
       const to = creature.stateName;
       if (to !== from) events.push({ type: 'state', creature: id, from, to });
       for (const footfall of footfalls) events.push({ type: 'footfall', creature: id, ...footfall });
@@ -72,6 +88,14 @@ export class CreatureSimulation {
     }
     this.separate();
     return events;
+  }
+
+  /** 远处的轮着来，每只隔 FAR_EVERY 步走一步；跳在半空的不停。 */
+  private isResting({ id, mover }: Creature, targets: readonly Target[]): boolean {
+    const { attention } = this;
+    if (attention === undefined || targets.length === 0 || mover.mode === 'leap') return false;
+    if ((this.tick + id) % FAR_EVERY === 0) return false;
+    return targets.every(({ position }) => horizontalDistance(position, mover.position) > attention);
   }
 
   private settleInSlot(creature: Creature, kind: string): void {

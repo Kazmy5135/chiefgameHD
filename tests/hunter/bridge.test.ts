@@ -5,6 +5,7 @@ import { FIXED_STEP } from '../../src/engine/core/clock.ts';
 import { Random } from '../../src/engine/core/random.ts';
 import { SystemScheduler } from '../../src/engine/ecs/systems.ts';
 import { type Entity, World } from '../../src/engine/ecs/world.ts';
+import type { ModelAsset } from '../../src/engine/assets/model.ts';
 import type { PluginContext } from '../../src/engine/plugin.ts';
 import {
   Interpolated,
@@ -20,7 +21,6 @@ import { EntityFactory } from '../../src/engine/scene/entityFactory.ts';
 import { snapshotSystem, transformSystem } from '../../src/engine/scene/transformSystem.ts';
 import { Weather, weatherCycleSchema } from '../../src/engine/weather/weather.ts';
 import { Game, GameEventLog, type GameState } from '../../src/game/index.ts';
-import { blockoutGenerator } from '../../src/plugins/creatures/kit.ts';
 import { Live } from '../../src/plugins/hunter/bridge/components.ts';
 import { hunterPlugin } from '../../src/plugins/hunter/index.ts';
 import { readContent } from '../../tools/lib/content.ts';
@@ -28,6 +28,8 @@ import { LEVELS } from '../calmLevels.ts';
 
 const content = readContent();
 const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSchema));
+
+const EMPTY: ModelAsset = { name: 'empty', nodes: [], skins: [], clips: new Map(), materials: new Map() };
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 type Hunter = Mutable<GameState['hunter']>;
@@ -43,7 +45,6 @@ class Bench {
 
   constructor() {
     const generators = new ModelGenerators();
-    generators.register('creature_blockout', blockoutGenerator(content));
     const factory = new EntityFactory(this.world, content);
     for (const component of SCENE_COMPONENTS) factory.registerComponent(component);
     this.systems.add(snapshotSystem);
@@ -52,6 +53,7 @@ class Bench {
       content,
       systems: this.systems,
       random: new Random(1),
+      modelGenerators: generators,
       registerComponent: (component) => factory.registerComponent(component),
     } as PluginContext);
     const ground = { Transform: { position: [0, -0.5, 0] }, Walkable: { size: [60, 1, 60] } };
@@ -77,7 +79,8 @@ class Bench {
     const state = { hunter: this.hunter, sky: { stage: 'clear' } } as unknown as GameState;
     this.world.set(this.world.create(), Game, { state, events: this.log });
     for (const [part, { generator, params }] of [...this.world.query(Model)]) {
-      const asset = generators.build(generator!, params);
+      // 正式模型不载，空壳顶着：这里只看骨架
+      const asset = generator ? generators.build(generator, params) : EMPTY;
       const globals = new Float32Array(asset.nodes.length * 16);
       this.world.set(part, ModelInstance, {
         asset,

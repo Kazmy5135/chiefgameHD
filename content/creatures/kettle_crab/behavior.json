@@ -1,19 +1,31 @@
 {
   "initial": "idle",
+  "polite": true,
   "interrupts": [
     {
       "when": {
         "signal": "dead"
       },
       "to": "death",
+      "except": ["dead", "down"]
+    },
+    {
+      "when": {
+        "signal": "dead"
+      },
+      "to": "death_flipped",
       "except": ["dead"]
     },
     {
       "when": {
         "signal": "hit:hook"
       },
-      "to": "flip",
-      "except": ["dead", "down", "tucked"]
+      "to": [
+        {
+          "to": "flip"
+        }
+      ],
+      "except": ["dead", "down"]
     },
     {
       "when": {
@@ -210,6 +222,16 @@
           "when": {
             "motionDone": true
           },
+          "to": [
+            {
+              "to": "winded"
+            }
+          ]
+        },
+        {
+          "when": {
+            "motionDone": true
+          },
           "to": "stalk"
         }
       ],
@@ -226,6 +248,16 @@
       },
       "cooldown": [6, 8],
       "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": [
+            {
+              "to": "winded"
+            }
+          ]
+        },
         {
           "when": {
             "motionDone": true
@@ -575,6 +607,19 @@
         }
       ]
     },
+    "winded": {
+      "posture": "crab_idle",
+      "enter": "crab_vent",
+      "cooldown": [12, 18],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "stalk"
+        }
+      ]
+    },
     "stagger": {
       "posture": "crab_idle",
       "enter": "crab_stagger",
@@ -592,6 +637,7 @@
       "enter": "crab_flip",
       "tags": ["down"],
       "scald": 60,
+      "cooldown": [10, 12],
       "next": [
         {
           "when": {
@@ -632,7 +678,17 @@
       "enter": "crab_death",
       "look": "none",
       "tags": ["dead"]
+    },
+    "death_flipped": {
+      "posture": "crab_dead_flipped",
+      "enter": "crab_death_flipped",
+      "look": "none",
+      "tags": ["dead"]
     }
   },
-  "entrance": { "state": "close_in", "speed": 1.8, "heading": "side" }
+  "entrance": {
+    "state": "close_in",
+    "speed": 1.8,
+    "heading": "side"
+  }
 }

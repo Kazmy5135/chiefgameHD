@@ -1,6 +1,7 @@
 import { defineComponent, defineRuntimeComponent, type Entity, type ModelAsset } from '#engine';
 import { z } from 'zod';
 import { ambushSchema } from '../behavior/ambush.ts';
+import type { Pacing } from '../behavior/pacing.ts';
 import { showcaseSchema } from '../behavior/showcase.ts';
 import type { Creature as SimulatedCreature } from '../creature/creature.ts';
 import type { CreatureEvent, CreatureSimulation } from '../creature/simulation.ts';
@@ -26,6 +27,10 @@ export const Creature = defineComponent(
     ambush: ambushSchema.optional(),
     /** 还没被惊动时摆的站姿，要和效果图一样时用；不写用行为里的。 */
     posture: z.string().optional(),
+    /** 一直睡着，谁来都不醒：老汽包只当屋檐用时写。 */
+    isDormant: z.boolean().default(false),
+    /** 沸雨烫它的伤害乘几。 */
+    scaldFactor: z.number().min(0).default(1),
     /** 写了就不想事情，反复演这一个动作；meters 也一直停在写的值上。 */
     showcase: showcaseSchema.optional(),
   }),
@@ -96,6 +101,10 @@ export const Hunter = defineComponent(
     height: z.number().positive().default(1.8),
     /** still 站着当靶子，roam 自己绕圈、下雨前往屋檐跑；player 的位置由别处写。 */
     control: z.enum(['player', 'still', 'roam']).default('player'),
+    /** 还剩几成血，玩法每步写；0 是倒下了，怪当他不在。 */
+    health: z.number().min(0).max(1).default(1),
+    /** 正滚着：打不着、抓不住，那一下的 `strike` 带 `evaded`。 */
+    isEvading: z.boolean().default(false),
   }),
 );
 
@@ -145,3 +154,16 @@ export interface HerdData {
 }
 
 export const Herd = defineRuntimeComponent<HerdData>('Creature.Herd');
+
+/** 正在玩的这一局放了哪些怪、怎么排队出手；全场一份。 */
+export interface EncounterData {
+  /** 配置，如 `encounters/scald_eaves`。 */
+  readonly path: string;
+  /** 换上以后才有。 */
+  readonly pacing: Pacing | undefined;
+  /** 离人多远以外的怪省着算，米。 */
+  readonly attention: number | undefined;
+  readonly isStaged: boolean;
+}
+
+export const Encounter = defineRuntimeComponent<EncounterData>('Creature.Encounter');

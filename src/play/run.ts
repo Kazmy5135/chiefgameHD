@@ -21,6 +21,8 @@ export interface Run {
   readonly controls: Controls;
   /** 人的实体；怪物眼里的编号。 */
   readonly entity: Entity;
+  /** 画人的那个实体，肩、手的挂点在它的模型上。 */
+  readonly figure: Entity;
   readonly targetId: string;
   /** 身子朝哪，弧度。 */
   facing: number;

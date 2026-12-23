@@ -218,6 +218,27 @@ def king_slip(rng: Rng, i: int) -> np.ndarray:
     return arch(rng, mix((suckers(rng, seconds, [(0, 130), (seconds, 10)]), 0), (scrape * fall, -4), (thump(50, 110, 0.3), -5, 0.1)), -14)
 
 
+@shot("king", "king_tearing", 2, fade_in=0.02)
+def king_tearing(rng: Rng, i: int) -> np.ndarray:
+    """支撑的腕要断了：筋绷到头，一股一股地崩，越来越密。"""
+    seconds = 0.95
+    rise = env([(0, 0.15), (seconds, 1)], seconds)
+    grip = fit(through(slips(rng, seconds, [(0, 26), (seconds, 120)], 0.5), stone(rng)), seconds)
+    fibre = squelch(rng, seconds, 160, 2400)
+    snaps = suckers(rng, seconds, [(0, 14), (seconds, 150)])
+    throat = voice(rng, seconds, [(0, 46), (seconds, 92)], [(0, 0.9), (seconds, 1.7)], 1.0, 0.5)
+    return mix((grip * rise, -2), (fibre * rise, -3), (snaps * rise, -5), (throat * rise, -1))
+
+
+@looped("king", "king_tethered", 6.4, 0.6)
+def king_tethered(rng: Rng, seconds: float) -> np.ndarray:
+    """被钢缆绷住，出不了招：钢缆一阵阵吃劲，喉咙里压着，腕抓着石头不放。"""
+    pull = 0.35 + 0.65 * np.abs(np.sin(np.pi * clock(seconds) / 1.7))
+    cable = fit(through(slips(rng, seconds, [(0, 24), (seconds, 24)], 0.7), body(rng, plate(rng, 120, 50, 2, 5000), 0.4, 0.6, -1.5)), seconds)
+    strain = voice(rng, seconds, [(0, 40), (seconds, 40)], [(0, 0.95), (seconds, 0.95)], 1.0, 0.8, 0.6)
+    return mix((strain * pull, 0), (cable * pull, -5), (suckers(rng, seconds, 12) * pull, -10))
+
+
 @shot("king", "king_drag", 1, fade_in=0.05)
 def king_drag(rng: Rng, i: int) -> np.ndarray:
     """钢缆绷直，头先被拉歪，腕还抓着：一整段较劲，越来越高。"""

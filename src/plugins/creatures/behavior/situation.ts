@@ -4,6 +4,7 @@ import type { Slot, SlotBoard } from '../creature/slots.ts';
 import type { Surroundings, Target } from '../creature/surroundings.ts';
 import type { Vitals } from '../combat/vitals.ts';
 import type { Meters } from '../modules/meters.ts';
+import type { Pacing } from './pacing.ts';
 import type { MotionPlayer } from '../motion/motionPlayer.ts';
 
 /** 行为能碰到的怪物部分。 */
@@ -59,6 +60,8 @@ export interface Situation {
   readonly slots: SlotBoard;
   /** 场上全部的怪，包括自己。 */
   readonly peers: readonly Peer[];
+  /** 轮到谁出手；没有就不用排队。 */
+  readonly pacing?: Pacing | undefined;
   readonly target: Target | undefined;
   readonly random: Random;
   readonly dt: number;

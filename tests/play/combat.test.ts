@@ -14,7 +14,7 @@ function against(name: string, x: number, z: number): { play: PlayBench; foe: Fo
 
 describe('打第一只沸蟹', () => {
   it('走到身边挨得到打，锤得死，割得到脂囊', () => {
-    const { play, foe } = against('crab_walkway_west', 3.5, 8);
+    const { play, foe } = against('crab_first', 3.5, 8);
     const pilot = new Pilot(play.session);
     // 走到近处要半分钟，直接站到它跟前的台面上
     const fight = (): void => pilot.update(FIXED_STEP, true);
