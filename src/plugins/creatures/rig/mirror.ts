@@ -10,7 +10,17 @@ export function isLeft(name: string): boolean {
 /** 不是名字、镜像时原样保留的字段。 */
 const VERBATIM = new Set(['type', 'spring', 'kind']);
 /** 位置和方向，镜像时 x 反号。 */
-const VECTORS = new Set(['offset', 'at', 'belly']);
+const VECTORS = new Set([
+  'offset',
+  'at',
+  'belly',
+  'palm',
+  'palmDirection',
+  'fingerDirection',
+  'elbowDirection',
+  'facing',
+  'direction',
+]);
 
 /** 把名字带 `_l` 的条目复制一份到右侧，内部引用的名字一起换；右侧已经写了的不动。 */
 export function withRightSide<T extends object>(entries: Readonly<Record<string, T>>): Map<string, T> {

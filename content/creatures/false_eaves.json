@@ -103,9 +103,9 @@
     "nails": { "range": [0, 4], "on": [{ "signal": "hit:nail", "add": 1 }] }
   },
   "emitters": {
-    "dust": { "bone": "body", "effect": "effects/roof_dust" },
-    "drool": { "bone": "palate_2", "effect": "effects/hot_drool" },
-    "gutter_spill": { "bone": "gutter_back", "effect": "effects/gutter_spill" },
+    "dust": { "bone": "body", "direction": [0, -1, 0], "effect": "effects/roof_dust" },
+    "drool": { "bone": "palate_2", "direction": [0, -1, 0], "effect": "effects/hot_drool" },
+    "gutter_spill": { "bone": "gutter_back", "direction": [0, -1, 0], "effect": "effects/gutter_spill" },
     "stomp_l1": { "bone": "leg_l1_foot", "effect": "effects/ground_hit" },
     "stomp_r1": { "bone": "leg_r1_foot", "effect": "effects/ground_hit" },
     "stomp_l2": { "bone": "leg_l2_foot", "effect": "effects/ground_hit" },

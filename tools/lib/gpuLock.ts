@@ -1,0 +1,68 @@
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+/** 整台机器同一时间只允许一个跑 WebGPU 的浏览器；并行的会话在这里排队。 */
+const LOCK_DIRECTORY = path.join(tmpdir(), 'chiefgame-gpu.lock');
+const OWNER_FILE = path.join(LOCK_DIRECTORY, 'pid');
+const POLL_MS = 500;
+const WAIT_LIMIT_MS = 10 * 60 * 1000;
+
+export async function withGpuLock<T>(work: () => Promise<T>): Promise<T> {
+  await acquire();
+  const release = (): void => rmSync(LOCK_DIRECTORY, { recursive: true, force: true });
+  const releaseAndQuit = (): never => {
+    release();
+    process.exit(130);
+  };
+  process.once('SIGINT', releaseAndQuit);
+  try {
+    return await work();
+  } finally {
+    process.off('SIGINT', releaseAndQuit);
+    release();
+  }
+}
+
+async function acquire(): Promise<void> {
+  const deadline = Date.now() + WAIT_LIMIT_MS;
+  let isAnnounced = false;
+  while (!tryLock()) {
+    if (Date.now() > deadline) throw new Error(`等显卡锁超过 10 分钟，占用者进程号 ${readOwner()}`);
+    if (!isAnnounced) console.log(`显卡正被别的检查占用（进程 ${readOwner()}），排队中`);
+    isAnnounced = true;
+    await sleep(POLL_MS);
+  }
+}
+
+function tryLock(): boolean {
+  try {
+    // 建目录是原子操作，两个进程不会同时成功
+    mkdirSync(LOCK_DIRECTORY);
+    writeFileSync(OWNER_FILE, String(process.pid));
+    return true;
+  } catch {
+    const owner = readOwner();
+    if (owner !== undefined && !isAlive(owner)) rmSync(LOCK_DIRECTORY, { recursive: true, force: true });
+    return false;
+  }
+}
+
+/** 刚建好目录还没写进程号时返回 undefined。 */
+function readOwner(): number | undefined {
+  try {
+    return Number(readFileSync(OWNER_FILE, 'utf8')) || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function isAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}

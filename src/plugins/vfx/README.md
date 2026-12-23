@@ -1,25 +1,90 @@
 # 粒子与体积特效
 
-蒸汽、烟、火星、墨雾；体积雾和光柱。雨丝和水花不在这里，归 water-rain。
+蒸汽、烟、火星、碎屑、墨、灯火、热气、浮尘；体积雾和光柱；糊在镜头上的墨；光怎么灭。雨丝和水花不在这里，归 water-rain。
 
 | 阶段 | 做什么 | 预算（毫秒） |
 | :-- | :-- | --: |
-| `simulate` | 粒子模拟（计算着色器） | 0.2 |
-| `volumetrics` | 视锥体素雾：注入、积分、贴到画面，写 `graph.shared.fogVolume` | 0.9 |
-| `transparent` | 画粒子，改 `frame.targets.hdr` | 0.5 |
+| `volumetrics` | 粒子模拟（计算着色器）、把汽的浓度撒进粗网格 | 0.2 |
+| | 体素雾：注入、累加、盖到画面，写 `graph.shared.fogVolume` | 0.9 |
+| `transparent` | 粒子受光、排序、绘制，改 `frame.targets.hdr` | 0.5 |
 
-## 数据
+模拟放在 `volumetrics` 而不是 `simulate`：碰撞要读这一帧的 `gDepth` 和 `gNormal`。
 
-`content/effects/<名字>.json` 描述一种特效；场景和怪物用组件引用：
+## 在场景里用
 
 ```json
-{ "Emitter": { "effect": "effects/steam_vent", "rate": 1.0, "active": true } }
+{ "Transform": { "position": [0, 2, 0], "rotation": [0, 0, -65] }, "Emitter": { "effect": "effects/steam_vent" } }
+{ "Transform": { "position": [0, 1, 0] }, "FogBank": { "size": [6, 2, 6], "density": 0.12 } }
 ```
 
-## 注意
+- `Emitter` 沿实体自己的 **+Y** 喷。`rate` 是数量倍数；`active` 由假变真时从头播，一次性的特效（`ink_burst`、`pressure_burst`、`creature_deflate`、`bubble_pop`）靠它触发。实体删掉后，已经喷出来的会自己散完。
+- `FogBank` 是一团固定的雾：管口周围、檐下、锅炉肚子里。没有明确形状的大团汽用它，比粒子便宜。**要看见光柱，光经过的地方得有雾**，密度 0.1 左右起步。
+- `Replay { "every": 6 }` 和 `Emitter` 挂在一起：每隔几秒从头再喷一次。
+- `LensEffect { "look": "ink" }` 糊在镜头上：`ink` 被墨喷中，`scald` 人被烫。`active` 由假变真时从头播。
+- `DyingLight { "active": true, "duration": 1.4 }` 挂在有 `Light` 的实体上：光先缩小，再变红，最后灭。发光的材质由模型那边自己收。
+- 灯晕不用单独做，`Light` 会照亮它周围的雾和汽。
+- 沸雨檐城的全部摆放在 `content/prefabs/vfx/scald_eaves.json`，场景里引用一次就行。
 
-- 体素雾按 `gDepth` 贴到不透明物上；粒子自己调用 `fog.wgsl` 的 `applyFog`，否则远处粒子会浮在雾前面。
-- 蒸汽要受光：直接光用 `lights.wgsl`、`shadows.wgsl`，间接光用 `indirect.wgsl` 的 `sampleIrradiance`。
-- 软边用 `gDepth`。一次画整屏的大粒子很贵，先用体素雾表现大团蒸汽，粒子只管有形状的。
-- 雾的浓度、高度、颜色、风从 `frame` 读。
-- 模拟的随机数用 `frame.frameIndex` 和粒子编号算，截图才能重现。
+现有特效（`content/effects/`）：
+
+| 用在哪 | 名字 |
+| :-- | :-- |
+| 一直在的白汽 | `steam_vent` 阀门 · `steam_seam` 缝里 · `chimney_steam` 烟囱 · `roof_steam` 雨打热铜顶 · `water_steam` 水面 · `ground_steam` 木板地 · `steam_bank` 远处成片的亮汽 |
+| 一直在的别的 | `lamp_flame` 灯火 · `scald_heat` 热气 · `dust_motes` 光柱里的浮尘 |
+| 触发一次 | `rust_sparks` 铁锈火花 · `pressure_burst` 泄压爆开 · `steam_attack` 喷汽攻击 · `coal_spit` 喷煤 · `ink_burst` 喷墨 · `severed_limb` 断肢 · `scald_person` 人被烫 · `first_drops` 头几滴雨 · `bubble_pop` 水泡破 · `creature_deflate` 泄气（小怪）· `creature_deflate_large` 泄气（大怪） |
+| 触发一次，实体放在水面高度 | `ink_slick` 墨在水里化开 · `blood_slick` 血 |
+
+## 写新特效
+
+不用写代码。一种特效是 `content/effects/<名字>.json`，由若干层组成，每层三部分：
+
+| 部分 | 管什么 | 共用的放在 |
+| :-- | :-- | :-- |
+| `emission` | 从什么形状里、多快、多少、多久 | 一般直接写在层里 |
+| `motion` | 重力、浮力、阻力、风、翻卷、碰撞 | `content/effects/motions/` |
+| `appearance` | 汽 `smoke`、火花 `spark`、液体 `liquid`、火苗 `flame`、热气 `haze`、浮尘 `mote`、碎块 `chunk`、水面上化开的 `slick` | `content/effects/appearances/` |
+
+每部分可以直接写，也可以写路径引用。字段的含义和单位在 `effects/schema.ts`，写错了启动时报是哪个文件哪个字段。
+
+`content/effects/atmosphere/` 是空气的质感（斑块、贴水面那层汽、散射、离镜头多远才起雾）。局部灯的 `lampScattering` 雾和粒子共用：灯的影子名额不够时光会穿墙，调高了墙后的汽会莫名发橙。浓度、高度、颜色、风随时刻变，由天气给。
+
+## 汽为什么不像贴片
+
+1. 形状是真的流体模拟：`tools/vfx/bakeFlipbook.ts` 解三维流体，从六个方向各打一次光，存成序列图。帧与帧之间按运动矢量流过去。
+2. 每个汽团在计算着色器里收集主光、局部灯和间接光（都带阴影），按六个方向存下来，像素上再和序列图合成，所以受光面、背光面、逆光透亮都对。
+3. 所有粒子汽的浓度撒进一张粗网格：汽柱自己会遮自己，雾和光柱也知道那里有汽。
+4. 变淡先从薄处碎开；和物体相交时按汽团厚度算露出多少。
+
+汽是最费的：又大又软，一层叠一层。所以它缩到半分辨率画（`quality.ts` 的 `smokeReduction`），再按深度盖回去；火花、墨、碎块之后按全分辨率画，靠汽沿深度的分布（`lib/smoke_layer.wgsl`）知道自己身前有多少汽。加新的大片汽时宁可少而厚，别多而薄：耗时只看盖住多少像素、叠几层。
+
+改序列图：改 `content/effects/flipbooks/<名字>.json`，加 `--draft` 十来秒看个大概，满意了再正式烘（约一分钟）。结果是 BC7 的 KTX2，每套约 11 MB；所有序列图装在同一个贴图数组里，整图尺寸和 mip 级数要一样，三套就会超过单个资源 32 MB 的约定，那时先减小 `cellSize`。
+
+## 看效果
+
+```
+node tools/vfx/record.ts --scene scald_eaves --shot 01_dry --weather 20 --seconds 6   # 录像 + 九宫格拼图
+pnpm measure --scene scald_eaves --shot 02_rain --only vfx.                       # 逐 pass 耗时
+```
+
+汽要看动态，单帧好看的不一定动得对。
+
+## 目录
+
+| 目录 | 内容 |
+| :-- | :-- |
+| `effects/` | 配置格式、解析引用、打包成显存布局 |
+| `emitters/` | 组件、发射时钟、粒子槽分配、模拟分几步 |
+| `particles/` | 显存缓冲、模拟和绘制的 pass、基数排序、汽浓度网格 |
+| `fog/` | 体素雾的 pass、雾团收集、雾跟着风漂 |
+| `lens/` | 糊在镜头上的效果 |
+| `lights/` | 光灭掉的过程 |
+| `textures/` | 序列图加载、平铺噪声体 |
+| `shaders/lib/` | 共用 WGSL；组 1 的 60–69 号绑定归这里 |
+| `shaders/smoke/` | 汽缩小了画、再盖回画面 |
+| `shaders/looks/` | 每种外观一个文件；新外观加一个文件，在 `particles.wgsl` 加一个分支，在 `schema.ts` 加一种 `kind` |
+
+## 约定
+
+- 同一时刻的画面可以重现：哪个槽在哪一步出生由序号算出来，不用原子计数分配；排序是稳定的；汽浓度用定点整数累加。改模拟时别破坏这一点。
+- 场景刚出现或天气跳到别的时刻时，会先空跑几秒，汽不是从零开始冒。不想要就写 `"prewarm": false`。
+- 数值都在 `content/effects/` 和 `quality.ts`，着色器里只留物理常数和形状函数。

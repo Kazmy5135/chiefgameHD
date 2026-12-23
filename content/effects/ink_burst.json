@@ -1,0 +1,105 @@
+{
+  "layers": [
+    {
+      "name": "globs",
+      "emission": {
+        "shape": {
+          "type": "sphere",
+          "radius": 0.15
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 80
+          },
+          {
+            "time": 0.07,
+            "count": 40
+          }
+        ],
+        "life": [7, 12],
+        "speed": [3, 7.5],
+        "spread": 24,
+        "prewarm": false
+      },
+      "motion": "effects/motions/ink",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.025, 0.075],
+        "color": "#150c12",
+        "roughness": 0.12,
+        "streak": 0.035,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "droplets",
+      "emission": {
+        "shape": {
+          "type": "sphere",
+          "radius": 0.15
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 260
+          },
+          {
+            "time": 0.05,
+            "count": 160
+          }
+        ],
+        "life": [7, 12],
+        "speed": [2.5, 10],
+        "spread": 36,
+        "prewarm": false
+      },
+      "motion": "effects/motions/ink",
+      "appearance": "effects/appearances/ink"
+    },
+    {
+      "name": "cloud",
+      "emission": {
+        "shape": {
+          "type": "sphere",
+          "radius": 0.2
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 26
+          }
+        ],
+        "life": [1.4, 3.2],
+        "speed": [2, 6],
+        "spread": 35,
+        "prewarm": false
+      },
+      "motion": "effects/motions/steam_jet",
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.9, 1.7],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": "#2a1c22",
+        "density": 1.3,
+        "sizeOverLife": [
+          [0, 0.25],
+          [0.2, 0.7],
+          [1, 1.4]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.04, 1],
+          [0.4, 0.7],
+          [1, 0]
+        ],
+        "erosion": 0.7,
+        "anisotropy": 0.2
+      }
+    }
+  ]
+}

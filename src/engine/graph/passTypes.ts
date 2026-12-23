@@ -42,6 +42,11 @@ export interface DepthTarget {
   readonly target: GraphTexture | GraphTextureView;
   /** 反向深度清成 0。 */
   readonly clear?: number;
+  /**
+   * 只比较不写入。这时同一张图可以照常绑成 `gDepth` 采样，不用先复制；
+   * 管线要配 `depth: { write: false }`。
+   */
+  readonly readOnly?: boolean;
 }
 
 export interface FullscreenPass extends PassBase {

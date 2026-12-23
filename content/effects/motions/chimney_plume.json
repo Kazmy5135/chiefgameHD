@@ -1,0 +1,12 @@
+{
+  "buoyancy": 1.1,
+  "cooling": 2.5,
+  "drag": 0.8,
+  "wind": 0.45,
+  "turbulence": {
+    "strength": 0.6,
+    "scale": 2.2,
+    "growth": 1.5
+  },
+  "spin": [2, 14]
+}

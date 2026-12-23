@@ -480,19 +480,166 @@
           "jaw.low": -0.05
         }
       },
-      { "at": 0.8, "ease": "in", "pose": { "jaw.up": 0.26, "jaw.low": 0.36, "body.roll": -1.2 } },
-      { "at": 1.04, "pose": { "jaw.up": -0.03, "jaw.low": -0.03 } },
-      { "at": 1.3, "ease": "in", "pose": { "jaw.up": 0.34, "jaw.low": 0.24, "body.roll": 1.2 } },
-      { "at": 1.54, "pose": { "jaw.up": -0.03, "jaw.low": -0.03 } },
-      { "at": 1.7, "ease": "in", "pose": { "jaw.up": 0.26, "jaw.low": 0.36, "body.roll": -1.2 } },
-      { "at": 1.94, "pose": { "jaw.up": -0.03, "jaw.low": -0.03 } },
-      { "at": 2.2, "ease": "in", "pose": { "jaw.up": 0.34, "jaw.low": 0.24, "body.roll": 1.2 } },
-      { "at": 2.44, "pose": { "jaw.up": -0.03, "jaw.low": -0.03 } },
-      { "at": 2.6, "ease": "in", "pose": { "jaw.up": 0.26, "jaw.low": 0.36, "body.roll": -1.2 } },
-      { "at": 2.84, "pose": { "jaw.up": -0.03, "jaw.low": -0.03 } },
+      {
+        "at": 0.78,
+        "pose": {
+          "jaw.up": 0.32,
+          "jaw.low": 0.35,
+          "body.z": -0.24,
+          "body.pitch": -2.55,
+          "body.y": -0.12,
+          "body.roll": 0.9,
+          "ring_*.swell": -0.02,
+          "meat_*.swell": -0.03,
+          "ring_*.gap": 0
+        }
+      },
+      {
+        "at": 1.02,
+        "ease": "in",
+        "pose": {
+          "jaw.up": -0.05,
+          "jaw.low": -0.05,
+          "body.z": 0.32,
+          "body.pitch": 3.75,
+          "body.y": -0.32,
+          "body.roll": -2.55,
+          "ring_1.yaw": -3.4,
+          "ring_2.yaw": 2,
+          "ring_4.roll": 3,
+          "ring_5.yaw": -3
+        }
+      },
+      {
+        "at": 1.08,
+        "pose": { "ring_*.swell": 0.053, "meat_*.swell": 0.12, "ring_*.gap": 0.1, "cap.open": 30 }
+      },
+      { "at": 1.24, "pose": { "ring_*.swell": 0, "cap.open": 0 } },
+      {
+        "at": 1.36,
+        "pose": {
+          "jaw.up": 0.38,
+          "jaw.low": 0.41,
+          "body.z": -0.29,
+          "body.pitch": -3.06,
+          "body.y": -0.12,
+          "body.roll": -1.08,
+          "ring_*.swell": -0.02,
+          "meat_*.swell": -0.03,
+          "ring_*.gap": 0
+        }
+      },
+      {
+        "at": 1.6,
+        "ease": "in",
+        "pose": {
+          "jaw.up": -0.05,
+          "jaw.low": -0.05,
+          "body.z": 0.38,
+          "body.pitch": 4.5,
+          "body.y": -0.35,
+          "body.roll": 3.06,
+          "ring_1.yaw": 3.4,
+          "ring_2.yaw": -2,
+          "ring_4.roll": -3,
+          "ring_5.yaw": 3
+        }
+      },
+      {
+        "at": 1.66,
+        "pose": { "ring_*.swell": 0.063, "meat_*.swell": 0.144, "ring_*.gap": 0.1, "cap.open": 36 }
+      },
+      { "at": 1.82, "pose": { "ring_*.swell": 0, "cap.open": 0 } },
+      {
+        "at": 1.94,
+        "pose": {
+          "jaw.up": 0.42,
+          "jaw.low": 0.46,
+          "body.z": -0.32,
+          "body.pitch": -3.4,
+          "body.y": -0.12,
+          "body.roll": 1.2,
+          "ring_*.swell": -0.02,
+          "meat_*.swell": -0.03,
+          "ring_*.gap": 0
+        }
+      },
+      {
+        "at": 2.18,
+        "ease": "in",
+        "pose": {
+          "jaw.up": -0.05,
+          "jaw.low": -0.05,
+          "body.z": 0.42,
+          "body.pitch": 5,
+          "body.y": -0.38,
+          "body.roll": -3.4,
+          "ring_1.yaw": -3.4,
+          "ring_2.yaw": 2,
+          "ring_4.roll": 3,
+          "ring_5.yaw": -3
+        }
+      },
+      {
+        "at": 2.24,
+        "pose": { "ring_*.swell": 0.07, "meat_*.swell": 0.16, "ring_*.gap": 0.1, "cap.open": 40 }
+      },
+      { "at": 2.4, "pose": { "ring_*.swell": 0, "cap.open": 0 } },
+      {
+        "at": 2.52,
+        "pose": {
+          "jaw.up": 0.48,
+          "jaw.low": 0.53,
+          "body.z": -0.37,
+          "body.pitch": -3.91,
+          "body.y": -0.12,
+          "body.roll": -1.38,
+          "ring_*.swell": -0.02,
+          "meat_*.swell": -0.03,
+          "ring_*.gap": 0
+        }
+      },
+      {
+        "at": 2.76,
+        "ease": "in",
+        "pose": {
+          "jaw.up": -0.05,
+          "jaw.low": -0.05,
+          "body.z": 0.48,
+          "body.pitch": 5.75,
+          "body.y": -0.42,
+          "body.roll": 3.91,
+          "ring_1.yaw": 3.4,
+          "ring_2.yaw": -2,
+          "ring_4.roll": -3,
+          "ring_5.yaw": 3
+        }
+      },
+      {
+        "at": 2.82,
+        "pose": { "ring_*.swell": 0.081, "meat_*.swell": 0.184, "ring_*.gap": 0.1, "cap.open": 46 }
+      },
+      { "at": 2.98, "pose": { "ring_*.swell": 0, "cap.open": 0 } },
       { "at": 3.0, "pose": { "arm_l.slide": 1.3 } },
-      { "at": 3.15, "pose": { "arm_l.slide": 1, "arm_l.elbow": 30, "body.pitch": -2 } },
+      {
+        "at": 3.0,
+        "pose": {
+          "jaw.up": -0.03,
+          "jaw.low": -0.03,
+          "ring_*.swell": 0,
+          "meat_*.swell": 0,
+          "ring_*.gap": 0,
+          "ring_*.yaw": 0,
+          "ring_*.roll": 0
+        }
+      },
+      { "at": 3.12, "pose": { "body.y": -0.3, "body.roll": 0, "ring_1.swell": 0 } },
+      {
+        "at": 3.15,
+        "pose": { "arm_l.slide": 1, "arm_l.elbow": 30, "body.pitch": -4, "body.z": -0.4 }
+      },
       { "at": 3.36, "pose": { "finger_l*.curl": 66, "fingertip_l*.curl": 55, "thumb_l.curl": 40 } },
+      { "at": 3.4, "pose": { "ring_1.swell": 0.09 } },
       {
         "at": 3.42,
         "ease": "in",
@@ -501,8 +648,9 @@
           "arm_l.pitch": 4,
           "arm_l.elbow": -14,
           "hand_l.pitch": -30,
-          "body.pitch": 3,
-          "body.z": 0.2
+          "body.pitch": 6,
+          "body.z": 0.45,
+          "body.y": -0.2
         }
       },
       {
@@ -510,6 +658,8 @@
         "ease": "snap",
         "pose": { "finger_l*.curl": -20, "fingertip_l*.curl": -5, "thumb_l.curl": -20 }
       },
+      { "at": 3.6, "pose": { "ring_1.swell": 0 } },
+      { "at": 3.9, "pose": { "body.pitch": 0, "body.z": 0 } },
       {
         "at": 3.9,
         "pose": { "arm_l.slide": 1.6, "arm_l.pitch": 10, "arm_l.elbow": 20, "finger_l*.curl": 20 }
@@ -529,7 +679,13 @@
       }
     ],
     "signals": [{ "at": 3.44, "name": "release" }],
-    "emit": [{ "from": 0.7, "to": 3.2, "emitter": "maw_steam" }]
+    "emit": [
+      { "from": 0.7, "to": 3.2, "emitter": "maw_steam" },
+      { "from": 1.05, "to": 1.3, "emitter": "smoke" },
+      { "from": 1.63, "to": 1.88, "emitter": "smoke" },
+      { "from": 2.21, "to": 2.46, "emitter": "smoke" },
+      { "from": 2.79, "to": 3.04, "emitter": "smoke" }
+    ]
   },
   "drum_flinch": {
     "duration": 1.7,
@@ -572,7 +728,7 @@
     "signals": [{ "at": 0.86, "name": "door" }]
   },
   "drum_pry_l": {
-    "duration": 4.1,
+    "duration": 4.4,
     "blend": 0.25,
     "variation": 0,
     "keys": [
@@ -583,75 +739,214 @@
           "root.track": 0,
           "stance.lock": 1,
           "arm_l.reach": 0,
+          "arm_l.grasp": 0,
           "door_l.open": 0,
-          "arm_l.slide": 0
+          "arm_l.slide": 0,
+          "valve_l1.turn": 0
         }
       },
       { "at": 0.25, "ease": "snap", "pose": { "door_l.open": 112, "body.roll": 1 } },
       {
-        "at": 0.6,
-        "pose": { "arm_l.slide": 3.7, "arm_l.yaw": 20, "arm_l.pitch": 0, "arm_l.hook": 0 }
-      },
-      {
-        "at": 1.0,
+        "at": 0.45,
         "pose": {
-          "arm_l.slide": 4.1,
-          "arm_l.yaw": 74,
-          "arm_l.pitch": 8,
-          "arm_l.hook": 106,
-          "arm_l.elbow": 2,
-          "finger_l*.curl": -15,
-          "body.x": -0.25
+          "arm_l.slide": 2.2,
+          "arm_l.drop": 0,
+          "arm_l.pitch": 0,
+          "arm_l.elbow": 0,
+          "finger_l*.curl": 20
         }
       },
-      { "at": 1.2, "pose": { "finger_l*.curl": 70, "fingertip_l*.curl": 50, "thumb_l.curl": 40 } },
       {
-        "at": 1.4,
-        "pose": { "hand_l.pitch": -30, "arm_l.slide": 3.8, "body.roll": 1.5, "body.x": -0.2 }
-      },
-      {
-        "at": 1.72,
-        "ease": "in",
-        "pose": { "hand_l.pitch": 34, "arm_l.slide": 4.1, "body.roll": -2, "body.x": -0.38 }
-      },
-      {
-        "at": 2.0,
-        "pose": { "hand_l.pitch": -30, "arm_l.slide": 3.8, "body.roll": 1.5, "body.x": -0.2 }
-      },
-      {
-        "at": 2.32,
-        "ease": "in",
-        "pose": { "hand_l.pitch": 34, "arm_l.slide": 4.1, "body.roll": -2, "body.x": -0.38 }
-      },
-      {
-        "at": 2.6,
-        "pose": { "hand_l.pitch": -30, "arm_l.slide": 3.8, "body.roll": 1.5, "body.x": -0.2 }
-      },
-      {
-        "at": 2.92,
-        "ease": "in",
-        "pose": { "hand_l.pitch": 34, "arm_l.slide": 4.1, "body.roll": -2, "body.x": -0.38 }
-      },
-      { "at": 3.1, "pose": { "hand_l.pitch": 0, "finger_l*.curl": -15, "fingertip_l*.curl": 0 } },
-      {
-        "at": 3.45,
+        "at": 0.85,
         "pose": {
-          "arm_l.yaw": 40,
-          "arm_l.hook": 20,
-          "arm_l.slide": 3.2,
+          "arm_l.slide": 4.45,
+          "arm_l.drop": 0.5,
+          "arm_l.pitch": 30,
+          "arm_l.elbow": 16,
+          "hand_l.pitch": -30,
+          "arm_l.grasp": 0,
+          "finger_l*.curl": -15,
+          "body.x": -0.2,
+          "body.pitch": 1.5
+        }
+      },
+      {
+        "at": 1.25,
+        "pose": {
+          "arm_l.pitch": 30,
+          "arm_l.elbow": 95,
+          "arm_l.grasp": 0.92,
+          "finger_l*.curl": -20,
+          "thumb_l.curl": -25
+        }
+      },
+      { "at": 1.4, "pose": { "arm_l.grasp": 1, "finger_l*.curl": -10 } },
+      {
+        "at": 1.56,
+        "ease": "snap",
+        "pose": { "finger_l*.curl": 62, "fingertip_l*.curl": 58, "thumb_l.curl": 44 }
+      },
+      {
+        "at": 1.62,
+        "pose": {
           "body.roll": 0,
-          "body.x": 0,
+          "body.x": -0.2,
+          "body.pitch": 2.5,
+          "body.z": 0.22,
+          "body.yaw": 0,
+          "ring_1.yaw": 2,
+          "ring_1.pitch": 2,
+          "body.y": -0.36,
+          "valve_l1.turn": 0
+        }
+      },
+      {
+        "at": 1.92,
+        "ease": "in",
+        "pose": {
+          "body.roll": -1.76,
+          "body.x": -0.33,
+          "body.pitch": -0.38,
+          "body.z": -0.12,
+          "body.yaw": -2.08,
+          "ring_1.yaw": -1.36,
+          "ring_1.pitch": -0.56,
+          "body.y": -0.25,
+          "valve_l1.turn": -10,
+          "valve_l1.shake": 5
+        }
+      },
+      { "at": 2.0, "pose": { "valve_l1.shake": -4, "valve_l1.turn": -10 } },
+      { "at": 2.08, "pose": { "valve_l1.shake": 0, "valve_l1.turn": 0 } },
+      {
+        "at": 2.12,
+        "pose": {
+          "body.roll": 0,
+          "body.x": -0.2,
+          "body.pitch": 2.5,
+          "body.z": 0.22,
+          "body.yaw": 0,
+          "ring_1.yaw": 2,
+          "ring_1.pitch": 2,
+          "body.y": -0.36,
+          "valve_l1.turn": 0
+        }
+      },
+      {
+        "at": 2.44,
+        "ease": "in",
+        "pose": {
+          "body.roll": -2.2,
+          "body.x": -0.36,
+          "body.pitch": -1.1,
+          "body.z": -0.2,
+          "body.yaw": -2.6,
+          "ring_1.yaw": -2.2,
+          "ring_1.pitch": -1.2,
+          "body.y": -0.22,
+          "valve_l1.turn": -24,
+          "valve_l1.shake": 5
+        }
+      },
+      { "at": 2.52, "pose": { "valve_l1.shake": -4, "valve_l1.turn": -24 } },
+      { "at": 2.6, "pose": { "valve_l1.shake": 0, "valve_l1.turn": -8 } },
+      {
+        "at": 2.66,
+        "pose": {
+          "body.roll": 0,
+          "body.x": -0.2,
+          "body.pitch": 2.5,
+          "body.z": 0.22,
+          "body.yaw": 0,
+          "ring_1.yaw": 2,
+          "ring_1.pitch": 2,
+          "body.y": -0.36,
+          "valve_l1.turn": -8
+        }
+      },
+      {
+        "at": 3.06,
+        "pose": {
+          "arm_l.grasp": 1,
+          "finger_l*.curl": 62,
+          "fingertip_l*.curl": 58,
+          "thumb_l.curl": 44,
+          "arm_l.slide": 4.45,
+          "arm_l.drop": 0.5
+        }
+      },
+      {
+        "at": 3.08,
+        "ease": "in",
+        "pose": {
+          "body.roll": -2.97,
+          "body.x": -0.42,
+          "body.pitch": -2.36,
+          "body.z": -0.35,
+          "body.yaw": -3.51,
+          "ring_1.yaw": -3.67,
+          "ring_1.pitch": -2.32,
+          "body.y": -0.17,
+          "valve_l1.turn": -68,
+          "valve_l1.shake": 5
+        }
+      },
+      {
+        "at": 3.14,
+        "ease": "snap",
+        "pose": { "finger_l*.curl": -20, "fingertip_l*.curl": -5, "thumb_l.curl": -25 }
+      },
+      { "at": 3.16, "pose": { "valve_l1.shake": -4, "valve_l1.turn": -68 } },
+      { "at": 3.24, "pose": { "valve_l1.shake": 0, "valve_l1.turn": -68 } },
+      {
+        "at": 3.3,
+        "pose": { "arm_l.grasp": 0, "arm_l.pitch": 26, "arm_l.elbow": 70, "hand_l.pitch": -40 }
+      },
+      {
+        "at": 3.42,
+        "pose": {
+          "body.roll": 1.6,
+          "body.x": 0.12,
+          "body.pitch": -1,
+          "body.z": -0.15,
+          "body.yaw": 1,
+          "ring_1.yaw": 0,
+          "ring_1.pitch": 0,
+          "body.y": -0.2,
+          "valve_l1.turn": -60
+        }
+      },
+      {
+        "at": 3.6,
+        "pose": {
+          "arm_l.pitch": 20,
+          "arm_l.elbow": 14,
+          "arm_l.slide": 3.4,
+          "arm_l.drop": 0.2,
+          "hand_l.pitch": 10,
+          "finger_l*.curl": 20,
           "door_l.open": 112
         }
       },
       {
-        "at": 3.8,
-        "pose": { "arm_l.yaw": 0, "arm_l.hook": 0, "arm_l.slide": 0.4, "arm_l.pitch": 0 }
-      }
+        "at": 4.1,
+        "pose": {
+          "arm_l.pitch": 0,
+          "arm_l.elbow": 0,
+          "arm_l.slide": 0.3,
+          "arm_l.drop": 0,
+          "body.roll": 0,
+          "body.x": 0,
+          "valve_l1.turn": 0
+        }
+      },
+      { "at": 4.3, "pose": { "door_l.open": 60 } }
     ],
     "signals": [
       { "at": 0.24, "name": "door" },
-      { "at": 3.0, "name": "pried_l" }
+      { "at": 1.92, "name": "strain" },
+      { "at": 2.44, "name": "strain" },
+      { "at": 3.08, "name": "pried_l" }
     ]
   },
   "drum_stomp_l1": {
@@ -997,50 +1292,228 @@
     "keys": [
       {
         "at": 0,
-        "pose": { "root.steer": 0, "root.track": 0, "stance.lock": 1, "hatch.open": 0, "hatch.pin": 0 }
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "stance.lock": 1,
+          "hatch.open": 0,
+          "hatch.pin": 0,
+          "ring_*.swell": 0,
+          "meat_*.swell": 0
+        }
       },
       {
         "at": 0.2,
-        "pose": { "hatch.pin": 0.04, "hatch.open": 0, "body.roll": 0.8, "body.y": -0.12 }
+        "pose": {
+          "hatch.pin": 0.04,
+          "hatch.open": 0,
+          "body.roll": 1.4,
+          "body.y": -0.12,
+          "body.z": 0,
+          "ring_2.roll": -1,
+          "ring_4.roll": 1,
+          "ring_*.swell": 0,
+          "meat_*.swell": 0
+        }
       },
       {
         "at": 0.34,
-        "pose": { "hatch.pin": -0.06, "hatch.open": 3, "body.roll": -1.15, "body.y": -0.17 }
+        "pose": {
+          "hatch.pin": -0.06,
+          "hatch.open": 3,
+          "body.roll": -1.95,
+          "body.y": -0.18,
+          "body.z": -0.06,
+          "ring_2.roll": 1.5,
+          "ring_4.roll": -1.5,
+          "ring_*.swell": 0.012,
+          "meat_*.swell": 0.028
+        }
       },
       {
         "at": 0.48,
-        "pose": { "hatch.pin": 0.08, "hatch.open": 0, "body.roll": 1.5, "body.y": -0.22 }
+        "pose": {
+          "hatch.pin": 0.08,
+          "hatch.open": 0,
+          "body.roll": 2.5,
+          "body.y": -0.24,
+          "body.z": -0.12,
+          "ring_2.roll": -2,
+          "ring_4.roll": 2,
+          "ring_*.swell": 0.024,
+          "meat_*.swell": 0.056
+        }
       },
       {
         "at": 0.62,
-        "pose": { "hatch.pin": -0.1, "hatch.open": 3, "body.roll": -1.85, "body.y": -0.27 }
+        "pose": {
+          "hatch.pin": -0.1,
+          "hatch.open": 3,
+          "body.roll": -3.05,
+          "body.y": -0.3,
+          "body.z": -0.18,
+          "ring_2.roll": 2.5,
+          "ring_4.roll": -2.5,
+          "ring_*.swell": 0.036,
+          "meat_*.swell": 0.084
+        }
       },
       {
         "at": 0.76,
-        "pose": { "hatch.pin": 0.12, "hatch.open": 0, "body.roll": 2.2, "body.y": -0.32 }
+        "pose": {
+          "hatch.pin": 0.12,
+          "hatch.open": 0,
+          "body.roll": 3.6,
+          "body.y": -0.36,
+          "body.z": -0.24,
+          "ring_2.roll": -3,
+          "ring_4.roll": 3,
+          "ring_*.swell": 0.048,
+          "meat_*.swell": 0.112
+        }
       },
       {
         "at": 0.9,
-        "pose": { "hatch.pin": -0.14, "hatch.open": 3, "body.roll": -2.55, "body.y": -0.37 }
+        "pose": {
+          "hatch.pin": -0.14,
+          "hatch.open": 3,
+          "body.roll": -4.15,
+          "body.y": -0.42,
+          "body.z": -0.3,
+          "ring_2.roll": 3.5,
+          "ring_4.roll": -3.5,
+          "ring_*.swell": 0.06,
+          "meat_*.swell": 0.14
+        }
       },
       {
         "at": 1.1,
-        "pose": { "hatch.open": 2, "body.y": -0.44, "body.roll": 0, "ring_2.pitch": 0, "ring_4.pitch": 0 }
+        "pose": {
+          "hatch.open": 2,
+          "body.y": -0.54,
+          "body.roll": 0,
+          "body.z": -0.35,
+          "body.pitch": -2,
+          "ring_2.pitch": 0,
+          "ring_4.pitch": 0,
+          "ring_*.roll": 0,
+          "ring_*.swell": 0.075,
+          "meat_*.swell": 0.17
+        }
       },
       { "at": 1.12, "ease": "snap", "pose": { "hatch.pin": 0.5 } },
       {
         "at": 1.32,
         "ease": "in",
-        "pose": { "hatch.open": 95, "body.y": -0.18, "ring_2.pitch": -2.5, "ring_4.pitch": 2.5 }
+        "pose": {
+          "hatch.open": 95,
+          "body.y": -0.08,
+          "body.z": 0.35,
+          "body.pitch": 2,
+          "ring_2.pitch": -4,
+          "ring_4.pitch": 4,
+          "ring_*.swell": -0.04,
+          "meat_*.swell": -0.06
+        }
       },
       {
         "at": 1.62,
-        "pose": { "body.y": -0.26, "body.roll": 2.4, "body.x": -0.12, "ring_2.pitch": 0, "ring_4.pitch": 0 }
+        "pose": {
+          "body.y": -0.4,
+          "body.z": -0.3,
+          "body.roll": 3.6,
+          "body.x": -0.16,
+          "body.pitch": -1.6,
+          "ring_2.pitch": 0,
+          "ring_4.pitch": 0,
+          "ring_*.swell": 0.055,
+          "meat_*.swell": 0.12
+        }
       },
-      { "at": 2.0, "pose": { "body.roll": -2.6, "body.y": -0.16, "body.x": 0.14 } },
-      { "at": 2.4, "pose": { "body.roll": 2, "body.y": -0.24, "body.x": -0.1 } },
-      { "at": 2.7, "pose": { "hatch.open": 88 } },
-      { "at": 2.9, "pose": { "body.y": -0.42, "body.roll": 0, "body.x": 0 } },
+      {
+        "at": 1.82,
+        "ease": "in",
+        "pose": {
+          "body.y": -0.1,
+          "body.z": 0.34,
+          "body.roll": -1.5,
+          "body.pitch": 2.2,
+          "ring_2.pitch": -3,
+          "ring_4.pitch": 3,
+          "ring_*.swell": -0.035,
+          "meat_*.swell": -0.05
+        }
+      },
+      {
+        "at": 2.08,
+        "pose": {
+          "body.y": -0.38,
+          "body.z": -0.27,
+          "body.roll": -3.24,
+          "body.x": 0.14,
+          "body.pitch": -1.44,
+          "ring_2.pitch": 0,
+          "ring_4.pitch": 0,
+          "ring_*.swell": 0.05,
+          "meat_*.swell": 0.108
+        }
+      },
+      {
+        "at": 2.28,
+        "ease": "in",
+        "pose": {
+          "body.y": -0.1,
+          "body.z": 0.31,
+          "body.roll": 1.35,
+          "body.pitch": 1.98,
+          "ring_2.pitch": -2.7,
+          "ring_4.pitch": 2.7,
+          "ring_*.swell": -0.032,
+          "meat_*.swell": -0.05
+        }
+      },
+      {
+        "at": 2.52,
+        "pose": {
+          "body.y": -0.34,
+          "body.z": -0.21,
+          "body.roll": 2.52,
+          "body.x": -0.11,
+          "body.pitch": -1.12,
+          "ring_2.pitch": 0,
+          "ring_4.pitch": 0,
+          "ring_*.swell": 0.038,
+          "meat_*.swell": 0.084
+        }
+      },
+      {
+        "at": 2.72,
+        "ease": "in",
+        "pose": {
+          "body.y": -0.1,
+          "body.z": 0.24,
+          "body.roll": -1.05,
+          "body.pitch": 1.54,
+          "ring_2.pitch": -2.1,
+          "ring_4.pitch": 2.1,
+          "ring_*.swell": -0.025,
+          "meat_*.swell": -0.05
+        }
+      },
+      { "at": 2.74, "pose": { "hatch.open": 88 } },
+      {
+        "at": 2.95,
+        "pose": {
+          "body.y": -0.42,
+          "body.roll": 0,
+          "body.x": 0,
+          "body.z": 0,
+          "body.pitch": 0,
+          "ring_*.pitch": 0,
+          "ring_*.swell": 0,
+          "meat_*.swell": 0
+        }
+      },
       { "at": 3.12, "ease": "in", "pose": { "hatch.open": 0, "body.y": -0.16 } },
       { "at": 3.2, "pose": { "hatch.pin": 0.5 } },
       { "at": 3.35, "pose": { "hatch.pin": 0 } }
@@ -1457,7 +1930,7 @@
     "emit": [{ "from": 0, "to": 5.2, "emitter": "seam_blast", "strength": 0.4 }]
   },
   "drum_reseal": {
-    "duration": 3.3,
+    "duration": 3.4,
     "blend": 0.3,
     "variation": 0,
     "keys": [
@@ -1470,6 +1943,7 @@
           "seams": 1,
           "door_*.open": 60,
           "leg_*.grip": 1,
+          "arm_*.seam": 0,
           "body.y": -0.98,
           "body.pitch": 9,
           "body.roll": 2.4,
@@ -1479,93 +1953,99 @@
       { "at": 0.2, "pose": { "door_*.open": 115 } },
       {
         "at": 0.4,
-        "pose": {
-          "arm_*.slide": 3.6,
-          "arm_*.yaw": 20,
-          "arm_*.pitch": 0,
-          "arm_*.hook": 0,
-          "finger_*.curl": -15
-        }
+        "pose": { "arm_*.slide": 3.4, "arm_*.pitch": 0, "arm_*.elbow": 10, "finger_*.curl": -15 }
       },
       {
-        "at": 0.78,
+        "at": 0.72,
         "pose": {
-          "arm_*.slide": 4.1,
-          "arm_*.yaw": 72,
-          "arm_*.hook": 104,
-          "arm_*.pitch": -6,
-          "arm_*.elbow": -4,
-          "finger_*.curl": -15
+          "arm_*.slide": 4.45,
+          "arm_*.drop": 0.4,
+          "arm_*.pitch": 8,
+          "arm_*.elbow": 60,
+          "finger_*.curl": -15,
+          "arm_*.seam": 0.2
         }
       },
-      { "at": 0.9, "pose": { "finger_*.curl": 74, "fingertip_*.curl": 60 } },
-      { "at": 0.94, "pose": { "arm_*.slide": 4.1, "hand_*.pitch": -20, "body.z": 0.25 } },
+      { "at": 0.92, "pose": { "arm_*.seam": 1 } },
+      { "at": 0.98, "ease": "snap", "pose": { "finger_*.curl": 66, "fingertip_*.curl": 58 } },
+      { "at": 1.0, "pose": { "body.z": 0.3, "ring_1.pitch": 3, "body.pitch": 10 } },
       {
-        "at": 1.1,
+        "at": 1.2,
         "ease": "in",
         "pose": {
           "seams": 0.62,
-          "arm_*.slide": 3.5,
-          "hand_*.pitch": 24,
           "body.y": -0.8,
-          "body.pitch": 6,
-          "body.z": -0.1,
-          "body.roll": 2
+          "body.pitch": 4,
+          "body.z": -0.22,
+          "ring_1.pitch": -3,
+          "body.roll": 2,
+          "meat_*.swell": 0.1
         }
       },
-      { "at": 1.28, "pose": { "body.y": -0.88 } },
-      { "at": 1.49, "pose": { "arm_*.slide": 4.1, "hand_*.pitch": -20, "body.z": 0.25 } },
+      { "at": 1.38, "pose": { "body.y": -0.88, "body.pitch": 6, "meat_*.swell": 0 } },
+      { "at": 1.5, "pose": { "body.z": 0.3, "ring_1.pitch": 3, "body.pitch": 7 } },
       {
-        "at": 1.65,
+        "at": 1.7,
         "ease": "in",
         "pose": {
           "seams": 0.3,
-          "arm_*.slide": 3.5,
-          "hand_*.pitch": 24,
           "body.y": -0.55,
-          "body.pitch": 3,
-          "body.z": -0.1,
-          "body.roll": 2
+          "body.pitch": 1,
+          "body.z": -0.22,
+          "ring_1.pitch": -3,
+          "body.roll": 2,
+          "meat_*.swell": 0.1
         }
       },
-      { "at": 1.83, "pose": { "body.y": -0.63 } },
-      { "at": 2.04, "pose": { "arm_*.slide": 4.1, "hand_*.pitch": -20, "body.z": 0.25 } },
+      { "at": 1.88, "pose": { "body.y": -0.63, "body.pitch": 3, "meat_*.swell": 0 } },
+      { "at": 2.0, "pose": { "body.z": 0.3, "ring_1.pitch": 3, "body.pitch": 5 } },
       {
         "at": 2.2,
         "ease": "in",
         "pose": {
           "seams": 0,
-          "arm_*.slide": 3.5,
-          "hand_*.pitch": 24,
           "body.y": -0.3,
-          "body.pitch": 1,
-          "body.z": -0.1,
-          "body.roll": 0
+          "body.pitch": -1,
+          "body.z": -0.29,
+          "ring_1.pitch": -3.9,
+          "body.roll": 0,
+          "meat_*.swell": 0.13
         }
       },
-      { "at": 2.38, "pose": { "body.y": -0.38 } },
+      { "at": 2.36, "pose": { "arm_*.seam": 1, "finger_*.curl": 66, "fingertip_*.curl": 58 } },
+      { "at": 2.38, "pose": { "body.y": -0.38, "body.pitch": 1, "meat_*.swell": 0 } },
+      { "at": 2.44, "ease": "snap", "pose": { "finger_*.curl": -10, "fingertip_*.curl": 0 } },
       {
-        "at": 2.4,
+        "at": 2.6,
         "pose": {
-          "finger_*.curl": -10,
-          "fingertip_*.curl": 0,
-          "arm_*.hook": 90,
-          "arm_*.yaw": 66,
-          "seams": 0
+          "arm_*.seam": 0,
+          "seams": 0,
+          "arm_*.slide": 4.45,
+          "arm_*.drop": 0.4,
+          "arm_*.pitch": 8,
+          "arm_*.elbow": 60
         }
       },
       {
-        "at": 2.75,
-        "pose": { "arm_*.yaw": 10, "arm_*.hook": 6, "arm_*.slide": 2, "arm_*.pitch": 0, "door_*.open": 112 }
+        "at": 2.85,
+        "pose": {
+          "arm_*.elbow": 10,
+          "arm_*.pitch": 16,
+          "arm_*.slide": 2.6,
+          "arm_*.drop": 0.1,
+          "door_*.open": 112,
+          "ring_1.pitch": 0,
+          "body.z": 0
+        }
       },
       {
-        "at": 3.05,
-        "pose": { "arm_*.slide": 0.2, "arm_*.yaw": 0, "arm_*.hook": 0, "hand_*.pitch": 0, "body.y": -0.1 }
+        "at": 3.15,
+        "pose": { "arm_*.slide": 0.2, "arm_*.pitch": 0, "arm_*.elbow": 0, "arm_*.drop": 0, "body.y": -0.1 }
       }
     ],
     "signals": [
-      { "at": 1.1, "name": "clang" },
-      { "at": 1.65, "name": "clang" },
+      { "at": 1.2, "name": "clang" },
+      { "at": 1.7, "name": "clang" },
       { "at": 2.2, "name": "clang" }
     ]
   },

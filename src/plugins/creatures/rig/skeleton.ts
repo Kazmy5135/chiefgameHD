@@ -54,6 +54,10 @@ export class Skeleton {
     return found;
   }
 
+  has(name: string): boolean {
+    return this.indices.has(name);
+  }
+
   indexOf(name: string): number {
     const index = this.indices.get(name);
     if (index === undefined) throw new Error(`模型里没有骨头 ${name}，已有：${this.names.join('、')}`);

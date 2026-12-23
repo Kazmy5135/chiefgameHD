@@ -1,0 +1,37 @@
+{
+  "model": "layered_metal",
+  "doubleSided": true,
+  "params": {
+    "baseColor": "#403E3D",
+    "roughness": 0.6,
+    "metallic": 0.85,
+    "reliefTile": 0.8,
+    "reliefStrength": 0.08,
+    "cavityDepth": 0.1,
+    "grungeTile": 0.9,
+    "toneRange": 0.4,
+    "roughnessRange": 0.2,
+    "paintColor": "#2C2C2F",
+    "paintRoughness": 0.36,
+    "paintAmount": 0.97,
+    "oxideAmount": 0.03,
+    "oxideRunsAmount": 0.02,
+    "runsAmount": 0.15,
+    "wearColor": "#8A8682",
+    "wearAmount": 0.55,
+    "grimeAmount": 0.45,
+    "dustAmount": 0.08,
+    "oxideBloom": "#6A3C22",
+    "oxideCling": 0.95,
+    "paintMetallic": 0.35,
+    "paintEdge": 0.12
+  },
+  "textures": {
+    "reliefMap": "materials/sheet_metal.png",
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
+  },
+  "average": {
+    "albedo": "#302F30"
+  }
+}

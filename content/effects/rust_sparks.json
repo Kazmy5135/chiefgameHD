@@ -1,0 +1,77 @@
+{
+  "layers": [
+    {
+      "name": "sparks",
+      "emission": {
+        "rate": 240,
+        "life": [0.3, 0.9],
+        "speed": [3, 7.5],
+        "spread": 38,
+        "gust": {
+          "amount": 0.9,
+          "period": 0.16
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/ember",
+      "appearance": "effects/appearances/rust_spark"
+    },
+    {
+      "name": "flakes",
+      "emission": {
+        "rate": 16,
+        "life": [1.2, 2.4],
+        "speed": [2, 5],
+        "spread": 42,
+        "gust": {
+          "amount": 0.9,
+          "period": 0.16
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/debris",
+      "appearance": {
+        "kind": "chunk",
+        "size": [0.008, 0.03],
+        "color": "#4a2416",
+        "roughness": 0.9,
+        "opacityOverLife": [
+          [0, 1],
+          [0.9, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "dust",
+      "emission": {
+        "rate": 9,
+        "life": [0.9, 1.6],
+        "speed": [0.4, 1.4],
+        "spread": 40,
+        "prewarm": false
+      },
+      "motion": "effects/motions/steam_rise",
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.3, 0.7],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": "#6b4632",
+        "density": 0.28,
+        "sizeOverLife": [
+          [0, 0.3],
+          [0.3, 0.8],
+          [1, 1.5]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.1, 1],
+          [0.45, 0.55],
+          [1, 0]
+        ],
+        "erosion": 0.6,
+        "anisotropy": 0.3
+      }
+    }
+  ]
+}

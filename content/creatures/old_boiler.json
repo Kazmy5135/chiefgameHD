@@ -555,25 +555,75 @@
     }
   },
   "emitters": {
-    "seam_1": { "bone": "meat_1", "offset": [0, 0, 0.42], "effect": "effects/seam_steam" },
-    "seam_2": { "bone": "meat_2", "offset": [0, 0, 0.42], "effect": "effects/seam_steam" },
-    "seam_3": { "bone": "meat_3", "offset": [0, 0, 0.42], "effect": "effects/seam_steam" },
-    "seam_4": { "bone": "meat_4", "offset": [0, 0, 0.42], "effect": "effects/seam_steam" },
-    "seam_blast": { "bone": "body", "offset": [0, 0, 0], "effect": "effects/seam_burst" },
+    "seam_1": { "bone": "meat_1", "offset": [0, 0, 0.42], "effect": "effects/steam_seam" },
+    "seam_2": { "bone": "meat_2", "offset": [0, 0, 0.42], "effect": "effects/steam_seam" },
+    "seam_3": { "bone": "meat_3", "offset": [0, 0, 0.42], "effect": "effects/steam_seam" },
+    "seam_4": { "bone": "meat_4", "offset": [0, 0, 0.42], "effect": "effects/steam_seam" },
+    "seam_blast": { "bone": "body", "offset": [0, 0, 0], "effect": "effects/pressure_burst" },
     "whistles": { "bone": "whistle_2", "offset": [0, 0.6, 0], "effect": "effects/whistle_steam" },
-    "smoke": { "bone": "stack", "offset": [0, 3.1, 0], "effect": "effects/stack_smoke" },
-    "ash": { "bone": "hatch", "offset": [0, -0.1, -0.6], "effect": "effects/hot_ash" },
-    "embers": { "bone": "hatch", "offset": [0, -0.1, -0.6], "effect": "effects/embers" },
-    "cinders": { "bone": "body", "offset": [0, -2.4, 0], "effect": "effects/roof_dust" },
-    "maw_steam": { "bone": "maw", "offset": [0, 0, 0.2], "effect": "effects/hot_drool" },
-    "vent_l1": { "bone": "valve_l1", "offset": [0.2, -0.2, 0], "effect": "effects/valve_jet" },
-    "vent_l2": { "bone": "valve_l2", "offset": [0.2, -0.2, 0], "effect": "effects/valve_jet" },
-    "vent_l3": { "bone": "valve_l3", "offset": [0.2, -0.2, 0], "effect": "effects/valve_jet" },
+    "smoke": { "bone": "stack", "offset": [0, 3.1, 0], "effect": "effects/chimney_steam" },
+    "ash": {
+      "bone": "hatch",
+      "offset": [0, -0.1, -0.6],
+      "direction": [0, -1, 0],
+      "effect": "effects/hot_ash"
+    },
+    "embers": {
+      "bone": "hatch",
+      "offset": [0, -0.1, -0.6],
+      "direction": [0, -1, 0],
+      "effect": "effects/embers"
+    },
+    "cinders": {
+      "bone": "body",
+      "offset": [0, -2.4, 0],
+      "direction": [0, -1, 0],
+      "effect": "effects/roof_dust"
+    },
+    "maw_steam": {
+      "bone": "maw",
+      "offset": [0, 0, 0.2],
+      "direction": [0, 0, 1],
+      "effect": "effects/hot_drool"
+    },
+    "vent_l1": {
+      "bone": "valve_l1",
+      "offset": [0.2, -0.2, 0],
+      "direction": [0.8, -0.6, 0],
+      "effect": "effects/steam_vent"
+    },
+    "vent_l2": {
+      "bone": "valve_l2",
+      "offset": [0.2, -0.2, 0],
+      "direction": [0.8, -0.6, 0],
+      "effect": "effects/steam_vent"
+    },
+    "vent_l3": {
+      "bone": "valve_l3",
+      "offset": [0.2, -0.2, 0],
+      "direction": [0.8, -0.6, 0],
+      "effect": "effects/steam_vent"
+    },
     "step_l1": { "bone": "leg_l1_foot", "offset": [0, 0, 0], "effect": "effects/ground_hit" },
     "step_l2": { "bone": "leg_l2_foot", "offset": [0, 0, 0], "effect": "effects/ground_hit" },
-    "vent_r1": { "bone": "valve_r1", "offset": [-0.2, -0.2, 0], "effect": "effects/valve_jet" },
-    "vent_r2": { "bone": "valve_r2", "offset": [-0.2, -0.2, 0], "effect": "effects/valve_jet" },
-    "vent_r3": { "bone": "valve_r3", "offset": [-0.2, -0.2, 0], "effect": "effects/valve_jet" },
+    "vent_r1": {
+      "bone": "valve_r1",
+      "offset": [-0.2, -0.2, 0],
+      "direction": [-0.8, -0.6, 0],
+      "effect": "effects/steam_vent"
+    },
+    "vent_r2": {
+      "bone": "valve_r2",
+      "offset": [-0.2, -0.2, 0],
+      "direction": [-0.8, -0.6, 0],
+      "effect": "effects/steam_vent"
+    },
+    "vent_r3": {
+      "bone": "valve_r3",
+      "offset": [-0.2, -0.2, 0],
+      "direction": [-0.8, -0.6, 0],
+      "effect": "effects/steam_vent"
+    },
     "step_r1": { "bone": "leg_r1_foot", "offset": [0, 0, 0], "effect": "effects/ground_hit" },
     "step_r2": { "bone": "leg_r2_foot", "offset": [0, 0, 0], "effect": "effects/ground_hit" }
   }

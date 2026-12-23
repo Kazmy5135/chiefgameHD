@@ -1,0 +1,1286 @@
+{
+  "weather": "weather/scald_cycle",
+  "look": "looks/amber_and_ash",
+  "cameras": "cameras/material_gallery",
+  "entities": [
+    {
+      "name": "floor",
+      "components": {
+        "Transform": {
+          "position": [0, -0.05, -24]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [18, 0.1, 68]
+          },
+          "materials": {
+            "default": "materials/pier_stone"
+          }
+        }
+      }
+    },
+    {
+      "name": "metal",
+      "components": {
+        "Transform": {
+          "position": [0, 0, 0]
+        }
+      },
+      "children": [
+        {
+          "name": "iron_cast_ball",
+          "components": {
+            "Transform": {
+              "position": [-3.425, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/iron_cast"
+              }
+            }
+          }
+        },
+        {
+          "name": "iron_cast_block",
+          "components": {
+            "Transform": {
+              "position": [-2.855, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/iron_cast"
+              }
+            }
+          }
+        },
+        {
+          "name": "iron_hot_ball",
+          "components": {
+            "Transform": {
+              "position": [-2.175, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/iron_hot"
+              }
+            }
+          }
+        },
+        {
+          "name": "iron_hot_block",
+          "components": {
+            "Transform": {
+              "position": [-1.605, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/iron_hot"
+              }
+            }
+          }
+        },
+        {
+          "name": "copper_aged_ball",
+          "components": {
+            "Transform": {
+              "position": [-0.925, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/copper_aged"
+              }
+            }
+          }
+        },
+        {
+          "name": "copper_aged_block",
+          "components": {
+            "Transform": {
+              "position": [-0.355, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/copper_aged"
+              }
+            }
+          }
+        },
+        {
+          "name": "brass_worn_ball",
+          "components": {
+            "Transform": {
+              "position": [0.325, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/brass_worn"
+              }
+            }
+          }
+        },
+        {
+          "name": "brass_worn_block",
+          "components": {
+            "Transform": {
+              "position": [0.895, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/brass_worn"
+              }
+            }
+          }
+        },
+        {
+          "name": "corrugated_iron_ball",
+          "components": {
+            "Transform": {
+              "position": [1.575, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/corrugated_iron"
+              }
+            }
+          }
+        },
+        {
+          "name": "corrugated_iron_block",
+          "components": {
+            "Transform": {
+              "position": [2.145, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/corrugated_iron"
+              }
+            }
+          }
+        },
+        {
+          "name": "enamel_black_ball",
+          "components": {
+            "Transform": {
+              "position": [2.825, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/enamel_black"
+              }
+            }
+          }
+        },
+        {
+          "name": "enamel_black_block",
+          "components": {
+            "Transform": {
+              "position": [3.395, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/enamel_black"
+              }
+            }
+          }
+        },
+        {
+          "name": "warm_key",
+          "components": {
+            "Transform": {
+              "position": [-2.6, 1.9, 2.0]
+            },
+            "Light": {
+              "kind": "point",
+              "color": "#ffa64d",
+              "intensity": 45,
+              "range": 8,
+              "radius": 0.12,
+              "castShadow": true
+            }
+          }
+        },
+        {
+          "name": "cool_window",
+          "components": {
+            "Transform": {
+              "position": [3.2, 2.4, -0.9],
+              "rotation": [-35, 0, -50]
+            },
+            "Light": {
+              "kind": "rect",
+              "color": "#a9c4cc",
+              "intensity": 60,
+              "range": 9,
+              "size": [2.2, 1.2]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "organic",
+      "components": {
+        "Transform": {
+          "position": [0, 0, -12]
+        }
+      },
+      "children": [
+        {
+          "name": "keratin_ball",
+          "components": {
+            "Transform": {
+              "position": [-4.675, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/keratin"
+              }
+            }
+          }
+        },
+        {
+          "name": "keratin_block",
+          "components": {
+            "Transform": {
+              "position": [-4.105, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/keratin"
+              }
+            }
+          }
+        },
+        {
+          "name": "keratin_boiled_ball",
+          "components": {
+            "Transform": {
+              "position": [-3.425, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/keratin_boiled"
+              }
+            }
+          }
+        },
+        {
+          "name": "keratin_boiled_block",
+          "components": {
+            "Transform": {
+              "position": [-2.855, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/keratin_boiled"
+              }
+            }
+          }
+        },
+        {
+          "name": "wet_flesh_ball",
+          "components": {
+            "Transform": {
+              "position": [-2.175, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/wet_flesh"
+              }
+            }
+          }
+        },
+        {
+          "name": "wet_flesh_block",
+          "components": {
+            "Transform": {
+              "position": [-1.605, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/wet_flesh"
+              }
+            }
+          }
+        },
+        {
+          "name": "flesh_sac_ball",
+          "components": {
+            "Transform": {
+              "position": [-0.925, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/flesh_sac"
+              }
+            }
+          }
+        },
+        {
+          "name": "flesh_sac_block",
+          "components": {
+            "Transform": {
+              "position": [-0.355, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/flesh_sac"
+              }
+            }
+          }
+        },
+        {
+          "name": "boiled_skin_ball",
+          "components": {
+            "Transform": {
+              "position": [0.325, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/boiled_skin"
+              }
+            }
+          }
+        },
+        {
+          "name": "boiled_skin_block",
+          "components": {
+            "Transform": {
+              "position": [0.895, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/boiled_skin"
+              }
+            }
+          }
+        },
+        {
+          "name": "belly_skin_ball",
+          "components": {
+            "Transform": {
+              "position": [1.575, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/belly_skin"
+              }
+            }
+          }
+        },
+        {
+          "name": "belly_skin_block",
+          "components": {
+            "Transform": {
+              "position": [2.145, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/belly_skin"
+              }
+            }
+          }
+        },
+        {
+          "name": "ivory_tooth_ball",
+          "components": {
+            "Transform": {
+              "position": [2.825, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/ivory_tooth"
+              }
+            }
+          }
+        },
+        {
+          "name": "ivory_tooth_block",
+          "components": {
+            "Transform": {
+              "position": [3.395, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/ivory_tooth"
+              }
+            }
+          }
+        },
+        {
+          "name": "lamp_fat_ball",
+          "components": {
+            "Transform": {
+              "position": [4.075, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/lamp_fat"
+              }
+            }
+          }
+        },
+        {
+          "name": "lamp_fat_block",
+          "components": {
+            "Transform": {
+              "position": [4.645, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/lamp_fat"
+              }
+            }
+          }
+        },
+        {
+          "name": "warm_key",
+          "components": {
+            "Transform": {
+              "position": [-2.6, 1.9, 2.0]
+            },
+            "Light": {
+              "kind": "point",
+              "color": "#ffa64d",
+              "intensity": 45,
+              "range": 8,
+              "radius": 0.12,
+              "castShadow": true
+            }
+          }
+        },
+        {
+          "name": "cool_window",
+          "components": {
+            "Transform": {
+              "position": [3.2, 2.4, -0.9],
+              "rotation": [-35, 0, -50]
+            },
+            "Light": {
+              "kind": "rect",
+              "color": "#a9c4cc",
+              "intensity": 60,
+              "range": 9,
+              "size": [2.2, 1.2]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "glass",
+      "components": {
+        "Transform": {
+          "position": [0, 0, -24]
+        }
+      },
+      "children": [
+        {
+          "name": "window_glass",
+          "components": {
+            "Transform": {
+              "position": [-3.125, 0.3, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "porthole"
+              },
+              "materials": {
+                "default": "materials/window_glass",
+                "frame": "materials/iron_cast"
+              }
+            }
+          }
+        },
+        {
+          "name": "eye_behind_glass",
+          "components": {
+            "Transform": {
+              "position": [-3.105, 0.28, -0.12],
+              "scale": 0.55
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "eyeball"
+              },
+              "materials": {
+                "default": "materials/amber_eye"
+              }
+            }
+          }
+        },
+        {
+          "name": "window_glass_sealed",
+          "components": {
+            "Transform": {
+              "position": [-1.875, 0.3, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "porthole"
+              },
+              "materials": {
+                "default": "materials/window_glass_sealed",
+                "frame": "materials/iron_cast"
+              }
+            }
+          }
+        },
+        {
+          "name": "amber_eye",
+          "components": {
+            "Transform": {
+              "position": [-0.625, 0.3, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "eyeball"
+              },
+              "materials": {
+                "default": "materials/amber_eye"
+              }
+            }
+          }
+        },
+        {
+          "name": "lamp_glass_ball",
+          "components": {
+            "Transform": {
+              "position": [0.325, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/lamp_glass"
+              },
+              "castShadow": false
+            }
+          }
+        },
+        {
+          "name": "lamp_glass_red_ball",
+          "components": {
+            "Transform": {
+              "position": [1.575, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/lamp_glass_red"
+              },
+              "castShadow": false
+            }
+          }
+        },
+        {
+          "name": "furnace_core",
+          "components": {
+            "Transform": {
+              "position": [2.825, 0.3, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "porthole"
+              },
+              "materials": {
+                "default": "materials/furnace_core",
+                "frame": "materials/iron_cast"
+              }
+            }
+          }
+        },
+        {
+          "name": "flame",
+          "components": {
+            "Transform": {
+              "position": [3.7, 0.1, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "flame"
+              },
+              "materials": {
+                "default": "materials/flame"
+              },
+              "castShadow": false
+            }
+          }
+        },
+        {
+          "name": "warm_key",
+          "components": {
+            "Transform": {
+              "position": [-2.6, 1.9, 2.0]
+            },
+            "Light": {
+              "kind": "point",
+              "color": "#ffa64d",
+              "intensity": 45,
+              "range": 8,
+              "radius": 0.12,
+              "castShadow": true
+            }
+          }
+        },
+        {
+          "name": "cool_window",
+          "components": {
+            "Transform": {
+              "position": [3.2, 2.4, -0.9],
+              "rotation": [-35, 0, -50]
+            },
+            "Light": {
+              "kind": "rect",
+              "color": "#a9c4cc",
+              "intensity": 60,
+              "range": 9,
+              "size": [2.2, 1.2]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "scene",
+      "components": {
+        "Transform": {
+          "position": [0, 0, -36]
+        }
+      },
+      "children": [
+        {
+          "name": "wood_plank_ball",
+          "components": {
+            "Transform": {
+              "position": [-4.05, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/wood_plank"
+              }
+            }
+          }
+        },
+        {
+          "name": "wood_plank_block",
+          "components": {
+            "Transform": {
+              "position": [-3.48, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/wood_plank"
+              }
+            }
+          }
+        },
+        {
+          "name": "wood_post_ball",
+          "components": {
+            "Transform": {
+              "position": [-2.8, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/wood_post"
+              }
+            }
+          }
+        },
+        {
+          "name": "wood_post_block",
+          "components": {
+            "Transform": {
+              "position": [-2.23, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/wood_post"
+              }
+            }
+          }
+        },
+        {
+          "name": "pier_stone_ball",
+          "components": {
+            "Transform": {
+              "position": [-1.55, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/pier_stone"
+              }
+            }
+          }
+        },
+        {
+          "name": "pier_stone_block",
+          "components": {
+            "Transform": {
+              "position": [-0.98, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/pier_stone"
+              }
+            }
+          }
+        },
+        {
+          "name": "mud_bed_ball",
+          "components": {
+            "Transform": {
+              "position": [-0.3, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/mud_bed"
+              }
+            }
+          }
+        },
+        {
+          "name": "mud_bed_block",
+          "components": {
+            "Transform": {
+              "position": [0.27, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/mud_bed"
+              }
+            }
+          }
+        },
+        {
+          "name": "tar_ball",
+          "components": {
+            "Transform": {
+              "position": [0.95, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/tar"
+              }
+            }
+          }
+        },
+        {
+          "name": "tar_block",
+          "components": {
+            "Transform": {
+              "position": [1.52, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/tar"
+              }
+            }
+          }
+        },
+        {
+          "name": "cracked_rubber_ball",
+          "components": {
+            "Transform": {
+              "position": [2.2, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/cracked_rubber"
+              }
+            }
+          }
+        },
+        {
+          "name": "cracked_rubber_block",
+          "components": {
+            "Transform": {
+              "position": [2.77, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/cracked_rubber"
+              }
+            }
+          }
+        },
+        {
+          "name": "rope",
+          "components": {
+            "Transform": {
+              "position": [3.75, 0, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ropeCoil"
+              },
+              "materials": {
+                "default": "materials/rope"
+              }
+            }
+          }
+        },
+        {
+          "name": "warm_key",
+          "components": {
+            "Transform": {
+              "position": [-2.6, 1.9, 2.0]
+            },
+            "Light": {
+              "kind": "point",
+              "color": "#ffa64d",
+              "intensity": 45,
+              "range": 8,
+              "radius": 0.12,
+              "castShadow": true
+            }
+          }
+        },
+        {
+          "name": "cool_window",
+          "components": {
+            "Transform": {
+              "position": [3.2, 2.4, -0.9],
+              "rotation": [-35, 0, -50]
+            },
+            "Light": {
+              "kind": "rect",
+              "color": "#a9c4cc",
+              "intensity": 60,
+              "range": 9,
+              "size": [2.2, 1.2]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "creature",
+      "components": {
+        "Transform": {
+          "position": [0, 0, -48]
+        }
+      },
+      "children": [
+        {
+          "name": "charred_wood_ball",
+          "components": {
+            "Transform": {
+              "position": [-4.05, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/charred_wood"
+              }
+            }
+          }
+        },
+        {
+          "name": "charred_wood_block",
+          "components": {
+            "Transform": {
+              "position": [-3.48, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/charred_wood"
+              }
+            }
+          }
+        },
+        {
+          "name": "king_hide_ball",
+          "components": {
+            "Transform": {
+              "position": [-2.8, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/king_hide"
+              }
+            }
+          }
+        },
+        {
+          "name": "king_hide_block",
+          "components": {
+            "Transform": {
+              "position": [-2.23, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/king_hide"
+              }
+            }
+          }
+        },
+        {
+          "name": "king_sac_ball",
+          "components": {
+            "Transform": {
+              "position": [-1.55, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/king_sac"
+              }
+            }
+          }
+        },
+        {
+          "name": "king_sac_block",
+          "components": {
+            "Transform": {
+              "position": [-0.98, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/king_sac"
+              }
+            }
+          }
+        },
+        {
+          "name": "dial_white_ball",
+          "components": {
+            "Transform": {
+              "position": [-0.3, 0, 0.1]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/dial_white"
+              }
+            }
+          }
+        },
+        {
+          "name": "dial_white_block",
+          "components": {
+            "Transform": {
+              "position": [0.27, 0, -0.05],
+              "rotation": [0, -28, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "block"
+              },
+              "materials": {
+                "default": "materials/dial_white"
+              }
+            }
+          }
+        },
+        {
+          "name": "clear_glass",
+          "components": {
+            "Transform": {
+              "position": [1.25, 0.3, 0.42]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "porthole"
+              },
+              "materials": {
+                "default": "materials/clear_glass",
+                "frame": "materials/iron_cast"
+              }
+            }
+          }
+        },
+        {
+          "name": "round_eye",
+          "components": {
+            "Transform": {
+              "position": [1.25, 0.3, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "eyeball"
+              },
+              "materials": {
+                "default": "materials/round_eye"
+              }
+            }
+          }
+        },
+        {
+          "name": "amber_eye_lit",
+          "components": {
+            "Transform": {
+              "position": [2.5, 0.3, 0]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "eyeball"
+              },
+              "materials": {
+                "default": "materials/amber_eye_lit"
+              }
+            }
+          }
+        },
+        {
+          "name": "warm_key",
+          "components": {
+            "Transform": {
+              "position": [-2.6, 1.9, 2.0]
+            },
+            "Light": {
+              "kind": "point",
+              "color": "#ffa64d",
+              "intensity": 45,
+              "range": 8,
+              "radius": 0.12,
+              "castShadow": true
+            }
+          }
+        },
+        {
+          "name": "cool_window",
+          "components": {
+            "Transform": {
+              "position": [3.2, 2.4, -0.9],
+              "rotation": [-35, 0, -50]
+            },
+            "Light": {
+              "kind": "rect",
+              "color": "#a9c4cc",
+              "intensity": 60,
+              "range": 9,
+              "size": [2.2, 1.2]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

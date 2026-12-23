@@ -1,5 +1,5 @@
-import type { Box } from '../creature/surroundings.ts';
-import { type Vec3, vec3 } from '../math/vector.ts';
+import { type Box, intoBox } from '../creature/surroundings.ts';
+import { rotate, type Vec3, vec3, yawRotation } from '../math/vector.ts';
 
 /** 撞上一次：表面朝外的方向，陷进去多深。 */
 export interface Bump {
@@ -14,12 +14,14 @@ const SLIP = 0.97;
 const EXIT_STEP = 0.03;
 
 /** 半径 radius 的球陷进盒子时，从最近的一面推出来。 */
-export function pushOut(point: Vec3, radius: number, { min, max }: Box): Bump | undefined {
+export function pushOut(point: Vec3, radius: number, box: Box): Bump | undefined {
+  const { min, max, yaw = 0 } = box;
+  const local = intoBox(box, point);
   let depth = Infinity;
   let normal: Vec3 = [0, 1, 0];
   for (let axis = 0; axis < 3; axis++) {
     for (const [side, face] of [[-1, min[axis]] as const, [1, max[axis]] as const]) {
-      const inside = side * (face - point[axis]) + radius;
+      const inside = side * (face - local[axis]) + radius;
       if (inside <= 0) return undefined;
       if (inside >= depth) continue;
       depth = inside;
@@ -27,8 +29,9 @@ export function pushOut(point: Vec3, radius: number, { min, max }: Box): Bump | 
       normal[axis] = side;
     }
   }
-  vec3.addScaled(point, normal, depth, point);
-  return { normal, depth };
+  const outward = rotate(normal, yawRotation(yaw));
+  vec3.addScaled(point, outward, depth, point);
+  return { normal: outward, depth };
 }
 
 /** 整条的位移碰到表面：往里的那部分弹回来，沿着表面的接着滑。 */

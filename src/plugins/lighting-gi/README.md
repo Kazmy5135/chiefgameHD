@@ -1,50 +1,74 @@
 # 全局光照与反射
 
-让间接光随天气变，檐下该暗的地方真的暗。阶段 `indirect`，预算 4.6 毫秒。
+让间接光随天气变，檐下该暗的地方真的暗，铜皮和水面反射得到画面外的东西。
 
-## 要交出的共享资源
+不用在场景里配置：有 `Model` 的都参与光追，有 `Light` 的都算间接光。画质参数在 `quality.ts`。
 
-| 名字 | 格式 | 要求 |
+## 交出什么
+
+格式见 docs/ARCHITECTURE.md 第 6 节：`diffuseIndirect`、`specularIndirect`、`ambientOcclusion`、`irradiance*`。
+
+## 每帧做什么
+
+都在 `indirect` 阶段，按顺序：
+
+| 步骤 | 代码 | 做法 |
 | :-- | :-- | :-- |
-| `ambientOcclusion` | r8unorm，全分辨率或半分辨率 | 0 全挡 |
-| `diffuseIndirect` | rgba16float | 间接辐照度 / π × `frame.exposure`，不乘底色 |
-| `specularIndirect` | rgba16float | 反射方向的辐射亮度 × `frame.exposure`，不乘菲涅尔 |
-| `irradianceR/G/B`、`irradianceVolume` | rgba16float 3D | L1 球谐，每色一张；雾、粒子、水面都靠它 |
+| 更新光追场景 | `trace/` | 两级 BVH。底层每个模型建一次，用误差 1 厘米的低模；顶层每帧更新，静止和会动的分成两棵，静止的没变就不动 |
+| 更新探针 | `probes/` | 4 层网格套在相机周围，最内层间距 0.8 米，往外逐层翻倍。每帧追一部分，刚露出来的优先 |
+| 辐照度体 | `probes/volume.wgsl` | 把探针重采样成一整块，给雾、粒子、水面用 |
+| 漫反射 | `gather/` | 低分辨率逐像素射光线，在真实几何上取光，再时域、空间降噪并放大 |
+| 环境遮蔽 | `occlusion/` | GTAO，只补光线分辨率够不到的细缝 |
+| 反射 | `reflections/` | 按波瓣抽方向 → 屏幕空间追 → 没追到的排队用 BVH 追，落点在画面里看得见就取画面颜色 → 借邻居的光线 → 时域 → 按粗糙度模糊。太粗糙的不射光线，每格直接由探针回答 |
 
-不写就用引擎默认值，所以可以一项一项替换。半分辨率的结果自己上采样后再交。
+探针只当「光的缓存」，回答光线落点处之后几次反弹有多亮，不直接给像素上光。直接上光试过：灯附近有亮斑，炉膛这种薄壁封闭空间会漏光。只有 low 档为了省时间还这么用。
 
-## 示例
+截图档（`capture`）全分辨率射光线、多弹几次、不做空间降噪，靠 `frame.accumulation` 对全部帧求平均。
 
-```ts
-export const lightingGiPlugin: Plugin = {
-  name: 'lighting-gi',
-  setup: (context) => context.addFeature(createAmbientOcclusion()),
-};
+## 几个关键做法
 
-function createAmbientOcclusion(): RenderFeature {
-  return {
-    name: 'gi.ao',
-    stages: {
-      indirect: (graph) => {
-        const output = graph.texture('gi.ao', { format: 'r8unorm', size: 'full' });
-        graph.compute({
-          name: 'gi.ao',
-          shader: { path: 'plugins/lighting-gi/shaders/gtao.wgsl' },
-          bindings: { output, params: { radius: 0.8 } }, // gDepth、gNormal 自动绑定
-          dispatch: { over: output },
-        });
-        graph.shared.ambientOcclusion = output;
-      },
-    },
-  };
-}
-```
+- **怪物**：蒙皮网格按每个三角形的主骨头拆成刚体块，动起来只更新矩阵，不重建底层树。关节处有细缝，间接光和反射里看不出来。
+- **不漏光**：求交时三角形的边放宽一丝，相邻两块之间没有缝；探针存到各方向的距离，被墙挡住的不参与插值；陷进墙里的探针自己挪开或作废。查探针一律按表面真正的法线把取样点推开，想看别的方向用 `sampleProbesToward`；探针还没内容时当作没有光，不拿天空顶替。封闭的实心体和单层铁皮分开判断（`findClosedTriangles`），铁皮两面都算正面。
+- **自发光不算两遍**：灯罩旁边通常另摆了 `Light`。灯挂在这个模型上，或者两者同属一个没有模型的父实体，就认为光已经照出去了，这个模型的自发光只出现在反射里。没有配灯的发光物（炉火、眼睛）会真的照亮周围。
+- **火苗闪烁**：间接光取平均亮度，不跟着闪。
+- **静止不闪**：低分辨率的一格固定由同一个像素代表；反射才逐帧轮换。探针一次更新最多涨到旧值的几倍，偶尔一条光线从细缝里看见天，不会点亮整个探针再慢慢退。
+- **切镜头**：`frame.frameIndex` 归零时历史和探针全部作废，历史长度再慢慢放开，免得早几帧不准的亮度拖很久。
 
-## 建议顺序
+## 材质要给什么
 
-1. GTAO。
-2. 两级 BVH：底层按模型建一次，顶层每帧按实例重建。几何从 `ModelAsset` 的 `positions`、`indices` 取，命中材质用配置里的 `average`。
-3. 探针网格，写 `irradiance*` 和 `diffuseIndirect`。用屋檐下的暗处验收漏光。
-4. 屏幕空间反射（`hzb`、`previousHdr`），没命中用 BVH 补。
+光线命中时不跑材质，只看配置里的 `average.albedo` 和 `average.emissive`。这两个值和实际观感差多少，间接光的颜色就差多少；金属的 `albedo` 写反射色。`alphaMode: blend` 的光线直接穿过，`mask` 按不透明算。
 
-`frame.accumulation` 有值时场景静止，时域滤波改为求平均。
+## 炉筒里的光柱（效果图 03）
+
+孔、曝光、雾三样要一起到位，下面的数在正式场景里临时开孔试过。
+
+铜筒半径 4 米，轴心高 2.6 米。孔要内外全穿，外面没有东西挡。位置用 `belly` 的局部坐标，角度从 +x 往上量：
+
+| 角度，弧度 | z，米 | 半径，米 | 效果图里 |
+| --: | --: | --: | :-- |
+| 0.75 | −5.4 | 0.16 | 看得见孔 |
+| 0.95 | −4.0 | 0.10 | 看得见孔 |
+| 0.70 | −3.2 | 0.22 | 看得见孔，最亮的一根 |
+| 1.00 | −1.7 | 0.12 | 光柱从画面上沿进来 |
+| 0.80 | −0.9 | 0.16 | 光柱从画面上沿进来 |
+| 0.72 | 0.5 | 0.12 | 光柱从画面上沿进来 |
+
+灰模原来的 z −4.3 和 −2.0 压在箍上，已经挪开。箍在 z = −6.6 + 2.2 × i，半粗 0.15 米。
+
+- **光强**：天气里现成的主光（5 勒克斯）够用，不要另加灯。六个孔一共漏进约 2 流明，只管光柱和光斑。
+- **壁面亮度**：靠圆门的天光和曝光。机位 `03_belly` 的 `exposureOffset` 设 4.5，等于人眼适应了黑暗。
+- **雾**：`belly` 里 `haze` 的密度从 0.1 降到 0.012 上下，否则提完曝光只剩一片灰。
+
+这样铜壁两个取样点的亮度是效果图的 1.27 和 0.98 倍，圆门外 0.90 倍。
+
+## 绑定号
+
+组 1 的 40–43 光追场景，44 全场的灯，45 每帧参数，50–53 探针，60–62 深度金字塔、上一帧画面、运动矢量。
+
+## 加新东西
+
+- 新的光线用途：include `shaders/trace/path.wgsl`，调用 `tracePath`；只问挡没挡住用 `traverse.wgsl` 的 `traceAny`。声明了的绑定会自动接上。
+- 引擎接口变了：只改 `engineSource.ts`，其余代码只认 `trace/traceSource.ts` 里的接口。
+- 改 BVH 数据格式：`trace/format.ts` 和 `shaders/trace/format.wgsl` 一起改，再跑测试；`tests/lighting-gi/support/cpuTracer.ts` 是同一套遍历的 CPU 版。
+
+单元测试在 `tests/lighting-gi/`。

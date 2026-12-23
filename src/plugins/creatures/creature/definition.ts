@@ -22,6 +22,8 @@ import { moverSchema } from './mover.ts';
 const emitter = z.strictObject({
   bone: z.string(),
   offset: triple.default([0, 0, 0]),
+  /** 往哪喷，模型轴；不写就朝上。 */
+  direction: triple.default([0, 1, 0]),
   effect: z.string(),
   /** 一直开着，强度就是这个通道的值：灯囊的光。 */
   channel: z.string().optional(),

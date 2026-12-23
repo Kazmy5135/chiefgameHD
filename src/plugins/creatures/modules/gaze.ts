@@ -1,6 +1,6 @@
 import type { Random } from '#engine';
 import { clamp, DEGREES, moveTowards, wrapAngle } from '../math/scalar.ts';
-import { unrotate, type Vec3, vec3 } from '../math/vector.ts';
+import { orientation, type Quat, unrotate, UP, type Vec3, vec3 } from '../math/vector.ts';
 import type { Pose } from '../rig/pose.ts';
 import type { Rig } from '../rig/rig.ts';
 
@@ -10,6 +10,8 @@ interface Aim {
   readonly yaw: number;
   readonly pitch: number;
   readonly weight: number;
+  /** 静止时的朝向，抵掉它之后目标就在 +Z 附近。 */
+  readonly facing: Quat;
   readonly deadZone: number;
   readonly glance: readonly [number, number];
   /** 当前盯着的角度，度。 */
@@ -40,7 +42,7 @@ export class Gaze {
   constructor(rig: Rig, random: Random) {
     this.rig = rig;
     this.random = random;
-    this.aims = [...rig.aims.values()].map(({ bone, yaw, pitch, weight, deadZone, glance }) => {
+    this.aims = [...rig.aims.values()].map(({ bone, yaw, pitch, weight, facing, deadZone, glance }) => {
       const index = rig.skeleton.indexOf(bone);
       return {
         bone: index,
@@ -48,6 +50,7 @@ export class Gaze {
         yaw: rig.channels.indexOf(yaw),
         pitch: rig.channels.indexOf(pitch),
         weight: rig.channels.indexOf(weight),
+        facing: looking(facing),
         deadZone,
         glance,
         current: [0, 0],
@@ -95,9 +98,15 @@ export class Gaze {
   }
 }
 
-/** 目标相对父骨头正前方的偏航和俯仰，度。俯仰正值向下，与绕 +X 转一致。 */
+/** 正对 direction、头顶尽量朝上的朝向。 */
+function looking(direction: Vec3): Quat {
+  const forward = vec3.normalize(direction);
+  return orientation(vec3.addScaled(UP as Vec3, forward, -forward[1]), forward);
+}
+
+/** 目标相对静止朝向的偏航和俯仰，度。俯仰正值向下，与绕 +X 转一致。 */
 function direction(aim: Aim, pose: Pose, focus: Readonly<Vec3>): [number, number] {
   const offset = vec3.sub(focus as Vec3, pose.worldPosition[aim.bone]);
-  const [x, y, z] = unrotate(offset, pose.worldRotation[aim.parent]);
+  const [x, y, z] = unrotate(unrotate(offset, pose.worldRotation[aim.parent]), aim.facing);
   return [Math.atan2(x, z) / DEGREES, -Math.atan2(y, Math.hypot(x, z)) / DEGREES];
 }

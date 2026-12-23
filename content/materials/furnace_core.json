@@ -1,0 +1,25 @@
+{
+  "model": "glass",
+  "params": {
+    "transmission": "#FFC878",
+    "thickness": 0.6,
+    "roughness": 0.7,
+    "interiorAmount": 1,
+    "interiorDepth": 0.4,
+    "grungeTile": 2.6,
+    "flowTile": 2,
+    "scaleAmount": 0,
+    "runsAmount": 0,
+    "grimeAmount": 0,
+    "glowColor": "#FFB25A",
+    "glowLuminance": 7
+  },
+  "textures": {
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
+  },
+  "average": {
+    "albedo": "#3A2010",
+    "emissive": [4.5, 1.6, 0.3]
+  }
+}

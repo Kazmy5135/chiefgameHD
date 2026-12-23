@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import type { Strike } from '../combat/strikes.ts';
+import { nearestShelter } from '../behavior/shelters.ts';
 import { isSheltered, type Surroundings, type Target } from '../creature/surroundings.ts';
-import { clamp, follow } from '../math/scalar.ts';
-import { horizontalDistance, type Vec3, vec3, yawDirection } from '../math/vector.ts';
+import { follow } from '../math/scalar.ts';
+import { type Vec3, vec3, yawDirection } from '../math/vector.ts';
 
 /** 一起命中才生效的定身：within 秒内挨满 hits 下这种攻击，就 seconds 秒走不动。 */
 const snare = z.strictObject({
@@ -140,7 +141,7 @@ export class HunterDummy implements Target {
     if (hurry && isSheltered(world.shelters, this.position)) return [0, 0, 0];
     const [walking, standing] = this.config.pace;
     if (!hurry && this.clock % (walking + standing) > walking) return [0, 0, 0];
-    const shelter = hurry ? this.nearestShelter(world) : undefined;
+    const shelter = hurry ? this.refuge(world) : undefined;
     this.angle += ROAM_RATE * dt;
     const goal = shelter ?? vec3.addScaled(this.home, yawDirection(this.angle), this.config.roam);
     const offset = vec3.sub(goal, this.position);
@@ -150,13 +151,7 @@ export class HunterDummy implements Target {
     return vec3.scale(offset, speed / distance);
   }
 
-  private nearestShelter({ shelters }: Surroundings): Vec3 | undefined {
-    const points = shelters.map(({ min, max }) => [
-      clamp(this.position[0], min[0] + 0.5, max[0] - 0.5),
-      0,
-      clamp(this.position[2], min[2] + 0.5, max[2] - 0.5),
-    ]);
-    const distances = points.map((point) => horizontalDistance(point, this.position));
-    return points[distances.indexOf(Math.min(...distances))];
+  private refuge({ shelters }: Surroundings): Vec3 | undefined {
+    return nearestShelter(shelters, this.position, this.radius, () => 0);
   }
 }

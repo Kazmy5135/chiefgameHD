@@ -122,7 +122,8 @@ export class RenderGraph {
       const encoder = commands.beginComputePass({ label: pass.name, timestampWrites: timer.next(pass.name) });
       encoder.setPipeline(bound.pipeline);
       encoder.setBindGroup(BindGroup.frame, pass.frameGroup ?? this.frameGroup);
-      this.setPassGroup(encoder, bound, values);
+      const group = this.createPassGroup(bound, values);
+      if (group) encoder.setBindGroup(BindGroup.pass, group);
       dispatch(encoder, program, pass.dispatch);
       encoder.end();
     };
@@ -145,11 +146,13 @@ export class RenderGraph {
     const { shaders, pipelines, timer } = this.services;
     const values = this.collect(pass.name, shaders.program(pass.shader), pass.bindings);
     const record = this.record(pass.name, shaders.program(pass.shader), values);
-    const attachments = pass.depth ? [...pass.color, pass.depth] : pass.color;
-    for (const { target, clear } of attachments) {
-      const texture = target instanceof GraphTexture ? target : target.texture;
-      if (clear === undefined) record.reads.add(texture);
-      record.writes.add(texture);
+    const attachments: (ColorTarget | DepthTarget)[] = pass.depth
+      ? [...pass.color, pass.depth]
+      : [...pass.color];
+    for (const attachment of attachments) {
+      const { texture } = asView(attachment.target);
+      if (attachment.clear === undefined) record.reads.add(texture);
+      if (!('readOnly' in attachment && attachment.readOnly)) record.writes.add(texture);
     }
     record.execute = (commands) => {
       const encoder = commands.beginRenderPass({
@@ -163,12 +166,18 @@ export class RenderGraph {
         depth: pass.depth && formatOf(pass.depth.target),
       };
       encoder.setBindGroup(BindGroup.frame, pass.frameGroup ?? this.frameGroup);
+      const groups = new Map<BoundPipeline<GPURenderPipeline>, GPUBindGroup | undefined>();
+      let current: BoundPipeline<GPURenderPipeline> | undefined;
       pass.draw({
         encoder,
         setPipeline: (desc) => {
           const bound = pipelines.raster(desc, formats);
+          if (bound === current) return bound;
+          current = bound;
+          if (!groups.has(bound)) groups.set(bound, this.createPassGroup(bound, values));
+          const group = groups.get(bound);
           encoder.setPipeline(bound.pipeline);
-          this.setPassGroup(encoder, bound, values);
+          if (group) encoder.setBindGroup(BindGroup.pass, group);
           return bound;
         },
       });
@@ -250,13 +259,12 @@ export class RenderGraph {
     return record;
   }
 
-  private setPassGroup(
-    encoder: GPUComputePassEncoder | GPURenderPassEncoder,
+  private createPassGroup(
     { program, groupLayouts }: BoundPipeline<GPUComputePipeline | GPURenderPipeline>,
     values: Bindings,
-  ): void {
+  ): GPUBindGroup | undefined {
     const layout = groupLayouts[BindGroup.pass];
-    if (!layout) return;
+    if (!layout) return undefined;
     const entries = program.reflection.bindings
       .filter((binding) => binding.group === BindGroup.pass)
       .map((binding) => {
@@ -268,7 +276,7 @@ export class RenderGraph {
           resource: toBindingResource(binding, value, program, this.services.uniforms),
         };
       });
-    encoder.setBindGroup(BindGroup.pass, this.services.device.createBindGroup({ layout, entries }));
+    return this.services.device.createBindGroup({ layout, entries });
   }
 }
 
@@ -316,9 +324,11 @@ function colorAttachment({ target, clear }: ColorTarget): GPURenderPassColorAtta
   };
 }
 
-function depthAttachment({ target, clear }: DepthTarget): GPURenderPassDepthStencilAttachment {
+function depthAttachment({ target, clear, readOnly }: DepthTarget): GPURenderPassDepthStencilAttachment {
+  const view = attachmentView(target);
+  if (readOnly) return { view, depthReadOnly: true };
   return {
-    view: attachmentView(target),
+    view,
     depthLoadOp: clear === undefined ? 'load' : 'clear',
     depthClearValue: clear,
     depthStoreOp: 'store',

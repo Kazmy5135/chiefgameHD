@@ -1,0 +1,95 @@
+{
+  "default": "metal",
+  "shots": {
+    "metal": {
+      "position": [0, 1.5, 8.2],
+      "target": [0, 0.2, 0],
+      "fovY": 30,
+      "weatherTime": 20
+    },
+    "metal_close": {
+      "position": [-1.9, 0.75, 2.6],
+      "target": [-1.9, 0.24, 0],
+      "fovY": 36,
+      "weatherTime": 20
+    },
+    "organic": {
+      "position": [0, 1.5, -2.1999999999999993],
+      "target": [0, 0.2, -12],
+      "fovY": 30,
+      "weatherTime": 20
+    },
+    "organic_close": {
+      "position": [-2.45, 0.85, -8.6],
+      "target": [-2.45, 0.22, -12],
+      "fovY": 36,
+      "weatherTime": 20
+    },
+    "glass": {
+      "position": [0, 1.5, -15.8],
+      "target": [0, 0.2, -24],
+      "fovY": 30,
+      "weatherTime": 20
+    },
+    "glass_close": {
+      "position": [-1.9, 0.75, -21.4],
+      "target": [-1.9, 0.24, -24],
+      "fovY": 36,
+      "weatherTime": 20
+    },
+    "scene": {
+      "position": [0, 1.5, -26.2],
+      "target": [0, 0.2, -36],
+      "fovY": 30,
+      "weatherTime": 20
+    },
+    "scene_close": {
+      "position": [-2.45, 0.85, -32.6],
+      "target": [-2.45, 0.22, -36],
+      "fovY": 36,
+      "weatherTime": 20
+    },
+    "metal_close_right": {
+      "position": [1.9, 0.75, 2.6],
+      "target": [1.9, 0.24, 0],
+      "fovY": 36,
+      "weatherTime": 20
+    },
+    "organic_close_right": {
+      "position": [2.45, 0.85, -8.6],
+      "target": [2.45, 0.22, -12],
+      "fovY": 36,
+      "weatherTime": 20
+    },
+    "glass_close_right": {
+      "position": [1.9, 0.75, -21.4],
+      "target": [1.9, 0.24, -24],
+      "fovY": 36,
+      "weatherTime": 20
+    },
+    "scene_close_right": {
+      "position": [2.45, 0.85, -32.6],
+      "target": [2.45, 0.22, -36],
+      "fovY": 36,
+      "weatherTime": 20
+    },
+    "creature": {
+      "position": [0, 1.5, -38.2],
+      "target": [0, 0.2, -48],
+      "fovY": 30,
+      "weatherTime": 20
+    },
+    "creature_close": {
+      "position": [-2.45, 0.85, -44.6],
+      "target": [-2.45, 0.22, -48],
+      "fovY": 36,
+      "weatherTime": 20
+    },
+    "creature_close_right": {
+      "position": [2.45, 0.85, -44.6],
+      "target": [2.45, 0.22, -48],
+      "fovY": 36,
+      "weatherTime": 20
+    }
+  }
+}

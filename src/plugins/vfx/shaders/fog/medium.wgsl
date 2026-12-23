@@ -1,0 +1,105 @@
+// 空气里有多少水汽：随高度变稀的大雾、贴着水面的一层、各处的汽团、粒子喷出来的汽。
+#include "engine/shaders/frame.wgsl"
+#include "plugins/vfx/shaders/lib/noise_volume.wgsl"
+#include "plugins/vfx/shaders/lib/steam_grid.wgsl"
+
+const MAX_FOG_BANKS = 24;
+
+// 字段含义见 effects/atmosphere.ts
+struct Atmosphere {
+  tint: vec3f,
+  clearDistance: vec2f,
+  patchScale: f32,
+  patchAmount: f32,
+  mistDensity: f32,
+  mistHeight: f32,
+  mistScale: f32,
+  mistRise: f32,
+  steamCoupling: f32,
+  anisotropy: f32,
+  sunScattering: f32,
+  lampScattering: f32,
+  skyScattering: f32,
+}
+
+struct FogBank {
+  // 世界坐标到单位球的三行变换
+  toLocalX: vec4f,
+  toLocalY: vec4f,
+  toLocalZ: vec4f,
+  color: vec3f,
+  density: f32,
+  breakup: f32,
+  rise: f32,
+  ambient: f32,
+}
+
+struct FogBanks {
+  items: array<FogBank, MAX_FOG_BANKS>,
+  count: u32,
+}
+
+struct Air {
+  // 从开场到现在跟着风走了多远；风会变，不能用风速乘时间
+  travel: vec3f,
+}
+
+@group(1) @binding(65) var<uniform> atmosphere: Atmosphere;
+@group(1) @binding(66) var<uniform> fogBanks: FogBanks;
+@group(1) @binding(67) var<uniform> air: Air;
+
+// 单位都是 1/米。水汽几乎不吸收光，散射就等于消光乘颜色
+struct Medium {
+  scattering: vec3f,
+  // 其中能被四周漫射光照亮的部分
+  ambientScattering: vec3f,
+  extinction: f32,
+}
+
+fn mediumAt(position: vec3f) -> Medium {
+  let height = max(position.y, 0.0);
+
+  // 大雾：浓淡不匀，跟着风走
+  let patches = sampleShapeNoise((position - air.travel) / atmosphere.patchScale);
+  let uneven = 1.0 + atmosphere.patchAmount * (patches.r * 1.4 + patches.g * 0.6 - 1.0) * 2.0;
+  let away = distance(position, frame.cameraPosition);
+  let clear = atmosphere.clearDistance;
+  var density = frame.fogDensity * exp(-height / frame.fogHeight) * max(uneven, 0.0) * smoothstep(clear.x, clear.y, away);
+
+  // 泥沼面上的一层：一缕一缕往上冒，离水面越高越碎
+  let mistPosition = (position - air.travel * 0.5 - vec3f(0.0, atmosphere.mistRise * frame.time, 0.0)) / atmosphere.mistScale;
+  let wisps = sampleShapeNoise(mistPosition * vec3f(1.0, 0.6, 1.0));
+  let lift = height / atmosphere.mistHeight;
+  let torn = smoothstep(0.15 + 0.4 * saturate(lift * 0.5), 0.95, wisps.g * 0.7 + wisps.a * 0.3 + patches.r * 0.35);
+  density += atmosphere.mistDensity * frame.steam * exp(-lift) * torn * 2.0 * smoothstep(clear.x * 0.5, clear.y * 0.5, away);
+
+  let steam = sampleSteam(position) * atmosphere.steamCoupling;
+  let scattering = frame.fogColor * atmosphere.tint * density + steam.y;
+  var medium = Medium(scattering, scattering, density + steam.x);
+  addFogBanks(position, &medium);
+  return medium;
+}
+
+fn addFogBanks(position: vec3f, medium: ptr<function, Medium>) {
+  for (var i = 0u; i < fogBanks.count; i++) {
+    let point = vec4f(position, 1.0);
+    let local = vec3f(
+      dot(fogBanks.items[i].toLocalX, point),
+      dot(fogBanks.items[i].toLocalY, point),
+      dot(fogBanks.items[i].toLocalZ, point),
+    );
+    let inside = 1.0 - dot(local, local);
+    if (inside <= 0.0) {
+      continue;
+    }
+    // 从边上往里啃，中间最后才散
+    let flow = vec3f(0.0, fogBanks.items[i].rise * frame.time, 0.0);
+    let noise = sampleShapeNoise((position - flow) * 1.6);
+    let bite = fogBanks.items[i].breakup * (1.3 - noise.g * 1.2 - noise.a * 0.4);
+    let density = fogBanks.items[i].density * smoothstep(0.0, 0.6, inside - bite);
+    let scattering = fogBanks.items[i].color * density;
+    (*medium).scattering += scattering;
+    (*medium).ambientScattering += scattering * fogBanks.items[i].ambient;
+    (*medium).extinction += density;
+  }
+}

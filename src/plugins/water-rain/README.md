@@ -2,46 +2,63 @@
 
 沸腾泥沼的水面、黑雨、檐口滴水、水花，以及雨怎么改变表面。
 
-| 阶段 | 做什么 | 预算（毫秒） |
+## 场景里怎么用
+
+```jsonc
+{ "name": "marsh", "components": { "WaterBody": { "profile": "water/scald_marsh" } } }
+{ "name": "vent", "components": { "Transform": { "position": [-1.5, 0, 5] }, "BoilSpot": { "radius": 1.6 } } }
+```
+
+| 组件 | 作用 |
+| :-- | :-- |
+| `WaterBody` | 有它才画水面，一个场景一个。水面永远是 y = 0。`lee` 是背风的半径，圈里没有风纹，倒影保持完整 |
+| `BoilSpot` | 这一片在翻滚冒泡。`radius` 米，`strength` 0–1。离相机最近的 16 个有效 |
+| `WaterDisturber` | 会推开水的东西，挂在贴近水面的骨骼实体上（蟹腿尖、脚、触腕尖）。`radius` 粗细，`reach` 原点高出水面多少米以内算碰到水。最近的 32 个有效 |
+| `SunGleam` | 从小孔漏进来的光在水面上的亮斑，把光纹反到周围墙上（锅炉肚子）。最近的 8 个有效 |
+
+屋檐不用标：挡雨深度图里「这边挡着、旁边空了、屋面往这边倾」的地方自动滴水，会动的蟹壳和假棚子也一样。
+
+## 配置
+
+- `content/water/*.json`：水的长相，格式和每个字段的说明在 `config/waterProfile.ts`。
+- `content/rain/black_rain.json`：雨的长相，格式在 `config/rainProfile.ts`。
+- 画质参数在 `quality.ts`。雨什么时候下、多大，只听天气（`content/weather/`）。
+
+## 每个阶段做什么
+
+| 阶段 | pass | 预算（毫秒） |
 | :-- | :-- | --: |
-| `simulate` | 水波、气泡 | 0.2 |
-| `shadows` | 挡雨深度图，写 `graph.shared.rainShelter`、`rainShelterView` | 0.1 |
-| `surface` | 涟漪改 `gNormal` | 0.3 |
-| `water` | 水面：折射、反射、焦散，改 `frame.targets.hdr` | 0.8 |
-| `transparent` | 雨丝、水花、滴水 | 0.4 |
+| `simulate` | 波纹图案 `water.rings` `swell` `boil`，推水 `water.wake`，光纹 `water.caustics` | 0.2 |
+| `shadows` | `rain.shelter` 挡雨深度图，隔几帧重画；`rain.collectDrips` 找滴水点（数、排、写三步，次序固定，截图才能重现） | 0.1 |
+| `water` | `water.bounce` 光纹反到檐底和墙上，`water.mirror` 倒影，`water.surface` 水面 | 0.8 |
+| `transparent` | `rain.streams` 水帘，`rain.drips` 水珠，`rain.streaks` 雨丝和雨幕，`rain.splashes` 水花 | 0.4 |
 
-## 着色器钩子
+`surface` 阶段空着：积水上的涟漪直接在湿润钩子里改法线，省一次复制 GBuffer。
 
-所有材质写 GBuffer 前都会经过它。复制 `src/engine/shaders/hooks/surface_weather.wgsl` 的签名，自己实现后登记：
+写进 `graph.shared` 的有 `rainShelter`、`rainShelterView`，以及只给本插件用的 `waterSurface`（180）、`waterPatches`（181）、`wakeMap`（182）、`wetDetail`（183）、`waterCaustics`（184）、`wetSurface`（185）、`shelterFrame`（186）、`rainFront`（187），括号里是组 1 的绑定号。
 
-```ts
-context.setShaderHook('SURFACE_WEATHER', 'plugins/water-rain/shaders/surface_weather.wgsl');
-```
+## 几个关键做法
 
-```wgsl
-fn applyWeather(surface: Surface, input: SurfaceInput) -> Surface  // frame.wetness、frame.rain
-```
+- **波纹**：起伏、雨圈、冒泡各是一张每帧重画的可平铺图案，都是时间的纯函数。图案同时存坡度和坡度平方，远处看不清的波变成粗糙度，所以不闪、远近亮度一致。`lib/water_surface.wgsl` 的 `sampleWater` 是唯一入口，画水面、顶点位移、焦散看到的是同一片水。
+- **推水**：跟着相机走的窗口里跑波动方程，格子固定在世界上，相机移动不搬数据。只有它依赖前面的帧，跳时刻后从静水开始。
+- **倒影**：高档用镜像相机再画一遍场景，每个像素按自己的水面朝向算反射光线打到多远再去查，不是拿法线偏移贴图；低中档用屏幕空间反射。
+- **反光**：照到点 X 的水面反光，等于灯直接照到 X 的倒影 X′ 的光，所以拿 X′ 查灯，再乘光纹、菲涅尔和水面那一点的阴影。
+- **倒影里的玻璃**：炉门、灯罩是半透明材质，镜像要在不透明物之后再画一遍半透明的，否则水里没有最亮的那几处。
+- **湿润随时间变**：`state/rainResponse.ts` 把一整轮天气积分成表，得到积水、檐口流量、水面骚动、水渍各自的涨落，仍是时间的纯函数。
+- **干湿交界**：每一点有个「高低」，湿润程度降到它以下就干。低处先湿后干，交界处留水渍。多孔的变暗，金属只多一层水膜和水珠。会动的东西（`isMoving`）花纹铺在物体空间，不会在身上游。
+- **常年积水**：`wet.standing` 是低洼处一直干不掉的那点水，雨大时才往外漫。
 
-变湿的做法：底色变暗、粗糙度降低，`surface.param` 填水膜厚度（着色模型 0）。檐下不该湿，用 `rain_shelter.wgsl` 的 `rainExposure(worldPosition)` 判断。
+- **停雨后静下来**：短波比长波静得快（`waveSpectrum.ts`），所以倒影先是不碎了，再慢慢不晃，第 16 秒像镜子。
+- **雨墙**：暴雨那两三秒不是全场一起变大，是一堵墙从桥扫到闸门（`state/rainFront.ts`）。着色器里要雨强就用 `lib/local_rain.wgsl` 的 `localRain(position)`，别直接用 `frame.rain`。
+- **风纹**：阵风吹皱的一条条，远看是深浅相间的带子，参数在 `gusts`。
+- **贴水的水雾**：直接算在水面着色里（`foam.spray`），越斜着看越浓；飘起来的白汽归 vfx。
+- **檐口**：水多时每一股是一整片，花纹按「离开檐口的时刻」取，自然上密下疏；水少了断口从下往上爬，变珠串，再变单颗。
+- **墙上的光纹**：高档隔一个像素算一次，存的是除掉底色的亮度，放大时再乘回去，铜锈不会糊。
 
-## 示例：画水面
+## 加新东西
 
-```ts
-water: (graph, frame) => {
-  const background = graph.copy('water.background', frame.targets.hdr);
-  const sceneDepth = graph.copy('water.sceneDepth', frame.targets.depth);
-  graph.raster({
-    name: 'water.surface',
-    shader: { path: 'plugins/water-rain/shaders/water.wgsl' },
-    bindings: { background, sceneDepth }, // hzb、lights、sunShadowMap 自动绑定
-    color: [{ target: frame.targets.hdr }, { target: frame.targets.motion }],
-    depth: { target: frame.targets.depth },
-    draw: ({ encoder, setPipeline }) => {
-      setPipeline({ shader: { path: 'plugins/water-rain/shaders/water.wgsl' } });
-      encoder.draw(6);
-    },
-  });
-}
-```
+- 新的水：在 `content/water/` 加一份配置，场景里换 `profile`。
+- 新的波纹：在 `shaders/simulate/` 写一个输出 `Wavelet` 的图案，`lib/patches.wgsl` 加一层，`sampleWater` 里叠上去。
+- 新的水花：`lib/splash.wgsl` 的 `splashStyle` 加一行。
 
-水面高度 y = 0。雨强、湿润、蒸汽只从 `frame.weather.state` / WGSL 的 `frame` 读，不自己计时。水面一定要写运动矢量，否则 TAA 会拖影。
+单元测试在 `tests/water-rain/`。

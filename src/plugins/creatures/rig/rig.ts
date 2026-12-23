@@ -12,7 +12,7 @@ import {
 import { ChannelLayout } from './channels.ts';
 import { isLeft, mirrorName, withRightSide } from './mirror.ts';
 import type { Pose } from './pose.ts';
-import type { AimConfig, ChainConfig, LegConfig, LegType, RigConfig } from './rigSchema.ts';
+import type { AimConfig, ChainConfig, GraspConfig, LegConfig, LegType, RigConfig } from './rigSchema.ts';
 import type { Skeleton } from './skeleton.ts';
 
 interface Channel {
@@ -81,6 +81,7 @@ export class Rig {
   readonly legTypes: Readonly<Record<string, LegType>>;
   readonly aims: ReadonlyMap<string, AimConfig>;
   readonly chains: ReadonlyMap<string, ChainConfig>;
+  readonly grasps: ReadonlyMap<string, GraspConfig>;
   readonly tentacles: ReadonlyMap<string, TentacleConfig>;
   /** 左右镜像动作时，这些通道的值要取反（绕竖轴转、左右平移等）。 */
   readonly antisymmetric: ReadonlySet<string>;
@@ -92,6 +93,7 @@ export class Rig {
     this.legs = withRightSide(config.legs);
     this.aims = withRightSide(config.aims);
     this.chains = withRightSide(config.chains);
+    this.grasps = withRightSide(config.grasps);
     this.tentacles = withRightSide(config.tentacles);
 
     const dofs = expandDofs(config.dofs);

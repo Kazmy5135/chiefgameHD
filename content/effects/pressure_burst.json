@@ -1,0 +1,235 @@
+{
+  "layers": [
+    {
+      "name": "ring",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.6,
+          "inner": 0.5
+        },
+        "aim": "outward",
+        "bursts": [
+          {
+            "time": 0.3,
+            "count": 180
+          },
+          {
+            "time": 0.36,
+            "count": 120
+          }
+        ],
+        "life": [0.7, 1.7],
+        "speed": [24, 42],
+        "spread": 3,
+        "prewarm": false
+      },
+      "motion": {
+        "drag": 6,
+        "buoyancy": 0.6,
+        "cooling": 1,
+        "wind": 0.6,
+        "turbulence": {
+          "strength": 1.6,
+          "scale": 0.9,
+          "growth": 0.3
+        },
+        "spin": [5, 35],
+        "collision": {
+          "mode": "slide"
+        }
+      },
+      "appearance": {
+        "kind": "smoke",
+        "size": [1.1, 2.1],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": [0.97, 0.98, 1.0],
+        "density": 0.5,
+        "sizeOverLife": [
+          [0, 0.15],
+          [0.1, 0.5],
+          [0.5, 1.2],
+          [1, 1.9]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.03, 1],
+          [0.2, 0.7],
+          [0.5, 0.3],
+          [1, 0]
+        ],
+        "erosion": 0.35,
+        "anisotropy": 0.6
+      }
+    },
+    {
+      "name": "remains",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.6,
+          "inner": 0.4
+        },
+        "aim": "outward",
+        "rate": 70,
+        "duration": 1.9,
+        "life": [1.2, 2.8],
+        "speed": [1, 4],
+        "spread": 30,
+        "gust": {
+          "amount": 0.8,
+          "period": 0.3
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/steam_rise",
+      "appearance": "effects/appearances/steam_thin"
+    },
+    {
+      "name": "sparks",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.6,
+          "inner": 0.5
+        },
+        "aim": "outward",
+        "bursts": [
+          {
+            "time": 0.3,
+            "count": 90
+          }
+        ],
+        "life": [0.4, 1.3],
+        "speed": [8, 20],
+        "spread": 14,
+        "prewarm": false
+      },
+      "motion": "effects/motions/ember",
+      "appearance": "effects/appearances/rust_spark"
+    },
+    {
+      "name": "rust",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.6,
+          "inner": 0.5
+        },
+        "aim": "outward",
+        "bursts": [
+          {
+            "time": 0.3,
+            "count": 60
+          }
+        ],
+        "life": [1.5, 3],
+        "speed": [4, 13],
+        "spread": 18,
+        "prewarm": false
+      },
+      "motion": "effects/motions/debris",
+      "appearance": {
+        "kind": "chunk",
+        "size": [0.012, 0.05],
+        "color": "#4a2416",
+        "roughness": 0.9,
+        "opacityOverLife": [
+          [0, 1],
+          [0.9, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "dust",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 1.2,
+          "inner": 0.8
+        },
+        "aim": "outward",
+        "bursts": [
+          {
+            "time": 0.42,
+            "count": 120
+          },
+          {
+            "time": 0.55,
+            "count": 80
+          }
+        ],
+        "life": [3.5, 5.5],
+        "speed": [7, 14],
+        "spread": 4,
+        "prewarm": false
+      },
+      "motion": {
+        "gravity": 0.02,
+        "drag": 1.25,
+        "wind": 0.4,
+        "turbulence": {
+          "strength": 0.5,
+          "scale": 1.6,
+          "growth": 0.8
+        },
+        "spin": [3, 20],
+        "collision": {
+          "mode": "slide"
+        }
+      },
+      "appearance": {
+        "kind": "smoke",
+        "size": [1.4, 2.8],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": "#8a8078",
+        "density": 0.3,
+        "sizeOverLife": [
+          [0, 0.3],
+          [0.3, 0.8],
+          [1, 1.5]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.06, 1],
+          [0.4, 0.7],
+          [1, 0]
+        ],
+        "erosion": 0.5,
+        "anisotropy": 0.4
+      }
+    },
+    {
+      "name": "heat",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.6,
+          "inner": 0.4
+        },
+        "aim": "outward",
+        "bursts": [
+          {
+            "time": 0.3,
+            "count": 24
+          }
+        ],
+        "life": [0.4, 0.9],
+        "speed": [6, 14],
+        "spread": 10,
+        "prewarm": false
+      },
+      "motion": "effects/motions/heat",
+      "appearance": {
+        "kind": "haze",
+        "size": [1, 2],
+        "strength": 0.2,
+        "opacityOverLife": [
+          [0, 1],
+          [1, 0]
+        ]
+      }
+    }
+  ]
+}

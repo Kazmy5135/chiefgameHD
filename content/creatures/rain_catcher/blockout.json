@@ -142,20 +142,44 @@
     },
     "eye_l1": {
       "parent": "funnel",
-      "at": [0.31, 3.86, 0.583],
-      "shapes": [{ "kind": "box", "center": [0, 0, 0], "size": [0.09, 0.09, 0.09] }],
+      "at": [0.361, 3.95, 0.68],
+      "shapes": [
+        { "kind": "ball", "size": [0.07, 0.07, 0.07] },
+        {
+          "kind": "box",
+          "center": [0.014, 0.052, 0.026],
+          "size": [0.045, 0.06, 0.045],
+          "material": "iron"
+        }
+      ],
       "material": "glow"
     },
     "eye_l2": {
       "parent": "funnel",
-      "at": [0.66, 3.86, 0.023],
-      "shapes": [{ "kind": "box", "center": [0, 0, 0], "size": [0.09, 0.09, 0.09] }],
+      "at": [0.77, 3.95, 0.027],
+      "shapes": [
+        { "kind": "ball", "size": [0.07, 0.07, 0.07] },
+        {
+          "kind": "box",
+          "center": [0.03, 0.052, 0.001],
+          "size": [0.045, 0.06, 0.045],
+          "material": "iron"
+        }
+      ],
       "material": "glow"
     },
     "eye_l3": {
       "parent": "funnel",
-      "at": [0.33, 3.86, -0.572],
-      "shapes": [{ "kind": "box", "center": [0, 0, 0], "size": [0.09, 0.09, 0.09] }],
+      "at": [0.385, 3.95, -0.667],
+      "shapes": [
+        { "kind": "ball", "size": [0.07, 0.07, 0.07] },
+        {
+          "kind": "box",
+          "center": [0.015, 0.052, -0.026],
+          "size": [0.045, 0.06, 0.045],
+          "material": "iron"
+        }
+      ],
       "material": "glow"
     },
     "pipe_base": {

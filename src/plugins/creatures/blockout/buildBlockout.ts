@@ -28,7 +28,7 @@ export function buildBlockout({ name, bones }: Blockout): ModelAsset {
       primitives: buildPrimitives(bone),
     };
   });
-  return { name, nodes, skins: [], clips: new Map() };
+  return { name, nodes, skins: [], clips: new Map(), materials: new Map() };
 }
 
 /** 右侧紧跟着左侧生成，父在前子在后的顺序不变。 */

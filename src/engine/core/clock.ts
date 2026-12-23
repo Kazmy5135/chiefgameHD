@@ -10,6 +10,12 @@ export class Clock {
   alpha = 1;
   private accumulator = 0;
 
+  reset(): void {
+    this.time = 0;
+    this.alpha = 1;
+    this.accumulator = 0;
+  }
+
   /** 返回这一帧要走几步。 */
   advance(elapsed: number): number {
     this.accumulator = Math.min(this.accumulator + elapsed, FIXED_STEP * MAX_STEPS_PER_FRAME);

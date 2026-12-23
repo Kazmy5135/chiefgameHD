@@ -1,0 +1,230 @@
+import type { Mat4 } from 'wgpu-matrix';
+import type { World } from '../ecs/world.ts';
+import type { Gpu } from '../gpu/device.ts';
+import { GpuTimer } from '../gpu/gpuTimer.ts';
+import type { PipelineCache } from '../gpu/pipelineCache.ts';
+import type { ShaderLibrary } from '../gpu/shaderLibrary.ts';
+import { UniformArena } from '../gpu/uniformArena.ts';
+import {
+  HistoryStore,
+  RenderGraph,
+  ResourcePool,
+  usageFor,
+  type GraphServices,
+  type GraphTexture,
+  type HistoryTextures,
+} from '../graph/index.ts';
+import type { Weather } from '../weather/weather.ts';
+import { RENDER_STAGES, type FrameContext, type RenderFeature } from './feature.ts';
+import { FrameUniforms, type FrameState } from './frameUniforms.ts';
+import { selectLods } from './lod.ts';
+import { lookConfig, type Look } from './look.ts';
+import { addDebugView, type DebugViewOptions } from './passes/debugView.ts';
+import { addDepthPyramid } from './passes/depthPyramid.ts';
+import { addFinish } from './passes/finish.ts';
+import { addGBuffer, createDepth, createMotion } from './passes/gbuffer.ts';
+import { addDefaultIndirect, addLighting, addTransparent } from './passes/lighting.ts';
+import { LocalLights } from './passes/localLights.ts';
+import { NeutralInputs } from './passes/neutralInputs.ts';
+import { addSunShadows } from './passes/shadows.ts';
+import { addSkinning } from './passes/skinning.ts';
+import { addTemporal, createTemporalHistory } from './passes/temporal.ts';
+import { ENGINE_QUALITY, type EngineQuality, type QualityTier } from './quality.ts';
+import { SceneRenderer } from './sceneRenderer.ts';
+import type { CameraState } from './view.ts';
+
+/** 渲染一帧需要的输入。 */
+export interface FrameInput {
+  readonly world: World;
+  readonly weather: Weather;
+  readonly camera: CameraState;
+  readonly exposureOffset: number;
+  readonly time: number;
+  readonly dt: number;
+  readonly accumulation: number | undefined;
+}
+
+/** 抖动序列至少这么长；截图累积时每帧都用不同的位置。 */
+const MIN_JITTER_LENGTH = 16;
+
+/** 按阶段组织一帧：引擎自己的 pass 在前，各插件的随后。 */
+export class Renderer {
+  readonly timer: GpuTimer;
+  look: Look = lookConfig.parse({});
+  /** 调试面板正在看的中间纹理。 */
+  debugView: DebugViewOptions | undefined;
+  /** 上一帧的纹理名单，供调试面板列出。 */
+  textureNames: readonly string[] = [];
+  private readonly gpu: Gpu;
+  private readonly context: GPUCanvasContext;
+  private readonly tier: QualityTier;
+  private readonly quality: EngineQuality;
+  private readonly services: GraphServices;
+  private readonly frames: FrameUniforms;
+  private readonly scene: SceneRenderer;
+  private readonly neutral: NeutralInputs;
+  private readonly features: RenderFeature[] = [];
+  private readonly localLights: LocalLights;
+  private frameIndex = 0;
+  private previousViewProjection: Mat4 | undefined;
+
+  constructor(
+    gpu: Gpu,
+    shaders: ShaderLibrary,
+    pipelines: PipelineCache,
+    context: GPUCanvasContext,
+    tier: QualityTier,
+  ) {
+    const { device } = gpu;
+    this.gpu = gpu;
+    this.context = context;
+    this.tier = tier;
+    this.quality = ENGINE_QUALITY[tier];
+    this.timer = new GpuTimer(device);
+    this.services = {
+      device,
+      shaders,
+      pipelines,
+      timer: this.timer,
+      pool: new ResourcePool(device),
+      history: new HistoryStore(device, ({ format, dimension }) => usageFor(format, dimension)),
+      uniforms: new UniformArena(device),
+    };
+    this.frames = new FrameUniforms(device, shaders, pipelines, this.services.uniforms);
+    this.scene = new SceneRenderer(device, this.quality.shadowSamples);
+    this.neutral = new NeutralInputs(device);
+    this.localLights = new LocalLights(device, shaders, this.quality);
+  }
+
+  addFeature(feature: RenderFeature): void {
+    this.features.push(feature);
+  }
+
+  /** 切镜头、跳时刻后调用，时域效果从头开始；帧号归零，截图才能重现。 */
+  resetHistory(): void {
+    this.services.history.invalidate();
+    this.previousViewProjection = undefined;
+    this.frameIndex = 0;
+  }
+
+  /** 换场景：各模块的跨帧状态也回到初始。 */
+  resetScene(): void {
+    this.scene.reset();
+    for (const feature of this.features) feature.reset?.();
+    this.resetHistory();
+  }
+
+  render(input: FrameInput): void {
+    const { device } = this.gpu;
+    const canvas = this.context.getCurrentTexture();
+    const width = Math.max(1, Math.round(canvas.width * this.quality.renderScale));
+    const height = Math.max(1, Math.round(canvas.height * this.quality.renderScale));
+    const state = this.frameState(input, width, height);
+    const view = this.frames.createView(input.camera, state, {
+      jitter: jitterAt(this.frameIndex, Math.max(MIN_JITTER_LENGTH, this.quality.accumulatedFrames)),
+      previousViewProjection: this.previousViewProjection,
+    });
+    const graph = new RenderGraph(this.services, view.frameGroup, width, height);
+    const output = graph.external('output', canvas);
+    const history = createTemporalHistory(graph);
+    const frame: FrameContext = {
+      device,
+      view,
+      world: input.world,
+      weather: input.weather,
+      tier: this.tier,
+      time: input.time,
+      dt: input.dt,
+      frameIndex: this.frameIndex,
+      accumulation: input.accumulation,
+      // lighting 之前 hdr 是上一帧的内容
+      targets: { depth: createDepth(graph), motion: createMotion(graph), hdr: history.previous },
+      scene: this.scene,
+      createView: (camera, size) => this.frames.createView(camera, { ...state, ...size }),
+      clusterLights: (target, other) => this.localLights.cluster(target, other),
+    };
+
+    selectLods(input.world, {
+      camera: input.camera,
+      height,
+      maxPixelError: this.quality.lodPixelError,
+      isCut: this.previousViewProjection === undefined,
+    });
+    this.scene.prepare(input.world);
+    this.neutral.share(graph, input.weather.state);
+    graph.shared.previousHdr = history.previous;
+    this.recordStages(graph, frame, this.engineStages(output, history));
+    if (this.debugView) addDebugView(graph, output, this.debugView);
+    this.submit(graph);
+
+    this.textureNames = graph.textureNames;
+    this.previousViewProjection = view.viewProjection;
+    this.frameIndex++;
+  }
+
+  private recordStages(graph: RenderGraph, frame: FrameContext, engine: RenderFeature['stages']): void {
+    for (const stage of RENDER_STAGES) {
+      engine[stage]?.(graph, frame);
+      for (const feature of this.features) feature.stages[stage]?.(graph, frame);
+    }
+  }
+
+  private engineStages(output: GraphTexture, history: HistoryTextures): RenderFeature['stages'] {
+    const { quality } = this;
+    return {
+      simulate: (graph, frame) => addSkinning(graph, frame, this.scene.primitives),
+      shadows: (graph, frame) => {
+        addSunShadows(graph, frame, quality.sunShadowSize);
+        this.localLights.addPasses(graph, frame);
+      },
+      geometry: addGBuffer,
+      surface: addDepthPyramid,
+      indirect: addDefaultIndirect,
+      lighting: (graph, frame) => addLighting(graph, frame, quality.shadowSamples),
+      transparent: addTransparent,
+      post: (graph, frame) => {
+        addTemporal(graph, frame, history);
+        addFinish(graph, frame, this.look, output);
+      },
+    };
+  }
+
+  private submit(graph: RenderGraph): void {
+    const { device } = this.gpu;
+    const { uniforms, pool, history } = this.services;
+    const encoder = device.createCommandEncoder({ label: 'frame' });
+    graph.execute(encoder);
+    const collectTimings = this.timer.resolve(encoder);
+    this.scene.flush();
+    uniforms.flush();
+    device.queue.submit([encoder.finish()]);
+    collectTimings();
+    pool.endFrame();
+    history.endFrame();
+  }
+
+  private frameState(
+    { weather, exposureOffset, time, dt }: FrameInput,
+    width: number,
+    height: number,
+  ): FrameState {
+    // EV100 的定义：亮度 1.2 × 2^EV 对应中间调上限
+    const exposure = 1 / (1.2 * 2 ** (weather.state.exposure - exposureOffset));
+    return { width, height, time, dt, exposure, frameIndex: this.frameIndex, weather: weather.state };
+  }
+}
+
+/** Halton(2, 3) 序列，范围 ±0.5 像素。 */
+function jitterAt(frameIndex: number, length: number): [number, number] {
+  const index = (frameIndex % length) + 1;
+  return [halton(index, 2) - 0.5, halton(index, 3) - 0.5];
+}
+
+function halton(index: number, base: number): number {
+  let [result, fraction] = [0, 1];
+  for (let i = index; i > 0; i = Math.floor(i / base)) {
+    fraction /= base;
+    result += fraction * (i % base);
+  }
+  return result;
+}

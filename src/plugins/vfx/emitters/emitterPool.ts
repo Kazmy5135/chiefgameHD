@@ -1,0 +1,218 @@
+import { Emitter, WorldMatrix, type Entity, type Weather, type WeatherState, type World } from '#engine';
+import type { EffectLayer, EffectLibrary } from '../effects/effectLibrary.ts';
+import type { AppearanceKind } from '../effects/schema.ts';
+import { BLOCK_SIZE, BlockAllocator } from './blockAllocator.ts';
+import { EmissionClock, peakPopulation } from './emissionClock.ts';
+import { blockLayout, emitterLayout } from './emitterRecord.ts';
+import { Replay } from './components.ts';
+import { positionOf } from './position.ts';
+import type { SimulationStep } from './simulationPlan.ts';
+
+const MAX_WARMUP = 8;
+
+/** 一个实体上的一层特效。 */
+interface Instance {
+  readonly layer: EffectLayer;
+  readonly seed: number;
+  readonly clock: EmissionClock;
+  readonly blocks: readonly number[];
+  matrix: ArrayLike<number>;
+  /** 这一帧里喷口从 origin 走到 matrix 的位置。 */
+  origin: readonly number[];
+  velocity: readonly number[];
+  rate: number;
+  isActive: boolean;
+  /** 停喷之后过了多少秒；实体没了以后，等最后一个粒子消散再收回槽位。 */
+  idle: number;
+  isOrphan: boolean;
+}
+
+/** 一帧交给显卡的全部发射器数据。 */
+export interface EmitterFrame {
+  readonly blockCount: number;
+  readonly blocks: ArrayBuffer;
+  /** 各步的发射器状态首尾相接，每步占 emitterStride 字节。 */
+  readonly emitters: ArrayBuffer;
+  readonly emitterStride: number;
+}
+
+/** 把世界里的 Emitter 组件变成显卡上的粒子槽和每步的发射指令。 */
+export class EmitterPool {
+  private readonly library: EffectLibrary;
+  private readonly blockCount: number;
+  private allocator: BlockAllocator;
+  private readonly density: number;
+  private readonly instances = new Map<string, Instance>();
+  private readonly rejected = new Set<string>();
+  /** 上一帧的天气和它的偏移；变了就是换了场景或跳了时刻。 */
+  private timeline: { readonly weather: Weather; readonly offset: number } | undefined;
+
+  /** density：画质档对粒子数量的缩放。 */
+  constructor(library: EffectLibrary, capacity: number, density: number) {
+    this.library = library;
+    this.blockCount = Math.floor(capacity / BLOCK_SIZE);
+    this.allocator = new BlockAllocator(this.blockCount);
+    this.density = density;
+  }
+
+  /** 换场景：全部重来，槽位按同样的次序再分一遍，截图才能重现。 */
+  reset(): void {
+    this.allocator = new BlockAllocator(this.blockCount);
+    this.instances.clear();
+    this.rejected.clear();
+    this.timeline = undefined;
+  }
+
+  has(kind: AppearanceKind): boolean {
+    return [...this.instances.values()].some(({ layer }) => layer.appearance.kind === kind);
+  }
+
+  /** 跟上世界的变化，返回需要预先空跑多少秒：场景刚出现、或天气跳到别的时刻时才大于 0。 */
+  sync(world: World, weather: Weather, dt: number): number {
+    const isFresh = this.timeline?.weather !== weather || this.timeline.offset !== weather.offset;
+    this.timeline = { weather, offset: weather.offset };
+    const seen = new Set<string>();
+    for (const [entity, emitter, matrix] of world.query(Emitter, WorldMatrix)) {
+      this.library.effect(emitter.effect).forEach((layer) => {
+        const key = `${entity}/${layer.name}`;
+        seen.add(key);
+        const known = this.instances.get(key);
+        const instance = known ?? this.create(key, entity, emitter, layer);
+        // 刚出现的实体还没有上一帧
+        const origin = positionOf(known ? matrix.previous : matrix.current);
+        const { every = Infinity } = world.get(entity, Replay) ?? {};
+        if (instance) update(instance, { ...emitter, every }, matrix.current, origin, dt);
+      });
+    }
+    this.retire(seen, dt);
+    return isFresh ? this.warmupTime() : 0;
+  }
+
+  /** 推进每个发射器的时钟，写出这一帧各步的状态。 */
+  advance(steps: readonly SimulationStep[], weather: WeatherState): EmitterFrame {
+    const instances = [...this.instances.values()];
+    const blockCount = instances.reduce((sum, { blocks }) => sum + blocks.length, 0);
+    const blocks = new ArrayBuffer(Math.max(1, blockCount) * blockLayout.stride);
+    let cursor = 0;
+    instances.forEach((instance, emitter) => {
+      instance.blocks.forEach((block, i) => {
+        const record = { emitter, firstSlot: block * BLOCK_SIZE, firstLane: i * BLOCK_SIZE };
+        blockLayout.write(blocks, cursor++ * blockLayout.stride, record);
+      });
+    });
+
+    // 存储缓冲的偏移要按 256 字节对齐
+    const emitterStride = Math.ceil((Math.max(1, instances.length) * emitterLayout.stride) / 256) * 256;
+    const emitters = new ArrayBuffer(Math.max(1, steps.length) * emitterStride);
+    steps.forEach((step, stepIndex) => {
+      instances.forEach((instance, i) => {
+        const offset = stepIndex * emitterStride + i * emitterLayout.stride;
+        const path = step.isWarmup ? [1, 1] : [stepIndex / steps.length, (stepIndex + 1) / steps.length];
+        writeEmitter(emitters, offset, instance, step, weather, path);
+      });
+    });
+    return { blockCount, blocks, emitters, emitterStride };
+  }
+
+  private create(
+    key: string,
+    entity: Entity,
+    { rate }: { rate: number },
+    layer: EffectLayer,
+  ): Instance | undefined {
+    const population = peakPopulation(layer.emission, Math.max(1, rate) * this.density);
+    const blocks = this.allocator.allocate(Math.ceil(population / BLOCK_SIZE));
+    if (!blocks) {
+      if (!this.rejected.has(key)) console.warn(`[vfx] 粒子槽用完了，${layer.name} 这次不播`);
+      this.rejected.add(key);
+      return undefined;
+    }
+    this.rejected.delete(key);
+    const seed = (Math.imul(entity, 0x9e3779b1) ^ Math.imul(layer.index + 1, 0x85ebca6b)) >>> 0;
+    const instance: Instance = {
+      layer,
+      seed,
+      clock: new EmissionClock(layer.emission, seed, this.density),
+      blocks,
+      matrix: [],
+      origin: [0, 0, 0],
+      velocity: [0, 0, 0],
+      rate,
+      isActive: false,
+      idle: 0,
+      isOrphan: false,
+    };
+    this.instances.set(key, instance);
+    return instance;
+  }
+
+  private retire(seen: ReadonlySet<string>, dt: number): void {
+    for (const [key, instance] of this.instances) {
+      if (!seen.has(key)) {
+        instance.isActive = false;
+        instance.isOrphan = true;
+      }
+      instance.idle = instance.isActive ? 0 : instance.idle + dt;
+      if (instance.isOrphan && instance.idle > instance.layer.emission.life[1]) {
+        this.allocator.release(instance.blocks);
+        this.instances.delete(key);
+      }
+    }
+  }
+
+  private warmupTime(): number {
+    const lives = [...this.instances.values()]
+      .filter(({ layer }) => layer.emission.prewarm)
+      .map(({ layer }) => layer.emission.life[1]);
+    return Math.min(Math.max(0, ...lives), MAX_WARMUP);
+  }
+}
+
+function update(
+  instance: Instance,
+  { rate, active, every }: { rate: number; active: boolean; every: number },
+  matrix: ArrayLike<number>,
+  origin: readonly number[],
+  dt: number,
+): void {
+  instance.origin = origin;
+  instance.velocity = positionOf(matrix).map((end, i) => (dt > 0 ? (end - origin[i]) / dt : 0));
+  instance.matrix = matrix;
+  instance.rate = rate;
+  if (active && (!instance.isActive || instance.clock.time >= every)) instance.clock.restart();
+  instance.isActive = active;
+}
+
+/** path：这一步在本帧位移里的起止，0–1；喷口走得快时，粒子才会沿路撒开而不是挤成一堆。 */
+function writeEmitter(
+  target: ArrayBuffer,
+  offset: number,
+  instance: Instance,
+  step: SimulationStep,
+  weather: WeatherState,
+  path: readonly number[],
+): void {
+  const { layer, matrix, clock, isActive, origin } = instance;
+  const isEmitting = isActive && (!step.isWarmup || layer.emission.prewarm);
+  const spawn = isEmitting ? clock.step(step.dt, instance.rate, weather) : { first: 0, count: 0, vigor: 1 };
+  const capacity = instance.blocks.length * BLOCK_SIZE;
+  const end = positionOf(matrix);
+  const [previousPosition, position] = path.map((t) =>
+    origin.map((start, i) => start + (end[i] - start) * t),
+  );
+  emitterLayout.write(target, offset, {
+    axisX: [matrix[0], matrix[1], matrix[2]],
+    axisY: [matrix[4], matrix[5], matrix[6]],
+    axisZ: [matrix[8], matrix[9], matrix[10]],
+    position,
+    previousPosition,
+    velocity: instance.velocity,
+    layer: layer.index,
+    seed: instance.seed,
+    capacity,
+    spawnFirst: spawn.first,
+    spawnCount: Math.min(spawn.count, capacity),
+    vigor: spawn.vigor,
+    isActive: isActive ? 1 : 0,
+  });
+}

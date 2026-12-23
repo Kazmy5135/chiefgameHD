@@ -18,14 +18,14 @@
 - **颜色**：线性 Rec.709 计算。配置里的 `#rrggbb` 是 sRGB，读入时转线性。底色贴图用 `-srgb` 格式，其余贴图是线性。
 - **光的单位**：主光勒克斯（lx），局部灯坎德拉（cd），自发光和天空尼特（nt），曝光 EV100。
 - **预曝光**：凡是写进 HDR 纹理的颜色都已经乘过 `frame.exposure`，数值落在 0 到几十之间，时域滤波才稳。自己写颜色的 shader 必须乘。
-- **确定性**：随机数用 `Random`，天气是时间的纯函数。同一个种子、机位、时刻，截出来的图一样。
+- **确定性**：随机数用 `Random`，天气是时间的纯函数。同一个种子、机位、时刻，截出来的图逐像素一样，`pnpm check` 会验。跨帧状态放组件或 `graph.history`；自己持有的缓冲在 `RenderFeature.reset` 里清。
 
 ## 2. 分层和目录
 
 依赖只能往下指，ESLint 会拦。
 
 ```
-src/app/        入口：组装引擎和插件、读网址参数、截图接口
+src/app/        入口：组装引擎和插件、网页界面、镜头操作、读网址参数、截图接口
 src/plugins/    六个插件，互不引用，只从 #engine 引入
 src/engine/     引擎，不认识任何插件
   core/         时钟（固定步）、随机数
@@ -137,7 +137,14 @@ stages: {
 - **读写关系由着色器推出来**，不用手写。没人用的 pass 不会执行。
 - 三种 pass：`compute`、`fullscreen`、`raster`。边读边写同一张图时先 `graph.copy`。
 - 跨帧纹理用 `graph.history(名字, 描述)`，写 `current`、读 `previous`，`valid` 为假时 `previous` 没有内容。
+- 只比较深度、不写深度的 pass 用 `depth: { target, readOnly: true }`，这时可以同时把同一张图当 `gDepth` 采样。
+- **换视角画场景**：`const view = frame.createView(camera, { width, height })`，尺寸是目标的像素大小。画 `forward` 时灯的格子要跟着换：`bindings: { clusters: frame.clusterLights(graph, view) }`。
+- 只画静物的图不用每帧重画：`frame.scene.staticVersion` 没变就能沿用。出现以后动过一次、或带蒙皮的，都不算静物。
 - pass 名写成「模块.步骤」，如 `water.surface`；同名会合并计时。
+
+### 显存
+
+**单个纹理或缓冲不要超过 32 MB**（1080p 的 rgba16float 是 16 MB）。实测这台机器开着别的程序时，更大的资源会被系统放进内存，读写从 200 GB/s 掉到 3.5 GB/s，一次清空就要几毫秒。要更大的数据就拆成几个资源。截图档不管帧率，可以超。
 
 ### 绑定约定
 
@@ -171,7 +178,7 @@ stages: {
 | `rainShelter` `rainShelterView` | `texture_depth_2d`、uniform | 从雨来的方向看下去的深度，判断某点有没有被屋檐挡住 | water-rain；默认全场露天 |
 | `fogVolume` | `texture_3d<f32>` | rgb 是到该距离为止散射进来的光，a 是透过率 | vfx；默认无雾 |
 
-读这些资源请用配好的函数，不要自己解码：`shadows.wgsl`、`lights.wgsl`、`indirect.wgsl`、`fog.wgsl`、`rain_shelter.wgsl`、`gbuffer.wgsl`。
+读这些资源请用配好的函数，不要自己解码：`shadows.wgsl`、`lights.wgsl`、`incident_light.wgsl`、`indirect.wgsl`、`fog.wgsl`、`rain_shelter.wgsl`、`gbuffer.wgsl`。
 
 ## 6. GBuffer
 
@@ -199,10 +206,11 @@ stages: {
 - WGSL 放在使用它的模块旁边的 `shaders/`，共用的在 `src/engine/shaders/`。路径从 `src/` 算起。
 - 预处理只有 `#include "路径"`、`#if NAME`、`#if !NAME`、`#else`、`#endif`，以及 define 按整词替换。同一文件只展开一次。
 - 每个能单独编译的文件自己 include 用到的东西，不依赖别人先 include。
+- 有入口的文件都会被 `pnpm check` 编译一遍。带 define 的在文件开头写明要编译哪些组合，每行一种：`// check: SHADOW_SAMPLES=4 ALPHA_MASK=true`；不写就按没有 define 编译。
 - 开发时改 WGSL 立即生效；编译出错会在控制台指回源文件行号，画面保留旧的。
 - 相同的数学只写一处：噪声在 `noise.wgsl`，BRDF 在 `brdf.wgsl`，采样序列在 `sampling.wgsl`。要新函数先搜，没有再加到这里。
 
-共用文件：`frame` 每帧参数和坐标变换 · `math` · `noise` · `color` · `sampling` · `brdf` · `gbuffer` 编解码 · `surface` 表面结构 · `lights` · `shadows` · `shading` 给一个表面算全部直接光 · `indirect` · `fog` · `sky` · `rain_shelter` · `fullscreen`。
+共用文件：`frame` 每帧参数和坐标变换 · `math` · `noise` · `color` · `sampling` · `brdf` · `gbuffer` 编解码 · `surface` 表面结构 · `lights` 分簇和遍历 · `shadows` · `shading` 给一个表面算全部直接光 · `incident_light` 任意一点收到的灯光，雾、雨丝、水花用 · `indirect` · `fog` · `sky` · `rain_shelter` · `fullscreen`。
 
 ## 8. 数据驱动
 
@@ -248,7 +256,17 @@ stages: {
 | `Model` | 画一个模型：`gltf` 或 `generator` 二选一，`materials` 按名字替换材质 |
 | `Animator` | 播放和混合模型自带的动画，姿态可被 procedural 阶段的系统改写 |
 | `Light` | `point`、`spot`、`rect`，强度坎德拉，可开阴影、可闪烁 |
-| `Shelter` | 能躲雨的盒子范围，给玩法判断用；画面上的遮雨由 water-rain 的深度图决定 |
+| `Attachment` | 跟着父实体模型里的某根骨头走：`{ "node": "hand_r" }`，写在子实体上，`Transform` 相对那根骨头 |
+| `InstanceParams` | 逐实例的四个材质参数，着色器里是 `input.instanceParams`：过热、瞳孔开合、呼吸光。每个数的含义由材质模型定，系统可以逐帧改 |
+| `Emitter` | 喷特效：`effect` 是 `content/effects/` 下的路径，`active` 开关，`rate` 发射倍数 |
+| `Shelter` | 能躲雨的盒子范围，给玩法判断用，查 `isSheltered(world, position)`；画面上的遮雨由 water-rain 的深度图决定 |
+| `Walkable` | 能站的盒子，斜放就是坡道，查 `findGround(world, position)` 得到高度和法线 |
+
+### 改姿势
+
+`Animator` 可以不写。每帧 animation 阶段先把 `ModelInstance.pose` 恢复成静止姿势，有 `Animator` 的再叠动画；`procedural` 阶段的系统接着改 `pose.translation / rotation / scale`（按节点下标，局部空间），改完引擎算矩阵。节点名在 `asset.nodes`，静止姿势在 `restPose`。整套姿势都自己算的怪物就不挂 `Animator`。
+
+运行中造实体用 `context.spawn(config, parent)`，写法和场景配置一样；销毁用 `context.despawn(entity)`，子实体一起走。
 
 ### 天气
 
@@ -273,15 +291,37 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 }
 ```
 
-登记：`materialModels.register('painted_iron', { shader, params, textures })`。之后任何 JSON 都能用它：`{ "model": "painted_iron", "params": { "roughness": 0.6 } }`。
+登记：`materialModels.register('painted_iron', { shader, params, textures: { baseColorMap: { fallback: 'white', srgb: true } } })`。之后任何 JSON 都能用它：`{ "model": "painted_iron", "params": { "roughness": 0.6 } }`。
 
 每个材质配置都可以写 `average`（平均底色、自发光），光追命中时用它，不跑完整材质。
 
+程序化凹凸用 `noise.wgsl` 的 `fbmWithSlope` 直接得到高度的导数，交给 `applyHeightGradient` 或 `applyHeightGradientUv`。对高度取 `dpdx` 会让斜纹碎成点阵。
+
+`SurfaceInput` 里除了世界空间的位置和法线，还有 `localPosition` `localNormal`（静止姿势，骨骼动了也不变）、`localUp`（正上方在物体空间的方向）、`color`（没烘顶点色时全白）、`atlasUv`、`seed`、`isMoving`、`instanceParams`，见 `surface.wgsl`。
+
+半透明写 `"alphaMode": "blend"`。贴图写 `public/assets/` 下带扩展名的路径，如 `"materials/cast_iron.png"`；没写的用模型登记的 `fallback`。
+
 表面算完后统一经过 `applyWeather` 钩子变湿，材质作者不用管雨。
+
+### 烘焙贴图
+
+模型只烘形体带来的信息，颜色、锈、磨亮由材质现算。
+
+| 数据 | 放在 GLB 哪里 | 着色器里 |
+| :-- | :-- | :-- |
+| 图集 UV（不重叠，0–1） | `TEXCOORD_1` | `input.atlasUv` |
+| 大形起伏的切线空间法线 | `normalTexture`，`texCoord: 1` | `bakedNormalMap` |
+| 四个遮罩，含义同顶点色 | `occlusionTexture`，`texCoord: 1` | `bakedMaskMap` |
+
+- 材质槽直接叫材质库的名字：`materials/iron_cast`。同一种材质用几套图集时后面加 `#图集名`，如 `materials/iron_cast#shell`。场景里的 `materials` 映射优先于它，换了材质烘焙照样生效。
+- 材质模型登记 `bakedNormalMap`、`bakedMaskMap` 两个贴图槽，就表示支持；模型带了图时引擎打开 define `BAKED`，把图填进去。
+- 两张图都存线性 PNG，要么都给，要么都不给。
 
 ## 10. 六个插口
 
 每个插件目录里有 README，写着接口、示例和先做什么。`setup(context)` 里登记，之后引擎来调。
+
+分支 `example/plugin-slots` 上六个插口各有一个能跑的最小实现（遮蔽、水面、挡雨、雾、怪物系统、程序化模型），拿来看怎么接，效果不作数：`git diff origin/main...origin/example/plugin-slots -- src`。
 
 | 插件 | 目录 | 通过什么接入 | 交出什么 |
 | :-- | :-- | :-- | :-- |
@@ -295,18 +335,44 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 **交界处怎么定**
 
 - 雨丝、水花、檐口滴水归 water-rain；蒸汽、烟、火星、墨归 vfx。
-- 怪物身上的特效：creatures 只给挂了 `Emitter` 组件的骨骼实体发开关，长什么样由 vfx 的 `content/effects/` 定。
+- 怪物身上的特效：creatures 在骨头上挂一个带 `Attachment` 和 `Emitter` 的子实体，只管开关，长什么样由 vfx 的 `content/effects/` 定。
 - 湿润怎么改变表面归 water-rain，干的时候长什么样归 materials。
 - 怪物的模型和骨骼归 creatures，材质用 materials 的。
 - 引擎接口不够用：先在自己插件里绕过，同时告诉引擎的人要什么；不要直接改 `src/engine/`。确实是引擎的错，单独开分支修。
 
 ## 11. 资产
 
-- 模型用 GLB，贴图优先 KTX2（BC7 / BC5），临时可用 PNG、WebP。放 `public/assets/<类别>/`，**一律走 Git LFS**（`.gitattributes` 已配）。
-- 单个文件不超过 20 MB，单张贴图不超过 2048。角色一套不超过 40 MB。
+- 模型用 GLB，可用 meshopt 压缩，放 `public/assets/<类别>/`，**一律走 Git LFS**（`.gitattributes` 已配）。
+- **贴图压成 KTX2**，显存是 PNG 的四分之一，读得也快：`pnpm textures --kind color hull.png`（底色、自发光 → BC7 sRGB；`data` 粗糙度等 → BC7；`normal` → BC5），GLB 直接 `pnpm textures crab.glb`，内嵌贴图原地换掉。种类压错了加载时会报错。
+  四个通道互不相关的平铺遮罩压了会糊，1024 以内的留 PNG。压缩过的只提交 KTX2，原图不进仓库。
+- **贴图总量有预算**：high 档 1024 MB，`pnpm check` 超了就失败；调试面板和 `pnpm measure` 看现在用了多少、最大的是哪几张。大致分法：建筑和道具 500，怪物 350（一只 40），共用材质 100，特效 50。
+- 单个文件不超过 20 MB，Boss 整套放宽到 30 MB；单张贴图不超过 2048。角色一套不超过 40 MB，Boss 48 MB。
 - 能用参数生成的就写生成器，不存网格。
 - 只提交有权使用的资产，来源写进同目录的 `SOURCES.md`。
+- **没定稿的模型不进仓库**：LFS 历史删不掉，每推一次都占一份。先放 `public/assets/models/_local/`，配 `_` 开头的场景和机位（`content/scenes/_crab.json`）看效果，这些都不会被 git 收进去。
 - 效果图不进仓库，用环境变量 `CHIEFGAME_CONCEPT_DIR` 指过去。
+
+### 导入模型
+
+`pnpm import-model <GLB 或所在目录>`，不管模型是用什么软件做的。各级合成一个 GLB，贴图压成 KTX2，网格无损压缩，默认写到 `models/_local/`；定稿加 `--final` 写到 `models/`。
+
+| 文件 | 要不要 | 说明 |
+| :-- | :-- | :-- |
+| `<名>.glb` | 必须 | 最细一级，带骨架和动画 |
+| `<名>.lod1.glb` … | 可选 | 更粗的几级，网格节点和最细一级同名。没有就自动减面 |
+| `<名>.lods.json` | 自己出低级别时必须 | `{ "errors": [0.004, 0.012, 0.03] }`，各级和最细一级最多差几米。也可以用 `--errors` |
+| `<名>_<图集>_normal.png`、`_mask.png` | GLB 里没嵌时 | 图集名就是材质名 `#` 后面那段；只有一套时写 `<名>_normal.png` |
+| `<名>.rig.json` | 可选 | 骨架说明，原样抄过去 |
+
+对 GLB 的要求：1 单位是 1 米，+Y 向上，+Z 是正前；材质名和贴图见「烘焙贴图」；`TEXCOORD_0` 也是 1 单位 1 米；动画用线性采样；网格节点不重名。
+
+### 模型分级
+
+- 换级看的是**画面上差几个像素**，不是距离：这一级的偏差投到画面上不到 `lodPixelError` 像素就用它。`lodPixelError` 按画质档定，high 档 1，见 `quality.ts`。所以不用给每件模型调切换距离，偏差写准就行。
+- 每个带网格的节点各选各的，大建筑近处一件用细的、远处的用粗的。阴影和主画面用同一级。
+- 光追和碰撞始终用最细一级（光追自己会再简化）。
+- 文件里的写法：低级别是同名节点的子节点，`extras.lod` 写 `{ level, error }`。没有网格表示到这一级就不画。`import-model` 会写好，不用手写。
+- 几个节点用同一个网格时只上传一份，还会合成一次绘制。重复的件请共用网格。
 
 ## 12. 检查和截图
 
@@ -315,8 +381,17 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 | `pnpm dev` | 开发，改代码、配置、WGSL 即时生效 |
 | `pnpm check` | 类型、lint、单元测试、显卡检查，并行跑，一分钟左右 |
 | `pnpm check:gpu` | 用真显卡编译全部着色器变体，渲染测试场景，打印适配器名；是软件渲染就失败 |
-| `pnpm shot --scene test_bench --shot hero --weather 60 --quality capture` | 截图到 `output/` |
-| `pnpm compare --shot output/a.png --concept b.jpg` | 并排、叠加、差异图和数值 |
+| `pnpm shot --scene scald_blockout --shot 01_dry --weather 18 --quality capture` | 截图到 `output/`。省略 `--shot` 截全部机位，省略 `--weather` 用机位自己的时刻；另有 `--seed`、`--size` |
+| `pnpm measure --scene scald_blockout --shot 01_dry` | 逐 pass 的显卡毫秒数，和占显存最多的贴图；`--only gi.` 只看某个模块 |
+| `pnpm import-model ../chief-assets/out/kettle_crab` | 导入模型，见第 11 节 |
+| `pnpm textures --kind color a.png` · `pnpm textures b.glb` | 把贴图压成 KTX2，见第 11 节 |
+| `pnpm compare --scene scald_blockout --shot 01_dry` | 和效果图比：并排、轮廓叠加、色差热图，再按取样点逐点报色差 |
+| `pnpm compare --image a.png --concept b.png` | 任意两张图比 |
+| `pnpm review` | 正式场景五个机位截完比完，出一张总表，说清比上次好了还是坏了；用法见 `src/plugins/world/README.md` |
+| `pnpm check:ui` | 像人一样打开网页用一遍：载入、换机位、停天气、下地走；`--built` 跑成品。截图在 `output/ui/` |
+| `pnpm import-layout` | 灰模脚本 → 机位、场景、GLB |
+
+平时调效果用 `--quality high`，一张不到两秒；`capture` 档累积 128 帧，出最终图用。`review`、`compare` 和 `import-layout` 要先设 `CHIEFGAME_CONCEPT_DIR`。
 
 这台机器大家共用，**同一时间只允许一个跑 WebGPU 的浏览器**。工具会自己排队（系统临时目录里的锁），不要绕过它自己起浏览器。
 

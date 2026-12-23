@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import type { z } from 'zod';
+import { World } from '../src/engine/ecs/world.ts';
+import { lookConfig } from '../src/engine/render/look.ts';
+import { materialConfig } from '../src/engine/render/materials/materialConfig.ts';
+import { Model, Parent, SCENE_COMPONENTS, Transform } from '../src/engine/scene/components.ts';
+import { EntityFactory } from '../src/engine/scene/entityFactory.ts';
+import { camerasConfig, entityConfig, sceneConfig } from '../src/engine/scene/sceneConfig.ts';
+import { weatherCycleSchema } from '../src/engine/weather/weather.ts';
+import { readContent } from '../tools/lib/content.ts';
+
+const content = readContent();
+const SCHEMAS: Record<string, z.ZodType> = {
+  'scenes/': sceneConfig,
+  'prefabs/': entityConfig,
+  'cameras/': camerasConfig,
+  'materials/': materialConfig,
+  'looks/': lookConfig,
+  'weather/': weatherCycleSchema,
+};
+
+describe('content/', () => {
+  for (const [directory, schema] of Object.entries(SCHEMAS)) {
+    it.each(content.list(directory))('%s 符合格式', (file) => {
+      expect(() => content.load(file, schema)).not.toThrow();
+    });
+  }
+
+  it.each(content.list('scenes/'))('%s 引用的配置都存在', (file) => {
+    const scene = content.load(file, sceneConfig);
+    content.load(scene.weather, weatherCycleSchema);
+    content.load(scene.look, lookConfig);
+    const cameras = content.load(scene.cameras, camerasConfig);
+    expect(Object.keys(cameras.shots)).toContain(cameras.default);
+  });
+});
+
+describe('EntityFactory', () => {
+  const createFactory = (): { world: World; factory: EntityFactory } => {
+    const world = new World();
+    const factory = new EntityFactory(world, content);
+    for (const component of SCENE_COMPONENTS) factory.registerComponent(component);
+    return { world, factory };
+  };
+
+  it('展开预制体，外层组件优先，子实体挂在父实体下', () => {
+    const { world, factory } = createFactory();
+    const lamp = factory.spawn({
+      prefab: 'prefabs/oil_lamp',
+      components: { Transform: { position: [1, 2, 3] } },
+      children: [],
+    });
+    expect([...world.require(lamp, Transform).position]).toEqual([1, 2, 3]);
+    const children = [...world.query(Parent)].filter(([, parent]) => parent === lamp);
+    expect(children.length).toBeGreaterThan(0);
+  });
+
+  it('写错组件名或字段时说清是哪个实体', () => {
+    const { factory } = createFactory();
+    const spawn = (components: Record<string, Record<string, unknown>>) => () =>
+      factory.spawn({ name: '灯', components, children: [] });
+    expect(spawn({ Lihgt: {} })).toThrow('灯：没有组件 Lihgt');
+    expect(spawn({ [Model.name]: { gltf: 'a.glb', generator: 'box' } })).toThrow('灯 的 Model 有问题');
+  });
+});

@@ -2,6 +2,7 @@ import type { Random } from '#engine';
 import { z } from 'zod';
 import type { Limbs } from '../combat/limbs.ts';
 import { horizontalDistance, quat, type Vec3, vec3 } from '../math/vector.ts';
+import { Grasp } from '../modules/grasp.ts';
 import { nearestHold } from '../modules/hand.ts';
 import { Spine } from '../modules/spine.ts';
 import { SpringChain } from '../modules/springChain.ts';
@@ -40,7 +41,7 @@ export interface AppendageStep {
 /** 伸直了也够不着的抓点不去抓，按腕长的比例。 */
 const GRASP_RANGE = 0.96;
 
-/** 身上所有链条一样的东西：被动的尾巴、触腕、管身、吊着身体的链子。 */
+/** 身上靠位置而不是角度定形状的东西：被动的尾巴、触腕、管身、吊着身体的链子、抓东西的手。 */
 export class Appendages {
   readonly tentacles: ReadonlyMap<string, Tentacle>;
   readonly spine: Spine | undefined;
@@ -48,6 +49,7 @@ export class Appendages {
   readonly severed = new Map<string, SeveredLimb>();
   private readonly definition: CreatureDefinition;
   private readonly chains: readonly { readonly chain: SpringChain; readonly reach: number | undefined }[];
+  private readonly grasps: readonly Grasp[];
   private bases: Readonly<Record<string, Vec3[]>> = {};
   /** 掉头之后，写给一头的通道换到另一头：第 i 个通道的目标从哪一个取。 */
   readonly swapped: readonly number[];
@@ -66,6 +68,7 @@ export class Appendages {
       chain: new SpringChain(rig.skeleton, chain),
       reach: chain.reach === undefined ? undefined : rig.channels.indexOf(chain.reach),
     }));
+    this.grasps = [...rig.grasps.values()].map((grasp) => new Grasp(rig, grasp));
     this.swapped = rig.channels.names.map((name) =>
       rig.channels.indexOf(this.spine?.counterpart(name) ?? name),
     );
@@ -153,6 +156,8 @@ export class Appendages {
     for (const limb of this.severed.values()) limb.update(pose, step.world, dt);
     this.settled = true;
     pose.updateWorld();
+    for (const grasp of this.grasps) grasp.solve(pose, values);
+    if (this.grasps.length > 0) pose.updateWorld();
   }
 
   /** 从断口分开：根上留着的一截照旧动，掉下来的归自己。 */
@@ -167,6 +172,11 @@ export class Appendages {
   /** 卷着人的那条腕把人放在卷的正中，不是放在骨头上。 */
   graspCenter(bone: number): Readonly<Vec3> | undefined {
     return this.ownerOf(bone)?.graspCenter;
+  }
+
+  /** 手心离抓点最远差多少米；没在抓就是 0。 */
+  get graspError(): number {
+    return Math.max(0, ...this.grasps.map(({ error }) => error));
   }
 
   /** 全部还能动的节点链，测试和调试用。 */

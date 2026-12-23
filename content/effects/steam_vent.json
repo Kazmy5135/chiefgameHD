@@ -1,0 +1,61 @@
+{
+  "layers": [
+    {
+      "name": "jet",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.05
+        },
+        "rate": 110,
+        "life": [1.5, 3.2],
+        "speed": [6.5, 9.5],
+        "spread": 9,
+        "gust": {
+          "amount": 0.25,
+          "period": 0.9
+        },
+        "weather": {
+          "channel": "steam",
+          "influence": 0.5
+        }
+      },
+      "motion": "effects/motions/steam_jet",
+      "appearance": "effects/appearances/steam_dense"
+    },
+    {
+      "name": "wisps",
+      "emission": {
+        "shape": {
+          "type": "sphere",
+          "radius": 0.12
+        },
+        "rate": 22,
+        "life": [2, 4],
+        "speed": [1.5, 4],
+        "spread": 22,
+        "gust": {
+          "amount": 0.6,
+          "period": 1.1
+        },
+        "weather": {
+          "channel": "steam",
+          "influence": 0.5
+        }
+      },
+      "motion": "effects/motions/steam_rise",
+      "appearance": "effects/appearances/steam_thin"
+    },
+    {
+      "name": "heat",
+      "emission": {
+        "rate": 7,
+        "life": [0.6, 1.1],
+        "speed": [2, 4],
+        "spread": 10
+      },
+      "motion": "effects/motions/heat",
+      "appearance": "effects/appearances/heat"
+    }
+  ]
+}

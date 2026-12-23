@@ -1,0 +1,21 @@
+{
+  "kind": "smoke",
+  "size": [2.2, 3.8],
+  "flipbook": "effects/flipbooks/steam_puff",
+  "color": [0.97, 0.98, 1.0],
+  "density": 0.32,
+  "sizeOverLife": [
+    [0, 0.4],
+    [0.25, 0.85],
+    [1, 2.5]
+  ],
+  "opacityOverLife": [
+    [0, 0],
+    [0.06, 1],
+    [0.3, 0.6],
+    [0.6, 0.22],
+    [1, 0]
+  ],
+  "erosion": 0.35,
+  "anisotropy": 0.6
+}

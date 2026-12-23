@@ -1,0 +1,30 @@
+{
+  "model": "mineral",
+  "params": {
+    "baseColor": "#1C1A19",
+    "roughness": 0.72,
+    "patchColor": "#2E2A27",
+    "patchAmount": 0.35,
+    "pieceRange": 0,
+    "reliefTile": 0.5,
+    "reliefStrength": 0.35,
+    "cavityDepth": 0.6,
+    "grungeTile": 0.5,
+    "toneRange": 0.5,
+    "roughnessRange": 0.3,
+    "wearColor": "#4A4540",
+    "wearRoughness": 0.6,
+    "wearAmount": 0.6,
+    "grimeAmount": 0.4,
+    "dustColor": "#5E564C",
+    "dustAmount": 0.2
+  },
+  "textures": {
+    "reliefMap": "materials/stone.png",
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
+  },
+  "average": {
+    "albedo": "#282522"
+  }
+}
