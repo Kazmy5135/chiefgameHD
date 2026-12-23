@@ -31,3 +31,14 @@ fn scatteredLight(position: vec3f, viewDirection: vec3f, lampShare: f32) -> vec3
   }
   return ambient + direct * lampShare * frame.exposure;
 }
+
+/**
+ * 方片整片一个亮度时用：一个三角形的 flat 值取自它的头一个顶点，四个角的三角带只用到前两个，
+ * 后两个不必算。
+ */
+fn spriteLight(vertex: u32, position: vec3f, viewDirection: vec3f, lampShare: f32) -> vec3f {
+  if (vertex > 1u) {
+    return vec3f(0.0);
+  }
+  return scatteredLight(position, viewDirection, lampShare);
+}

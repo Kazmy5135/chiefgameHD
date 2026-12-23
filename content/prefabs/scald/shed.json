@@ -21,21 +21,22 @@
       "name": "back_mouth",
       "components": {
         "Transform": { "position": [2.433, 0.95, -2.013], "rotation": [-90, 0, 0] },
-        "Slot": { "kind": "pipe_mouth" }
+        "Slot": { "kind": "pipe_mouth" },
+        "SlotRail": { "travel": 0 }
       }
     },
     {
       "name": "beam_hook_left",
       "components": {
-        "Transform": { "position": [-1.142, 4.4, -1.883] },
+        "Transform": { "position": [-0.6, 4.04, -0.8] },
         "Slot": { "kind": "lamp_hook", "facing": "down" },
-        "SlotRail": { "travel": 0.8 }
+        "SlotRail": { "travel": 0.5 }
       }
     },
     {
       "name": "beam_hook_right",
       "components": {
-        "Transform": { "position": [1.228, 4.4, -1.924] },
+        "Transform": { "position": [1.228, 4.04, -0.8] },
         "Slot": { "kind": "lamp_hook", "facing": "down" },
         "SlotRail": { "travel": 0.8 }
       }

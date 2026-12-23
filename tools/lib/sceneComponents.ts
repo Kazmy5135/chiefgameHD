@@ -2,6 +2,7 @@ import { FogBank } from '../../src/plugins/vfx/emitters/components.ts';
 import { Footing } from '../../src/plugins/vfx/emitters/footing.ts';
 import {
   BoilSpot,
+  Rain,
   Seep,
   SunGleam,
   WaterBody,
@@ -16,6 +17,7 @@ export const SCENERY_COMPONENTS = [
   FogBank,
   Footing,
   PlayerStart,
+  Rain,
   Seep,
   SunGleam,
   WaterBody,

@@ -277,7 +277,7 @@ stages: {
 | `Emitter` | 喷特效：`effect` 是 `content/effects/` 下的路径，`active` 开关，`rate` 发射倍数 |
 | `Shelter` | 能躲雨的盒子范围，给玩法判断用，查 `isSheltered(world, position)`；画面上的遮雨由 water-rain 的深度图决定 |
 | `Walkable` | 能站的盒子，斜放就是坡道，查 `findGround(world, position)` 得到高度、法线和踩着的实体；默认能跨上 0.65 米 |
-| `Solid` | 走不进去的盒子：柱子、墙、木桶，查 `isSolid(world, position)` |
+| `Solid` | 走不进去的盒子：柱子、墙、木桶，查 `isSolid(world, position)`。立着的大件漏了会被 `tests/sceneSolids.test.ts` 报出来 |
 | `Slot` | 怪物能待的位置：钉眼、管口、挂灯的梁；一处，或绕实体 +Y 的一圈（第一处在 +X，往 +Z 数，`skip` 跳过用不了的） |
 
 ### 出错时

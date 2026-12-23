@@ -27,7 +27,17 @@ fn depthBehind(point: vec3f) -> f32 {
   return distance(point, frame.cameraPosition) - distance(scene, frame.cameraPosition);
 }
 
-fn traceReflection(position: vec3f, direction: vec3f, level: f32) -> Reflection {
+/** 和平面反射同一个写法；这里每个方向都从头走，没有可以共用的。 */
+struct ReflectionStart {
+  position: vec3f,
+}
+
+fn beginReflection(position: vec3f) -> ReflectionStart {
+  return ReflectionStart(position);
+}
+
+fn traceReflection(start: ReflectionStart, direction: vec3f, level: f32) -> Reflection {
+  let position = start.position;
   var previous = 0.0;
   for (var i = 1; i <= STEPS; i++) {
     let ratio = f32(i) / f32(STEPS);

@@ -4,6 +4,14 @@
   "motions": "creatures/rain_catcher/motions",
   "behavior": "creatures/rain_catcher/behavior",
   "radius": 0.7,
+  "feelers": [
+    { "bone": "rim", "radius": 0.1 },
+    { "bone": "arm_base", "radius": 0.1 },
+    { "bone": "arm_upper", "radius": 0.1 },
+    { "bone": "arm_fore", "radius": 0.1 },
+    { "bone": "arm_palm", "radius": 0.15 },
+    { "bone": "funnel", "radius": 0.2 }
+  ],
   "move": { "acceleration": 2.6, "braking": 3, "turnRate": 85, "turnAcceleration": 150 },
   "gait": {
     "topSpeed": 2.8,

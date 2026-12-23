@@ -12,6 +12,10 @@
         "Transform": { "position": [1.2, 0, 0.8] },
         "BoilSpot": { "radius": 0.6, "strength": 0.35 }
       }
+    },
+    {
+      "name": "body",
+      "components": { "Transform": { "position": [1.15, 1.1, 0] }, "Solid": { "size": [3, 3.8, 0.8] } }
     }
   ]
 }

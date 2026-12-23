@@ -53,6 +53,12 @@ const WATER: readonly EntityConfig[] = [
   },
 ];
 
+const RAIN: EntityConfig = {
+  name: 'rain',
+  components: { Rain: { profile: 'rain/black_rain' } },
+  children: [],
+};
+
 /** 灰模为了看得见，把水下路画在水面上；照 DESIGN 沉到 y = -0.12。 */
 const SUNKEN: Readonly<Record<string, number>> = { fords: -0.15 };
 
@@ -82,7 +88,7 @@ await writeJson('content/scenes/scald_blockout.json', {
   look: 'looks/amber_and_ash',
   cameras: 'cameras/scald_eaves',
   levels: { water: 0, lowestGround: -0.6 },
-  entities: [...WATER, ...parts.map(toEntity)],
+  entities: [...WATER, ...parts.map(toEntity), RAIN],
 });
 console.log(`${parts.length} 个部件，${models.size} 个模型`);
 

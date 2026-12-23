@@ -2,7 +2,7 @@ import type { Random } from '#engine';
 import type { Ground } from '../creature/ground.ts';
 import { SmoothNoise } from '../dynamics/noise.ts';
 import { Limb } from '../ik/limb.ts';
-import { follow, lerp } from '../math/scalar.ts';
+import { follow, lerp, moveTowards } from '../math/scalar.ts';
 import { FORWARD, rotate, unrotate, type Vec3, vec3 } from '../math/vector.ts';
 import type { Pose } from '../rig/pose.ts';
 import type { Rig } from '../rig/rig.ts';
@@ -21,6 +21,8 @@ interface Leg {
   readonly hanging: Vec3;
   /** 上一步脚实际在哪，世界坐标。 */
   readonly reached: Vec3;
+  /** 悬着的脚从台面上往腿根收了几成。 */
+  drawnIn: number;
   readonly bodyBone: number;
   readonly carrier: Carrier | undefined;
 }
@@ -49,8 +51,14 @@ const GIVE = 0.06;
 /** 腿根至少比台面高这么多，悬着的脚才摊得上去，米；不然往腿根收几成。 */
 const OVERHANG = 0.3;
 const INWARD = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9] as const;
+/** 收得多快，每秒几成：先贴着台面滑到边，再落下去，不是一下闪过台角。 */
+const DRAW_RATE = 6;
 /** 再低也留着伸得出去这么远，占全长的比例。 */
 const LOW_REACH = 0.6;
+/** 离腿根正下方不到腿长的几成，就算在正下方。 */
+const BENEATH = 0.4;
+/** 腿最多伸到全长的几成；再直，膝盖就锁死了，解会乱跳。 */
+const STRETCH = 0.985;
 /** 差到这么多还够不着，就松脚重新踩，米。 */
 const LET_GO = 0.012;
 
@@ -104,6 +112,7 @@ export class Legs {
         },
         hanging: [...limb.restFoot],
         reached: [...limb.restFoot],
+        drawnIn: 0,
         bodyBone: skeleton.parents[limb.swivelBone],
       };
     });
@@ -233,11 +242,21 @@ export class Legs {
     const heightAt = ([x, y, z]: Readonly<Vec3>): number =>
       ground.project([x, Math.max(y, pose.originPosition[1]), z]).position[1];
     const root = pose.worldPosition[limb.swivelBone];
-    const drawn = drawIn(leg.foot.position, root, heightAt);
-    const floor = heightAt(leg.foot.position);
-    if (drawn) leg.foot.position[1] = Math.max(leg.foot.position[1], floor);
-    else if (pose.worldPosition[bodyBone][1] > floor) {
-      splay(leg.foot.position, root, limb.length * SPLAY, floor);
+    leg.drawnIn = moveTowards(leg.drawnIn, drawnIn(leg.foot.position, root, heightAt), DRAW_RATE * dt);
+    if (leg.drawnIn > 0) {
+      const [x, , z] = vec3.lerp(leg.foot.position, root as Vec3, leg.drawnIn);
+      vec3.copy(
+        [x, Math.max(leg.foot.position[1], heightAt([x, leg.foot.position[1], z])), z],
+        leg.foot.position,
+      );
+    } else if (pose.worldPosition[bodyBone][1] > heightAt(leg.foot.position)) {
+      splay(
+        leg.foot.position,
+        root,
+        limb.length * SPLAY,
+        rotate(outward, pose.worldRotation[bodyBone]),
+        heightAt,
+      );
     }
   }
 }
@@ -281,29 +300,38 @@ function climb(limb: Limb, [x, y, z]: Vec3, low: number, pose: Pose): boolean {
   return reach(near);
 }
 
-/** 太远的点水平往里收，收到腿伸得到的地方；太低的不收，高度另外试。 */
+/** 太远的点水平往里收，收到腿伸得到的地方；太低的提到腿伸得到的高度。 */
 function within(point: Readonly<Vec3>, root: Readonly<Vec3>, reach: number): Vec3 {
   const [x, z] = [point[0] - root[0], point[2] - root[2]];
   const limit = reach * SPLAY;
   const flat = Math.sqrt(Math.max(0, limit ** 2 - (point[1] - root[1]) ** 2));
   const share = Math.min(1, Math.max(flat, limit * LOW_REACH) / Math.max(Math.hypot(x, z), 1e-6));
-  return [root[0] + x * share, point[1], root[2] + z * share];
+  const drop = Math.sqrt(Math.max(0, (reach * STRETCH) ** 2 - (x * share) ** 2 - (z * share) ** 2));
+  return [root[0] + x * share, Math.max(point[1], root[1] - drop), root[2] + z * share];
 }
 
-/** 台面比腿根还高，脚摊不上去：往腿根这边收，收到台沿外面。返回收了没有。 */
-function drawIn(foot: Vec3, root: Readonly<Vec3>, heightAt: (point: Readonly<Vec3>) => number): boolean {
-  const drawn = (share: number): Vec3 => {
-    const [x, , z] = vec3.lerp(foot, root as Vec3, share);
-    return [x, foot[1], z];
+/** 台面比腿根还高，脚摊不上去：要往腿根这边收几成，才在台沿外面。 */
+function drawnIn(
+  foot: Readonly<Vec3>,
+  root: Readonly<Vec3>,
+  heightAt: (point: Readonly<Vec3>) => number,
+): number {
+  const clear = (share: number): boolean => {
+    const [x, , z] = vec3.lerp(foot as Vec3, root as Vec3, share);
+    return heightAt([x, foot[1], z]) + OVERHANG <= root[1];
   };
-  const share = INWARD.find((value) => heightAt(drawn(value)) + OVERHANG <= root[1]);
-  if (!share) return false;
-  vec3.copy(drawn(share), foot);
-  return true;
+  return INWARD.find(clear) ?? 0;
 }
 
-/** 身体塌下去时，悬着的脚摊在地上：往下伸的改成往外伸，不插进地里；离腿根最多 limit。 */
-function splay(foot: Vec3, root: Readonly<Vec3>, limit: number, floor: number): void {
+/** 身体塌下去时，悬着的脚摊在地上：往下伸的改成往外伸，不插进地里，也不伸到旁边更高的台面底下；离腿根最多 limit。 */
+function splay(
+  foot: Vec3,
+  root: Readonly<Vec3>,
+  limit: number,
+  outward: Readonly<Vec3>,
+  heightAt: (point: Readonly<Vec3>) => number,
+): void {
+  const floor = heightAt(foot);
   const away = vec3.distance(root as Vec3, foot);
   const reach = Math.min(limit, away);
   if (foot[1] >= floor) {
@@ -311,11 +339,17 @@ function splay(foot: Vec3, root: Readonly<Vec3>, limit: number, floor: number): 
     vec3.lerp(root as Vec3, foot, reach / Math.max(away, 1e-6), foot);
     return;
   }
-  const [x, z] = [foot[0] - root[0], foot[2] - root[2]];
+  // 差不多就在腿根正下方时，偏一点点就换一边，会扫过半圈；这时照腿本来朝外的方向摊。
+  const beneath = Math.max(0, BENEATH * limit - Math.hypot(foot[0] - root[0], foot[2] - root[2]));
+  const [x, z] = [foot[0] - root[0] + outward[0] * beneath, foot[2] - root[2] + outward[2] * beneath];
   const flat = Math.hypot(x, z);
   const spread = Math.sqrt(Math.max(0, reach ** 2 - (root[1] - floor) ** 2));
   foot[1] = floor;
   if (flat < 1e-4) return;
-  foot[0] = root[0] + (x / flat) * spread;
-  foot[2] = root[2] + (z / flat) * spread;
+  const spreadBy = (share: number): Vec3 => {
+    const scale = lerp(spread, flat, share) / flat;
+    return [root[0] + x * scale, floor, root[2] + z * scale];
+  };
+  const share = INWARD.find((value) => heightAt(spreadBy(value)) <= floor + 1e-3) ?? 1;
+  vec3.copy(spreadBy(share), foot);
 }
