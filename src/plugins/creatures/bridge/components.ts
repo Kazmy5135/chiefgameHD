@@ -20,12 +20,12 @@ export const Creature = defineComponent(
     slot: z.string().optional(),
     /** 出场时各个量是多少，不写用总表里的。 */
     meters,
-    /** 写了就不想事情，反复演这一个动作。 */
+    /** 写了就不想事情，反复演这一个动作；meters 也一直停在写的值上。 */
     showcase: showcaseSchema.optional(),
   }),
 );
 
-/** 展台：在这个位置放一只怪，反复演一个动作。改任何一个字段，下一步就换上。 */
+/** 展台：在这个位置放一只怪，反复演一个动作。要换就整份重新 set，下一步换上。 */
 export const CreatureExhibit = defineComponent(
   'CreatureExhibit',
   showcaseSchema.extend({
@@ -57,10 +57,13 @@ export interface CreatureBody {
 
 export const Body = defineRuntimeComponent<CreatureBody>('Creature.Body');
 
+export type ExhibitConfig = z.output<typeof CreatureExhibit.schema>;
+
 /** 展台上现在放着哪只，照哪份配置放的。 */
-export const Exhibited = defineRuntimeComponent<{ readonly key: string; readonly entity: Entity }>(
-  'CreatureExhibit.Current',
-);
+export const Exhibited = defineRuntimeComponent<{
+  readonly config: ExhibitConfig;
+  readonly entity: Entity;
+}>('CreatureExhibit.Current');
 
 export interface HunterTrack {
   readonly previous: Float32Array;

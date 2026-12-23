@@ -1,0 +1,18 @@
+{
+  "view": { "height": 1.6, "distance": 6 },
+  "items": [
+    { "label": "站着", "show": "crab_idle" },
+    { "label": "走路", "show": "crab_walk", "walk": 0.8 },
+    { "label": "举钳示警", "show": "crab_alert" },
+    { "label": "侧身横撞", "show": "crab_charge_l" },
+    { "label": "抡钳砸地", "show": "crab_slam" },
+    { "label": "夹住", "show": "crab_grab" },
+    { "label": "甩出去", "show": "crab_throw" },
+    { "label": "缩进壳里", "show": "crab_tuck" },
+    { "label": "开壳泄汽", "show": "crab_vent" },
+    { "label": "翻肚皮", "show": "crab_flip" },
+    { "label": "翻回来", "show": "crab_right", "from": "flipped" },
+    { "label": "踉跄", "show": "crab_stagger" },
+    { "label": "死亡", "show": "crab_death", "rest": 2 }
+  ]
+}

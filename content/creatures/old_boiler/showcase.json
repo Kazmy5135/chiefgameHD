@@ -1,0 +1,21 @@
+{
+  "view": { "height": 4.2, "distance": 22 },
+  "items": [
+    { "label": "装锅炉", "show": "drum_disguise" },
+    { "label": "醒来", "show": "drum_wake", "from": "disguise" },
+    { "label": "走路", "show": "drum_walk", "walk": 0.7, "from": "wake" },
+    { "label": "雨前扎稳", "show": "drum_brace", "from": "wake" },
+    { "label": "锁脚喝雨", "show": "drum_drink", "meters": { "pressure": 85 }, "from": "wake" },
+    { "label": "伸手摸人", "show": "drum_grope_l", "from": "wake" },
+    { "label": "塞嘴里嚼", "show": "drum_chew_l", "from": "wake" },
+    { "label": "掰回侧阀", "show": "drum_pry_l", "meters": { "valve_l1": 1 }, "from": "wake" },
+    { "label": "抬脚踩", "show": "drum_stomp_l1", "from": "wake" },
+    { "label": "整个冲过来", "show": "drum_charge", "from": "wake" },
+    { "label": "一屁股坐下", "show": "drum_sit", "from": "wake" },
+    { "label": "漏热灰", "show": "drum_ash", "from": "wake" },
+    { "label": "六阀齐喷", "show": "drum_vent", "meters": { "stage": 2, "pressure": 90 }, "from": "wake" },
+    { "label": "爆缝瘫倒", "show": "drum_burst", "meters": { "stage": 2 }, "from": "wake" },
+    { "label": "合缝站起", "show": "drum_reseal", "meters": { "stage": 2 }, "from": "burst" },
+    { "label": "死亡", "show": "drum_death", "rest": 2, "meters": { "stage": 3 }, "from": "wake" }
+  ]
+}

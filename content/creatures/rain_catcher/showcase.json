@@ -1,0 +1,18 @@
+{
+  "view": { "height": 2, "distance": 9 },
+  "items": [
+    { "label": "站着", "show": "funnel_idle" },
+    { "label": "走路", "show": "funnel_walk", "walk": 0.8 },
+    { "label": "装满了走", "show": "funnel_walk_full", "walk": 0.5, "meters": { "water": 95 } },
+    { "label": "仰头接雨", "show": "funnel_open" },
+    { "label": "高压喷水", "show": "funnel_spray", "meters": { "water": 70 } },
+    { "label": "整桶泼出去", "show": "funnel_dump", "meters": { "water": 90 } },
+    { "label": "顶撞", "show": "funnel_shove" },
+    { "label": "踉跄", "show": "funnel_stagger" },
+    { "label": "冻住", "show": "funnel_frozen" },
+    { "label": "水表碎了漏水", "show": "funnel_leak" },
+    { "label": "翻倒", "show": "funnel_topple" },
+    { "label": "爬起来", "show": "funnel_getup", "from": "topple" },
+    { "label": "死亡", "show": "funnel_death", "rest": 2 }
+  ]
+}

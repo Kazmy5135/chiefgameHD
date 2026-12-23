@@ -1,0 +1,412 @@
+{
+  "weather": "weather/scald_cycle",
+  "look": "looks/amber_and_ash",
+  "cameras": "cameras/creature_stage",
+  "entities": [
+    {
+      "name": "stand",
+      "components": {
+        "Transform": {
+          "position": [0, 0, 0]
+        },
+        "CreatureExhibit": {
+          "creature": "kettle_crab",
+          "show": "crab_idle"
+        }
+      }
+    },
+    {
+      "name": "hunter",
+      "components": {
+        "Transform": {
+          "position": [0.6, 0, 7]
+        },
+        "Hunter": {
+          "control": "still"
+        }
+      }
+    },
+    {
+      "name": "ground",
+      "components": {
+        "Transform": {
+          "position": [0, -0.5, 0]
+        },
+        "Walkable": {
+          "size": [60, 1, 60]
+        }
+      }
+    },
+    {
+      "name": "deck_0",
+      "components": {
+        "Transform": {
+          "position": [0, -0.103, -28.0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [60, 0.2, 3.97]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_1",
+      "components": {
+        "Transform": {
+          "position": [0, -0.1, -24.0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [60, 0.2, 3.97]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_2",
+      "components": {
+        "Transform": {
+          "position": [0, -0.103, -20.0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [60, 0.2, 3.97]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_3",
+      "components": {
+        "Transform": {
+          "position": [0, -0.1, -16.0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [60, 0.2, 3.97]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_4",
+      "components": {
+        "Transform": {
+          "position": [0, -0.103, -12.0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [60, 0.2, 3.97]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_5",
+      "components": {
+        "Transform": {
+          "position": [0, -0.1, -8.0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [60, 0.2, 3.97]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_6",
+      "components": {
+        "Transform": {
+          "position": [0, -0.103, -4.0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [60, 0.2, 3.97]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_7",
+      "components": {
+        "Transform": {
+          "position": [0, -0.1, 0.0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [60, 0.2, 3.97]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_8",
+      "components": {
+        "Transform": {
+          "position": [0, -0.103, 4.0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [60, 0.2, 3.97]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_9",
+      "components": {
+        "Transform": {
+          "position": [0, -0.1, 8.0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [60, 0.2, 3.97]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_10",
+      "components": {
+        "Transform": {
+          "position": [0, -0.103, 12.0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [60, 0.2, 3.97]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_11",
+      "components": {
+        "Transform": {
+          "position": [0, -0.1, 16.0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [60, 0.2, 3.97]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_12",
+      "components": {
+        "Transform": {
+          "position": [0, -0.103, 20.0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [60, 0.2, 3.97]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_13",
+      "components": {
+        "Transform": {
+          "position": [0, -0.1, 24.0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [60, 0.2, 3.97]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_14",
+      "components": {
+        "Transform": {
+          "position": [0, -0.103, 28.0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [60, 0.2, 3.97]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "wall",
+      "components": {
+        "Transform": {
+          "position": [0, 4, -16]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [44, 8, 0.4]
+          },
+          "materials": {
+            "default": "materials/corrugated_iron"
+          }
+        }
+      }
+    },
+    {
+      "name": "post_0",
+      "components": {
+        "Transform": {
+          "position": [-12, 4.2, -15.6]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [0.5, 8.4, 0.5]
+          },
+          "materials": {
+            "default": "materials/wood_post"
+          }
+        }
+      }
+    },
+    {
+      "name": "post_1",
+      "components": {
+        "Transform": {
+          "position": [0, 4.2, -15.6]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [0.5, 8.4, 0.5]
+          },
+          "materials": {
+            "default": "materials/wood_post"
+          }
+        }
+      }
+    },
+    {
+      "name": "post_2",
+      "components": {
+        "Transform": {
+          "position": [12, 4.2, -15.6]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [0.5, 8.4, 0.5]
+          },
+          "materials": {
+            "default": "materials/wood_post"
+          }
+        }
+      }
+    },
+    {
+      "name": "key",
+      "components": {
+        "Transform": {
+          "position": [7, 8, 9]
+        },
+        "Light": {
+          "kind": "point",
+          "color": "#ffc27a",
+          "intensity": 900,
+          "range": 32,
+          "radius": 0.3,
+          "castShadow": true
+        }
+      }
+    },
+    {
+      "name": "fill",
+      "components": {
+        "Transform": {
+          "position": [-9, 5, 5]
+        },
+        "Light": {
+          "kind": "point",
+          "color": "#a9c4c8",
+          "intensity": 300,
+          "range": 26,
+          "radius": 0.3,
+          "castShadow": true
+        }
+      }
+    },
+    {
+      "name": "rim",
+      "components": {
+        "Transform": {
+          "position": [-5, 7, -10]
+        },
+        "Light": {
+          "kind": "point",
+          "color": "#ff9a4d",
+          "intensity": 500,
+          "range": 24,
+          "radius": 0.3,
+          "castShadow": true
+        }
+      }
+    }
+  ]
+}

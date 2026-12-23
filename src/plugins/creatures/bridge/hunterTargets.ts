@@ -36,10 +36,8 @@ export class HunterTargets {
     const { radius, height, control } = world.require(entity, Hunter);
     const { position, rotation } = world.require(entity, Transform);
     const config = hunterDummySchema.parse({ radius, height });
-    const dummy =
-      control === 'player' ? undefined : new HunterDummy(targetId(entity), config, [...position]);
-    if (dummy)
-      world.set(entity, Interpolated, { position: position.slice(), rotation: rotation.slice() });
+    const dummy = control === 'player' ? undefined : new HunterDummy(targetId(entity), config, [...position]);
+    if (dummy) world.set(entity, Interpolated, { position: position.slice(), rotation: rotation.slice() });
     return world.set(entity, Track, { previous: position.slice(), velocity: [0, 0, 0], dummy });
   }
 }

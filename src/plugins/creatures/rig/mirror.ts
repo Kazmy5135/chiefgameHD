@@ -19,6 +19,7 @@ const VECTORS = new Set([
   'fingerDirection',
   'elbowDirection',
   'facing',
+  'direction',
 ]);
 
 /** 把名字带 `_l` 的条目复制一份到右侧，内部引用的名字一起换；右侧已经写了的不动。 */

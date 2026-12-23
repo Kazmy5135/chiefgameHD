@@ -1,0 +1,15 @@
+{
+  "view": { "height": 0.25, "distance": 1.6 },
+  "items": [
+    { "label": "装钉子", "show": "rivet_idle" },
+    { "label": "偷看一眼", "show": "rivet_glance" },
+    { "label": "窜跑", "show": "rivet_run", "walk": 1.2 },
+    { "label": "蓄力起跳", "show": "rivet_leap_ready" },
+    { "label": "扑咬", "show": "rivet_leap" },
+    { "label": "钉鞋", "show": "rivet_pin_ready" },
+    { "label": "啃铁", "show": "rivet_gnaw" },
+    { "label": "贴平装死", "show": "rivet_flatten" },
+    { "label": "打滚", "show": "rivet_tumble" },
+    { "label": "死亡", "show": "rivet_death", "rest": 2 }
+  ]
+}

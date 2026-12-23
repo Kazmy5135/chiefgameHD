@@ -1,0 +1,163 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { SystemScheduler } from '../../src/engine/ecs/systems.ts';
+import { World, type Entity } from '../../src/engine/ecs/world.ts';
+import { Random } from '../../src/engine/core/random.ts';
+import { ModelGenerators } from '../../src/engine/assets/modelGenerators.ts';
+import { FIXED_STEP } from '../../src/engine/core/clock.ts';
+import { Emitter, Parent, SCENE_COMPONENTS, Transform } from '../../src/engine/scene/components.ts';
+import { EntityFactory } from '../../src/engine/scene/entityFactory.ts';
+import { sceneConfig } from '../../src/engine/scene/sceneConfig.ts';
+import { transformSystem } from '../../src/engine/scene/transformSystem.ts';
+import { Weather, weatherCycleSchema } from '../../src/engine/weather/weather.ts';
+import type { EntityInput, PluginContext } from '../../src/engine/plugin.ts';
+import { Body } from '../../src/plugins/creatures/bridge/components.ts';
+import {
+  creatureReports,
+  creaturesPlugin,
+  hitCreature,
+  listCreatures,
+  listExhibits,
+  showExhibit,
+  viewExhibit,
+} from '../../src/plugins/creatures/index.ts';
+import { readContent } from '../../tools/lib/content.ts';
+
+const content = readContent();
+const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSchema));
+
+/** 不要显卡的一台引擎：世界、固定步和配置工厂。 */
+class Bench {
+  readonly world = new World();
+  readonly generators = new ModelGenerators();
+  private readonly systems = new SystemScheduler();
+  private readonly factory = new EntityFactory(this.world, content);
+  private time = 0;
+
+  constructor() {
+    for (const component of SCENE_COMPONENTS) this.factory.registerComponent(component);
+    void creaturesPlugin.setup({
+      world: this.world,
+      content,
+      systems: this.systems,
+      random: new Random(1),
+      modelGenerators: this.generators,
+      registerComponent: (component) => this.factory.registerComponent(component),
+      spawn: (config, parent) => this.spawn(config, parent),
+      despawn: (entity) => this.factory.despawn(entity),
+    } as PluginContext);
+  }
+
+  spawn(config: EntityInput, parent?: Entity): Entity {
+    return this.factory.spawn({ components: {}, children: [], ...config }, parent);
+  }
+
+  run(seconds: number, from = this.time): void {
+    this.time = from;
+    for (let i = 0; i < Math.round(seconds / FIXED_STEP); i++) {
+      this.time += FIXED_STEP;
+      const context = { world: this.world, weather, dt: FIXED_STEP, time: this.time, alpha: 1 };
+      this.systems.run('fixed', context);
+      this.systems.run('procedural', context);
+    }
+  }
+
+  /** 平地，加一只怪。 */
+  stage(name: string, creature: Record<string, unknown> = {}): Entity {
+    const size = [60, 1, 60];
+    this.spawn({ components: { Transform: { position: [0, -0.5, 0] }, Walkable: { size } } });
+    const entity = this.spawn({ prefab: `prefabs/creatures/${name}`, components: { Creature: creature } });
+    this.refresh();
+    return entity;
+  }
+
+  refresh(): void {
+    transformSystem.update({ world: this.world, weather, dt: 0, time: 0, alpha: 1 });
+  }
+}
+
+let bench: Bench;
+beforeEach(() => {
+  bench = new Bench();
+});
+
+describe('接进引擎', () => {
+  it('怪看见猎手会走过去，位置写回 Transform', () => {
+    const crab = bench.stage('kettle_crab');
+    bench.spawn({ components: { Transform: { position: [0, 0, 9] }, Hunter: { control: 'still' } } });
+    bench.run(8, 20);
+    const { position } = bench.world.require(crab, Transform);
+    expect(position[2]).toBeGreaterThan(1.5);
+    expect(position[1]).toBeCloseTo(0, 1);
+  });
+
+  it('打一下，部位和状态都有反应，事件能取到', () => {
+    const boiler = bench.stage('old_boiler');
+    bench.run(1, 20);
+    const { creature } = bench.world.require(boiler, Body);
+    const valve = creature.pose.worldPosition[creature.pose.skeleton.indexOf('valve_l1')];
+    const hit = { position: valve, direction: [-1, 0, 0], damage: 0, impact: 0, kind: 'valve' };
+    expect(hitCreature(bench.world, boiler, hit).part).toBe('valve_l1');
+    bench.run(0.1);
+    expect(creature.meters.read('valve_l1')).toBeGreaterThan(0.5);
+    expect(creatureReports(bench.world, 20).some(({ entity }) => entity === boiler)).toBe(true);
+  });
+
+  it('销毁实体，模拟里也没了，特效子实体跟着走', () => {
+    const crab = bench.stage('kettle_crab');
+    bench.run(0.1, 20);
+    expect(listCreatures(bench.world)).toEqual([crab]);
+    const emitters = [...bench.world.query(Emitter, Parent)].filter(([, , parent]) => parent === crab);
+    expect(emitters.length).toBe(bench.world.require(crab, Body).emitters.size);
+  });
+
+  it('不在最外层就说清楚', () => {
+    const parent = bench.spawn({});
+    bench.spawn({ prefab: 'prefabs/creatures/stoker' }, parent);
+    expect(() => bench.run(0.1)).toThrow('要放在场景最外层');
+  });
+});
+
+describe('展台', () => {
+  const exhibits = listExhibits(content);
+  const loadStage = (): void => {
+    for (const entity of content.load('scenes/creature_stage', sceneConfig).entities) bench.spawn(entity);
+    bench.refresh();
+  };
+
+  it('列出做完的六只', () => {
+    expect(exhibits.map(({ name }) => name).sort()).toEqual(
+      ['伞背沸蟹', '假铆钉', '借檐的', '接雨的', '添煤的', '老汽包'].sort(),
+    );
+  });
+
+  it.each(exhibits)('$name 的每个动作都能演', ({ id, items }) => {
+    loadStage();
+    for (const { exhibit } of items) {
+      showExhibit(bench.world, exhibit);
+      bench.run(1.2, 20);
+      const [entity, ...others] = listCreatures(bench.world);
+      expect(others).toEqual([]);
+      const { creature } = bench.world.require(entity, Body);
+      expect(creature.definition.path).toBe(`creatures/${id}`);
+      expect(creature.stateName).toBe(exhibit.show);
+    }
+  });
+
+  it('边演边走，走远了回到展台', () => {
+    loadStage();
+    const { items } = exhibits.find(({ id }) => id === 'kettle_crab')!;
+    showExhibit(bench.world, { ...items[0].exhibit, show: 'crab_walk', walk: 2 });
+    bench.run(12, 20);
+    const [entity] = listCreatures(bench.world);
+    const { position } = bench.world.require(entity, Transform);
+    expect(Math.hypot(position[0], position[2])).toBeLessThan(10.5);
+  });
+
+  it('机位正对展台', () => {
+    loadStage();
+    const camera = viewExhibit(bench.world, exhibits[0], { yaw: 0, pitch: 0 });
+    const { height, distance } = exhibits[0].view;
+    expect(camera.target).toEqual([0, height, 0]);
+    expect(camera.position[2]).toBeCloseTo(distance);
+  });
+});

@@ -1,0 +1,67 @@
+import { type CameraPose, type ContentLibrary, type Entity, Transform, type World } from '#engine';
+import { z } from 'zod';
+import { rotate, vec3, yawDirection } from '../math/vector.ts';
+import { CreatureExhibit, type ExhibitConfig } from './components.ts';
+
+const item = CreatureExhibit.schema;
+
+/** `content/creatures/<名字>/showcase.json`：给人挑着看的动作清单。写了这份的怪才会列出来。 */
+const showcaseList = z.strictObject({
+  /** 看它的机位：盯着多高，离多远，米。 */
+  view: z.strictObject({ height: z.number(), distance: z.number().positive() }),
+  items: z.array(z.record(z.string(), z.unknown()).and(z.object({ label: z.string() }))).min(1),
+});
+
+export interface ExhibitItem {
+  readonly label: string;
+  readonly exhibit: ExhibitConfig;
+}
+
+export interface ExhibitedCreature {
+  /** 目录名，如 `old_boiler`。 */
+  readonly id: string;
+  readonly name: string;
+  readonly view: { readonly height: number; readonly distance: number };
+  readonly items: readonly ExhibitItem[];
+}
+
+/** 能看的怪，和每只能演的动作。 */
+export function listExhibits(content: ContentLibrary): ExhibitedCreature[] {
+  return content.list('creatures/').flatMap((path) => {
+    const [, id, file] = path.split('/');
+    if (file !== 'showcase') return [];
+    const { view, items } = content.load(path, showcaseList);
+    const { name } = content.load(`creatures/${id}`, z.looseObject({ name: z.string() }));
+    const exhibits = items.map(({ label, ...rest }) => ({
+      label,
+      exhibit: item.parse({ creature: id, ...rest }),
+    }));
+    return [{ id, name, view, items: exhibits }];
+  });
+}
+
+/** 换展台上的怪和动作；省略 stand 用场景里第一个展台。 */
+export function showExhibit(world: World, exhibit: ExhibitConfig, stand = firstStand(world)): void {
+  // 整份新的，重新点同一个动作也会从头演
+  world.set(stand, CreatureExhibit, { ...exhibit });
+}
+
+/** 绕着展台看：yaw 0 是正对它的脸，pitch 往上看为负，都是度。 */
+export function viewExhibit(
+  world: World,
+  { view: { height, distance } }: ExhibitedCreature,
+  { yaw = 35, pitch = 10, stand = firstStand(world) }: { yaw?: number; pitch?: number; stand?: Entity } = {},
+): Pick<CameraPose, 'position' | 'target'> {
+  const { position, rotation } = world.require(stand, Transform);
+  const tilt = (pitch * Math.PI) / 180;
+  const flat = vec3.scale(yawDirection((yaw * Math.PI) / 180), Math.cos(tilt));
+  const outward = rotate(vec3.add(flat, [0, Math.sin(tilt), 0]), [...rotation]);
+  const target = vec3.add([...position], [0, height, 0]);
+  const [x, y, z] = vec3.addScaled(target, outward, distance);
+  return { position: [x, y, z], target: [target[0], target[1], target[2]] };
+}
+
+function firstStand(world: World): Entity {
+  for (const [stand] of world.query(CreatureExhibit)) return stand;
+  throw new Error('场景里没有展台，放一个带 CreatureExhibit 的实体');
+}

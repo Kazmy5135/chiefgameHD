@@ -45,6 +45,7 @@ export class HerdSystem implements System {
     if ([...world.query(Creature)].length + [...world.query(Hunter)].length === 0) return;
     const herd = [...world.query(Herd)][0]?.[1] ?? this.gather(world);
     this.syncMembers(world, herd);
+    holdMeters(world);
     const surroundings: Surroundings = {
       ...this.forecast(weather).read(time),
       ground: herd.perception.ground,
@@ -144,6 +145,13 @@ export class HerdSystem implements System {
       transform.position.set(creature.pose.originPosition);
       transform.rotation.set(creature.pose.originRotation);
     }
+  }
+}
+
+/** 演示时各个量停在写好的值上，反复演多少遍都一样。 */
+function holdMeters(world: World): void {
+  for (const [, { creature }, { showcase, meters }] of world.query(Body, Creature)) {
+    if (showcase) for (const [name, value] of Object.entries(meters)) creature.meters.set(name, value);
   }
 }
 

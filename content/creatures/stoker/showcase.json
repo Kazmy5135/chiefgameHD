@@ -1,0 +1,17 @@
+{
+  "view": { "height": 1.7, "distance": 8 },
+  "items": [
+    { "label": "蹲着睡", "show": "stoker_sleep" },
+    { "label": "醒来", "show": "stoker_wake", "from": "sleep" },
+    { "label": "冷着走", "show": "stoker_walk_cold", "walk": 0.7, "meters": { "heat": 8 } },
+    { "label": "烧热了走", "show": "stoker_walk_hot", "walk": 1, "meters": { "heat": 32 } },
+    { "label": "铲子冲撞", "show": "stoker_ram" },
+    { "label": "一铲横扫", "show": "stoker_shovel" },
+    { "label": "双拳砸地", "show": "stoker_smash" },
+    { "label": "张嘴喷火", "show": "stoker_breath", "meters": { "heat": 34 } },
+    { "label": "找雨淋凉", "show": "stoker_quench", "meters": { "heat": 34 } },
+    { "label": "撞晕", "show": "stoker_dazed" },
+    { "label": "冷缩开裂", "show": "stoker_crack" },
+    { "label": "死亡", "show": "stoker_death", "rest": 2 }
+  ]
+}
