@@ -176,10 +176,10 @@
         "pose": {
           "eyelid.up": 7,
           "eyelid.low": 4.5,
-          "body.y": -0.075,
+          "body.y": -0.04,
           "body.pitch": 8,
-          "pin.extend": 0.01,
-          "stance.spread": 1.08
+          "pin.extend": -0.05,
+          "stance.spread": 0.9
         }
       }
     ]
@@ -218,7 +218,8 @@
         "at": 0.2,
         "ease": "out",
         "pose": {
-          "body.y": -0.2,
+          "body.y": -0.09,
+          "pin.extend": -0.05,
           "body.pitch": -10,
           "stance.spread": 1.2,
           "eyelid.*": 3.3,
@@ -236,7 +237,8 @@
         "pose": {
           "root.steer": 0,
           "root.track": 0,
-          "body.y": -0.23,
+          "body.y": -0.11,
+          "pin.extend": -0.05,
           "body.pitch": -14,
           "body.z": -0.05,
           "stance.spread": 1.2,
