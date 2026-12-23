@@ -1,0 +1,6 @@
+{
+  "children": [
+    { "prefab": "prefabs/lamp_amber", "components": { "Transform": { "position": [-7.4, 2.95, -46.67] } } },
+    { "prefab": "prefabs/lamp_amber", "components": { "Transform": { "position": [-30.87, 2.95, -48.57] } } }
+  ]
+}

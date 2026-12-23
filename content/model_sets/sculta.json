@@ -103,7 +103,7 @@
       {
         "gltf": "models/standing_boiler.glb",
         "materials": {
-          "materials/furnace_core#parts": "materials/furnace_glow"
+          "materials/furnace_core#parts": "materials/furnace_ember"
         }
       }
     ],
