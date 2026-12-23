@@ -14,8 +14,8 @@
     "rain": 0,
     "wetness": 0.3,
     "steam": 0.3,
-    "fogDensity": 0.012,
-    "fogHeight": 14,
+    "fogDensity": 0.015,
+    "fogHeight": 7,
     "fogColor": "#3f4846",
     "wind": [-1.2, 0, 0.6],
     "sunDirection": [0.62, 0.5, -0.6],
@@ -62,7 +62,7 @@
       "state": {
         "wetness": 0.8,
         "steam": 0.35,
-        "fogDensity": 0.012,
+        "fogDensity": 0.015,
         "sunIlluminance": 5,
         "skyZenith": [0.19, 0.3, 0.3],
         "skyHorizon": [1.15, 1.3, 1.13],
@@ -86,10 +86,10 @@
     {
       "time": 36,
       "state": {
-        "skyZenith": [0.19, 0.28, 0.36],
-        "skyHorizon": [1.02, 1.22, 1.34],
-        "sunColor": "#bcc8cc",
-        "fogColor": "#3a454a"
+        "skyZenith": [0.19, 0.29, 0.33],
+        "skyHorizon": [1.06, 1.27, 1.27],
+        "sunColor": "#bec9c6",
+        "fogColor": "#3b4648"
       }
     },
     { "time": 45, "state": { "wetness": 0.3, "steam": 0.3 } },
@@ -101,17 +101,17 @@
         "rain": 0,
         "wetness": 0.3,
         "steam": 0.3,
-        "fogDensity": 0.012,
+        "fogDensity": 0.015,
         "sunIlluminance": 5,
         "wind": [0, 0, 0],
-        "skyZenith": [0.19, 0.28, 0.36],
-        "skyHorizon": [1.02, 1.22, 1.34],
+        "skyZenith": [0.19, 0.29, 0.33],
+        "skyHorizon": [1.06, 1.27, 1.27],
         "exposure": 1.5,
         "cloudCover": 0.8,
         "cloudBase": 330,
         "cloudGap": 1,
-        "sunColor": "#bcc8cc",
-        "fogColor": "#3a454a"
+        "sunColor": "#bec9c6",
+        "fogColor": "#3b4648"
       }
     },
     {

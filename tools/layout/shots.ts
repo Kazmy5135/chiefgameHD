@@ -4,12 +4,12 @@ import type { Layout, LayoutCamera } from './source.ts';
 
 /**
  * 每张场景效果图用哪个机位、画的是一轮天气的第几秒。灰模脚本里没有天气时刻，照 DESIGN 3.1 定。
- * 炉筒里比外面暗得多，曝光抬 3.2 档，和 prefabs/scald/belly 的 ExposureZone 一致。
+ * 炉筒里比外面暗得多，曝光抬 3.5 档，和 prefabs/scald/belly 的 ExposureZone 一致。
  */
 const CONCEPTS = [
   { shot: '01_dry', concept: '01.jpg', camera: '1', weatherTime: 18 },
   { shot: '02_rain', concept: '02.jpg', camera: '1', weatherTime: 76 },
-  { shot: '03_belly', concept: '03.jpg', camera: '3', weatherTime: 30, exposureOffset: 3.2 },
+  { shot: '03_belly', concept: '03.jpg', camera: '3', weatherTime: 30, exposureOffset: 3.5 },
   { shot: '04_bridge', concept: '04.jpg', camera: '4', weatherTime: 40 },
   { shot: '05_aerial', concept: '05.jpg', camera: '5', weatherTime: 20 },
 ] as const;
