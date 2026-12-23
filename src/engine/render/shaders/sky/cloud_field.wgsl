@@ -47,8 +47,7 @@ fn cloudExtinction(position: vec3f) -> f32 {
   let shape = textureSampleLevel(cloudNoise, linearRepeat, uvw * vec3f(1.0, 1.4, 1.0), 0.0).r;
   // 底下鼓、上面散：云底一团团垂下来
   let profile = smoothstep(0.0, 0.55, height) * smoothstep(1.0, 0.45, height);
-  let opening = gapOpening(position, broad);
-  let cover = layer.cover + (broad - 0.5) * 1.3 - opening * 0.05;
+  let cover = layer.cover + (broad - 0.5) * 1.3;
   let body = shape * 0.9 + cover - 0.75 - (1.0 - profile) * 0.6;
   if (body <= 0.0) {
     return 0.0;
@@ -58,6 +57,7 @@ fn cloudExtinction(position: vec3f) -> f32 {
   let coarse = textureSampleLevel(cloudNoise, linearRepeat, wisp / tile * 3.3, 0.0).g;
   let fine = textureSampleLevel(cloudNoise, linearRepeat, wisp / tile * 9.7, 0.0).b;
   let eroded = body - (1.0 - coarse) * 0.34 - (1.0 - fine) * 0.16;
+  let opening = gapOpening(position, broad);
   // 云缝里不是空的，还飘着透光的薄云
   return saturate(eroded * 2.0) * layer.extinction * (1.0 - opening * 0.85);
 }
