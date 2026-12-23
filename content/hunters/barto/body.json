@@ -32,7 +32,7 @@
     "toeOut": 9,
     "narrow": 0.3,
     "stretch": 0.72,
-    "clearance": 0.06
+    "clearance": 0.12
   },
   "foot": { "heel": 0.225, "tip": 0.1, "rise": 42 },
   "weight": {
