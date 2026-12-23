@@ -17,7 +17,9 @@ import { ROOT } from './lib/paths.ts';
 
 /** 到标题最多等这么久，超过算打不开。 */
 const OPEN_TIMEOUT_MS = 60_000;
-const PLAY_SECONDS = 45;
+/** 自动试玩至少玩这么久，到旧王跟前还要接着打一阵；这么久还没见到旧王，也算有毛病。 */
+const PLAY_SECONDS = 100;
+const KING_STAGE = 'king';
 /** 0–255。低于它说明画面全黑或糊成一片。 */
 const MIN_CONTRAST = 8;
 
@@ -71,6 +73,9 @@ function addressFrom(server: ChildProcess): Promise<string> {
 async function tryOut(page: Page, url: string): Promise<string> {
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(message.text());
+  });
   page.on('response', (response) => {
     if (response.status() >= 400) problems.push(`${response.status()} ${response.url()}`);
   });
@@ -81,10 +86,10 @@ async function tryOut(page: Page, url: string): Promise<string> {
   // 只在页面里按键，不碰人的鼠标键盘
   await openTitle(page, `${url}?pilot`);
   await page.click('button:has-text("推门进去")');
-  const pace = await page.evaluate(watchPace, PLAY_SECONDS);
+  const { frames, worst, stages, state } = await page.evaluate(watchPace, PLAY_SECONDS);
+  if (!stages.includes(KING_STAGE)) problems.push(`没走到旧王跟前：${state}`);
   problems.push(...(await lookAt(page, 'play')));
   if (problems.length > 0) throw new Error(`新版有毛病，没有换：\n${problems.join('\n')}`);
-  const { frames, worst, state } = pace;
   return [
     `打开到标题 ${seconds.toFixed(1)} 秒`,
     `试玩 ${PLAY_SECONDS} 秒，平均每秒 ${(frames / PLAY_SECONDS).toFixed(0)} 帧，最长一帧 ${worst.toFixed(0)} 毫秒；${state}`,
@@ -116,19 +121,34 @@ async function lookAt(page: Page, name: string): Promise<string[]> {
   return problems;
 }
 
+interface Pace {
+  readonly frames: number;
+  readonly worst: number;
+  /** 走过哪几段路。 */
+  readonly stages: readonly string[];
+  readonly state: string;
+}
+
 /** 在页面里数帧，最后说说玩到哪了。 */
-async function watchPace(seconds: number): Promise<{ frames: number; worst: number; state: string }> {
+async function watchPace(seconds: number): Promise<Pace> {
   const nextFrame = (): Promise<number> => new Promise(requestAnimationFrame);
   const started = await nextFrame();
+  const stages = new Set<string>();
   let [previous, worst, frames] = [started, 0, 0];
   while (previous - started < seconds * 1000) {
     const now = await nextFrame();
     worst = Math.max(worst, now - previous);
     previous = now;
     frames++;
+    stages.add(window.playSession!.state.stage);
   }
   const { mode, stage, objective, deaths } = window.playSession!.state;
-  return { frames, worst, state: `${mode}，走到 ${stage}，要做 ${objective}，倒了 ${deaths} 次` };
+  return {
+    frames,
+    worst,
+    stages: [...stages],
+    state: `${mode}，走到 ${stage}，要做 ${objective}，倒了 ${deaths} 次`,
+  };
 }
 
 /** 换不成（有人正开着旧版）就把旧版放回去。 */

@@ -55,6 +55,12 @@ export class Pose {
     quat.mul(parentRotation, this.rotation[bone], this.worldRotation[bone]);
   }
 
+  /** 每根骨头的位置和朝向都是正常的数，没有无穷大、非数。 */
+  get isSound(): boolean {
+    const isSound = (values: readonly number[]): boolean => values.every(Number.isFinite);
+    return this.worldPosition.every(isSound) && this.worldRotation.every(isSound);
+  }
+
   copyFrom(source: Pose): void {
     vec3.copy(source.originPosition, this.originPosition);
     quat.copy(source.originRotation, this.originRotation);
