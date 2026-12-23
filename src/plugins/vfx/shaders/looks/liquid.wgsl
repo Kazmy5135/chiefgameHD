@@ -29,7 +29,7 @@ fn exposedLiquid(sprite: Sprite, isStuck: bool) -> f32 {
   let viewDepth = viewDepthOf(sprite.worldPosition);
   let gap = sceneDepthAt(sprite.position.xy) - viewDepth;
   let isOnSurface = 1.0 - smoothstep(0.04, 0.09, gap);
-  return exposedThin(sprite.position.xy, viewDepth) * select(1.0, isOnSurface, isStuck);
+  return exposedThin(sprite.position.xy, viewDepth) * clearOfLens(viewDepth) * select(1.0, isOnSurface, isStuck);
 }
 
 fn shadeLiquid(sprite: Sprite, particle: Particle, footprint: Footprint) -> vec4f {

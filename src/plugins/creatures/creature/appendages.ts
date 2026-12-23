@@ -128,6 +128,7 @@ export class Appendages {
       this.teleports = mover.teleports;
       this.settled = false;
       for (const tentacle of this.tentacles.values()) tentacle.reset();
+      for (const limb of this.limp) limb.reset();
     }
     if (spine) {
       if (!this.settled) spine.reset(mover);

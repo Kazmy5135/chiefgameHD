@@ -1,6 +1,6 @@
 import { FIXED_STEP, Random } from '#engine';
-import { FLAT_GROUND, type Ground, type Vec3 } from '../../src/plugins/creatures/kit.ts';
-import { Figure } from '../../src/plugins/hunter/body/figure.ts';
+import { FLAT_GROUND, type Vec3 } from '../../src/plugins/creatures/kit.ts';
+import { Figure, type Footing } from '../../src/plugins/hunter/body/figure.ts';
 import type { HunterDefinition } from '../../src/plugins/hunter/definition.ts';
 import type { HunterState } from '../../src/plugins/hunter/hunterState.ts';
 import type { Footfall } from '../../src/plugins/hunter/stride/stride.ts';
@@ -26,11 +26,11 @@ export class Track {
   state: HunterState;
   footfalls: readonly Footfall[] = [];
   private readonly cues: Cue[];
-  private readonly ground: Ground;
+  private readonly ground: Footing;
   private walk: readonly [number, number] = [0, 0];
   private serial = 0;
 
-  constructor(definition: HunterDefinition, cues: readonly Cue[], ground: Ground = FLAT_GROUND) {
+  constructor(definition: HunterDefinition, cues: readonly Cue[], ground: Footing = FLAT_GROUND) {
     this.body = new Figure(definition, new Random(7));
     this.cues = [...cues];
     this.ground = ground;
