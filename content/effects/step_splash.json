@@ -39,52 +39,6 @@
           [1, 0]
         ]
       }
-    },
-    {
-      "name": "crown",
-      "emission": {
-        "ground": ["water"],
-        "shape": {
-          "type": "disc",
-          "radius": 0.16,
-          "inner": 0.1
-        },
-        "bursts": [
-          {
-            "time": 0,
-            "count": 60
-          }
-        ],
-        "life": [0.45, 0.9],
-        "speed": [1, 2.4],
-        "spread": 38,
-        "prewarm": false
-      },
-      "motion": "effects/motions/water",
-      "appearance": "effects/appearances/water_drop"
-    },
-    {
-      "name": "sheet",
-      "emission": {
-        "ground": ["water"],
-        "shape": {
-          "type": "disc",
-          "radius": 0.16,
-          "inner": 0.1
-        },
-        "bursts": [
-          {
-            "time": 0,
-            "count": 10
-          }
-        ],
-        "life": [0.25, 0.5],
-        "speed": [0.9, 1.8],
-        "spread": 30,
-        "prewarm": false
-      },
-      "motion": "effects/motions/water",
-      "appearance": "effects/appearances/water_sheet"
     }
   ]
 }
