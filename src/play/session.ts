@@ -10,12 +10,20 @@ import {
   type World,
 } from '#engine';
 import { Game, type GameEvent, GameEventLog, type GameMode, type GameState, type Settlement } from '#game';
+import { startEncounter } from '../plugins/creatures/index.ts';
 import { Hammer } from './combat/hammer.ts';
 import { Hook } from './combat/hook.ts';
 import { actionsSchema, hunterSchema, type HunterConfig, type ActionTable } from './config/hunter.ts';
-import { goodsSchema, type GoodsConfig, type LevelConfig, levelSchema } from './config/level.ts';
+import {
+  goodsSchema,
+  type CutsceneConfig,
+  type GoodsConfig,
+  type LevelConfig,
+  levelSchema,
+} from './config/level.ts';
 import { BossFight } from './flow/bossFight.ts';
 import { Cargo } from './flow/cargo.ts';
+import { Cutscenes } from './flow/cutscenes.ts';
 import { Director } from './flow/director.ts';
 import { Interactions } from './flow/interactions.ts';
 import { ActionPlayer } from './hunter/actionPlayer.ts';
@@ -41,6 +49,7 @@ interface Parts {
   readonly interactions: Interactions;
   readonly director: Director;
   readonly control: HunterControl;
+  readonly cutscenes: Cutscenes;
 }
 
 /** 顿帧、镜头推一下：由画面那边接。 */
@@ -67,6 +76,7 @@ export class PlaySession {
   private readonly goods: GoodsConfig;
   private parts: Parts | undefined;
   private settlement: Settlement | undefined;
+  private figure: Entity = 0;
   private downFor = 0;
   private now = 0;
   private lastSky: Sky['stage'] = 'clear';
@@ -110,8 +120,8 @@ export class PlaySession {
     const entity = this.context.spawn({
       name: 'hunter',
       components: { Transform: { position, rotation: [0, facing, 0] } },
-      children: [{ prefab: this.hunter.body, components: {}, children: [] }],
     });
+    this.figure = this.context.spawn({ name: 'hunter_figure', prefab: this.hunter.body }, entity);
     const from = world.require(entity, Transform);
     world.set(entity, Interpolated, { position: from.position.slice(), rotation: from.rotation.slice() });
     this.parts = this.assemble(world, weather, levels, entity);
@@ -122,8 +132,26 @@ export class PlaySession {
     this.controls.forget();
     this.parts.control.place();
     world.set(world.create(), Game, { state: this.state, events: this.events });
+    startEncounter(world, this.level.encounter);
+    for (const { prefab, position } of this.level.extras)
+      this.context.spawn({ prefab, components: { Transform: { position } } });
     this.parts.run.foes.update();
     this.parts.sky.update(time);
+  }
+
+  /** 能绕钢缆的几处在哪。 */
+  get anchors(): readonly Vec3[] {
+    return this.current.boss.anchors.map(({ position }) => position);
+  }
+
+  /** 过场时镜头固定在这；没有就跟着人。 */
+  get view(): CutsceneConfig | undefined {
+    return this.parts?.cutscenes.view;
+  }
+
+  /** 开场不看了，人直接站到门外。 */
+  skipEntrance(): void {
+    this.current.cutscenes.skip();
   }
 
   start(weather: Weather, time: number): void {
@@ -131,6 +159,7 @@ export class PlaySession {
     this.controls.forget();
     this.controls.intent.yaw = this.current.run.facing;
     this.current.control.showToCreatures(true);
+    this.current.cutscenes.enter();
     this.mode = 'playing';
     this.emit({ type: 'started' });
   }
@@ -151,13 +180,15 @@ export class PlaySession {
   /** 一个固定步。 */
   step({ levels, time, dt }: Pick<SystemContext, 'levels' | 'time' | 'dt'>): void {
     this.now = time;
-    const { run, sky, wounds, hook, cargo, boss, interactions, director, control } = this.current;
+    const { run, sky, wounds, hook, cargo, boss, interactions, director, control, cutscenes } = this.current;
     run.terrain.levels = levels;
     sky.update(time);
     run.foes.update();
     if (this.mode !== 'playing') return;
     this.announceSky(sky);
     this.controls.update(dt);
+    const isStaged = cutscenes.update(dt);
+    if (this.mode !== 'playing') return;
     wounds.update(sky, time, dt);
     if (wounds.isDown) this.lie(dt);
     else {
@@ -167,7 +198,7 @@ export class PlaySession {
       if (wounds.heldBy || wounds.drowning !== undefined) cargo.putDown();
     }
     hook.update(dt, this.camera.position);
-    interactions.update(control.isAble && run.action.canCancel, dt);
+    interactions.update(!isStaged && control.isAble && run.action.canCancel, dt);
     cargo.update(sky.isRaining, wounds.isSheltered, dt);
     boss.update(dt);
     director.update(dt);
@@ -212,9 +243,17 @@ export class PlaySession {
     else if (before === 'rain') this.emit({ type: 'rain', stage: 'stop' });
   }
 
+  /** 扛着大件就先挂上秤，指针转到头再结账。 */
+  private deliver(): void {
+    const { cargo, cutscenes } = this.current;
+    const prefab = cargo.carried && this.goods.goods[cargo.carried.kind].carriedPrefab;
+    if (!prefab) return this.settle('delivered');
+    cargo.handOver();
+    cutscenes.weigh(prefab, () => this.settle('delivered'));
+  }
+
   private settle(outcome: Settlement['outcome']): void {
     const { cargo, director, control } = this.current;
-    if (outcome === 'delivered') cargo.handOver();
     const goods = cargo.goods.map((meat) => meat.snapshot());
     this.settlement = {
       outcome,
@@ -245,6 +284,7 @@ export class PlaySession {
       terrain,
       controls,
       entity,
+      figure: this.figure,
       targetId: `hunter_${entity}`,
       foes: new Foes(world, level),
       body: new Body(terrain, level.start.position, hunter.radius),
@@ -259,10 +299,11 @@ export class PlaySession {
     const wounds = new Wounds(run);
     const [hammer, hook, cargo] = [new Hammer(run), new Hook(run), new Cargo(run)];
     const boss = new BossFight(run, hook);
-    const interactions = new Interactions(run, cargo, boss, () => this.settle('delivered'));
+    const interactions = new Interactions(run, cargo, boss, () => this.deliver());
     const director = new Director(run, { boss, cargo, wounds, sky, interactions });
     const control = new HunterControl(run, { hammer, hook, wounds, cargo, interactions });
-    return { run, sky, wounds, hammer, hook, cargo, boss, interactions, director, control };
+    const cutscenes = new Cutscenes(run);
+    return { run, sky, wounds, hammer, hook, cargo, boss, interactions, director, control, cutscenes };
   }
 
   /** 给界面、声音、动作、特效看的状态；对象一直是这一个，内容现取。 */

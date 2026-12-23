@@ -61,10 +61,10 @@ export class PilotKing {
 
   /** 先钩住，再走到最近的锚点边按住 E。 */
   private haul(boss: Foe, dt: number): void {
-    const { controls, level, state } = this.session;
+    const { controls, state } = this.session;
     const { hook } = state.hunter;
     if (hook.phase === 'latched') {
-      const [x, , z] = nearestTo(level.boss.anchors, this.position);
+      const [x, , z] = nearestTo(this.session.anchors, this.position);
       if (state.prompt?.verb === 'wind') controls.intent.isUseHeld = true;
       else this.pilot.goTo(x, z, dt);
       return;

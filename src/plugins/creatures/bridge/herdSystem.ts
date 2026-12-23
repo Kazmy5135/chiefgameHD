@@ -20,7 +20,7 @@ import type { Surroundings, Target } from '../creature/surroundings.ts';
 import { rotate, yawOf } from '../math/vector.ts';
 import { Pose } from '../rig/pose.ts';
 import { BodyPlans, wornModels } from './bodyPlans.ts';
-import { Body, Creature, Herd, type HerdData, Hunter } from './components.ts';
+import { Body, Creature, Encounter, Herd, type HerdData, Hunter } from './components.ts';
 import { HunterTargets } from './hunterTargets.ts';
 import { RainForecast } from './rainForecast.ts';
 import { ScenePerception } from './scenePerception.ts';
@@ -51,6 +51,9 @@ export class HerdSystem implements System {
     const rain = this.forecast(weather).read(time);
     const surroundings: Surroundings = { ...rain, ground, shelters, holds, solids, walls, targets: [] };
     const targets: Target[] = this.hunters.update(world, surroundings, herd.simulation, dt);
+    const encounter = [...world.query(Encounter)][0]?.[1];
+    herd.simulation.pacing = encounter?.pacing;
+    herd.simulation.attention = encounter?.attention;
     const events = herd.simulation.step({ ...surroundings, targets }, dt);
     this.hunters.receive(world, events);
     this.report(herd, events, time);

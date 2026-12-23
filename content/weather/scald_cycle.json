@@ -93,6 +93,7 @@
         "sunIlluminance": 8
       }
     },
+    { "time": 28, "state": { "fogDensity": 0.008, "fogColor": "#3b4648" } },
     {
       "time": 36,
       "state": {
@@ -120,7 +121,7 @@
       "state": {
         "wetness": 0.3,
         "steam": 0.3,
-        "fogDensity": 0.005
+        "fogDensity": 0.0015
       }
     },
     {
