@@ -72,6 +72,35 @@ describe('越肩镜头', () => {
     expect(seen).toBeGreaterThan(1000);
     expect(hidden).toEqual([]);
   });
+
+  it('背靠着墙，人的后脑还在画面里，站着不动镜头也不来回跳', () => {
+    const { terrain } = new PlayBench({ creatures: () => false }).session;
+    // 炉筒边两处、三号桥墩、闸门棚，都是背后就是墙
+    const spots = [
+      [-8.5, -20, Math.PI],
+      [-11.5, -14, 1.5 * Math.PI],
+      [3.6, -53.6, Math.PI],
+      [3, 23.5, Math.PI],
+    ];
+    for (const [x, z, yaw] of spots) {
+      const feet = [x, terrain.groundAt([x, 0.6, z])!.height, z] as const;
+      const subject = { feet, yaw, pitch: 0, isRunning: false, isLaden: false };
+      const camera = new ShoulderCamera(terrain, NOTHING);
+      for (let i = 0; i < 60; i++) camera.update(subject, DT);
+      const { position, target, fovY } = camera.update(subject, DT);
+      const forward = [target[0] - position[0], target[2] - position[2]];
+      const toHead = [x - position[0], z - position[2]];
+      const ahead = toHead[0] * forward[0] + toHead[1] * forward[1];
+      const aside = Math.abs(toHead[0] * forward[1] - toHead[1] * forward[0]);
+      const halfWidth = Math.tan((fovY * Math.PI) / 360) * (16 / 9);
+      expect(ahead).toBeGreaterThan(0);
+      expect(aside / ahead).toBeLessThan(halfWidth);
+      for (let i = 0; i < 30; i++) {
+        const next = camera.update(subject, DT).position;
+        expect(Math.hypot(...next.map((value, axis) => value - position[axis]))).toBeLessThan(0.02);
+      }
+    }
+  });
 });
 
 describe('透掉挡在人前面的东西', () => {
