@@ -23,9 +23,9 @@ fn shadeChunk(sprite: Sprite, particle: Particle, footprint: Footprint) -> vec4f
   let coverage = saturate(height / max(heightPerPixel, 1e-3)) * saturate(sprite.curves.y);
   let right = cross(sprite.axisUp, sprite.axisFront);
   let normal = normalize(sprite.axisFront * 0.8 - right * gradient.x - sprite.axisUp * gradient.y);
-  var radiance = shadeLitSurface(sprite, normal, layers[layer].color, layers[layer].look.y);
+  var radiance = shadeLitSurface(sprite, normal, layers[layer].color, layers[layer].roughness);
 
-  let hottest = layers[layer].look.x;
+  let hottest = layers[layer].temperature;
   let temperature = hottest * sprite.curves.z;
   if (layers[layer].strength > 0.0 && temperature > 700.0) {
     let seam = abs(gradientNoise(vec3f(sprite.local * 2.2, seed + 31.0)));
@@ -33,5 +33,6 @@ fn shadeChunk(sprite: Sprite, particle: Particle, footprint: Footprint) -> vec4f
     radiance += blackbodyColor(temperature) * blackbodyBrightness(temperature, hottest) * layers[layer].strength * crack
       * frame.exposure;
   }
-  return vec4f(radiance, coverage * exposedThin(sprite.position.xy, viewDepthOf(sprite.worldPosition)));
+  let shown = coverage * exposedThin(sprite.position.xy, viewDepthOf(sprite.worldPosition));
+  return vec4f(radiance * shown, shown);
 }

@@ -10,6 +10,7 @@ const COLLISION_NONE = 0u;
 const COLLISION_SLIDE = 1u;
 const COLLISION_BOUNCE = 2u;
 const COLLISION_STICK = 3u;
+const COLLISION_SPLASH = 4u;
 
 const KIND_SMOKE = 0u;
 const KIND_SPARK = 1u;
@@ -19,11 +20,14 @@ const KIND_HAZE = 4u;
 const KIND_MOTE = 5u;
 const KIND_CHUNK = 6u;
 const KIND_SLICK = 7u;
+const KIND_COATING = 8u;
 
 // 长明不灭（灯火）
 const FLAG_SUSTAINED = 1u;
 // 从中心朝出生点喷，而不是沿 +Y
 const FLAG_OUTWARD = 2u;
+// 出生以后跟着发射器走
+const FLAG_FOLLOW = 4u;
 
 const CURVE_SAMPLES = 16;
 
@@ -49,12 +53,19 @@ struct Layer {
   turbulenceFrequency: f32,
   turbulenceGrowth: f32,
   collisionMode: u32,
-  // bounce：弹性、摩擦；stick：下流速度
+  // bounce：弹性、摩擦；stick：下流速度、在水面上摊开的直径；splash：溅起几成速度、小滴是几分之几
   collision: vec2f,
   kind: u32,
-  // smoke：正中的光学厚度；spark、flame、chunk：尼特；haze：偏移量；mote：反光倍数
+  // smoke：正中的光学厚度；spark、flame、chunk、coating：尼特；haze：偏移量；mote：反光倍数
   strength: f32,
-  // smoke：碎边、前向散射；mote：空、前向散射；chunk：开尔文、粗糙度；slick：细须长度；spark：开尔文、拖影秒数；liquid：粗糙度、拖影秒数；flame：开尔文、高宽比、闪烁
+  // 最热时的开尔文
+  temperature: f32,
+  roughness: f32,
+  // 拖影等于多少秒里走过的路
+  streak: f32,
+  // 长和宽之比；coating：厚和直径之比
+  aspect: f32,
+  // smoke：碎边、前向散射、尼特；mote：空、前向散射；slick：细须长度；liquid：透明、扯碎；flame：闪烁；coating：PATTERN_*
   look: vec4f,
   color: vec3f,
   flipbook: u32,

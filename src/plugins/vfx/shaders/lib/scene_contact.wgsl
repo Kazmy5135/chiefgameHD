@@ -13,7 +13,7 @@ struct Contact {
 }
 
 fn findContact(position: vec3f, radius: f32) -> Contact {
-  let sunk = radius - position.y;
+  let sunk = radius + frame.waterLevel - position.y;
   let water = Contact(sunk > 0.0, sunk, vec3f(0.0, 1.0, 0.0), true);
   let clip = frame.viewProjection * vec4f(position, 1.0);
   if (clip.w <= frame.near) {

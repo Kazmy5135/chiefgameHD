@@ -10,5 +10,95 @@
         "config": "creatures/eaves_sovereign/blockout"
       }
     }
-  }
+  },
+  "children": [
+    {
+      "name": "arm_l1_tip_wake",
+      "components": {
+        "Attachment": {
+          "node": "arm_l1_tip"
+        },
+        "WaterDisturber": {
+          "radius": 0.3
+        }
+      }
+    },
+    {
+      "name": "arm_r1_tip_wake",
+      "components": {
+        "Attachment": {
+          "node": "arm_r1_tip"
+        },
+        "WaterDisturber": {
+          "radius": 0.3
+        }
+      }
+    },
+    {
+      "name": "arm_l2_tip_wake",
+      "components": {
+        "Attachment": {
+          "node": "arm_l2_tip"
+        },
+        "WaterDisturber": {
+          "radius": 0.3
+        }
+      }
+    },
+    {
+      "name": "arm_r2_tip_wake",
+      "components": {
+        "Attachment": {
+          "node": "arm_r2_tip"
+        },
+        "WaterDisturber": {
+          "radius": 0.3
+        }
+      }
+    },
+    {
+      "name": "arm_l3_tip_wake",
+      "components": {
+        "Attachment": {
+          "node": "arm_l3_tip"
+        },
+        "WaterDisturber": {
+          "radius": 0.3
+        }
+      }
+    },
+    {
+      "name": "arm_r3_tip_wake",
+      "components": {
+        "Attachment": {
+          "node": "arm_r3_tip"
+        },
+        "WaterDisturber": {
+          "radius": 0.3
+        }
+      }
+    },
+    {
+      "name": "arm_l4_tip_wake",
+      "components": {
+        "Attachment": {
+          "node": "arm_l4_tip"
+        },
+        "WaterDisturber": {
+          "radius": 0.3
+        }
+      }
+    },
+    {
+      "name": "arm_r4_tip_wake",
+      "components": {
+        "Attachment": {
+          "node": "arm_r4_tip"
+        },
+        "WaterDisturber": {
+          "radius": 0.3
+        }
+      }
+    }
+  ]
 }

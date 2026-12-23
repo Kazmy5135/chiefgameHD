@@ -1,0 +1,54 @@
+{
+  "layers": [
+    {
+      "name": "jet",
+      "emission": {
+        "shape": { "type": "box", "size": [0.7, 0.05, 0.1] },
+        "rate": 150,
+        "throttle": 0.65,
+        "life": [0.7, 1.5],
+        "speed": [7, 10],
+        "spread": 5,
+        "gust": { "amount": 0.2, "period": 0.12 },
+        "prewarm": false
+      },
+      "motion": "effects/motions/steam_jet",
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.45, 0.85],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": [0.97, 0.98, 1.0],
+        "density": 0.8,
+        "sizeOverLife": [
+          [0, 0.12],
+          [0.12, 0.35],
+          [0.5, 0.9],
+          [1, 1.7]
+        ],
+        "opacityOverLife": [
+          [0, 0.2],
+          [0.05, 1],
+          [0.35, 0.5],
+          [1, 0]
+        ],
+        "streak": 0.04,
+        "erosion": 0.55,
+        "anisotropy": 0.6
+      }
+    },
+    {
+      "name": "crown",
+      "emission": {
+        "shape": { "type": "box", "size": [0.8, 0.05, 0.2] },
+        "rate": 16,
+        "throttle": 0.5,
+        "life": [1.6, 3],
+        "speed": [3, 5],
+        "spread": 14,
+        "prewarm": false
+      },
+      "motion": "effects/motions/steam_rise",
+      "appearance": "effects/appearances/steam_thin"
+    }
+  ]
+}

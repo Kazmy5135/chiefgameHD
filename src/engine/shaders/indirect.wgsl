@@ -24,3 +24,10 @@ fn sampleIrradiance(position: vec3f, normal: vec3f) -> vec3f {
   );
   return max(color, vec3f(0.0)) * frame.exposure;
 }
+
+// 贴在表面上的一点从 direction 那边收到多少光，已预曝光。体素比墙厚得多，沿法线推开一格再取，
+// 免得插值混进墙另一侧的光
+fn sampleSurfaceIrradiance(position: vec3f, normal: vec3f, direction: vec3f) -> vec3f {
+  let voxelSize = irradianceVolume.size.x / f32(textureDimensions(irradianceR).x);
+  return sampleIrradiance(position + normal * voxelSize, direction);
+}

@@ -1,0 +1,65 @@
+{
+  "layers": [
+    {
+      "name": "sheet",
+      "emission": {
+        "shape": { "type": "box", "size": [0.9, 0.05, 0.3] },
+        "rate": 150,
+        "duration": 0.5,
+        "life": [0.8, 1.2],
+        "speed": [1.8, 3],
+        "spread": 11,
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.45, 0.95],
+        "color": [0.2, 0.24, 0.24],
+        "roughness": 0.05,
+        "streak": 0.12,
+        "opacityOverLife": [
+          [0, 1],
+          [0.6, 0.95],
+          [1, 0]
+        ],
+        "clarity": 0.72,
+        "tear": 0.55,
+        "sizeOverLife": [
+          [0, 0.5],
+          [0.4, 1],
+          [1, 1.4]
+        ]
+      }
+    },
+    {
+      "name": "drops",
+      "emission": {
+        "shape": { "type": "box", "size": [0.9, 0.05, 0.4] },
+        "rate": 620,
+        "duration": 0.6,
+        "life": [0.9, 1.5],
+        "speed": [1.2, 4.2],
+        "spread": 30,
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": "effects/appearances/water_drop"
+    },
+    {
+      "name": "mist",
+      "emission": {
+        "ground": ["wood", "metal", "stone", "mud", "water"],
+        "shape": { "type": "disc", "radius": 1, "inner": 0.2 },
+        "bursts": [{ "time": 0.55, "count": 22 }],
+        "life": [0.8, 1.7],
+        "aim": "outward",
+        "speed": [1, 2.6],
+        "spread": 30,
+        "prewarm": false
+      },
+      "motion": "effects/motions/dust_puff",
+      "appearance": "effects/appearances/spray"
+    }
+  ]
+}

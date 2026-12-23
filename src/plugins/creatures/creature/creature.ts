@@ -138,7 +138,7 @@ export class Creature implements Actor {
     this.steady = Object.entries(config.emitters).flatMap(([name, { channel }]) =>
       channel === undefined ? [] : [[name, rig.channels.indexOf(channel)] as const],
     );
-    if (showcase) this.driver = new Showcase(behavior, this, showcase);
+    if (showcase) this.driver = new Showcase(behavior, this, showcase, random.fork());
     else {
       const brain = new Brain(behavior, this, random.fork());
       this.driver = ambush ? new Ambush(behavior, brain, this, ambush) : brain;

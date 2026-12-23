@@ -7,7 +7,7 @@
 #include "engine/shaders/incident_light.wgsl"
 #include "plugins/vfx/shaders/lib/particle_light.wgsl"
 #include "plugins/vfx/shaders/lib/scattering.wgsl"
-#include "plugins/vfx/shaders/lib/sprite.wgsl"
+#include "plugins/vfx/shaders/lib/puff.wgsl"
 #include "plugins/vfx/shaders/lib/steam_grid.wgsl"
 
 // 排序键的高 16 位：先分组，组内由远到近，看不见的在最后
@@ -94,7 +94,7 @@ fn depthKey(viewDepth: f32, drawGroup: u32) -> u32 {
 }
 
 fn gatherLight(particle: Particle, radius: f32) -> ParticleLight {
-  let basis = cameraFacingBasis(particle.position, particle.rotation, (particle.seed & 2u) != 0u);
+  let basis = puffBasis(particle);
   let axes = array<vec3f, 6>(basis.right, -basis.right, basis.up, -basis.up, basis.front, -basis.front);
   let anisotropy = layers[particle.layer].look.y;
   var gathered: array<vec3f, 6>;

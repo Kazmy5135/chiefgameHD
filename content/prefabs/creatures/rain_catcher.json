@@ -9,5 +9,29 @@
         "config": "creatures/rain_catcher/blockout"
       }
     }
-  }
+  },
+  "children": [
+    {
+      "name": "leg_l_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "leg_l_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.4
+        }
+      }
+    },
+    {
+      "name": "leg_r_foot_wake",
+      "components": {
+        "Attachment": {
+          "node": "leg_r_foot"
+        },
+        "WaterDisturber": {
+          "radius": 0.4
+        }
+      }
+    }
+  ]
 }

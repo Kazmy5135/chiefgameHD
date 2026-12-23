@@ -7,6 +7,7 @@ import { ModelGenerators } from '../../src/engine/assets/modelGenerators.ts';
 import { computeGlobals, createRestPose } from '../../src/engine/animation/pose.ts';
 import { FIXED_STEP } from '../../src/engine/core/clock.ts';
 import {
+  Attachment,
   Emitter,
   Model,
   ModelInstance,
@@ -14,6 +15,7 @@ import {
   Parent,
   SCENE_COMPONENTS,
   Transform,
+  WorldMatrix,
 } from '../../src/engine/scene/components.ts';
 import { EntityFactory } from '../../src/engine/scene/entityFactory.ts';
 import { sceneConfig } from '../../src/engine/scene/sceneConfig.ts';
@@ -31,6 +33,7 @@ import {
   showExhibit,
   viewExhibit,
 } from '../../src/plugins/creatures/index.ts';
+import { WaterDisturber } from '../../src/plugins/water-rain/components.ts';
 import { readContent } from '../../tools/lib/content.ts';
 
 const content = readContent();
@@ -46,7 +49,7 @@ class Bench {
 
   constructor() {
     registerBasicShapes(this.generators);
-    for (const component of SCENE_COMPONENTS) this.factory.registerComponent(component);
+    for (const component of [...SCENE_COMPONENTS, WaterDisturber]) this.factory.registerComponent(component);
     void creaturesPlugin.setup({
       world: this.world,
       content,
@@ -78,7 +81,11 @@ class Bench {
   private loadModels(): void {
     for (const [entity, { generator, params }] of [...this.world.query(Model)]) {
       const asset = this.world.get(entity, ModelInstance)?.asset ?? this.generators.build(generator!, params);
-      this.world.set(entity, ModelInstance, { asset, pose: createRestPose(asset) } as ModelInstanceData);
+      this.world.set(entity, ModelInstance, {
+        asset,
+        pose: createRestPose(asset),
+        globals: new Float32Array(asset.nodes.length * 16),
+      } as ModelInstanceData);
     }
   }
 
@@ -92,6 +99,9 @@ class Bench {
   }
 
   refresh(): void {
+    for (const [, { asset, pose, globals }] of this.world.query(ModelInstance)) {
+      computeGlobals(asset, pose, globals);
+    }
     transformSystem.update({ world: this.world, weather, dt: 0, time: 0, alpha: 1 });
   }
 }
@@ -135,9 +145,8 @@ describe('接进引擎', () => {
     const crab = bench.stage('kettle_crab');
     bench.run(1, 20);
     const { rendered } = bench.world.require(crab, Body);
-    const { asset, pose } = bench.world.require(crab, ModelInstance);
-    const globals = new Float32Array(asset.nodes.length * 16);
-    computeGlobals(asset, pose, globals);
+    const { globals } = bench.world.require(crab, ModelInstance);
+    bench.refresh();
     const foot = rendered.skeleton.indexOf('leg_l1_foot');
     const inModel = unrotate(
       vec3.sub(rendered.worldPosition[foot], rendered.originPosition),
@@ -145,6 +154,31 @@ describe('接进引擎', () => {
     );
     const drawn = globals.subarray(foot * 16 + 12, foot * 16 + 15);
     inModel.forEach((value, axis) => expect(drawn[axis]).toBeCloseTo(value, 4));
+  });
+
+  it.each([
+    'eaves_sovereign',
+    'false_eaves',
+    'false_rivet',
+    'kettle_crab',
+    'old_boiler',
+    'pipe_worm',
+    'rain_catcher',
+    'roof_lamp',
+    'stoker',
+  ])('%s 的推水点挂在脚上，跟着骨骼走', (name) => {
+    const { entities } = content.load('scenes/creature_arch', sceneConfig);
+    for (const entity of entities) if ('Vault' in entity.components) bench.spawn(entity);
+    const creature = bench.stage(name);
+    bench.run(0.5, 20);
+    bench.refresh();
+    const { rendered } = bench.world.require(creature, Body);
+    const wakes = [...bench.world.query(WaterDisturber, Attachment, WorldMatrix)];
+    expect(wakes.length).toBeGreaterThan(0);
+    for (const [, , { node }, { current }] of wakes) {
+      const foot = rendered.worldPosition[rendered.skeleton.indexOf(node)];
+      foot.forEach((value, axis) => expect(current[12 + axis]).toBeCloseTo(value, 2));
+    }
   });
 
   it('不在最外层就说清楚', () => {
@@ -180,6 +214,11 @@ describe('场景标出来的位置', () => {
     expect(Math.abs(mover.rail![2])).toBeCloseTo(1);
   });
 
+  it('背后没地方藏的管口，过路管不用', () => {
+    const mark = { Transform: { position: [0, 1, -2], rotation: [90, 0, 0] }, Slot: { kind: 'pipe_mouth' } };
+    expect(() => enter('pipe_worm', 'pipe_exit', { ...mark, SlotRail: { travel: 0 } })).toThrow('没有空的');
+  });
+
   it('管口往墙里能钻一整条过路管', () => {
     const pipe = enter('pipe_worm', 'pipe_exit', {
       Transform: { position: [0, 1, -2], rotation: [90, 0, 0] },
@@ -209,17 +248,22 @@ describe('展台', () => {
     );
   });
 
-  it.each(exhibits)('$name 的每个动作都能演', ({ id, scene, items }) => {
+  // 一个动作一条：旧王二十几个动作连着演，机器忙时会超时
+  const acts = exhibits.flatMap(({ id, name, scene, items }) =>
+    items.map(({ label, exhibit }) => ({ id, name, scene, label, exhibit })),
+  );
+  it.each(acts)('$name 能演「$label」', ({ id, scene, exhibit }) => {
     loadStage(scene);
-    for (const { exhibit } of items) {
-      showExhibit(bench.world, exhibit);
-      bench.run(1.2, 20);
-      const [entity, ...others] = listCreatures(bench.world);
-      expect(others).toEqual([]);
-      const { creature } = bench.world.require(entity, Body);
-      expect(creature.definition.path).toBe(`creatures/${id}`);
-      expect(creature.stateName).toBe(exhibit.show);
-    }
+    bench.run(0.1, 20);
+    const [before] = listCreatures(bench.world);
+    showExhibit(bench.world, exhibit);
+    bench.run(1.2);
+    const [entity, ...others] = listCreatures(bench.world);
+    expect(others).toEqual([]);
+    expect(entity).not.toBe(before);
+    const { creature } = bench.world.require(entity, Body);
+    expect(creature.definition.path).toBe(`creatures/${id}`);
+    expect(creature.stateName).toBe(exhibit.show);
   });
 
   it('旧王吊在桥拱底下，四条后腕都抓着拱，不插进石头', () => {
@@ -266,7 +310,21 @@ describe('展台', () => {
     expect(played.slice(0, 3)).toEqual(['pipe_peek', 'pipe_blast', 'pipe_withdraw']);
     // 从墙里头出来到口上，再回去
     expect(Math.max(...heads) - heads[0]).toBeGreaterThan(2.5);
-    expect(viewExhibit(bench.world, pipe).target[2]).toBeCloseTo(exhibit.view!.at![2]);
+    expect(viewExhibit(bench.world, pipe).target[2]).toBeCloseTo(exhibit.view.at![2]);
+  });
+
+  it('罩人连着位移一起演：跳过去罩住，停一会儿，跳开', () => {
+    loadStage('creature_haunts');
+    const lamp = exhibits.find(({ id }) => id === 'roof_lamp')!;
+    showExhibit(bench.world, lamp.items.find(({ label }) => label === '罩人')!.exhibit);
+    const heights: number[] = [];
+    for (let i = 0; i < 70; i++) {
+      bench.run(0.1, 20 + i * 0.1);
+      heights.push(bench.world.require(listCreatures(bench.world)[0], Body).creature.mover.position[1]);
+    }
+    // 人高 1.8 米，骑在头上一两秒，最后回到地上
+    expect(heights.filter((y) => y > 1.4).length).toBeGreaterThan(12);
+    expect(heights.at(-1)).toBeCloseTo(0, 1);
   });
 
   it('钻进管子的，歇下来就回到口上重来', () => {

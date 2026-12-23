@@ -1,17 +1,15 @@
 import { color, triple } from '#engine';
 import { z } from 'zod';
-import { curve } from './curves.ts';
+import { FOOTINGS } from '../emitters/footing.ts';
+import { appearanceSchema } from './appearanceSchema.ts';
+import { effectLightSchema } from './lightSchema.ts';
+import { range } from './range.ts';
 
 /**
  * 一种特效 = 若干层，每层 = 发射 + 运动 + 外观。三部分各自独立，可以写在层里，
  * 也可以写成 content/effects/ 下的路径，让多种特效共用（`"motion": "effects/motions/steam_jet"`）。
+ * 外观的格式在 appearanceSchema.ts。除了层，特效还能带灯；只有灯没有层也行。
  */
-
-/** `[最小, 最大]`，每个粒子随机取；写成一个数表示固定。 */
-const range = z.union([
-  z.number().transform((value): [number, number] => [value, value]),
-  z.tuple([z.number(), z.number()]).refine(([min, max]) => min <= max, '范围要从小到大'),
-]);
 
 const shape = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('sphere'), radius: z.number().min(0) }),
@@ -47,14 +45,26 @@ export const emissionSchema = z.strictObject({
   gust: z
     .strictObject({ amount: z.number().min(0).max(1), period: z.number().positive() })
     .default({ amount: 0, period: 1 }),
-  /** 发射量跟着天气走：influence 为 1 完全由它决定，0 不受影响；天气值不超过 threshold 时当作 0。 */
+  /**
+   * 发射量跟着天气走：influence 为 1 完全由它决定，0 不受影响，-1 反过来，满了就不喷（湿了扬不起灰）；
+   * 天气值不超过 threshold 时当作 0。
+   */
   weather: z
     .strictObject({
       channel: z.enum(['steam', 'rain', 'wetness']),
-      influence: z.number().min(0).max(1),
+      influence: z.number().min(-1).max(1),
       threshold: z.number().min(0).max(0.99).default(0),
     })
     .optional(),
+  /** 喷的时候 Emitter 的 rate 变小，初速跟着降多少：1 完全成比例，0 只减数量。 */
+  throttle: z.number().min(0).max(1).default(0),
+  /**
+   * 只有脚下是这些材质才喷，喷口挪到脚下那块面上、朝面的法线：砸在水里起水花，砸在木板上飞木屑。
+   * 不写就从发射器原地喷，不管脚下。
+   */
+  ground: z.array(z.enum(FOOTINGS)).min(1).optional(),
+  /** 出生以后跟着发射器走，不自己飞：爬在身上的霜、烧红的接缝。 */
+  follow: z.boolean().default(false),
   /** 场景一出现就已经喷了一会儿，不从零开始。 */
   prewarm: z.boolean().default(true),
 });
@@ -81,7 +91,7 @@ export const motionSchema = z.strictObject({
   spin: range.default([0, 0]),
   /**
    * 碰到画面里的表面和水面怎么办：
-   *   slide 贴着表面摊开（汽）  bounce 弹开（火花）  stick 粘住再往下流（墨）
+   *   slide 贴着表面摊开（汽）  bounce 弹开（火花）  stick 粘住再往下流（墨）  splash 撞碎了溅开（水）
    */
   collision: z
     .discriminatedUnion('mode', [
@@ -96,102 +106,19 @@ export const motionSchema = z.strictObject({
         mode: z.literal('stick'),
         /** 在竖直面上往下流的速度，米/秒。 */
         flow: z.number().min(0),
+        /** 落在水面上摊成直径多少米的一片，慢慢化开；0 是沉下去。 */
+        spread: z.number().min(0).default(0),
+      }),
+      z.strictObject({
+        mode: z.literal('splash'),
+        /** 溅起来的速度占撞上去的几成。 */
+        scatter: z.number().min(0).max(1),
+        /** 溅出来的小滴是原来的几分之几大。 */
+        shrink: z.number().min(0).max(1).default(0.5),
       }),
     ])
     .default({ mode: 'none' }),
 });
-
-const shared = {
-  /** 直径，米。 */
-  size: range,
-  sizeOverLife: curve.default([[0, 1]]),
-  opacityOverLife: curve.default([[0, 1]]),
-};
-
-export const appearanceSchema = z.discriminatedUnion('kind', [
-  /** 汽和烟：模拟出来的翻卷形状，六个方向受光。 */
-  z.strictObject({
-    kind: z.literal('smoke'),
-    ...shared,
-    flipbook: z.string(),
-    color: color.default([1, 1, 1]),
-    /** 正中间的光学厚度；1 半透，4 以上看不穿。 */
-    density: z.number().positive(),
-    /** 变淡时有多少是从边上碎开，而不是整片变透明。 */
-    erosion: z.number().min(0).max(1).default(0.6),
-    /** 逆光透亮的集中程度，0 各向同性。 */
-    anisotropy: z.number().min(0).max(0.95).default(0.6),
-  }),
-  /** 发光的铁屑：按温度发光，拉成线。 */
-  z.strictObject({
-    kind: z.literal('spark'),
-    ...shared,
-    /** 刚飞出来的温度，开尔文。 */
-    temperature: z.number().positive(),
-    temperatureOverLife: curve.default([
-      [0, 1],
-      [1, 0.45],
-    ]),
-    /** 刚飞出来的亮度，尼特。 */
-    luminance: z.number().positive(),
-    /** 拖影等于多少秒里走过的路。 */
-    streak: z.number().min(0),
-  }),
-  /** 稠的液体：有厚度、有高光的滴和流痕。 */
-  z.strictObject({
-    kind: z.literal('liquid'),
-    ...shared,
-    color,
-    roughness: z.number().min(0.02).max(1),
-    streak: z.number().min(0).default(0.02),
-  }),
-  /** 灯火、炉火。 */
-  z.strictObject({
-    kind: z.literal('flame'),
-    ...shared,
-    temperature: z.number().positive(),
-    luminance: z.number().positive(),
-    /** 高和宽的比。 */
-    aspect: z.number().positive().default(2.2),
-    flicker: z.number().min(0).max(1).default(0.2),
-  }),
-  /** 不透明的碎块：煤、锈渣。有温度就从裂缝里透出红光。 */
-  z.strictObject({
-    kind: z.literal('chunk'),
-    ...shared,
-    color,
-    roughness: z.number().min(0.02).max(1),
-    /** 刚飞出来的温度，开尔文；不写就是冷的。 */
-    temperature: z.number().positive().default(300),
-    temperatureOverLife: curve.default([[0, 1]]),
-    /** 最热时裂缝的亮度，尼特。 */
-    luminance: z.number().min(0).default(0),
-  }),
-  /** 浮在水面、边缘伸出细须慢慢化开的一片：墨、血。发射器放在水面高度。 */
-  z.strictObject({
-    kind: z.literal('slick'),
-    ...shared,
-    color,
-    /** 边缘的细须伸多长，相对半径。 */
-    tendrils: z.number().min(0).max(1).default(0.5),
-  }),
-  /** 浮尘：只在被主光或灯直接照到时发亮的小点，用来衬托光柱。 */
-  z.strictObject({
-    kind: z.literal('mote'),
-    ...shared,
-    color: color.default([1, 1, 1]),
-    /** 反光比白纸强多少倍；迎着光看亮晶晶的，所以大于 1。 */
-    glint: z.number().positive(),
-    anisotropy: z.number().min(0).max(0.95).default(0.6),
-  }),
-  /** 热气：只扭曲身后的画面，自己没有颜色。 */
-  z.strictObject({
-    kind: z.literal('haze'),
-    ...shared,
-    /** 最大偏移占画面高度的比例，按 1 米远算。 */
-    strength: z.number().min(0),
-  }),
-]);
 
 const path = z.string().startsWith('effects/');
 
@@ -202,11 +129,25 @@ export const layerSchema = z.strictObject({
   appearance: z.union([path, appearanceSchema]),
 });
 
+/** 照着另一个特效改：尺寸、数量、颜色几倍。大号的砸地、小一口的浊气都这么写，不用再抄一遍。 */
+export const variantSchema = z.strictObject({
+  effect: path,
+  scale: z.number().positive().default(1),
+  /** 时间几倍；不写就是尺寸的平方根，重力才对得上。 */
+  time: z.number().positive().optional(),
+  /** 粒子数量几倍。 */
+  amount: z.number().positive().default(1),
+  /** 乘到颜色上，发光的不变。 */
+  tint: color.default([1, 1, 1]),
+});
+
 export const effectSchema = z.strictObject({
-  layers: z.array(layerSchema).min(1),
+  variantOf: variantSchema.optional(),
+
+  layers: z.array(layerSchema).default([]),
+  lights: z.array(effectLightSchema).default([]),
 });
 
 export type Emission = z.output<typeof emissionSchema>;
+export type Variant = z.output<typeof variantSchema>;
 export type Motion = z.output<typeof motionSchema>;
-export type Appearance = z.output<typeof appearanceSchema>;
-export type AppearanceKind = Appearance['kind'];

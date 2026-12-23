@@ -26,6 +26,7 @@
     "check:gpu": "node tools/checkGpu.ts",
     "check:ui": "node tools/checkUi.ts",
     "check": "node tools/check.ts",
+    "land": "node tools/land.ts",
     "shot": "node tools/shot.ts",
     "shaders": "node tools/shaders.ts",
     "measure": "node tools/measure.ts",
