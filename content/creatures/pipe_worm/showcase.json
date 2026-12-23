@@ -1,0 +1,72 @@
+{
+  "scene": "creature_haunts",
+  "view": {
+    "height": 0.35,
+    "distance": 5
+  },
+  "items": [
+    {
+      "label": "待机",
+      "show": "pipe_idle"
+    },
+    {
+      "label": "爬行",
+      "show": "pipe_run",
+      "walk": 2.6
+    },
+    {
+      "label": "警觉",
+      "show": "pipe_alert"
+    },
+    {
+      "label": "探嗅",
+      "show": "pipe_probe"
+    },
+    {
+      "label": "掉头",
+      "show": "pipe_reverse"
+    },
+    {
+      "label": "扑咬",
+      "show": "pipe_snap"
+    },
+    {
+      "label": "缠腿",
+      "show": "pipe_wrap"
+    },
+    {
+      "label": "绷直",
+      "show": "pipe_stiff"
+    },
+    {
+      "label": "挨打",
+      "show": "pipe_hit"
+    },
+    {
+      "label": "钻进管口",
+      "show": "pipe_enter",
+      "slot": "pipe_mouth",
+      "view": {
+        "at": [0, 1.0, -3.8],
+        "zoom": 1.1
+      },
+      "leash": 6
+    },
+    {
+      "label": "管口喷汽",
+      "show": "pipe_peek",
+      "slot": "pipe_exit",
+      "from": "inside",
+      "view": {
+        "at": [0, 1.0, -3.8],
+        "zoom": 1.1
+      },
+      "then": ["pipe_blast", "pipe_withdraw"]
+    },
+    {
+      "label": "死亡",
+      "show": "pipe_death",
+      "rest": 2
+    }
+  ]
+}

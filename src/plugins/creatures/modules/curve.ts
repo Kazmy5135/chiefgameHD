@@ -16,6 +16,16 @@ export function withinCone(axis: Readonly<Vec3>, direction: Vec3, limit: number)
   return vec3.addScaled(vec3.scale(axis as Vec3, Math.cos(limit)), side, Math.sin(limit));
 }
 
+/** 从头往后的一串节点，拐得太急的地方切着角过：每节最多拐 limit 弧度，长度不变，过了弯再回到原来的路上。 */
+export function easeCorners(points: readonly Vec3[], lengths: readonly number[], limit: number): void {
+  let before = vec3.normalize(vec3.sub(points[1], points[0]));
+  for (let i = 1; i < lengths.length; i++) {
+    const wanted = vec3.normalize(vec3.sub(points[i + 1], points[i]));
+    before = withinCone(before, wanted, limit);
+    vec3.addScaled(points[i], before, lengths[i], points[i + 1]);
+  }
+}
+
 /** 去掉沿 axis 的分量再归一；正好平行时随便给一个垂直的。 */
 export function perpendicular(vector: Readonly<Vec3>, axis: Readonly<Vec3>): Vec3 {
   const flat = vec3.addScaled(vector as Vec3, axis as Vec3, -vec3.dot(vector as Vec3, axis as Vec3));

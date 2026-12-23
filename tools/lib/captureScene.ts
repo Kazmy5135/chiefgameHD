@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Page } from 'playwright-core';
+import type { GpuJob } from './gpuLock.ts';
 import { captureShot, requireHardwareAdapter, requireNoErrors, withScenePageInTurns } from './page.ts';
 import { sceneShots } from './sceneShots.ts';
 
@@ -17,6 +18,7 @@ export interface CaptureOptions {
   /** 宽x高，像素。 */
   readonly size: string;
   readonly out: string;
+  readonly job?: GpuJob;
 }
 
 /** 某个机位的截图存在哪；截图和对比两边都靠它找文件。 */
@@ -35,7 +37,7 @@ export function shotFile(
 
 /** 截一个场景的若干机位，存成 PNG，返回文件路径。显卡报错就抛出。 */
 export async function captureScene(options: CaptureOptions): Promise<string[]> {
-  const { scene, quality, seed, models, weatherTime, out } = options;
+  const { scene, quality, seed, models, weatherTime, out, job = 'shot' } = options;
   const [width, height] = options.size.split('x').map(Number);
   const shots = options.shots ?? Object.keys(sceneShots(scene));
   await mkdir(out, { recursive: true });
@@ -50,6 +52,6 @@ export async function captureScene(options: CaptureOptions): Promise<string[]> {
     files.push(file);
   };
   // capture 档一张要累积上百帧，几张连着占太久，中间让检查插进来
-  await withScenePageInTurns({ scene, quality, seed, models }, shots, capture, 'shot');
+  await withScenePageInTurns({ scene, quality, seed, models }, shots, capture, job);
   return files;
 }

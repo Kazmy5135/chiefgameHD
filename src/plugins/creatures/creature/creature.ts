@@ -10,6 +10,7 @@ import { SpringBank } from '../dynamics/springBank.ts';
 import { saturate } from '../math/scalar.ts';
 import { unrotate, vec3, type Vec3 } from '../math/vector.ts';
 import { BodySway, SWAY_CHANNELS } from '../modules/bodySway.ts';
+import { Bumpers } from '../modules/bumpers.ts';
 import { Drag } from '../modules/drag.ts';
 import { Gaze } from '../modules/gaze.ts';
 import type { Footfall } from '../modules/gait.ts';
@@ -79,6 +80,7 @@ export class Creature implements Actor {
   private readonly drag: Drag;
   private readonly gaze: Gaze;
   private readonly sway: BodySway | undefined;
+  private readonly bumpers: Bumpers | undefined;
   private readonly swayChannels: readonly number[];
   private readonly strikes = new Strikes();
   private readonly channel: Readonly<
@@ -120,6 +122,7 @@ export class Creature implements Actor {
     this.gaze = new Gaze(rig, random.fork());
     this.appendages = new Appendages(definition, random);
     this.legs = config.gait && new Legs(rig, config.gait, random.fork(), this.appendages.spine?.carriers);
+    this.bumpers = config.bumpers && new Bumpers(config.bumpers, rig.skeleton);
     this.sway = config.sway && new BodySway(config.sway);
     this.swayChannels = this.sway ? SWAY_CHANNELS.map((name) => rig.channels.indexOf(name)) : [];
     this.channel = {
@@ -323,6 +326,7 @@ export class Creature implements Actor {
     this.definition.rig.apply(values, this.turned, pose);
     appendages.placeBody(pose, mover, values, world, dt);
     pose.updateWorld();
+    if (mover.mode !== 'attached') this.bumpers?.apply(pose, world.ground);
     if (!this.settled) {
       legs?.reset(mover, values, world.ground);
       footfalls = stepLegs();

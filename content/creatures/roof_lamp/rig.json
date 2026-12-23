@@ -1,4 +1,14 @@
 {
+  "cones": {
+    "sac": {
+      "by": "sac.swell",
+      "limits": [
+        [0, 25],
+        [0.1, 20],
+        [0.2, 15]
+      ]
+    }
+  },
   "springs": {
     "default": {
       "frequency": 4,
@@ -113,7 +123,7 @@
     "gaze.pitch": {
       "bone": "sac",
       "rotate": [1, 0, 0],
-      "range": [-35, 35],
+      "range": [-16, 16],
       "spring": "eye"
     },
     "pupil_l.open": {
@@ -199,9 +209,9 @@
     "default": {
       "swivel": [-40, 40],
       "hinges": [
-        [-100, 45],
-        [0, 95],
-        [0, 75]
+        [-100, 80],
+        [0, 110],
+        [0, 80]
       ],
       "tipAngle": -74,
       "inward": true
