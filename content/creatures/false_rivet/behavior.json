@@ -1,0 +1,631 @@
+{
+  "initial": "embedded",
+  "interrupts": [
+    {
+      "when": {
+        "signal": "dead"
+      },
+      "to": "death",
+      "except": ["dead"]
+    },
+    {
+      "when": {
+        "slotLost": true,
+        "mode": "attached"
+      },
+      "to": "fall_off",
+      "except": ["dead"]
+    },
+    {
+      "when": {
+        "rain": {
+          "incoming": 10
+        },
+        "mode": "walk",
+        "slot": {
+          "kind": "under_shell",
+          "within": 16
+        }
+      },
+      "to": "board_run",
+      "except": ["dead", "attack", "boarding", "leaping", "stubborn"]
+    }
+  ],
+  "states": {
+    "embedded": {
+      "posture": "rivet_idle",
+      "look": "none",
+      "tags": ["disguised"],
+      "next": [
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "scurry"
+        },
+        {
+          "when": {
+            "distance": {
+              "max": 3.2
+            }
+          },
+          "to": "alert"
+        },
+        {
+          "when": {
+            "peers": {
+              "tag": "alerted",
+              "within": 1,
+              "min": 1
+            }
+          },
+          "to": "stir"
+        },
+        {
+          "when": {
+            "time": [6, 11],
+            "peers": {
+              "tag": "glancing",
+              "within": 4,
+              "max": 0
+            }
+          },
+          "to": "glance"
+        }
+      ]
+    },
+    "glance": {
+      "posture": "rivet_idle",
+      "enter": "rivet_glance",
+      "look": "none",
+      "tags": ["disguised", "glancing"],
+      "next": [
+        {
+          "when": {
+            "distance": {
+              "max": 3.2
+            }
+          },
+          "to": "alert"
+        },
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "embedded"
+        }
+      ]
+    },
+    "stir": {
+      "posture": "rivet_idle",
+      "look": "none",
+      "next": [
+        {
+          "when": {
+            "time": 0.04
+          },
+          "to": "alert"
+        }
+      ]
+    },
+    "alert": {
+      "posture": "rivet_idle",
+      "enter": "rivet_alert",
+      "tags": ["alerted"],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "popout"
+        }
+      ]
+    },
+    "popout": {
+      "posture": "rivet_air",
+      "enter": "rivet_popout",
+      "tags": ["alerted"],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "jump_down"
+        }
+      ]
+    },
+    "jump_down": {
+      "posture": "rivet_air",
+      "do": {
+        "dropDown": {
+          "time": 0.42,
+          "height": 0.35,
+          "scatter": [0.6, 1.4]
+        }
+      },
+      "tags": ["leaping"],
+      "next": [
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "scurry"
+        }
+      ]
+    },
+    "fall_off": {
+      "posture": "rivet_air",
+      "do": {
+        "dropDown": {
+          "time": 0.4,
+          "height": 0.1,
+          "scatter": [0.2, 1]
+        }
+      },
+      "tags": ["leaping"],
+      "next": [
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "tumble"
+        }
+      ]
+    },
+    "scurry": {
+      "posture": "rivet_run",
+      "do": {
+        "strafe": {
+          "distance": [1, 2.4],
+          "speed": 3.2,
+          "switchEvery": [0.4, 1.5],
+          "pause": [0.1, 0.7]
+        }
+      },
+      "next": [
+        {
+          "when": {
+            "time": [2, 4],
+            "distance": {
+              "min": 9
+            },
+            "slot": {
+              "kind": "wall_rivet",
+              "within": 14
+            },
+            "rain": "dry"
+          },
+          "to": "return_run"
+        },
+        {
+          "when": {
+            "time": [0.6, 2.2]
+          },
+          "to": [
+            {
+              "to": "leap_ready",
+              "weight": 4,
+              "when": {
+                "distance": {
+                  "max": 2.6
+                },
+                "peers": {
+                  "tag": "attack",
+                  "within": 6,
+                  "max": 1
+                }
+              }
+            },
+            {
+              "to": "gather",
+              "weight": 2,
+              "when": {
+                "distance": {
+                  "max": 3
+                },
+                "peers": {
+                  "tag": "swarm",
+                  "within": 5,
+                  "min": 2
+                }
+              }
+            },
+            {
+              "to": "tumble",
+              "weight": 0.6
+            },
+            {
+              "to": "dash",
+              "weight": 2
+            }
+          ]
+        }
+      ],
+      "tags": ["swarm"]
+    },
+    "dash": {
+      "posture": "rivet_run",
+      "do": {
+        "wander": {
+          "speed": 3.5,
+          "radius": 1.5,
+          "rest": [0.1, 0.5],
+          "heading": "front"
+        }
+      },
+      "tags": ["swarm"],
+      "next": [
+        {
+          "when": {
+            "time": [0.5, 1.2]
+          },
+          "to": "scurry"
+        }
+      ]
+    },
+    "tumble": {
+      "posture": "rivet_run",
+      "enter": "rivet_tumble",
+      "tags": ["swarm"],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "scurry"
+        }
+      ]
+    },
+    "leap_ready": {
+      "posture": "rivet_run",
+      "enter": "rivet_leap_ready",
+      "do": {
+        "face": {}
+      },
+      "tags": ["attack"],
+      "cooldown": [2, 3],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "leap"
+        }
+      ]
+    },
+    "leap": {
+      "posture": "rivet_air",
+      "enter": "rivet_leap",
+      "do": {
+        "leapAtTarget": {
+          "time": 0.3,
+          "height": 0.45,
+          "reach": 3,
+          "lead": 0.12
+        }
+      },
+      "tags": ["attack", "leaping"],
+      "next": [
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "unstick"
+        }
+      ]
+    },
+    "unstick": {
+      "posture": "rivet_run",
+      "enter": "rivet_unstick",
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "scurry"
+        }
+      ]
+    },
+    "gather": {
+      "posture": "rivet_run",
+      "do": {
+        "strafe": {
+          "distance": [0.5, 0.8],
+          "speed": 3,
+          "switchEvery": [0.8, 1.6],
+          "pause": [0, 0.1]
+        }
+      },
+      "tags": ["swarm", "gathering"],
+      "cooldown": [8, 12],
+      "next": [
+        {
+          "when": {
+            "distance": {
+              "max": 1
+            },
+            "peers": {
+              "tag": "gathering",
+              "within": 2.6,
+              "min": 2
+            }
+          },
+          "to": "pin_ready"
+        },
+        {
+          "when": {
+            "distance": {
+              "max": 1.2
+            },
+            "peers": {
+              "tag": "pinning",
+              "within": 2.6,
+              "min": 1
+            }
+          },
+          "to": "pin_ready"
+        },
+        {
+          "when": {
+            "time": 3
+          },
+          "to": "scurry"
+        }
+      ]
+    },
+    "pin_ready": {
+      "posture": "rivet_run",
+      "enter": "rivet_pin_ready",
+      "do": {
+        "face": {}
+      },
+      "tags": ["attack", "pinning"],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "pin"
+        }
+      ]
+    },
+    "pin": {
+      "posture": "rivet_air",
+      "enter": "rivet_pin",
+      "do": {
+        "leapAtTarget": {
+          "time": 0.2,
+          "height": 0.2,
+          "reach": 1.4,
+          "lead": 0.1
+        }
+      },
+      "tags": ["attack", "leaping"],
+      "next": [
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "pinning"
+        }
+      ]
+    },
+    "pinning": {
+      "posture": "rivet_pinning",
+      "tags": ["attack"],
+      "next": [
+        {
+          "when": {
+            "time": 1.5
+          },
+          "to": "unstick"
+        }
+      ]
+    },
+    "board_run": {
+      "posture": "rivet_run",
+      "do": {
+        "seekSlot": {
+          "kind": "under_shell",
+          "within": 20,
+          "speed": 3.5,
+          "stop": 0.9,
+          "heading": "front"
+        }
+      },
+      "tags": ["boarding"],
+      "next": [
+        {
+          "when": {
+            "arrived": true
+          },
+          "to": "board_jump"
+        },
+        {
+          "when": {
+            "time": 8
+          },
+          "to": "flatten"
+        }
+      ]
+    },
+    "board_jump": {
+      "posture": "rivet_cling",
+      "enter": "rivet_hide",
+      "do": {
+        "leapToSlot": {
+          "time": 0.45,
+          "height": 0.1
+        }
+      },
+      "tags": ["boarding", "leaping"],
+      "next": [
+        {
+          "when": {
+            "mode": "attached"
+          },
+          "to": "riding"
+        }
+      ]
+    },
+    "riding": {
+      "posture": "rivet_cling",
+      "look": "none",
+      "tags": ["riding"],
+      "next": [
+        {
+          "when": {
+            "time": [0.4, 2.5],
+            "slot": {
+              "kind": "roof_rivet",
+              "within": 5
+            },
+            "not": {
+              "rain": "dry"
+            }
+          },
+          "to": "climb_roof"
+        },
+        {
+          "when": {
+            "rain": "dry",
+            "time": [1.5, 4],
+            "not": {
+              "rain": {
+                "incoming": 12
+              }
+            }
+          },
+          "to": "fall_off"
+        }
+      ]
+    },
+    "climb_roof": {
+      "posture": "rivet_air",
+      "enter": "rivet_hide",
+      "do": {
+        "leapToSlot": {
+          "time": 0.7,
+          "height": 0.8,
+          "kind": "roof_rivet",
+          "within": 7
+        }
+      },
+      "tags": ["leaping"],
+      "next": [
+        {
+          "when": {
+            "mode": "attached"
+          },
+          "to": "gnaw"
+        },
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "scurry"
+        }
+      ]
+    },
+    "gnaw": {
+      "posture": "rivet_gnaw",
+      "look": "none",
+      "tags": ["gnawing"],
+      "next": [
+        {
+          "when": {
+            "rain": "dry",
+            "time": [0.5, 4]
+          },
+          "to": "fall_off"
+        }
+      ]
+    },
+    "flatten": {
+      "posture": "rivet_flatten",
+      "tags": ["stubborn"],
+      "next": [
+        {
+          "when": {
+            "rain": "dry"
+          },
+          "to": "scurry"
+        },
+        {
+          "when": {
+            "time": [2, 4],
+            "distance": {
+              "max": 2.6
+            }
+          },
+          "to": "leap_ready"
+        }
+      ]
+    },
+    "death": {
+      "posture": "rivet_dead",
+      "enter": "rivet_death",
+      "look": "none",
+      "tags": ["dead"]
+    },
+    "return_run": {
+      "posture": "rivet_run",
+      "do": {
+        "seekSlot": {
+          "kind": "wall_rivet",
+          "within": 16,
+          "speed": 2.5,
+          "stop": 0.4,
+          "heading": "front"
+        }
+      },
+      "next": [
+        {
+          "when": {
+            "arrived": true
+          },
+          "to": "return_jump"
+        },
+        {
+          "when": {
+            "distance": {
+              "max": 5
+            }
+          },
+          "to": "scurry"
+        },
+        {
+          "when": {
+            "time": 10
+          },
+          "to": "scurry"
+        }
+      ]
+    },
+    "return_jump": {
+      "posture": "rivet_cling",
+      "enter": "rivet_hide",
+      "do": {
+        "leapToSlot": {
+          "time": 0.5,
+          "height": 0.2
+        }
+      },
+      "tags": ["leaping"],
+      "next": [
+        {
+          "when": {
+            "mode": "attached"
+          },
+          "to": "embedded"
+        },
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "scurry"
+        }
+      ]
+    }
+  }
+}

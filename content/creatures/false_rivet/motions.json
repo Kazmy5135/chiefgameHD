@@ -1,0 +1,853 @@
+{
+  "rivet_idle": {
+    "duration": 4,
+    "loop": true,
+    "blend": 0.12,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "life": 0,
+          "eyes.focus": 0,
+          "body.y": -0.28,
+          "pin.extend": 0.1,
+          "leg_*.grip": 0,
+          "leg_*.up": 0.2,
+          "leg_*.out": -0.04
+        }
+      }
+    ]
+  },
+  "rivet_glance": {
+    "duration": 1.6,
+    "blend": 0.05,
+    "variation": 0.2,
+    "keys": [
+      {
+        "at": 0.25,
+        "pose": {
+          "eyelid.*": 0,
+          "eye.yaw": 0
+        }
+      },
+      {
+        "at": 0.4,
+        "ease": "out",
+        "pose": {
+          "eyelid.*": 14,
+          "eye.yaw": -5
+        }
+      },
+      {
+        "at": 0.62,
+        "ease": "snap",
+        "pose": {
+          "eye.yaw": 34
+        }
+      },
+      {
+        "at": 0.9,
+        "pose": {
+          "eye.yaw": 34
+        }
+      },
+      {
+        "at": 1.05,
+        "ease": "snap",
+        "pose": {
+          "eye.yaw": -36,
+          "eyelid.*": 14
+        }
+      },
+      {
+        "at": 1.35,
+        "pose": {
+          "eye.yaw": -36,
+          "eyelid.*": 12
+        }
+      },
+      {
+        "at": 1.45,
+        "ease": "in",
+        "pose": {
+          "eyelid.*": 0
+        }
+      }
+    ]
+  },
+  "rivet_alert": {
+    "duration": 0.7,
+    "blend": 0.03,
+    "keys": [
+      {
+        "at": 0.12,
+        "ease": "snap",
+        "pose": {
+          "eyelid.*": 30,
+          "eyes.focus": 1
+        }
+      },
+      {
+        "at": 0.7,
+        "pose": {
+          "eyelid.*": 24,
+          "eyes.focus": 1
+        }
+      }
+    ]
+  },
+  "rivet_popout": {
+    "duration": 0.5,
+    "blend": 0.04,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "body.yaw": 0,
+          "body.y": -0.28,
+          "leg_*.up": 0.2,
+          "leg_*.out": -0.04,
+          "eyelid.*": 24
+        }
+      },
+      {
+        "at": 0.2,
+        "ease": "inOut",
+        "pose": {
+          "body.yaw": 100,
+          "body.y": -0.28
+        }
+      },
+      {
+        "at": 0.25,
+        "ease": "snap",
+        "pose": {
+          "body.y": -0.25,
+          "leg_*.up": 0.2,
+          "leg_*.out": -0.04
+        }
+      },
+      {
+        "at": 0.38,
+        "ease": "snap",
+        "pose": {
+          "leg_*.up": 0.02,
+          "leg_*.out": 0.05,
+          "body.y": -0.2
+        }
+      },
+      {
+        "at": 0.5,
+        "ease": "in",
+        "pose": {
+          "body.y": 0.04,
+          "body.yaw": 0,
+          "pin.extend": 0,
+          "leg_*.up": 0,
+          "leg_*.out": 0.02,
+          "eyelid.*": 30
+        }
+      }
+    ],
+    "emit": [
+      {
+        "from": 0.22,
+        "to": 0.5,
+        "emitter": "rust_dust"
+      }
+    ]
+  },
+  "rivet_run": {
+    "duration": 2,
+    "loop": true,
+    "blend": 0.1,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "eyelid.*": 22,
+          "body.y": -0.075,
+          "body.pitch": 8,
+          "pin.extend": 0.01,
+          "stance.spread": 1.08
+        }
+      }
+    ]
+  },
+  "rivet_air": {
+    "duration": 0.6,
+    "loop": true,
+    "blend": 0.06,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "eyelid.*": 30,
+          "pin.extend": 0.08,
+          "leg_*.grip": 0,
+          "leg_*.up": 0.12,
+          "leg_*.out": 0.05,
+          "leg_*.flail": 0.05,
+          "drill_*.open": 0
+        }
+      }
+    ]
+  },
+  "rivet_leap_ready": {
+    "duration": 0.45,
+    "blend": 0.06,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 1
+        }
+      },
+      {
+        "at": 0.2,
+        "ease": "out",
+        "pose": {
+          "body.y": -0.2,
+          "body.pitch": -10,
+          "stance.spread": 1.2,
+          "eyelid.*": 10,
+          "body.z": -0.03
+        }
+      },
+      {
+        "at": 0.32,
+        "pose": {
+          "root.track": 0.4
+        }
+      },
+      {
+        "at": 0.45,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "body.y": -0.23,
+          "body.pitch": -14,
+          "body.z": -0.05,
+          "stance.spread": 1.2,
+          "eyelid.*": 8,
+          "pin.spin": 300
+        }
+      }
+    ],
+    "warnings": [
+      {
+        "from": 0.05,
+        "to": 0.45,
+        "offset": [0, 0, 0],
+        "end": [0, 0, 2.4],
+        "radius": 0.3
+      }
+    ]
+  },
+  "rivet_leap": {
+    "duration": 0.3,
+    "blend": 0.03,
+    "variation": 0,
+    "keys": [
+      {
+        "at": 0.06,
+        "ease": "snap",
+        "pose": {
+          "body.y": 0.06,
+          "body.pitch": -20,
+          "leg_*.up": -0.06,
+          "leg_*.out": -0.06,
+          "pin.spin": 2600,
+          "eyelid.*": 30
+        }
+      },
+      {
+        "at": 0.18,
+        "pose": {
+          "leg_*.up": 0.16,
+          "leg_*.out": 0.06,
+          "body.pitch": 12,
+          "pin.extend": 0.1
+        }
+      },
+      {
+        "at": 0.3,
+        "pose": {
+          "body.pitch": 6,
+          "body.y": 0,
+          "pin.extend": 0.1,
+          "pin.spin": 2600,
+          "leg_*.up": 0.14
+        }
+      }
+    ],
+    "hits": [
+      {
+        "from": 0.08,
+        "to": 0.3,
+        "bone": "drill_point",
+        "radius": 0.24,
+        "damage": 8,
+        "push": 1,
+        "kind": "drill"
+      }
+    ]
+  },
+  "rivet_unstick": {
+    "duration": 0.8,
+    "blend": 0.03,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "body.y": -0.14,
+          "pin.extend": 0.1,
+          "body.pitch": 8,
+          "pin.spin": 900,
+          "body.roll": 0
+        }
+      },
+      {
+        "at": 0.14,
+        "pose": {
+          "body.y": -0.16,
+          "body.roll": 14,
+          "cap.pitch": 20,
+          "pin.spin": 0
+        }
+      },
+      {
+        "at": 0.26,
+        "ease": "in",
+        "pose": {
+          "body.y": -0.05,
+          "body.roll": -16,
+          "stance.spread": 1.25
+        }
+      },
+      {
+        "at": 0.36,
+        "pose": {
+          "body.y": -0.15,
+          "body.roll": 12
+        }
+      },
+      {
+        "at": 0.48,
+        "ease": "in",
+        "pose": {
+          "body.y": -0.03,
+          "body.roll": -14,
+          "pin.spin": -700
+        }
+      },
+      {
+        "at": 0.56,
+        "pose": {
+          "body.y": -0.12,
+          "body.roll": 5,
+          "pin.spin": -900,
+          "pin.extend": 0.1
+        }
+      },
+      {
+        "at": 0.68,
+        "ease": "snap",
+        "pose": {
+          "body.y": 0.06,
+          "body.roll": 0,
+          "body.pitch": -16,
+          "pin.extend": 0,
+          "root.steer": 0,
+          "root.track": 0
+        }
+      }
+    ],
+    "emit": [
+      {
+        "from": 0,
+        "to": 0.12,
+        "emitter": "rust_dust"
+      }
+    ],
+    "signals": [
+      {
+        "at": 0,
+        "name": "impact"
+      }
+    ]
+  },
+  "rivet_pin_ready": {
+    "duration": 0.6,
+    "blend": 0.08,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.side": 0,
+          "root.track": 1
+        }
+      },
+      {
+        "at": 0.12,
+        "pose": {
+          "root.side": 1.8
+        }
+      },
+      {
+        "at": 0.38,
+        "pose": {
+          "root.side": 1.8,
+          "body.y": -0.1,
+          "body.roll": -12
+        }
+      },
+      {
+        "at": 0.5,
+        "ease": "out",
+        "pose": {
+          "root.side": 0,
+          "body.y": -0.22,
+          "body.roll": 0,
+          "stance.spread": 1.2,
+          "root.steer": 0
+        }
+      },
+      {
+        "at": 0.6,
+        "pose": {
+          "body.y": -0.23,
+          "stance.spread": 1.2,
+          "root.steer": 0,
+          "pin.spin": 600
+        }
+      }
+    ]
+  },
+  "rivet_pin": {
+    "duration": 0.2,
+    "blend": 0.03,
+    "variation": 0.03,
+    "keys": [
+      {
+        "at": 0.06,
+        "ease": "snap",
+        "pose": {
+          "body.y": 0.04,
+          "leg_*.up": 0.12,
+          "pin.extend": 0.1,
+          "pin.spin": 2600
+        }
+      },
+      {
+        "at": 0.2,
+        "pose": {
+          "body.y": 0,
+          "leg_*.up": 0.1,
+          "pin.extend": 0.1,
+          "pin.spin": 2600
+        }
+      }
+    ],
+    "hits": [
+      {
+        "from": 0.1,
+        "to": 0.2,
+        "bone": "drill_point",
+        "radius": 0.24,
+        "damage": 1,
+        "kind": "pin"
+      }
+    ]
+  },
+  "rivet_pinning": {
+    "duration": 0.9,
+    "loop": true,
+    "blend": 0.05,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "body.y": -0.15,
+          "pin.extend": 0.1,
+          "eyelid.*": 28,
+          "cap.pitch": -22,
+          "stance.spread": 1.15,
+          "body.roll": 5
+        }
+      },
+      {
+        "at": 0.4,
+        "pose": {
+          "body.roll": -6,
+          "body.y": -0.16
+        }
+      }
+    ]
+  },
+  "rivet_hide": {
+    "duration": 0.45,
+    "blend": 0.05,
+    "keys": [
+      {
+        "at": 0.08,
+        "ease": "snap",
+        "pose": {
+          "body.y": 0.06,
+          "leg_*.up": -0.06,
+          "leg_*.out": -0.05
+        }
+      },
+      {
+        "at": 0.3,
+        "pose": {
+          "leg_*.up": 0.04,
+          "leg_*.out": 0.08,
+          "pin.extend": 0.1,
+          "pin.spin": 1800
+        }
+      },
+      {
+        "at": 0.45,
+        "pose": {
+          "body.y": -0.14,
+          "leg_*.up": 0.1,
+          "leg_*.out": 0,
+          "pin.extend": 0.1,
+          "pin.spin": 2000
+        }
+      }
+    ]
+  },
+  "rivet_cling": {
+    "duration": 3,
+    "loop": true,
+    "blend": 0.18,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "life": 0.5,
+          "eyelid.*": 10,
+          "body.y": -0.27,
+          "pin.extend": 0.1,
+          "leg_*.grip": 0,
+          "leg_*.up": 0.2,
+          "leg_*.out": -0.04
+        }
+      },
+      {
+        "at": 1.4,
+        "pose": {
+          "eyelid.*": 14,
+          "body.y": -0.26
+        }
+      }
+    ]
+  },
+  "rivet_gnaw": {
+    "duration": 2,
+    "loop": true,
+    "blend": 0.1,
+    "variation": 0.12,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "life": 0.4,
+          "eyelid.*": 0,
+          "eyes.focus": 0,
+          "body.y": -0.17,
+          "pin.extend": 0.1,
+          "pin.spin": 2400,
+          "leg_*.grip": 0,
+          "leg_*.up": 0.1,
+          "leg_*.out": 0.02,
+          "body.yaw": 9
+        }
+      },
+      {
+        "at": 0.25,
+        "pose": {
+          "body.yaw": -9,
+          "body.y": -0.185
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "body.yaw": 9,
+          "body.y": -0.17
+        }
+      },
+      {
+        "at": 0.75,
+        "pose": {
+          "body.yaw": -9,
+          "body.y": -0.19
+        }
+      },
+      {
+        "at": 1,
+        "pose": {
+          "body.yaw": 8,
+          "body.y": -0.18
+        }
+      },
+      {
+        "at": 1.25,
+        "pose": {
+          "body.yaw": -8,
+          "body.y": -0.2,
+          "pin.spin": 2400,
+          "eyelid.*": 0
+        }
+      },
+      {
+        "at": 1.5,
+        "pose": {
+          "body.yaw": 0,
+          "body.y": -0.12,
+          "pin.spin": 0,
+          "eyelid.*": 9
+        }
+      },
+      {
+        "at": 1.8,
+        "pose": {
+          "body.y": -0.11,
+          "pin.spin": 0,
+          "eyelid.*": 6
+        }
+      }
+    ],
+    "emit": [
+      {
+        "from": 0,
+        "to": 1.35,
+        "emitter": "drill_sparks"
+      }
+    ],
+    "signals": [
+      {
+        "at": 0.5,
+        "name": "gnaw"
+      },
+      {
+        "at": 1.2,
+        "name": "gnaw"
+      }
+    ]
+  },
+  "rivet_tumble": {
+    "duration": 0.6,
+    "blend": 0.05,
+    "variation": 0,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "root.forward": 0,
+          "leg_*.grip": 1
+        }
+      },
+      {
+        "at": 0.05,
+        "ease": "hold",
+        "pose": {
+          "leg_*.grip": 0,
+          "eyes.focus": 0
+        }
+      },
+      {
+        "at": 0.08,
+        "pose": {
+          "body.tumble": 0,
+          "root.forward": 2,
+          "body.y": 0.02
+        }
+      },
+      {
+        "at": 0.18,
+        "ease": "linear",
+        "pose": {
+          "body.tumble": 1200,
+          "body.y": 0.12,
+          "leg_*.up": 0.12
+        }
+      },
+      {
+        "at": 0.38,
+        "ease": "linear",
+        "pose": {
+          "body.tumble": 1200,
+          "body.y": 0.06,
+          "root.forward": 1.6,
+          "leg_*.up": 0.12
+        }
+      },
+      {
+        "at": 0.42,
+        "ease": "hold",
+        "pose": {
+          "leg_*.grip": 1,
+          "eyes.focus": 0
+        }
+      },
+      {
+        "at": 0.48,
+        "ease": "linear",
+        "pose": {
+          "body.tumble": 0,
+          "body.y": -0.16,
+          "root.forward": 0
+        }
+      }
+    ]
+  },
+  "rivet_flatten": {
+    "duration": 2,
+    "loop": true,
+    "blend": 0.12,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 0.6,
+          "eyelid.*": 4,
+          "body.y": -0.2,
+          "pin.extend": -0.02,
+          "stance.spread": 1.15
+        }
+      }
+    ]
+  },
+  "rivet_death": {
+    "duration": 0.8,
+    "blend": 0.02,
+    "variation": 0.15,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "leg_*.grip": 0,
+          "cap.lift": 0,
+          "cap.x": 0,
+          "cap.spin": 0,
+          "eyelid.*": 30
+        }
+      },
+      {
+        "at": 0.08,
+        "ease": "snap",
+        "pose": {
+          "cap.spin": 1700,
+          "body.y": -0.1,
+          "body.roll": 20,
+          "leg_*.tuck": 0.07
+        }
+      },
+      {
+        "at": 0.2,
+        "ease": "out",
+        "pose": {
+          "cap.lift": 0.42,
+          "cap.x": 0.24,
+          "cap.roll": 50
+        }
+      },
+      {
+        "at": 0.42,
+        "ease": "in",
+        "pose": {
+          "cap.lift": -0.1,
+          "cap.x": 0.46,
+          "cap.roll": 26,
+          "body.y": -0.14
+        }
+      },
+      {
+        "at": 0.54,
+        "pose": {
+          "cap.lift": -0.06,
+          "cap.roll": -18,
+          "cap.pitch": 14
+        }
+      },
+      {
+        "at": 0.66,
+        "pose": {
+          "cap.lift": -0.12,
+          "cap.roll": 9,
+          "cap.pitch": -8,
+          "cap.spin": 900
+        }
+      },
+      {
+        "at": 0.8,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 0,
+          "eyes.focus": 0,
+          "body.y": -0.14,
+          "body.roll": 24,
+          "cap.lift": -0.13,
+          "cap.x": 0.5,
+          "cap.roll": -24,
+          "cap.pitch": 0,
+          "cap.spin": 0,
+          "leg_*.grip": 0,
+          "leg_*.up": 0,
+          "leg_*.out": -0.11,
+          "leg_*.tuck": 0.07,
+          "eyelid.*": 12
+        }
+      }
+    ],
+    "emit": [
+      {
+        "from": 0.02,
+        "to": 0.5,
+        "emitter": "death_gas"
+      }
+    ]
+  },
+  "rivet_dead": {
+    "duration": 4,
+    "loop": true,
+    "blend": 0.05,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 0,
+          "eyes.focus": 0,
+          "body.y": -0.14,
+          "body.roll": 24,
+          "cap.lift": -0.13,
+          "cap.x": 0.5,
+          "cap.roll": -24,
+          "leg_*.grip": 0,
+          "leg_*.up": 0,
+          "leg_*.out": -0.11,
+          "leg_*.tuck": 0.07,
+          "eyelid.*": 12
+        }
+      }
+    ]
+  }
+}

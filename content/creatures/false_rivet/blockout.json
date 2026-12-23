@@ -1,0 +1,75 @@
+{
+  "name": "false_rivet_blockout",
+  "bones": {
+    "root": { "at": [0, 0, 0] },
+    "body": { "parent": "root", "at": [0, 0.28, 0] },
+    "cap": {
+      "parent": "body",
+      "at": [0, 0.28, 0],
+      "shapes": [{ "kind": "dome", "radius": 0.17, "height": 0.12 }]
+    },
+    "eye_ball": {
+      "parent": "cap",
+      "at": [0, 0.35, 0.075],
+      "shapes": [{ "kind": "box", "size": [0.1, 0.05, 0.06], "center": [0, 0.012, 0.02] }],
+      "material": "glow"
+    },
+    "eyelid_up": {
+      "parent": "cap",
+      "at": [0, 0.385, 0.05],
+      "shapes": [{ "kind": "box", "center": [0, -0.004, 0.035], "size": [0.2, 0.022, 0.07] }]
+    },
+    "eyelid_low": {
+      "parent": "cap",
+      "at": [0, 0.31, 0.13],
+      "shapes": [{ "kind": "box", "center": [0, 0.02, 0.01], "size": [0.2, 0.045, 0.022] }]
+    },
+    "pin": {
+      "parent": "body",
+      "at": [0, 0.35, 0],
+      "shapes": [{ "kind": "limb", "to": [0, 0.09, 0], "radius": 0.05, "tip": 0.035 }]
+    },
+    "drill_1": {
+      "parent": "pin",
+      "at": [0.0, 0.09, 0.022],
+      "shapes": [{ "kind": "limb", "to": [0.0, 0.02, 0.004], "radius": 0.018, "tip": 0.004 }]
+    },
+    "drill_2": {
+      "parent": "pin",
+      "at": [0.0191, 0.09, -0.011],
+      "shapes": [{ "kind": "limb", "to": [0.0035, 0.02, -0.002], "radius": 0.018, "tip": 0.004 }]
+    },
+    "drill_3": {
+      "parent": "pin",
+      "at": [-0.0191, 0.09, -0.011],
+      "shapes": [{ "kind": "limb", "to": [-0.0035, 0.02, -0.002], "radius": 0.018, "tip": 0.004 }]
+    },
+    "drill_point": { "parent": "pin", "at": [0, 0.02, 0] },
+    "leg_l1_upper": {
+      "parent": "body",
+      "at": [0.0707, 0.28, 0.0707],
+      "shapes": [{ "kind": "limb", "to": [0.1434, 0.1574, 0.1434], "radius": 0.02, "tip": 0.018 }],
+      "material": "horn"
+    },
+    "leg_l1_lower": {
+      "parent": "leg_l1_upper",
+      "at": [0.1434, 0.1574, 0.1434],
+      "shapes": [{ "kind": "limb", "to": [0.1631, 0, 0.1631], "radius": 0.017, "tip": 0.006 }],
+      "material": "horn"
+    },
+    "leg_l1_foot": { "parent": "leg_l1_lower", "at": [0.1631, 0, 0.1631] },
+    "leg_l2_upper": {
+      "parent": "body",
+      "at": [0.0707, 0.28, -0.0707],
+      "shapes": [{ "kind": "limb", "to": [0.1434, 0.1574, -0.1434], "radius": 0.02, "tip": 0.018 }],
+      "material": "horn"
+    },
+    "leg_l2_lower": {
+      "parent": "leg_l2_upper",
+      "at": [0.1434, 0.1574, -0.1434],
+      "shapes": [{ "kind": "limb", "to": [0.1631, 0, -0.1631], "radius": 0.017, "tip": 0.006 }],
+      "material": "horn"
+    },
+    "leg_l2_foot": { "parent": "leg_l2_lower", "at": [0.1631, 0, -0.1631] }
+  }
+}

@@ -1,0 +1,80 @@
+import { type Quat, quat, rotate, type Vec3, vec3 } from '../math/vector.ts';
+import type { Skeleton } from './skeleton.ts';
+
+/** 一帧的骨架姿态：局部的位移和旋转，以及由它们推出的世界位置和朝向。 */
+export class Pose {
+  readonly skeleton: Skeleton;
+  /** 整个怪物在世界里的位置和朝向。 */
+  readonly originPosition: Vec3 = [0, 0, 0];
+  readonly originRotation: Quat = quat.identity();
+  /** 在静止偏移之外再挪多少，父骨头的轴。 */
+  readonly shift: Vec3[];
+  readonly rotation: Quat[];
+  readonly worldPosition: Vec3[];
+  readonly worldRotation: Quat[];
+
+  constructor(skeleton: Skeleton) {
+    this.skeleton = skeleton;
+    this.shift = skeleton.names.map(() => [0, 0, 0]);
+    this.rotation = skeleton.names.map(() => quat.identity());
+    this.worldPosition = skeleton.names.map(() => [0, 0, 0]);
+    this.worldRotation = skeleton.names.map(() => quat.identity());
+    this.updateWorld();
+  }
+
+  /** 回到静止姿态，保留所在位置。 */
+  resetLocal(): void {
+    for (const shift of this.shift) shift.fill(0);
+    for (const rotation of this.rotation) quat.identity(rotation);
+  }
+
+  updateWorld(): void {
+    for (let i = 0; i < this.skeleton.size; i++) this.updateBone(i);
+  }
+
+  /** 只重算一根骨头，前提是它的父骨头已经是最新的。 */
+  updateBone(bone: number): void {
+    const parent = this.skeleton.parents[bone];
+    const parentPosition = parent < 0 ? this.originPosition : this.worldPosition[parent];
+    const parentRotation = parent < 0 ? this.originRotation : this.worldRotation[parent];
+    const position = this.worldPosition[bone];
+    vec3.add(this.skeleton.offset[bone], this.shift[bone], position);
+    rotate(position, parentRotation, position);
+    vec3.add(position, parentPosition, position);
+    quat.mul(parentRotation, this.rotation[bone], this.worldRotation[bone]);
+  }
+
+  copyFrom(source: Pose): void {
+    vec3.copy(source.originPosition, this.originPosition);
+    quat.copy(source.originRotation, this.originRotation);
+    for (let i = 0; i < this.skeleton.size; i++) {
+      vec3.copy(source.shift[i], this.shift[i]);
+      quat.copy(source.rotation[i], this.rotation[i]);
+      vec3.copy(source.worldPosition[i], this.worldPosition[i]);
+      quat.copy(source.worldRotation[i], this.worldRotation[i]);
+    }
+  }
+
+  /** 两个固定步之间的画面姿态。只插局部量，世界量重新推，骨头长度不会变。 */
+  interpolate(from: Pose, to: Pose, t: number): void {
+    vec3.lerp(from.originPosition, to.originPosition, t, this.originPosition);
+    quat.slerp(from.originRotation, to.originRotation, t, this.originRotation);
+    for (let i = 0; i < this.skeleton.size; i++) {
+      vec3.lerp(from.shift[i], to.shift[i], t, this.shift[i]);
+      quat.slerp(from.rotation[i], to.rotation[i], t, this.rotation[i]);
+    }
+    this.updateWorld();
+  }
+}
+
+/** 换算成模型节点自己的局部变换，写给 Animator。 */
+export function nodeTransform(pose: Pose, bone: number): { translation: Vec3; rotation: Quat } {
+  const { skeleton } = pose;
+  const parent = skeleton.parents[bone];
+  const parentBind = parent < 0 ? quat.identity() : skeleton.bindRotation[parent];
+  const toParent = quat.conjugate(parentBind);
+  return {
+    translation: rotate(vec3.add(skeleton.offset[bone], pose.shift[bone]), toParent),
+    rotation: quat.mul(quat.mul(toParent, pose.rotation[bone]), skeleton.bindRotation[bone]),
+  };
+}

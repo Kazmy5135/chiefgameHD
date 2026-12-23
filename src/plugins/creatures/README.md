@@ -1,27 +1,108 @@
-# 动画与怪物行为
+# 怪物的动作与行为
 
-九种怪物的行为、动作、程序动画。**加一种怪只加配置和模型，不改引擎，尽量也不改这里的代码。**
+**加一种怪只加配置和模型，不改代码。** 现在有伞背沸蟹（`kettle_crab`）和假铆钉（`false_rivet`），用方块骨架顶替正式模型。
 
-## 数据
+模拟本身不碰引擎：`CreatureSimulation` 只要一份 `Surroundings`（雨、地面、屋檐、猎手），每个固定步走一次，吐出事件。测试、离线出图和引擎用的是同一份代码。
 
-`content/creatures/<名字>.json`：模型、材质、碰撞尺寸、状态机。状态机描述「什么条件下从哪个状态到哪个状态、播什么动作、做什么行为」；条件和行为是按名字登记的小函数，配置里组合。
+## 一步里发生什么
 
-## 接入
+```
+行为（状态机 / 演示模式）→ 动作（站姿 + 单次动作，惯性化混合）→ 整体移动
+  → 叠加：呼吸和小抽动、受击、拖尾、看人、身体随步子起伏
+  → 每个通道过一遍弹簧，限制在关节范围内 → 摆骨骼
+  → 腿：落脚点 + IK，踩住的脚拽着身体 → 尾和触腕的弹簧链
+  → 命中、预警、特效开关
+```
 
-```ts
-setup: (context) => {
-  context.registerComponent(Creature); // 场景 JSON 里写 { "Creature": { "definition": "creatures/kettle_crab" } }
-  context.systems.add({ name: 'creatures.behavior', phase: 'fixed', update: updateBehavior });
-  context.systems.add({ name: 'creatures.chains', phase: 'procedural', update: solveChains });
+中间全靠**通道**串起来：每个能动的量是一个带名字的数，如 `shell.open`、`claw_l.lift`、`leg_r2.grip`。各模块都只往通道上加数，互不认识，所以可以随意增减。
+
+| 目录 | 管什么 |
+| :-- | :-- |
+| `rig/` | 骨架、通道、姿态 |
+| `ik/` `modules/` `dynamics/` | 多节腿 IK；步态、呼吸、受击、注视、拖尾、弹簧链；弹簧和惯性化 |
+| `motion/` | 关键姿态 → 曲线 → 播放 |
+| `behavior/` | 状态机、条件、活动、演示模式 |
+| `combat/` | 血、韧性、部位和弱点；攻击判定 |
+| `creature/` | 一只怪、整场模拟、移动、怪与怪共用的位置 |
+| `target/` `blockout/` | 占位猎手；方块骨架生成器 |
+
+## 骨骼约定
+
+- 米，+Y 朝上，+Z 朝前，左边是 +X；左右用 `_l`、`_r`，编号接在后面：`leg_l1_femur`。
+- 配置只写左侧，右侧自动镜像。`claw_l.swing` 和 `claw_r.swing` 的正值含义相同，都往外。只写了 `_r` 的就是只有右边有。
+- 所有转轴都按**静止姿态下的模型轴**写，建模软件里骨头自己朝哪无所谓。静止姿态要站直、左右对称。
+- 骨架第一个节点是根，在脚底中心。每条腿末端要有 `*_foot` 空节点，标出落地点；链条末端同理。
+
+## 配置
+
+`content/creatures/<名字>.json` 是总表：体型、移动的分量、步态、呼吸、受击、血量和部位、特效挂点、给别的怪待的位置。它引用同名目录里的三个文件。字段的含义写在各 schema 的注释里。
+
+**`rig.json`**（`rig/rigSchema.ts`）：骨头怎么动。
+
+```json
+"shell.open": { "bone": "shell", "rotate": [-1, 0, 0], "range": [0, 35], "spring": "shell" }
+```
+
+**`motions.json`**（`motion/motionSchema.ts`）：关键姿态，加上命中球、预警、特效和信号的时间窗口。没写到的通道保持站姿；`*` 一次写多个通道；`mirrorOf` 得到左右反过来的动作。
+
+```json
+"crab_vent": {
+  "duration": 3,
+  "keys": [
+    { "at": 0.15, "pose": { "shell.open": 0, "body.y": -0.12 } },
+    { "at": 1.5, "pose": { "shell.open": 35, "body.y": 0.1, "mouth_*.open": 24 } },
+    { "at": 2.72, "ease": "in", "pose": { "shell.open": 0, "body.y": -0.12 } }
+  ],
+  "emit": [{ "from": 0.35, "to": 2.5, "emitter": "shell_steam" }]
 }
 ```
 
+写动作时：先反向蓄力，打出用 `in` 或 `snap`，收招留长，手脚的关键时间错开一点。过冲不用写，弹簧会给。
+
+除了 `rig.json` 里的，每只怪还有这些通道：
+
+| 通道 | 作用 |
+| :-- | :-- |
+| `root.forward` `root.side` | 动作自带的移动，米/秒 |
+| `root.steer` `root.track` | 行为能不能让它走、让它转，0–1 |
+| `life` | 呼吸和小动作的强度，死了写 0 |
+| `leg_*.grip` | 1 踩地，0 悬空；悬空时用 `out` `up` `along` 摆脚的位置 |
+
+**`behavior.json`**（`behavior/behaviorSchema.ts`）：状态机。每个状态有站姿、进来时播的动作、持续做的一件事、去往别处的条件；`interrupts` 在任何状态都先看。能用的条件和活动登记在 `behavior/conditions.ts`、`behavior/activities.ts`，加新的只在那里加一项。
+
+- **天气**：条件 `rain` 分 `dry`、`incoming`、`falling`，也可以写提前多少秒。
+- **配合**：`tags` 是给同伴看的标记，条件 `peers` 数附近带某个标记的有几只。同时出手的上限、三颗一起钉鞋、睁眼一颗传一颗，都靠它。
+- **位置**：蟹在总表的 `slots` 里提供壳底的位置，铆钉用 `seekSlot`、`leapToSlot` 去占。墙上的钉眼、棚顶由场景用 `simulation.slots.add` 提供。
+- **弱点和破防**：部位的 `exposed` 写哪个通道张开到多少算露出来；韧性打光发 `broken` 信号。
+- **Boss 分阶段**：条件 `health` 加 `once`。
+
+配置写错会在载入时报出是哪个文件、哪个动作、哪个通道。
+
+## 加一种怪
+
+1. 写 `<名字>/blockout.json`，用几个方块搭出骨架；有正式模型就跳过。
+2. 写 `rig.json`，把每个自由度的范围照设计稿填上。
+3. 写站姿和走路，用下面的工具看；再写攻击、受击、死亡。
+4. 写 `behavior.json`，用 `--hunter` 看它自己打。
+5. 把名字加进 `tests/creatures/motionQuality.test.ts` 开头的列表：它会把每个动作播一遍，查脚打滑、骨头跳变和关节越界。
+
+## 看和测
+
+```bash
+node tools/creatures/preview.ts --creature kettle_crab --show crab_slam      # 演示一个动作或状态
+node tools/creatures/preview.ts --creature kettle_crab --hunter 0,0,5 --seconds 20 --weather 50
+npx vitest run tests/creatures
+```
+
+不需要显卡，连环图和动图在 `output/creatures/`。`tools/creatures/stage.ts` 是不带引擎的小舞台，写测试直接用。
+
+## 接引擎
+
+现在插件只登记了模型生成器 `creature_blockout`。等引擎导出 `Transform`、`Model`、`Animator`、`Shelter`、`Emitter` 和天气实例后，再接这两个系统：
+
 | 阶段 | 做什么 |
 | :-- | :-- |
-| `fixed` | 状态机、移动、攻击判定；改 `Transform`，设 `Animator` 要播的动作 |
-| `procedural` | 动画之后改 `Animator.pose`：步足 IK、触腕链、眼睛盯人 |
+| `fixed` | 组件凑成 `Surroundings`，调 `simulation.step`，把 `strike` 交给猎手，把 `footfall` 交给水花和震动 |
+| `procedural` | `Pose.interpolate(previousPose, pose, alpha)`，再用 `nodeTransform` 写进 `Animator.pose`；特效强度写进 `Emitter` |
 
-- 雨什么时候来看 `weather.state.rain`；有没有被屋檐挡住，用场景里的 `Shelter` 碰撞体判断，不读显卡数据。
-- 随机一律用 `context.random.fork()`。
-- 过路管、挂檐灯颈链、旧王的腕共用一套链条求解。
-- 冒汽、喷水这类特效：给骨骼挂 `Emitter`，这里只管开关，长相归 vfx。
+随机一律来自 `context.random.fork()`；同一个种子，结果逐位相同。

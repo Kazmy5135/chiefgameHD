@@ -1,0 +1,97 @@
+import { mirrorName } from '../rig/mirror.ts';
+import type { Rig } from '../rig/rig.ts';
+import type { MotionConfig, MotionsConfig } from './motionSchema.ts';
+import { type Key, Track } from './track.ts';
+
+/** 编译好的动作：每个通道一条曲线，通道已换成下标。 */
+export interface Motion {
+  readonly name: string;
+  readonly config: MotionConfig;
+  readonly tracks: ReadonlyMap<number, Track>;
+  /** 最慢的一节比根部晚多少秒；动作要等它也收完才算完。 */
+  readonly tail: number;
+}
+
+export function compileMotions(configs: MotionsConfig, rig: Rig): Map<string, Motion> {
+  return new Map(
+    Object.entries(configs).map(([name, config]) => {
+      const resolved =
+        'mirrorOf' in config ? mirrorMotion(source(configs, name, config.mirrorOf), rig) : config;
+      try {
+        const tracks = compileTracks(resolved, rig);
+        const tail = Math.max(0, ...[...tracks.keys()].map((channel) => rig.delays[channel]));
+        return [name, { name, config: resolved, tracks, tail }];
+      } catch (error) {
+        throw new Error(`动作 ${name} 有问题：${(error as Error).message}`, { cause: error });
+      }
+    }),
+  );
+}
+
+function source(configs: MotionsConfig, name: string, from: string): MotionConfig {
+  const config = configs[from];
+  if (!config || 'mirrorOf' in config)
+    throw new Error(`动作 ${name} 要镜像的 ${from} 不存在，或它自己也是镜像`);
+  return config;
+}
+
+function compileTracks(config: MotionConfig, rig: Rig): Map<number, Track> {
+  const { channels, min, max } = rig;
+  const keys = new Map<number, Key[]>();
+  for (const { at, ease, pose } of [...config.keys].sort((a, b) => a.at - b.at)) {
+    if (at > config.duration) throw new Error(`关键帧 ${at} 秒超出了时长 ${config.duration} 秒`);
+    for (const [pattern, value] of Object.entries(pose)) {
+      channels.match(pattern).forEach((channel, order) => {
+        if (value < min[channel] || value > max[channel]) {
+          const range = `${min[channel]} 到 ${max[channel]}`;
+          throw new Error(`${at} 秒处 ${channels.names[channel]} 写了 ${value}，范围是 ${range}`);
+        }
+        const time = Math.min(at + order * (config.stagger[pattern] ?? 0), config.duration);
+        const track = keys.get(channel) ?? [];
+        track.push({ time, value, weight: 1, ease });
+        keys.set(channel, track);
+      });
+    }
+  }
+  return new Map([...keys].map(([channel, track]) => [channel, new Track(closeEnds(track, config))]));
+}
+
+/** 单次动作的头尾接回站姿；循环动作把首尾接成一圈。 */
+function closeEnds(keys: readonly Key[], { duration, loop }: MotionConfig): Key[] {
+  const first = keys[0];
+  const last = keys.at(-1)!;
+  if (loop) {
+    const head = first.time > 0 ? [{ ...last, time: last.time - duration }] : [];
+    const tail = last.time < duration ? [{ ...first, time: first.time + duration }] : [];
+    return [...head, ...keys, ...tail];
+  }
+  const head = first.time > 0 ? [{ ...first, time: 0, weight: 0 }] : [];
+  const tail = last.time < duration ? [{ ...last, time: duration, weight: 0, ease: 'auto' as const }] : [];
+  return [...head, ...keys, ...tail];
+}
+
+function mirrorMotion(config: MotionConfig, rig: Rig): MotionConfig {
+  const flip = ([x, y, z]: readonly [number, number, number]): [number, number, number] => [-x, y, z];
+  return {
+    ...config,
+    keys: config.keys.map((key) => ({
+      ...key,
+      pose: Object.fromEntries(
+        Object.entries(key.pose).map(([name, value]) => [
+          mirrorName(name),
+          rig.antisymmetric.has(name) ? -value : value,
+        ]),
+      ),
+    })),
+    stagger: Object.fromEntries(
+      Object.entries(config.stagger).map(([name, value]) => [mirrorName(name), value]),
+    ),
+    hits: config.hits.map((hit) => ({ ...hit, bone: mirrorName(hit.bone), offset: flip(hit.offset) })),
+    warnings: config.warnings.map((warning) => ({
+      ...warning,
+      offset: flip(warning.offset),
+      end: warning.end && flip(warning.end),
+    })),
+    emit: config.emit.map((emission) => ({ ...emission, emitter: mirrorName(emission.emitter) })),
+  };
+}

@@ -1,0 +1,105 @@
+import { triple } from '#engine';
+import { z } from 'zod';
+
+const range = z.tuple([z.number(), z.number()]).refine(([min, max]) => min <= max, '范围要从小到大');
+
+/**
+ * 一个自由度，名字写成「部件.动作」。转动用度、平移用米，轴都按静止姿态下的模型轴写。
+ * 名字带 `_l` 的会自动生成右侧的一份：正值在两侧含义相同（都往外、都张开）。
+ */
+const dof = z
+  .strictObject({
+    bone: z.string(),
+    rotate: triple.optional(),
+    move: triple.optional(),
+    range,
+    /** 通道给的是转速（度/秒），角度自己累加：钻头、打滚。转速归零后停到最近的整圈。 */
+    rate: z.boolean().default(false),
+    spring: z.string().default('default'),
+    /** 动作传到这里晚多少秒。同一条肢体从根到尖逐节加 0.03 到 0.08。 */
+    delay: z.number().min(0).default(0),
+  })
+  .refine(
+    ({ rotate, move }) => (rotate === undefined) !== (move === undefined),
+    'rotate 和 move 写且只写一个',
+  );
+
+const spring = z.strictObject({
+  frequency: z.number().positive(),
+  damping: z.number().positive(),
+  response: z.number().default(0),
+});
+
+/**
+ * 一条腿：第一根骨头绕 axis 摆动，带着整条腿所在的平面转；其余关节都是这个平面里的铰链。
+ * 虫类的腿 axis 朝上，兽和人的腿 axis 朝前。
+ */
+const legType = z.strictObject({
+  axis: triple.default([0, 1, 0]),
+  swivel: range,
+  /**
+   * 铰链范围，度。第一个是第一段与水平（虫）或竖直（兽）方向的夹角，
+   * 后面的是相对上一段弯了多少。
+   */
+  hinges: z.array(range).min(1),
+  /** 脚够得着时，末节尽量保持的朝向，度；与 hinges 第一个同一种量法。 */
+  tipAngle: z.number(),
+});
+
+const leg = z.strictObject({
+  type: z.string().default('default'),
+  swivel: z.string(),
+  hinges: z.array(z.string()).min(1),
+  foot: z.string(),
+  /** 在步态周期里的位置，0–1。 */
+  phase: z.number().min(0).max(1),
+});
+
+/** 把一根骨头对准目标：算出要转的角度，按 weight 通道加到两个自由度上。 */
+const aim = z.strictObject({
+  bone: z.string(),
+  yaw: z.string(),
+  pitch: z.string(),
+  weight: z.string(),
+  /** 目标偏离多少度才重新对准。眼睛是一跳一跳看的，不是粘着转。 */
+  deadZone: z.number().min(0).default(0),
+  /** 没东西可看时左右、上下随便瞟的幅度，度。 */
+  glance: z.tuple([z.number(), z.number()]).default([0, 0]),
+});
+
+/** 尾、颈、腕这类多节链条。 */
+const chain = z.strictObject({
+  bones: z.array(z.string()).min(1),
+  /** 末端标记节点。 */
+  tip: z.string(),
+  /** 每节相对上一节最多弯多少度。 */
+  maxBend: z.number().positive(),
+  /** 回到动作给定形状的力度，赫兹。 */
+  stiffness: z.number().min(0),
+  damping: z.number().min(0),
+  gravity: z.number().default(0),
+  /** 末端被拉向注视目标的力度，0–1，读这个通道。 */
+  reach: z.string().optional(),
+});
+
+export const rigSchema = z.strictObject({
+  springs: z.record(z.string(), spring),
+  dofs: z.record(z.string(), dof),
+  /** 不直接连骨头的通道：权重、强度、身体移动速度等。 */
+  params: z
+    .record(
+      z.string(),
+      z.strictObject({ range, rest: z.number().default(0), spring: z.string().default('default') }),
+    )
+    .default({}),
+  legTypes: z.record(z.string(), legType).default({}),
+  legs: z.record(z.string(), leg).default({}),
+  aims: z.record(z.string(), aim).default({}),
+  chains: z.record(z.string(), chain).default({}),
+});
+
+export type RigConfig = z.output<typeof rigSchema>;
+export type LegConfig = z.output<typeof leg>;
+export type LegType = z.output<typeof legType>;
+export type AimConfig = z.output<typeof aim>;
+export type ChainConfig = z.output<typeof chain>;

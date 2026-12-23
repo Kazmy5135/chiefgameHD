@@ -1,0 +1,89 @@
+import type { ModelAsset } from '#engine';
+import type { Creature } from '../../src/plugins/creatures/creature/creature.ts';
+import { rotate } from '../../src/plugins/creatures/math/vector.ts';
+import { type Color, Rasterizer } from './rasterizer.ts';
+import type { Stage } from './stage.ts';
+
+const COLORS: Readonly<Record<string, Color>> = {
+  iron: [92, 88, 92],
+  horn: [120, 74, 58],
+  pale: [205, 160, 148],
+  brass: [170, 128, 60],
+  glow: [255, 176, 74],
+};
+const HUNTER: Color = [60, 110, 170];
+const HURT: Color = [215, 60, 45];
+const WARNING: Color = [230, 150, 40];
+const FLOOR: Color = [196, 196, 200];
+const RAIN: Color = [150, 160, 190];
+
+export interface Shot {
+  readonly width: number;
+  readonly height: number;
+  readonly eye: readonly number[];
+  readonly target: readonly number[];
+}
+
+export function drawStage(stage: Stage, { width, height, eye, target }: Shot): Rasterizer {
+  const canvas = new Rasterizer(width, height, eye, target);
+  drawFloor(canvas, stage, target);
+  for (const creature of stage.simulation.creatures.values()) {
+    drawCreature(canvas, creature, stage.models.get(creature.definition.path.replace('creatures/', ''))!);
+    for (const { from, to, radius } of creature.warnings()) {
+      canvas.circle([from[0], from[1] + 0.02, from[2]], radius, WARNING);
+      canvas.circle([to[0], to[1] + 0.02, to[2]], radius, WARNING);
+    }
+    for (const { position, radius } of creature.hits()) canvas.circle(position, radius, HURT);
+  }
+  for (const { min, max } of stage.world.shelters) drawBox(canvas, min, max);
+  if (stage.hunter) drawHunter(canvas, stage.hunter.position, stage.hunter.height);
+  return canvas;
+}
+
+function drawFloor(canvas: Rasterizer, stage: Stage, [cx, , cz]: readonly number[]): void {
+  const color = stage.world.rain > 0.15 ? RAIN : FLOOR;
+  const at = (x: number, z: number): number[] => stage.world.ground.project([x, 0, z]).position;
+  const [x0, z0] = [Math.round(cx), Math.round(cz)];
+  for (let i = -8; i <= 8; i++) {
+    for (let j = -8; j < 8; j++) {
+      canvas.line(at(x0 + i, z0 + j), at(x0 + i, z0 + j + 1), color);
+      canvas.line(at(x0 + j, z0 + i), at(x0 + j + 1, z0 + i), color);
+    }
+  }
+}
+
+function drawCreature(canvas: Rasterizer, { pose }: Creature, model: ModelAsset): void {
+  model.nodes.forEach(({ primitives }, bone) => {
+    for (const { positions, indices, material } of primitives) {
+      const corners = Array.from(indices, (index) => {
+        const world = rotate(
+          Array.from(positions.subarray(index * 3, index * 3 + 3)),
+          pose.worldRotation[bone],
+        );
+        return world.map((value, axis) => value + pose.worldPosition[bone][axis]);
+      });
+      for (let i = 0; i < corners.length; i += 3) {
+        canvas.triangle(corners[i], corners[i + 1], corners[i + 2], COLORS[material] ?? COLORS.iron);
+      }
+    }
+  });
+}
+
+function drawHunter(canvas: Rasterizer, [x, y, z]: readonly number[], height: number): void {
+  for (let i = 0; i < 8; i++) {
+    const corner = (step: number, level: number): number[] => {
+      const angle = (step / 8) * 2 * Math.PI;
+      return [x + 0.28 * Math.cos(angle), y + level * height, z + 0.28 * Math.sin(angle)];
+    };
+    canvas.triangle(corner(i, 0), corner(i + 1, 0), corner(i + 1, 1), HUNTER);
+    canvas.triangle(corner(i, 0), corner(i + 1, 1), corner(i, 1), HUNTER);
+    canvas.triangle([x, y + height, z], corner(i, 1), corner(i + 1, 1), HUNTER);
+  }
+}
+
+function drawBox(canvas: Rasterizer, min: readonly number[], max: readonly number[]): void {
+  const corner = (i: number): number[] => [0, 1, 2].map((axis) => ((i >> axis) & 1 ? max[axis] : min[axis]));
+  for (let i = 0; i < 8; i++) {
+    for (const bit of [1, 2, 4]) if (!(i & bit)) canvas.line(corner(i), corner(i | bit), [120, 90, 70], 2);
+  }
+}

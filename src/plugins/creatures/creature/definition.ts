@@ -1,0 +1,94 @@
+import { type ContentLibrary, type ModelAsset, triple } from '#engine';
+import { z } from 'zod';
+import { behaviorSchema, type BehaviorConfig } from '../behavior/behaviorSchema.ts';
+import { vitalsSchema } from '../combat/vitals.ts';
+import { dragSchema } from '../modules/drag.ts';
+import { gaitSchema, swaySchema } from '../modules/gaitSchema.ts';
+import { lifeSchema } from '../modules/life.ts';
+import { recoilSchema } from '../modules/recoil.ts';
+import { compileMotions, type Motion } from '../motion/motion.ts';
+import { motionsSchema } from '../motion/motionSchema.ts';
+import { Rig } from '../rig/rig.ts';
+import { rigSchema } from '../rig/rigSchema.ts';
+import { Skeleton } from '../rig/skeleton.ts';
+import { moverSchema } from './mover.ts';
+
+/** 特效挂在哪根骨头上；长什么样归 vfx。 */
+const emitter = z.strictObject({ bone: z.string(), offset: triple.default([0, 0, 0]), effect: z.string() });
+
+/** 身上能让别的怪待的位置，沿一圈均匀排开。 */
+const slotRing = z.strictObject({
+  bone: z.string(),
+  count: z.int().positive(),
+  /** 圆心相对骨头的位置，模型轴，米。 */
+  center: triple,
+  radius: z.number().min(0),
+  /** 待着的怪头顶朝哪，模型轴。 */
+  up: triple,
+  /** 只在有这个标记的状态里开放；不写就一直开放。 */
+  whenTag: z.string().optional(),
+});
+
+/** 一种怪的全部配置。动作、骨骼绑定、行为各在自己的文件里，这里引用。 */
+export const creatureSchema = z.strictObject({
+  name: z.string(),
+  rig: z.string(),
+  motions: z.string(),
+  behavior: z.string(),
+  /** 占地半径，米。 */
+  radius: z.number().positive(),
+  move: moverSchema,
+  gait: gaitSchema.optional(),
+  sway: swaySchema.optional(),
+  life: z.array(lifeSchema).default([]),
+  drag: z.array(dragSchema).default([]),
+  recoil: z.array(recoilSchema).default([]),
+  vitals: vitalsSchema,
+  emitters: z.record(z.string(), emitter).default({}),
+  slots: z.record(z.string(), slotRing).default({}),
+});
+
+export type CreatureConfig = z.output<typeof creatureSchema>;
+export type SlotRing = z.output<typeof slotRing>;
+
+/** 编译好的一种怪，同种的多只共用。 */
+export interface CreatureDefinition {
+  readonly path: string;
+  readonly config: CreatureConfig;
+  readonly rig: Rig;
+  readonly motions: ReadonlyMap<string, Motion>;
+  readonly behavior: BehaviorConfig;
+}
+
+/** 读配置并对着模型的骨架检查一遍：骨头、通道、动作名写错都在这里报出来。 */
+export function loadDefinition(
+  content: ContentLibrary,
+  path: string,
+  model: Pick<ModelAsset, 'name' | 'nodes'>,
+): CreatureDefinition {
+  const config = content.load(path, creatureSchema);
+  const rig = new Rig(content.load(config.rig, rigSchema), new Skeleton(model));
+  const motions = compileMotions(content.load(config.motions, motionsSchema), rig);
+  const behavior = content.load(config.behavior, behaviorSchema);
+  for (const [name, { posture, enter, emit }] of Object.entries(behavior.states)) {
+    for (const motion of [posture, ...[enter ?? []].flat()]) {
+      if (!motions.has(motion))
+        throw new Error(`${config.behavior} 的状态 ${name} 用了不存在的动作 ${motion}`);
+    }
+    requireEmitters(config, Object.keys(emit), `${config.behavior} 的状态 ${name}`);
+  }
+  for (const [name, { config: motion }] of motions) {
+    requireEmitters(
+      config,
+      motion.emit.map(({ emitter }) => emitter),
+      `${config.motions} 的动作 ${name}`,
+    );
+    for (const { bone } of motion.hits) rig.skeleton.indexOf(bone);
+  }
+  return { path, config, rig, motions, behavior };
+}
+
+function requireEmitters(config: CreatureConfig, names: readonly string[], where: string): void {
+  const missing = names.filter((name) => !(name in config.emitters));
+  if (missing.length > 0) throw new Error(`${where} 用了没登记的特效 ${missing.join('、')}`);
+}
