@@ -1,8 +1,9 @@
-import type { Engine, Plugin, QualityTier } from '#engine';
+import type { Engine, Plugin } from '#engine';
 import { type GameControls, GameEventReader, playerSettings } from '#game';
-import { PlayPlugin, type PlaySession } from '../play/index.ts';
+import { Pilot, PlayPlugin, type PlaySession } from '../play/index.ts';
 import { GameCamera } from './gameCamera.ts';
 import { GameInput } from './gameInput.ts';
+import type { AppOptions } from './options.ts';
 import { reopen, type Session } from './session.ts';
 import { createGameUi } from './ui/game/index.ts';
 import { WeatherControl } from './weatherControl.ts';
@@ -15,13 +16,13 @@ export class GameHost {
   readonly plugin: PlayPlugin;
   /** 按顺序装：玩法先走，镜头跟在后面。 */
   readonly plugins: readonly Plugin[];
-  private readonly tier: QualityTier;
+  private readonly options: AppOptions;
   private engine: Engine | undefined;
   private readonly camera: GameCamera;
   private stopLeft = 0;
 
-  constructor(level: string, tier: QualityTier) {
-    this.tier = tier;
+  constructor(level: string, options: AppOptions) {
+    this.options = options;
     this.plugin = new PlayPlugin(level);
     this.camera = new GameCamera(this.plugin);
     this.plugins = [this.plugin, this.camera.plugin];
@@ -36,7 +37,9 @@ export class GameHost {
     this.engine = engine;
     const { session } = this.plugin;
     const weather = new WeatherControl(engine);
-    const input = new GameInput(canvas, session.controls, () => playerSettings().sensitivity);
+    const input = this.options.isPiloted
+      ? this.handOver()
+      : new GameInput(canvas, session.controls, () => playerSettings().sensitivity);
     session.feel = {
       jolt: (hitStop, kick) => {
         this.stopLeft = Math.max(this.stopLeft, hitStop);
@@ -47,7 +50,7 @@ export class GameHost {
     let pending: Promise<void> | undefined;
     const reload = async (isStarting: boolean): Promise<void> => {
       // 画质要重开页面才换得了，等到重来的时候一起换
-      if (playerSettings().quality !== this.tier) return reopen({ quality: undefined });
+      if (playerSettings().quality !== this.options.quality) return reopen({ quality: undefined });
       await engine.loadScene(this.scene);
       this.showTitle(weather);
       if (isStarting) this.start(weather);
@@ -63,12 +66,19 @@ export class GameHost {
       },
       update: (elapsed) => {
         this.camera.elapsed = elapsed;
-        input.update();
+        input?.update();
         weather.update();
       },
       pace: (elapsed) => this.pace(elapsed),
       refresh: () => ui.refresh(this.camera.elapsed),
     };
+  }
+
+  /** 交给自动试玩，人的按键不管；状态挂在 window 上给工具读。 */
+  private handOver(): undefined {
+    const { session } = this.plugin;
+    this.plugin.pilot = new Pilot(session);
+    window.playSession = session;
   }
 
   private controlsFor(
@@ -117,5 +127,12 @@ export class GameHost {
     const paced = elapsed - stopped * (1 - HIT_STOP_PACE);
     session.timeScale = elapsed > 0 ? paced / elapsed : 1;
     return paced;
+  }
+}
+
+declare global {
+  interface Window {
+    /** 自动试玩（网址带 pilot）时才有。 */
+    playSession?: PlaySession;
   }
 }

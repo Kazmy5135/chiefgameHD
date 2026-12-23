@@ -36,8 +36,7 @@ const [width, height] = values.size.split('x').map(Number);
 const plugin = new PlayPlugin(values.level);
 const camera = new GameCamera(plugin);
 let stepsLeft = 0;
-let pilot: Pilot | undefined;
-/** 排在玩法前面，每一步替人按键。 */
+/** 排在玩法前面，到时候按一下。 */
 const hand: Plugin = {
   name: 'play.hand',
   setup: ({ systems }) => systems.add({ name: 'play.hand', phase: 'fixed', update: play }),
@@ -59,7 +58,7 @@ if (count === 0) {
 } else {
   session.start(engine.weather, engine.clock.time);
   camera.start(engine);
-  if (spots.length === 0) pilot = new Pilot(session);
+  if (spots.length === 0) plugin.pilot = new Pilot(session);
 }
 for (let i = 0; i < count; i++) {
   if (spots[i]) stand(spots[i]);
@@ -80,7 +79,6 @@ function stand([x, z, yaw = 0]: number[]): void {
 }
 
 function play(): void {
-  pilot?.update(FIXED_STEP);
   if (values.press && --stepsLeft === PRESS_BEFORE) session.controls.press(values.press as Press);
 }
 

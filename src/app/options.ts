@@ -17,6 +17,8 @@ export interface AppOptions {
   readonly creature: string | undefined;
   /** 只看不玩：带了 view，或者点名要看哪个场景、机位、时刻、哪只怪。 */
   readonly isViewing: boolean;
+  /** 自动试玩：人点开始以后由程序按键。 */
+  readonly isPiloted: boolean;
   /** 由工具控制：不自动播放、不显示界面，画布用固定尺寸。 */
   readonly isAutomated: boolean;
 }
@@ -37,6 +39,7 @@ export function readOptions(search: string, startScene: string, preferred: Quali
     models: params.get('models') ?? undefined,
     creature: params.get('creature') ?? undefined,
     isViewing: ['view', 'scene', 'shot', 'weather', 'creature'].some((name) => params.has(name)),
+    isPiloted: params.has('pilot'),
     isAutomated: params.has('automated'),
   };
 }

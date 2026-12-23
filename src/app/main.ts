@@ -26,7 +26,7 @@ async function start(options: AppOptions): Promise<void> {
   const assetUrl = `${import.meta.env.BASE_URL}assets/`;
   const { quality: tier, seed } = options;
   const engine = new Engine({ gpu, canvas, content, shaderSources, assetUrl, tier, seed });
-  const game = options.isAutomated || options.isViewing ? undefined : new GameHost(START_LEVEL, tier);
+  const game = options.isAutomated || options.isViewing ? undefined : new GameHost(START_LEVEL, options);
   await engine.install(game ? [...PLUGINS, ...game.plugins] : PLUGINS);
   const scene = `scenes/${options.scene}`;
   await reportModels(engine, engine.loadScene(scene));
