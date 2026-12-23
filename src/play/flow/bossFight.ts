@@ -48,11 +48,11 @@ export class BossFight {
     }));
   }
 
-  /** 醒了才给界面看。 */
+  /** 醒了才给界面看，打死以后过一会儿收掉。 */
   get state(): BossState | undefined {
     const { boss } = this.run.foes;
     const { level } = this.run;
-    if (!boss || !this.wasAwake) return undefined;
+    if (!boss || !this.wasAwake || this.dyingFor > DEATH_SHOWN) return undefined;
     const { left, max } = boss.health;
     return {
       entity: boss.entity,
@@ -184,6 +184,8 @@ function nth(values: readonly number[], index: number): number {
   return values[Math.min(index, values.length - 1)];
 }
 
+/** 打死以后血条再留几秒。 */
+const DEATH_SHOWN = 8;
 /** 打死以后看着它瘫下去，秒。 */
 const DEATH_SECONDS = 4;
 /** 从绕满到摔下来，钢缆一直绷着，秒。 */

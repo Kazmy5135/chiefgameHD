@@ -10,8 +10,9 @@ const REACH_HEIGHT = 1.2;
 const REACH = 1.7;
 /** 离它这么远以内才管，倒地回去了就先照路线走过来，米。 */
 const ARENA = 18;
-/** 它起手以后过这么久滚开，秒。 */
-const DODGE_AT = 0.75;
+/** 它起手以后过这么久滚开，秒：抓人来得快，横扫、砸地慢一点。 */
+const DODGE_GRAB_AT = 0.98;
+const DODGE_AT = 1.2;
 /** 离下雨还剩这么多秒开始绕：早一点摔下来，它也会等着淋。 */
 const WIND_BEFORE_RAIN = 20;
 /** 雨里绕，至少还要下这么久，不然拽下来已经淋不软。 */
@@ -23,6 +24,7 @@ const STANDOFF = 5;
 export class PilotKing {
   private readonly session: PlaySession;
   private readonly pilot: Pilot;
+  private attack = '';
   private attackFor = 0;
 
   constructor(session: PlaySession, pilot: Pilot) {
@@ -49,8 +51,12 @@ export class PilotKing {
 
   private dodge(boss: Foe, dt: number): boolean {
     const before = this.attackFor;
-    this.attackFor = boss.tags.includes('attack') ? before + dt : 0;
-    if (before >= DODGE_AT || this.attackFor < DODGE_AT) return false;
+    // 一招接一招时中间不停，换了招也从头数
+    const isSame = boss.state === this.attack;
+    this.attack = boss.state;
+    this.attackFor = boss.tags.includes('attack') ? (isSame ? before : 0) + dt : 0;
+    const moment = boss.state.startsWith('grab') ? DODGE_GRAB_AT : DODGE_AT;
+    if (this.attackFor < moment || this.attackFor - dt >= moment) return false;
     const { controls } = this.session;
     controls.intent.yaw = yawTo(this.position, boss.position);
     controls.intent.right = Math.sin(this.session.state.elapsed) > 0 ? 1 : -1;
@@ -59,6 +65,11 @@ export class PilotKing {
   }
 
   private breakLegs(boss: Foe, dt: number): void {
+    // 下雨它缩上去，够不着，自己也去躲
+    if (this.session.state.sky.stage === 'rain' && boss.tags.includes('hiding')) {
+      if (!this.session.state.hunter.isSheltered) this.shelter(dt);
+      return;
+    }
     const target = this.lowest(boss, ({ part }) => part.startsWith('arm'), 4);
     if (target) this.hammer(target, dt);
     else this.stand(boss, STANDOFF, dt);
@@ -69,7 +80,7 @@ export class PilotKing {
     const { controls, state } = this.session;
     const { hook, isSheltered } = state.hunter;
     if (state.sky.stage === 'rain' && state.sky.clearIn < RAIN_WORTH) {
-      if (!isSheltered) this.pilot.takeShelter(dt);
+      if (!isSheltered) this.shelter(dt);
       return;
     }
     if (hook.phase === 'latched') {
@@ -86,6 +97,13 @@ export class PilotKing {
     this.aim(limb.position, dt);
     if (hook.canReach) controls.press('hook');
     else if (planar(limb.position, this.position) > 3) controls.intent.forward = 1;
+  }
+
+  /** 躲进跟前那个棚子。别的屋檐和它隔着桥墩，躲过去就绕不回来了。 */
+  private shelter(dt: number): void {
+    const { checkpoints, boss } = this.session.level;
+    const hut = checkpoints.find(({ id }) => id === boss.ease.checkpoint)!;
+    this.pilot.goTo(hut.position[0], hut.position[2], dt);
   }
 
   /** 棚子朝锚点那面是墙，得先绕出棚口。 */
@@ -105,7 +123,7 @@ export class PilotKing {
     const { sky, hunter } = this.session.state;
     if (isSoft) this.hammer(target, dt);
     else if (sky.stage !== 'clear' && sky.rainIn < 2) {
-      if (!hunter.isSheltered) this.pilot.takeShelter(dt);
+      if (!hunter.isSheltered) this.shelter(dt);
     } else if (planar(target.position, this.position) > 2)
       this.pilot.goTo(target.position[0], target.position[2], dt);
   }
