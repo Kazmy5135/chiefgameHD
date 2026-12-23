@@ -35,7 +35,14 @@ const MATERIALS: Readonly<Record<string, string>> = {
 
 /** 灰模里没有的水：铺满全场的泥沼；锅炉肚子里漏下来的光在水面上的亮斑。 */
 const WATER: readonly EntityConfig[] = [
-  { name: 'marsh', components: { WaterBody: { profile: 'water/scald_marsh' } }, children: [] },
+  {
+    name: 'marsh',
+    components: {
+      Transform: { position: [0, 0, -20] },
+      WaterBody: { profile: 'water/scald_marsh', lee: 60 },
+    },
+    children: [],
+  },
   {
     name: 'belly_gleam',
     components: {

@@ -16,6 +16,12 @@ type Point = readonly [x: number, y: number, z: number];
 /** 一个正在推水的东西：前四个数是 x、z、半径、0，后四个是推力 x、推力 z、往下的冲击、0。 */
 export type WaterPush = readonly number[];
 
+export interface WaterBodyState {
+  readonly profile: WaterProfile;
+  /** 背风的圆：x、z、半径。 */
+  readonly lee: readonly [x: number, z: number, radius: number];
+}
+
 /** 从 ECS 里读出水面需要知道的一切。 */
 export class WaterScene {
   private readonly world: World;
@@ -34,11 +40,13 @@ export class WaterScene {
   }
 
   /** 场景里没有 WaterBody 就没有水面。 */
-  get profile(): WaterProfile | undefined {
+  get body(): WaterBodyState | undefined {
     const bodies = [...this.world.query(WaterBody)];
     if (bodies.length > 1) throw new Error('一个场景只能有一个 WaterBody');
-    const path = bodies[0]?.[1].profile;
-    return path === undefined ? undefined : this.load(path);
+    if (bodies.length === 0) return undefined;
+    const [[entity, { profile, lee }]] = bodies;
+    const [x, , z] = this.positionOf(entity);
+    return { profile: this.load(profile), lee: [x, z, lee] };
   }
 
   /** 离相机最近的冒泡点，每个 [x, z, 半径, 强度]。 */

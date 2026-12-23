@@ -3,7 +3,14 @@
   "look": "looks/amber_and_ash",
   "cameras": "cameras/scald_eaves",
   "entities": [
-    { "name": "marsh", "components": { "WaterBody": { "profile": "water/scald_marsh" } }, "children": [] },
+    {
+      "name": "marsh",
+      "components": {
+        "Transform": { "position": [0, 0, -20] },
+        "WaterBody": { "profile": "water/scald_marsh", "lee": 60 }
+      },
+      "children": []
+    },
     {
       "name": "belly_gleam",
       "components": {

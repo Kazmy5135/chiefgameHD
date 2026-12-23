@@ -25,6 +25,8 @@ struct WaterSurface {
   gustAlong: vec2f,
   gustAcross: vec2f,
   gustStrength: f32,
+  /** 背风的圆：x、z、半径。 */
+  lee: vec3f,
   /** x、z、半径、强度。 */
   boilSpots: array<vec4f, MAX_BOIL_SPOTS>,
 }
@@ -71,7 +73,9 @@ fn gustAmount(position: vec2f) -> f32 {
   let across = dot(position, waterSurface.gustAcross);
   let bend = textureSampleLevel(wetDetail, linearRepeat, position / 210.0, 0.0).a;
   let streaks = textureSampleLevel(wetDetail, linearRepeat, vec2f(along, across + bend * 0.8), 0.0).a;
-  return 1.0 + waterSurface.gustStrength * smoothstep(0.45, 0.75, streaks);
+  let lee = waterSurface.lee;
+  let open = smoothstep(lee.z, lee.z * 1.4 + 1.0, distance(position, lee.xy));
+  return 1.0 + waterSurface.gustStrength * open * smoothstep(0.45, 0.75, streaks);
 }
 
 fn sampleWake(position: vec2f) -> Ripples {

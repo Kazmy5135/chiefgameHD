@@ -11,7 +11,7 @@ import { WetDetail } from './state/wetDetail.ts';
 import { WetState } from './state/wetState.ts';
 import { drawCaustics } from './water/caustics.ts';
 import { Wake } from './water/wake.ts';
-import { WaterScene } from './water/waterScene.ts';
+import { WaterScene, type WaterBodyState } from './water/waterScene.ts';
 import { WaterSurfacePass } from './water/waterSurface.ts';
 import { WavePatches } from './water/wavePatches.ts';
 
@@ -37,7 +37,8 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
   const surface = new WaterSurfacePass(device, quality);
   const precipitation = new Precipitation(rain, quality);
 
-  const shareWater = (graph: RenderGraph, frame: FrameContext, water: WaterProfile): void => {
+  const shareWater = (graph: RenderGraph, frame: FrameContext, body: WaterBodyState): void => {
+    const water = body.profile;
     const { ambient, restless } = water.boil;
     const omen = wetState.omenAt(frame.weather, frame.time);
     const eye = frame.view.position;
@@ -53,6 +54,7 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
       filmCoverage: water.film.coverage,
       filmDamping: water.film.damping,
       ...gustUniforms(water),
+      lee: body.lee,
       boilSpotCount: spots.length,
       boilSpots: spots.flat(),
     };
@@ -66,7 +68,8 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
     },
     stages: {
       simulate: (graph, frame) => {
-        const water = scene.profile;
+        const body = scene.body;
+        const water = body?.profile;
         graph.shared.rainFront = rainFrontAt(frame.weather, frame.time, rain.wall);
         const levels = wetState.at(frame.weather, frame.time);
         wetDetail.register(graph);
@@ -78,11 +81,11 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
           ringTile: patches.tiles(water).rings,
           waterline: rain.wet.waterline,
         };
-        if (water) shareWater(graph, frame, water);
+        if (body) shareWater(graph, frame, body);
       },
       shadows: (graph, frame) => shelter.register(graph, frame, drips),
       water: (graph, frame) => {
-        const water = scene.profile;
+        const water = scene.body?.profile;
         if (water) surface.register(graph, frame, water, scene.gleams(frame.view.position));
       },
       transparent: (graph, frame) => {

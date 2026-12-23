@@ -7,6 +7,8 @@ export const WaterBody = defineComponent(
   z.strictObject({
     /** content/ 下的水体配置，如 `water/scald_marsh`。 */
     profile: z.string(),
+    /** 背风的范围，米：以实体为中心，这么近没有风纹，倒影保持完整。 */
+    lee: z.number().min(0).default(0),
   }),
 );
 
