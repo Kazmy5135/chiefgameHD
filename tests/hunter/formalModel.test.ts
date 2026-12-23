@@ -35,19 +35,15 @@ async function readNodes(gltf: string): Promise<{ name: string; nodes: never[] }
   return { name: gltf, nodes: nodes as never[] };
 }
 
-it.each(['barto'])(
-  '%s 的正式身体：骨头都对得上，关节差不到 1 厘米',
-  async (name) => {
-    const { components, children } = content.load(`prefabs/hunters/${name}`, prefab);
-    const path = components.HunterBody.definition;
-    const { rig } = loadHunter(content, path, hunterBlockout(content, path));
-    const skin = children.find((child) => child.name === 'skin')!.components.Model.gltf as string;
-    const mapped = mapModel(rig, await readNodes(skin));
-    const matched = mapped.filter(({ source }) => source >= 0);
-    expect(matched.length).toBeGreaterThan(40);
-    for (const { name: bone, source, position } of matched) {
-      expect(vec3.distance(position, rig.skeleton.bindPosition[source]), bone).toBeLessThan(0.01);
-    }
-  },
-  60_000,
-);
+it.each(['barto'])('%s 的正式身体：骨头都对得上，关节差不到 1 厘米', async (name) => {
+  const { components, children } = content.load(`prefabs/hunters/${name}`, prefab);
+  const path = components.HunterBody.definition;
+  const { rig } = loadHunter(content, path, hunterBlockout(content, path));
+  const skin = children.find((child) => child.name === 'skin')!.components.Model.gltf as string;
+  const mapped = mapModel(rig, await readNodes(skin));
+  const matched = mapped.filter(({ source }) => source >= 0);
+  expect(matched.length).toBeGreaterThan(40);
+  for (const { name: bone, source, position } of matched) {
+    expect(vec3.distance(position, rig.skeleton.bindPosition[source]), bone).toBeLessThan(0.01);
+  }
+});

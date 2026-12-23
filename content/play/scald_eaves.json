@@ -160,7 +160,14 @@
       "stage": "king",
       "objective": "hit_crown",
       "when": {
-        "boss": ["hard", "soft"]
+        "boss": ["soft"]
+      }
+    },
+    {
+      "stage": "king",
+      "objective": "soak_crown",
+      "when": {
+        "boss": ["hard"]
       }
     },
     {
