@@ -1,9 +1,16 @@
 import { type CameraPose, type ContentLibrary, type Entity, Transform, type World } from '#engine';
 import { z } from 'zod';
+import { behaviorSchema } from '../behavior/behaviorSchema.ts';
+import { LINGER } from '../behavior/showcase.ts';
+import { creatureSchema } from '../creature/definition.ts';
 import { rotate, type Vec3, vec3, yawDirection } from '../math/vector.ts';
+import { motionsSchema } from '../motion/motionSchema.ts';
 import { Body, CreatureExhibit, Exhibited, type ExhibitConfig } from './components.ts';
 
 const item = CreatureExhibit.schema;
+/** 循环的站姿看多久，单次的演完再看多久，秒。 */
+const LOOP_SECONDS = 5;
+const SETTLE_SECONDS = 0.6;
 
 /** `content/creatures/<名字>/showcase.json`：给人挑着看的动作清单。写了这份的怪才会列出来。 */
 const showcaseList = z.strictObject({
@@ -19,6 +26,8 @@ const showcaseList = z.strictObject({
 export interface ExhibitItem {
   readonly label: string;
   readonly exhibit: ExhibitConfig;
+  /** 从放上台到演完一遍收住，秒；循环的给够看清一两个来回的长度。 */
+  readonly seconds: number;
 }
 
 export interface ExhibitedCreature {
@@ -38,12 +47,28 @@ export function listExhibits(content: ContentLibrary): ExhibitedCreature[] {
     if (file !== 'showcase') return [];
     const { view, scene, shared, items } = content.load(path, showcaseList);
     const { name } = content.load(`creatures/${id}`, z.looseObject({ name: z.string() }));
-    const exhibits = items.map(({ label, ...rest }) => ({
-      label,
-      exhibit: item.parse({ creature: id, ...shared, ...rest }),
-    }));
+    const exhibits = items.map(({ label, ...rest }) => {
+      const exhibit = item.parse({ creature: id, ...shared, ...rest });
+      return { label, exhibit, seconds: secondsOf(content, exhibit) };
+    });
     return [{ id, name, scene, view, items: exhibits }];
   });
+}
+
+function secondsOf(content: ContentLibrary, { creature, show, then, rest }: ExhibitConfig): number {
+  const { motions, behavior } = content.load(`creatures/${creature}`, creatureSchema);
+  const { states } = content.load(behavior, behaviorSchema);
+  const all = content.load(motions, motionsSchema);
+  const total = [show, ...then].reduce((sum, name) => {
+    const act = name in states ? [states[name].enter ?? []].flat()[0] : name;
+    const config = act === undefined ? undefined : all[act];
+    const motion = config && 'mirrorOf' in config ? all[config.mirrorOf] : config;
+    const lasts = motion && 'duration' in motion && !motion.loop;
+    const drop = states[name]?.do?.dropDown as { time: number } | undefined;
+    return sum + (lasts ? motion.duration : name === show ? 0 : (drop?.time ?? LINGER));
+  }, 0);
+  // 先歇 rest 秒才开始，演完再留一会儿看它收住
+  return total === 0 ? LOOP_SECONDS : rest + total + SETTLE_SECONDS;
 }
 
 /** 换展台上的怪和动作；省略 stand 用场景里第一个展台。 */

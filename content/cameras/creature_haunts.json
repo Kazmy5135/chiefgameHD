@@ -2,8 +2,16 @@
   "default": "haunts",
   "shots": {
     "haunts": {
-      "position": [3.6, 2.3, 6.2],
-      "target": [0, 1.7, -1.5],
+      "position": [
+        3.6,
+        2.3,
+        6.2
+      ],
+      "target": [
+        0,
+        1.7,
+        -1.5
+      ],
       "fovY": 35,
       "weatherTime": 40
     }

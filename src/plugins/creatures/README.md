@@ -285,7 +285,12 @@ engine.camera = { ...engine.camera, ...viewExhibit(world, creatures[0], { yaw: 3
 "replace": { "creatures/old_boiler/blockout": [{ "gltf": "models/_local/old_drum.glb" }] }
 ```
 
-没定稿的模型和套装都用 `_` 开头，不进仓库。`node tools/creatures/record.ts --creature old_boiler --show 走路,漏热灰 --models _sculta` 用真显卡录下来，存到 `output/clips/`。
+没定稿的模型和套装都用 `_` 开头，不进仓库。
+
+看效果分两步，显卡大家排队用，能不占就不占：
+
+- 调的时候：`node tools/creatures/strip.ts --creature old_boiler --show 走路,漏热灰 --models _sculta`，在处理器上画连环图，正式模型、正式材质，一个动作二十来秒，存到 `output/strips/`。只看骨架用 `preview.ts`，更快。蒸汽这类粒子要看录像。
+- 定了以后：同样的参数换成 `record.ts`，用真显卡录一次，存到 `output/clips/`。每段从歇着录到收住，时长自己算。
 
 ## 系统
 

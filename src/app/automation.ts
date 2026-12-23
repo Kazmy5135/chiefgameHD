@@ -59,6 +59,8 @@ declare global {
 /** 无头 Chrome 只在有提交时派发 WebGPU 的异步回调；定时空提交，等结果的脚本才不会卡死。 */
 const HEARTBEAT_MS = 50;
 const JPEG_QUALITY = 0.92;
+/** 换上展台的怪画几帧才稳，时域效果也够收敛。 */
+const ENTER_FRAMES = 12;
 
 export function createAutomation(
   engine: Engine,
@@ -88,6 +90,13 @@ export function createAutomation(
       // 先走一遍让展台放上新的、模型载完，它才会进场
       await engine.settleAt(moment);
       await engine.settleAt(moment);
+      // 重新放一只，从头演起；模型载过了，几帧就进场
+      follow = placeExhibit(engine, content, exhibit);
+      for (let i = 0; i < ENTER_FRAMES; i++) {
+        follow();
+        engine.frame(1 / 60);
+        await engine.gpu.device.queue.onSubmittedWorkDone();
+      }
     },
     async nextFrame(elapsed) {
       follow();

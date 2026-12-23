@@ -135,7 +135,7 @@
     "leap": {
       "posture": "rivet_air",
       "enter": "rivet_leap",
-      "do": { "leapAtTarget": { "time": 0.3, "height": 0.45, "reach": 3, "lead": 0.12 } },
+      "do": { "leapAtTarget": { "time": 0.3, "height": 0.45, "reach": 3, "lead": 0.12, "short": 0.3 } },
       "tags": ["attack", "leaping"],
       "next": [{ "when": { "mode": "walk" }, "to": "unstick" }]
     },
@@ -184,7 +184,7 @@
     "pin": {
       "posture": "rivet_air",
       "enter": "rivet_pin",
-      "do": { "leapAtTarget": { "time": 0.2, "height": 0.2, "reach": 1.4, "lead": 0.1 } },
+      "do": { "leapAtTarget": { "time": 0.2, "height": 0.2, "reach": 1.4, "lead": 0.1, "short": 0.25 } },
       "tags": ["attack", "leaping"],
       "next": [{ "when": { "mode": "walk" }, "to": "pinning" }]
     },

@@ -268,6 +268,20 @@ describe('展台', () => {
     expect(viewExhibit(bench.world, pipe).target[2]).toBeCloseTo(exhibit.view!.at![2]);
   });
 
+  it('罩人连着位移一起演：跳过去罩住，停一会儿，跳开', () => {
+    loadStage('creature_haunts');
+    const lamp = exhibits.find(({ id }) => id === 'roof_lamp')!;
+    showExhibit(bench.world, lamp.items.find(({ label }) => label === '罩人')!.exhibit);
+    const heights: number[] = [];
+    for (let i = 0; i < 70; i++) {
+      bench.run(0.1, 20 + i * 0.1);
+      heights.push(bench.world.require(listCreatures(bench.world)[0], Body).creature.mover.position[1]);
+    }
+    // 人高 1.8 米，骑在头上一两秒，最后回到地上
+    expect(heights.filter((y) => y > 1.4).length).toBeGreaterThan(12);
+    expect(heights.at(-1)).toBeCloseTo(0, 1);
+  });
+
   it('钻进管子的，歇下来就回到口上重来', () => {
     loadStage('creature_haunts');
     const { items } = exhibits.find(({ id }) => id === 'pipe_worm')!;

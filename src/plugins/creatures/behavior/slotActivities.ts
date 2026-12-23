@@ -64,13 +64,14 @@ export const SLOT_ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
     update: () => STAY,
   })),
 
-  /** 扑向目标脚下，最多跳 reach 米。落点在起跳时定死，提前量按 lead 秒算。 */
+  /** 扑向目标脚下，最多跳 reach 米，落在离他中心 short 米的跟前；0 是正落在他身上。落点在起跳时定死，提前量按 lead 秒算。 */
   leapAtTarget: part(
     z.strictObject({
       time: z.number().positive(),
       height: z.number().min(0),
       reach: z.number().positive(),
       lead: z.number().min(0),
+      short: z.number().min(0).default(0),
     }),
     (params) => ({
       enter: ({ actor, target, world, slots }) => {
@@ -82,7 +83,8 @@ export const SLOT_ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
         const offset = vec3.sub(goal, from);
         offset[1] = 0;
         const distance = Math.max(vec3.length(offset), 1e-6);
-        const landing = vec3.addScaled(from, offset, Math.min(1, params.reach / distance));
+        const wanted = Math.max(0, distance - params.short);
+        const landing = vec3.addScaled(from, offset, Math.min(wanted, params.reach) / distance);
         actor.mover.startLeap(world.ground.project(landing).position, params.time, params.height);
       },
       update: () => STAY,
