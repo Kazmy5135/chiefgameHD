@@ -54,7 +54,7 @@ export class GlobalIllumination implements RenderFeature {
     const isCut = this.framesSinceCut === 0;
     this.scene.update(graph, this.source, this.exposureChange(frame), isCut);
     this.probes.update(graph, frame, isCut);
-    this.probes.resolveVolume(graph, frame.view.position);
+    this.probes.resolveVolume(graph, frame);
 
     const { shared } = graph;
     shared.diffuseIndirect =
