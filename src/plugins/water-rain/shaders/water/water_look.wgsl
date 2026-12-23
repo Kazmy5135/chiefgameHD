@@ -15,6 +15,8 @@ struct WaterLook {
   /** 云把太阳摊成一大片：摊多开（当成多出来的坡度方差），还成一束的剩几成。 */
   sunSpread: f32,
   sunBeam: f32,
+  /** 灯火的倒影再亮几成。 */
+  lampGain: f32,
   foamCoverage: f32,
   /** 暴雨时碎沫盖住多少。 */
   rainFroth: f32,

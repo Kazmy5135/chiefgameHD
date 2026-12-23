@@ -3,6 +3,7 @@
 // check: SHADOW_SAMPLES=1 PLANAR=false
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/brdf.wgsl"
+#include "engine/shaders/color.wgsl"
 #include "engine/shaders/octahedral.wgsl"
 #include "engine/shaders/sampling.wgsl"
 #include "plugins/water-rain/shaders/lib/random.wgsl"
@@ -41,8 +42,14 @@ fn vertexMain(@builtin(vertex_index) vertex: u32) -> WaterVertex {
   return WaterVertex(frame.viewProjection * vec4f(world, 1.0), world);
 }
 
+/** 炉门和灯火在画面上早就顶到最白，倒影照真的亮度只剩一两成，看着像灭了；很亮的东西按 lampGain 再提一提。 */
+fn brightenLamps(color: vec3f) -> vec3f {
+  return color * (1.0 + look.lampGain * smoothstep(1.5, 6.0, luminance(color)));
+}
+
 /** 像素里还藏着看不清的小波，沿视线方向多取几个朝向，倒影才会竖着拉长。 */
 fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32, noise: f32) -> Reflection {
+  const REACH = 3.0;
   let away = normalize(view.xz + vec2f(1e-5, 0.0));
   let deviation = sqrt(variance * 0.5);
   let start = beginReflection(position);
@@ -51,14 +58,14 @@ fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32, noise
   var distance = 0.0;
   var total = 0.0;
   for (var i = 0u; i < look.reflectionTaps; i++) {
-    // 在 ±1 倍半宽里均匀铺开；每个像素错开一点，不然样本少时倒影会叠出两层硬边。
+    // 在坡度的 ±3 倍标准差里均匀铺开，再窄的话炉门那样很亮的东西倒影会拖到半路就断；每个像素错开一点，不然样本少时倒影会叠出两层硬边。
     let offset = (f32(i) + noise) / f32(look.reflectionTaps) * 2.0 - 1.0;
-    let weight = exp(-2.0 * offset * offset);
-    let tilted = rippleNormal(slope + away * offset * 2.0 * deviation);
+    let weight = exp(-0.5 * REACH * REACH * offset * offset);
+    let tilted = rippleNormal(slope + away * offset * REACH * deviation);
     var direction = reflect(-view, tilted);
     direction = normalize(vec3f(direction.x, max(direction.y, 0.015), direction.z));
-    let hit = traceReflection(start, direction, log2(1.0 + deviation * 45.0 / f32(look.reflectionTaps)));
-    color += hit.color * weight;
+    let hit = traceReflection(start, direction, log2(1.0 + deviation * 22.0 * REACH / f32(look.reflectionTaps)));
+    color += brightenLamps(hit.color) * weight;
     unseen += vec4f(direction, 1.0) * hit.missing * weight;
     distance += hit.distance * weight;
     total += weight;

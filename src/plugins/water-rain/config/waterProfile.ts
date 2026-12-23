@@ -26,6 +26,8 @@ export const waterProfileSchema = z.strictObject({
    * spread 是摊多开（当成多出来的坡度方差），beam 是还成一束的剩几成，晴天是 1。
    */
   sun: z.strictObject({ spread: z.number().positive(), beam: fraction }),
+  /** 炉门、灯火这样很亮的东西，倒影再亮几成；0 是照真的来。 */
+  lampGain: z.number().min(0),
   /** 停雨时也在的缓慢起伏。 */
   swell: z.strictObject({
     /** 图案多大一块重复，米；雨点和冒泡图案是它的整数分之一。 */
