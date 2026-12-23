@@ -72,7 +72,7 @@ export interface HitOutcome {
   readonly plated: boolean;
   readonly broken: boolean;
   readonly killed: boolean;
-  /** 这一下让某条肢体松了手或断了。 */
+  /** 这一下让某条肢体松了手、快要断了，或当场断了。 */
   readonly limb: LimbState | undefined;
   /** 是哪条肢体；常常就是 part，也可能是它扯着的那条。 */
   readonly limbName: string | undefined;
@@ -133,7 +133,7 @@ export class Vitals {
     // 肢体有自己的血，砍腕不掉总血。
     const limbName = this.limbs.has(part)
       ? part
-      : strains.find((name) => this.limbs.state(name) !== 'severed');
+      : strains.find((name) => !['tearing', 'severed'].includes(this.limbs.state(name)));
     if (limbName !== undefined) {
       const limb = this.limbs.hurt(limbName, damage);
       return { part, damage, plated, broken, killed: false, limb, limbName };

@@ -2256,6 +2256,41 @@
       }
     ]
   },
+  "king_tearing": {
+    "duration": 1.2,
+    "blend": 0.06,
+    "variation": 0,
+    "keys": [
+      {
+        "at": 0.08,
+        "ease": "snap",
+        "pose": {
+          "body.y": 0.2,
+          "body.z": -0.3,
+          "body.pitch": -12,
+          "crown.pitch": -14,
+          "crown_*.open": 32,
+          "mouth.shut": 0,
+          "jaw_*.open": 0.24,
+          "eye_*.lid_up": -27,
+          "eye_*.lid_low": -18,
+          "arm_*3.tense": 4,
+          "arm_*4.tense": 4,
+          "arm_*3.stretch": 1.1,
+          "arm_*4.stretch": 1.1,
+          "arm_*1.bend_b": 90,
+          "arm_*1.lag": 0.6,
+          "life": 2.6
+        }
+      },
+      { "at": 0.2, "pose": { "body.roll": -6.0, "body.y": -0.25 } },
+      { "at": 0.33, "pose": { "body.roll": 6.4, "body.y": 0.0 } },
+      { "at": 0.46, "pose": { "body.roll": -5.2, "body.y": -0.35 } },
+      { "at": 0.59, "pose": { "body.roll": 7.2, "body.y": -0.10000000000000002 } },
+      { "at": 0.72, "pose": { "body.roll": -4.4, "body.y": -0.45 } },
+      { "at": 0.85, "pose": { "body.roll": 8.0, "body.y": -0.2 } }
+    ]
+  },
   "king_sever": {
     "duration": 2.2,
     "blend": 0.12,

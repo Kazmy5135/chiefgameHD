@@ -35,7 +35,14 @@
       "damping": 0.25,
       "limit": 5
     },
-    { "channel": "body.y", "from": "any", "gain": -0.01, "frequency": 1.6, "damping": 0.4, "limit": 0.1 },
+    {
+      "channel": "body.y",
+      "from": "any",
+      "gain": -0.01,
+      "frequency": 1.6,
+      "damping": 0.4,
+      "limit": 0.1
+    },
     {
       "channel": "arm_l1.bend_c",
       "part": "arm_l1",
@@ -116,6 +123,60 @@
       "frequency": 0.35,
       "damping": 0.9,
       "limit": 35
+    },
+    {
+      "channel": "arm_l3.bend_b",
+      "part": "arm_l1",
+      "from": "any",
+      "gain": -14,
+      "frequency": 2.6,
+      "damping": 0.25,
+      "limit": 60
+    },
+    {
+      "channel": "arm_l4.bend_b",
+      "part": "arm_l1",
+      "from": "any",
+      "gain": -14,
+      "frequency": 2.2,
+      "damping": 0.25,
+      "limit": 60
+    },
+    {
+      "channel": "body.roll",
+      "part": "arm_l1",
+      "from": "any",
+      "gain": -0.5,
+      "frequency": 1.8,
+      "damping": 0.3,
+      "limit": 8
+    },
+    {
+      "channel": "arm_r3.bend_b",
+      "part": "arm_r1",
+      "from": "any",
+      "gain": -14,
+      "frequency": 2.6,
+      "damping": 0.25,
+      "limit": 60
+    },
+    {
+      "channel": "arm_r4.bend_b",
+      "part": "arm_r1",
+      "from": "any",
+      "gain": -14,
+      "frequency": 2.2,
+      "damping": 0.25,
+      "limit": 60
+    },
+    {
+      "channel": "body.roll",
+      "part": "arm_r1",
+      "from": "any",
+      "gain": 0.5,
+      "frequency": 1.8,
+      "damping": 0.3,
+      "limit": 8
     }
   ],
   "vitals": {
@@ -171,8 +232,8 @@
       }
     },
     "limbs": {
-      "arm_l3": { "health": 300, "loosen": { "damage": 150, "seconds": 4 }, "cut": 3 },
-      "arm_l4": { "health": 300, "loosen": { "damage": 150, "seconds": 4 }, "cut": 3 }
+      "arm_l3": { "health": 300, "loosen": { "damage": 150, "seconds": 4 }, "tear": 0.8, "cut": 3 },
+      "arm_l4": { "health": 300, "loosen": { "damage": 150, "seconds": 4 }, "tear": 0.8, "cut": 3 }
     }
   },
   "meters": {
