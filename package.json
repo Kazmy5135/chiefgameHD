@@ -29,6 +29,7 @@
     "land": "node tools/land.ts",
     "shot": "node tools/shot.ts",
     "shaders": "node tools/shaders.ts",
+    "package:demo": "node tools/packageDemo.ts",
     "measure": "node tools/measure.ts",
     "measure:cpu": "node tools/measureCpu.ts",
     "stalls": "node tools/stalls.ts",
