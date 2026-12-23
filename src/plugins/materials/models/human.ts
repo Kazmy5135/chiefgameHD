@@ -41,6 +41,7 @@ export const skin = defineModel(
     flushAmount: 0,
     stubbleColor: hex('#3A3634'),
     stubbleAmount: 0,
+    stubbleGrain: 0.1,
     stubbleTile: 0.25,
     translucency: 0.3,
   },

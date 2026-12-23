@@ -213,8 +213,8 @@ export class Creature implements Actor {
     this.pending.add('hit').add(`hit:${hit.kind}`).add(`hit:${hit.kind}:${outcome.part}`);
     if (outcome.broken) this.pending.add('broken').add(`broken:${outcome.part}`);
     if (outcome.killed) this.pending.add('dead');
-    if (outcome.limb) this.pending.add(outcome.limb).add(`${outcome.limb}:${outcome.part}`);
-    if (outcome.limb === 'severed') this.sever(outcome.part);
+    if (outcome.limb) this.pending.add(outcome.limb).add(`${outcome.limb}:${outcome.limbName}`);
+    if (outcome.limb === 'severed') this.sever(outcome.limbName!);
     return outcome;
   }
 

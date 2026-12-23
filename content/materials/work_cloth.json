@@ -1,7 +1,7 @@
 {
   "model": "fabric",
   "params": {
-    "baseColor": "#33342F",
+    "baseColor": "#33322E",
     "roughness": 0.84,
     "fadedColor": "#66604E",
     "fadedRoughness": 0.82,
