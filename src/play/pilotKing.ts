@@ -12,7 +12,7 @@ const ARENA = 18;
 /** 它起手以后过这么久滚开，秒。 */
 const DODGE_AT = 0.75;
 /** 离下雨还剩这么多秒开始绕。 */
-const WIND_BEFORE_RAIN = 14;
+const WIND_BEFORE_RAIN = 11;
 /** 雨里绕，至少还要淋这么久、有这么多血才划算；不够就先躲，等下一场。 */
 const RAIN_WORTH = 16;
 const HEALTH_FOR_RAIN = 110;
