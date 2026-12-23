@@ -9,6 +9,8 @@ const MEASURE_FRAMES = 60;
 const MIN_CONTRAST = 8;
 
 export interface SceneCheck {
+  /** 记录文件的名字，只用英文：Node 在 Windows 上删不掉中文名的文件。 */
+  readonly id: string;
   readonly name: string;
   readonly scene: string;
   /** 除了场景用到的，还依赖哪些输入，写法见 lib/checkInputs.ts。 */
@@ -19,9 +21,9 @@ export interface SceneCheck {
 
 /** 同一个场景的排在一起，只打开一次页面。 */
 export const SCENE_CHECKS: readonly SceneCheck[] = [
-  { name: '着色器', scene: 'test_bench', inputs: ['shaders:'], run: checkShaders },
-  { name: '试验台', scene: 'test_bench', run: checkScene },
-  { name: '沸雨檐城', scene: 'scald_eaves', run: checkScene },
+  { id: 'shaders', name: '着色器', scene: 'test_bench', inputs: ['shaders:'], run: checkShaders },
+  { id: 'test_bench', name: '试验台', scene: 'test_bench', run: checkScene },
+  { id: 'scald_eaves', name: '沸雨檐城', scene: 'scald_eaves', run: checkScene },
 ];
 
 async function checkShaders(page: Page): Promise<string[]> {

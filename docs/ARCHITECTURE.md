@@ -387,8 +387,8 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 | 命令 | 做什么 |
 | :-- | :-- |
 | `pnpm dev` | 开发，改代码、配置、WGSL 即时生效 |
-| `pnpm check` | 类型、lint、单元测试、显卡检查，并行跑，一分钟左右 |
-| `pnpm check:gpu` | 用真显卡编译全部着色器变体，渲染测试场景，打印适配器名；是软件渲染就失败 |
+| `pnpm check` | 类型、lint、单元测试、显卡检查，并行跑，一分钟左右；中途改了文件算失败 |
+| `pnpm check:gpu` | 用真显卡编译全部着色器变体，渲染测试场景和正式场景，打印适配器名；是软件渲染就失败。没变的那几项直接认，`--fresh` 全部重跑 |
 | `pnpm shaders [路径里的字]` | 编译全部 WGSL 或路径匹配的几个，三秒内出结果，不占显卡 |
 | `pnpm shot --scene scald_blockout --shot 01_dry --software` | 在处理器上渲染一张 640×360 小图，十几秒，不占显卡、不用排队；加 `--texture gNormal --scale 1` 看中间贴图 |
 | `pnpm shot --scene scald_blockout --shot 01_dry --weather 18 --quality capture` | 截图到 `output/`。省略 `--shot` 截全部机位，省略 `--weather` 用机位自己的时刻；另有 `--seed`、`--size` |
@@ -405,7 +405,11 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 
 改着色器先跑 `pnpm shaders` 和 `--software`，确认没错再排队用真显卡。要单独跑某个 pass 试参数，拿 `tools/software/` 里的 `createSoftwareGpu`、`createSoftwareEngine`、`readTexture` 写几行临时脚本就行，放 `output/` 下不提交。软件适配器只在 Windows 上有，它的毫秒数没有参考价值。
 
-这台机器大家共用，**同一时间只允许一个跑 WebGPU 的浏览器**。工具会自己排队，先到先得（系统临时目录里的锁和队伍），不要绕过它自己起浏览器。
+这台机器大家共用，**同一时间只允许一个跑 WebGPU 的浏览器**。工具会自己排队（系统临时目录里的锁和队伍），不要绕过它自己起浏览器。排队的规矩：
+
+- 短活先到先得。录像这类长活填 `'long'`，十分钟内来的短活排在它前面；好几段的用 `withScenePageInTurns`，每录完一段，有该排前面的在等就先让出来。
+- 显卡检查分「着色器」「试验台」「沸雨檐城」三项，各记下自己真正用到的东西：全部 TS、场景读过的配置、编译过的 WGSL、下载过的模型和贴图。一个都没变，就认本机任何一个工作树 24 小时内的通过结果，不占显卡。只改怪物配置不会重拍场景，改了 TS 一定全部重跑。
+- 不用显卡的事（压视频、拼图、比色差）放到让出显卡以后做。
 
 ## 13. 代码规范
 

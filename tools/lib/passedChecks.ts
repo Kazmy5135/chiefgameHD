@@ -24,22 +24,22 @@ export class PassedChecks {
   }
 
   /** 找一条输入和现在完全相同的记录。now 给出某个输入现在的摘要。 */
-  find(name: string, now: { hash(input: string): string }): PassedCheck | undefined {
-    return this.read(name).find(({ inputs }) =>
+  find(id: string, now: { hash(input: string): string }): PassedCheck | undefined {
+    return this.read(id).find(({ inputs }) =>
       Object.entries(inputs).every(([input, then]) => now.hash(input) === then),
     );
   }
 
-  add(name: string, pass: PassedCheck): void {
-    writeFileSync(path.join(this.directory, `${name}-${pass.time}.json`), JSON.stringify(pass));
+  add(id: string, pass: PassedCheck): void {
+    writeFileSync(path.join(this.directory, `${id}-${pass.time}.json`), JSON.stringify(pass));
   }
 
   /** 新的在前；过期的顺手删掉。 */
-  private read(name: string): PassedCheck[] {
+  private read(id: string): PassedCheck[] {
     const passes: PassedCheck[] = [];
-    for (const file of readdirSync(this.directory).filter((file) => file.startsWith(`${name}-`))) {
+    for (const file of readdirSync(this.directory).filter((file) => file.startsWith(`${id}-`))) {
       const full = path.join(this.directory, file);
-      const time = Number(file.slice(name.length + 1, -'.json'.length));
+      const time = Number(file.slice(id.length + 1, -'.json'.length));
       if (Date.now() - time > EXPIRES_MS) rmSync(full, { force: true });
       else passes.push(JSON.parse(readFileSync(full, 'utf8')) as PassedCheck);
     }

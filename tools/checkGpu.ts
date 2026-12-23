@@ -31,8 +31,8 @@ if (remaining.length > 0) {
   });
 }
 
-function isPassed({ name }: SceneCheck): boolean {
-  const pass = passed.find(name, now);
+function isPassed({ id, name }: SceneCheck): boolean {
+  const pass = passed.find(id, now);
   if (!pass) return false;
   const time = new Date(pass.time).toLocaleTimeString('zh-CN');
   const source = `用到的文件都没变，认 ${path.basename(pass.where)} 在 ${time} 的结果`;
@@ -50,7 +50,7 @@ async function runScene(page: Page, url: string, scene: string, checks: SceneChe
   };
   page.on('request', collect);
   await openScene(page, url, { scene, quality: 'high', seed: 1 });
-  for (const { name, inputs = [], run } of checks) {
+  for (const { id, name, inputs = [], run } of checks) {
     const report = await run(page);
     console.log([`${name}：通过`, ...report].join('\n  '));
     if (stampFiles() !== stamp) {
@@ -59,7 +59,7 @@ async function runScene(page: Page, url: string, scene: string, checks: SceneChe
     }
     const used = await page.evaluate(() => window.automation!.usedFiles());
     const hashes = hasher().hashAll(used, assets, inputs);
-    passed.add(name, { inputs: hashes, report, where: ROOT, time: Date.now() });
+    passed.add(id, { inputs: hashes, report, where: ROOT, time: Date.now() });
   }
   page.off('request', collect);
 }
