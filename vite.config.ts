@@ -26,6 +26,7 @@ export default defineConfig({
     environment: 'node',
     maxWorkers: 4,
     // 怪物的测试一条要模拟几分钟，几个会话一起跑时默认的 5 秒不够
-    testTimeout: 20_000,
+    // 只用来发现卡死；几个会话同时跑时，最慢的模拟测试要二三十秒
+    testTimeout: 60_000,
   },
 });
