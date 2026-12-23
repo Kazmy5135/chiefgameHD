@@ -246,14 +246,12 @@ export class HunterControl implements HunterState {
     });
   }
 
-  /** 走不进怪的身子里。手上有活时不挤，免得割到一半被推走；扛着大件时尸体不挡，不然回去的路被它堵着。 */
+  /** 走不进怪的身子里。手上有活时不挤，免得割到一半被推走。 */
   private keepClear(dt: number): void {
     const { foes, body, hunter } = this.run;
     if (this.parts.wounds.heldBy || this.parts.interactions.work) return;
     const walker = { feet: body.position, radius: hunter.radius, velocity: body.velocity };
-    const isLaden = this.parts.cargo.carried !== undefined;
     for (const foe of foes.within(body.position, 1)) {
-      if (isLaden && foe.isDead) continue;
       const push = crowdedBy(foe, walker, dt);
       if (push) body.nudge(...push);
     }
