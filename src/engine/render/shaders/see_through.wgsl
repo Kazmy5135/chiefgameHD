@@ -23,13 +23,13 @@ fn isSeenThrough(position: vec3f, pixel: vec2f, flags: u32) -> bool {
   let aside = length(ray - sight * (along / reach));
   let width = mix(LENS_WIDTH, frame.focus.w, saturate(along / reach));
   let inFront = smoothstep(KEPT_NEAR.x, KEPT_NEAR.y, reach - along);
-  let opened = inFront * (1.0 - smoothstep(width * 0.75, width * 1.25, aside));
-  let carried = 1.0 - smoothstep(YIELD_NEAR.x, YIELD_NEAR.y, reach);
-  let passed = 1.0 - smoothstep(LAMP_NEAR.x, LAMP_NEAR.y, length(ray));
-  let yielded = max(
-    select(0.0, carried, (flags & INSTANCE_YIELDS_TO_HUNTER) != 0u),
-    select(0.0, passed, (flags & INSTANCE_YIELDS_TO_LENS) != 0u),
-  );
+  // 他自己扛着的只整件淡，不在上面开洞
+  let isCarried = (flags & INSTANCE_YIELDS_TO_HUNTER) != 0u;
+  let opened = select(inFront * (1.0 - smoothstep(width * 0.75, width * 1.25, aside)), 0.0, isCarried);
+  let carried = select(0.0, 1.0 - smoothstep(YIELD_NEAR.x, YIELD_NEAR.y, reach), isCarried);
+  let isLamp = (flags & INSTANCE_YIELDS_TO_LENS) != 0u;
+  let passed = select(0.0, 1.0 - smoothstep(LAMP_NEAR.x, LAMP_NEAR.y, length(ray)), isLamp);
+  let yielded = max(carried, passed);
   let outside = smoothstep(BODY_WIDTH.x, BODY_WIDTH.y, length(position.xz - frame.focus.xz));
   let touching = outside * (1.0 - smoothstep(LENS_GAP.x, LENS_GAP.y, length(ray)));
   let share = max(max(opened, yielded), touching);

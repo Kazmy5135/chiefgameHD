@@ -76,6 +76,12 @@ export class BossFight {
     return this.wasAwake && this.stage !== 'dying';
   }
 
+  /** 头一次拽下来没打死，已经爬回去挂好了。 */
+  get hasClimbedBack(): boolean {
+    const isBusy = this.run.foes.boss?.tags.includes('busy') === true;
+    return this.falls === 1 && this.stage === 'drag' && !isBusy;
+  }
+
   canWind(): boolean {
     return this.hook.latched?.isBoss === true && this.stage === 'drag' && this.turns < this.turnsNeeded;
   }

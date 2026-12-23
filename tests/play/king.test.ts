@@ -59,6 +59,10 @@ describe('打旧王', () => {
     const pilot = new Pilot(play.session);
     /** 每次拽下来，血最少打到剩几成。 */
     const lowest: number[] = [];
+    /** 它头一次爬回去挂好那一刻该干什么；之后干等了几秒才下雨。 */
+    let goalAfterClimb: string | undefined;
+    let dry = 0;
+    let hasRained = false;
     /** 镜头离开人去看它时，它在哪几个阶段。 */
     const watched = new Set<string | undefined>();
     // 只看打得通打不通，不让倒地打断
@@ -68,6 +72,11 @@ describe('打旧王', () => {
       const falls = play.events('boss').filter(({ phase }) => phase === 'down').length;
       const { boss } = play.state;
       if (falls > 0 && boss) lowest[falls - 1] = boss.health / boss.healthMax;
+      if (play.events('line').some(({ id }) => id === 'king_back')) {
+        goalAfterClimb ??= play.state.objective;
+        if (play.state.sky.stage !== 'rain' && !hasRained) dry += FIXED_STEP;
+        else if (dry > 0) hasRained = true;
+      }
       if (play.session.view) watched.add(play.state.boss?.stage);
     };
     // 够等两轮雨：头一轮没打死，要等下一轮才淋得软
@@ -79,6 +88,11 @@ describe('打旧王', () => {
     // 头一次拽下来打不死，最多剩三成就爬回去，要再拽一次
     expect(lowest[0]).toBeGreaterThanOrEqual(0.3);
     expect(lowest.at(-1)).toBe(0);
+    // 老莫提醒一次，目标回到钩住、绕缆；下一场雨提前到半分钟内
+    expect(play.events('line').filter(({ id }) => id === 'king_back')).toHaveLength(1);
+    expect(['hook_king', 'wind_king']).toContain(goalAfterClimb);
+    expect(dry).toBeGreaterThan(28);
+    expect(dry).toBeLessThan(31);
     expect(phases.slice(0, 4)).toEqual(['woken', 'loosened', 'dragged', 'down']);
     expect(phases.slice(-2)).toEqual(['exposed', 'dead']);
     // 头一次绕三圈，往后两圈；拽下来的路上不再多绕
