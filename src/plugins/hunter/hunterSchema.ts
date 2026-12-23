@@ -111,6 +111,8 @@ export const hunterSchema = z.strictObject({
     at: triple,
     by: z.string(),
   }),
+  /** 转头分几成给脖子：全靠头转，脖子侧面会拧破。 */
+  neck: z.array(z.strictObject({ from: z.string(), to: z.string(), share: z.number().min(0).max(1) })),
   /** 够场景里的把手：手臂三节、拳心，和手肘往哪边。 */
   reach: z.strictObject({
     weight: z.string(),

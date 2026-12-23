@@ -93,7 +93,8 @@ export class WeatherSounds {
       for (const position of at) {
         const isNear = this.voices.distanceTo(position) < far;
         const playing = this.fixtures.get(position);
-        if (isNear && !playing) {
+        // 声道不够时会被掐掉，空出来再接着响
+        if (isNear && (!playing || playing.isOver)) {
           const started = this.voices.play(cue, { position });
           if (started) this.fixtures.set(position, started);
         } else if (!isNear && playing) {

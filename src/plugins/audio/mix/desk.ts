@@ -44,6 +44,7 @@ export class Desk {
   private readonly pauseGain: GainNode;
   private readonly pauseFilter: BiquadFilterNode;
   private duckedUntil = 0;
+  private isPaused = false;
   private duckDepth = 0;
 
   constructor(context: BaseAudioContext, rooms: Record<'reverb' | 'drum', AudioBuffer>) {
@@ -90,7 +91,10 @@ export class Desk {
       this.glide(this.sliders[name as VolumeName].gain, value ** SLIDER_POWER, GLIDE.volume);
   }
 
+  /** 每帧都能调，变了才动。 */
   setPaused(isPaused: boolean): void {
+    if (isPaused === this.isPaused) return;
+    this.isPaused = isPaused;
     this.glide(this.pauseGain.gain, isPaused ? amplitude(PAUSED.gain) : 1, GLIDE.pause);
     this.glide(this.pauseFilter.frequency, isPaused ? PAUSED.cutoff : OPEN_CUTOFF, GLIDE.pause);
   }

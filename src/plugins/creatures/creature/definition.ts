@@ -16,6 +16,7 @@ import { rigSchema } from '../rig/rigSchema.ts';
 import { Skeleton } from '../rig/skeleton.ts';
 import { spineSchema } from '../modules/spine.ts';
 import { suspensionSchema } from '../modules/suspension.ts';
+import { boneNames } from '../modules/tentacleSchema.ts';
 import { supportSchema } from './appendages.ts';
 import { loopSchema } from './loop.ts';
 import { moverSchema } from './mover.ts';
@@ -139,4 +140,15 @@ export function loadDefinition(
 function requireEmitters(config: CreatureConfig, names: readonly string[], where: string): void {
   const missing = names.filter((name) => !(name in config.emitters));
   if (missing.length > 0) throw new Error(`${where} 用了没登记的特效 ${missing.join('、')}`);
+}
+
+/** 跳上去挂着的怪，链子放多长算到位，占全长的比例。 */
+const HOOKED = 0.9;
+
+/** 挂着的时候，脚底比吊点低多少米。 */
+export function hangingDrop({ config: { suspension }, rig }: CreatureDefinition): number {
+  if (!suspension) return 0;
+  const [first] = boneNames(rig.tentacles.get(suspension.tentacle)!);
+  const socket = rig.skeleton.bindPosition[rig.skeleton.indexOf(first)][1];
+  return socket + rig.max[rig.channels.indexOf(suspension.length)] * HOOKED;
 }

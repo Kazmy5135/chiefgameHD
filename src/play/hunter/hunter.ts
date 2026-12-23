@@ -134,15 +134,26 @@ export class HunterControl implements HunterState {
     const isShown = world.get(entity, PreyMark) !== undefined;
     if (isVisible === isShown) return;
     if (!isVisible) world.remove(entity, PreyMark);
-    else world.set(entity, PreyMark, { radius: hunter.radius, height: hunter.height, control: 'player' });
+    else
+      world.set(entity, PreyMark, {
+        radius: hunter.radius,
+        height: hunter.height,
+        control: 'player',
+        health: 1,
+        isEvading: false,
+      });
   }
 
-  /** 位置写回场景。 */
+  /** 位置写回场景，再告诉怪人还剩几成血、是不是正滚着。 */
   place(): void {
-    const { world, entity, body, facing } = this.run;
+    const { world, entity, body, facing, action } = this.run;
     const { position, rotation } = world.require(entity, Transform);
     position.set(body.position);
     quat.fromEuler(0, facing, 0, 'xyz', rotation);
+    const mark = world.get(entity, PreyMark);
+    if (!mark) return;
+    mark.health = this.health / this.healthMax;
+    mark.isEvading = action.is('roll') && this.isInvulnerable;
   }
 
   /** 想往哪走，世界里的朝向；没推方向键就没有。 */

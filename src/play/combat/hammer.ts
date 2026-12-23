@@ -102,7 +102,7 @@ export class Hammer {
     const base = blow.damage * power;
     const outcome = foe.strike({ from, sphere, damage: base, impact: blow.impact * power, kind });
     const direction = normalize(sub(sphere.position, from));
-    const isShell = outcome.plated || outcome.damage < base * 0.45;
+    const isShell = outcome.plated;
     const hitStop = blow.hitStop * (outcome.killed ? 1.6 : isShell ? 0.7 : 1);
     run.emit({
       type: 'hit',
@@ -116,7 +116,7 @@ export class Hammer {
       surface: isShell ? 'shell' : 'flesh',
       power: isSmash ? this.charge : 0,
       limb: outcome.limb,
-      isWeakSpot: outcome.damage > base * 1.3,
+      isWeakSpot: outcome.weak,
       isKill: outcome.killed,
       hitStop,
     });

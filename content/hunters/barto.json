@@ -1,5 +1,6 @@
 {
   "body": "prefabs/hunters/barto",
+  "shoulder": "socket_shoulder",
   "actions": "hunters/barto/actions",
   "health": 150,
   "radius": 0.3,

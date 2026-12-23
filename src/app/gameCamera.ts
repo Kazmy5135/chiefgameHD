@@ -1,4 +1,12 @@
-import { type Engine, Interpolated, type Plugin, type System, type SystemContext, Transform } from '#engine';
+import {
+  type Engine,
+  Interpolated,
+  type Plugin,
+  type System,
+  type SystemContext,
+  Transform,
+  type World,
+} from '#engine';
 import { type HunterCamera, type PlayPlugin, ShoulderCamera } from '../play/index.ts';
 import { adaptExposure, exposureOffsetAt } from '../plugins/world/index.ts';
 
@@ -11,6 +19,8 @@ export class GameCamera {
   private readonly play: PlayPlugin;
   private engine: Engine | undefined;
   private camera: HunterCamera | undefined;
+  /** 上一帧还是过场的固定镜头。 */
+  private wasFixed = false;
 
   constructor(play: PlayPlugin) {
     this.play = play;
@@ -33,10 +43,30 @@ export class GameCamera {
     this.camera?.kick(strength);
   }
 
+  private exposure({ camera }: Engine, world: World, position: readonly [number, number, number]): number {
+    return adaptExposure(camera.exposureOffset, exposureOffsetAt(world, position), this.elapsed);
+  }
+
+  /** 过场演完切回人身后，不从旧画面里拖影。 */
+  private cutBack({ renderer }: Engine, camera: HunterCamera): void {
+    this.wasFixed = false;
+    camera.cut();
+    renderer.resetHistory();
+  }
+
   private follow({ world, alpha }: SystemContext): void {
     const { engine, camera } = this;
     if (!engine || !camera) return;
     const { session } = this.play;
+    if (session.view) {
+      engine.camera = {
+        ...session.view,
+        exposureOffset: this.exposure(engine, world, session.view.position),
+      };
+      this.wasFixed = true;
+      return;
+    }
+    if (this.wasFixed) this.cutBack(engine, camera);
     const { hunter } = session.state;
     const to = world.require(hunter.entity, Transform).position;
     const from = world.get(hunter.entity, Interpolated)?.position ?? to;
@@ -53,9 +83,7 @@ export class GameCamera {
       this.elapsed,
     );
     const { position, target } = view;
-    const wanted = exposureOffsetAt(world, position);
-    const exposureOffset = adaptExposure(engine.camera.exposureOffset, wanted, this.elapsed);
-    engine.camera = { ...view, exposureOffset };
+    engine.camera = { ...view, exposureOffset: this.exposure(engine, world, position) };
     session.camera.position = position;
     session.camera.forward = [target[0] - position[0], target[1] - position[1], target[2] - position[2]];
   }

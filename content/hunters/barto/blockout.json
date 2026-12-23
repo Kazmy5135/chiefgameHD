@@ -116,6 +116,7 @@
       ],
       "material": "flesh"
     },
+    "fingers_l_3": { "parent": "fingers_l_2", "at": [0.8072, 0.9678, 0.0] },
     "thumb_l_1": {
       "parent": "arm_l_hand",
       "at": [0.6863, 1.0689, 0.036],
@@ -128,6 +129,7 @@
       "shapes": [{ "kind": "limb", "to": [0.745, 1.02, 0.12], "radius": 0.02, "tip": 0.016 }],
       "material": "flesh"
     },
+    "thumb_l_3": { "parent": "thumb_l_2", "at": [0.7231, 1.001, 0.09] },
     "hook": {
       "parent": "arm_l_hand",
       "at": [0.6962, 1.0109, 0.0],
@@ -222,9 +224,9 @@
     },
     "chain": {
       "parent": "hook_ring",
-      "at": [0.715, 1.03, -0.12],
-      "to": [0.715, -0.97, -0.12],
-      "count": 20,
+      "at": [0.6962, 1.0109, -0.15],
+      "to": [0.6962, -1.0051, -0.15],
+      "count": 18,
       "radius": [0.016, 0.016],
       "material": "iron"
     }
