@@ -152,10 +152,7 @@
         "at": 0,
         "pose": { "root.steer": 0, "aim.focus": 0.2, "eyes.focus": 1, "eye_*.squint": 0, "gullet.sink": 0 }
       },
-      {
-        "at": 0.24,
-        "pose": { "neck_*.pitch": 35, "funnel.pitch": 36, "body.y": -0.12, "tank.pitch": 22 }
-      },
+      { "at": 0.24, "pose": { "neck_*.pitch": 29, "funnel.pitch": 36, "body.y": -0.12, "tank.pitch": 22 } },
       {
         "at": 0.62,
         "pose": {
@@ -170,10 +167,7 @@
       },
       { "at": 0.74, "ease": "snap", "pose": { "eye_*.squint": 0.07 } },
       { "at": 0.8, "pose": { "gullet.sink": 0 } },
-      {
-        "at": 0.9,
-        "pose": { "neck_*.pitch": 26, "funnel.pitch": 6, "gullet.sink": 0.3, "tank.pitch": 9 }
-      },
+      { "at": 0.9, "pose": { "neck_*.pitch": 26, "funnel.pitch": 6, "gullet.sink": 0.3, "tank.pitch": 9 } },
       { "at": 1.05, "pose": { "gullet.sink": -0.04, "eye_*.squint": 0.04 } }
     ],
     "signals": [{ "at": 0.85, "name": "gurgle" }]
@@ -342,10 +336,7 @@
         "pose": { "neck_3.pitch": -2, "neck_2.pitch": -8, "tank.pitch": -12, "arm.spread": 26, "body.y": 0 }
       },
       { "at": 2.0, "pose": { "funnel.pitch": -14, "neck_*.pitch": -8, "body.y": 0.02 } },
-      {
-        "at": 2.35,
-        "pose": { "funnel.pitch": 3, "neck_*.pitch": 0, "tank.pitch": -5, "body.y": -0.08 }
-      }
+      { "at": 2.35, "pose": { "funnel.pitch": 3, "neck_*.pitch": 0, "tank.pitch": -5, "body.y": -0.08 } }
     ]
   },
   "funnel_spray": {
@@ -543,10 +534,7 @@
     "keys": [
       { "at": 0, "pose": { "root.steer": 0, "root.track": 0, "aim.focus": 0.6, "leg_r.grip": 1 } },
       { "at": 0.08, "pose": { "root.track": 1 } },
-      {
-        "at": 0.3,
-        "pose": { "body.y": -0.18, "tank.pitch": 26, "body.pitch": 12, "neck_*.pitch": 30 }
-      },
+      { "at": 0.3, "pose": { "body.y": -0.18, "tank.pitch": 26, "body.pitch": 12, "neck_*.pitch": 29 } },
       {
         "at": 1.0,
         "pose": {
@@ -577,10 +565,7 @@
           "root.track": 0
         }
       },
-      {
-        "at": 1.58,
-        "pose": { "body.pitch": -21, "tank.pitch": -39, "body.y": -0.13, "root.forward": 0 }
-      },
+      { "at": 1.58, "pose": { "body.pitch": -21, "tank.pitch": -39, "body.y": -0.13, "root.forward": 0 } },
       { "at": 1.6, "ease": "hold", "pose": { "leg_r.grip": 0, "leg_r.along": 0, "leg_r.up": 0 } },
       { "at": 1.7, "pose": { "root.forward": 1.8, "body.y": -0.1 } },
       { "at": 1.8, "pose": { "leg_r.along": -0.55, "leg_r.up": 0.1 } },
@@ -602,7 +587,7 @@
         "at": 1.96,
         "ease": "in",
         "pose": {
-          "neck_*.pitch": 33,
+          "neck_*.pitch": 29,
           "funnel.pitch": 30,
           "body.y": -0.66,
           "leg_r.up": 0.02,
@@ -620,25 +605,19 @@
           "swell_*.out": -0.04
         }
       },
-      {
-        "at": 2.4,
-        "pose": { "tank.pitch": 40, "body.pitch": 30, "arm.raise": 24, "pipe_*.raise": 4 }
-      },
+      { "at": 2.4, "pose": { "tank.pitch": 40, "body.pitch": 30, "arm.raise": 24, "pipe_*.raise": 4 } },
       {
         "at": 2.75,
         "pose": {
           "tank.pitch": 43,
           "body.pitch": 31,
           "body.y": -0.7,
-          "neck_*.pitch": 30,
+          "neck_*.pitch": 29,
           "leg_r.along": -0.8,
           "leg_r.up": 0.02
         }
       },
-      {
-        "at": 3.2,
-        "pose": { "body.y": -0.36, "body.pitch": 20, "leg_r.along": -0.3, "leg_r.up": 0.16 }
-      },
+      { "at": 3.2, "pose": { "body.y": -0.36, "body.pitch": 20, "leg_r.along": -0.3, "leg_r.up": 0.16 } },
       { "at": 3.42, "ease": "in", "pose": { "leg_r.along": 0, "leg_r.up": 0, "body.x": 0.08 } },
       { "at": 3.44, "ease": "hold", "pose": { "leg_r.grip": 1 } },
       { "at": 3.6, "pose": { "body.y": -0.02, "tank.pitch": 8, "body.pitch": 0 } }
@@ -811,7 +790,7 @@
           "arm.spread": 8,
           "body.y": -0.2,
           "life": 1.6,
-          "neck_*.pitch": 32
+          "neck_*.pitch": 29
         }
       }
     ],
@@ -823,11 +802,7 @@
     "variation": 0.02,
     "keys": [
       { "at": 0, "pose": { "root.steer": 0, "root.track": 0, "aim.focus": 0, "leg_*.grip": 1 } },
-      {
-        "at": 0.08,
-        "ease": "snap",
-        "pose": { "tank.pitch": -6, "body.z": -0.18, "eye_*.squint": 0.08 }
-      },
+      { "at": 0.08, "ease": "snap", "pose": { "tank.pitch": -6, "body.z": -0.18, "eye_*.squint": 0.08 } },
       {
         "at": 0.35,
         "pose": {
@@ -838,7 +813,7 @@
           "palm.raise": 30,
           "digit_*.curl": -20,
           "tank.pitch": 26,
-          "neck_*.pitch": 33,
+          "neck_*.pitch": 29,
           "funnel.pitch": 30,
           "body.z": -0.02
         }
@@ -874,10 +849,7 @@
           "pipe.yaw": 20
         }
       },
-      {
-        "at": 4.05,
-        "pose": { "body.y": -0.55, "body.z": -0.35, "body.pitch": 6, "tank.pitch": 30 }
-      },
+      { "at": 4.05, "pose": { "body.y": -0.55, "body.z": -0.35, "body.pitch": 6, "tank.pitch": 30 } },
       {
         "at": 4.3,
         "ease": "in",
@@ -886,7 +858,7 @@
           "body.z": -0.35,
           "body.pitch": -16,
           "tank.pitch": 36,
-          "neck_*.pitch": 30,
+          "neck_*.pitch": 29,
           "funnel.pitch": 26,
           "body.x": 0
         }
@@ -910,7 +882,7 @@
           "body.z": -0.35,
           "body.pitch": -16,
           "tank.pitch": 36,
-          "neck_*.pitch": 30,
+          "neck_*.pitch": 29,
           "funnel.pitch": 26,
           "eye_*.squint": 0.05,
           "arm.raise": 16
@@ -1167,7 +1139,7 @@
           "body.pitch": 14,
           "tank.pitch": 26,
           "body.x": -0.1,
-          "neck_*.pitch": 34,
+          "neck_*.pitch": 29,
           "funnel.pitch": 34
         }
       }
@@ -1193,7 +1165,7 @@
           "funnel.spin": 0
         }
       },
-      { "at": 0.3, "pose": { "body.y": -0.2, "tank.pitch": 26, "body.x": 0.1, "neck_*.pitch": 32 } },
+      { "at": 0.3, "pose": { "body.y": -0.2, "tank.pitch": 26, "body.x": 0.1, "neck_*.pitch": 29 } },
       { "at": 0.5, "ease": "hold", "pose": { "leg_r.grip": 0 } },
       { "at": 0.62, "ease": "hold", "pose": { "leg_l.grip": 0 } },
       {
@@ -1232,14 +1204,14 @@
       {
         "at": 1.95,
         "ease": "snap",
-        "pose": { "neck_*.pitch": 37, "funnel.pitch": 36, "tank.pitch": 44, "gullet.sink": -0.06 }
+        "pose": { "neck_*.pitch": 29, "funnel.pitch": 36, "tank.pitch": 44, "gullet.sink": -0.06 }
       },
       { "at": 2.25, "pose": { "neck_*.pitch": 26, "tank.pitch": 26, "gullet.sink": 0.3 } },
       {
         "at": 2.45,
         "ease": "snap",
         "pose": {
-          "neck_*.pitch": 37,
+          "neck_*.pitch": 29,
           "funnel.pitch": 38,
           "tank.pitch": 48,
           "gullet.sink": -0.06,
