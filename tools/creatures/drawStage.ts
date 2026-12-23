@@ -10,6 +10,10 @@ const COLORS: Readonly<Record<string, Color>> = {
   pale: [205, 160, 148],
   brass: [170, 128, 60],
   glow: [255, 176, 74],
+  copper: [168, 96, 62],
+  rust: [142, 84, 66],
+  wood: [104, 82, 64],
+  flesh: [178, 60, 62],
 };
 const HUNTER: Color = [60, 110, 170];
 const HURT: Color = [215, 60, 45];
@@ -26,7 +30,12 @@ export interface Shot {
 
 export function drawStage(stage: Stage, { width, height, eye, target }: Shot): Rasterizer {
   const canvas = new Rasterizer(width, height, eye, target);
-  drawFloor(canvas, stage, target);
+  drawFloor(
+    canvas,
+    stage,
+    target,
+    Math.max(8, Math.ceil(Math.hypot(eye[0] - target[0], eye[2] - target[2]) / 2)),
+  );
   for (const creature of stage.simulation.creatures.values()) {
     drawCreature(canvas, creature, stage.models.get(creature.definition.path.replace('creatures/', ''))!);
     for (const { from, to, radius } of creature.warnings()) {
@@ -40,12 +49,12 @@ export function drawStage(stage: Stage, { width, height, eye, target }: Shot): R
   return canvas;
 }
 
-function drawFloor(canvas: Rasterizer, stage: Stage, [cx, , cz]: readonly number[]): void {
+function drawFloor(canvas: Rasterizer, stage: Stage, [cx, , cz]: readonly number[], extent: number): void {
   const color = stage.world.rain > 0.15 ? RAIN : FLOOR;
   const at = (x: number, z: number): number[] => stage.world.ground.project([x, 0, z]).position;
   const [x0, z0] = [Math.round(cx), Math.round(cz)];
-  for (let i = -8; i <= 8; i++) {
-    for (let j = -8; j < 8; j++) {
+  for (let i = -extent; i <= extent; i++) {
+    for (let j = -extent; j < extent; j++) {
       canvas.line(at(x0 + i, z0 + j), at(x0 + i, z0 + j + 1), color);
       canvas.line(at(x0 + j, z0 + i), at(x0 + j + 1, z0 + i), color);
     }

@@ -7,6 +7,7 @@
  * --show     状态名或动作名，循环演示；不写就跑真正的行为
  * --view     相机方位角，度，0 在怪物正前方；默认 35
  * --hunter   占位猎手的位置，不写时演示放在 4 米外、行为没有猎手
+ * --meter    水位、炉温、压力这类量定在多少，可写几个：--meter pressure=90
  * --seconds  时长；--frames 连环图的格数；--from 从第几秒开始画
  * 结果在 output/creatures/。
  */
@@ -31,6 +32,7 @@ const { values } = parseArgs({
     weather: { type: 'string', default: '16' },
     seed: { type: 'string', default: '1' },
     name: { type: 'string' },
+    meter: { type: 'string', multiple: true, default: [] },
   },
 });
 
@@ -47,7 +49,13 @@ const stage = new Stage({
   still: values.show !== undefined,
 });
 const showcase = values.show === undefined ? undefined : { show: values.show, rest: 1 };
-const creature = stage.spawn(values.creature, { showcase });
+const meters = Object.fromEntries(
+  values.meter.map((entry): [string, number] => {
+    const [meter, amount] = entry.split('=');
+    return [meter, Number(amount)];
+  }),
+);
+const creature = stage.spawn(values.creature, { showcase, meters });
 const shown =
   values.show === undefined ? undefined : stage.definition(values.creature).motions.get(values.show);
 const seconds = Number(values.seconds ?? (shown ? shown.config.duration + 0.5 : 4));

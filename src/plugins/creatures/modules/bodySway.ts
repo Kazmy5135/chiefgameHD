@@ -54,7 +54,7 @@ export class BodySway {
     vec3.lerp(this.acceleration, unrotate(change, root.rotation), ACCELERATION_BLEND, this.acceleration);
   }
 
-  /** 哪些脚悬空，决定重心往哪边挪、往哪边塌。 */
+  /** 哪些脚悬空、哪些快要抬，决定重心往哪边挪、往哪边塌。 */
   private balance(root: RootMotion, feet: readonly Foot[]): { shift: Vec3; tilt: Vec3 } {
     const all: Vec3 = [0, 0, 0];
     const support: Vec3 = [0, 0, 0];
@@ -67,10 +67,9 @@ export class BodySway {
       vec3.add(all, local, all);
       grounded++;
       if (foot.swing) vec3.add(unsupported, vec3.normalize([local[0], 0, local[2]]), unsupported);
-      else {
-        vec3.add(support, local, support);
-        planted++;
-      }
+      const load = foot.swing ? 0 : 1 - foot.unloading;
+      vec3.addScaled(support, local, load, support);
+      planted += load;
     }
     if (planted === 0 || planted === grounded) return { shift: [0, 0, 0], tilt: [0, 0, 0] };
     const toSupport = vec3.sub(vec3.scale(support, 1 / planted), vec3.scale(all, 1 / grounded));

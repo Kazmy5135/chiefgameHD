@@ -65,6 +65,10 @@ const CONDITIONS: Readonly<Record<string, PartType<Condition>>> = {
   ready: part(z.string(), (state) => test(({ memory }) => (memory.cooldowns.get(state) ?? 0) <= 0)),
   /** 剩余血量比例，Boss 分阶段靠它。 */
   health: part(bounds, (range) => test(({ actor }) => within(actor.vitals.fraction, range))),
+  /** 水位、炉温、压力这类量在不在范围里。 */
+  meter: part(bounds.extend({ name: z.string() }), ({ name, ...range }) =>
+    test(({ actor }) => within(actor.meters.read(name), range)),
+  ),
   /** 这一步发生了某件事。 */
   signal: part(z.string(), (name) => test(({ memory }) => memory.signals.has(name))),
   arrived: part(z.literal(true), () => test(({ memory }) => memory.arrived)),

@@ -32,6 +32,8 @@ const COMMON: readonly Channel[] = [
   { name: 'root.steer', min: 0, max: 1, rest: 1, spring: 'instant' },
   /** 动作期间还跟着目标转身几成；打出去的一刻归零，让人躲得开。 */
   { name: 'root.track', min: 0, max: 1, rest: 1, spring: 'instant' },
+  /** 动作播放和动作自带位移的快慢，1 是原速。 */
+  { name: 'tempo', min: 0.2, max: 2, rest: 1, spring: 'instant' },
   { name: 'life', min: 0, max: 4, rest: 1, spring: 'default' },
   { name: 'stance.spread', min: 0.2, max: 2, rest: 1, spring: 'instant' },
 ];

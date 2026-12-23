@@ -13,6 +13,7 @@ import { Gaze } from '../modules/gaze.ts';
 import type { Footfall } from '../modules/gait.ts';
 import { Legs } from '../modules/legs.ts';
 import { LifeSigns } from '../modules/life.ts';
+import { Meters } from '../modules/meters.ts';
 import { Recoil } from '../modules/recoil.ts';
 import { SpringChain } from '../modules/springChain.ts';
 import { MotionPlayer } from '../motion/motionPlayer.ts';
@@ -39,6 +40,7 @@ export class Creature implements Actor {
   readonly mover: Mover;
   readonly player: MotionPlayer;
   readonly vitals: Vitals;
+  readonly meters: Meters;
   readonly radius: number;
   readonly pose: Pose;
   /** 上一步的姿态，画面在两步之间插值。 */
@@ -59,7 +61,9 @@ export class Creature implements Actor {
   private readonly swayChannels: readonly number[];
   private readonly chains: readonly { readonly chain: SpringChain; readonly reach: number | undefined }[];
   private readonly strikes = new Strikes();
-  private readonly channel: Readonly<Record<'forward' | 'side' | 'steer' | 'track' | 'life', number>>;
+  private readonly channel: Readonly<
+    Record<'forward' | 'side' | 'steer' | 'track' | 'tempo' | 'life', number>
+  >;
   private readonly grips: readonly number[];
   private driver: Driver;
   private state: StateConfig | undefined;
@@ -97,12 +101,14 @@ export class Creature implements Actor {
       side: rig.channels.indexOf('root.side'),
       steer: rig.channels.indexOf('root.steer'),
       track: rig.channels.indexOf('root.track'),
+      tempo: rig.channels.indexOf('tempo'),
       life: rig.channels.indexOf('life'),
     };
     this.grips = [...rig.legs.keys()].map((leg) => rig.channels.indexOf(`${leg}.grip`));
     this.driver = showcase
       ? new Showcase(behavior, this, showcase)
       : new Brain(behavior, this, random.fork());
+    this.meters = new Meters(config.meters, rig.channels, random.fork());
   }
 
   /** 各通道此刻的值。 */
@@ -127,7 +133,7 @@ export class Creature implements Actor {
     const { playCount } = this.player;
     const { intent, focus, state } = this.driver.update(senses, dt);
     this.state = state;
-    const signals = this.player.update(dt);
+    const signals = this.player.update(dt * this.values[this.channel.tempo]);
     for (const signal of signals) this.pending.add(signal);
     if (this.player.playCount !== playCount) this.strikes.reset();
 
@@ -147,8 +153,8 @@ export class Creature implements Actor {
     const force = vec3.scale(vec3.normalize(hit.direction as Vec3), hit.impact);
     this.recoil.hit(unrotate(force, this.pose.originRotation), outcome.part);
     this.pendingDamage += outcome.damage;
-    this.pending.add('hit').add(`hit:${hit.kind}`);
-    if (outcome.broken) this.pending.add('broken');
+    this.pending.add('hit').add(`hit:${hit.kind}`).add(`hit:${hit.kind}:${outcome.part}`);
+    if (outcome.broken) this.pending.add('broken').add(`broken:${outcome.part}`);
     if (outcome.killed) this.pending.add('dead');
     return outcome;
   }
@@ -194,9 +200,10 @@ export class Creature implements Actor {
 
   private authoredMove(): AuthoredMove {
     const { channel, values } = this;
+    const tempo = values[channel.tempo];
     return {
-      forward: values[channel.forward],
-      side: values[channel.side],
+      forward: values[channel.forward] * tempo,
+      side: values[channel.side] * tempo,
       steer: values[channel.steer],
       track: values[channel.track],
     };
@@ -206,6 +213,7 @@ export class Creature implements Actor {
   private animate(focus: Target | undefined, dt: number): void {
     const { target } = this.player;
     const goal = Float64Array.from(target);
+    this.meters.add(goal);
     this.life.add(goal, target[this.channel.life], dt);
     this.recoil.add(goal, dt);
     this.drag.add(goal, this.values, dt);
@@ -255,6 +263,7 @@ export class Creature implements Actor {
     this.emitters.clear();
     const active = [
       ...Object.entries(this.state?.emit ?? {}),
+      ...this.meters.emissions(),
       ...this.player.activeEmitters().map(({ emitter, strength }) => [emitter, strength] as const),
     ];
     for (const [name, strength] of active) {

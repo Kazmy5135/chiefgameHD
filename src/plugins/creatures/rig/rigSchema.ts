@@ -32,7 +32,7 @@ const spring = z.strictObject({
 
 /**
  * 一条腿：第一根骨头绕 axis 摆动，带着整条腿所在的平面转；其余关节都是这个平面里的铰链。
- * 虫类的腿 axis 朝上，兽和人的腿 axis 朝前。
+ * 虫类的腿 axis 朝上，摆动正值往前；兽和人的腿 axis 朝前，摆动正值往里收。
  */
 const legType = z.strictObject({
   axis: triple.default([0, 1, 0]),
