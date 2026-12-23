@@ -9,6 +9,7 @@ import { HunterBody } from './hunterBody.ts';
 import { Nozzles } from './nozzles.ts';
 import { PartMaterials } from './partMaterials.ts';
 import type { Reaction } from './reaction.ts';
+import { ThrownHook } from './thrownHook.ts';
 
 /** 读玩法的状态和事件，放对应的特效。不在玩的时候什么都不做。排在算变换之前，打中当帧就出来。 */
 export function createGameplaySystem(context: PluginContext, library: EffectLibrary): System {
@@ -16,6 +17,7 @@ export function createGameplaySystem(context: PluginContext, library: EffectLibr
   const reader = new GameEventReader();
   const reactions: readonly Reaction[] = [
     new Hits(new PartMaterials(context.content)),
+    new ThrownHook(context.spawn),
     new Chain(),
     new HunterBody(),
     new Butchery(),

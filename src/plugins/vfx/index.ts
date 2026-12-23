@@ -3,6 +3,7 @@ import { EffectLibrary } from './effects/effectLibrary.ts';
 import { FogBank, Replay } from './emitters/components.ts';
 import { Footing } from './emitters/footing.ts';
 import { atmosphereSchema } from './fog/atmosphere.ts';
+import { chainGenerator } from './gameplay/chainModel.ts';
 import { createGameplaySystem } from './gameplay/gameplaySystem.ts';
 import { LensEffect } from './lens/lensEffect.ts';
 import { createDyingLightSystem, DyingLight } from './lights/dyingLight.ts';
@@ -24,6 +25,7 @@ export const vfxPlugin: Plugin = {
     registerComponent(Footing);
     registerComponent(LensEffect);
     registerComponent(DyingLight);
+    context.modelGenerators.register('hook_chain', chainGenerator);
     const library = new EffectLibrary(content);
     systems.add(createDyingLightSystem());
     // 先放出玩法要的喷口，它们自带的灯当帧就亮

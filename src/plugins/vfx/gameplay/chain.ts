@@ -1,9 +1,8 @@
 import { WorldMatrix, type Entity, type World } from '#engine';
-import type { HunterState, Position } from '#game';
+import type { Position } from '#game';
+import { handOf } from './hand.ts';
 import type { Moment, Reaction } from './reaction.ts';
 
-/** 左手离脚底多高、往左和往前各多远，米。 */
-const HAND = { height: 1.2, left: 0.35, forward: 0.35 } as const;
 /** 拖着的怪走到这么快，刮得最凶，米/秒。 */
 const FULL_DRAG = 4;
 /** 比这慢的不算在拖，米/秒。 */
@@ -18,7 +17,7 @@ export class Chain implements Reaction {
         nozzles.burst('hit_iron', { position: event.position, scale: 0.75 });
       // 钩住的那一下绷直一次，开始往回拽再绷直一次
       if (isLatched || (event.type === 'action' && event.name === 'hook_pull'))
-        nozzles.burst('chain_shake', along(handOf(hunter), hunter.hook.tip));
+        nozzles.burst('chain_shake', along(handOf(world, hunter), hunter.hook.tip));
     }
     const { phase, target } = hunter.hook;
     if (phase !== 'latched' || target === undefined) {
@@ -40,15 +39,6 @@ function along(from: Position, to: Position): { position: Position; up: Position
     up,
     scale: [1, length, 1],
   };
-}
-
-function handOf({ position: [x, y, z], facing }: HunterState): Position {
-  const [sin, cos] = [Math.sin(facing), Math.cos(facing)];
-  return [
-    x + cos * HAND.left + sin * HAND.forward,
-    y + HAND.height,
-    z - sin * HAND.left + cos * HAND.forward,
-  ];
 }
 
 function motionOf(world: World, entity: Entity, dt: number): { position: Position; speed: number } {
