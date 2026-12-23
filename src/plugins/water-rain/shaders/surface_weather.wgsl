@@ -58,7 +58,7 @@ fn wetnessAt(place: WetPlace) -> Wetness {
 
 /** 水线附近一直被水拍湿，上沿参差，留着一道沉积。x 是湿的程度，y 是沉积。 */
 fn waterlineBand(height: f32, noise: f32) -> vec2f {
-  let top = wetSurface.waterline * (0.55 + 0.9 * noise);
+  let top = max(wetSurface.waterline * (0.55 + 0.9 * noise), 1e-4);
   let deposit = (height - top) / (0.25 * wetSurface.waterline + 1e-3);
   return vec2f(1.0 - smoothstep(top * 0.8, top * 1.25, height), exp(-deposit * deposit));
 }
@@ -182,7 +182,9 @@ fn wetten(
   }
   surface.normal = normal;
 
-  let film = max(wetness.film * 0.7, wetness.puddle);
+  // 吸水的粗糙面，雨一停水就渗进去，只剩变暗；要雨一直浇着，表面才蒙着一层亮的水。
+  let drained = 0.75 * porosity * (1.0 - smoothstep(0.0, 0.3, frame.rain));
+  let film = max(wetness.film * 0.7 * (1.0 - drained), wetness.puddle);
   if (surface.shadingModel == SHADING_STANDARD) {
     surface.param = max(surface.param, film);
     surface.roughness = mix(surface.roughness, min(surface.roughness, 0.08), wetness.puddle);

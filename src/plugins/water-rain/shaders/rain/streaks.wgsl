@@ -33,10 +33,13 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   let halfLength = speed * rainLook.shutter * 0.5;
   let halfWidth = rainLook.width * (0.35 + 0.3 * chance.w);
   let drawn = max(halfWidth, pixelWidth(center) * 0.55);
+  if (isOffscreen(center, halfLength + drawn)) {
+    return hidden;
+  }
   let corner = quadCorner(vertex);
   let position = axialBillboard(center, axis, drawn, halfLength, corner);
   let opacity = rainLook.opacity * fade * exposure * halfWidth / drawn;
-  let light = scatteredLight(center, normalize(center - eye), 1.0) * rainLook.color;
+  let light = spriteLight(vertex, center, normalize(center - eye), 1.0) * rainLook.color;
   return Streak(frame.viewProjection * vec4f(position, 1.0), corner, vec4f(light * opacity * rainLook.brightness, opacity * 0.5));
 }
 

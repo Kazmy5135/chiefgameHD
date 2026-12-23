@@ -65,6 +65,38 @@
     {
       "name": "post_right",
       "components": { "Transform": { "position": [3.1, 1.5, 3.3] }, "Solid": { "size": [0.4, 3, 0.4] } }
+    },
+    {
+      "name": "rim_back",
+      "components": { "Transform": { "position": [0, 1.5, -4.65] }, "Solid": { "size": [4.6, 3, 0.5] } }
+    },
+    {
+      "name": "rim_back_right",
+      "components": {
+        "Transform": { "position": [3.35, 1.5, -3.4], "rotation": [0, -44, 0] },
+        "Solid": { "size": [3.2, 3, 0.5] }
+      }
+    },
+    {
+      "name": "rim_back_left",
+      "components": {
+        "Transform": { "position": [-3.35, 1.5, -3.4], "rotation": [0, 44, 0] },
+        "Solid": { "size": [3.2, 3, 0.5] }
+      }
+    },
+    {
+      "name": "rim_right",
+      "components": {
+        "Transform": { "position": [4.95, 1.5, -1.25], "rotation": [0, -71.5, 0] },
+        "Solid": { "size": [2.2, 3, 0.5] }
+      }
+    },
+    {
+      "name": "rim_left",
+      "components": {
+        "Transform": { "position": [-4.95, 1.5, -1.25], "rotation": [0, 71.5, 0] },
+        "Solid": { "size": [2.2, 3, 0.5] }
+      }
     }
   ]
 }

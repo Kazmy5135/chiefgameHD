@@ -6,12 +6,14 @@
 
 ```jsonc
 { "name": "marsh", "components": { "WaterBody": { "profile": "water/scald_marsh" } } }
+{ "name": "rain", "components": { "Rain": { "profile": "rain/black_rain" } } }
 { "name": "vent", "components": { "Transform": { "position": [-1.5, 0, 5] }, "BoilSpot": { "radius": 1.6 } } }
 ```
 
 | 组件 | 作用 |
 | :-- | :-- |
-| `WaterBody` | 有它才画水面，一个场景一个。水面高度听天气的 `waterLevel`，平时是 y = 0，暴雨时涨。`lee` 是背风的半径，圈里没有风纹，倒影保持完整 |
+| `WaterBody` | 有它才画水面，一个场景一个。水面高度是场景的 `levels.water` 加上天气涨的 `waterLevel`。`lee` 是背风的半径，圈里没有风纹，倒影保持完整 |
+| `Rain` | 这个世界下什么样的雨，一个场景一个；没有就是 `rain/none`，不下雨、不积水。天气会下雨的场景必须放，单元测试会查 |
 | `BoilSpot` | 这一片在翻滚冒泡。`radius` 米，`strength` 0–1。离相机最近的 16 个有效 |
 | `WaterDisturber` | 会推开水的东西，挂在贴近水面的骨骼实体上（蟹腿尖、脚、触腕尖）。`radius` 粗细，`reach` 原点高出水面多少米以内算碰到水。最近的 32 个有效 |
 | `SunGleam` | 从小孔漏进来的光在水面上的亮斑，把光纹反到周围墙上（锅炉肚子）。最近的 8 个有效 |
@@ -22,7 +24,7 @@
 ## 配置
 
 - `content/water/*.json`：水的长相，格式和每个字段的说明在 `config/waterProfile.ts`。
-- `content/rain/black_rain.json`：雨的长相，格式在 `config/rainProfile.ts`。
+- `content/rain/*.json`：雨的长相，格式在 `config/rainProfile.ts`。`none` 是不下雨的世界，渗水点仍照它的 `seeps` 画。
 - 画质参数在 `quality.ts`。雨什么时候下、多大，只听天气（`content/weather/`）。
 
 ## 每个阶段做什么
@@ -46,7 +48,7 @@
 - **反光**：照到点 X 的水面反光，等于灯直接照到 X 的倒影 X′ 的光，所以拿 X′ 查灯，再乘光纹、菲涅尔和水面那一点的阴影。
 - **倒影里的玻璃**：炉门、灯罩是半透明材质，镜像要在不透明物之后再画一遍半透明的，否则水里没有最亮的那几处。
 - **湿润随时间变**：`state/rainResponse.ts` 把一整轮天气积分成表，得到积水、檐口流量、水面骚动、水渍各自的涨落，仍是时间的纯函数。
-- **干湿交界**：每一点有个「高低」，湿润程度降到它以下就干。低处先湿后干，交界处留水渍。多孔的变暗，金属只多一层水膜和水珠。会动的东西（`isMoving`）花纹铺在物体空间，不会在身上游。
+- **干湿交界**：每一点有个「高低」，湿润程度降到它以下就干。低处先湿后干，交界处留水渍。多孔的变暗，雨停后水渗进去，不留镜面；金属只多一层水膜和水珠。会动的东西（`isMoving`）花纹铺在物体空间，不会在身上游。
 - **常年积水**：`wet.standing` 是低洼处一直干不掉的那点水，雨大时才往外漫。
 
 - **停雨后静下来**：短波比长波静得快（`waveSpectrum.ts`），所以倒影先是不碎了，再慢慢不晃，第 16 秒像镜子。

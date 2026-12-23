@@ -277,7 +277,7 @@ stages: {
 | `Emitter` | 喷特效：`effect` 是 `content/effects/` 下的路径，`active` 开关，`rate` 发射倍数 |
 | `Shelter` | 能躲雨的盒子范围，给玩法判断用，查 `isSheltered(world, position)`；画面上的遮雨由 water-rain 的深度图决定 |
 | `Walkable` | 能站的盒子，斜放就是坡道，查 `findGround(world, position)` 得到高度、法线和踩着的实体；默认能跨上 0.65 米 |
-| `Solid` | 走不进去的盒子：柱子、墙、木桶，查 `isSolid(world, position)` |
+| `Solid` | 走不进去的盒子：柱子、墙、木桶，查 `isSolid(world, position)`。立着的大件漏了会被 `tests/sceneSolids.test.ts` 报出来 |
 | `Slot` | 怪物能待的位置：钉眼、管口、挂灯的梁；一处，或绕实体 +Y 的一圈（第一处在 +X，往 +Z 数，`skip` 跳过用不了的） |
 
 ### 出错时
@@ -448,7 +448,7 @@ fn displace(input: DisplaceInput) -> vec3f {
 | `pnpm shaders [路径里的字]` | 编译全部 WGSL 或路径匹配的几个，三秒内出结果，不占显卡 |
 | `pnpm shot --scene scald_blockout --shot 01_dry --software` | 在处理器上渲染一张 640×360 小图，十几秒，不占显卡、不用排队；加 `--texture gNormal --scale 1` 看中间贴图 |
 | `pnpm shot --scene scald_blockout --shot 01_dry --weather 18 --quality capture` | 截图到 `output/`。省略 `--shot` 截全部机位，省略 `--weather` 用机位自己的时刻；另有 `--seed`、`--size` |
-| `pnpm measure --scene scald_blockout --shot 01_dry` | 逐 pass 的显卡毫秒数，和占显存最多的贴图；`--only gi.` 只看某个模块 |
+| `pnpm measure --scene scald_blockout --shot 01_dry` | 整帧、各模块、逐 pass 的显卡毫秒数，和占显存最多的贴图。省略 `--shot` 量全部机位；量 `--rounds` 轮取中位数，显卡降频或被别的程序占着的那轮重量；`--only gi.` 只看某个模块 |
 | `pnpm import-model ../chief-assets/out/kettle_crab` | 导入模型，见第 11 节 |
 | `pnpm textures --kind color a.png` · `pnpm textures b.glb` | 把贴图压成 KTX2，见第 11 节 |
 | `pnpm compare --scene scald_blockout --shot 01_dry` | 和效果图比：并排、轮廓叠加、色差热图，再按取样点逐点报色差 |

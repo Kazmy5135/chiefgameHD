@@ -623,6 +623,7 @@
           "castShadow": true
         }
       }
-    }
+    },
+    { "name": "rain", "components": { "Rain": { "profile": "rain/black_rain" } } }
   ]
 }

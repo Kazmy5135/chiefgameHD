@@ -1,6 +1,5 @@
 import type { ContentLibrary, FrameContext, Random, RenderFeature, RenderGraph, World } from '#engine';
 import { PREMULTIPLIED } from './blend.ts';
-import type { RainProfile } from './config/rainProfile.ts';
 import type { WaterProfile } from './config/waterProfile.ts';
 import type { WaterRainQuality } from './quality.ts';
 import { DripField } from './rain/dripField.ts';
@@ -15,54 +14,40 @@ import { drawCaustics } from './water/caustics.ts';
 import { Wake } from './water/wake.ts';
 import { WaterScene, type WaterBodyState } from './water/waterScene.ts';
 import { WaterSurfacePass } from './water/waterSurface.ts';
-import { WavePatches } from './water/wavePatches.ts';
+import { WavePatches, type PatchTiles } from './water/wavePatches.ts';
 
 export interface WaterRainOptions {
   readonly device: GPUDevice;
   readonly world: World;
   readonly content: ContentLibrary;
   readonly random: Random;
-  readonly rain: RainProfile;
   readonly quality: WaterRainQuality;
 }
 
 /** 把水和雨的各部分按渲染阶段串起来。 */
 export function createWaterRainFeature(options: WaterRainOptions): RenderFeature {
-  const { device, rain, quality } = options;
-  const wetState = new WetState(rain);
+  const { device, quality } = options;
+  const wetState = new WetState();
   const wetDetail = new WetDetail(device);
-  const patches = new WavePatches(quality.patchSize, rain.rings, options.random);
+  const patches = new WavePatches(quality.patchSize, options.random);
   const scene = new WaterScene(options.world, options.content);
   const wake = new Wake(quality);
-  const drips = new DripField(device, rain, quality);
-  const seeps = new SeepField(device, rain);
-  const shelter = new ShelterMap(device, rain.fallSpeed, quality);
+  const drips = new DripField(device, quality);
+  const seeps = new SeepField(device);
+  const shelter = new ShelterMap(device, quality);
   const surface = new WaterSurfacePass(device, quality);
-  const precipitation = new Precipitation(rain, quality);
+  const precipitation = new Precipitation(quality);
 
   const shareWater = (graph: RenderGraph, frame: FrameContext, body: WaterBodyState): void => {
     const water = body.profile;
     const { ambient, restless } = water.boil;
-    const omen = wetState.omenAt(frame.weather, frame.time);
+    const omen = wetState.omenAt(scene.rain, frame.weather, frame.time);
     const eye = frame.view.position;
-    wake.register(graph, frame, water.wake, scene.pushes(eye, frame.weather.state.waterLevel, frame.dt), [
-      drips,
-      seeps,
-    ]);
-    const tiles = patches.tiles(water);
-    const spots = scene.boilSpots(eye);
+    wake.register(graph, frame, water.wake, scene.pushes(eye, frame.levels.water, frame.dt), [drips, seeps]);
     graph.shared.waterSurface = {
       ...wake.uniforms(),
-      ringTile: tiles.rings,
-      swellTile: tiles.swell,
-      boilTile: tiles.boil,
+      ...surfaceUniforms(body, patches.tiles(water), scene.boilSpots(eye)),
       ambientBoil: ambient + (restless - ambient) * omen,
-      filmCoverage: water.film.coverage,
-      filmDamping: water.film.damping,
-      ...gustUniforms(water),
-      lee: body.lee,
-      boilSpotCount: spots.length,
-      boilSpots: spots.flat(),
     };
     drawCaustics(graph, water, quality);
   };
@@ -73,21 +58,28 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
       for (const part of [patches, scene, wake, shelter, drips]) part.reset();
     },
     rehearse: (graph, frame) => {
-      drips.update(1); // 下一帧开头会按天气重设
+      const { rain } = scene;
+      drips.update(rain, 1); // 下一帧开头会按天气重设
       if (scene.body) wake.rehearse(graph, [drips, seeps]);
       drawDrips(drips, graph, frame, PREMULTIPLIED);
-      precipitation.draw(graph, frame);
+      precipitation.draw(graph, frame, rain);
     },
     stages: {
       simulate: (graph, frame) => {
-        const body = scene.body;
+        const { body, rain } = scene;
         const water = body?.profile;
         graph.shared.rainFront = rainFrontAt(frame.weather, frame.time, rain.wall);
-        const levels = wetState.at(frame.weather, frame.time);
+        const levels = wetState.at(rain, frame.weather, frame.time);
         wetDetail.register(graph);
-        drips.update(levels.runoff);
-        seeps.update(options.world);
-        patches.register(graph, water, frame.time, frame.weather.state.rain, levels.agitation);
+        drips.update(rain, levels.runoff);
+        seeps.update(options.world, rain);
+        const look = {
+          water,
+          rings: rain.rings,
+          rain: frame.weather.state.rain,
+          agitation: levels.agitation,
+        };
+        patches.register(graph, look, frame.time);
         graph.shared.wetSurface = {
           puddles: Math.max(levels.puddles, rain.wet.standing),
           stains: levels.stains,
@@ -96,7 +88,7 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
         };
         if (body) shareWater(graph, frame, body);
       },
-      shadows: (graph, frame) => shelter.register(graph, frame, drips),
+      shadows: (graph, frame) => shelter.register(graph, frame, scene.rain, drips),
       water: (graph, frame) => {
         const water = scene.body?.profile;
         if (water) surface.register(graph, frame, water, scene.gleams(frame.view.position));
@@ -104,9 +96,27 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
       transparent: (graph, frame) => {
         drawDrips(drips, graph, frame, PREMULTIPLIED);
         seeps.draw(graph, frame);
-        precipitation.register(graph, frame);
+        precipitation.register(graph, frame, scene.rain);
       },
     },
+  };
+}
+
+function surfaceUniforms(
+  { profile, lee }: WaterBodyState,
+  tiles: PatchTiles,
+  spots: readonly number[][],
+): Record<string, number | readonly number[]> {
+  return {
+    ringTile: tiles.rings,
+    swellTile: tiles.swell,
+    boilTile: tiles.boil,
+    filmCoverage: profile.film.coverage,
+    filmDamping: profile.film.damping,
+    ...gustUniforms(profile),
+    lee,
+    boilSpotCount: spots.length,
+    boilSpots: spots.flat(),
   };
 }
 
