@@ -17,6 +17,11 @@ const KEY_NEAREST = 0.05;
 const KEY_FARTHEST = 500.0;
 const INVISIBLE = 0.004;
 
+struct Lighting {
+  // 局部灯照在汽上的亮度倍数，和雾用同一个
+  lampScattering: f32,
+}
+
 @group(1) @binding(0) var<storage, read> blocks: array<Block>;
 @group(1) @binding(1) var<storage, read> particles: array<Particle>;
 // 高 16 位是键，低 16 位是槽
@@ -24,6 +29,7 @@ const INVISIBLE = 0.004;
 @group(1) @binding(3) var<storage, read_write> particleLights: array<ParticleLight>;
 // 两组间接绘制参数，每组四个数：热气、其余
 @group(1) @binding(4) var<storage, read_write> drawArguments: array<atomic<u32>, 8>;
+@group(1) @binding(5) var<uniform> lighting: Lighting;
 
 @compute @workgroup_size(64)
 fn prepareDraw(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) index: u32) {
@@ -95,7 +101,9 @@ fn gatherLight(particle: Particle, radius: f32, clip: vec4f) -> ParticleLight {
     addLight(&gathered, axes, sun, shade, anisotropy);
     var cursor = beginLights(uv, viewDepth);
     while (nextLight(&cursor)) {
-      addLight(&gathered, axes, incidentLocal(lights[cursor.light], position, radius, noise), 0.0, anisotropy);
+      var lamp = incidentLocal(lights[cursor.light], position, radius, noise);
+      lamp.irradiance *= lighting.lampScattering;
+      addLight(&gathered, axes, lamp, 0.0, anisotropy);
     }
   }
 

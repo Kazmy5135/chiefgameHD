@@ -4,6 +4,7 @@
 const SHAPE_SPHERE = 0u;
 const SHAPE_DISC = 1u;
 const SHAPE_BOX = 2u;
+const SHAPE_DOME = 3u;
 
 const COLLISION_NONE = 0u;
 const COLLISION_SLIDE = 1u;
@@ -19,7 +20,7 @@ const KIND_HAZE = 4u;
 const CURVE_SAMPLES = 16;
 
 struct Layer {
-  // 球：x 半径；圆盘：x 外径 y 内径；盒子：半边长
+  // 球、半球面：x 半径；圆盘：x 外径 y 内径；盒子：半边长
   shapeSize: vec3f,
   shapeKind: u32,
   speed: vec2f,

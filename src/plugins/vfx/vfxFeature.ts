@@ -55,6 +55,7 @@ export function createVfxFeature(device: GPUDevice, resources: VfxResources): Re
       flipbookTable: table,
       quality,
       blockCount: emitters.blockCount,
+      lampScattering: atmosphere.lampScattering,
       hasHaze: pool.has('haze'),
     });
   };

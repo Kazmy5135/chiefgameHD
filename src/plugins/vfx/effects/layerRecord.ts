@@ -18,7 +18,7 @@ export const APPEARANCE_KINDS: Readonly<Record<AppearanceKind, number>> = {
   flame: 3,
   haze: 4,
 };
-const SHAPES = { sphere: 0, disc: 1, box: 2 } as const;
+const SHAPES = { sphere: 0, disc: 1, box: 2, dome: 3 } as const;
 const COLLISIONS = { none: 0, slide: 1, bounce: 2, stick: 3 } as const;
 
 /** 对应 WGSL 的 `struct Layer`。 */
@@ -93,6 +93,7 @@ function shapeFields(shape: Emission['shape']): { shapeKind: number; shapeSize: 
   const shapeKind = SHAPES[shape.type];
   switch (shape.type) {
     case 'sphere':
+    case 'dome':
       return { shapeKind, shapeSize: [shape.radius, 0, 0] };
     case 'disc':
       return { shapeKind, shapeSize: [shape.radius, shape.inner, 0] };

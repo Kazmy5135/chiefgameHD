@@ -1,0 +1,350 @@
+{
+  "components": {},
+  "children": [
+    {
+      "name": "chimney_0",
+      "components": {
+        "Transform": {
+          "position": [-34, 14.5, -47]
+        },
+        "Emitter": {
+          "effect": "effects/chimney_steam"
+        }
+      }
+    },
+    {
+      "name": "chimney_1",
+      "components": {
+        "Transform": {
+          "position": [-4, 14.5, -46]
+        },
+        "Emitter": {
+          "effect": "effects/chimney_steam"
+        }
+      }
+    },
+    {
+      "name": "chimney_2",
+      "components": {
+        "Transform": {
+          "position": [6.5, 14.5, -51]
+        },
+        "Emitter": {
+          "effect": "effects/chimney_steam"
+        }
+      }
+    },
+    {
+      "name": "chimney_3",
+      "components": {
+        "Transform": {
+          "position": [15.5, 14.5, -46.5]
+        },
+        "Emitter": {
+          "effect": "effects/chimney_steam"
+        }
+      }
+    },
+    {
+      "name": "chimney_4",
+      "components": {
+        "Transform": {
+          "position": [32, 14.5, -50]
+        },
+        "Emitter": {
+          "effect": "effects/chimney_steam"
+        }
+      }
+    },
+    {
+      "name": "dome_vent",
+      "components": {
+        "Transform": {
+          "position": [-8, 11.3, -16]
+        },
+        "Emitter": {
+          "effect": "effects/chimney_steam",
+          "rate": 0.6
+        }
+      }
+    },
+    {
+      "name": "valve_leak",
+      "components": {
+        "Transform": {
+          "position": [6.9, 1.25, -12.6],
+          "rotation": [0, 0, -70]
+        },
+        "Emitter": {
+          "effect": "effects/steam_seam"
+        }
+      }
+    },
+    {
+      "name": "boiler_leak_0",
+      "components": {
+        "Transform": {
+          "position": [-1.0, 3.2, -44.5],
+          "rotation": [0, 0, -75]
+        },
+        "Emitter": {
+          "effect": "effects/steam_vent",
+          "rate": 0.5
+        }
+      }
+    },
+    {
+      "name": "boiler_leak_1",
+      "components": {
+        "Transform": {
+          "position": [9.6, 2.4, -49],
+          "rotation": [0, 0, -80]
+        },
+        "Emitter": {
+          "effect": "effects/steam_vent",
+          "rate": 0.5
+        }
+      }
+    },
+    {
+      "name": "boiler_leak_2",
+      "components": {
+        "Transform": {
+          "position": [12.4, 3.8, -45],
+          "rotation": [0, 0, 70]
+        },
+        "Emitter": {
+          "effect": "effects/steam_vent",
+          "rate": 0.5
+        }
+      }
+    },
+    {
+      "name": "boiler_leak_3",
+      "components": {
+        "Transform": {
+          "position": [-31, 4, -45],
+          "rotation": [0, 0, -70]
+        },
+        "Emitter": {
+          "effect": "effects/steam_vent",
+          "rate": 0.5
+        }
+      }
+    },
+    {
+      "name": "dome_roof",
+      "components": {
+        "Transform": {
+          "position": [-8, 4.7, -16],
+          "scale": [9.6, 5.8, 9.6]
+        },
+        "Emitter": {
+          "effect": "effects/roof_steam",
+          "rate": 2.5
+        }
+      }
+    },
+    {
+      "name": "lid_roof",
+      "components": {
+        "Transform": {
+          "position": [3.4, 2.2, -28],
+          "scale": [5, 3.1, 5]
+        },
+        "Emitter": {
+          "effect": "effects/roof_steam",
+          "rate": 0.8
+        }
+      }
+    },
+    {
+      "name": "water_steam_0",
+      "components": {
+        "Transform": {
+          "position": [-8, 0.1, -34],
+          "scale": [34, 1, 12]
+        },
+        "Emitter": {
+          "effect": "effects/water_steam",
+          "rate": 2
+        }
+      }
+    },
+    {
+      "name": "water_steam_1",
+      "components": {
+        "Transform": {
+          "position": [12, 0.1, -38],
+          "scale": [24, 1, 14]
+        },
+        "Emitter": {
+          "effect": "effects/water_steam",
+          "rate": 1.6
+        }
+      }
+    },
+    {
+      "name": "water_steam_2",
+      "components": {
+        "Transform": {
+          "position": [9, 0.1, -14],
+          "scale": [8, 1, 14]
+        },
+        "Emitter": {
+          "effect": "effects/water_steam",
+          "rate": 0.6
+        }
+      }
+    },
+    {
+      "name": "water_steam_3",
+      "components": {
+        "Transform": {
+          "position": [-24, 0.1, -20],
+          "scale": [14, 1, 20]
+        },
+        "Emitter": {
+          "effect": "effects/water_steam"
+        }
+      }
+    },
+    {
+      "name": "water_steam_4",
+      "components": {
+        "Transform": {
+          "position": [-20, 0.1, -70],
+          "scale": [60, 1, 14]
+        },
+        "Emitter": {
+          "effect": "effects/water_steam",
+          "rate": 2.4
+        }
+      }
+    },
+    {
+      "name": "water_steam_5",
+      "components": {
+        "Transform": {
+          "position": [-4, 0.1, -56],
+          "scale": [14, 1, 8]
+        },
+        "Emitter": {
+          "effect": "effects/water_steam",
+          "rate": 0.7
+        }
+      }
+    },
+    {
+      "name": "walk_steam_0",
+      "components": {
+        "Transform": {
+          "position": [4.4, 0.55, 8.0],
+          "rotation": [0, -173.8, 0],
+          "scale": [2.4, 1, 22.1]
+        },
+        "Emitter": {
+          "effect": "effects/ground_steam",
+          "rate": 1.8
+        }
+      }
+    },
+    {
+      "name": "walk_steam_1",
+      "components": {
+        "Transform": {
+          "position": [1.0, 0.55, -6.8],
+          "rotation": [0, -149.9, 0],
+          "scale": [2.4, 1, 8.8]
+        },
+        "Emitter": {
+          "effect": "effects/ground_steam",
+          "rate": 0.7
+        }
+      }
+    },
+    {
+      "name": "walk_steam_2",
+      "components": {
+        "Transform": {
+          "position": [7.2, 0.55, -4.3],
+          "rotation": [0, 108.0, 0],
+          "scale": [2.4, 1, 8.4]
+        },
+        "Emitter": {
+          "effect": "effects/ground_steam",
+          "rate": 0.7
+        }
+      }
+    },
+    {
+      "name": "walk_steam_3",
+      "components": {
+        "Transform": {
+          "position": [9.7, 0.55, -22.8],
+          "rotation": [0, -175.0, 0],
+          "scale": [2.4, 1, 34.5]
+        },
+        "Emitter": {
+          "effect": "effects/ground_steam",
+          "rate": 2.9
+        }
+      }
+    },
+    {
+      "name": "walk_steam_4",
+      "components": {
+        "Transform": {
+          "position": [-18.25, 0.55, -33.0],
+          "rotation": [0, -147.4, 0],
+          "scale": [2.4, 1, 21.4]
+        },
+        "Emitter": {
+          "effect": "effects/ground_steam",
+          "rate": 1.8
+        }
+      }
+    },
+    {
+      "name": "walk_steam_5",
+      "components": {
+        "Transform": {
+          "position": [-25.5, 0.55, -49.0],
+          "rotation": [0, -167.9, 0],
+          "scale": [2.4, 1, 14.3]
+        },
+        "Emitter": {
+          "effect": "effects/ground_steam",
+          "rate": 1.2
+        }
+      }
+    },
+    {
+      "name": "arch_bank",
+      "components": {
+        "Transform": {
+          "position": [-14, 5, -80],
+          "scale": [80, 7, 14]
+        },
+        "Emitter": {
+          "effect": "effects/steam_bank",
+          "rate": 1.5
+        }
+      }
+    },
+    {
+      "name": "arch_glow",
+      "components": {
+        "Transform": {
+          "position": [-20, 4, -80]
+        },
+        "FogBank": {
+          "size": [90, 22, 22],
+          "density": 0.05,
+          "color": "#e6ecee",
+          "breakup": 0.75
+        }
+      }
+    }
+  ]
+}

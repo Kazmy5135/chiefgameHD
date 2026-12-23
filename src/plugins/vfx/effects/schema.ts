@@ -18,6 +18,8 @@ const shape = z.discriminatedUnion('type', [
   /** 圆盘或圆环，平躺在发射器的 XZ 平面上。 */
   z.strictObject({ type: z.literal('disc'), radius: z.number().min(0), inner: z.number().min(0).default(0) }),
   z.strictObject({ type: z.literal('box'), size: triple }),
+  /** 朝 +Y 的半球面，只在面上；配合实体的缩放可以压扁，用于穹顶、锅盖。 */
+  z.strictObject({ type: z.literal('dome'), radius: z.number().min(0) }),
 ]);
 
 export const emissionSchema = z.strictObject({
@@ -43,9 +45,13 @@ export const emissionSchema = z.strictObject({
   gust: z
     .strictObject({ amount: z.number().min(0).max(1), period: z.number().positive() })
     .default({ amount: 0, period: 1 }),
-  /** 发射量跟着天气走：1 完全由它决定，0 不受影响。 */
+  /** 发射量跟着天气走：influence 为 1 完全由它决定，0 不受影响；天气值不超过 threshold 时当作 0。 */
   weather: z
-    .strictObject({ channel: z.enum(['steam', 'rain', 'wetness']), influence: z.number().min(0).max(1) })
+    .strictObject({
+      channel: z.enum(['steam', 'rain', 'wetness']),
+      influence: z.number().min(0).max(1),
+      threshold: z.number().min(0).max(0.99).default(0),
+    })
     .optional(),
   /** 场景一出现就已经喷了一会儿，不从零开始。 */
   prewarm: z.boolean().default(true),

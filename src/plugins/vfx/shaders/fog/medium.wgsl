@@ -7,6 +7,8 @@ const MAX_FOG_BANKS = 24;
 
 // 字段含义见 effects/atmosphere.ts
 struct Atmosphere {
+  tint: vec3f,
+  clearDistance: vec2f,
   patchScale: f32,
   patchAmount: f32,
   mistDensity: f32,
@@ -57,17 +59,19 @@ fn mediumAt(position: vec3f) -> Medium {
   // 大雾：浓淡不匀，跟着风走
   let patches = sampleShapeNoise((position - air.travel) / atmosphere.patchScale);
   let uneven = 1.0 + atmosphere.patchAmount * (patches.r * 1.4 + patches.g * 0.6 - 1.0) * 2.0;
-  var density = frame.fogDensity * exp(-height / frame.fogHeight) * max(uneven, 0.0);
+  let away = distance(position, frame.cameraPosition);
+  let clear = atmosphere.clearDistance;
+  var density = frame.fogDensity * exp(-height / frame.fogHeight) * max(uneven, 0.0) * smoothstep(clear.x, clear.y, away);
 
   // 泥沼面上的一层：一缕一缕往上冒，离水面越高越碎
   let mistPosition = (position - air.travel * 0.5 - vec3f(0.0, atmosphere.mistRise * frame.time, 0.0)) / atmosphere.mistScale;
   let wisps = sampleShapeNoise(mistPosition * vec3f(1.0, 0.6, 1.0));
   let lift = height / atmosphere.mistHeight;
   let torn = smoothstep(0.15 + 0.4 * saturate(lift * 0.5), 0.95, wisps.g * 0.7 + wisps.a * 0.3 + patches.r * 0.35);
-  density += atmosphere.mistDensity * frame.steam * exp(-lift) * torn * 2.0;
+  density += atmosphere.mistDensity * frame.steam * exp(-lift) * torn * 2.0 * smoothstep(clear.x * 0.5, clear.y * 0.5, away);
 
   let steam = sampleSteam(position) * atmosphere.steamCoupling;
-  var medium = Medium(frame.fogColor * density + steam.y, density + steam.x);
+  var medium = Medium(frame.fogColor * atmosphere.tint * density + steam.y, density + steam.x);
   addFogBanks(position, &medium);
   return medium;
 }

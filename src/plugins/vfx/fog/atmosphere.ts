@@ -1,3 +1,4 @@
+import { triple } from '#engine';
 import { z } from 'zod';
 
 /**
@@ -5,6 +6,13 @@ import { z } from 'zod';
  * 字段名与 shaders/fog/medium.wgsl 的 `struct Atmosphere` 一致，直接当 uniform 用。
  */
 export const atmosphereSchema = z.strictObject({
+  /** 乘在天气的雾色上：天气管随时刻怎么变，这里定雾有多亮、偏冷还是偏暖。 */
+  tint: triple,
+  /**
+   * 离镜头多远开始有大雾、多远完全起来，米。真实的雾没有这种事，但近处的水面和倒影要清楚，
+   * 远处又要一层层化掉，只能这样。贴水面的汽按一半的距离算。
+   */
+  clearDistance: z.tuple([z.number().min(0), z.number().positive()]),
   /** 大雾里浓淡斑块的大小，米。 */
   patchScale: z.number().positive(),
   /** 斑块的反差：0 均匀，1 有的地方几乎没有雾。 */

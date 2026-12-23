@@ -64,13 +64,14 @@ export interface DrawInputs {
   readonly flipbookTable: Float32Array;
   readonly quality: VfxQuality;
   readonly blockCount: number;
+  readonly lampScattering: number;
   /** 场上有没有热气；没有就不用复制画面。 */
   readonly hasHaze: boolean;
 }
 
 /** 剔除、受光、排序，然后画热气和其余粒子。 */
 export function addDrawPasses(graph: RenderGraph, frame: FrameContext, inputs: DrawInputs): void {
-  const { buffers, blockCount, quality, hasHaze } = inputs;
+  const { buffers, blockCount, quality, hasHaze, lampScattering } = inputs;
   if (blockCount === 0) return;
   const { layers, particles, particleLights, blocks, drawArguments } = buffers;
   const count = blockCount * BLOCK_SIZE;
@@ -81,7 +82,15 @@ export function addDrawPasses(graph: RenderGraph, frame: FrameContext, inputs: D
       path: `${SHADERS}/prepare_draw.wgsl`,
       defines: { SHADOW_SAMPLES: '1u', VOLUME_SAMPLES: `${quality.particleShadowSamples}u` },
     },
-    bindings: { layers, blocks, particles, particleLights, drawArguments, order },
+    bindings: {
+      layers,
+      blocks,
+      particles,
+      particleLights,
+      drawArguments,
+      order,
+      lighting: { lampScattering },
+    },
     dispatch: { groups: [blockCount, 1, 1] },
   });
   addSortPasses(graph, order, count);

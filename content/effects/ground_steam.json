@@ -1,0 +1,47 @@
+{
+  "layers": [
+    {
+      "name": "wisps",
+      "emission": {
+        "shape": {
+          "type": "box",
+          "size": [1, 0, 1]
+        },
+        "rate": 60,
+        "life": [1.8, 4],
+        "speed": [0.2, 0.5],
+        "spread": 20,
+        "gust": {
+          "amount": 0.6,
+          "period": 1.7
+        },
+        "weather": {
+          "channel": "steam",
+          "influence": 1,
+          "threshold": 0.4
+        }
+      },
+      "motion": "effects/motions/surface_steam",
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.8, 1.8],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": [0.97, 0.98, 1.0],
+        "density": 0.085,
+        "sizeOverLife": [
+          [0, 0.45],
+          [0.4, 0.9],
+          [1, 1.5]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.3, 1],
+          [0.55, 0.6],
+          [1, 0]
+        ],
+        "erosion": 0.4,
+        "anisotropy": 0.6
+      }
+    }
+  ]
+}

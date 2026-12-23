@@ -81,6 +81,10 @@ fn spawnPoint(layer: u32, random: vec3f) -> vec3f {
     case SHAPE_BOX: {
       return (random * 2.0 - 1.0) * size;
     }
+    case SHAPE_DOME: {
+      let ring = sqrt(1.0 - random.y * random.y);
+      return vec3f(cos(angle) * ring, random.y, sin(angle) * ring) * size.x;
+    }
     default: {
       let height = random.y * 2.0 - 1.0;
       let ring = sqrt(1.0 - height * height);

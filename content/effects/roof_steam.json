@@ -1,0 +1,46 @@
+{
+  "layers": [
+    {
+      "name": "veil",
+      "emission": {
+        "shape": {
+          "type": "dome",
+          "radius": 1
+        },
+        "rate": 60,
+        "life": [2.5, 5.5],
+        "speed": [0.4, 1.2],
+        "spread": 25,
+        "gust": {
+          "amount": 0.5,
+          "period": 2.3
+        },
+        "weather": {
+          "channel": "rain",
+          "influence": 1
+        }
+      },
+      "motion": "effects/motions/steam_rise",
+      "appearance": {
+        "kind": "smoke",
+        "size": [2, 4.5],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": [0.97, 0.98, 1.0],
+        "density": 0.075,
+        "sizeOverLife": [
+          [0, 0.45],
+          [0.4, 0.9],
+          [1, 1.5]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.3, 1],
+          [0.55, 0.6],
+          [1, 0]
+        ],
+        "erosion": 0.35,
+        "anisotropy": 0.6
+      }
+    }
+  ]
+}

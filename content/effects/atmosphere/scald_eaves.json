@@ -1,13 +1,15 @@
 {
-  "patchScale": 7,
-  "patchAmount": 0.55,
-  "mistDensity": 0.11,
-  "mistHeight": 0.75,
-  "mistScale": 1.5,
+  "tint": [3.1, 3.75, 5.0],
+  "clearDistance": [12, 42],
+  "patchScale": 9,
+  "patchAmount": 0.6,
+  "mistDensity": 0.16,
+  "mistHeight": 0.6,
+  "mistScale": 2.2,
   "mistRise": 0.22,
   "steamCoupling": 0.35,
   "anisotropy": 0.55,
-  "sunScattering": 2,
-  "lampScattering": 1.5,
-  "skyScattering": 1
+  "sunScattering": 4,
+  "lampScattering": 0.3,
+  "skyScattering": 0.45
 }
