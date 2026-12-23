@@ -24,6 +24,8 @@ struct Params {
 @group(1) @binding(2) var rayColor: texture_storage_2d<rgba16float, write>;
 // 方向和抽到它的概率密度；密度 0 表示这格没有光线
 @group(1) @binding(3) var rayDirection: texture_storage_2d<rgba16float, write>;
+// 逐像素追出来的漫反射间接光，已预曝光
+@group(1) @binding(4) var diffuseIndirect: texture_2d<f32>;
 
 // 从追光线过渡到用探针的粗糙度范围
 const ROUGHNESS_FADE = 0.15;
@@ -51,8 +53,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   // 过渡带里按比例抽签，平均下来就是两者的混合，每格仍只付一份钱
   let tracedShare = remap(roughness, params.maxRoughness, params.maxRoughness - ROUGHNESS_FADE);
   if (random3(vec3u(id.xy, frame.frameIndex)).z >= tracedShare) {
-    let cached = sampleProbesToward(point.position, point.normal, ray.direction) * frame.exposure;
-    textureStore(rayColor, id.xy, vec4f(cached, 0.0));
+    textureStore(rayColor, id.xy, vec4f(probeReflection(point, pixel, ray.direction), 0.0));
     return;
   }
 
@@ -69,6 +70,15 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   }
 #endif
   enqueue(id.xy);
+}
+
+// 探针隔得远，分不清檐下、缝里这种小地方。漫反射是逐像素追的，知道这里实际收到多少光：
+// 比探针以为的少多少，反射也压低多少
+fn probeReflection(point: ShadingPoint, pixel: vec2u, direction: vec3f) -> vec3f {
+  let light = sampleProbesToward(point.position, point.normal, direction);
+  let assumed = luminance(light.facing) * frame.exposure;
+  let measured = luminance(textureLoad(diffuseIndirect, pixel, 0).rgb);
+  return light.toward * frame.exposure * min(1.0, measured / max(assumed, 1e-6));
 }
 
 fn enqueue(tile: vec2u) {

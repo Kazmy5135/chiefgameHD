@@ -4,6 +4,8 @@ struct GiFrame {
   exposureChange: f32,
   // traceLights 里有几盏灯
   lightCount: u32,
+  // 光追低模最多偏离画面里的模型多少，米
+  proxyError: f32,
 }
 
 @group(1) @binding(45) var<uniform> giFrame: GiFrame;

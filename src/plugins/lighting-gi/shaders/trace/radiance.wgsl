@@ -86,6 +86,12 @@ fn lightIncident(light: Light, position: vec3f, normal: vec3f) -> Incident {
   return Incident(direction, max(distance - LIGHT_CLEARANCE, distance * 0.5), light.intensity * strength);
 }
 
+// 从画面像素出发的光线的起点。画面里是原模型，光线打的是低模，低模可能高出来一点；
+// 不推开这么多，光线一出发就撞上自己，弧面上会留下一块块黑斑
+fn leavePixel(position: vec3f, normal: vec3f) -> vec3f {
+  return leaveSurface(position + normal * giFrame.proxyError, normal);
+}
+
 // 下一条光线的起点：离开表面一点，离原点越远推得越多，抵消单精度误差
 fn leaveSurface(position: vec3f, faceNormal: vec3f) -> vec3f {
   let size = max(abs(position.x), max(abs(position.y), abs(position.z)));

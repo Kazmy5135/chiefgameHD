@@ -11,8 +11,10 @@ import {
   leafCount,
   leafFirst,
 } from '../../src/plugins/lighting-gi/trace/format.ts';
+import { buildGeometry } from '../../src/plugins/lighting-gi/trace/geometryBuild.ts';
+import type { BuildGeometry } from '../../src/plugins/lighting-gi/trace/geometryWorkers.ts';
 import { geometryReady } from '../../src/plugins/lighting-gi/trace/modelGeometry.ts';
-import { TraceScene } from '../../src/plugins/lighting-gi/trace/traceScene.ts';
+import { TraceScene, type TraceSceneOptions } from '../../src/plugins/lighting-gi/trace/traceScene.ts';
 import { findClosedTriangles } from '../../src/plugins/lighting-gi/trace/triangles.ts';
 import { CpuTracer, intersectTriangle, normalize, subtract, type Vector } from './support/cpuTracer.ts';
 import { FakeSource, GREY, box, domeSheet, model, node, sphere } from './support/shapes.ts';
@@ -20,6 +22,15 @@ import { FakeSource, GREY, box, domeSheet, model, node, sphere } from './support
 beforeAll(() => geometryReady);
 
 const EXACT = { proxyError: 0 };
+/** 不开 Worker，当场建好。 */
+const buildNow: BuildGeometry = (asset, options) => Promise.resolve(buildGeometry(asset, options));
+
+async function openScene(source: FakeSource, options: TraceSceneOptions = EXACT): Promise<TraceScene> {
+  const scene = new TraceScene(options, buildNow);
+  await scene.prepare(source);
+  scene.update(source);
+  return scene;
+}
 
 function randomVector(random: Random, size: number): Triple {
   return [random.range(-size, size), random.range(-size, size), random.range(-size, size)];
@@ -123,7 +134,7 @@ describe('BVH 构建', () => {
 });
 
 describe('光追场景', () => {
-  test('两级 BVH 和逐三角形求交结果一致，含旋转、非等比缩放和镜像', () => {
+  test('两级 BVH 和逐三角形求交结果一致，含旋转、非等比缩放和镜像', async () => {
     const random = new Random(2);
     const source = new FakeSource();
     const assets = [
@@ -137,18 +148,16 @@ describe('光追场景', () => {
       mat4.scale(world, [random.range(0.3, 2), random.range(0.3, 2), i % 3 === 0 ? -1 : 1], world);
       source.add(assets[i % 3], world);
     }
-    const scene = new TraceScene(EXACT);
-    scene.update(source);
+    const scene = await openScene(source);
     expectSameHits(source, scene, random, 250);
   });
 
-  test('会动的实例逐帧更新，底层数据不重传', () => {
+  test('会动的实例逐帧更新，底层数据不重传', async () => {
     const random = new Random(3);
     const source = new FakeSource();
     source.add(model('floor', box([20, 0.1, 20])));
     const monster = source.add(model('monster', sphere(1)), mat4.translation([0, 2, 0]));
-    const scene = new TraceScene(EXACT);
-    scene.update(source);
+    const scene = await openScene(source);
     const triangleWords = scene.triangles.length;
     scene.triangles.dirty = { from: Infinity, to: 0 };
     for (let step = 1; step <= 4; step++) {
@@ -160,25 +169,44 @@ describe('光追场景', () => {
     expect(scene.triangles.dirty.to).toBe(0);
   });
 
-  test('移走的模型不再挡光', () => {
+  test('还没建好的模型先不参与，建好后自己出现；开始动时先留着原来的样子', async () => {
+    const source = new FakeSource();
+    const asset = model('wall', box([4, 4, 0.05]));
+    const wall = source.add(asset);
+    const scene = new TraceScene(EXACT, buildNow);
+    const hit = (): number | undefined => new CpuTracer(scene).closest([0, 0, -5], [0, 0, 1])?.distance;
+    scene.update(source);
+    expect(hit()).toBeUndefined();
+    await scene.prepare(source);
+    scene.update(source);
+    expect(hit()).toBeCloseTo(4.975, 4);
+
+    const pose = Float32Array.from(mat4.translation([0, 0, 1]));
+    source.traced.set(wall, { ...source.traced.get(wall)!, pose });
+    scene.update(source);
+    expect(hit()).toBeCloseTo(4.975, 4);
+    await scene.prepare(source);
+    scene.update(source);
+    expect(hit()).toBeCloseTo(5.975, 4);
+  });
+
+  test('移走的模型不再挡光', async () => {
     const source = new FakeSource();
     const wall = source.add(model('wall', box([4, 4, 0.05])));
-    const scene = new TraceScene(EXACT);
-    scene.update(source);
+    const scene = await openScene(source);
     expect(new CpuTracer(scene).closest([0, 0, -5], [0, 0, 1])?.distance).toBeCloseTo(4.975, 4);
     source.traced.delete(wall);
     scene.update(source);
     expect(new CpuTracer(scene).closest([0, 0, -5], [0, 0, 1])).toBeUndefined();
   });
 
-  test('三厘米厚、切得很碎的铁皮，光从接缝里漏不过去', () => {
+  test('三厘米厚、切得很碎的铁皮，光从接缝里漏不过去', async () => {
     const random = new Random(4);
     const source = new FakeSource();
     source.add(model('dome', domeSheet(9.5, 5.6, 64)), mat4.rotationY(0.37));
     const plates = Array.from({ length: 9 }, (_, i): MeshPrimitive => box([1, 0.03, 6], [i - 4, -1, 0]));
     source.add(model('roof', ...plates), mat4.rotationX(0.24));
-    const scene = new TraceScene({ proxyError: 0.01 });
-    scene.update(source);
+    const scene = await openScene(source, { proxyError: 0.01 });
     const tracer = new CpuTracer(scene);
     for (let i = 0; i < 3000; i++) {
       const target = tessellationPoint(random);
@@ -187,31 +215,29 @@ describe('光追场景', () => {
     }
   });
 
-  test('同一个模型可以配不同的表面，自发光标记写进材质表', () => {
+  test('同一个模型可以配不同的表面，自发光标记写进材质表', async () => {
     const lamp = { ...GREY, emissive: [900, 500, 100] as Triple, emissiveIsLit: true };
     const source = new FakeSource();
     const asset = model('a', box([1, 1, 1]));
     source.add(asset);
     source.add(asset, mat4.translation([3, 0, 0]), { surfaces: new Map([['default', lamp]]) });
-    const scene = new TraceScene(EXACT);
-    scene.update(source);
+    const scene = await openScene(source);
     const table = new Float32Array(scene.materials.words.buffer);
     expect([...table.slice(0, 7)]).toEqual([0.5, 0.5, 0.5, 1, 0, 0, 0]);
     expect([...table.slice(11, 15)]).toEqual([0, 900, 500, 100]);
   });
 
-  test('没列出表面的材质（半透明）光线直接穿过', () => {
+  test('没列出表面的材质（半透明）光线直接穿过', async () => {
     const source = new FakeSource();
     const pane = box([4, 4, 0.05], [0, 0, -2], 'glass');
     source.add(model('window', pane, box([4, 4, 0.05])));
-    const scene = new TraceScene(EXACT);
-    scene.update(source);
+    const scene = await openScene(source);
     expect(new CpuTracer(scene).closest([0, 0, -5], [0, 0, 1])?.distance).toBeCloseTo(4.975, 4);
   });
 });
 
 describe('蒙皮模型', () => {
-  test('三角形跟着主骨头走', () => {
+  test('三角形跟着主骨头走', async () => {
     const asset = twoBoneModel();
     const source = new FakeSource();
     const poseAt = (height: number): Float32Array =>
@@ -219,8 +245,7 @@ describe('蒙皮模型', () => {
         [mat4.identity(), mat4.translation([0, height, 0]), mat4.identity()].flatMap((m) => [...m]),
       );
     const key = source.add(asset, mat4.identity(), { pose: poseAt(1) });
-    const scene = new TraceScene(EXACT);
-    scene.update(source);
+    const scene = await openScene(source);
     const down = (x: number): number | undefined =>
       new CpuTracer(scene).closest([x, 10, 0], [0, -1, 0])?.distance;
     expect(down(-2)).toBeCloseTo(9.5, 4);
