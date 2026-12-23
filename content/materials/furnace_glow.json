@@ -12,7 +12,7 @@
     "runsAmount": 0,
     "grimeAmount": 0,
     "glowColor": "#FFAE4E",
-    "glowLuminance": 14,
+    "glowLuminance": 24,
     "glowRange": 0.25
   },
   "textures": {
@@ -21,6 +21,6 @@
   },
   "average": {
     "albedo": "#3A2010",
-    "emissive": [4.5, 1.6, 0.3]
+    "emissive": [7.7, 2.74, 0.51]
   }
 }

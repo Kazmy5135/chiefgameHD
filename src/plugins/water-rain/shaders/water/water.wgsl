@@ -162,7 +162,9 @@ fn fragmentMain(input: WaterVertex) -> WaterOutput {
   let surfaceLight = arriving.ambient + arriving.direct;
 
   let under = lookUnderwater(position, uv, view, normal, arriving);
-  let reflected = reflectWater(position, view, shape.ripples.slope, shape.ripples.variance, noise);
+  var reflected = reflectWater(position, view, shape.ripples.slope, shape.ripples.variance, noise);
+  // 雨砸出的小坑朝哪个方向都有，映的不是对面的墙，是头顶四周的平均。
+  reflected.color = mix(reflected.color, arriving.ambient, look.rainPits * shape.rain * shape.rain);
   let reflectance = waterFresnel(cosine, look.refractiveIndex + 0.13 * shape.film, shape.ripples.variance);
 
   let glint = sunGlint(normal, view, shape.ripples.variance) * arriving.sunVisible;

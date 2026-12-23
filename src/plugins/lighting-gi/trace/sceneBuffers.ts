@@ -5,17 +5,22 @@ import { TraceScene, type TraceSceneOptions } from './traceScene.ts';
 import type { TraceSource } from './traceSource.ts';
 import { GpuMirror } from './wordStore.ts';
 
+export interface SceneBuffersOptions extends TraceSceneOptions {
+  /** 画面里的模型换粗一级后最多再偏几个像素。 */
+  readonly lodPixelError: number;
+}
+
 /** 光追场景和全场的灯，以及它们在显存里的缓冲。 */
 export class SceneBuffers {
   private readonly device: GPUDevice;
   private readonly scene: TraceScene;
-  private readonly proxyError: number;
+  private readonly options: SceneBuffersOptions;
   private lights: GPUBuffer | undefined;
   private readonly mirrors: Readonly<Record<string, GpuMirror>>;
 
-  constructor(device: GPUDevice, options: TraceSceneOptions, build: BuildGeometry) {
+  constructor(device: GPUDevice, options: SceneBuffersOptions, build: BuildGeometry) {
     this.device = device;
-    this.proxyError = options.proxyError;
+    this.options = options;
     this.scene = new TraceScene(options, build);
     this.mirrors = {
       traceNodes: new GpuMirror(device, this.scene.nodes, 'gi.traceNodes'),
@@ -36,11 +41,12 @@ export class SceneBuffers {
    */
   update(graph: RenderGraph, source: TraceSource, exposureChange: number, isCut: boolean): void {
     const lights = source.lights();
+    const { proxyError, lodPixelError } = this.options;
     this.scene.update(source, isCut);
     const buffers = Object.entries(this.mirrors).map(([name, mirror]) => [name, mirror.sync()]);
     Object.assign(graph.shared, Object.fromEntries(buffers) as Bindings, {
       traceLights: this.uploadLights(packLights(lights)),
-      giFrame: { exposureChange, lightCount: lights.length, proxyError: this.proxyError },
+      giFrame: { exposureChange, lightCount: lights.length, proxyError, lodPixelError },
     } satisfies Bindings);
   }
 

@@ -1,10 +1,11 @@
-import { createGpu, Engine, Model, ModelInstance } from '#engine';
+import { createGpu, Engine, type Gpu, Model, ModelInstance } from '#engine';
 import { PLUGINS } from '../plugins/index.ts';
 import { createAutomation } from './automation.ts';
 import { enableShaderReload, openContent, shaderSources, START_SCENE } from './bundle.ts';
 import { readOptions, type AppOptions } from './options.ts';
 import { play } from './play.ts';
 import { titleOf } from './sceneTitle.ts';
+import { TEXTS } from './ui/game/texts.ts';
 import { LoadingScreen } from './ui/loadingScreen.ts';
 
 const PROGRESS_MS = 100;
@@ -18,7 +19,7 @@ async function start(options: AppOptions): Promise<void> {
   const content = openContent(options.models);
   document.title = loading.title = titleOf(content, options.scene);
   loading.show('正在唤醒显卡', 0);
-  const gpu = await createGpu();
+  const gpu = await openGpu();
   void gpu.lost.then(fail);
   const assetUrl = `${import.meta.env.BASE_URL}assets/`;
   const { quality: tier, seed } = options;
@@ -34,6 +35,17 @@ async function start(options: AppOptions): Promise<void> {
     await play(engine, content, canvas, options, fail);
   }
   loading.finish();
+}
+
+/** 打不开时告诉人该怎么办，原因附在后面。 */
+async function openGpu(): Promise<Gpu> {
+  const { browser, gpu } = TEXTS.loading;
+  if (!('gpu' in navigator)) throw new Error(browser);
+  try {
+    return await createGpu();
+  } catch (error) {
+    throw new Error(`${gpu}（${error instanceof Error ? error.message : String(error)}）`, { cause: error });
+  }
 }
 
 /** 场景加载期间，按就绪的模型数更新进度。 */

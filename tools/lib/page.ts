@@ -1,6 +1,6 @@
-import { tmpdir } from 'node:os';
+import os from 'node:os';
 import path from 'node:path';
-import { chromium, type Page } from 'playwright-core';
+import { chromium, type BrowserContext, type Page } from 'playwright-core';
 import { createServer, preview } from 'vite';
 import type { Automation } from '../../src/app/automation.ts';
 import { shouldYieldGpu, withGpuLock, type GpuJob } from './gpuLock.ts';
@@ -8,7 +8,7 @@ import { ROOT } from './paths.ts';
 
 const START_TIMEOUT_MS = 60_000;
 /** 各工作树共用。Chrome 把编好的管线存在里面，第一张图从六七秒降到一秒内；只有拿着显卡锁的能用。 */
-const PROFILE_DIRECTORY = path.join(tmpdir(), 'chiefgame-chrome');
+const PROFILE_DIRECTORY = path.join(os.tmpdir(), 'chiefgame-chrome');
 
 export interface BrowserOptions {
   readonly job?: GpuJob;
@@ -79,6 +79,10 @@ export function withBrowserPage<T>(
     });
     try {
       const page = await browser.newPage();
+      // 换网址会换进程，每次都要重设；设到一半页面关了就算了
+      page.on('framenavigated', (frame) => {
+        if (frame === page.mainFrame()) raisePriority(browser).catch(() => undefined);
+      });
       page.on('console', (message) => {
         if (message.type() === 'error') console.error(`[页面] ${message.text()}`);
       });
@@ -88,6 +92,24 @@ export function withBrowserPage<T>(
       await server.close();
     }
   }, job);
+}
+
+/**
+ * 让浏览器的几个进程先用处理器。同一台机器上常有别的会话在跑测试和软件渲染，
+ * 不这样主线程的毫秒数会翻几倍，占着显卡的时间也跟着变长。
+ */
+async function raisePriority(context: BrowserContext): Promise<void> {
+  const session = await context.browser()?.newBrowserCDPSession();
+  if (!session) return;
+  const { processInfo } = await session.send('SystemInfo.getProcessInfo');
+  for (const { id } of processInfo) {
+    try {
+      os.setPriority(id, os.constants.priority.PRIORITY_ABOVE_NORMAL);
+    } catch {
+      // 刚好退出了的进程
+    }
+  }
+  await session.detach();
 }
 
 export interface SiteServer {
