@@ -42,14 +42,16 @@ export const CreatureExhibit = defineComponent(
     meters,
     /** 歇着的时候离展台这么远就回到出场的样子重来，米。钻进管子出不来的写小一点。 */
     leash: z.number().positive().default(10),
-    /** 这个动作和清单里的机位不一样的地方：盯着多高，近几倍；at 是不跟着它走，一直盯着展台坐标里的这一点。 */
+    /** 这个动作和清单里的机位不一样的地方：盯着多高，近几倍，再绕过去、抬高多少度；at 是不跟着它走，一直盯着展台坐标里的这一点。 */
     view: z
       .strictObject({
         height: z.number().optional(),
         zoom: z.number().positive().default(1),
+        yaw: z.number().default(0),
+        pitch: z.number().default(0),
         at: z.tuple([z.number(), z.number(), z.number()]).optional(),
       })
-      .optional(),
+      .prefault({}),
   }),
 );
 
@@ -81,9 +83,10 @@ export const Vault = defineComponent(
 
 /**
  * 和 Slot 放在同一个实体上：待在那儿能挪多远，米。
- * 挂灯的梁写往一边能挪多远，沿实体的 X；管口写往里能钻多深，要装得下整条过路管。
+ * 挂灯的梁写往一边能挪多远，沿实体的 X；管口写往里能钻多深，要装得下整条过路管；
+ * 写 0 是背后没地方藏，过路管不用它。
  */
-export const SlotRail = defineComponent('SlotRail', z.strictObject({ travel: z.number().positive() }));
+export const SlotRail = defineComponent('SlotRail', z.strictObject({ travel: z.number().min(0) }));
 
 /** 怪物眼里的猎手。玩家和占位靶子都挂它，脚底在实体原点。 */
 export const Hunter = defineComponent(
