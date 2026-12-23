@@ -5,6 +5,7 @@
 // 需要 define DIVISOR。
 #include "engine/shaders/gbuffer.wgsl"
 #include "engine/shaders/color.wgsl"
+#include "plugins/lighting-gi/shaders/common/guard.wgsl"
 #include "plugins/lighting-gi/shaders/common/tile.wgsl"
 #include "plugins/lighting-gi/shaders/probes/sample.wgsl"
 #include "plugins/lighting-gi/shaders/reflections/lobe.wgsl"
@@ -26,7 +27,10 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   }
   let point = loadShadingPoint(pixel);
   let roughness = reflectionRoughness(point);
-  textureStore(output, pixel, gatherRays(point, max(roughness * roughness, NARROWEST_SHARED_ALPHA)));
+  let gathered = gatherRays(point, max(roughness * roughness, NARROWEST_SHARED_ALPHA));
+  // 法线、位置坏了的像素这一帧不反光，坏值不能进历史
+  let isSound = isFiniteColor(gathered.rgb) && isFiniteNumber(gathered.a);
+  textureStore(output, pixel, select(vec4f(0.0), gathered, isSound));
 }
 
 fn gatherRays(point: ShadingPoint, alpha: f32) -> vec4f {

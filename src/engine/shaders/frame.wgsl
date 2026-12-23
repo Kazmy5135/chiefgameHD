@@ -35,6 +35,8 @@ struct Frame {
   jitter: vec2f,
   // 这一帧的曝光是上一帧的几倍；上一帧存下的、乘过曝光的颜色要先乘它。刚切过镜头时是 1
   exposureChange: f32,
+  // 镜头跟着的人：在哪、看得见他要多粗的一条道，米。w 是 0 就是没跟着谁
+  focus: vec4f,
 }
 
 @group(0) @binding(0) var<uniform> frame: Frame;

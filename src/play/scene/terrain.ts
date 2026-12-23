@@ -20,6 +20,8 @@ const STEP_HEIGHT = 0.65;
 const PROBES = [0.45, 1, 1.5];
 /** 屋檐盒子的上沿当屋顶，这么厚。 */
 const ROOF_THICKNESS = 0.3;
+/** 平着看两边都不到这么宽的是柱子：镜头不为它拉近，画面里把它透掉。 */
+const POST_WIDTH = 1.25;
 
 /** 一个不动的盒子。 */
 interface Obstacle {
@@ -29,6 +31,7 @@ interface Obstacle {
   readonly inverse: Float32Array;
   readonly center: ReadonlyVec3;
   readonly reach: number;
+  readonly isPost: boolean;
 }
 
 export interface Footprint {
@@ -98,9 +101,10 @@ export class Terrain {
     return Math.hypot(x - feet[0], z - feet[2]) > 1e-3;
   }
 
-  /** 从 from 看向 to，走到几成会碰到墙或屋顶；一路没有就是 1。margin 是离开多远。 */
+  /** 从 from 看向 to，走到几成会碰到墙或屋顶；一路没有就是 1。margin 是离开多远。柱子不算。 */
   clearShare(from: ReadonlyVec3, to: ReadonlyVec3, margin: number): number {
-    const share = (all: readonly Obstacle[]): number[] => all.map((one) => entry(one, from, to, margin));
+    const share = (all: readonly Obstacle[]): number[] =>
+      all.map((one) => (one.isPost ? 1 : entry(one, from, to, margin)));
     return Math.min(1, ...share(this.solids), ...share(this.roofs));
   }
 
@@ -120,6 +124,7 @@ function obstacle(entity: Entity, size: ReadonlyVec3, world: Float32Array): Obst
     inverse: mat4.inverse(world) as Float32Array,
     center: [world[12], world[13], world[14]],
     reach: Math.hypot(...size) / 2,
+    isPost: Math.max(size[0], size[2]) < POST_WIDTH,
   };
 }
 

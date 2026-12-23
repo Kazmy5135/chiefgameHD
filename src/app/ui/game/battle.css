@@ -13,19 +13,21 @@
   position: absolute;
 }
 
-/* 上沿压暗一条，亮云底下的字才看得清 */
+/* 上沿、左下和下沿中间压暗，亮云亮水上的字才看得清 */
 .battle::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
-  height: 9rem;
+  inset: 0;
   background:
     radial-gradient(ellipse 34rem 9rem at 0 0, rgb(10 8 6 / 62%), transparent),
     radial-gradient(ellipse 26rem 9rem at 100% 0, rgb(10 8 6 / 62%), transparent),
-    linear-gradient(rgb(10 8 6 / 50%), transparent);
+    linear-gradient(rgb(10 8 6 / 50%), transparent 9rem),
+    radial-gradient(ellipse 34rem 9rem at 0 100%, rgb(10 8 6 / 70%), transparent),
+    radial-gradient(ellipse 38rem 9rem at 50% 100%, rgb(10 8 6 / 55%), transparent);
 }
 
-.battle.frozen > :is(.crosshair, .prompt, .tip, .gauge, .hurt) {
+.battle.frozen > :is(.crosshair, .prompt, .tip, .gauge, .hurt),
+.battle.fallen > :is(.crosshair, .prompt, .tip, .hurt) {
   visibility: hidden;
 }
 
@@ -418,7 +420,7 @@
 }
 
 .health.resting {
-  opacity: 0.45;
+  opacity: 0.7;
 }
 
 .health output {
@@ -641,18 +643,21 @@
     0 0 0 3px #6a5530;
 }
 
+/* 平时打不动：血是暗的，箍着一道道铁 */
 .strap .blood {
-  background: linear-gradient(#5f5348, #453a31 50%, #2b231d);
+  background:
+    repeating-linear-gradient(90deg, #4d453d 0 0.35rem, #17110d 0.35rem 0.45rem, transparent 0.45rem 3.05rem),
+    linear-gradient(#803527, #5a2018 50%, #35110c);
   transform: scaleX(var(--health, 1));
 }
 
-/* 冠软了：铁色的条露出肉来 */
+/* 冠软了：铁箍没了，露出肉来 */
 .boss.soft .strap .blood {
   background: linear-gradient(#cc6a4c, #a33d28 50%, #6d2015);
 }
 
 .boss.soft .heading span {
-  color: #f0916e;
+  color: #ffab8a;
   font-size: 1.45rem;
   font-weight: 700;
 }

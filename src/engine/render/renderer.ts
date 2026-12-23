@@ -112,7 +112,7 @@ export class Renderer {
       groups: new PassGroups(device, this.uniforms),
     };
     this.frames = new FrameUniforms(device, shaders, pipelines, this.uniforms);
-    this.scene = new SceneRenderer(device, this.quality.shadowSamples);
+    this.scene = new SceneRenderer(device, pipelines, this.quality.shadowSamples);
     this.neutral = new NeutralInputs(device);
     this.sky = new CloudSky(device, this.quality.skyMapSize);
     this.sunShadows = new SunShadows(device, this.quality.sunShadowSize);
@@ -161,7 +161,12 @@ export class Renderer {
 
   /** 新材质的管线都在后台编好再返回，第一次出现就能直接画。 */
   prepareMaterial(material: Material): Promise<unknown> {
-    return this.scene.prepareMaterial(material, this.services.pipelines);
+    return this.scene.prepareMaterial(material);
+  }
+
+  /** 挡在人前面的东西要透掉时用的管线，在后台慢慢编好。 */
+  prepareSeeThrough(): Promise<void> {
+    return this.scene.prepareSeeThrough();
   }
 
   /** 各功能平时不登记的 pass，头一回也把管线编好。 */
@@ -279,13 +284,19 @@ export class Renderer {
     height: number,
   ): FrameState {
     // EV100 的定义：亮度 1.2 × 2^EV 对应中间调上限
-    const exposure = 1 / (1.2 * 2 ** (weather.state.exposure - exposureOffset));
+    const offset = Number.isFinite(exposureOffset) ? exposureOffset : 0;
+    const stops = Math.min(DARKEST_STOPS, Math.max(BRIGHTEST_STOPS, weather.state.exposure - offset));
+    const exposure = 1 / (1.2 * 2 ** stops);
     const exposureChange = this.previousExposure === undefined ? 1 : exposure / this.previousExposure;
     this.previousExposure = exposure;
     const { frameIndex } = this;
     return { width, height, time, dt, exposure, exposureChange, frameIndex, weather: weather.state, levels };
   }
 }
+
+/** 不管内容和镜头给什么，EV100 都在这个范围里；越小画面越亮。 */
+const BRIGHTEST_STOPS = -6;
+const DARKEST_STOPS = 16;
 
 /** 自动降分辨率时才用到，提前编好，切换那一帧才不顿。 */
 function rehearseResample(graph: RenderGraph): Promise<void> {

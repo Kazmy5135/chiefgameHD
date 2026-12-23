@@ -38,6 +38,7 @@ async function start(options: AppOptions): Promise<void> {
     await play(engine, content, canvas, options, game, fail);
   }
   loading.finish();
+  if (game) void engine.renderer.prepareSeeThrough();
 }
 
 /** 打不开时告诉人该怎么办，原因附在后面。 */

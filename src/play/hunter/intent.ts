@@ -12,6 +12,9 @@ export interface HunterIntent {
   isUseHeld: boolean;
 }
 
+/** 往下、往上最多看多少，弧度。再往上抬，人就掉出画面底下了。 */
+export const PITCH_RANGE = [-1.05, 0.75] as const;
+
 export type Press = 'attack' | 'hook' | 'roll' | 'use';
 
 /** 早按这么久也算数，秒：上一招没完就按下一招，不会丢。 */

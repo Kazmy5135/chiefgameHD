@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { hunterImpact, plungeSpeed } from '../../src/plugins/water-rain/water/splashSystem.ts';
+import {
+  affordable,
+  hunterImpact,
+  plungeSpeed,
+  type WaterImpact,
+} from '../../src/plugins/water-rain/water/splashSystem.ts';
 
 describe('扎进水里', () => {
   it('从水面上快速扎下去才溅，水位涨了照涨了的算', () => {
@@ -13,6 +18,17 @@ describe('扎进水里', () => {
     expect(plungeSpeed(-0.1, -0.5, 0, 0.05)).toBe(0);
     expect(plungeSpeed(undefined, -0.5, 0, 0.05)).toBe(0);
     expect(plungeSpeed(10, -10, 0, 0.05)).toBe(0);
+  });
+});
+
+describe('水花的份额', () => {
+  const impact = (effort: number): WaterImpact => ({ position: [0, 0, 0], effort, amount: 1 });
+
+  it('不够分时先给力气大的，塞不下的不溅', () => {
+    expect(
+      affordable([impact(0.3), impact(5), impact(1), impact(4)], 1.5).map(({ effort }) => effort),
+    ).toEqual([5, 4, 0.3]);
+    expect(affordable([impact(5)], 0)).toEqual([]);
   });
 });
 
