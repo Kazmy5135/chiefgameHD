@@ -2,8 +2,6 @@ import type { Weather } from '#engine';
 import type { SkyState } from '#game';
 
 const STEP = 0.1;
-/** 雨前几秒开始预警，和怪物、声音、画面里的一样。 */
-const WARNING = 5;
 
 /** 天：离下雨、离雨停还有几秒。天气是时间的函数，一轮的雨从哪到哪先找出来。 */
 export class Sky implements SkyState {
@@ -15,12 +13,14 @@ export class Sky implements SkyState {
   /** 雨停了几秒；正在下是 0。 */
   sinceRain = Infinity;
   private readonly weather: Weather;
+  private readonly warning: number;
   private readonly onset: number;
   private readonly end: number;
 
-  /** threshold 是雨多大才算下起来、开始烫人。 */
-  constructor(weather: Weather, threshold: number) {
+  /** threshold 是雨多大才算下起来、开始烫人；warning 是雨前几秒开始提醒。 */
+  constructor(weather: Weather, { threshold, warning }: { threshold: number; warning: number }) {
     this.weather = weather;
+    this.warning = warning;
     const { period } = weather;
     const falling = (phase: number): boolean => weather.sample((phase + period) % period).rain >= threshold;
     const phases = Array.from({ length: Math.round(period / STEP) }, (_, i) => i * STEP);
@@ -42,7 +42,7 @@ export class Sky implements SkyState {
     if (clearIn <= rainIn && clearIn > 0) {
       Object.assign(this, { stage: 'rain', rainIn: 0, clearIn, duration: wet, sinceRain: 0 });
     } else {
-      const stage = rainIn <= WARNING ? 'warning' : 'clear';
+      const stage = rainIn <= this.warning ? 'warning' : 'clear';
       const duration = period - wet;
       Object.assign(this, { stage, rainIn, clearIn: 0, duration, sinceRain: duration - rainIn });
     }

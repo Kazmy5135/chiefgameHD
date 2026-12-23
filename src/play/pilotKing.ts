@@ -1,4 +1,5 @@
 import { chestOf } from './combat/aim.ts';
+import { PITCH_RANGE } from './hunter/intent.ts';
 import { clamp, distance, nearestTo, planar, type ReadonlyVec3, turnBetween, yawTo } from './math.ts';
 import type { Pilot } from './pilot.ts';
 import type { PlaySession } from './session.ts';
@@ -11,8 +12,10 @@ const REACH = 1.7;
 const ARENA = 18;
 /** 它起手以后过这么久滚开，秒。 */
 const DODGE_AT = 0.75;
-/** 离下雨还剩这么多秒开始绕。 */
-const WIND_BEFORE_RAIN = 14;
+/** 离下雨还剩这么多秒开始绕：早一点摔下来，它也会等着淋。 */
+const WIND_BEFORE_RAIN = 20;
+/** 雨里绕，至少还要下这么久，不然拽下来已经淋不软。 */
+const RAIN_WORTH = 14;
 /** 等它出招时站在它跟前多远。 */
 const STANDOFF = 5;
 
@@ -64,12 +67,16 @@ export class PilotKing {
   /** 先钩住，再走到最近的锚点边按住 E。 */
   private haul(boss: Foe, dt: number): void {
     const { controls, state } = this.session;
-    const { hook } = state.hunter;
+    const { hook, isSheltered } = state.hunter;
+    if (state.sky.stage === 'rain' && state.sky.clearIn < RAIN_WORTH) {
+      if (!isSheltered) this.pilot.takeShelter(dt);
+      return;
+    }
     if (hook.phase === 'latched') {
       const [x, , z] = nearestTo(this.session.anchors, this.position);
       // 晴天拽下来它淋不软，又爬回去；掐着快下雨再绕
       if (state.prompt?.verb === 'wind') controls.intent.isUseHeld = state.sky.rainIn < WIND_BEFORE_RAIN;
-      else this.pilot.goTo(x, z, dt);
+      else if (!this.leaveHut(dt)) this.pilot.goTo(x, z, dt);
       return;
     }
     if (hook.phase !== 'idle' || hook.cooldown > 0) return this.stand(boss, 9, dt);
@@ -79,6 +86,15 @@ export class PilotKing {
     this.aim(limb.position, dt);
     if (hook.canReach) controls.press('hook');
     else if (planar(limb.position, this.position) > 3) controls.intent.forward = 1;
+  }
+
+  /** 棚子朝锚点那面是墙，得先绕出棚口。 */
+  private leaveHut(dt: number): boolean {
+    const [door, out] = this.session.level.routes.hut_out;
+    const [x, y, z] = this.position;
+    if (y < 0.3 || z > out[1] || x > door[0] + 1) return false;
+    const [goalX, goalZ] = x < door[0] - 0.7 ? door : out;
+    return !this.pilot.goTo(goalX, goalZ, dt);
   }
 
   /** 没软就在它跟前等着，下雨先躲；软了就钻到它撑起来的底下打。 */
@@ -114,7 +130,7 @@ export class PilotKing {
     const { intent } = this.session.controls;
     const chest = chestOf(this.session);
     intent.yaw += clamp(turnBetween(intent.yaw, yawTo(this.position, goal)), -9 * dt, 9 * dt);
-    intent.pitch = Math.atan2(goal[1] - chest[1], planar(goal, chest));
+    intent.pitch = clamp(Math.atan2(goal[1] - chest[1], planar(goal, chest)), ...PITCH_RANGE);
   }
 
   /** 垂到够得着的高度、离人最近的一处。 */

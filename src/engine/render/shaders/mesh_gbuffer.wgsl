@@ -2,10 +2,14 @@
 // check: SURFACE_MODEL=engine/render/materials/shaders/standard.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=true
 // check: SURFACE_MODEL=engine/render/materials/shaders/standard.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=false
 // check: SURFACE_MODEL=plugins/materials/shaders/foliage.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=false DISPLACED=true
+// check: SURFACE_MODEL=engine/render/materials/shaders/standard.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=false SEE_THROUGH=true
 #include "engine/render/shaders/mesh_vertex.wgsl"
 #include "engine/shaders/octahedral.wgsl"
 #include SURFACE_MODEL
 #include SURFACE_WEATHER
+#if SEE_THROUGH
+#include "engine/render/shaders/see_through.wgsl"
+#endif
 
 struct GBufferOutput {
   @location(0) albedo: vec4f,
@@ -22,6 +26,11 @@ fn vertexMain(vertex: MeshAttributes) -> MeshVarying {
 
 @fragment
 fn fragmentMain(in: MeshVarying, @builtin(front_facing) isFront: bool) -> GBufferOutput {
+#if SEE_THROUGH
+  if (isSeenThrough(in.worldPosition, in.position.xy)) {
+    discard;
+  }
+#endif
   let input = surfaceInput(in, isFront);
   let dry = evaluateSurface(input);
   let surface = applyWeather(dry, input);

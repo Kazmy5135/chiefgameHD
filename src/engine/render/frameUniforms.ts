@@ -69,6 +69,7 @@ export class FrameUniforms {
       lowestGround: state.levels.lowestGround,
       jitter: [jitterX, jitterY],
       exposureChange: state.exposureChange,
+      focus: camera.focus ? [...camera.focus.position, camera.focus.radius] : [0, 0, 0, 0],
     });
     const frameGroup = this.groupFor(this.arena.push(data.bytes));
     const { position, reach } = camera;

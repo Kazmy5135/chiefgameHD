@@ -63,6 +63,8 @@ export const creatureSchema = z.strictObject({
   feelers: z.array(z.strictObject({ bone: z.string(), radius: z.number().min(0) })).default([]),
   /** 高低差过了这么多的台沿不迈过去：人在另一层就跳，在同一层就贴着边走，米；不写自己爬。腿短的小怪要写。 */
   ledge: z.number().positive().optional(),
+  /** 打斗时每个固定步都走：甩触手的招式几步并一步会慢半拍，判定过了尖子才到。 */
+  everyStep: z.boolean().default(false),
   move: moverSchema,
   gait: gaitSchema.optional(),
   sway: swaySchema.optional(),

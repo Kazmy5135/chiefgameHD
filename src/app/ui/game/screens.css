@@ -255,6 +255,7 @@
 
 .page table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
 }
 
@@ -281,6 +282,10 @@
   color: #59422a;
   font-size: 1.05rem;
   font-weight: 400;
+}
+
+.page thead th:first-child {
+  width: 43%;
 }
 
 .page tbody td {

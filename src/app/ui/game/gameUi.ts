@@ -76,16 +76,26 @@ export class GameScreens implements GameUi {
   /** 倒下盖上，爬起来揭开。扛着的会在倒下的同一刻掉在原地。 */
   private followFall(events: readonly GameEvent[]): void {
     for (const { type } of events) {
-      if (type === 'down') this.down.open(events.some((event) => event.type === 'dropped'));
-      if (type === 'respawned' || type === 'restarted') this.down.close();
+      if (type === 'down') this.fall(events.some((event) => event.type === 'dropped'));
+      if (type === 'respawned' || type === 'restarted') this.getUp();
     }
+  }
+
+  private fall(hasDropped: boolean): void {
+    this.down.open(hasDropped);
+    this.battle.root.classList.add('fallen');
+  }
+
+  private getUp(): void {
+    this.down.close();
+    this.battle.root.classList.remove('fallen');
   }
 
   private show(state: GameState): void {
     const { mode, settlement } = state;
     this.mode = mode;
     if (mode !== 'playing') this.grip.letGo();
-    if (mode === 'title' || mode === 'settled') this.down.close();
+    if (mode === 'title' || mode === 'settled') this.getUp();
     if (mode === 'paused') this.pause.reset();
     if (settlement) this.ledger.fill(settlement);
     this.battle.root.hidden = mode === 'title' || mode === 'settled';

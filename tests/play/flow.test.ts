@@ -58,4 +58,37 @@ describe('一局的头和尾', () => {
     expect(play.run(1, () => play.state.mode === 'settled')).toBe(true);
     expect(play.state.settlement).toMatchObject({ outcome: 'collapsed', total: 0 });
   });
+
+  it('主触腕刚割下来写「扛起」，扛过再放下才写「掉了」', () => {
+    const play = empty();
+    play.start();
+    play.teleport(3.2, -3);
+    play.session['parts']!.cargo.gain('king_arm', play.state.hunter.position);
+    play.run(0.2);
+    expect(play.state.objective).toBe('lift_arm');
+    expect(play.state.waypoint).toBeDefined();
+    play.controls.press('use');
+    expect(play.run(2, () => play.state.objective === 'carry_home')).toBe(true);
+    play.run(1.8);
+    play.session['parts']!.cargo.putDown();
+    play.run(0.2);
+    expect(play.state.objective).toBe('pick_up');
+  });
+
+  it('绕缆时指着离人最近的铁座，站在中间不来回跳', () => {
+    const play = new PlayBench();
+    play.start();
+    const { boss } = play.session['parts']!;
+    Object.defineProperty(boss, 'current', { value: 'drag' });
+    const [east, west] = boss.anchors.map(({ position }) => position);
+    const pointedFrom = (x: number, z: number): unknown => {
+      play.teleport(x, z);
+      play.run(0.05);
+      expect(play.state.objective).toBe('drag_king');
+      return play.state.waypoint;
+    };
+    expect(pointedFrom(west[0] + 3, west[2])).toEqual(west);
+    expect(pointedFrom((east[0] + west[0]) / 2 + 0.5, west[2])).toEqual(west);
+    expect(pointedFrom(east[0] - 3, east[2])).toEqual(east);
+  });
 });

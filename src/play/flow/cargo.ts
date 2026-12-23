@@ -11,6 +11,8 @@ const SPOIL_REPORT = 0.1;
 export class Meat implements Good {
   readonly kind: string;
   soaked = 0;
+  /** 扛起来过；没扛过的躺在地上不算掉了。 */
+  wasLifted = false;
   private readonly config: GoodsConfig;
 
   constructor(kind: string, config: GoodsConfig) {
@@ -90,6 +92,7 @@ export class Cargo {
     this.dropped.splice(this.dropped.indexOf(item), 1);
     this.run.despawn(item.entity);
     this.carried = item.meat;
+    item.meat.wasLifted = true;
     this.shoulder(item.meat.kind);
     this.reported = item.meat.quality;
     this.run.emit({ type: 'lifted', good: item.meat.snapshot(), position: [...item.position] });

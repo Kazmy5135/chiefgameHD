@@ -32,6 +32,36 @@ fn scatteredLight(position: vec3f, viewDirection: vec3f, lampShare: f32) -> vec3
   return ambient + direct * lampShare * frame.exposure;
 }
 
+/** 贴着灯的水也只亮到这么多，不会烧成一条白带。 */
+fn softened(light: vec3f) -> vec3f {
+  const LIMIT = 1.2;
+  return light / (1.0 + max(light.r, max(light.g, light.b)) / LIMIT);
+}
+
+/** 一股透明的水从四周收到的光。 */
+struct WaterGlints {
+  /** 边缘映着的天光。 */
+  ambient: vec3f,
+  /** 灯在水面上的高光有多亮，和偏在哪一侧：-1 是左边沿，1 是右边沿。 */
+  lamp: vec3f,
+  side: f32,
+}
+
+fn waterGlints(position: vec3f, right: vec3f) -> WaterGlints {
+  let up = vec3f(0.0, 1.0, 0.0);
+  let ambient = (sampleIrradiance(position, up) + sampleIrradiance(position, -up)) * 0.5;
+  var lamp = frame.sunIlluminance * sunShadowAt(position, 0.5) / PI;
+  var side = dot(frame.sunDirection, right) * lamp.g;
+  var cursor = beginLights(clusterAt(position));
+  while (nextLight(&cursor)) {
+    let arriving = shadowedLight(lights[cursor.light], position, DROP_CLOUD, 0.5);
+    let bright = arriving.irradiance / PI;
+    lamp += bright;
+    side += dot(arriving.direction, right) * bright.g;
+  }
+  return WaterGlints(ambient, softened(lamp * frame.exposure), side / max(lamp.g, 1e-4));
+}
+
 /**
  * 方片整片一个亮度时用：一个三角形的 flat 值取自它的头一个顶点，四个角的三角带只用到前两个，
  * 后两个不必算。

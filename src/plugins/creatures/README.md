@@ -237,7 +237,7 @@ startEncounter(world, 'encounters/scald_eaves'); // 场上的怪全拿走，照�
 - `pacing`（`behavior/pacing.ts`）：`strikers` 同时最多几只对一个人出手，`rest` 两招之间至少歇几秒；`weak` 是残血时换用的一套，`scalded` 是他淋着雨时的；`reserved` 这几块地方小怪不动手，留给 Boss。
 - `scaldFactor`：沸雨烫怪的伤害乘几，和玩法给人的伤害倍率写成一样。
 - `attention`：离人这么远以外的怪动得慢几拍，省主线程，米。
-- 一局里的怪平常每两个固定步走一次（每秒三十次），一次顶两步的时间，画面在两次之间插值；没事干又离人远的更稀，见 `simulation.ts` 的 `CALM_PACES`。没有 `Encounter` 的场合（展台、截图、测试）每步都走。
+- 一局里的怪平常每两个固定步走一次（每秒三十次），一次顶两步的时间，画面在两次之间插值；没事干又离人远的更稀，见 `simulation.ts` 的 `CALM_PACES`。没有 `Encounter` 的场合（展台、截图、测试）每步都走。总表写 `everyStep` 的（旧王）打斗时也每步都走：触手靠惯性甩，步长一大尖子就晚到，判定会落空。
 
 ### 桥拱
 

@@ -24,6 +24,10 @@ export class Wounds {
   heldBy: Foe | undefined;
   /** 最近打过来的怪，盯着看用。 */
   attacker: Foe | undefined;
+  /** 正看着过场，打不着也淋不着。 */
+  isSpared = false;
+  /** 雨烫平时的几成。 */
+  rainShare = 1;
   /** 泡在深水里几秒了；没泡是 undefined。 */
   drowning: number | undefined;
   private readonly run: Run;
@@ -43,7 +47,12 @@ export class Wounds {
 
   get isInvulnerable(): boolean {
     const { action } = this.run;
-    return this.grace > 0 || action.within(action.timing?.safe) || action.is('get_up', 'climb_out');
+    return (
+      this.isSpared ||
+      this.grace > 0 ||
+      action.within(action.timing?.safe) ||
+      action.is('get_up', 'climb_out')
+    );
   }
 
   update(sky: Sky, time: number, dt: number): void {
@@ -167,8 +176,9 @@ export class Wounds {
       !sky.isRaining && sky.sinceRain < rain.hotWater.seconds && body.isWading && !this.isSheltered;
     this.isScalded = isWet || isHotWater;
     this.wetFor = isWet ? this.wetFor + dt : 0;
-    if (isWet) this.owe('scald', (this.wetFor < 1 ? rain.first : rain.perSecond) * dt);
-    else if (isHotWater) this.owe('scald', rain.hotWater.perSecond * dt);
+    if (this.isSpared) return;
+    if (isWet) this.owe('scald', (this.wetFor < 1 ? rain.first : rain.perSecond) * this.rainShare * dt);
+    else if (isHotWater) this.owe('scald', rain.hotWater.perSecond * this.rainShare * dt);
     this.settleOwed(dt);
   }
 

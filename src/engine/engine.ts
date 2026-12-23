@@ -18,7 +18,7 @@ import { TextureCache } from './render/materials/textureCache.ts';
 import { MeshUploader } from './render/meshBuffers.ts';
 import { ENGINE_QUALITY, type QualityTier } from './render/quality.ts';
 import { Renderer, type FrameInput } from './render/renderer.ts';
-import { lookAt, perspective, type CameraState } from './render/view.ts';
+import { type CameraState, type Focus, lookAt, perspective } from './render/view.ts';
 import { SCENE_COMPONENTS } from './scene/components.ts';
 import { EntityFactory } from './scene/entityFactory.ts';
 import { levelsAt, type Levels, type LevelsConfig } from './scene/levels.ts';
@@ -48,6 +48,8 @@ export interface CameraPose {
   readonly target: readonly [number, number, number];
   readonly fovY: number;
   readonly exposureOffset: number;
+  /** 跟着谁：挡在他和镜头中间的东西透掉。 */
+  readonly focus?: Focus;
 }
 
 /** 把各部分装起来，负责时间推进。 */
@@ -246,10 +248,11 @@ export class Engine {
   }
 
   private cameraState(): CameraState {
-    const { position, target, fovY } = this.camera;
+    const { position, target, fovY, focus } = this.camera;
     const { width, height } = this.options.canvas;
     return {
       position,
+      focus,
       view: lookAt(position, target),
       projection: perspective((fovY * Math.PI) / 180, width / height, NEAR_PLANE),
     };

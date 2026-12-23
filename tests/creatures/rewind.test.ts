@@ -32,3 +32,10 @@ it.each([
   expect(creature.pose.isSound).toBe(true);
   expect(complain).not.toHaveBeenCalled();
 });
+
+it('骨头被扯出去老远，还没变成无穷大，也算坏', () => {
+  const { pose } = new Stage().spawn('kettle_crab');
+  expect(pose.isSound).toBe(true);
+  pose.worldPosition[3][1] = 1e5;
+  expect(pose.isSound).toBe(false);
+});
