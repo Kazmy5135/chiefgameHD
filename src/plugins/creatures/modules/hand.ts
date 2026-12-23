@@ -7,6 +7,8 @@ import type { Contact } from './coil.ts';
 const STAGES = { peel: 0.28, droop: 0.26, reach: 0.42, press: 0.2 } as const;
 /** 离抓点多近算碰到，米；等不到就最多等几倍的时间。 */
 const TOUCH = 0.4;
+/** 荡过去最快多快，米/秒：隔得远就多花点时间，不会像甩鞭子一样扫过石头。 */
+const SWING_SPEED = 9;
 const PATIENCE = 2.5;
 /** 松开不抓了，多久收回到动作给的姿势。 */
 const LET_GO = 0.45;
@@ -35,6 +37,8 @@ export class Hand {
   private weight = 0;
   private readonly from: Vec3 = [0, 0, 0];
   private leaving: Hold | undefined;
+  /** 这一步要走多少秒。 */
+  private duration = 1;
 
   /** 正挂着多少分量，0–1。 */
   get strength(): number {
@@ -80,7 +84,7 @@ export class Hand {
     if (this.stage === 'held' || this.stage === 'free' || this.progress < 1) return;
     // 腕有惯性，手可能还没跟到；真碰到了才算贴上。
     const gap = this.hold && vec3.distance(at as Vec3, this.hold.position as Vec3);
-    if (this.stage === 'reach' && gap! > TOUCH && this.elapsed < STAGES.reach * PATIENCE) return;
+    if (this.stage === 'reach' && gap! > TOUCH && this.elapsed < this.duration * PATIENCE) return;
     if (this.stage === 'peel') this.enter(this.hold ? 'droop' : 'free');
     else if (this.stage === 'droop') {
       vec3.copy(at as Vec3, this.from);
@@ -125,13 +129,16 @@ export class Hand {
   }
 
   private get progress(): number {
-    return this.stage === 'held' || this.stage === 'free' ? 1 : saturate(this.elapsed / STAGES[this.stage]);
+    return this.stage === 'held' || this.stage === 'free' ? 1 : saturate(this.elapsed / this.duration);
   }
 
   private enter(stage: Stage): void {
     this.stage = stage;
     this.elapsed = 0;
     if (stage === 'peel') this.weight = 1;
+    if (stage === 'held' || stage === 'free') return;
+    const way = stage === 'reach' ? vec3.distance(this.from, this.hold!.position as Vec3) : 0;
+    this.duration = Math.max(STAGES[stage], way / SWING_SPEED);
   }
 }
 
