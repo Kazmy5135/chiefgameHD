@@ -25,7 +25,7 @@ import { Appendages } from './appendages.ts';
 import type { CreatureDefinition } from './definition.ts';
 import { FLAT_GROUND } from './ground.ts';
 import { type AuthoredMove, type MoveIntent, Mover } from './mover.ts';
-import { keepLevel, keepOut } from './obstacles.ts';
+import { keepLevel, keepOut, sidestep } from './obstacles.ts';
 import type { SlotBoard } from './slots.ts';
 import { isSheltered, RAIN_THRESHOLD, type Surroundings, type Target } from './surroundings.ts';
 
@@ -300,7 +300,6 @@ export class Creature implements Actor {
     };
   }
 
-  /** 动作目标加上各种叠加，再过弹簧。 */
   /** 身子挪一步，柱子、墙和太高的台沿挡得住它。 */
   private travel(
     intent: MoveIntent,
@@ -309,12 +308,13 @@ export class Creature implements Actor {
     dt: number,
   ): void {
     const { mover, girth } = this;
-    const { ledge } = this.definition.config;
+    const { ledge, feelers } = this.definition.config;
     const from = [...mover.position];
     const walking = mover.mode === 'walk';
     const footing = this.legs?.footing(mover, this.values, ground, dt);
     mover.update(intent, this.authoredMove(), { ground, footing }, dt);
     if (mover.mode !== 'walk') return;
+    sidestep(mover.position, feelers, { pose: this.pose, solids }, dt);
     keepOut(mover.position, girth, solids);
     if (!walking || ledge === undefined) return;
     if (!keepLevel({ from, position: mover.position, goal: focus?.position[1] }, { girth, ledge }, ground))
@@ -323,6 +323,7 @@ export class Creature implements Actor {
     for (const axis of [0, 2]) mover.velocity[axis] = (mover.position[axis] - from[axis]) / dt;
   }
 
+  /** 动作目标加上各种叠加，再过弹簧。 */
   private animate(focus: Target | undefined, dt: number): void {
     const { target } = this.player;
     const goal = this.appendages.redirect(target);
