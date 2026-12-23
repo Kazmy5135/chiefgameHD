@@ -45,6 +45,7 @@ class Place:
     near: float = 0.0            # 遮罩 A 至少这么多。肉：关节发红的地方填 1；填 -1 关掉自动标的（指甲贴着肉，但不该像牙根那样发褐）
     fastener: bool | None = None # 算不算铆钉、螺栓：根部周围会积锈。不填自动认；7 厘米半径以上的要名字带 rivet、bolt、rv
     near_y: float | None = None  # 石头：水线、泥线的世界高度
+    tone: float | None = None    # 按块随机的材质（木、石、iron_deck）：这块料的 B 直接用这个数，0–1；不填就抽随机数。想让深浅铺匀、相邻错开时用
     color: object = None         # 函数 (部件局部坐标的顶点 (n,3)) -> (n,4)，0–1：顶点色整个换成它，每次摆放各算一次。给只读顶点色的材质（水草）用
 
 
@@ -110,7 +111,10 @@ def build(asset, ss=2, spp=64, bake=True, crease=70.0):
     units, uidx, insts = [], {}, []
     for pl in asset.places:
         for n in nodes_of(parts, pl.part):
-            used.add(n); lo = parts[n]["lo"]; key = (lo[0], lo[1], pl.atlas, pl.variant)
+            used.add(n); lo = parts[n]["lo"]
+            if pl.tone is not None and not (0 <= pl.tone <= 1 and all(surface.per_piece(surface.material(p[0])) for p in lo[2])):
+                raise ValueError(f"部件 {n} 的 tone 只能是 0–1，而且只给按块随机的材质用（木、石、iron_deck）")
+            key = (lo[0], lo[1], pl.atlas, pl.variant)
             M = pl.M @ lo[3]; W = M if asset.skinned else asset.layout[pl.bone][0] @ M
             if key not in uidx:
                 uidx[key] = len(units)
@@ -242,10 +246,12 @@ def sample_mask(u, im):
     return c / n[:, None]
 
 
-def vertex_masks(u, X, seed):
+def vertex_masks(u, X, seed, tone=None):
     """顶点色。木石和铺地铁板的 B 是每块料一个随机数，石头的 A 是离水线多近，随摆放变，只存在这里。"""
     pl = u["place"]; k = surface.kind(u["mats"][0]); c = u["C"].copy()
-    if surface.per_piece(u["mats"][0]):
+    if tone is not None:
+        c[:, 2] = tone
+    elif surface.per_piece(u["mats"][0]):
         c[:, 2] = 0.9 * np.random.default_rng(seed).random(u["piece"].max() + 1)[u["piece"]]
     if k == "stone" and pl.near_y is not None:
         c[:, 3] = 1 - surface.ramp(0.05, 0.40, np.abs(xf.apply(X, u["P"])[:, 1] - pl.near_y))
@@ -333,7 +339,7 @@ def write_lod(asset, units, insts, lods, out, lod):
                 uv0 = uv0 * abs(np.linalg.det(M[:3, :3]) / np.linalg.det(u["M"][:3, :3])) ** (1 / 3)
             if surface.per_piece(u["mats"][0]):      # 每块料的花纹错开
                 uv0 = uv0 + np.random.default_rng(n_ + 7919).uniform(0, 7, (u["piece"].max() + 1, 2))[u["piece"][vs]]
-            a["C"].append(pl.color(xf.apply(L, u["P"][vs])) if pl.color else vertex_masks(u, M if asset.skinned else asset.layout[pl.bone][0] @ M, n_)[vs]); a["uv0"].append(uv0); a["uv"].append(u["uv"][vs]); a["F"].append((F[:, ::-1] if flip else F) + nv[k]); nv[k] += len(vs); tris += len(F)
+            a["C"].append(pl.color(xf.apply(L, u["P"][vs])) if pl.color else vertex_masks(u, M if asset.skinned else asset.layout[pl.bone][0] @ M, n_, pl.tone)[vs]); a["uv0"].append(uv0); a["uv"].append(u["uv"][vs]); a["F"].append((F[:, ::-1] if flip else F) + nv[k]); nv[k] += len(vs); tris += len(F)
         prims = []
         for k in keys:
             if not acc[k]["P"]:
