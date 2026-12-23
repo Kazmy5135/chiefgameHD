@@ -1,4 +1,4 @@
-import type { Bindings, ColorTarget, DepthTarget, FrameContext, RenderGraph } from '#engine';
+import type { Bindings, ColorTarget, DepthTarget, FrameContext, GraphTexture, RenderGraph } from '#engine';
 import type { RainProfile } from '../config/rainProfile.ts';
 import { DROPLET_DEFINES } from '../quality.ts';
 
@@ -70,18 +70,20 @@ export function drawDripSprites(
   });
 }
 
-/** 水帘、水珠和落地的水花。 */
+/** 水帘、水珠和落地的水花。background 是还没画它们的画面，水帘透过去看到的就是它。 */
 export function drawDrips(
   emitter: DripEmitter,
   graph: RenderGraph,
   frame: FrameContext,
   blend: GPUBlendState,
+  background: GraphTexture,
 ): void {
   const target = { color: { target: frame.targets.hdr }, depth: { target: frame.targets.depth }, blend };
   emitter.drawSprites(graph, {
     name: 'rain.streams',
     shader: 'rain/streams.wgsl',
     perSite: true,
+    bindings: { background },
     ...target,
   });
   emitter.drawSprites(graph, { name: 'rain.drips', shader: 'rain/drips.wgsl', ...target });
