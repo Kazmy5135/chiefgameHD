@@ -35,6 +35,9 @@ const NOTHING: InstanceList = {
   still: [],
 };
 
+/** 编完一种透掉的管线歇这么久再编下一种，毫秒。 */
+const CLEARING_PAUSE = 50;
+
 /** 一帧里所有视角加起来最多能画多少个实例。 */
 const MAX_VISIBLE = 1 << 18;
 
@@ -62,8 +65,12 @@ export class SceneRenderer implements SceneDrawer {
   private readonly uses = new Map<string, SceneUse>();
   /** 每帧每个物体都要，同一种材质只描述一次。 */
   private readonly pipelines = new WeakMap<Material, Partial<Record<ScenePass, RasterPipelineDesc>>>();
-  /** 挡在人前面时换上的管线。第一次挡住才在后台编，编好之前照常画。 */
-  private readonly seeThrough = new WeakMap<Material, { desc: RasterPipelineDesc; isReady: boolean }>();
+  /** 挡在人前面时换上的管线，编好了才放进来；之前照常画。 */
+  private readonly seeThrough = new WeakMap<Material, RasterPipelineDesc>();
+  private readonly uncleared = new Set<Material>();
+  private clearing: Promise<void> | undefined;
+  /** 标题出来以前不编，不占载入的时间。 */
+  private isPastTitle = false;
   /** 只写深度、材质又不起作用时，都用同一条管线。 */
   private readonly plainDepth: RasterPipelineDesc;
   private readonly drawGroups = new Map<GPUBindGroupLayout, GPUBindGroup>();
@@ -133,11 +140,19 @@ export class SceneRenderer implements SceneDrawer {
 
   /** 把新材质在各类 pass 里的管线先在后台编好。一帧都没画过时不知道有哪些 pass，直接返回。 */
   prepareMaterial(material: Material): Promise<unknown> {
+    if (this.isPastTitle) this.queueSeeThrough([material]);
     return Promise.all(
       [...this.uses.values()]
         .filter(({ isTransparent }) => isTransparent === isBlended(material))
         .map(({ pass, targets }) => this.cache.prepareRaster(this.pipelineFor(material, pass), targets)),
     );
+  }
+
+  /** 标题出来以后调：场上的材质挡住人时要换的管线先编好，之后来的怪和道具到了就排上。 */
+  async prepareSeeThrough(): Promise<void> {
+    this.isPastTitle = true;
+    this.queueSeeThrough(this.sorted.opaque.map(({ primitive }) => primitive.material));
+    await this.clearing;
   }
 
   draw(context: RasterContext, options: SceneDrawOptions): void {
@@ -162,7 +177,7 @@ export class SceneRenderer implements SceneDrawer {
       const range = this.cull(batch, options.view);
       if (range.count === 0) continue;
       const isBlocking = pass === 'gbuffer' && this.isBlocking(range, options.view);
-      const cleared = isBlocking ? this.clearedPipeline(material, targets) : undefined;
+      const cleared = isBlocking ? this.clearedPipeline(material) : undefined;
       const { groupLayouts } = setPipeline(cleared ?? this.pipelineFor(material, pass));
       state.setGroup(BindGroup.draw, this.drawGroup(groupLayouts[BindGroup.draw]));
       state.setVertices(0, skinned ? skinned.positions[skinned.current] : positions);
@@ -206,16 +221,32 @@ export class SceneRenderer implements SceneDrawer {
     return false;
   }
 
-  private clearedPipeline(material: Material, targets: TargetFormats): RasterPipelineDesc | undefined {
-    let known = this.seeThrough.get(material);
-    if (!known) {
-      const { shader, ...rest } = this.pipelineFor(material, 'gbuffer');
-      const defines = { ...shader.defines, SEE_THROUGH: true };
-      const started = { desc: { ...rest, shader: { ...shader, defines } }, isReady: false };
-      void this.cache.prepareRaster(started.desc, targets).then(() => (started.isReady = true));
-      this.seeThrough.set(material, (known = started));
+  /** 编好了才有；没编好就排上，这一帧照常画。 */
+  private clearedPipeline(material: Material): RasterPipelineDesc | undefined {
+    const ready = this.seeThrough.get(material);
+    if (!ready) this.queueSeeThrough([material]);
+    return ready;
+  }
+
+  /** 在后台一种一种编：生成一个着色器模块要二十毫秒，几种挤在一帧会顿。 */
+  private queueSeeThrough(materials: Iterable<Material>): void {
+    for (const material of materials) {
+      if (!isBlended(material) && !this.seeThrough.has(material)) this.uncleared.add(material);
     }
-    return known.isReady ? known.desc : undefined;
+    this.clearing ??= this.buildQueued().finally(() => (this.clearing = undefined));
+  }
+
+  private async buildQueued(): Promise<void> {
+    const use = [...this.uses.values()].find(({ pass }) => pass === 'gbuffer');
+    if (!use) return;
+    for (const material of this.uncleared) {
+      const { shader, ...rest } = this.pipelineFor(material, 'gbuffer');
+      const desc = { ...rest, shader: { ...shader, defines: { ...shader.defines, SEE_THROUGH: true } } };
+      await this.cache.prepareRaster(desc, use.targets);
+      this.seeThrough.set(material, desc);
+      this.uncleared.delete(material);
+      await new Promise((done) => setTimeout(done, CLEARING_PAUSE));
+    }
   }
 
   private pipelineFor(material: Material, pass: ScenePass): RasterPipelineDesc {
