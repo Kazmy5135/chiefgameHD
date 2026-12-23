@@ -45,11 +45,14 @@ export const emissionSchema = z.strictObject({
   gust: z
     .strictObject({ amount: z.number().min(0).max(1), period: z.number().positive() })
     .default({ amount: 0, period: 1 }),
-  /** 发射量跟着天气走：influence 为 1 完全由它决定，0 不受影响；天气值不超过 threshold 时当作 0。 */
+  /**
+   * 发射量跟着天气走：influence 为 1 完全由它决定，0 不受影响，-1 反过来，满了就不喷（湿了扬不起灰）；
+   * 天气值不超过 threshold 时当作 0。
+   */
   weather: z
     .strictObject({
       channel: z.enum(['steam', 'rain', 'wetness']),
-      influence: z.number().min(0).max(1),
+      influence: z.number().min(-1).max(1),
       threshold: z.number().min(0).max(0.99).default(0),
     })
     .optional(),

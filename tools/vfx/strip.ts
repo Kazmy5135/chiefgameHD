@@ -15,6 +15,8 @@ import { ROOT } from '../lib/paths.ts';
 import { createSoftwareEngine } from '../software/engine.ts';
 
 const FRAMES_PER_SECOND = 30;
+/** 跳过的那段不拍，走得粗一点。 */
+const SKIPPED_PER_SECOND = 15;
 
 const { values } = parseArgs({
   options: {
@@ -53,10 +55,10 @@ const { engine, readImage } = await createSoftwareEngine({
   height,
 });
 const { name, follow } = values.creature ? await stageCreature(values.creature) : await stageShot();
-for (let i = 0; i < Number(values.skip) * FRAMES_PER_SECOND; i++) step();
+for (let i = 0; i < Number(values.skip) * SKIPPED_PER_SECOND; i++) step(SKIPPED_PER_SECOND);
 const images: Buffer[] = [];
 for (let i = 0; i < total; i++) {
-  step();
+  step(FRAMES_PER_SECOND);
   if (images.length < cells && i >= Math.floor((images.length * total) / cells))
     images.push(await readImage());
 }
@@ -82,9 +84,9 @@ for (const error of errors) console.error(error);
 // 软件设备不会自己退出
 process.exit(errors.length > 0 ? 1 : 0);
 
-function step(): void {
+function step(perSecond: number): void {
   follow();
-  engine.frame(1 / FRAMES_PER_SECOND);
+  engine.frame(1 / perSecond);
 }
 
 async function stageShot(): Promise<{ name: string; follow: () => void }> {

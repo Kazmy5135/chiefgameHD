@@ -70,7 +70,7 @@ function weatherFactor({ weather }: Emission, state: WeatherState): number {
   if (!weather) return 1;
   const { channel, influence, threshold } = weather;
   const level = Math.max(0, (state[channel] - threshold) / (1 - threshold));
-  return 1 + influence * (level - 1);
+  return 1 + influence * (influence > 0 ? level - 1 : level);
 }
 
 /** 一维平滑噪声，0–1。 */

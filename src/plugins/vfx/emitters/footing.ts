@@ -30,7 +30,8 @@ export function footingUnder(world: World, position: readonly number[], waterLev
   if (!ground || ground.height < waterLevel + SUBMERGED) {
     return { material: 'water', matrix: standing(x, waterLevel, z, [0, 1, 0]) };
   }
-  return { material: 'wood', matrix: standing(x, ground.height, z, ground.normal) };
+  const material = world.get(ground.entity, Footing)?.material ?? 'wood';
+  return { material, matrix: standing(x, ground.height, z, ground.normal) };
 }
 
 function standing(x: number, height: number, z: number, normal: ArrayLike<number>): Float32Array {

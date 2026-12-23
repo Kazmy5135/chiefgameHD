@@ -48,17 +48,34 @@
         "aim": "outward",
         "speed": [0.7, 2.8],
         "spread": 40,
+        "weather": { "channel": "wetness", "influence": -0.85 },
         "prewarm": false
       },
       "motion": "effects/motions/dust_puff",
       "appearance": "effects/appearances/dust"
     },
     {
+      "name": "damp",
+      "emission": {
+        "ground": ["wood", "metal", "stone", "mud"],
+        "shape": { "type": "disc", "radius": 0.4, "inner": 0.1 },
+        "bursts": [{ "time": 0, "count": 12 }],
+        "life": [0.5, 1.2],
+        "aim": "outward",
+        "speed": [0.8, 2.4],
+        "spread": 45,
+        "weather": { "channel": "wetness", "influence": 1, "threshold": 0.2 },
+        "prewarm": false
+      },
+      "motion": "effects/motions/dust_puff",
+      "appearance": "effects/appearances/spray"
+    },
+    {
       "name": "film",
       "emission": {
         "ground": ["wood", "metal", "stone", "mud"],
         "shape": { "type": "disc", "radius": 0.4, "inner": 0.1 },
-        "bursts": [{ "time": 0, "count": 140 }],
+        "bursts": [{ "time": 0, "count": 220 }],
         "life": [0.6, 1.2],
         "speed": [1.2, 3.6],
         "spread": 66,
