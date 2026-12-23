@@ -1,6 +1,6 @@
 /**
  * 五个机位一次截完、和效果图比完，出一张总表。每次合并都跑，看是变好还是变坏：
- *   pnpm review                        和上次记录比
+ *   pnpm review                        和上次记录比，排队时在别的截图前面
  *   pnpm review --record "换上正式穹顶"   比完把分数记进 docs/progress/，随提交进仓库
  *   pnpm review --models _sculta        换上另一套模型来比（不能记录），图在 output/review/_sculta/
  *   pnpm review --shot 01_dry,02_rain  只看几个机位（不能记录）
@@ -47,6 +47,7 @@ const files = await captureScene({
   shots: wanted.map(({ name }) => name),
   size,
   out,
+  job: values.shot === undefined && models === undefined ? 'review' : 'shot',
 });
 
 const previous = (await readHistory(scene)).findLast((entry) => entry.quality === quality);

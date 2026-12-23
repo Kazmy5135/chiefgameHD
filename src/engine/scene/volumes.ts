@@ -1,10 +1,12 @@
 import { mat4, vec3, type Mat4 } from 'wgpu-matrix';
-import type { World } from '../ecs/world.ts';
+import type { Entity, World } from '../ecs/world.ts';
 import { Shelter, Solid, Walkable, WorldMatrix } from './components.ts';
 
 type Point = ArrayLike<number>;
 
 export interface GroundHit {
+  /** 踩着的那块 Walkable，要知道脚下是什么料就查它身上的组件。 */
+  readonly entity: Entity;
   readonly height: number;
   /** 朝上的单位法线。 */
   readonly normal: Float32Array;
@@ -19,10 +21,11 @@ const STEP_HEIGHT = 0.65;
  */
 export function findGround(world: World, position: Point, stepHeight = STEP_HEIGHT): GroundHit | undefined {
   let best: GroundHit | undefined;
-  for (const [, { size }, { current }] of world.query(Walkable, WorldMatrix)) {
+  for (const [entity, { size }, { current }] of world.query(Walkable, WorldMatrix)) {
     if (!isNearby(current, size, position)) continue;
-    const hit = topOf(current, size, position);
-    if (hit && hit.height <= position[1] + stepHeight && hit.height > (best?.height ?? -Infinity)) best = hit;
+    const top = topOf(current, size, position);
+    if (top && top.height <= position[1] + stepHeight && top.height > (best?.height ?? -Infinity))
+      best = { entity, ...top };
   }
   return best;
 }
@@ -53,7 +56,7 @@ function isNearby(matrix: Mat4, size: Point, position: Point): boolean {
 }
 
 /** 过这一点的竖线从盒子哪里穿出去。盒子可以是斜的，坡道就是转过角度的盒子。 */
-function topOf(matrix: Mat4, size: Point, position: Point): GroundHit | undefined {
+function topOf(matrix: Mat4, size: Point, position: Point): Omit<GroundHit, 'entity'> | undefined {
   const inverse = mat4.inverse(matrix);
   const origin = vec3.transformMat4(asVector(position), inverse);
   const up = vec3.transformMat4Upper3x3([0, 1, 0], inverse);
