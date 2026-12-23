@@ -55,13 +55,25 @@ fn detailVisibility(input: SurfaceInput, frequency: f32) -> f32 {
   return 1.0 - smoothstep(0.25, 0.7, input.footprint * frequency);
 }
 
-// 由高度（米）的屏幕空间变化推出法线，给程序化凹凸用
-fn applyHeight(input: SurfaceInput, height: f32) -> vec3f {
+// 程序化凹凸。gradient 是高度（米）对 localPosition 的导数，用 fbmWithSlope 直接算出；
+// 不要对高度本身取 dpdx：那样 2×2 像素共用一个值，斜纹会碎成点阵
+fn applyHeightGradient(input: SurfaceInput, gradient: vec3f) -> vec3f {
+  let slope = vec2f(dot(gradient, dpdx(input.localPosition)), dot(gradient, dpdy(input.localPosition)));
+  return bendNormal(input, slope);
+}
+
+// 同上，gradient 是对 uv 的导数
+fn applyHeightGradientUv(input: SurfaceInput, gradient: vec2f) -> vec3f {
+  return bendNormal(input, vec2f(dot(gradient, dpdx(input.uv)), dot(gradient, dpdy(input.uv))));
+}
+
+// slope 是横、竖方向每个像素高度变化多少米
+fn bendNormal(input: SurfaceInput, slope: vec2f) -> vec3f {
   let dx = dpdx(input.worldPosition);
   let dy = dpdy(input.worldPosition);
   let r1 = cross(dy, input.normal);
   let r2 = cross(input.normal, dx);
   let determinant = dot(dx, r1);
-  let gradient = sign(determinant) * (dpdx(height) * r1 + dpdy(height) * r2);
-  return normalize(abs(determinant) * input.normal - gradient);
+  let tilt = sign(determinant) * (slope.x * r1 + slope.y * r2);
+  return normalize(abs(determinant) * input.normal - tilt);
 }

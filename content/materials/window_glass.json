@@ -1,0 +1,12 @@
+{
+  "params": {
+    "baseColor": "#c98a35",
+    "opacity": 0.22,
+    "roughness": 0.1
+  },
+  "alphaMode": "blend",
+  "doubleSided": true,
+  "average": {
+    "albedo": "#c98a35"
+  }
+}
