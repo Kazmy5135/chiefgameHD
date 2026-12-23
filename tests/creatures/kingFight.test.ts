@@ -68,6 +68,18 @@ describe('旧王单人战', () => {
     expect(king.vitals.fraction).toBeLessThan(1);
   });
 
+  it('断掉的腕不再接伤害，打在它那儿算到还长着的部位上', () => {
+    const [stage, king] = perform('king_idle');
+    stage.run(1);
+    const parts = (): string[] => king.vitals.spheres(king.pose).map(({ part }) => part);
+    expect(parts()).toContain('arm_l3');
+    const { position } = king.vitals.spheres(king.pose).find(({ part }) => part === 'arm_l3')!;
+    king.vitals.limbs.sever('arm_l3');
+    expect(parts()).not.toContain('arm_l3');
+    const hit = { position, direction: [0, 0, -1], damage: 0, impact: 0, kind: 'hammer' } as const;
+    expect(king.receive(hit).part).not.toBe('arm_l3');
+  });
+
   it('腕垂着时打上去使不上劲、它不缩；砸下来卡住了才是弱点，一打就抽', () => {
     const bend = 'arm_l1.bend_c';
     const strikeAt = (seconds: number): Partial<HitOutcome> & { flinch: number } => {
