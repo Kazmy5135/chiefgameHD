@@ -150,7 +150,8 @@
     ],
     "creatures/stoker/blockout": [
       {
-        "gltf": "models/stoker.glb"
+        "gltf": "models/stoker.glb",
+        "materials": { "materials/window_glass#body": "materials/furnace_ember" }
       }
     ],
     "creatures/eaves_sovereign/blockout": [
