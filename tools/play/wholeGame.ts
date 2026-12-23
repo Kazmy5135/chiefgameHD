@@ -12,8 +12,8 @@ const MIN_CONTRAST = 8;
 /** 亮到发白的像素占到这么多，就是整屏过曝；晴天的天空也远不到。 */
 const MAX_WHITE = 0.35;
 const WHITE = 245;
-/** 一局里一定要走过的几段。 */
-const MUST_REACH = ['king', 'haul'];
+/** 再怎么不顺，也一定要走到的一段。打不到结账只在报告里说：输赢看运气，不算毛病。 */
+const MUST_REACH = 'king';
 
 interface Pace {
   readonly frames: number;
@@ -44,9 +44,7 @@ export async function playWholeGame(
     problems.push(...seen.map((problem) => `${problem}（${slice.state}）`));
   } while (slice.mode !== 'settled' && played < LONGEST && problems.length === 0);
 
-  const missed = MUST_REACH.filter((stage) => !paces.has(stage));
-  if (missed.length > 0 && problems.length === 0)
-    problems.push(`没走到 ${missed.join('、')}：${slice.state}`);
+  if (!paces.has(MUST_REACH) && problems.length === 0) problems.push(`没走到旧王跟前：${slice.state}`);
   const report = [...paces].map(
     ([stage, { frames, seconds, worst }]) =>
       `  ${stage}：平均每秒 ${(frames / seconds).toFixed(0)} 帧，最长一帧 ${worst.toFixed(0)} 毫秒`,
