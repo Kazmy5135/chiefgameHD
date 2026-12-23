@@ -1,5 +1,0 @@
-{
-  "note": "Blender 版老汽包。骨头照配置起的名，只有汽笛挂在另一节筒身上。",
-  "gltf": "models/_local/blender/old_boiler.glb",
-  "turnOnly": ["whistle_*"]
-}

@@ -1,4 +1,5 @@
 import { type Vec3, vec3 } from '../math/vector.ts';
+import type { Loop } from './loop.ts';
 
 export interface SlotPose {
   readonly position: Readonly<Vec3>;
@@ -6,6 +7,8 @@ export interface SlotPose {
   readonly forward: Readonly<Vec3>;
   /** 待在上面能来回挪：从 position 往两头各挪这么多，横梁和拱肚用。 */
   readonly rail?: Readonly<Vec3>;
+  /** 长条的怪不是待在一点上，是绕着这一圈盘着。 */
+  readonly loop?: Loop;
 }
 
 /**

@@ -31,9 +31,12 @@ export const layeredMetal = defineModel(
     oxideAmount: 0,
     oxideRunsAmount: 0,
     oxideCling: 0,
+    oxideEdge: 0.25,
+    oxideSeep: 0,
     heatColor: hex('#FF5A1E'),
     heatLuminance: 9,
     heatAmount: 0,
+    pieceAmount: 0,
   },
   SCULPTED_TEXTURES,
 );

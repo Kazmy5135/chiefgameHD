@@ -13,6 +13,8 @@ struct MaterialParams {
   // 眼白越往眼角越红，血丝从眼角爬过来。
   flushColor: vec3f,
   flushAmount: f32,
+  // 离瞳孔多远红透，以虹膜半径为 1。虹膜占得越大，这个数越小。
+  flushReach: f32,
   veinColor: vec3f,
   veinAmount: f32,
   // 虹膜陷进去多深，以虹膜直径为 1。
@@ -49,7 +51,7 @@ fn sampleAround(map: texture_2d<f32>, offset: vec2f, repeats: f32, outward: f32,
 // 湿润的眼白：发黄的底，远离虹膜渐渐充血，血丝越靠眼角越密。
 fn scleraAt(offset: vec2f, stain: f32, width: f32) -> vec3f {
   let m = material;
-  let toCorner = smoothstep(1.0, 3.2, length(offset) * 2.0);
+  let toCorner = smoothstep(1.0, m.flushReach, length(offset) * 2.0);
   let vessels = sampleAround(vesselMap, offset, VEIN_REPEATS, 0.3, width);
   let veins = saturate(m.veinAmount * ((vessels.b + 0.4 * vessels.g * toCorner) * (0.6 + 1.4 * toCorner)));
   var color = m.scleraColor * (0.8 + 0.4 * stain);
@@ -85,7 +87,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
   let edge = max(0.015, pixel * 1.5);
   let pupil = 1.0 - smoothstep(-edge, edge, outsidePupil(offset, pupilState(input, m.pupilWidth) * 0.5));
 
-  var iris = mix(m.irisColor, m.innerColor, inner) * (0.45 + 1.1 * fibres);
+  var iris = mix(m.irisColor, m.innerColor, inner) * (0.7 + 0.6 * fibres);
   iris = mix(iris, m.rimColor, rim * 0.9) * (1.0 - 0.97 * pupil);
   let grunge = sampleSolid(grungeMap, site, 0.2);
   let sclera = scleraAt(surfaceOffset, grunge.g, pixel);

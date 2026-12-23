@@ -15,6 +15,7 @@ import { Skeleton } from '../rig/skeleton.ts';
 import { spineSchema } from '../modules/spine.ts';
 import { suspensionSchema } from '../modules/suspension.ts';
 import { supportSchema } from './appendages.ts';
+import { loopSchema } from './loop.ts';
 import { moverSchema } from './mover.ts';
 
 /** 特效挂在哪根骨头上；长什么样归 vfx。 */
@@ -39,6 +40,10 @@ const slotRing = z.strictObject({
   up: triple,
   /** 只在有这个标记的状态里开放；不写就一直开放。 */
   whenTag: z.string().optional(),
+  /** 有这些标记的状态里不开放：翻倒了、死了。 */
+  unlessTags: z.array(z.string()).default([]),
+  /** 给长条的怪盘着的一圈，这时 radius 写 0。 */
+  loop: loopSchema.optional(),
 });
 
 /** 一种怪的全部配置。动作、骨骼绑定、行为各在自己的文件里，这里引用。 */

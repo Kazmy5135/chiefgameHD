@@ -25,15 +25,20 @@ export function perpendicular(vector: Readonly<Vec3>, axis: Readonly<Vec3>): Vec
 
 /**
  * 两头不动，让中间的节点每节长度都对：从 end 往根拉一遍，再从根往外推一遍，来回几次。
- * 够不着时就是一条伸直的线，最后一节对不上。
+ * 够不着时就是一条伸直的线，最后一节对不上。clear 把中间的节点从墙里推出来。
  */
 export function bridge(
   points: readonly Vec3[],
   lengths: readonly number[],
   end: number,
-  { rounds, stretch = 1 }: { rounds: number; stretch?: number },
+  {
+    rounds,
+    stretch = 1,
+    clear,
+  }: { rounds: number; stretch?: number; clear?: (point: Vec3, i: number) => void },
 ): void {
   for (let round = 0; round < rounds; round++) {
+    if (clear) for (let i = 1; i < end; i++) clear(points[i], i);
     for (let i = end - 1; i > 0; i--) placeAt(points[i + 1], points[i], lengths[i] * stretch);
     for (let i = 0; i < end - 1; i++) placeAt(points[i], points[i + 1], lengths[i] * stretch);
   }

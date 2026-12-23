@@ -48,6 +48,8 @@ export interface StageOptions {
   readonly weather?: number;
   /** 占位猎手的位置；不写就没有。 */
   readonly hunter?: readonly [number, number, number];
+  /** 还有别的猎手：要看它挑谁、几个人时怎么打。 */
+  readonly others?: readonly (readonly [number, number, number])[];
   /** 猎手站着不动，不自己走位。 */
   readonly still?: boolean;
 }
@@ -66,6 +68,8 @@ export class Stage {
   readonly content = readContent();
   readonly simulation: CreatureSimulation;
   readonly hunter: HunterDummy | undefined;
+  /** 全部猎手，第一个就是 hunter。 */
+  readonly hunters: readonly HunterDummy[];
   readonly models = new Map<string, ModelAsset>();
   readonly scene: Scene | undefined;
   world: Surroundings;
@@ -76,8 +80,12 @@ export class Stage {
   constructor(options: StageOptions = {}) {
     this.options = options;
     this.simulation = new CreatureSimulation(new Random(options.seed ?? 1));
-    this.hunter =
-      options.hunter && new HunterDummy('hunter', hunterDummySchema.parse({}), [...options.hunter]);
+    const places = [...(options.hunter ? [options.hunter] : []), ...(options.others ?? [])];
+    this.hunters = places.map(
+      (place, i) =>
+        new HunterDummy(i === 0 ? 'hunter' : `hunter_${i + 1}`, hunterDummySchema.parse({}), place),
+    );
+    [this.hunter] = this.hunters;
     this.scene = options.scene;
     for (const { kind, pose } of options.scene?.slots ?? []) {
       this.simulation.slots.add({ kind, open: () => true, read: () => pose });
@@ -120,11 +128,16 @@ export class Stage {
   step(): CreatureEvent[] {
     this.time += FIXED_STEP;
     this.world = this.perceive();
-    const held = [...this.simulation.creatures.values()].find(({ held }) => held)?.held?.position;
+    const holds = [...this.simulation.creatures.values()].map(({ held }) => held);
     const input = this.options.still ? { x: 0, z: 0, run: false } : undefined;
-    this.hunter?.update(this.world, input, held, FIXED_STEP);
+    for (const hunter of this.hunters) {
+      const held = holds.find((hold) => hold?.target === hunter.id)?.position;
+      hunter.update(this.world, input, held, FIXED_STEP);
+    }
     const events = this.simulation.step(this.world, FIXED_STEP);
-    for (const event of events) if (event.type === 'strike') this.hunter?.receive(event);
+    for (const event of events) {
+      if (event.type === 'strike') this.hunters.find(({ id }) => id === event.target)?.receive(event);
+    }
     return events;
   }
 
@@ -141,7 +154,9 @@ export class Stage {
       ground: this.options.ground ?? FLAT_GROUND,
       shelters: this.options.shelters ?? this.options.scene?.shelters ?? [],
       holds: this.options.scene?.holds,
-      targets: this.hunter ? [this.hunter] : [],
+      solids: this.options.scene?.solids,
+      targets: this.hunters,
+      walls: this.options.scene?.walls,
     };
   }
 }
