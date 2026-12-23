@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Page } from 'playwright-core';
 import sharp from 'sharp';
-import { describeWhiteout } from './whiteout.ts';
+import { describeBlackout, describeWhiteout } from './brightness.ts';
 
 /** 每隔几秒停下来看一眼画面。 */
 const LOOK_EVERY = 5;
@@ -56,8 +56,13 @@ export async function playWholeGame(
   return { problems, report: [...report, `  玩了 ${played} 秒，停在：${slice.state}`] };
 }
 
-/** 截一张存下来，看有没有盖着报错、是不是全黑或者整屏发白。 */
-export async function lookAt(page: Page, images: string, name: string): Promise<string[]> {
+/** 截一张存下来，看有没有盖着报错、是不是全黑或者整屏发白。mustBeLit：人站着，画面不该盖黑幕。 */
+export async function lookAt(
+  page: Page,
+  images: string,
+  name: string,
+  { mustBeLit = false } = {},
+): Promise<string[]> {
   const problems: string[] = [];
   if (await page.isVisible('#loading.failed'))
     problems.push((await page.textContent('#loading-status')) ?? '载入失败');
@@ -66,8 +71,8 @@ export async function lookAt(page: Page, images: string, name: string): Promise<
   await writeFile(path.join(images, `${name}.jpg`), image);
   const { channels } = await sharp(image).greyscale().stats();
   if (channels[0].stdev < MIN_CONTRAST) problems.push(`${name} 几乎全黑或糊成一片`);
-  const whiteout = await describeWhiteout(image);
-  if (whiteout) problems.push(`${name}：${whiteout}`);
+  const flaws = [await describeWhiteout(image), mustBeLit ? await describeBlackout(image) : undefined];
+  for (const flaw of flaws) if (flaw) problems.push(`${name}：${flaw}`);
   return problems;
 }
 
