@@ -93,6 +93,20 @@ body {
   font-size: 16px;
 }
 
+#loading button {
+  padding: 8px 22px;
+  border: 1px solid var(--ash);
+  background: none;
+  color: var(--bone);
+  font: inherit;
+  cursor: pointer;
+}
+
+#loading button:hover {
+  border-color: var(--lamp);
+  color: var(--lamp);
+}
+
 /* 控制栏 */
 
 #hud {

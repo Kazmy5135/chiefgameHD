@@ -3,6 +3,7 @@ import { Light, Weather, World } from '../../../src/engine/index.ts';
 import { LensEffect, LensTimeline } from '../../../src/plugins/vfx/lens/lensEffect.ts';
 import { createDyingLightSystem, DyingLight } from '../../../src/plugins/vfx/lights/dyingLight.ts';
 import { AirTravel } from '../../../src/plugins/vfx/fog/airTravel.ts';
+import { LEVELS } from '../../calmLevels.ts';
 
 it('风停了雾就停在原地，不会跳', () => {
   const air = new AirTravel();
@@ -34,7 +35,7 @@ describe('光灭掉', () => {
   world.set(entity, Light, light);
   const step = (active: boolean, dt: number): typeof light => {
     world.set(entity, DyingLight, { active, duration: 1 });
-    system.update({ world, dt, time: 0, alpha: 0, weather: undefined as unknown as Weather });
+    system.update({ world, dt, time: 0, levels: LEVELS, alpha: 0, weather: undefined as unknown as Weather });
     return world.require(entity, Light);
   };
 

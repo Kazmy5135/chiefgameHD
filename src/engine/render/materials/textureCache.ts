@@ -1,3 +1,4 @@
+import { loadOnce } from '../../core/loadOnce.ts';
 import type { PipelineCache } from '../../gpu/pipelineCache.ts';
 import { isKtx2, parseKtx2 } from '../../assets/ktx2.ts';
 import { uploadCompressed, type NamedImage } from './compressedTexture.ts';
@@ -43,14 +44,11 @@ export class TextureCache {
     if (source === undefined) return this.builtin(slot.fallback);
     const isSrgb = slot.srgb ?? false;
     if (typeof source !== 'string') {
-      const known = this.blobs.get(source) ?? this.create(source, isSrgb, name);
-      this.blobs.set(source, known);
-      return known;
+      return loadOnce(this.blobs, source, () => this.create(source, isSrgb, name));
     }
-    const key = `${source}|${isSrgb}`;
-    const known = this.files.get(key) ?? this.fetch(source).then((blob) => this.create(blob, isSrgb, source));
-    this.files.set(key, known);
-    return known;
+    return loadOnce(this.files, `${source}|${isSrgb}`, async () =>
+      this.create(await this.fetch(source), isSrgb, source),
+    );
   }
 
   /** 几个尺寸、格式都一样的 KTX2 拼成一个贴图数组，层首尾相接。每次调用都新建。 */

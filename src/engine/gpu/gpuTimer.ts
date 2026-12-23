@@ -1,5 +1,6 @@
 /** 每个 pass 的显卡耗时。结果晚几帧到，做了平滑；没有 timestamp-query 时什么都不做。 */
-const MAX_PASSES = 128;
+/** 超出的 pass 不计时。每个蒙皮网格占一个，怪物多的场景有两三百个。 */
+const MAX_PASSES = 512;
 const SMOOTHING = 0.1;
 
 interface Readback {

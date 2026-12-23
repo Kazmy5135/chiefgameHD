@@ -3,6 +3,8 @@ import { QUALITY_TIERS, type QualityTier } from '#engine';
 /** 从网址参数读出的启动选项。工具脚本靠它控制页面；换画质要重开页面，也靠它回到原处。 */
 export interface AppOptions {
   readonly scene: string;
+  /** 从哪个场景来的，看完怪回那里。 */
+  readonly from: string;
   readonly quality: QualityTier;
   readonly seed: number;
   /** 从哪个机位开始；省略时用场景默认的。 */
@@ -17,14 +19,16 @@ export interface AppOptions {
   readonly isAutomated: boolean;
 }
 
-export function readOptions(search: string): AppOptions {
+/** startScene 是网址里没写场景时打开的那个。 */
+export function readOptions(search: string, startScene: string): AppOptions {
   const params = new URLSearchParams(search);
   const quality = params.get('quality') ?? 'high';
   if (!isTier(quality)) throw new Error(`没有画质档位 ${quality}，可用：${QUALITY_TIERS.join('、')}`);
   const weather = params.get('weather');
   return {
     quality,
-    scene: params.get('scene') ?? 'scald_eaves',
+    scene: params.get('scene') ?? startScene,
+    from: params.get('from') ?? startScene,
     seed: Number(params.get('seed') ?? 1),
     shot: params.get('shot') ?? undefined,
     weatherTime: weather === null ? undefined : Number(weather),

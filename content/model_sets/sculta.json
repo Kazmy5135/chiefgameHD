@@ -39,7 +39,12 @@
     ],
     "models/blockout/belly.glb": [
       {
-        "gltf": "models/boiler_belly.glb"
+        "gltf": "models/boiler_belly.glb",
+        "materials": {
+          "materials/copper_aged#skin": "materials/copper_bare",
+          "materials/copper_aged#ribs": "materials/copper_bare",
+          "materials/copper_aged#parts": "materials/copper_bare"
+        }
       }
     ],
     "models/blockout/bridge.glb": [
@@ -125,7 +130,11 @@
     "models/blockout/shell.glb": [],
     "creatures/old_boiler/blockout": [
       {
-        "gltf": "models/old_drum.glb"
+        "gltf": "models/old_drum.glb",
+        "materials": {
+          "materials/copper_aged#barrel": "materials/copper_drum",
+          "materials/copper_aged#parts": "materials/copper_drum"
+        }
       }
     ],
     "creatures/false_eaves/blockout": [
@@ -146,6 +155,33 @@
     "creatures/eaves_sovereign/blockout": [
       {
         "gltf": "models/eaves_king.glb"
+      }
+    ],
+    "creatures/kettle_crab/blockout": [
+      {
+        "gltf": "models/kettle_crab.glb",
+        "materials": {
+          "materials/iron_cast#shell": "materials/iron_shell",
+          "materials/iron_cast#body": "materials/iron_shell"
+        }
+      }
+    ],
+    "creatures/false_rivet/blockout": [
+      {
+        "gltf": "models/false_rivet.glb"
+      }
+    ],
+    "creatures/roof_lamp/blockout": [
+      {
+        "gltf": "models/hanging_lamp.glb"
+      }
+    ],
+    "creatures/pipe_worm/blockout": [
+      {
+        "gltf": "models/passing_pipe.glb",
+        "materials": {
+          "materials/copper_aged": "materials/copper_bare"
+        }
       }
     ]
   },

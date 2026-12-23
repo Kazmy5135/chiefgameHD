@@ -1,7 +1,9 @@
 {
+  "title": "怪物展台（桥拱）",
   "weather": "weather/scald_cycle",
   "look": "looks/amber_and_ash",
   "cameras": "cameras/creature_arch",
+  "levels": { "water": 0, "lowestGround": -0.6 },
   "entities": [
     {
       "name": "stand",

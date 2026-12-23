@@ -2,23 +2,33 @@ import type { System } from '../ecs/systems.ts';
 import type { Entity, World } from '../ecs/world.ts';
 import { computeGlobals, createRestPose } from '../animation/pose.ts';
 import type { MaterialLibrary, Material } from '../render/materials/materialLibrary.ts';
-import type { MeshUploader } from '../render/meshBuffers.ts';
 import type { LodGroup } from '../render/lod.ts';
 import type { RenderPrimitive, SkinPalette } from '../render/renderPrimitive.ts';
-import { Model, ModelInstance, type ModelConfig, type ModelInstanceData } from '../scene/components.ts';
+import { releaseSkins, type MeshUploader } from '../render/meshBuffers.ts';
+import {
+  Model,
+  ModelFailure,
+  ModelInstance,
+  type ModelConfig,
+  type ModelInstanceData,
+} from '../scene/components.ts';
+import { loadOnce } from '../core/loadOnce.ts';
 import type { Random } from '../core/random.ts';
 import { boundingSphere } from './geometry.ts';
 import { parseGlb } from './gltfLoader.ts';
 import type { MeshPrimitive, ModelAsset, ModelLod, ModelNode } from './model.ts';
 import type { ModelGenerators } from './modelGenerators.ts';
 
-/** 给带 Model 的实体加载模型、材质，挂上 ModelInstance。运行中新造的实体也会自动处理。 */
+/** 给带 Model 的实体加载模型、材质，挂上 ModelInstance。运行中新造的实体也会自动处理，失败时下一帧抛出。 */
 export class ModelSpawner {
   /** 排在动画之前，当帧就绪的模型当帧就能动。 */
   readonly system: System = {
     name: 'assets.models',
     phase: 'animation',
-    update: ({ world }) => this.startLoading(world),
+    update: ({ world }) => {
+      this.startLoading(world);
+      throwFailure(world);
+    },
   };
   private readonly generators: ModelGenerators;
   private readonly materials: MaterialLibrary;
@@ -29,6 +39,7 @@ export class ModelSpawner {
   private readonly assets = new Map<string, Promise<ModelAsset>>();
   /** 扫一遍全部顶点才算得出，同一个模型只算一次。 */
   private readonly bounds = new WeakMap<ModelNode, Float32Array>();
+  /** 正在加载的，不会抛错：失败记在实体上。 */
   private readonly pending = new Map<Entity, Promise<void>>();
 
   constructor(services: {
@@ -51,18 +62,32 @@ export class ModelSpawner {
   /** 场景里现有的模型全部就绪后完成；有一个失败就抛出。 */
   async loadAll(world: World): Promise<void> {
     this.startLoading(world);
+    await this.settle();
+    throwFailure(world);
+  }
+
+  /** 等正在加载的都有结果，成不成都行。 */
+  async settle(): Promise<void> {
     await Promise.all(this.pending.values());
   }
 
   private startLoading(world: World): void {
     for (const [entity, model] of world.query(Model)) {
-      if (world.get(entity, ModelInstance) || this.pending.has(entity)) continue;
-      const seed = this.random.next();
-      const loading = this.instantiate(model, seed).then((instance) => {
-        this.pending.delete(entity);
-        if (world.entities.has(entity)) world.set(entity, ModelInstance, instance);
-      });
+      if (world.get(entity, ModelInstance) || world.get(entity, ModelFailure)) continue;
+      if (this.pending.has(entity)) continue;
+      const loading = this.load(world, entity, model).finally(() => this.pending.delete(entity));
       this.pending.set(entity, loading);
+    }
+  }
+
+  private async load(world: World, entity: Entity, model: ModelConfig): Promise<void> {
+    try {
+      const instance = await this.instantiate(model, this.random.next());
+      // 加载途中实体可能已经没了
+      if (world.entities.has(entity)) world.set(entity, ModelInstance, instance);
+      else releaseSkins(instance);
+    } catch (error) {
+      if (world.entities.has(entity)) world.set(entity, ModelFailure, toError(error));
     }
   }
 
@@ -101,12 +126,9 @@ export class ModelSpawner {
 
   private loadAsset({ gltf, generator, params }: ModelConfig): Promise<ModelAsset> {
     const key = gltf ?? `${generator}:${JSON.stringify(params)}`;
-    let asset = this.assets.get(key);
-    if (!asset) {
-      asset = gltf ? this.fetchGlb(gltf) : Promise.resolve(this.generators.build(generator!, params));
-      this.assets.set(key, asset);
-    }
-    return asset;
+    return loadOnce(this.assets, key, async () =>
+      gltf ? this.fetchGlb(gltf) : this.generators.build(generator!, params),
+    );
   }
 
   private async fetchGlb(path: string): Promise<ModelAsset> {
@@ -161,6 +183,14 @@ export class ModelSpawner {
     }
     return bounds;
   }
+}
+
+function throwFailure(world: World): void {
+  for (const [, error] of world.query(ModelFailure)) throw error;
+}
+
+function toError(thrown: unknown): Error {
+  return thrown instanceof Error ? thrown : new Error(String(thrown));
 }
 
 /** 由细到粗，第一个就是节点自己的网格。 */

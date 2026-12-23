@@ -20,6 +20,7 @@ import { transformSystem } from '../src/engine/scene/transformSystem.ts';
 import { findGround, isSheltered, isSolid } from '../src/engine/scene/volumes.ts';
 import { Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
 import { readContent } from '../tools/lib/content.ts';
+import { LEVELS } from './calmLevels.ts';
 
 const content = readContent();
 const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSchema));
@@ -33,7 +34,7 @@ function createScene(): {
   const world = new World();
   const factory = new EntityFactory(world, content);
   for (const component of SCENE_COMPONENTS) factory.registerComponent(component);
-  const context: SystemContext = { world, weather, dt: 0, time: 0, alpha: 1 };
+  const context: SystemContext = { world, weather, dt: 0, levels: LEVELS, time: 0, alpha: 1 };
   return {
     world,
     spawn: (config, parent) => factory.spawn({ components: {}, children: [], ...config }, parent),
@@ -182,5 +183,19 @@ describe('地面和遮雨', () => {
     expect(isSolid(scene.world, [5.4, 0.9, 0])).toBe(true);
     expect(isSolid(scene.world, [5.6, 0.9, 0])).toBe(false);
     expect(isSheltered(scene.world, [5, 0, 0])).toBe(false);
+  });
+
+  it('查过以后再挪动或添上的盒子，下次更新位置后就能查到', () => {
+    const { world, spawn, late } = createScene();
+    const box = (x: number): Entity =>
+      spawn({ components: { Transform: { position: [x, 0, 0] }, Walkable: { size: [1, 1, 1] } } });
+    const moved = box(0);
+    late();
+    expect(findGround(world, [0, 1, 0])?.entity).toBe(moved);
+
+    world.get(moved, Transform)!.position[0] = 5;
+    const added = box(9);
+    late();
+    expect([0, 5, 9].map((x) => findGround(world, [x, 1, 0])?.entity)).toEqual([undefined, moved, added]);
   });
 });
