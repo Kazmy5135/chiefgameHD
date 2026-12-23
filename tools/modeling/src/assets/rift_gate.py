@@ -32,7 +32,7 @@ def ice(name):
     def fn(P, C):
         P = apply(FRONT, P); n = fbm(P * 22, 3, 7)
         k = sstep(0.0, 0.011, P @ d - b) if d is not None else 0.42 if "pipe" in name else sstep(2.70, 2.86, P[:, 1]) * 0.6
-        return np.concatenate([C[:, :3], np.clip(k * (0.85 + 0.7 * n), 0, 1)[:, None]], 1)
+        return np.concatenate([C[:, :3], np.clip(k * (0.85 + 0.7 * n) * (0.6 if "plug" in name else 1), 0, 1)[:, None]], 1)
     return fn
 
 

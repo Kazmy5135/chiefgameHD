@@ -24,9 +24,9 @@ frost_side_l = ridge(2.7, 54, 7.7, 0.09, 0.022) | rot(90, 0, 0) | rot(0, 0, 180)
 frost_side_r = ridge(2.7, 54, 3.6, 0.09, 0.022) | rot(90, 0, 0) | move(1.585, 2.72, -0.158) | mat("rime_ice")
 # 门扇：下沿一溜，和背面保温塞周边一圈
 frost_sill = ridge(2.42, 60, 8.8, 0.06, 0.012) | rot(90, 0, 0) | rot(0, 0, 90) | move(-1.24, 0.055, 0.489) | mat("rime_ice")
-frost_plug_l = ridge(2.27, 48, 9.9, 0.1, 0.014) | rot(90, 0, 0) | rot(0, 0, 180) | rot(0, 180, 0) | move(-1.125, 0.1, 0.093) | mat("rime_ice")
-frost_plug_r = ridge(2.27, 48, 11.3, 0.1, 0.014) | rot(90, 0, 0) | rot(0, 180, 0) | move(1.125, 2.37, 0.093) | mat("rime_ice")
-frost_plug_t = ridge(2.2, 48, 12.4, 0.1, 0.014) | rot(90, 0, 0) | rot(0, 0, -90) | rot(0, 180, 0) | move(-1.1, 2.383, 0.092) | mat("rime_ice")
+frost_plug_l = ridge(2.27, 48, 9.9, 0.055, 0.010) | rot(90, 0, 0) | rot(0, 0, 180) | rot(0, 180, 0) | move(-1.125, 0.1, 0.093) | mat("rime_ice")
+frost_plug_r = ridge(2.27, 48, 11.3, 0.055, 0.010) | rot(90, 0, 0) | rot(0, 180, 0) | move(1.125, 2.37, 0.093) | mat("rime_ice")
+frost_plug_t = ridge(2.2, 48, 12.4, 0.055, 0.010) | rot(90, 0, 0) | rot(0, 0, -90) | rot(0, 180, 0) | move(-1.1, 2.383, 0.092) | mat("rime_ice")
 # 冰柱：细，长短不齐，三三两两挤在一起，个别长的快垂到门上沿
 def ice(r, h) = loft([(0, ngon(r, 5)), (h*0.12, ngon(r*0.66, 5)), (h*0.55, ngon(r*0.42, 5)), (h, ngon(r*0.06, 5))], exact=true) | subsurf(L - 1) | rot(90, 0, 0)
 frost_ice = [ice(0.0045 + 0.0055*fr(i*1.3 + 0.2), 0.025 + 0.19*pow(fr(i*2.1 + 0.7), 2.2)) | move(-1.36 + 0.34*(i//4) + 0.03 + 0.24*fr(i*1.9 + 4.4), 2.857, 0.188 + 0.022*fr(i + 0.5)) for i in range(34)] | mat("rime_ice")
