@@ -132,3 +132,28 @@ export function computeTangents(
   }
   return tangents;
 }
+
+/** 几段网格合起来的包围球 [x, y, z, 半径]：包围盒的中心，到最远顶点的距离。 */
+export function boundingSphere(meshes: readonly Float32Array[]): Float32Array {
+  const low = [Infinity, Infinity, Infinity];
+  const high = [-Infinity, -Infinity, -Infinity];
+  for (const positions of meshes) {
+    for (let i = 0; i < positions.length; i++) {
+      low[i % 3] = Math.min(low[i % 3], positions[i]);
+      high[i % 3] = Math.max(high[i % 3], positions[i]);
+    }
+  }
+  const center = low.map((value, k) => (value + high[k]) / 2);
+  let radius = 0;
+  for (const positions of meshes) {
+    for (let i = 0; i < positions.length; i += 3) {
+      const [x, y, z] = [
+        positions[i] - center[0],
+        positions[i + 1] - center[1],
+        positions[i + 2] - center[2],
+      ];
+      radius = Math.max(radius, Math.hypot(x, y, z));
+    }
+  }
+  return new Float32Array([...center, radius]);
+}

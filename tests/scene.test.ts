@@ -71,6 +71,8 @@ function armInstance(): ModelInstanceData {
     previousGlobals: matrices(),
     motion: 'new',
     primitives: [],
+    lodGroups: [],
+    palettes: [],
     seed: 0,
   };
 }

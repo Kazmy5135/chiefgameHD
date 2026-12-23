@@ -354,10 +354,33 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 - **贴图压成 KTX2**，显存是 PNG 的四分之一，读得也快：`pnpm textures --kind color hull.png`（底色、自发光 → BC7 sRGB；`data` 粗糙度等 → BC7；`normal` → BC5），GLB 直接 `pnpm textures crab.glb`，内嵌贴图原地换掉。种类压错了加载时会报错。
   四个通道互不相关的平铺遮罩压了会糊，1024 以内的留 PNG。压缩过的只提交 KTX2，原图不进仓库。
 - **贴图总量有预算**：high 档 1024 MB，`pnpm check` 超了就失败；调试面板和 `pnpm measure` 看现在用了多少、最大的是哪几张。大致分法：建筑和道具 500，怪物 350（一只 40），共用材质 100，特效 50。
-- 单个文件不超过 20 MB，单张贴图不超过 2048。角色一套不超过 40 MB。
+- 单个文件不超过 20 MB，Boss 整套放宽到 30 MB；单张贴图不超过 2048。角色一套不超过 40 MB，Boss 48 MB。
 - 能用参数生成的就写生成器，不存网格。
 - 只提交有权使用的资产，来源写进同目录的 `SOURCES.md`。
+- **没定稿的模型不进仓库**：LFS 历史删不掉，每推一次都占一份。先放 `public/assets/models/_local/`，配 `_` 开头的场景和机位（`content/scenes/_crab.json`）看效果，这些都不会被 git 收进去。
 - 效果图不进仓库，用环境变量 `CHIEFGAME_CONCEPT_DIR` 指过去。
+
+### 导入模型
+
+`pnpm import-model <GLB 或所在目录>`，不管模型是用什么软件做的。各级合成一个 GLB，贴图压成 KTX2，网格无损压缩，默认写到 `models/_local/`；定稿加 `--final` 写到 `models/`。
+
+| 文件 | 要不要 | 说明 |
+| :-- | :-- | :-- |
+| `<名>.glb` | 必须 | 最细一级，带骨架和动画 |
+| `<名>.lod1.glb` … | 可选 | 更粗的几级，网格节点和最细一级同名。没有就自动减面 |
+| `<名>.lods.json` | 自己出低级别时必须 | `{ "errors": [0.004, 0.012, 0.03] }`，各级和最细一级最多差几米。也可以用 `--errors` |
+| `<名>_<图集>_normal.png`、`_mask.png` | GLB 里没嵌时 | 图集名就是材质名 `#` 后面那段；只有一套时写 `<名>_normal.png` |
+| `<名>.rig.json` | 可选 | 骨架说明，原样抄过去 |
+
+对 GLB 的要求：1 单位是 1 米，+Y 向上，+Z 是正前；材质名和贴图见「烘焙贴图」；`TEXCOORD_0` 也是 1 单位 1 米；动画用线性采样；网格节点不重名。
+
+### 模型分级
+
+- 换级看的是**画面上差几个像素**，不是距离：这一级的偏差投到画面上不到 `lodPixelError` 像素就用它。`lodPixelError` 按画质档定，high 档 1，见 `quality.ts`。所以不用给每件模型调切换距离，偏差写准就行。
+- 每个带网格的节点各选各的，大建筑近处一件用细的、远处的用粗的。阴影和主画面用同一级。
+- 光追和碰撞始终用最细一级（光追自己会再简化）。
+- 文件里的写法：低级别是同名节点的子节点，`extras.lod` 写 `{ level, error }`。没有网格表示到这一级就不画。`import-model` 会写好，不用手写。
+- 几个节点用同一个网格时只上传一份，还会合成一次绘制。重复的件请共用网格。
 
 ## 12. 检查和截图
 
@@ -370,6 +393,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 | `pnpm shot --scene scald_blockout --shot 01_dry --software` | 在处理器上渲染一张 640×360 小图，十几秒，不占显卡、不用排队；加 `--texture gNormal --scale 1` 看中间贴图 |
 | `pnpm shot --scene scald_blockout --shot 01_dry --weather 18 --quality capture` | 截图到 `output/`。省略 `--shot` 截全部机位，省略 `--weather` 用机位自己的时刻；另有 `--seed`、`--size` |
 | `pnpm measure --scene scald_blockout --shot 01_dry` | 逐 pass 的显卡毫秒数，和占显存最多的贴图；`--only gi.` 只看某个模块 |
+| `pnpm import-model ../chief-assets/out/kettle_crab` | 导入模型，见第 11 节 |
 | `pnpm textures --kind color a.png` · `pnpm textures b.glb` | 把贴图压成 KTX2，见第 11 节 |
 | `pnpm compare --scene scald_blockout --shot 01_dry` | 和效果图比：并排、轮廓叠加、色差热图，再按取样点逐点报色差 |
 | `pnpm compare --image a.png --concept b.png` | 任意两张图比 |

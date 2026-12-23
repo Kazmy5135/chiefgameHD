@@ -60,13 +60,11 @@ export const skeletonSystem: System = {
   phase: 'late',
   update: ({ world }) => {
     for (const [, model] of world.query(ModelInstance)) {
-      const { asset, pose, globals, previousGlobals, primitives } = model;
+      const { asset, pose, globals, previousGlobals, palettes } = model;
       previousGlobals.set(globals);
       computeGlobals(asset, pose, globals);
       model.motion = nextMotion(model.motion, previousGlobals, globals);
-      for (const { skinned } of primitives) {
-        if (skinned) computePalette(asset.skins[skinned.skin], globals, skinned.palette);
-      }
+      for (const { skin, matrices } of palettes) computePalette(asset.skins[skin], globals, matrices);
     }
   },
 };
