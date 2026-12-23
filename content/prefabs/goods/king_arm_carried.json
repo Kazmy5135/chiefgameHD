@@ -1,12 +1,38 @@
 {
   "components": {
     "YieldsView": {},
-    "Transform": { "position": [0, 0.13, 0] },
+    "Transform": {
+      "position": [0, 0.13, 0]
+    },
     "Model": {
       "gltf": "models/king_arm_meat.glb"
     },
     "Animator": {
       "clip": "load_carry"
     }
-  }
+  },
+  "children": [
+    {
+      "components": {
+        "Transform": {},
+        "Attachment": {
+          "node": "socket_drip_front"
+        },
+        "Emitter": {
+          "effect": "effects/carried_drip"
+        }
+      }
+    },
+    {
+      "components": {
+        "Transform": {},
+        "Attachment": {
+          "node": "socket_drip_back"
+        },
+        "Emitter": {
+          "effect": "effects/carried_drip"
+        }
+      }
+    }
+  ]
 }

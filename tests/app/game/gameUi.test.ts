@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import type { Good, Settlement, SkyState } from '#game';
+import type { GameEvent, Good, Settlement, SkyState } from '#game';
 import { Settings } from '../../../src/game/settings.ts';
 import { pressureOf } from '../../../src/app/ui/game/gauge.ts';
 import { ledgerRows, verdict } from '../../../src/app/ui/game/ledger.ts';
+import { Patience } from '../../../src/app/ui/game/patience.ts';
 import { clockTime, money, qualityName, uiText } from '../../../src/app/ui/game/text.ts';
 import { bearing } from '../../../src/app/ui/game/waymark.ts';
 import { readContent } from '../../../tools/lib/content.ts';
@@ -92,6 +93,18 @@ it('设置记在本机，被人改坏了就用默认的', () => {
   expect(new Settings(storage)).toMatchObject({ volume: 0.8, quality: 'high' });
   store.set('chiefgame.settings', '{坏的');
   expect(new Settings(storage).sensitivity).toBe(1);
+});
+
+it('连着三锤打在垂着的腕上才提醒，一趟一次', () => {
+  const patience = new Patience();
+  const blow = (isGuarded: boolean, weapon = 'hammer'): boolean =>
+    patience.runsOut({ type: 'hit', weapon, isGuarded } as GameEvent);
+  expect([blow(true), blow(true), blow(false), blow(true), blow(true)]).not.toContain(true);
+  expect(blow(true, 'hook')).toBe(false);
+  expect(blow(true)).toBe(true);
+  expect([blow(true), blow(true), blow(true)]).not.toContain(true);
+  patience.runsOut({ type: 'restarted' });
+  expect([blow(true), blow(true), blow(true)]).toEqual([false, false, true]);
 });
 
 it('关卡和货单里用到的编号都有中文', () => {

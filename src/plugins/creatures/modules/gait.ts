@@ -150,8 +150,10 @@ export class Gait {
   /** 把所有脚直接放到该站的位置。 */
   reset(root: RootMotion, spread: number, ground: Ground): void {
     this.support = root.position[1];
+    this.heave = 0;
     for (const foot of this.feet) {
       foot.swing = undefined;
+      foot.short = 0;
       foot.unloading = 0;
       foot.airborne = false;
       vec3.copy(ground.project(this.restPoint(foot, root, spread, 0)).position, foot.position);

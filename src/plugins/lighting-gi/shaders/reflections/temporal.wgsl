@@ -2,6 +2,7 @@
 #include "engine/shaders/gbuffer.wgsl"
 #include "engine/shaders/color.wgsl"
 #include "engine/shaders/sampling.wgsl"
+#include "plugins/lighting-gi/shaders/common/guard.wgsl"
 #include "plugins/lighting-gi/shaders/common/guide.wgsl"
 
 struct Params {
@@ -94,6 +95,10 @@ fn fetchHistory(point: ShadingPoint, uv: vec2f) -> Reprojection {
   }
   // 双线性会一帧比一帧糊，镜头一动倒影就软了
   let color = max(sampleCatmullRom(history, linearClamp, uv, frame.resolution).rgb, vec3f(0.0));
+  // 历史坏了就当没有，从这一帧重新积累
+  if (!isFiniteColor(color) || !isFiniteNumber(previous.historyLength)) {
+    return Reprojection(vec3f(0.0), 0.0);
+  }
   return Reprojection(color * frame.exposureChange, previous.historyLength);
 }
 

@@ -18,9 +18,12 @@ fn liquidHeight(local: vec2f, particle: Particle, slenderness: f32) -> f32 {
   let towardsTail = select(-local.y, local.y, isStuck);
   let tail = mix(1.0, 0.3, smoothstep(-0.3, 1.0, towardsTail) * saturate(slenderness - 1.0));
   let p = vec2f(local.x / tail, local.y);
-  // 一整片水飞出去以后越扯越碎：先破洞，再成丝
-  let tear = select(layers[particle.layer].look.y, 0.0, isStuck) * (0.35 + saturate(particle.age * 1.8));
-  let holes = tear * (0.25 + abs(gradientNoise(vec3f(local.x * 3.4, local.y * 2.2, phase + 17.0 + particle.age))) * 2.6);
+  // 一整片水飞出去以后越扯越碎：先破洞，再散成顺着去向拉长的水块。
+  // 按噪声的正负挖，留下的是块；按绝对值挖会留下一圈圈细丝，灯下像面条
+  let tear = select(layers[particle.layer].look.y, 0.0, isStuck) * (0.35 + min(particle.age * 1.8, 1.7));
+  let coarse = gradientNoise(vec3f(local.x * 3.0, local.y * 1.3, phase + 17.0 + particle.age));
+  let fine = gradientNoise(vec3f(local.x * 8.0, local.y * 3.6, phase + 41.0 + particle.age * 1.5));
+  let holes = tear * (0.3 + max(coarse + 0.2, 0.0) * 2.4 + max(fine + 0.1, 0.0) * 1.4);
   return 0.9 - dot(p, p) + bumps - holes;
 }
 
@@ -29,7 +32,7 @@ fn exposedLiquid(sprite: Sprite, isStuck: bool) -> f32 {
   let viewDepth = viewDepthOf(sprite.worldPosition);
   let gap = sceneDepthAt(sprite.position.xy) - viewDepth;
   let isOnSurface = 1.0 - smoothstep(0.04, 0.09, gap);
-  return exposedThin(sprite.position.xy, viewDepth) * select(1.0, isOnSurface, isStuck);
+  return exposedThin(sprite.position.xy, viewDepth) * clearOfLens(viewDepth) * select(1.0, isOnSurface, isStuck);
 }
 
 fn shadeLiquid(sprite: Sprite, particle: Particle, footprint: Footprint) -> vec4f {
@@ -56,6 +59,8 @@ fn shadeLiquid(sprite: Sprite, particle: Particle, footprint: Footprint) -> vec4
   let rim = pow5(1.0 - saturate(dot(normal, sprite.axisFront)));
   let opacity = 1.0 - layers[layer].look.x * (1.0 - rim * mix(1.0, 0.7, film));
   let radiance = shadeLitSurface(sprite, normal, layers[layer].color * opacity, layers[layer].roughness);
-  let shown = coverage * exposedLiquid(sprite, isStuck);
+  // 单滴的水快门开着的时候一直在走，拖得越长，每处被它挡住的时间越短；成片的水前后相接，不变淡
+  let smear = select(mix(inverseSqrt(max(slenderness, 1.0)), 1.0, film), 1.0, isStuck);
+  let shown = coverage * smear * exposedLiquid(sprite, isStuck);
   return vec4f(radiance, opacity) * shown;
 }

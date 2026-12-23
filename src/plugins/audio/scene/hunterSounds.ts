@@ -127,9 +127,13 @@ export class HunterSounds {
 
   private hit(event: EventOf<'hit'>): void {
     const { voices } = this;
-    const { weapon, creature, surface, isWeakSpot, position } = event;
+    const { weapon, creature, surface, isWeakSpot, isGuarded, position } = event;
     if (weapon === 'hook') return;
     if (weapon === 'smash') voices.play('hammer_slam', { position });
+    if (isGuarded) {
+      voices.play('hit_dull', { position });
+      return;
+    }
     const armour = HORNED.has(creature) ? 'hit_keratin' : 'hit_iron';
     voices.play(surface === 'flesh' ? 'hit_flesh' : armour, { position, gain: isWeakSpot ? 3 : 0 });
     if (isWeakSpot) voices.play('weak_spot', { position });

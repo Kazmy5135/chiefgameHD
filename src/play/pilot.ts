@@ -8,6 +8,9 @@ import type { Foe } from './scene/creatures.ts';
 /** 贴到多近开打，米。 */
 const FIGHT_RANGE = 1.5;
 const TURN_RATE = 9;
+const LEFT_ALONE: ReadonlySet<string> = new Set(['drop', 'leave', 'wind']);
+/** 主触腕在地上，要去扛。 */
+const TO_LIFT: ReadonlySet<string> = new Set(['lift_arm', 'pick_up']);
 
 type Route = readonly (readonly [number, number])[];
 
@@ -45,6 +48,11 @@ export class Pilot {
       isAttackHeld: false,
     });
     if (this.state.mode !== 'playing') return;
+    // 倒下后回到远处的屋檐下，路线从那里重新找起
+    if (this.state.hunter.health <= 0) {
+      this.leg = undefined;
+      return;
+    }
     if (this.useNearby()) return;
     if (this.king.update(dt) || this.fight(dt) || isStaying) return;
     this.watchStuck();
@@ -67,10 +75,10 @@ export class Pilot {
     intent.pitch = clamp(pitch, ...PITCH_RANGE);
   }
 
-  /** 提示里能做的就做；放下不算。 */
+  /** 提示里能做的就做。放下、空手收工不算；绕缆要掐着下雨，归打旧王那一段管。 */
   private useNearby(): boolean {
     const { prompt, sky, hunter } = this.state;
-    if (!prompt || prompt.verb === 'drop') return false;
+    if (!prompt || LEFT_ALONE.has(prompt.verb)) return false;
     // 雨里先不割，躲完再说
     if (sky.stage === 'rain' && !hunter.isSheltered && prompt.verb === 'carve') return false;
     const { controls } = this.session;
@@ -125,7 +133,6 @@ export class Pilot {
       this.leg = undefined;
       return;
     }
-    if (hunter.health <= 0) this.leg = undefined;
     this.leg ??= nearestLeg(route, hunter.position);
     const { goal, last } = this.destination(route);
     const [x, , z] = this.leg === goal && last ? last : [route[this.leg][0], 0, route[this.leg][1]];
@@ -136,7 +143,7 @@ export class Pilot {
   private destination(route: Route): { goal: number; last?: ReadonlyVec3 } {
     const { hunter, objective, waypoint } = this.state;
     if (hunter.carrying) return { goal: 0 };
-    if (objective !== 'pick_up' || !waypoint) return { goal: route.length - 1 };
+    if (!TO_LIFT.has(objective) || !waypoint) return { goal: route.length - 1 };
     return { goal: nearestLeg(route, waypoint), last: waypoint };
   }
 

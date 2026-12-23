@@ -54,9 +54,11 @@
 - **停雨后静下来**：短波比长波静得快（`waveSpectrum.ts`），所以倒影先是不碎了，再慢慢不晃，第 16 秒像镜子。
 - **雨墙**：暴雨那两三秒不是全场一起变大，是一堵墙从桥扫到闸门（`state/rainFront.ts`）。着色器里要雨强就用 `lib/local_rain.wgsl` 的 `localRain(position)`，别直接用 `frame.rain`。
 - **风纹**：阵风吹皱的一条条，远看是深浅相间的带子，参数在 `gusts`。
-- **溅水**（`water/splashSystem.ts`）：触腕砸水、怪踩进水里按扎进水面的速度算；人的脚步、翻滚、落水听 `#game` 的事件。样子是 `effects/body_splash` 缩小的三档：`water_step` `water_plunge` `water_slam`。
+- **溅水**（`water/splashSystem.ts`）：触腕砸水、怪踩进水里按扎进水面的速度算；人的脚步、翻滚、落水听 `#game` 的事件。样子是 `effects/body_splash` 缩小的三档：`water_step` `water_plunge` `water_slam`。怪溅的水同时最多占 `CREATURE_BUDGET` 那么多粒子，不够时先给力气大的。
 - **暴雨里的天光**：雨砸出的小坑朝四面八方，那几成水面（`foam.pits`）映的是四周平均的天光，不是对面的墙。调高了灯影会被盖掉。
 - **太阳的闪光**：满云天太阳散成一大片，已经在天空的倒影里了，`sun.beam` 是还成一束的几成，晴天写 1。
+- **灯火的倒影**：炉门、灯火在画面上早顶到最白，照真的反射会显得灭了，`lampGain` 把又亮又暖的倒影再提几倍，暴雨里用足、静水上只用一点；`water.wgsl` 的 `LAMP_LIMIT` 封顶，不让火苗抢过炉门。取样竖着抹平（`reflection_planar.wgsl` 的 `smear`），带子才连得上。
+- **木板上的积水**：吸水的料雨停后只剩最低洼的几处还积着（`surface_weather.wgsl` 的 `drained`）。
 - **湿泥**：贴着水线、朝上的泥沙不积水也不蒙亮水，只湿得发暗（`surface_weather.wgsl` 的 `seepage`）。
 - **水下的路**：靠浅处搅起来的淡泥认（`medium.silt`），水底离水面 `depth` 米以内才有。
 - **干的一块**：`#game` 的 `boss.dryPatch` 圈出来的地方没有雨丝、水花和雨圈，见 `lib/local_rain.wgsl`。

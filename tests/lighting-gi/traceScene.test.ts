@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { Random, type MeshPrimitive, type ModelAsset, type Triple } from '#engine';
 import { buildBvh } from '../../src/plugins/lighting-gi/trace/bvhBuilder.ts';
 import {
+  INSTANCE_WORDS,
   LEFT_CHILD,
   NODE_WORDS,
   RIGHT_CHILD,
@@ -279,14 +280,9 @@ describe('蒙皮模型', () => {
   test('三角形跟着主骨头走', async () => {
     const asset = twoBoneModel();
     const source = new FakeSource();
-    const poseAt = (height: number): Float32Array =>
-      new Float32Array(
-        [mat4.identity(), mat4.translation([0, height, 0]), mat4.identity()].flatMap((m) => [...m]),
-      );
     const key = source.add(asset, mat4.identity(), { pose: poseAt(1) });
     const scene = await openScene(source);
-    const down = (x: number): number | undefined =>
-      new CpuTracer(scene).closest([x, 10, 0], [0, -1, 0])?.distance;
+    const down = (x: number): number | undefined => distanceDown(scene, x);
     expect(down(-2)).toBeCloseTo(9.5, 4);
     expect(down(2)).toBeCloseTo(9.5, 4);
 
@@ -294,6 +290,27 @@ describe('蒙皮模型', () => {
     scene.update(source);
     expect(down(-2)).toBeCloseTo(9.5, 4);
     expect(down(2)).toBeCloseTo(6.5, 4);
+  });
+
+  test('由命中认得出是哪个模型的哪根骨头', async () => {
+    const source = new FakeSource();
+    source.add(twoBoneModel(), mat4.identity(), { pose: poseAt(1) });
+    const scene = await openScene(source);
+    const { triangle, instance } = new CpuTracer(scene).closest([2, 10, 0], [0, -1, 0])!;
+    const root = scene.instances.words[instance * INSTANCE_WORDS + 12];
+    expect(scene.describe(root, triangle)).toBe('two bones 的 骨头 1，材质 default');
+  });
+
+  test.each([NaN, Infinity, 1e20])('一根骨头算成 %d：只少它那一块，算好了就回来', async (broken) => {
+    const source = new FakeSource();
+    const key = source.add(twoBoneModel(), mat4.identity(), { pose: poseAt(broken) });
+    const scene = await openScene(source);
+    expect(distanceDown(scene, -2)).toBeCloseTo(9.5, 4);
+    expect(distanceDown(scene, 2)).toBeUndefined();
+
+    source.traced.set(key, { ...source.traced.get(key)!, pose: poseAt(1) });
+    scene.update(source);
+    expect(distanceDown(scene, 2)).toBeCloseTo(9.5, 4);
   });
 });
 
@@ -317,6 +334,16 @@ function tessellationPoint(random: Random): Vector {
 }
 
 /** 左右两个方块，分别绑在两根骨头上；第二根骨头的绑定位置在 y = 1。 */
+/** twoBoneModel 的姿态，第二根骨头在这个高度。 */
+function poseAt(height: number): Float32Array {
+  const pose = [mat4.identity(), mat4.translation([0, height, 0]), mat4.identity()];
+  return new Float32Array(pose.flatMap((matrix) => [...matrix]));
+}
+
+function distanceDown(scene: TraceScene, x: number): number | undefined {
+  return new CpuTracer(scene).closest([x, 10, 0], [0, -1, 0])?.distance;
+}
+
 function twoBoneModel(): ModelAsset {
   const bind = (primitive: MeshPrimitive, joint: number): MeshPrimitive => {
     const count = primitive.positions.length / 3;

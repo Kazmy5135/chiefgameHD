@@ -1,14 +1,14 @@
 {
   "variantOf": {
     "effect": "effects/ground_hit",
-    "scale": 1.4,
-    "amount": 0.7
+    "scale": 1.7,
+    "amount": 0.8
   },
   "layers": [
     {
       "name": "ring_water",
       "emission": {
-        "ground": ["wood", "metal", "stone", "mud", "water"],
+        "ground": ["wood", "metal", "stone", "mud"],
         "shape": {
           "type": "disc",
           "radius": 0.55,
@@ -33,11 +33,11 @@
       "motion": "effects/motions/water",
       "appearance": {
         "kind": "liquid",
-        "size": [0.012, 0.05],
-        "color": [0.13, 0.15, 0.16],
+        "size": [0.014, 0.055],
+        "color": [0.24, 0.27, 0.28],
         "roughness": 0.05,
         "streak": 0.04,
-        "clarity": 0.78,
+        "clarity": 0.68,
         "opacityOverLife": [
           [0, 1],
           [0.85, 1],
@@ -48,7 +48,7 @@
     {
       "name": "ring_sheet",
       "emission": {
-        "ground": ["wood", "metal", "stone", "mud", "water"],
+        "ground": ["wood", "metal", "stone", "mud"],
         "shape": {
           "type": "disc",
           "radius": 0.55,
@@ -72,6 +72,155 @@
       },
       "motion": "effects/motions/water",
       "appearance": "effects/appearances/water_sheet"
+    },
+    {
+      "name": "wall",
+      "emission": {
+        "ground": ["water"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.5,
+          "inner": 0.38
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 70
+          }
+        ],
+        "life": [0.45, 0.9],
+        "speed": [2.4, 4.6],
+        "spread": 20,
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.1, 0.3],
+        "color": [0.15, 0.18, 0.185],
+        "roughness": 0.07,
+        "streak": 0.09,
+        "clarity": 0.74,
+        "tear": 0.9,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "skirt",
+      "emission": {
+        "ground": ["water"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.6,
+          "inner": 0.45
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 54
+          }
+        ],
+        "life": [0.4, 0.8],
+        "speed": [3.4, 6.4],
+        "spread": 16,
+        "aim": "outward",
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.1, 0.26],
+        "color": [0.15, 0.18, 0.185],
+        "roughness": 0.07,
+        "streak": 0.1,
+        "clarity": 0.74,
+        "tear": 0.9,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "beads",
+      "emission": {
+        "ground": ["water"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.5,
+          "inner": 0.3
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 220
+          }
+        ],
+        "life": [0.6, 1.1],
+        "speed": [2.2, 6],
+        "spread": 44,
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.016, 0.06],
+        "color": [0.32, 0.36, 0.36],
+        "roughness": 0.05,
+        "streak": 0.04,
+        "clarity": 0.62,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "haze",
+      "emission": {
+        "ground": ["water"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.5
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 18
+          }
+        ],
+        "life": [0.7, 1.6],
+        "speed": [1, 2.6],
+        "spread": 46,
+        "prewarm": false
+      },
+      "motion": "effects/motions/dust_puff",
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.6, 1.2],
+        "flipbook": "effects/flipbooks/steam_wisp",
+        "color": [0.9, 0.94, 0.97],
+        "density": 0.5,
+        "sizeOverLife": [
+          [0, 0.3],
+          [0.2, 0.8],
+          [1, 1.6]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.05, 1],
+          [0.35, 0.5],
+          [1, 0]
+        ],
+        "erosion": 0.6,
+        "anisotropy": 0.6
+      }
     },
     {
       "name": "ring_splinters",
@@ -100,7 +249,7 @@
     {
       "name": "ring_mist",
       "emission": {
-        "ground": ["wood", "metal", "stone", "mud", "water"],
+        "ground": ["wood", "metal", "stone", "mud"],
         "shape": {
           "type": "disc",
           "radius": 0.55,
@@ -109,11 +258,11 @@
         "bursts": [
           {
             "time": 0,
-            "count": 16
+            "count": 24
           }
         ],
         "life": [0.5, 1.1],
-        "speed": [2.4, 4.4],
+        "speed": [2.8, 5],
         "spread": 10,
         "aim": "outward",
         "weather": {

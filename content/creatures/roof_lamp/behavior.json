@@ -110,7 +110,7 @@
           "to": "alert"
         }
       ],
-      "scald": 20
+      "scald": 0
     },
     "alert": {
       "posture": "lamp_loom",
@@ -153,7 +153,7 @@
           "when": {
             "time": 0.5,
             "distance": {
-              "max": 1.1
+              "max": 0.65
             },
             "above": {
               "max": 3.75
@@ -247,7 +247,7 @@
             "time": 0.4,
             "distance": {
               "min": 0.05,
-              "max": 1.1
+              "max": 0.65
             },
             "above": {
               "max": 3.75
@@ -359,7 +359,7 @@
           ]
         }
       ],
-      "scald": 20
+      "scald": 0
     },
     "flinch": {
       "posture": "lamp_loom",

@@ -5,6 +5,7 @@
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/color.wgsl"
 #include "engine/shaders/sampling.wgsl"
+#include "engine/shaders/finite.wgsl"
 
 struct Params {
   // 当前帧占多少；历史无效时为 1
@@ -39,6 +40,11 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   }
   let sharp = sampleCatmullRom(history, linearClamp, previousUv, vec2f(textureDimensions(history))).rgb
     * frame.exposureChange;
+  // 历史里进了坏值就重新来，不然会一帧传一帧
+  if (!isFiniteColor(sharp)) {
+    textureStore(output, pixel, vec4f(color, 1.0));
+    return;
+  }
   let previous = clipToNeighborhood(compress(max(sharp, vec3f(0.0))), sample.nearest);
   let blended = mix(previous, compress(color), params.currentWeight * sample.confidence);
   textureStore(output, pixel, vec4f(expand(blended), 1.0));

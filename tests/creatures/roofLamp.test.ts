@@ -36,6 +36,14 @@ const strike = (lamp: Creature, damage: number, impact: number): void => {
 };
 
 describe('挂檐灯', () => {
+  it('没人打，淋完整场雨还是满血', () => {
+    const [stage, lamp] = live([0, 0, 40]);
+    const passed = new Set<string>();
+    stage.run(75, () => passed.add(lamp.stateName));
+    expect(passed).toContain('shelter');
+    expect(lamp.vitals.fraction).toBe(1);
+  });
+
   it('不管怎么荡，爪子一直抓在梁上', () => {
     const [stage, lamp] = perform('lamp_whip');
     stage.run(0.5);

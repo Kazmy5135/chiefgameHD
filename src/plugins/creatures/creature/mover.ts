@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { clamp, DEGREES, lerp, moveTowards, saturate, smoothstep, wrapAngle } from '../math/scalar.ts';
+import { type Damped, springTo } from '../dynamics/dampedSpring.ts';
 import {
   orientation,
   type Quat,
@@ -75,8 +76,8 @@ interface Leap {
   elapsed: number;
 }
 
-/** 根的高度追脚踩的高度有多快，1/秒；上台阶时身体是撑上去的，不是弹上去的。 */
-const CLIMB_RATE = 8;
+/** 根的高度怎么追脚踩的高度：起得慢、停得稳，上台阶时身体是撑上去的，不是弹上去的。 */
+const CLIMB: Damped = { frequency: 8 / (2 * Math.PI), damping: 1 };
 /** 脚一高一低差到这么多，走路减到最慢，米；减到平时的几成。 */
 const CLIMB_STEP = 0.8;
 const CLIMB_PACE = 0.45;
@@ -279,13 +280,9 @@ export class Mover implements RootMotion {
     vec3.zero(this.walk);
   }
 
-  /** 临界阻尼：起得慢、停得稳。直接用解出来的式子，远处的怪一步顶八步也不会越跳越高。 */
   private rise(height: number, dt: number): void {
-    const keep = Math.exp(-CLIMB_RATE * dt);
-    const offset = this.position[1] - height;
-    const slope = this.climb + CLIMB_RATE * offset;
-    this.position[1] = height + (offset + slope * dt) * keep;
-    this.climb = (this.climb - CLIMB_RATE * slope * dt) * keep;
+    const body = { value: this.position[1], velocity: this.climb };
+    ({ value: this.position[1], velocity: this.climb } = springTo(height, body, CLIMB, dt));
   }
 
   private heading(velocity: Vec3): Vec3 {

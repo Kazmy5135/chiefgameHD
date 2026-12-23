@@ -1,4 +1,4 @@
-import { WorldMatrix, type FrameContext, type RenderGraph, type World } from '#engine';
+import { WorldMatrix, type FrameContext, type GraphTexture, type RenderGraph, type World } from '#engine';
 import { PREMULTIPLIED } from '../blend.ts';
 import { Seep } from '../components.ts';
 import type { RainProfile } from '../config/rainProfile.ts';
@@ -55,8 +55,9 @@ export class SeepField implements DripEmitter {
     drawDripSprites(graph, rain, { sites, runoff: 1, look, draw }, pass);
   }
 
-  draw(graph: RenderGraph, frame: FrameContext): void {
-    drawDrips(this, graph, frame, PREMULTIPLIED);
+  /** background 见 drawDrips。 */
+  draw(graph: RenderGraph, frame: FrameContext, background: GraphTexture): void {
+    drawDrips(this, graph, frame, PREMULTIPLIED, background);
     this.drawSprites(graph, {
       name: 'rain.dripRings',
       shader: 'rain/drip_rings.wgsl',

@@ -33,6 +33,7 @@ fn shadeChunk(sprite: Sprite, particle: Particle, footprint: Footprint) -> vec4f
     radiance += blackbodyColor(temperature) * blackbodyBrightness(temperature, hottest) * layers[layer].strength * crack
       * frame.exposure;
   }
-  let shown = coverage * exposedThin(sprite.position.xy, viewDepthOf(sprite.worldPosition));
+  let viewDepth = viewDepthOf(sprite.worldPosition);
+  let shown = coverage * exposedThin(sprite.position.xy, viewDepth) * clearOfLens(viewDepth);
   return vec4f(radiance * shown, shown);
 }

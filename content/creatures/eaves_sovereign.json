@@ -4,6 +4,7 @@
   "motions": "creatures/eaves_sovereign/motions",
   "behavior": "creatures/eaves_sovereign/behavior",
   "radius": 1.4,
+  "everyStep": true,
   "move": { "acceleration": 1.5, "braking": 2.5, "turnRate": 40, "turnAcceleration": 60 },
   "support": { "hands": 4, "down": 2.4, "side": 1.8, "roll": 30 },
   "life": [
@@ -13,27 +14,27 @@
     { "kind": "breath", "channel": "sac.swell", "amplitude": 0.05, "period": 5.1, "delay": 0.2 },
     { "kind": "twitch", "channel": "jaw_*.open", "amplitude": 0.05, "every": [1.2, 4] },
     { "kind": "twitch", "channel": "eye_*.lid_up", "amplitude": 16, "every": [2, 7], "decay": 0.1 },
-    { "kind": "drift", "channel": "crown.roll", "amplitude": 1.6, "frequency": 0.25 },
+    { "kind": "drift", "channel": "crown.roll", "amplitude": 1, "frequency": 0.25 },
     { "kind": "drift", "channel": "arm_*.side_c", "amplitude": 26, "frequency": 0.3 },
     { "kind": "drift", "channel": "arm_*.bend_c", "amplitude": 30, "frequency": 0.27 },
     { "kind": "drift", "channel": "feeler_*.bend_a", "amplitude": 24, "frequency": 0.5 },
     { "kind": "drift", "channel": "feeler_*.side_b", "amplitude": 36, "frequency": 0.6 }
   ],
   "drag": [
-    { "channel": "crown.roll", "source": "body.roll", "amount": 0.6, "frequency": 0.9, "damping": 0.25 },
-    { "channel": "crown.roll", "source": "body.x", "amount": 4, "frequency": 0.9, "damping": 0.22 },
-    { "channel": "crown.pitch", "source": "body.pitch", "amount": 0.6, "frequency": 0.9, "damping": 0.25 },
-    { "channel": "crown.pitch", "source": "body.z", "amount": -4, "frequency": 0.9, "damping": 0.22 }
+    { "channel": "crown.roll", "source": "body.roll", "amount": 0.1, "frequency": 0.9, "damping": 0.25 },
+    { "channel": "crown.roll", "source": "body.x", "amount": 0.67, "frequency": 0.9, "damping": 0.22 },
+    { "channel": "crown.pitch", "source": "body.pitch", "amount": 0.1, "frequency": 0.9, "damping": 0.25 },
+    { "channel": "crown.pitch", "source": "body.z", "amount": -0.67, "frequency": 0.9, "damping": 0.22 }
   ],
   "recoil": [
     {
       "channel": "crown.roll",
       "part": "crown*",
       "from": "side",
-      "gain": -2,
+      "gain": -0.8,
       "frequency": 2,
       "damping": 0.25,
-      "limit": 5
+      "limit": 2
     },
     {
       "channel": "body.y",
@@ -46,15 +47,7 @@
     {
       "channel": "arm_l1.bend_c",
       "part": "arm_l1",
-      "from": "any",
-      "gain": -90,
-      "frequency": 0.8,
-      "damping": 0.6,
-      "limit": 300
-    },
-    {
-      "channel": "arm_l2.bend_c",
-      "part": "arm_l2",
+      "weak": true,
       "from": "any",
       "gain": -90,
       "frequency": 0.8,
@@ -82,15 +75,7 @@
     {
       "channel": "arm_r1.bend_c",
       "part": "arm_r1",
-      "from": "any",
-      "gain": -90,
-      "frequency": 0.8,
-      "damping": 0.6,
-      "limit": 300
-    },
-    {
-      "channel": "arm_r2.bend_c",
-      "part": "arm_r2",
+      "weak": true,
       "from": "any",
       "gain": -90,
       "frequency": 0.8,
@@ -127,6 +112,7 @@
     {
       "channel": "arm_l3.bend_b",
       "part": "arm_l1",
+      "weak": true,
       "from": "any",
       "gain": -14,
       "frequency": 2.6,
@@ -136,6 +122,7 @@
     {
       "channel": "arm_l4.bend_b",
       "part": "arm_l1",
+      "weak": true,
       "from": "any",
       "gain": -14,
       "frequency": 2.2,
@@ -145,6 +132,7 @@
     {
       "channel": "body.roll",
       "part": "arm_l1",
+      "weak": true,
       "from": "any",
       "gain": -0.5,
       "frequency": 1.8,
@@ -154,6 +142,7 @@
     {
       "channel": "arm_r3.bend_b",
       "part": "arm_r1",
+      "weak": true,
       "from": "any",
       "gain": -14,
       "frequency": 2.6,
@@ -163,6 +152,7 @@
     {
       "channel": "arm_r4.bend_b",
       "part": "arm_r1",
+      "weak": true,
       "from": "any",
       "gain": -14,
       "frequency": 2.2,
@@ -172,6 +162,7 @@
     {
       "channel": "body.roll",
       "part": "arm_r1",
+      "weak": true,
       "from": "any",
       "gain": 0.5,
       "frequency": 1.8,
@@ -197,24 +188,26 @@
       "arm_l1": {
         "bone": "arm_l1_*",
         "radius": 0.3,
-        "multiplier": 1,
+        "multiplier": 0.5,
         "plated": {
           "side": [0, 1, 0],
-          "multiplier": 0.4,
+          "multiplier": 0.35,
           "bones": ["arm_l1_0*", "arm_l1_10", "arm_l1_11", "arm_l1_12"]
         },
+        "exposed": { "channel": "arm_l1.tense", "min": 3.5, "multiplier": 1, "guarded": true },
         "vital": false,
         "strains": ["arm_l3", "arm_l4"]
       },
       "arm_l2": {
         "bone": "arm_l2_*",
         "radius": 0.3,
-        "multiplier": 1,
+        "multiplier": 0.5,
         "plated": {
           "side": [0, 1, 0],
-          "multiplier": 0.4,
+          "multiplier": 0.35,
           "bones": ["arm_l2_0*", "arm_l2_10", "arm_l2_11", "arm_l2_12"]
         },
+        "exposed": { "channel": "arm_l2.tense", "min": 3.5, "multiplier": 1, "guarded": true },
         "vital": false,
         "strains": ["arm_l3", "arm_l4"]
       },

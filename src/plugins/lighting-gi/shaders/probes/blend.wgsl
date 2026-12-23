@@ -2,6 +2,8 @@
 // check: RAYS_PER_PROBE=256
 // 每个工作组负责一个探针：把这一圈光线并进它的亮度图和距离图，顺便决定要不要把探针挪开墙体。
 // 图集不能边读边写，所以结果先放进 probeTexels，由 publish.wgsl 写回去。
+#include "plugins/lighting-gi/shaders/common/guard.wgsl"
+#include "plugins/lighting-gi/shaders/probes/faults.wgsl"
 #include "plugins/lighting-gi/shaders/probes/rays.wgsl"
 #include "plugins/lighting-gi/shaders/probes/grid.wgsl"
 #include "plugins/lighting-gi/shaders/probes/texels.wgsl"
@@ -20,6 +22,21 @@ struct Params {
 @group(1) @binding(4) var<storage, read_write> probeStates: array<vec4f>;
 @group(1) @binding(5) var probeIrradiance: texture_2d_array<f32>;
 @group(1) @binding(6) var probeVisibility: texture_2d_array<f32>;
+@group(1) @binding(7) var<storage, read_write> faultLog: FaultLog;
+
+// 格式和 probes/faultLog.ts 一致
+struct FaultLog {
+  // 一共坏了几条，可以比记下来的多
+  count: atomic<u32>,
+  entries: array<FaultEntry>,
+}
+
+struct FaultEntry {
+  // 打中的位置
+  position: vec3f,
+  distance: f32,
+  fault: vec3f,
+}
 
 // 前几次更新用来找位置，期间不积累
 const PLACEMENT_UPDATES = 3.0;
@@ -32,6 +49,9 @@ const VISIBILITY_SHARPNESS = 50.0;
 const LARGEST_JUMP = 3.0;
 // 旧值很暗时至少允许跳到这么亮，已预曝光
 const SMALLEST_JUMP = 0.002;
+// 探针最亮存到纯白的这么多倍，再亮画面上也看不出差别。
+// 存进去的要好几秒才暗得下来，不封顶的话，一瞬间算错就要白屏半分钟
+const BRIGHTEST_PROBE = 16.0;
 const GROUP_SIZE = 64;
 
 var<workgroup> hits: array<vec4f, RAYS_PER_PROBE>;
@@ -42,8 +62,13 @@ fn main(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) in
   let probe = probeUpdates[group.x];
   let rays = probeRays(probe, frame.frameIndex);
   for (var ray = invocation; ray < u32(RAYS_PER_PROBE); ray += u32(GROUP_SIZE)) {
-    hits[ray] = probeHits[group.x * u32(RAYS_PER_PROBE) + ray];
     directions[ray] = probeRayDirection(rays, ray);
+    var hit = probeHits[group.x * u32(RAYS_PER_PROBE) + ray];
+    if (isFault(hit.rgb)) {
+      logFault(probe, directions[ray], hit);
+      hit = vec4f(0.0, 0.0, 0.0, hit.a);
+    }
+    hits[ray] = hit;
   }
   workgroupBarrier();
 
@@ -69,7 +94,17 @@ fn main(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) in
   }
 }
 
-fn blendIrradiance(address: ProbeAddress, texel: i32, weight: f32) -> vec3f {
+fn logFault(probe: u32, direction: vec3f, hit: vec4f) {
+  let index = atomicAdd(&faultLog.count, 1u);
+  if (index >= arrayLength(&faultLog.entries)) {
+    return;
+  }
+  let address = probeAddress(probe);
+  let origin = vec3f(address.cell) * probeSpacing(address.cascade) + probeStates[probe].xyz;
+  faultLog.entries[index] = FaultEntry(origin + direction * hit.a, hit.a, hit.rgb);
+}
+
+fn blendIrradiance(address: ProbeAddress, texel: i32, steadyWeight: f32) -> vec3f {
   let local = vec2i(texel % IRRADIANCE_TEXELS, texel / IRRADIANCE_TEXELS);
   let direction = texelDirection(local, IRRADIANCE_TEXELS);
   var sum = vec3f(0.0);
@@ -81,10 +116,15 @@ fn blendIrradiance(address: ProbeAddress, texel: i32, weight: f32) -> vec3f {
       total += cosine;
     }
   }
+  var weight = steadyWeight;
   var previous = vec3f(0.0);
   // 显卡按 a + (b - a) * t 算 mix，t 为 1 时旧值仍会经舍入误差留下一丝，所以作废的内容根本不读
   if (weight < 1.0) {
     previous = textureLoad(probeIrradiance, probeTile(address.slot, IRRADIANCE_TEXELS) + 1 + local, address.cascade, 0).rgb;
+    if (!isFiniteColor(previous)) {
+      previous = vec3f(0.0);
+      weight = 1.0;
+    }
   }
   if (total <= 0.0) {
     return previous;
@@ -94,7 +134,7 @@ fn blendIrradiance(address: ProbeAddress, texel: i32, weight: f32) -> vec3f {
     let brightest = luminance(previous) * LARGEST_JUMP + SMALLEST_JUMP / frame.exposure;
     fresh *= min(1.0, brightest / max(luminance(fresh), 1e-6));
   }
-  return mix(previous, fresh, weight);
+  return min(mix(previous, fresh, weight), vec3f(BRIGHTEST_PROBE / frame.exposure));
 }
 
 fn blendVisibility(address: ProbeAddress, texel: i32, weight: f32) -> vec2f {
@@ -112,7 +152,8 @@ fn blendVisibility(address: ProbeAddress, texel: i32, weight: f32) -> vec2f {
   }
   var previous = vec2f(limit, limit * limit);
   if (weight < 1.0) {
-    previous = textureLoad(probeVisibility, probeTile(address.slot, VISIBILITY_TEXELS) + 1 + local, address.cascade, 0).rg;
+    let stored = textureLoad(probeVisibility, probeTile(address.slot, VISIBILITY_TEXELS) + 1 + local, address.cascade, 0).rg;
+    previous = select(previous, stored, isFiniteNumber(stored.x) && isFiniteNumber(stored.y));
   }
   if (total <= 1e-4) {
     return previous;

@@ -104,7 +104,7 @@ export class Figure {
   /** 挨了一下：direction 是力往哪推，世界坐标；impact 是轻重。 */
   hit(direction: Readonly<Vec3>, impact: number): void {
     const force = vec3.scale(vec3.normalize(direction as Vec3), impact);
-    this.recoil.hit(unrotate(force, yawRotation(this.yaw)), '');
+    this.recoil.hit(unrotate(force, yawRotation(this.yaw)), { part: '', weak: false });
   }
 
   step(state: HunterState, ground: Footing, dt: number): Footfall[] {

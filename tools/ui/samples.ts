@@ -118,7 +118,7 @@ const BATTLES = {
       hunter: { ...HUNTER, health: 104, charge: 0.7 },
       boss: { ...KING, stage: 'legs', health: 2400, softLeft: 0, limbs: { severed: 1, needed: 2 } },
     },
-    events: [hurtFrom(1, 0.4)],
+    events: [{ type: 'line', id: 'wait_slam' }, hurtFrom(1, 0.4)],
   },
   king: {
     state: {
@@ -130,6 +130,9 @@ const BATTLES = {
       boss: KING,
     },
     events: [hurtFrom(0.4, -1)],
+  },
+  dead: {
+    state: { ...PLAYING, objective: 'lift_arm', boss: { ...KING, stage: 'dying', health: 0, softLeft: 0 } },
   },
   carry: {
     state: {

@@ -1,4 +1,5 @@
 // 镜头和人之间的东西按网点透掉，露出人来。只有真的挡着的批次才用，见 sceneRenderer.ts。
+#include "engine/shaders/frame.wgsl"
 #include "engine/shaders/sampling.wgsl"
 
 // 离人这么近的不透：他手里的、背上的、肩上扛的，米
