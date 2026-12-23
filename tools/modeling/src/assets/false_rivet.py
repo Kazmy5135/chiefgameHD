@@ -68,6 +68,12 @@ OUT = lambda p, n: ((p - EYE[:3, 3]) * n).sum(1) > -0.6 * np.linalg.norm(p - EYE
 AROUND = lambda p, n: p[:, 0] * n[:, 0] + p[:, 2] * n[:, 2] > -0.6 * np.hypot(p[:, 0], p[:, 2])           # 螺纹贴着钉芯的那一面不要
 
 
+def socket(p, m):
+    """眼窝里的肉：不透光，陷在铁壳里，越往两头越黑。"""
+    a = np.arctan2(np.abs(p[:, 0]), p[:, 2]); m = m.copy(); m[:, 1] *= np.interp(a, [0.60, 0.80], [0.40, 0.14]); m[:, 2] = 0
+    return m
+
+
 def unfold(parts):
     """补两刀展开的接缝，不然自己叠自己：眼槽凹下去的那片和帽顶分开，螺纹每半圈断一次。"""
     def cut(name, pick):
@@ -89,11 +95,11 @@ def make():
     B("root", None, np.eye(4)); B("body", "root", cap); B("cap", "body", cap)
     pl.append(Place("cap", cap, "cap", group="cap", tex=1.3, fastener=True))      # 装成铆钉，根部要有那圈积锈
     pl.append(Place("cap_flesh", cap, "body", group="under", tex=0.7, lod_max=2, keep=lambda p, n: n[:, 1] < 0.5))
-    B("eye_ball", "cap", EYE); pl.append(Place("eye_ball", EYE @ R("x", -45.6), "eye_ball", group="eye_ball", tex=1.5, lod_max=2, uv_r=0.040, keep=facing(EYE, 1)))
+    B("eye_ball", "cap", EYE); pl.append(Place("eye_ball", EYE @ R("x", -45.6), "eye_ball", group="eye_ball", tex=1.5, lod_max=2, uv_r=0.035, keep=facing(EYE, 1)))
     for n, c in (("eyelid_up", EYE), ("eyelid_low", LID_LOW)):
         B(n, "cap", c); pl.append(Place(n, cap, n, group=n, lod_max=1, keep=facing(c, 1)))
-    pl.append(Place("eye_rim", cap, "cap", group="eye_rim", lod_max=0, near=0.6, keep=OUT))
-    pl.append(Place("eye_corner", cap, "cap", group="eye_rim", lod_max=1, uv="pane", near=0.5, keep=facing(EYE, 1)))
+    pl.append(Place("eye_rim", cap, "cap", group="eye_rim", lod_max=0, near=0.6, keep=OUT, mask=socket))
+    pl.append(Place("eye_corner", cap, "cap", group="eye_rim", lod_max=1, uv="pane", near=0.5, keep=facing(EYE, 1), mask=socket))
     pl.append(Place("slot_lip", cap, "cap", group="slot_lip", lod_max=1, keep=OUT))
     pin = T(0, 0.35, 0); B("pin", "body", pin)
     for n in ("pin_neck", "pin_rod", "pin_thread", "drill_core"):
