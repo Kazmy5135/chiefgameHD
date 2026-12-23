@@ -75,12 +75,12 @@ def beside(k, ref, im):
     return np.concatenate([ref, np.full((h, 8, 3), 255, np.uint8), im], 1)
 
 
-def bundles(u, v, n, seed, f, warp=0.35):
+def bundles(u, v, n, seed, f, warp=0.35, taper=0.10):
     """并排的肌肉束。u：横着绕一圈 0..1，v：顺着束走的坐标（米或弧度），n：几束，f：束沿 v 一鼓一收的频率（绕圈走的要给整数）。
     返回每个点的束高 0..1（沟底是 0）和横向坐标（雕细纤维用）。束有粗有细，各自在不同的地方收细。"""
     r = np.random.default_rng(seed); ph = r.uniform(0, 2 * np.pi, n + 2); q = r.uniform(0.72, 1.0, n + 2); f2 = max(1, round(f * 0.4)) if float(f).is_integer() else f * 0.4
     U = u * n + warp * (np.sin(2 * np.pi * 3 * u + ph[0]) + 0.6 * np.sin(2 * np.pi * 7 * u + ph[1])) * min(1.0, n / 24) + 0.22 * np.sin(f2 * v + ph[2] + 4 * np.pi * u); k = np.floor(U).astype(int); x = U - k - 0.5; k = k % n
-    w = 0.42 + 0.10 * np.sin(f * v + ph[k]); return q[k] * np.sqrt(np.clip(1 - (x / w) ** 2, 0, 1)) ** 0.8 * (0.80 + 0.20 * np.sin(f * v + ph[k])), U
+    w = 0.52 - taper + taper * np.sin(f * v + ph[k]); return q[k] * np.sqrt(np.clip(1 - (x / w) ** 2, 0, 1)) ** 0.8 * (1 - 2 * taper + 2 * taper * np.sin(f * v + ph[k])), U
 
 
 def emboss(part, fn, k=0.9):

@@ -183,11 +183,11 @@ def hand_detail(V, N):
         gap = np.maximum(gap, near([(x1 * 0.7, 0.12), (x1, 0.20), (x2, 0.36)], 0.020))
     vein = np.maximum(near([(-0.075, 0.05), (-0.050, 0.14), (-0.066, 0.22), (-0.020, 0.31)], 0.0060), near([(0.075, 0.03), (0.052, 0.13), (0.068, 0.21), (0.010, 0.29), (0.008, 0.36)], 0.0060)); wr = np.zeros(len(V)); red = np.zeros(len(V))
     for px, py in ((0.153, 0.583), (0.049, 0.624), (-0.054, 0.594), (-0.149, 0.523), (0.164, 0.692), (0.052, 0.748), (-0.060, 0.708), (-0.161, 0.613), (0.215, 0.200), (0.275, 0.335)):
-        g = np.exp(-(((x - px) / 0.045) ** 2 + ((y - py) / 0.024) ** 2)); wr += g * np.clip(np.sin((y - py) * 420), 0, 1); red = np.maximum(red, g)
+        g = np.exp(-(((x - px) / 0.045) ** 2 + ((y - py) / 0.045) ** 2)); wr += g * np.clip(np.sin((y - py) * 420), 0, 1); red = np.maximum(red, g)
     for px, py in ((0.135, 0.395), (0.045, 0.415), (-0.045, 0.400), (-0.130, 0.372)):
         red = np.maximum(red, np.exp(-(((x - px) / 0.05) ** 2 + ((y - py) / 0.05) ** 2)))
-    d = back * (0.0115 * ten * (1 - st(0.38, 0.43, y)) - 0.0075 * gap + 0.0045 * vein - 0.0032 * wr) + 0.0010 * _soft.fbm(V * 45.0, 3, 9)
-    return d, np.clip(0.12 + 0.55 * red + 0.10 * vein * back, 0, 1)
+    d = back * (0.0095 * ten * (1 - st(0.38, 0.43, y)) - 0.0075 * gap + 0.0045 * vein - 0.0014 * wr) + 0.0010 * _soft.fbm(V * 45.0, 3, 9)
+    return d, np.clip(0.12 + 0.40 * red + 0.10 * vein * back, 0, 1)
 
 
 def prepare(parts):
@@ -195,17 +195,17 @@ def prepare(parts):
         parts[f"ring_{i}"]["lo"][2][:] = [strip_uv(p, 0.8401) for p in parts[f"ring_{i}"]["lo"][2]]
     # 环缝的肌肉：顺着缝绕筒身走的长束，粗细不一，一段鼓一段收
     def muscle(V, N):
-        a = np.arctan2(-V[:, 2], V[:, 0]); z = V[:, 1]; h, U = bundles(np.clip((z + 0.05 * np.sin(4 * a + 1) + 0.025 * np.sin(9 * a) + 0.45) / 0.90, 0, 0.999), a, 8, 5, 13.0, 0.5)
-        fib = _soft.fbm(np.stack([np.cos(a) * 7, np.sin(a) * 7, U * 6.5], 1), 3, 3); fine = _soft.fbm(np.stack([np.cos(a) * 14, np.sin(a) * 14, U * 19], 1), 2, 8); d = 0.066 * h - 0.040 + 0.011 * fib + 0.004 * fine
+        a = np.arctan2(-V[:, 2], V[:, 0]); z = V[:, 1]; h, U = bundles(np.clip((z + 0.05 * np.sin(4 * a + 1) + 0.025 * np.sin(9 * a) + 0.45) / 0.90, 0, 0.999), a, 5, 5, 13.0, 0.4, 0.15)
+        fib = _soft.fbm(np.stack([np.cos(a) * 7, np.sin(a) * 7, U * 6.5], 1), 3, 3); fine = _soft.fbm(np.stack([np.cos(a) * 14, np.sin(a) * 14, U * 19], 1), 2, 8); d = 0.076 * h - 0.044 + 0.011 * fib + 0.004 * fine
         return d, np.clip(0.10 + 0.65 * h + 0.35 * fib, 0, 1)
 
     def knee(V, N):                                                # 膝窝：竖着的圆肉束
         a = np.arctan2(-V[:, 2], V[:, 0]); y = V[:, 1]; h, U = bundles((a / (2 * np.pi)) % 1.0, y, 44, 9, 7.0); fib = _soft.fbm(np.stack([U * 4.0, y * 5, 0 * y], 1), 3, 4)
-        return (0.040 * h - 0.030 + 0.004 * fib + 0.003 * np.sin(40 * y + 2 * np.sin(4 * a)) * h), np.clip(0.10 + 0.70 * h + 0.25 * fib, 0, 1)
+        out = (N[:, 0] * V[:, 0] + N[:, 2] * V[:, 2]) > 0; return np.where(out, 0.036 * h - 0.022 + 0.004 * fib + 0.003 * np.sin(40 * y + 2 * np.sin(4 * a)) * h, 0.05), np.clip(0.10 + 0.70 * h + 0.25 * fib, 0, 1)
 
     def gum(sign):                                                 # 牙床：牙缝里往牙尖填一点，每颗牙根上头就是一道弧
         def fn(V, N):
-            c = np.cos(2 * np.pi * V[:, 0] / 0.202); s = _soft.sstep(-0.3, 0.6, sign * N[:, 1]); return s * 0.026 * c * _soft.sstep(1.03, 0.98, np.abs(V[:, 0])) + 0.004 * _soft.fbm(V * 11, 3, 2), np.zeros(len(V))
+            c = np.cos(2 * np.pi * V[:, 0] / 0.202); s = _soft.sstep(-0.3, 0.6, sign * N[:, 1]); return s * (0.026 if sign < 0 else 0.013) * c * _soft.sstep(1.03, 0.98, np.abs(V[:, 0])) + 0.004 * _soft.fbm(V * 11, 3, 2), np.zeros(len(V))
         return fn
 
     def cavity(V, N):                                              # 喉咙壁：顺着褶子走的细皱
@@ -224,6 +224,9 @@ def prepare(parts):
     emboss(parts["seam_flesh"], muscle)
     for n, h, fn in (("knee_flesh", 0.012, knee), ("gum_up", 0.012, gum(-1)), ("gum_low", 0.012, gum(1)), ("throat", 0.020, cavity)):
         parts[n]["hi"][2][:] = cached_sculpt(n, parts[n]["hi"][2], h, fn)
+    # 喉洞要一片黑：遮蔽只算半米以内，洞比这深。高模里离洞壁 16 厘米套一层挡光壳，只在烘焙时用，低模里没有
+    m, V, F, uv = parts["throat_end"]["hi"][2][0]; Q, G, _ = _soft.weld(V, F); H = Q + 0.16 * _soft.vertex_normals(Q, G); G = G[(H[G][..., 1] < -1.18).all(1)]
+    parts["throat_end"]["hi"][2].append((m, H, G, uv if uv is None else np.zeros((len(H), uv.shape[1]))))
     # 手臂发红的地方：肩、肘、腕；手：指节
     m, V, F, w = parts["arm"]["hi"][2][0]; y = V[:, 1]; b = lambda c, w: np.clip(1 - ((y - c) / w) ** 2, 0, 1) ** 2; r = 0.10 + 0.75 * b(1.70, 0.30) * np.clip(0.55 + V[:, 2] * 3, 0.2, 1) + 0.45 * b(0.0, 0.45) + 0.40 * b(3.25, 0.25) + 0.12 * np.asarray(w).reshape(len(V), -1)[:, 0]; parts["arm"]["hi"][2][:] = [(m, V, F, np.clip(r, 0, 1)[:, None])]
     parts["cap_rim"]["lo"][2][:] = [strip_uv(p, 99.0) for p in parts["cap_rim"]["lo"][2]]
@@ -261,16 +264,16 @@ def make():
     # ----- 炉门嘴 -----
     add("mouth_frame", fr, "ring_1", atlas="parts", group="face"); add("mouth_lintel", fr, "ring_1", atlas="parts", group="face"); add("lintel_bolt", fr, "ring_1", atlas="parts", group="face", lod_max=1)
     add("gum_up", fr, "gum_up", atlas="flesh", near=0.8, group="face"); add("gum_low", fr, "gum_low", atlas="flesh", near=0.8, group="face")
-    add("throat", fr, "ring_1", atlas="flesh", near=0.8, group="face", tex=0.6, keep=lambda c, n: (n[:, 0] * c[:, 0] + n[:, 1] * (c[:, 1] - AXIS + 1.36)) / np.maximum(np.hypot(c[:, 0], c[:, 1] - AXIS + 1.36), 1e-3) < 0.35 + 0.8 * (n[:, 2] > 0)); add("throat_end", fr, "ring_1", atlas="flesh", near=0.8, group="face", tex=0.2, keep=lambda c, n: (n[:, 0] * c[:, 0] + n[:, 1] * (c[:, 1] - AXIS + 1.36) < 0.01) & (n[:, 2] > -0.5)); add("uvula", fr, "ring_1", atlas="flesh", near=0.8, group="face")
+    add("throat", fr, "ring_1", atlas="flesh", near=0.8, group="face", tex=0.6, keep=lambda c, n: (n[:, 0] * c[:, 0] + n[:, 1] * (c[:, 1] - AXIS + 1.39)) / np.maximum(np.hypot(c[:, 0], c[:, 1] - AXIS + 1.39), 1e-3) < 0.35 + 0.8 * (n[:, 2] > 0)); add("throat_end", fr, "ring_1", atlas="flesh", near=0.8, group="face", tex=0.2, keep=lambda c, n: (n[:, 0] * c[:, 0] + n[:, 1] * (c[:, 1] - AXIS + 1.39) < 0.01) & (n[:, 2] > -0.5)); add("uvula", fr, "ring_1", atlas="flesh", near=0.8, group="face")
     zt = lambda y: CAP_F + y
     add("tongue", fr, "tongue_1", atlas="flesh", near=1.0, group="face", skin=chain_skin(["tongue_1", "tongue_2", "tongue_3"], [(0, 3.2, zt(-1.0)), (0, 3.2, zt(-0.35)), (0, 3.2, zt(0.10)), (0, 3.2, zt(0.55))], (0.22, 0.18)))
     rng = np.random.default_rng(7)
     for row, n in (("up", 10), ("low", 10)):
         for i in range(n):
             u = (i + 0.5) / n - 0.5; x = 2.02 * u; c = np.cos(np.pi * u); q = 0.985 + 0.03 * rng.random(); j = np.clip(rng.normal(0, 0.8, 3), -1.4, 1.4); p = "tooth_a"
-            y, z = (AXIS - 0.520 - 0.022 * c, 0.435 + 0.06 * c) if row == "up" else (AXIS - 1.985 - 0.185 * c, 0.425 + 0.06 * c)
+            y, z = (AXIS - 0.468 - 0.022 * c, 0.435 + 0.06 * c) if row == "up" else (AXIS - 1.980 - 0.185 * c, 0.425 + 0.06 * c)
             m = T(x, y, CAP_F + z) @ R("y", 14 * u + j[0]) @ R("z", j[1] + (0 if row == "up" else -16 * u)) @ R("x", (180 if row == "up" else 0) + j[2]) @ S(q, q * (1.0 if row == "up" else 1.04), q)
-            add(p, m, f"gum_{row}", atlas="parts", group="face", variant=i % 3, tex=1.5, lod_max=2)
+            add(p, m, f"gum_{row}", atlas="parts", group="teeth", variant=i % 3, tex=1.5, lod_max=2, near=-1)      # 单独一组：三种牙各只烘一次，舌头和牙床的影子不能印进去
     for s, x in SIDES.items():
         d = sk.M[f"door_{s}"] @ S(x, 1, 1) @ FRONT
         for p in ("door_plate", "door_rim", "door_panel", "door_handle", "door_hinge"):
@@ -297,7 +300,7 @@ def make():
         add("arm", m @ S(1.18, 1, 1.18), up[1], atlas="flesh", group="arm", skin=chain_skin(up, [a0 - d * 2.0, a0, sk.at[up[2]], sk.at[up[3]], sk.to[up[3]]], (0.28, 0.27, 0.10)))
         add("hand", sk.M[up[3]] @ S(x * 1.25, 1.25, 1.25), up[3], atlas="flesh", group="hand", tex=1.5, skin=hand_skin(sk, s))
         for f in range(1, 6):
-            n = f"finger_{s}{f}_3"; q = 1.18 * (1.02, 1.0, 1.05, 0.98, 0.85)[f - 1]; r = 1.25 * (0.0305, 0.0292, 0.0302, 0.0286, 0.0252)[f - 1]
+            n = f"finger_{s}{f}_3"; q = 1.05 * (1.02, 1.0, 1.05, 0.98, 0.85)[f - 1]; r = 1.25 * (0.0402, 0.0378, 0.0389, 0.0371, 0.0330)[f - 1]
             add("nail", sk.M[n] @ T(0, 1.25 * (0.030, 0.046, 0.050, 0.046, 0.038)[f - 1], r) @ S(x * q, q, q) @ R("x", 0), n, atlas="flesh", group="hand", tex=1.5, near=-1, lod_max=1)
     # ----- 腿 -----
     for s, x in SIDES.items():

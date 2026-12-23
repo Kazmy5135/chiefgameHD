@@ -3,6 +3,6 @@
 _q = 4 + HI*4
 _k = [(2*pi*i/_q, cos(2*pi*i/_q), sin(2*pi*i/_q)) for i in range(_q)]
 def strand(A0, A1, g, w, r, q) = loft([(0.345*t, [((r + q*(1 - t*t) + w*(0.80 - 0.50*abs(t))*c)*cos(g*t + A*pow(abs(t), 1.7) + w*(0.42 + 0.85*pow(abs(t), 2.2))*s), (r + q*(1 - t*t) + w*(0.80 - 0.50*abs(t))*c)*sin(g*t + A*pow(abs(t), 1.7) + w*(0.42 + 0.85*pow(abs(t), 2.2))*s)) for (a, c, s) in _k]) for (t, A) in [(t, A0) for t in [-1, -0.62, -0.30]] + [(0, 0)] + [(t, A1) for t in [0.30, 0.62, 1]]], exact=true)
-tendon_a = strand(-0.055, 0.040, 0.110, 0.034, 2.408, 0.052) | add(strand(-0.018, 0.012, 0.110, 0.028, 2.412, 0.054)) | add(strand(0.030, -0.020, 0.110, 0.024, 2.406, 0.052)) | add(strand(0.012, -0.075, 0.110, 0.017, 2.402, 0.050)) | subsurf(L - 1) | mat("boiled_skin")
-tendon_b = strand(-0.020, 0.030, 0.165, 0.024, 2.404, 0.050) | add(strand(0.022, -0.012, 0.165, 0.018, 2.402, 0.048)) | subsurf(L - 1) | mat("boiled_skin")
-tendon_c = strand(0.010, 0.085, 0.080, 0.026, 2.406, 0.052) | add(strand(-0.020, -0.090, 0.080, 0.024, 2.404, 0.052)) | add(strand(0.045, 0.020, 0.080, 0.016, 2.400, 0.050)) | subsurf(L - 1) | mat("boiled_skin")
+tendon_a = strand(-0.080, 0.060, 0.100, 0.046, 2.412, 0.050) | add(strand(-0.030, 0.018, 0.100, 0.040, 2.416, 0.052)) | add(strand(0.030, -0.030, 0.100, 0.036, 2.410, 0.050)) | add(strand(0.075, -0.085, 0.100, 0.026, 2.404, 0.048)) | subsurf(L - 1) | mat("boiled_skin")
+tendon_b = strand(-0.030, 0.045, 0.150, 0.032, 2.408, 0.048) | add(strand(0.030, -0.020, 0.150, 0.024, 2.404, 0.046)) | subsurf(L - 1) | mat("boiled_skin")
+tendon_c = strand(0.030, 0.100, 0.075, 0.034, 2.416, 0.050) | add(strand(-0.030, -0.105, 0.075, 0.030, 2.405, 0.046)) | subsurf(L - 1) | mat("boiled_skin")
