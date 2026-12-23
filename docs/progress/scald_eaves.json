@@ -97,5 +97,38 @@
       },
       "05_aerial": { "colorDifference": 12.59, "blockDifference": 11.62, "similarity": 0.6501 }
     }
+  },
+  {
+    "date": "2026-12-23",
+    "commit": "589f728",
+    "note": "换上真水和黑雨",
+    "quality": "high",
+    "shots": {
+      "01_dry": {
+        "colorDifference": 11.71,
+        "blockDifference": 8.72,
+        "similarity": 0.5481,
+        "sampleDifference": 12.8
+      },
+      "02_rain": {
+        "colorDifference": 13.81,
+        "blockDifference": 10.93,
+        "similarity": 0.4027,
+        "sampleDifference": 13.33
+      },
+      "03_belly": {
+        "colorDifference": 22.62,
+        "blockDifference": 21.16,
+        "similarity": 0.304,
+        "sampleDifference": 29.59
+      },
+      "04_bridge": {
+        "colorDifference": 11.48,
+        "blockDifference": 9.24,
+        "similarity": 0.5927,
+        "sampleDifference": 11.92
+      },
+      "05_aerial": { "colorDifference": 11.6, "blockDifference": 10.5, "similarity": 0.645 }
+    }
   }
 ]

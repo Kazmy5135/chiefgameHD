@@ -274,7 +274,7 @@ stages: {
 
 ### 天气
 
-`Weather` 是唯一的时钟：雨强、湿润、蒸汽、雾、风、主光、天空、曝光都从它读，WGSL 里对应 `frame.rain` 等。雨的预警、开始、结束由关键帧决定，玩法系统读 `weather.state.rain`，不要自己计时。要加字段，改 `weather.ts` 和 `frame.wgsl` 各一处，并在提交里说明。
+`Weather` 是唯一的时钟：雨强、湿润、蒸汽、雾、风、主光、天空、曝光都从它读，WGSL 里对应 `frame.rain` 等。雨的预警、开始、结束由关键帧决定，玩法系统读 `weather.state.rain`，不要自己计时。水面平时在 y = 0，暴雨时涨 `weather.state.waterLevel` 米（WGSL 里 `frame.waterLevel`）；踩没踩水、水多深问 `waterDepthAt(weather, y)`，不要拿高度和 0 比。要加字段，改 `weather.ts` 和 `frame.wgsl` 各一处，并在提交里说明。
 
 天空是一层按体积算的低云，代码在 `render/sky/`。随时刻变的写在关键帧里：`cloudCover` 盖多满、`cloudBase` 多低、`cloudGap` 漏光的云缝开多大、`skyZenith` 云上天光的颜色、`skyHorizon` 远处雾的颜色。不变的写在 `clouds`：云缝的方向和大小、云团大小、飘的速度、各种光的倍数。云一轮 256 帧画完，按它显示出来那一刻的天气画，不会滞后；切机位会立刻重画，只跳时刻则要八秒左右才完全跟上。
 
