@@ -6,7 +6,10 @@ import type { UniformArena } from '../gpu/uniformArena.ts';
 import type { BindingValue } from './passTypes.ts';
 import { GraphBuffer, GraphTexture, GraphTextureView } from './resources.ts';
 
-/** 把一个绑定值变成 WebGPU 能用的资源。视图的维度由着色器里的类型决定。 */
+/**
+ * 把一个绑定值变成 WebGPU 能用的资源。视图的维度由着色器里的类型决定。
+ * 同一个资源每次都给同一个对象，PassGroups 靠这个认出绑过的组。
+ */
 export function toBindingResource(
   binding: ShaderBinding,
   value: BindingValue,
@@ -15,12 +18,20 @@ export function toBindingResource(
 ): GPUBindingResource {
   if (value instanceof GraphTexture) return textureView(binding, value.view({}));
   if (value instanceof GraphTextureView) return textureView(binding, value);
-  if (value instanceof GraphBuffer) return { buffer: value.gpu! };
-  if (value instanceof GPUBuffer) return { buffer: value };
+  if (value instanceof GraphBuffer) return wholeBuffer(value.gpu!);
+  if (value instanceof GPUBuffer) return wholeBuffer(value);
   if (value instanceof GPUSampler) return value;
   if (isBufferBinding(value)) return value;
   const layout = program.reflection.struct(binding.type);
   return uniforms.push(new StructBuffer(layout).setAll(value).bytes);
+}
+
+const wholeBuffers = new WeakMap<GPUBuffer, GPUBufferBinding>();
+
+function wholeBuffer(buffer: GPUBuffer): GPUBufferBinding {
+  let binding = wholeBuffers.get(buffer);
+  if (!binding) wholeBuffers.set(buffer, (binding = { buffer }));
+  return binding;
 }
 
 function isBufferBinding(value: GPUBufferBinding | UniformValues): value is GPUBufferBinding {
