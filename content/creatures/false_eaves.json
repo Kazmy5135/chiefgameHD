@@ -4,6 +4,10 @@
   "motions": "creatures/false_eaves/motions",
   "behavior": "creatures/false_eaves/behavior",
   "radius": 1.6,
+  "feelers": [
+    { "bone": "lid_l", "radius": 0.1 },
+    { "bone": "lid_r", "radius": 0.1 }
+  ],
   "move": { "acceleration": 1.1, "braking": 1.6, "turnRate": 38, "turnAcceleration": 45 },
   "gait": {
     "topSpeed": 2.2,

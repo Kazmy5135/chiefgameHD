@@ -2289,7 +2289,7 @@
       { "at": 2.3, "name": "slip" },
       { "at": 3, "name": "slip" },
       { "at": 3.5, "name": "slip" },
-      { "at": 4.88, "name": "keystone" }
+      { "at": 4.82, "name": "keystone" }
     ]
   },
   "king_ground": {
@@ -2398,6 +2398,43 @@
           "feeler_*2.side_b": -14,
           "feeler_*2.side_c": 10,
           "nerve.swell": 0
+        }
+      }
+    ]
+  },
+  "king_fall": {
+    "duration": 1.6,
+    "blend": 0.25,
+    "variation": 0,
+    "keys": [
+      {
+        "at": 0.3,
+        "pose": {
+          "body.x": -0.8,
+          "body.y": -3.6,
+          "body.z": 2,
+          "body.pitch": 48,
+          "body.roll": -16,
+          "crown.pitch": -16,
+          "crown_*.open": 6,
+          "mouth.shut": 0,
+          "jaw_*.open": 0.2,
+          "arm_*.limp": 0.95
+        }
+      },
+      {
+        "at": 1,
+        "pose": {
+          "body.x": 0,
+          "body.y": -2.6,
+          "body.z": 0,
+          "body.pitch": 26,
+          "body.roll": 8,
+          "crown.pitch": -8,
+          "crown_*.open": 10,
+          "mouth.shut": 0,
+          "jaw_*.open": 0.25,
+          "arm_*.limp": 0.8
         }
       }
     ]

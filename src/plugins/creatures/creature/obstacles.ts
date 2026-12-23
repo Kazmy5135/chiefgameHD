@@ -1,5 +1,6 @@
 import { clamp } from '../math/scalar.ts';
 import { type Vec3, vec3 } from '../math/vector.ts';
+import type { Pose } from '../rig/pose.ts';
 import type { Ground } from './ground.ts';
 import { type Box, intoBox, outOfBox } from './surroundings.ts';
 
@@ -63,6 +64,63 @@ export function keepOut(position: Vec3, girth: number, solids: readonly Box[]): 
     }
     if (!touched) return;
   }
+}
+
+/** 伸到身子外面的一处。 */
+interface Feeler {
+  readonly bone: string;
+  readonly radius: number;
+}
+
+/** 让开有多快，米/秒。 */
+const SIDESTEP_SPEED = 2.5;
+
+/** 伸出去的部位插进柱子和墙板时，身子往离开它的那边让，改写 position。 */
+export function sidestep(
+  position: Vec3,
+  feelers: readonly Feeler[],
+  { pose, solids }: { readonly pose: Pose; readonly solids: readonly Box[] },
+  dt: number,
+): void {
+  const least: Vec3 = [0, 0, 0];
+  const most: Vec3 = [0, 0, 0];
+  for (const { bone, radius } of feelers) {
+    const point = pose.worldPosition[pose.skeleton.indexOf(bone)];
+    for (const box of solids) {
+      const push = retreat(point, radius, position, box);
+      if (!push) continue;
+      vec3.min(least, push, least);
+      vec3.max(most, push, most);
+    }
+  }
+  const push = vec3.add(least, most);
+  const share = Math.min(1, (SIDESTEP_SPEED * dt) / Math.max(vec3.length(push), 1e-6));
+  vec3.addScaled(position, push, share, position);
+}
+
+/** 这一处怎么从盒子里出来：柱子从旁边绕开，正面顶着也走得过去；墙板往身子这一侧退。 */
+function retreat(point: Readonly<Vec3>, radius: number, body: Readonly<Vec3>, box: Box): Vec3 | undefined {
+  if (point[1] < box.min[1] || point[1] > box.max[1]) return undefined;
+  const local = intoBox(box, point);
+  const home = intoBox(box, body);
+  const center = vec3.lerp(box.min as Vec3, box.max as Vec3, 0.5);
+  const half = vec3.scale(vec3.sub(box.max as Vec3, box.min as Vec3), 0.5);
+  const [x, z] = [local[0] - center[0], local[2] - center[2]];
+  if (Math.abs(x) >= half[0] + radius || Math.abs(z) >= half[2] + radius) return undefined;
+  const [homeX, homeZ] = [home[0] - center[0], home[2] - center[2]];
+  const push = (dx: number, dz: number): Vec3 =>
+    vec3.sub(outOfBox(box, vec3.add(local, [dx, 0, dz])), point as Vec3);
+  if (Math.max(half[0], half[2]) * 2 < POST) {
+    const away = Math.hypot(homeX, homeZ) || 1;
+    const [sideX, sideZ] = [homeZ / away, -homeX / away];
+    const offset = x * sideX + z * sideZ;
+    const reach = Math.max(half[0], half[2]) + radius;
+    const slide = (offset < 0 ? -reach : reach) - offset;
+    return push(sideX * slide, sideZ * slide);
+  }
+  const outX = (homeX < 0 ? -1 : 1) * (half[0] + radius) - x;
+  const outZ = (homeZ < 0 ? -1 : 1) * (half[2] + radius) - z;
+  return Math.abs(outX) < Math.abs(outZ) ? push(outX, 0) : push(0, outZ);
 }
 
 /** 连腿带身子站不站得下。 */

@@ -65,9 +65,8 @@ export class DebugPanel {
     const { renderer, weather, clock, textures } = this.engine;
     if (!this.isScrubbing) this.clock.value = String(weather.phase(clock.time));
     this.updateTextureNames(renderer.textureNames);
-    const rows = [...renderer.timer.milliseconds];
-    const total = rows.reduce((sum, [, ms]) => sum + ms, 0);
-    const lines = [...rows, ['合计', total] as const].map(
+    const { milliseconds, frameMilliseconds } = renderer.timer;
+    const lines = [...milliseconds, ['整帧', frameMilliseconds] as const].map(
       ([name, ms]) => `${ms.toFixed(2).padStart(6)}  ${name}`,
     );
     const { total: used, budget } = textures.usage;
