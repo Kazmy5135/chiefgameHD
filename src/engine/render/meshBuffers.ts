@@ -1,5 +1,6 @@
 import { boundingSphere } from '../assets/geometry.ts';
 import type { MeshPrimitive } from '../assets/model.ts';
+import type { LodGroup } from './lod.ts';
 import type { SkinnedMesh, SkinPalette } from './renderPrimitive.ts';
 
 /** 除位置外的顶点数据：法线 snorm16x4、切线 snorm16x4、uv float32x2、颜色 unorm8x4、图集 uv unorm16x2。 */
@@ -51,6 +52,11 @@ export interface MeshBuffers {
   readonly skin: GPUBuffer | undefined;
   /** 模型空间包围球 [x, y, z, 半径]。 */
   readonly bounds: Float32Array;
+}
+
+interface SkinOwner {
+  readonly palettes: readonly SkinPalette[];
+  readonly lodGroups: readonly LodGroup[];
 }
 
 /** 顶点数据上传一次，多处引用同一段网格时共用。 */
@@ -105,6 +111,15 @@ export class MeshUploader {
     });
     this.device.queue.writeBuffer(buffer, 0, data);
     return buffer;
+  }
+}
+
+/** 归还一个实例自己的蒙皮缓冲。网格本身各实例共用，留着。 */
+export function releaseSkins({ palettes, lodGroups }: SkinOwner): void {
+  for (const { buffer } of palettes) buffer.destroy();
+  for (const { skinned } of lodGroups.flatMap(({ levels }) => levels.flatMap((level) => level.primitives))) {
+    skinned?.attributes.destroy();
+    for (const positions of skinned?.positions ?? []) positions.destroy();
   }
 }
 

@@ -47,11 +47,12 @@ export function assignShadowLayers(lights: readonly SceneLight[], maxLayers: num
   return views;
 }
 
-function cubeCameras({ position }: SceneLight): CameraState[] {
+function cubeCameras({ position, config }: SceneLight): CameraState[] {
   return CUBE_FACES.map(([direction, up]) => ({
     position,
     view: mat4.lookAt(position, vec3.add(position, direction), up),
     projection: perspective(CUBE_FACE_FOV, 1, NEAR),
+    reach: config.range,
   }));
 }
 
@@ -61,5 +62,6 @@ function spotCamera({ position, direction, right, config }: SceneLight): CameraS
     position,
     view: mat4.lookAt(position, vec3.add(position, direction), vec3.cross(direction, right)),
     projection: perspective((Math.min(angle, 150) * Math.PI) / 180, 1, NEAR),
+    reach: config.range,
   };
 }

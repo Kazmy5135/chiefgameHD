@@ -9,7 +9,7 @@
         },
         "rate": 9,
         "life": [7, 13],
-        "speed": [1.4, 2.4],
+        "speed": [2.0, 3.2],
         "spread": 7,
         "gust": {
           "amount": 0.4,

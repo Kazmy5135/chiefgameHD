@@ -55,6 +55,7 @@
       "time": 4,
       "state": {
         "steam": 0.9,
+        "waterLevel": 0.15,
         "fogDensity": 0.036,
         "sunIlluminance": 3.5,
         "wind": [-1.2, 0, 0.6],
@@ -67,6 +68,7 @@
       "time": 16,
       "state": {
         "wetness": 0.8,
+        "waterLevel": 0,
         "steam": 0.35,
         "fogDensity": 0.022,
         "sunIlluminance": 8,
@@ -179,6 +181,7 @@
       "state": {
         "rain": 0.3,
         "wetness": 0.6,
+        "waterLevel": 0,
         "steam": 0.6,
         "fogDensity": 0.019,
         "sunIlluminance": 2,
@@ -207,6 +210,12 @@
         "fogDensity": 0.042,
         "sunIlluminance": 1.75,
         "fogColor": "#6b706f"
+      }
+    },
+    {
+      "time": 72,
+      "state": {
+        "waterLevel": 0.15
       }
     },
     {

@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { World } from '../src/engine/ecs/world.ts';
@@ -7,7 +9,8 @@ import { Model, Parent, SCENE_COMPONENTS, Transform } from '../src/engine/scene/
 import { EntityFactory } from '../src/engine/scene/entityFactory.ts';
 import { camerasConfig, entityConfig, sceneConfig } from '../src/engine/scene/sceneConfig.ts';
 import { weatherCycleSchema } from '../src/engine/weather/weather.ts';
-import { readContent } from '../tools/lib/content.ts';
+import { readContent, readContentFiles } from '../tools/lib/content.ts';
+import { ROOT } from '../tools/lib/paths.ts';
 
 const content = readContent();
 const SCHEMAS: Record<string, z.ZodType> = {
@@ -32,6 +35,20 @@ describe('content/', () => {
     content.load(scene.look, lookConfig);
     const cameras = content.load(scene.cameras, camerasConfig);
     expect(Object.keys(cameras.shots)).toContain(cameras.default);
+  });
+
+  it('引用的模型都在仓库里，不指着只有本机才有的', () => {
+    // `_` 开头的是本机试用的，不进仓库
+    const shared = [...readContentFiles()].filter(([file]) => !path.basename(file).startsWith('_'));
+    const models = shared.flatMap(([file, config]) =>
+      [...JSON.stringify(config).matchAll(/"(models\/[^"]+\.glb)"/g)].map(([, model]) => ({ file, model })),
+    );
+    expect(models.length).toBeGreaterThan(0);
+    const missing = models.filter(
+      ({ model }) =>
+        model.startsWith('models/_local/') || !existsSync(path.join(ROOT, 'public/assets', model)),
+    );
+    expect(missing).toEqual([]);
   });
 });
 

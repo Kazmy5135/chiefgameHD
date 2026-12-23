@@ -30,7 +30,7 @@
 
 | 用在哪 | 名字 |
 | :-- | :-- |
-| 一直在的白汽 | `steam_vent` 阀门 · `steam_seam` 缝里 · `chimney_steam` 烟囱 · `roof_steam` 雨打热铜顶 · `water_steam` 水面 · `ground_steam` 木板地 · `steam_bank` 远处成片的亮汽 |
+| 一直在的白汽 | `steam_vent` 阀门 · `steam_seam` 缝里 · `chimney_steam` 烟囱 · `roof_steam` 雨打热铜顶 · `water_steam` 水面 · `water_wisps` 水上零散的几团 · `ground_steam` 木板地 · `steam_bank` 远处成片的亮汽 |
 | 一直在的别的 | `lamp_flame` 灯火 · `scald_heat` 热气 · `dust_motes` 光柱里的浮尘 |
 | 触发一次 | `rust_sparks` `rust_sparks_small` 铁锈火花 · `pressure_burst` 泄压爆开 · `steam_attack` 喷汽攻击 · `coal_spit` 喷煤 · `ink_burst` 喷墨 · `severed_limb` 断肢 · `scald_person` 人被烫 · `first_drops` 头几滴雨 · `bubble_pop` 水泡破 · `creature_deflate` 泄气（小怪）· `creature_deflate_large` 泄气（大怪） |
 | 怪物，开着就一直喷 | `ink_jet` 旧王喷墨 · `coal_spit` 炉口的火 · `hot_ash` 漏热灰 · `embers` 火炭 · `valve_blast` 六阀齐喷 · `whistle_steam` 汽笛 · `steam_jet` `crab_vent` `steam_leak` 由大到小的漏汽 · `crab_shell_steam` 开壳 · `stoker_steam` `kettle_steam` `creature_scald` `nerve_steam` 身上冒的汽 · `death_gas` `death_gas_small` 死后跑的气 · `stoker_smoke` 黑烟 |
@@ -59,7 +59,7 @@
 - **自己照亮周围**：特效的 `lights`。只有火和炽热的东西要，灯占名额。
 - **碰到东西之后**：`motion.collision.mode`，`slide` 汽贴着走、`bounce` 弹、`stick` 挂住往下淌（`flow` 淌多快）、`splash` 碎成小滴。
 
-`content/effects/atmosphere/` 是空气的质感（斑块、贴水面那层汽、散射、离镜头多远才起雾）。局部灯的 `lampScattering` 雾和粒子共用：灯的影子名额不够时光会穿墙，调高了墙后的汽会莫名发橙。浓度、高度、颜色、风随时刻变，由天气给。
+`content/effects/atmosphere/` 是空气的质感（斑块、贴水面那层汽聚成多大的团、盖住几成水面、光柱往下散得多快、散射、离镜头多远才起雾）。局部灯的 `lampScattering` 雾和粒子共用：灯的影子名额不够时光会穿墙，调高了墙后的汽会莫名发橙。浓度、高度、颜色、风随时刻变，由天气给。
 
 ## 汽为什么不像贴片
 
