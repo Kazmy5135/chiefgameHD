@@ -1,7 +1,7 @@
-import type { World } from '#engine';
+import { WorldMatrix, type World } from '#engine';
 import { mat4, vec3 } from 'wgpu-matrix';
 import { FogBank } from '../emitters/components.ts';
-import { positionOf, WorldMatrix } from '../emitters/worldMatrix.ts';
+import { positionOf } from '../emitters/position.ts';
 
 /** 与 shaders/fog/medium.wgsl 一致：最多几团，每团几个数。 */
 export const MAX_FOG_BANKS = 24;

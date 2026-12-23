@@ -1,0 +1,5 @@
+{
+  "model": "wood",
+  "params": { "lightColor": "#6d4f39", "darkColor": "#2a1c14", "roughness": 0.78 },
+  "average": { "albedo": "#4b382b" }
+}

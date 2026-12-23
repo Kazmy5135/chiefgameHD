@@ -46,6 +46,8 @@ export async function createGpu(): Promise<Gpu> {
 
   const errors: string[] = [];
   device.addEventListener('uncapturederror', ({ error }) => {
+    // 同一个错误每帧都会来一次，只记一次
+    if (errors.includes(error.message)) return;
     errors.push(error.message);
     console.error('[gpu]', error.message);
   });

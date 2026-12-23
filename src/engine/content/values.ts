@@ -7,7 +7,7 @@ export type Triple = [number, number, number];
 export const triple = z.tuple([z.number(), z.number(), z.number()]);
 
 /** 颜色：`"#a8603c"`（sRGB）或线性 `[r, g, b]`。读进来一律是线性。 */
-export const color = z.union([
+export const color: z.ZodType<Triple, string | Triple> = z.union([
   z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, '颜色写成 #rrggbb')

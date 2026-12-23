@@ -1,0 +1,14 @@
+{
+  "default": "hero",
+  "shots": {
+    "hero": {
+      "position": [3.6, 1.9, 5.2],
+      "target": [0, 0.8, 0],
+      "fovY": 38,
+      "weatherTime": 20,
+      "concept": "world_scald_eaves.jpg"
+    },
+    "puddle": { "position": [1.8, 0.7, 4.2], "target": [0.6, 0.4, 0], "fovY": 42, "weatherTime": 20 },
+    "dark_side": { "position": [-4.5, 1.7, -3.2], "target": [0, 0.9, 0], "fovY": 42, "weatherTime": 75 }
+  }
+}

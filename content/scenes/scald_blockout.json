@@ -1,0 +1,502 @@
+{
+  "weather": "weather/scald_cycle",
+  "look": "looks/amber_and_ash",
+  "cameras": "cameras/scald_eaves",
+  "entities": [
+    {
+      "name": "water_placeholder",
+      "components": {
+        "Model": {
+          "generator": "plane",
+          "params": { "size": [300, 300] },
+          "materials": { "default": "materials/puddle" },
+          "castShadow": false
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "dome",
+      "components": {
+        "Transform": { "position": [-8, 0, -16] },
+        "Model": {
+          "gltf": "models/blockout/dome.glb",
+          "materials": {
+            "wood": "materials/wood_plank",
+            "wood2": "materials/wood_post",
+            "copper": "materials/copper_aged",
+            "iron": "materials/iron_cast",
+            "lamp": "materials/lamp_glass"
+          }
+        }
+      },
+      "children": [
+        {
+          "name": "fire",
+          "components": {
+            "Transform": { "position": [1.916, 2, 4.292] },
+            "Light": {
+              "kind": "point",
+              "color": "#ff8a30",
+              "intensity": 74,
+              "range": 14,
+              "radius": 0.3,
+              "castShadow": true,
+              "flicker": 0.15
+            }
+          },
+          "children": []
+        },
+        {
+          "prefab": "prefabs/lamp_amber",
+          "components": { "Transform": { "position": [4.757, 3.75, 5.135] } },
+          "children": []
+        },
+        {
+          "prefab": "prefabs/lamp_amber",
+          "components": { "Transform": { "position": [-2.069, 3.75, 6.687] } },
+          "children": []
+        },
+        {
+          "prefab": "prefabs/lamp_amber",
+          "components": { "Transform": { "position": [-6.826, 3.75, 1.552] } },
+          "children": []
+        },
+        {
+          "prefab": "prefabs/lamp_amber",
+          "components": { "Transform": { "position": [-4.757, 3.75, -5.135] } },
+          "children": []
+        },
+        {
+          "prefab": "prefabs/lamp_amber",
+          "components": { "Transform": { "position": [2.069, 3.75, -6.687] } },
+          "children": []
+        },
+        {
+          "prefab": "prefabs/lamp_amber",
+          "components": { "Transform": { "position": [6.826, 3.75, -1.552] } },
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "walkway_0",
+      "components": {
+        "Transform": { "position": [5.6, 0, 19], "rotation": [-180, -6.226, -180] },
+        "Model": {
+          "gltf": "models/blockout/walkway_0.glb",
+          "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "walkway_1",
+      "components": {
+        "Transform": { "position": [3.2, 0, -3], "rotation": [-180, -30.069, -180] },
+        "Model": {
+          "gltf": "models/blockout/walkway_1.glb",
+          "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "walkway_2",
+      "components": {
+        "Transform": { "position": [3.2, 0, -3], "rotation": [-180, 71.996, -180] },
+        "Model": {
+          "gltf": "models/blockout/walkway_2.glb",
+          "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "walkway_3",
+      "components": {
+        "Transform": { "position": [11.2, 0, -5.6], "rotation": [-180, -4.984, -180] },
+        "Model": {
+          "gltf": "models/blockout/walkway_3.glb",
+          "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "walkway_4",
+      "components": {
+        "Transform": { "position": [-12.5, 0, -24], "rotation": [-180, -32.574, -180] },
+        "Model": {
+          "gltf": "models/blockout/walkway_4.glb",
+          "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "walkway_5",
+      "components": {
+        "Transform": { "position": [-24, 0, -42], "rotation": [-180, -12.095, -180] },
+        "Model": {
+          "gltf": "models/blockout/walkway_5.glb",
+          "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "lamp_post_0",
+      "components": {
+        "Transform": { "position": [6.1, 0, 5.2], "rotation": [-180, -11.941, -180] },
+        "Model": {
+          "gltf": "models/blockout/lamp_post.glb",
+          "materials": { "wood2": "materials/wood_post", "iron": "materials/iron_cast" }
+        }
+      },
+      "children": [
+        {
+          "prefab": "prefabs/lamp_red",
+          "components": { "Transform": { "position": [0.9, 3.1, 0] } },
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "lamp_post_1",
+      "components": {
+        "Transform": { "position": [1.4, 0, -8.6], "rotation": [0, 51.566, 0] },
+        "Model": {
+          "gltf": "models/blockout/lamp_post.glb",
+          "materials": { "wood2": "materials/wood_post", "iron": "materials/iron_cast" }
+        }
+      },
+      "children": [
+        {
+          "prefab": "prefabs/lamp_red",
+          "components": { "Transform": { "position": [0.9, 3.1, 0] } },
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "lamp_post_2",
+      "components": {
+        "Transform": { "position": [11.6, 0, -18.5], "rotation": [-180, 0.091, -180] },
+        "Model": {
+          "gltf": "models/blockout/lamp_post.glb",
+          "materials": { "wood2": "materials/wood_post", "iron": "materials/iron_cast" }
+        }
+      },
+      "children": [
+        {
+          "prefab": "prefabs/lamp_red",
+          "components": { "Transform": { "position": [0.9, 3.1, 0] } },
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "lamp_post_3",
+      "components": {
+        "Transform": { "position": [-19.6, 0, -33.5] },
+        "Model": {
+          "gltf": "models/blockout/lamp_post.glb",
+          "materials": { "wood2": "materials/wood_post", "iron": "materials/iron_cast" }
+        }
+      },
+      "children": [
+        {
+          "prefab": "prefabs/lamp_red",
+          "components": { "Transform": { "position": [0.9, 3.1, 0] } },
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "shed",
+      "components": {
+        "Transform": { "position": [14.6, 0, -7.6], "rotation": [0, -28.648, 0] },
+        "Model": {
+          "gltf": "models/blockout/shed.glb",
+          "materials": {
+            "wood": "materials/wood_plank",
+            "wood2": "materials/wood_post",
+            "iron": "materials/iron_cast"
+          }
+        }
+      },
+      "children": [
+        {
+          "prefab": "prefabs/lamp_red",
+          "components": { "Transform": { "position": [-1.7, 2.55, 1] } },
+          "children": []
+        },
+        {
+          "prefab": "prefabs/lamp_red",
+          "components": { "Transform": { "position": [1.7, 2.55, 1] } },
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "belly",
+      "components": {
+        "Transform": { "position": [15.8, 0, -28], "rotation": [0, -17.189, 0] },
+        "Model": {
+          "gltf": "models/blockout/belly.glb",
+          "materials": {
+            "copper": "materials/copper_aged",
+            "iron": "materials/iron_cast",
+            "brass": "materials/brass_worn"
+          }
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "lid",
+      "components": {
+        "Transform": { "position": [3.4, 0, -28], "rotation": [0, 2.865, 0] },
+        "Model": {
+          "gltf": "models/blockout/lid.glb",
+          "materials": {
+            "iron": "materials/iron_cast",
+            "wood": "materials/wood_plank",
+            "wood2": "materials/wood_post"
+          }
+        }
+      },
+      "children": [
+        {
+          "prefab": "prefabs/lamp_amber",
+          "components": { "Transform": { "position": [0, 2.5, 2] } },
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "boiler_0",
+      "components": {
+        "Transform": { "position": [-34, 0, -47], "rotation": [0, 28.648, 0] },
+        "Model": {
+          "gltf": "models/blockout/boiler.glb",
+          "materials": {
+            "iron": "materials/iron_cast",
+            "copper": "materials/copper_aged",
+            "brass": "materials/brass_worn",
+            "lamp": "materials/lamp_glass"
+          }
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "boiler_1",
+      "components": {
+        "Transform": { "position": [-4, 0, -46], "rotation": [0, 5.73, 0] },
+        "Model": {
+          "gltf": "models/blockout/boiler.glb",
+          "materials": {
+            "iron": "materials/iron_cast",
+            "copper": "materials/copper_aged",
+            "brass": "materials/brass_worn",
+            "lamp": "materials/lamp_glass"
+          }
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "boiler_2",
+      "components": {
+        "Transform": { "position": [6.5, 0, -51], "rotation": [0, -5.73, 0] },
+        "Model": {
+          "gltf": "models/blockout/boiler.glb",
+          "materials": {
+            "iron": "materials/iron_cast",
+            "copper": "materials/copper_aged",
+            "brass": "materials/brass_worn",
+            "lamp": "materials/lamp_glass"
+          }
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "boiler_3",
+      "components": {
+        "Transform": { "position": [15.5, 0, -46.5], "rotation": [0, -17.189, 0] },
+        "Model": {
+          "gltf": "models/blockout/boiler.glb",
+          "materials": {
+            "iron": "materials/iron_cast",
+            "copper": "materials/copper_aged",
+            "brass": "materials/brass_worn",
+            "lamp": "materials/lamp_glass"
+          }
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "boiler_4",
+      "components": {
+        "Transform": { "position": [32, 0, -50], "rotation": [0, -22.918, 0] },
+        "Model": {
+          "gltf": "models/blockout/boiler.glb",
+          "materials": {
+            "iron": "materials/iron_cast",
+            "copper": "materials/copper_aged",
+            "brass": "materials/brass_worn",
+            "lamp": "materials/lamp_glass"
+          }
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "bridge",
+      "components": {
+        "Transform": { "position": [0, 0, 0] },
+        "Model": {
+          "gltf": "models/blockout/bridge.glb",
+          "materials": {
+            "copper": "materials/copper_aged",
+            "iron": "materials/iron_cast",
+            "wood": "materials/wood_plank",
+            "wood2": "materials/wood_post"
+          }
+        }
+      },
+      "children": [
+        {
+          "prefab": "prefabs/lamp_amber",
+          "components": { "Transform": { "position": [-28.8, 2.3, -56] } },
+          "children": []
+        },
+        {
+          "prefab": "prefabs/lamp_amber",
+          "components": { "Transform": { "position": [-10, 4, -57.6] } },
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "valve",
+      "components": {
+        "Transform": { "position": [6.6, 0, -13], "rotation": [0, -14.324, 0] },
+        "Model": {
+          "gltf": "models/blockout/valve.glb",
+          "materials": { "copper": "materials/copper_aged", "brass": "materials/brass_worn" }
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "steam_main",
+      "components": {
+        "Transform": { "position": [0, 0, 0] },
+        "Model": {
+          "gltf": "models/blockout/steam_main.glb",
+          "materials": { "copper": "materials/copper_aged", "iron": "materials/iron_cast" }
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "placeholder_sovereign",
+      "components": {
+        "Transform": { "position": [-20, 0, -61] },
+        "Model": { "gltf": "models/blockout/placeholder_sovereign.glb", "materials": {} }
+      },
+      "children": []
+    },
+    {
+      "name": "gate",
+      "components": {
+        "Transform": { "position": [0, 0, 0] },
+        "Model": {
+          "gltf": "models/blockout/gate.glb",
+          "materials": { "wood": "materials/wood_plank", "wood2": "materials/wood_post" }
+        }
+      },
+      "children": [
+        {
+          "prefab": "prefabs/lamp_red",
+          "components": { "Transform": { "position": [5.6, 3.15, 22] } },
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "walkway_6",
+      "components": {
+        "Transform": { "position": [5.6, 0, 20], "rotation": [-180, 72.121, -180] },
+        "Model": {
+          "gltf": "models/blockout/walkway_6.glb",
+          "materials": { "wood2": "materials/wood_post", "wood": "materials/wood_plank" }
+        }
+      },
+      "children": []
+    },
+    {
+      "name": "plaza",
+      "components": {
+        "Transform": { "position": [0, 0, 0] },
+        "Model": {
+          "gltf": "models/blockout/plaza.glb",
+          "materials": { "iron": "materials/iron_cast", "wood2": "materials/wood_post" }
+        }
+      },
+      "children": [
+        {
+          "prefab": "prefabs/lamp_red",
+          "components": { "Transform": { "position": [21, 2.55, 22] } },
+          "children": []
+        },
+        {
+          "prefab": "prefabs/lamp_red",
+          "components": { "Transform": { "position": [31, 2.55, 25.5] } },
+          "children": []
+        },
+        {
+          "prefab": "prefabs/lamp_red",
+          "components": { "Transform": { "position": [40, 2.55, 14] } },
+          "children": []
+        }
+      ]
+    },
+    {
+      "name": "shell",
+      "components": {
+        "Transform": { "position": [3.5, 0, -47.5] },
+        "Model": { "gltf": "models/blockout/shell.glb", "materials": { "iron": "materials/iron_cast" } }
+      },
+      "children": []
+    },
+    {
+      "name": "fords",
+      "components": {
+        "Transform": { "position": [0, 0, 0] },
+        "Model": { "gltf": "models/blockout/fords.glb", "materials": {} }
+      },
+      "children": []
+    },
+    {
+      "name": "placeholder_drum",
+      "components": {
+        "Transform": { "position": [30, 0.5, 16], "rotation": [0, -90, 0] },
+        "Model": {
+          "gltf": "models/blockout/placeholder_drum.glb",
+          "materials": {
+            "copper": "materials/copper_aged",
+            "iron": "materials/iron_cast",
+            "brass": "materials/brass_worn"
+          }
+        }
+      },
+      "children": []
+    }
+  ]
+}

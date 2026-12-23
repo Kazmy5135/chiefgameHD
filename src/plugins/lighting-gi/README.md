@@ -47,4 +47,4 @@ function createAmbientOcclusion(): RenderFeature {
 3. 探针网格，写 `irradiance*` 和 `diffuseIndirect`。用屋檐下的暗处验收漏光。
 4. 屏幕空间反射（`hzb`、`previousHdr`），没命中用 BVH 补。
 
-`frame.accumulation` 有值时场景静止，时域滤波改为求平均。
+`frame.accumulation` 有值时场景静止，时域滤波改为求平均。自己创建、跨帧保留的缓冲（探针）在 `RenderFeature.reset` 里清掉；`graph.history` 的由引擎清。
