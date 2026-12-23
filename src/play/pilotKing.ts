@@ -13,6 +13,9 @@ const ARENA = 18;
 const DODGE_AT = 0.75;
 /** 离下雨还剩这么多秒开始绕。 */
 const WIND_BEFORE_RAIN = 14;
+/** 雨里绕，至少还要淋这么久、有这么多血才划算；不够就先躲，等下一场。 */
+const RAIN_WORTH = 16;
+const HEALTH_FOR_RAIN = 110;
 /** 等它出招时站在它跟前多远。 */
 const STANDOFF = 5;
 
@@ -64,7 +67,11 @@ export class PilotKing {
   /** 先钩住，再走到最近的锚点边按住 E。 */
   private haul(boss: Foe, dt: number): void {
     const { controls, state } = this.session;
-    const { hook } = state.hunter;
+    const { hook, health, isSheltered } = state.hunter;
+    if (state.sky.stage === 'rain' && (health < HEALTH_FOR_RAIN || state.sky.clearIn < RAIN_WORTH)) {
+      if (!isSheltered) this.pilot.takeShelter(dt);
+      return;
+    }
     if (hook.phase === 'latched') {
       const [x, , z] = nearestTo(this.session.anchors, this.position);
       // 晴天拽下来它淋不软，又爬回去；掐着快下雨再绕
