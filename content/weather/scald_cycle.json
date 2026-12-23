@@ -115,7 +115,8 @@
         "skyZenith": [0.17, 0.28, 0.34],
         "sunColor": "#bec9c6",
         "sunIlluminance": 5,
-        "exposure": 1.5
+        "exposure": 1.5,
+        "cloudGap": 1
       }
     },
     {
@@ -133,7 +134,8 @@
         "skyZenith": [0.095, 0.15, 0.16],
         "sunColor": "#f6ecd9",
         "sunIlluminance": 15,
-        "exposure": 1.2
+        "exposure": 1.2,
+        "cloudGap": 0.2
       }
     },
     {
@@ -155,7 +157,8 @@
         "skyZenith": [0.095, 0.15, 0.16],
         "sunColor": "#f6ecd9",
         "sunIlluminance": 15,
-        "exposure": 1.2
+        "exposure": 1.2,
+        "cloudGap": 0.2
       }
     },
     {
