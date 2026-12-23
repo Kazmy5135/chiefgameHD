@@ -96,9 +96,16 @@ export class Foe {
 
   /** 按单人难度换算过的血：打掉多少就是人打出的伤害。 */
   get health(): { left: number; max: number } {
-    const { health, fraction } = this.creature.vitals;
-    const left = health / this.config.damageFactor;
-    return { left, max: fraction > 0 ? left / fraction : 0 };
+    const { health, healthMax } = this.creature.vitals;
+    const { damageFactor } = this.config;
+    return { left: health / damageFactor, max: healthMax / damageFactor };
+  }
+
+  /** 血最多打到剩几成；打到了就算它撑住了这一回。 */
+  spare(share: number): boolean {
+    const { vitals } = this.creature;
+    vitals.floor = share;
+    return vitals.isSpared;
   }
 
   get severedLimbs(): number {

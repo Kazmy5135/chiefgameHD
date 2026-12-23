@@ -95,6 +95,8 @@ export interface HitOutcome {
 export class Vitals {
   health: number;
   poise: number;
+  /** 血最多打到剩几成，到了就打不下去；0 是打得死。 */
+  floor = 0;
   readonly limbs: Limbs;
   private readonly config: VitalsConfig;
   private readonly boxes: readonly Hurtbox[];
@@ -116,9 +118,18 @@ export class Vitals {
     if (this.boxes.length === 0) throw new Error('至少要有一个能挨打的部位');
   }
 
+  get healthMax(): number {
+    return this.config.health;
+  }
+
   /** 剩余血量比例。 */
   get fraction(): number {
-    return this.health / this.config.health;
+    return this.health / this.healthMax;
+  }
+
+  /** 打到底线了，再打也不掉血。 */
+  get isSpared(): boolean {
+    return this.floor > 0 && this.fraction <= this.floor;
   }
 
   recover(dt: number): void {
@@ -129,7 +140,8 @@ export class Vitals {
   /** 不经过部位的伤害：沸雨、灼烧。 */
   drain(amount: number): boolean {
     const alive = this.health > 0;
-    this.health = Math.max(0, this.health - amount);
+    const lowest = Math.min(this.health, this.floor * this.healthMax);
+    this.health = Math.max(lowest, this.health - amount);
     return alive && this.health === 0;
   }
 

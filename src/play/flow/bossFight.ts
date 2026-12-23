@@ -118,8 +118,9 @@ export class BossFight {
     if (this.stage === 'dying') this.dyingFor += dt;
     const stage = this.read(boss);
     this.softLeft = stage === 'soft' ? Math.max(0, this.softLeft - dt) : 0;
+    const isSpared = boss.spare(nth(this.run.level.boss.spares, Math.max(0, this.falls - 1)));
     if (stage !== this.stage) this.enter(stage);
-    else if (stage === 'soft' && this.softLeft === 0) boss.signal('recover');
+    else if (stage === 'soft' && (this.softLeft === 0 || isSpared)) boss.signal('recover');
   }
 
   private enter(stage: Stage): void {
