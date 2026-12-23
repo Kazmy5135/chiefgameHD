@@ -1,4 +1,4 @@
-// 人的皮肤：毛孔、颧骨和指节的血色、胡茬。胡茬浓度由模型的「部位」给，一根根的点在这里现做。
+// 人的皮肤：毛孔、颧骨和指节的血色、胡茬。胡茬浓度由模型的「部位」给，深浅起伏在这里现做。
 // check: BAKED=false
 // check: BAKED=true
 #include "plugins/materials/shaders/layers/grime.wgsl"
@@ -13,6 +13,8 @@ struct MaterialParams {
   flushAmount: f32,
   stubbleColor: vec3f,
   stubbleAmount: f32,
+  // 冒出来的茬让深浅起伏多少。
+  stubbleGrain: f32,
   // 胡茬贴图一张多少米：一根的粗细跟着它变。
   stubbleTile: f32,
   toneRange: f32,
@@ -40,9 +42,10 @@ fn stubbleAt(site: Site, density: f32) -> f32 {
     return 0.0;
   }
   let speckle = sampleSolid(grungeMap, site, material.stubbleTile).b;
-  let hairs = coverage(speckle, 0.45 * density, 0.12, material.stubbleTile * STUBBLE_FEATURE, site);
-  // 皮下的毛根让整片发青，点子之间也不是干净的肤色。
-  return saturate(material.stubbleAmount * (0.45 * density + 0.55 * hairs));
+  let hairs = coverage(speckle, 0.5, 0.25, material.stubbleTile * STUBBLE_FEATURE, site);
+  // 看见的是埋在皮下的毛根：整片发青，由浅入深没有边；冒出来的茬只让深浅轻轻起伏。
+  let grain = 1.0 + material.stubbleGrain * (2.0 * hairs - 1.0);
+  return saturate(material.stubbleAmount * density * grain);
 }
 
 fn evaluateSurface(input: SurfaceInput) -> Surface {
