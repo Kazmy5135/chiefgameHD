@@ -67,6 +67,15 @@ it('后台编好的管线，画的时候直接用，不再当场编', async () =
   expect(createRenderPipeline).not.toHaveBeenCalled();
 });
 
+it('描述对象不同、内容相同，用同一条管线；画到别的格式上就另编一条', () => {
+  const { pipelines, createRenderPipeline } = createRecorder();
+  pipelines.raster(MIP, TARGETS);
+  pipelines.raster({ ...MIP }, TARGETS);
+  expect(createRenderPipeline).toHaveBeenCalledTimes(1);
+  pipelines.raster(MIP, { ...TARGETS, color: ['rgba16float'] });
+  expect(createRenderPipeline).toHaveBeenCalledTimes(2);
+});
+
 it('同一个 pass 只彩排一次', async () => {
   const { pipelines } = createRecorder();
   const collect = vi.fn(() => Promise.resolve());

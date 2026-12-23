@@ -44,6 +44,8 @@ export class SceneRenderer implements SceneDrawer {
   private instanceBuffer: GPUBuffer | undefined;
   /** 画过哪几类 pass、各画到什么格式上；新材质据此提前编管线。 */
   private readonly uses = new Map<string, SceneUse>();
+  /** 每帧每个物体都要，同一种材质只描述一次。 */
+  private readonly pipelines = new WeakMap<Material, Partial<Record<ScenePass, RasterPipelineDesc>>>();
   private readonly drawGroups = new Map<GPUBindGroupLayout, GPUBindGroup>();
 
   constructor(device: GPUDevice, shadowSamples: number) {
@@ -158,6 +160,12 @@ export class SceneRenderer implements SceneDrawer {
   }
 
   private pipelineFor(material: Material, pass: ScenePass): RasterPipelineDesc {
+    let known = this.pipelines.get(material);
+    if (!known) this.pipelines.set(material, (known = {}));
+    return (known[pass] ??= this.describePipeline(material, pass));
+  }
+
+  private describePipeline(material: Material, pass: ScenePass): RasterPipelineDesc {
     const { config, defines, shapesDepth } = material;
     const isTransparent = isBlended(material);
     const isPlainDepth = pass === 'depth' && !shapesDepth;
