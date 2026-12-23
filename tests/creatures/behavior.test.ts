@@ -180,6 +180,34 @@ describe('假铆钉', () => {
     expect(gnawed).toBeGreaterThan(5);
   });
 
+  it('人走远了就爬回墙上，重新装成钉子', () => {
+    const stage = new Stage({ weather: 5, hunter: [-2, 0, 1.5], still: true });
+    const wall = { from: [-2, 1.2, -1.2], step: [0.6, 0, 0], count: 3, up: [0, 0, 1], forward: [0, -1, 0] };
+    stage.addSlots('wall_rivet', wall);
+    const rivets = [0, 1, 2].map((i) =>
+      stage.spawn('false_rivet', { position: [i * 0.6 - 2, 1.2, -1.2], slot: 'wall_rivet' }),
+    );
+    stage.run(5);
+    expect(rivets.every(({ mover }) => mover.mode !== 'attached')).toBe(true);
+    vec3.copy([30, 0, 30], stage.hunter!.position);
+    stage.run(20);
+    expect(rivets.map(({ stateName }) => stateName)).toEqual(
+      expect.arrayContaining([expect.stringMatching(/embedded|glance/)]),
+    );
+    expect(rivets.every(({ mover }) => mover.mode === 'attached')).toBe(true);
+  });
+
+  it('蟹壳底下挤满了，抢不到的下雨时趴平装钉子', () => {
+    const stage = new Stage({ weather: 50, shelters: [SHELTER] });
+    stage.spawn('kettle_crab', { position: [3, 0, 0] });
+    const rivets = Array.from({ length: 14 }, (_, i) =>
+      stage.spawn('false_rivet', { position: [(i % 7) * 0.6 - 2, 0, i < 7 ? 2 : -2] }),
+    );
+    const log = follow(stage, 50, 17);
+    expect(rivets.filter(({ stateName }) => stateName === 'riding').length).toBeGreaterThanOrEqual(8);
+    expect(log.some(({ to }) => to === 'flatten')).toBe(true);
+  });
+
   it('一整排从最近的开始一颗接一颗睁眼；一碰就死', () => {
     const stage = new Stage({ weather: 20, hunter: [-2, 0, 1.5], still: true });
     stage.addSlots('wall_rivet', {

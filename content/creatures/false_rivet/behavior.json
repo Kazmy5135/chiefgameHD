@@ -183,9 +183,10 @@
         }
       },
       "next": [
+        { "when": { "rain": "falling" }, "to": "flatten" },
         {
           "when": {
-            "time": [2, 4],
+            "time": [0.3, 0.6],
             "distance": {
               "min": 9
             },
