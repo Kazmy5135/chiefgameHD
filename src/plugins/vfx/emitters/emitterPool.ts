@@ -128,8 +128,7 @@ export class EmitterPool {
     const instance = known ?? (nozzle.active ? this.create(key, entity, nozzle, layer) : undefined);
     if (!instance) return;
     const place = nozzle.place ?? instance.place;
-    // 刚出现的实体还没有上一帧
-    update(instance, nozzle, place, positionOf(known ? place.previous : place.current), dt);
+    update(instance, nozzle, place, startOf(place, layer.emission, known), dt);
   }
 
   /** 推进每个发射器的时钟，写出这一帧各步的状态。 */
@@ -218,6 +217,13 @@ function placeOn({ ground }: Emission, own: Place, footing: FootingPoint | undef
   if (!ground) return own;
   if (!footing || !ground.includes(footing.material)) return undefined;
   return { current: footing.matrix, previous: footing.matrix };
+}
+
+/** 喷口这一帧从哪走过来。脚下的面没有上一帧，接着喷的从上回那一点算起；刚开的就在原地。 */
+function startOf(place: Place, { ground }: Emission, known: Instance | undefined): readonly number[] {
+  if (!known) return positionOf(place.current);
+  if (!ground) return positionOf(place.previous);
+  return positionOf(known.isActive ? known.place.current : place.current);
 }
 
 function update(

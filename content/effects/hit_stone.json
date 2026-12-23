@@ -1,0 +1,107 @@
+{
+  "layers": [
+    {
+      "name": "chips",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.07
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 40
+          }
+        ],
+        "life": [1.6, 2.8],
+        "speed": [1.2, 4],
+        "spread": 56,
+        "prewarm": false
+      },
+      "motion": "effects/motions/debris",
+      "appearance": {
+        "kind": "chunk",
+        "size": [0.008, 0.036],
+        "color": "#6a665f",
+        "roughness": 0.9,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "sparks",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.12
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 12
+          }
+        ],
+        "life": [0.15, 0.4],
+        "speed": [2.5, 6],
+        "spread": 70,
+        "prewarm": false
+      },
+      "motion": "effects/motions/ember",
+      "appearance": {
+        "kind": "spark",
+        "size": [0.006, 0.016],
+        "temperature": 1900,
+        "luminance": 38000,
+        "streak": 0.022,
+        "temperatureOverLife": [
+          [0, 1],
+          [0.35, 0.86],
+          [1, 0.5]
+        ]
+      }
+    },
+    {
+      "name": "dust",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.06
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 9
+          }
+        ],
+        "life": [0.4, 1],
+        "speed": [0.6, 2],
+        "spread": 48,
+        "prewarm": false
+      },
+      "motion": "effects/motions/dust_puff",
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.22, 0.46],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": "#8b857b",
+        "density": 0.7,
+        "sizeOverLife": [
+          [0, 0.3],
+          [0.2, 0.8],
+          [1, 1.6]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.05, 1],
+          [0.35, 0.5],
+          [1, 0]
+        ],
+        "erosion": 0.6,
+        "anisotropy": 0.4
+      }
+    }
+  ]
+}

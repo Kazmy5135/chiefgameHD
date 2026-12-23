@@ -1,0 +1,28 @@
+{
+  "layers": [
+    {
+      "name": "plume",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.9
+        },
+        "rate": 22,
+        "life": [7, 12],
+        "speed": [2.4, 3.8],
+        "spread": 16,
+        "gust": {
+          "amount": 0.4,
+          "period": 2.6
+        },
+        "weather": {
+          "channel": "wetness",
+          "influence": 1,
+          "threshold": 0.3
+        }
+      },
+      "motion": "effects/motions/chimney_plume",
+      "appearance": "effects/appearances/chimney_smoke"
+    }
+  ]
+}
