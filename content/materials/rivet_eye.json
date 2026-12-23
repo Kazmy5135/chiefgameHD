@@ -1,0 +1,26 @@
+{
+  "model": "eye",
+  "params": {
+    "irisDepth": 0.1,
+    "irisColor": "#40321E",
+    "innerColor": "#644A28",
+    "glowLuminance": 0,
+    "rimColor": "#241B11",
+    "pupilWidth": 0.14,
+    "pupilHeight": 0.89,
+    "scleraColor": "#8C785C",
+    "flushColor": "#6E3A2C",
+    "flushAmount": 0.85,
+    "flushReach": 1.95,
+    "veinColor": "#5E1412",
+    "veinAmount": 0.95
+  },
+  "textures": {
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png",
+    "vesselMap": "materials/vessels.png"
+  },
+  "average": {
+    "albedo": "#64523A"
+  }
+}
