@@ -94,7 +94,9 @@ fn sampleCascade(cascade: u32, position: vec3f, normal: vec3f, direction: vec3f)
       continue;
     }
     // 背对着的探针少算一些，但不能归零：墙角处可能只剩它
-    let facing = dot(normalize(corner.position - position), normal) * 0.5 + 0.5;
+    // 探针可能正好落在表面上，和这一点重合，所以不能直接 normalize
+    let toProbe = corner.position - position;
+    let facing = dot(toProbe / max(length(toProbe), 1e-5), normal) * 0.5 + 0.5;
     let weight = cornerWeight(corner, facing * facing + 0.1);
     light.facing += probeColor(cascade, corner.slot, normal) * weight;
     light.toward += probeColor(cascade, corner.slot, direction) * weight;
