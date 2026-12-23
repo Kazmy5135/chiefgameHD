@@ -276,6 +276,7 @@ stages: {
 | `Light` | `point`、`spot`、`rect`，强度坎德拉，可开阴影、可闪烁；灯罩或炉口本身看得见时把 `specular` 设 0，免得和反射重一次 |
 | `Attachment` | 跟着父实体模型里的某根骨头走：`{ "node": "hand_r" }`，写在子实体上，`Transform` 相对那根骨头 |
 | `InstanceParams` | 逐实例的四个材质参数，着色器里是 `input.instanceParams`：过热、瞳孔开合、呼吸光。每个数的含义由材质模型定，系统可以逐帧改 |
+| `YieldsView` | 扛着、抱着的大件：镜头被墙顶到人跟前时整件淡掉，不挡着人。没有参数，写 `{}` |
 | `Emitter` | 喷特效：`effect` 是 `content/effects/` 下的路径，`active` 开关，`rate` 发射倍数 |
 | `Shelter` | 能躲雨的盒子范围，给玩法判断用，查 `isSheltered(world, position)`；画面上的遮雨由 water-rain 的深度图决定 |
 | `Walkable` | 能站的盒子，斜放就是坡道，查 `findGround(world, position)` 得到高度、法线和踩着的实体；默认能跨上 0.65 米 |

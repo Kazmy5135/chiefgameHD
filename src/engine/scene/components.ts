@@ -123,6 +123,9 @@ export const InstanceParams = defineComponent(
   z.strictObject({ values: z.tuple([z.number(), z.number(), z.number(), z.number()]) }),
 );
 
+/** 扛着、抱着的大件：镜头被墙顶到人跟前时整件淡掉，不挡着人。 */
+export const YieldsView = defineComponent('YieldsView', z.strictObject({}));
+
 /** 喷特效，沿实体自己的 +Y。样子由 content/effects/ 定，由 vfx 插件画。 */
 export const Emitter = defineComponent(
   'Emitter',
@@ -147,6 +150,7 @@ export const SCENE_COMPONENTS = [
   Slot,
   Attachment,
   InstanceParams,
+  YieldsView,
   Emitter,
 ] as const;
 

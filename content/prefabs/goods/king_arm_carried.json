@@ -1,5 +1,6 @@
 {
   "components": {
+    "YieldsView": {},
     "Transform": { "position": [0, 0.13, 0] },
     "Model": {
       "gltf": "models/king_arm_meat.glb"
