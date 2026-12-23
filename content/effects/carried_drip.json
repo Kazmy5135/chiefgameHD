@@ -17,7 +17,7 @@
         },
         "prewarm": false
       },
-      "motion": "effects/motions/ink_heavy",
+      "motion": "effects/motions/blood",
       "appearance": {
         "kind": "liquid",
         "size": [0.008, 0.026],
@@ -48,7 +48,15 @@
         },
         "prewarm": false
       },
-      "motion": "effects/motions/ink_heavy",
+      "motion": {
+        "gravity": 1.8,
+        "drag": 0.6,
+        "collision": {
+          "mode": "splash",
+          "scatter": 0.2,
+          "shrink": 0.25
+        }
+      },
       "appearance": {
         "kind": "liquid",
         "size": [0.025, 0.05],
