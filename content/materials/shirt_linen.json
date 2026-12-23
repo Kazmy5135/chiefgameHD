@@ -1,13 +1,13 @@
 {
   "model": "fabric",
   "params": {
-    "baseColor": "#B8ACA0",
+    "baseColor": "#BAA792",
     "roughness": 0.82,
-    "fadedColor": "#D2C8BC",
+    "fadedColor": "#CDBDA8",
     "fadedRoughness": 0.8,
-    "fadedAmount": 0.4,
-    "stainColor": "#6E5C4C",
-    "stainAmount": 0.45,
+    "fadedAmount": 0.25,
+    "stainColor": "#7A644C",
+    "stainAmount": 0.2,
     "toneRange": 0.3,
     "reliefTile": 0.05,
     "reliefStrength": 0.4,
@@ -30,6 +30,6 @@
     "detailMap": "materials/grit.png"
   },
   "average": {
-    "albedo": "#ABA094"
+    "albedo": "#B09E88"
   }
 }

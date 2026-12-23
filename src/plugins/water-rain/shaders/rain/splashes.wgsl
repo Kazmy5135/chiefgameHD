@@ -57,7 +57,7 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
     if (kind == SPLASH_WATER || fade < 0.02) {
       return hiddenSplash();
     }
-    return splashVertex(vertex, SplashEvent(center, MIST_SIZE, life, FORM_MIST, seed, splashes.brightness * 0.16 * fade));
+    return splashVertex(vertex, SplashEvent(center, MIST_SIZE, life, FORM_MIST, seed, splashes.brightness * 0.045 * fade));
   }
   let form = splashForm(kind, random2(seed, 1001u).x);
   // 多数很小，偶尔一朵大的。

@@ -6,6 +6,7 @@
  * 提交好的内容在本机 24 小时内查过，就不再重跑类型、规范、格式和单元测试；显卡检查自己也会认，见 checkGpu.ts。
  */
 import { spawn } from 'node:child_process';
+import os from 'node:os';
 import { parseArgs } from 'node:util';
 import { whyFullCheck } from './check/mergeRules.ts';
 import { stampFiles } from './lib/checkInputs.ts';
@@ -44,6 +45,9 @@ interface Result {
   readonly seconds: number;
   readonly output: string;
 }
+
+// 会话里起的进程优先级都偏低，检查要排在它们前面；子进程跟着这一级
+os.setPriority(os.constants.priority.PRIORITY_NORMAL);
 
 const { values } = parseArgs({ options: { merged: { type: 'string' } } });
 const passed = new PassedChecks();
