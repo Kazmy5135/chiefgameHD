@@ -40,11 +40,13 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
     return hiddenSplash();
   }
   let kind = surfaceKind(center);
-  let height = splashes.heights[kind] * (0.6 + 0.8 * chance.w);
+  let height = splashes.heights[kind] * (0.5 + 0.9 * chance.w * chance.w);
   // 小到不足两个像素就不画，远处的水花交给雨幕和波纹。
   let toCamera = center - frame.cameraPosition;
   if (height < pixelWidth(center) * 2.0 || dot(toCamera, toCamera) < 0.25) {
     return hiddenSplash();
   }
-  return splashVertex(vertex, center + vec3f(0.0, 0.004, 0.0), height, fract(clock), kind, hash2u(vec2u(instance, u32(floor(clock)))).x, splashes.brightness);
+  let seed = hash2u(vec2u(instance, u32(floor(clock)))).x;
+  let brightness = splashes.brightness * (0.35 + 0.65 * chance.w); // 小水花水少，更淡
+  return splashVertex(vertex, center + vec3f(0.0, 0.004, 0.0), height, fract(clock), kind, seed, brightness);
 }

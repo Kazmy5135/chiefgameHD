@@ -89,12 +89,13 @@ export class WaterSurfacePass {
 
   /** 从水面底下往上看，把场景再画一遍。 */
   private drawMirror(graph: RenderGraph, frame: FrameContext): Mirror {
-    const view = frame.createView(mirrorCamera(frame.view, MIRROR_MARGIN));
     const { hdr, depth } = frame.targets;
     const { planarScale, stormPlanarScale } = this.quality;
-    const scale = frame.weather.state.rain > STORM ? stormPlanarScale : planarScale;
+    const scale = isStorm(frame) ? stormPlanarScale : planarScale;
     const scaled = (length: number): number => Math.ceil(length * scale);
-    const size = [scaled(hdr.width), scaled(hdr.height)] as const;
+    const [width, height] = [scaled(hdr.width), scaled(hdr.height)];
+    const size = [width, height] as const;
+    const view = frame.createView(mirrorCamera(frame.view, MIRROR_MARGIN), { width, height });
     const color = graph.texture('water.mirror', {
       format: hdr.desc.format,
       size,
@@ -107,14 +108,24 @@ export class WaterSurfacePass {
       frameGroup: view.frameGroup,
       color: [{ target: base, clear: { r: 0, g: 0, b: 0, a: 1 } }],
     });
+    const forward = { frameGroup: view.frameGroup, bindings: { clusters: frame.clusterLights(graph, view) } };
     const mirrorDepth = graph.texture('water.mirrorDepth', { format: depth.desc.format, size });
     graph.raster({
       name: 'water.mirror',
       shader: frame.scene.shaderFor('forward'),
-      frameGroup: view.frameGroup,
+      ...forward,
       color: [{ target: base }],
       depth: { target: mirrorDepth, clear: 0 },
       draw: (context) => frame.scene.draw(context, { pass: 'forward', view }),
+    });
+    // 炉门、灯罩都是玻璃，少了它们水里就没有最亮的那几处倒影。
+    graph.raster({
+      name: 'water.mirror',
+      shader: frame.scene.shaderFor('forward'),
+      ...forward,
+      color: [{ target: base }],
+      depth: { target: mirrorDepth, readOnly: true },
+      draw: (context) => frame.scene.draw(context, { pass: 'forward', view, set: 'transparent' }),
     });
     buildMips(graph, 'water.mirrorMips', color);
     return { viewProjection: view.viewProjection, bindings: { mirrorColor: color, mirrorDepth } };
@@ -131,7 +142,6 @@ export class WaterSurfacePass {
       defines: {
         ...this.defines,
         PLANAR: mirror !== undefined,
-        REFLECTION_TAPS: this.quality.reflectionTaps,
       },
     };
     const { hdr, motion, depth } = frame.targets;
@@ -143,6 +153,7 @@ export class WaterSurfacePass {
         sceneDepth: graph.copy('water.sceneDepth', depth),
         look: {
           ...lookUniforms(water),
+          reflectionTaps: isStorm(frame) ? this.quality.stormReflectionTaps : this.quality.reflectionTaps,
           gridSpacing: GRID_SPACING,
           gridGrowth: this.grid.growth,
           gridSegments: this.grid.segments,
@@ -159,6 +170,10 @@ export class WaterSurfacePass {
       },
     });
   }
+}
+
+function isStorm({ weather }: FrameContext): boolean {
+  return weather.state.rain > STORM;
 }
 
 interface Mirror {

@@ -1,6 +1,6 @@
 // 水面。从上到下：浮沫和气泡 → 油膜 → 水面反射 → 折射看进浑水。
-// check: SHADOW_SAMPLES=4 PLANAR=true REFLECTION_TAPS=5
-// check: SHADOW_SAMPLES=1 PLANAR=false REFLECTION_TAPS=1
+// check: SHADOW_SAMPLES=4 PLANAR=true
+// check: SHADOW_SAMPLES=1 PLANAR=false
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/brdf.wgsl"
 #include "engine/shaders/sampling.wgsl"
@@ -40,13 +40,13 @@ fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32) -> Re
   var color = vec3f(0.0);
   var distance = 0.0;
   var total = 0.0;
-  for (var i = 0; i < REFLECTION_TAPS; i++) {
-    let offset = (f32(i) + 0.5) / f32(REFLECTION_TAPS) * 2.0 - 1.0; // 在 ±1 倍半宽里均匀铺开
+  for (var i = 0u; i < look.reflectionTaps; i++) {
+    let offset = (f32(i) + 0.5) / f32(look.reflectionTaps) * 2.0 - 1.0; // 在 ±1 倍半宽里均匀铺开
     let weight = exp(-2.0 * offset * offset);
     let tilted = rippleNormal(slope + away * offset * 2.0 * deviation);
     var direction = reflect(-view, tilted);
     direction = normalize(vec3f(direction.x, max(direction.y, 0.015), direction.z));
-    let hit = traceReflection(position, direction, log2(1.0 + deviation * 90.0 / f32(REFLECTION_TAPS)));
+    let hit = traceReflection(position, direction, log2(1.0 + deviation * 90.0 / f32(look.reflectionTaps)));
     color += hit.color * weight;
     distance += hit.distance * weight;
     total += weight;
@@ -56,13 +56,13 @@ fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32) -> Re
 
 /** 主光在碎波上的闪光，没乘反射率。灯的倒影已经在反射里，不再算一遍。 */
 fn sunGlint(normal: vec3f, view: vec3f, variance: f32) -> vec3f {
-  let sun = arrivingSun();
+  let sun = incidentSun();
   let halfway = normalize(sun.direction + view);
   let alpha = sqrt(variance + 1e-5);
   let nDotL = saturate(dot(normal, sun.direction));
   let shape = distributionGgx(saturate(dot(normal, halfway)), alpha)
     * visibilitySmith(max(dot(normal, view), 1e-3), max(nDotL, 1e-3), alpha);
-  return sun.irradiance * shape * nDotL;
+  return sun.irradiance * frame.exposure * shape * nDotL;
 }
 
 /** 油膜的干涉色。平均亮度仍是 1，只改颜色。 */
@@ -78,7 +78,7 @@ fn filmTint(cosine: f32, film: f32, position: vec2f) -> vec3f {
 /** 暴雨砸出来的碎沫：细小、转瞬即逝。两张错开的花纹轮流淡入淡出，每次换个地方出现。 */
 fn rainFroth(position: vec2f, footprint: Footprint) -> f32 {
   const life = 0.28;
-  const tile = 1.9;
+  const tile = 0.7;
   var froth = 0.0;
   for (var i = 0u; i < 2u; i++) {
     let clock = frame.time / life + f32(i) * 0.5;

@@ -8,7 +8,7 @@
 #include "engine/shaders/gbuffer.wgsl"
 #include "engine/shaders/shading.wgsl"
 #include "plugins/water-rain/shaders/lib/caustics.wgsl"
-#include "plugins/water-rain/shaders/lib/scene_light.wgsl"
+#include "engine/shaders/incident_light.wgsl"
 #include "plugins/water-rain/shaders/lib/wet_detail.wgsl"
 #include "plugins/water-rain/shaders/water/bounce_scale.wgsl"
 #include "plugins/water-rain/shaders/water/fresnel.wgsl"
@@ -65,7 +65,7 @@ fn reflectPath(point: ShadingPoint, path: BouncePath, irradiance: vec3f) -> vec3
 fn gleamLight(point: ShadingPoint, index: u32) -> vec3f {
   let place = bounce.gleams[index * 2u];
   let extent = bounce.gleams[index * 2u + 1u];
-  let sun = arrivingSun();
+  let sun = incidentSun();
   let source = vec3f(place.x, 0.0, place.y) + mirrored(sun.direction) * extent.x;
   let toSource = source - point.position;
   let total = length(toSource);
@@ -101,7 +101,7 @@ fn fragmentMain(in: FullscreenVertex) -> @location(0) vec4f {
   let noise = interleavedGradientNoise(point.pixel, frame.frameIndex);
   var color = vec3f(0.0);
 
-  let sun = arrivingSun();
+  let sun = incidentSun();
   if (dot(point.normal, mirrored(sun.direction)) > 0.0) {
     let path = bouncePath(point.position, sun.direction);
     color += reflectPath(point, path, sun.irradiance * sunShadowAt(path.hit, noise));
@@ -111,21 +111,17 @@ fn fragmentMain(in: FullscreenVertex) -> @location(0) vec4f {
     color += gleamLight(point, i);
   }
 
-  let cluster = clusterIndex(point.uv, point.viewDepth) * 2u;
-  for (var word = 0u; word < LIGHT_MASK_WORDS; word++) {
-    var mask = lightMask(cluster, word);
-    while (mask != 0u) {
-      let source = lights[word * 32u + firstTrailingBit(mask)];
-      mask &= mask - 1u;
-      let arriving = arrivingLight(source, below);
-      let isFacing = arriving.direction.y > 0.02 && dot(point.normal, mirrored(arriving.direction)) > 0.0;
-      if (!isFacing || max(arriving.irradiance.r, arriving.irradiance.g) < 1e-4) {
-        continue;
-      }
-      let path = bouncePath(point.position, arriving.direction);
-      color += reflectPath(point, path, arriving.irradiance * lightShadowAt(source, path.hit, noise));
+  var cursor = beginLights(clusterIndex(point.uv, point.viewDepth));
+  while (nextLight(&cursor)) {
+    let source = lights[cursor.light];
+    let arriving = incidentLight(source, below, 0.0);
+    let isFacing = arriving.direction.y > 0.02 && dot(point.normal, mirrored(arriving.direction)) > 0.0;
+    if (!isFacing || all(arriving.irradiance <= vec3f(0.0))) {
+      continue;
     }
+    let path = bouncePath(point.position, arriving.direction);
+    color += reflectPath(point, path, arriving.irradiance * lightShadowAt(source, path.hit, noise));
   }
   let fade = 1.0 - smoothstep(bounce.reach * 0.6, bounce.reach, point.position.y);
-  return vec4f(color * fade / bounceTint(point.albedo), point.viewDepth);
+  return vec4f(color * frame.exposure * fade / bounceTint(point.albedo), point.viewDepth);
 }

@@ -2,7 +2,7 @@
 // check: SHADOW_SAMPLES=4
 #include "engine/shaders/math.wgsl"
 #include "engine/shaders/indirect.wgsl"
-#include "plugins/water-rain/shaders/lib/scene_light.wgsl"
+#include "engine/shaders/incident_light.wgsl"
 #include "plugins/water-rain/shaders/lib/caustics.wgsl"
 #include "plugins/water-rain/shaders/water/water_look.wgsl"
 
@@ -17,22 +17,18 @@ struct Underwater {
 
 /** 白色漫反射面放在这里会有多亮（已预曝光），给浑水和浮沫用。 */
 fn diffuseLightAt(position: vec3f, normal: vec3f, noise: f32) -> vec3f {
-  let sun = arrivingSun();
-  var light = sun.irradiance * max(dot(normal, sun.direction), 0.0) * sunShadowAt(position, noise);
-  let cluster = clusterAt(position);
-  for (var word = 0u; word < LIGHT_MASK_WORDS; word++) {
-    var mask = lightMask(cluster, word);
-    while (mask != 0u) {
-      let source = lights[word * 32u + firstTrailingBit(mask)];
-      mask &= mask - 1u;
-      let arriving = arrivingLight(source, position);
-      let facing = dot(normal, arriving.direction);
-      if (facing > 0.0 && arriving.irradiance.r > 1e-4) {
-        light += arriving.irradiance * facing * lightShadowAt(source, position, noise);
-      }
+  let sun = incidentSun();
+  var direct = sun.irradiance * max(dot(normal, sun.direction), 0.0) * sunShadowAt(position, noise);
+  var cursor = beginLights(clusterAt(position));
+  while (nextLight(&cursor)) {
+    let source = lights[cursor.light];
+    let arriving = incidentLight(source, position, 0.0);
+    let facing = dot(normal, arriving.direction);
+    if (facing > 0.0 && any(arriving.irradiance > vec3f(0.0))) {
+      direct += arriving.irradiance * facing * lightShadowAt(source, position, noise);
     }
   }
-  return sampleIrradiance(position, normal) + light / PI;
+  return sampleIrradiance(position, normal) + direct * frame.exposure / PI;
 }
 
 fn screenUv(position: vec3f) -> vec2f {

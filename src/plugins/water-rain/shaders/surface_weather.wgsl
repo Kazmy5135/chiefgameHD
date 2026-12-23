@@ -84,34 +84,47 @@ fn slopeTangents(normal: vec3f) -> Tangents {
   return Tangents(across, cross(normal, across));
 }
 
+/** 花纹铺在哪个空间：静物用世界坐标，拼在一起的木板花纹是连着的；会动的用物体坐标，花纹跟着它走。 */
+struct Pattern {
+  position: vec3f,
+  tangents: Tangents,
+}
+
+fn patternFor(input: SurfaceInput, normal: vec3f) -> Pattern {
+  if (input.isMoving) {
+    return Pattern(input.localPosition, slopeTangents(normalize(input.localNormal)));
+  }
+  return Pattern(input.worldPosition, slopeTangents(normal));
+}
+
 fn applyWeather(dry: Surface, input: SurfaceInput) -> Surface {
-  let position = input.worldPosition;
   let normal = normalize(input.normal);
+  let pattern = patternFor(input, normal);
+  let position = pattern.position;
   let footprint = Footprint(dpdx(position.xz), dpdy(position.xz));
   let pixel = max(length(dpdx(position)), length(dpdy(position)));
-  let tangents = slopeTangents(normal);
   let level = log2(max(pixel * f32(textureDimensions(wetDetail).x) / WET_DETAIL_TILE, 1.0));
   let ground = textureSampleLevel(wetDetail, linearRepeat, position.xz / WET_DETAIL_TILE, level);
   let side = textureSampleLevel(
-    wetDetail, linearRepeat, vec2f(dot(position, tangents.across), position.y) / WET_DETAIL_TILE, level);
+    wetDetail, linearRepeat, vec2f(dot(position, pattern.tangents.across), position.y) / WET_DETAIL_TILE, level);
 
   var place: WetPlace;
-  place.position = position;
+  place.position = input.worldPosition;
   place.normal = normal;
-  place.exposure = rainExposure(position + normal * 0.06);
+  place.exposure = rainExposure(place.position + normal * 0.06);
   // 材质自带的凹处（遮蔽小于 1）比周围低；场景里越高的东西干得越早。
-  place.height = clamp(ground.r * 0.8 - (1.0 - dry.occlusion) * 0.5 + clamp(position.y * 0.03, 0.0, 0.2), 0.0, 1.0);
+  place.height = clamp(ground.r * 0.8 - (1.0 - dry.occlusion) * 0.5 + clamp(place.position.y * 0.03, 0.0, 0.2), 0.0, 1.0);
   place.run = side.g;
   var wetness = wetnessAt(place);
-  let band = waterlineBand(position.y, side.a);
+  let band = waterlineBand(place.position.y, side.a);
   wetness.film = max(wetness.film, band.x);
   wetness.stain = max(wetness.stain, band.y * 0.8);
 
-  return wetten(dry, wetness, place, tangents, footprint, pixel);
+  return wetten(dry, wetness, place, pattern, footprint, pixel);
 }
 
 fn wetten(
-  dry: Surface, wetness: Wetness, place: WetPlace, tangents: Tangents, footprint: Footprint, pixel: f32,
+  dry: Surface, wetness: Wetness, place: WetPlace, pattern: Pattern, footprint: Footprint, pixel: f32,
 ) -> Surface {
   var surface = dry;
   let porosity = (1.0 - dry.metallic) * clamp((dry.roughness - 0.35) / 0.45, 0.0, 1.0);
@@ -127,13 +140,14 @@ fn wetten(
   let filled = wetness.film * 0.35 + wetness.puddle * 0.65;
   var normal = normalize(mix(dry.normal, place.normal, filled));
   if (place.normal.y > 0.6 && wetness.film > 0.01) {
-    let rings = sampleRipples(LAYER_RINGS, place.position.xz, wetSurface.ringTile, footprint,
+    let rings = sampleRipples(LAYER_RINGS, pattern.position.xz, wetSurface.ringTile, footprint,
       place.exposure * localRainShare(place.position));
     let slope = rings.slope * (wetness.film * 0.25 + wetness.puddle * 0.75);
     normal = normalize(normal - vec3f(slope.x, 0.0, slope.y));
   } else if (pixel < 0.004 && dry.metallic > 0.5) {
-    let onSurface = vec2f(dot(place.position, tangents.across), dot(place.position, tangents.down));
+    let onSurface = vec2f(dot(pattern.position, pattern.tangents.across), dot(pattern.position, pattern.tangents.down));
     let slope = beadSlope(onSurface, wetness.film * 0.6) * (1.0 - smoothstep(0.002, 0.004, pixel));
+    let tangents = slopeTangents(place.normal);
     normal = normalize(normal + tangents.across * slope.x + tangents.down * slope.y);
   }
   surface.normal = normal;

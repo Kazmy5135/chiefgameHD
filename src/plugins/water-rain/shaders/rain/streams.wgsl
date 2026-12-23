@@ -63,7 +63,7 @@ fn fragmentMain(stream: Stream) -> @location(0) vec4f {
     let across = abs(stream.place.x - center) / drawn;
     // 断口：越往下、水越少，断得越多。
     let whole = wander(left * 26.0, seed + 3u) + 0.35 * pulse;
-    let broken = 0.95 * t + 0.75 * (1.0 - stream.flow) - 0.25;
+    let broken = 1.3 * t + 0.75 * (1.0 - stream.flow) - 0.25;
     let joined = smoothstep(broken - 0.12, broken + 0.12, whole);
     let coverage = smoothstep(1.0, 0.55, across) * joined * thickness / drawn;
     body = max(body, coverage);

@@ -13,6 +13,8 @@ struct WaterLook {
   filmThickness: vec2f,
   iridescence: f32,
   /** 网格：圈 i 的半径 = spacing / growth · (e^(growth·i) - 1)。 */
+  /** 沿视线方向取几个倒影样本。 */
+  reflectionTaps: u32,
   gridSpacing: f32,
   gridGrowth: f32,
   gridSegments: u32,

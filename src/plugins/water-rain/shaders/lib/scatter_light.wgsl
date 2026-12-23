@@ -3,7 +3,10 @@
 // check: SHADOW_SAMPLES=4
 #include "engine/shaders/math.wgsl"
 #include "engine/shaders/indirect.wgsl"
-#include "plugins/water-rain/shaders/lib/scene_light.wgsl"
+#include "engine/shaders/incident_light.wgsl"
+
+/** 一次取样代表多大一团水珠，米；贴着灯飞过时不会突然爆亮。 */
+const DROP_CLOUD = 0.2;
 
 /** Henyey-Greenstein，前向为主，再掺一点均匀的。 */
 fn dropPhase(cosine: f32) -> f32 {
@@ -15,21 +18,13 @@ fn dropPhase(cosine: f32) -> f32 {
 /** viewDirection 从相机指向水珠。 */
 fn scatteredLight(position: vec3f, viewDirection: vec3f) -> vec3f {
   let up = vec3f(0.0, 1.0, 0.0);
-  var light = (sampleIrradiance(position, up) + sampleIrradiance(position, -up)) * 0.5;
-  let sun = arrivingSun();
-  light += sun.irradiance * dropPhase(dot(sun.direction, viewDirection)) * sunShadowAt(position, 0.5);
-  let cluster = clusterAt(position);
-  for (var word = 0u; word < LIGHT_MASK_WORDS; word++) {
-    var mask = lightMask(cluster, word);
-    while (mask != 0u) {
-      let source = lights[word * 32u + firstTrailingBit(mask)];
-      mask &= mask - 1u;
-      let arriving = arrivingLight(source, position);
-      if (arriving.irradiance.r > 1e-4) {
-        light += arriving.irradiance * dropPhase(dot(arriving.direction, viewDirection))
-          * lightShadowAt(source, position, 0.5);
-      }
-    }
+  let ambient = (sampleIrradiance(position, up) + sampleIrradiance(position, -up)) * 0.5;
+  let sun = shadowedSun(position, 0.5);
+  var direct = sun.irradiance * dropPhase(dot(sun.direction, viewDirection));
+  var cursor = beginLights(clusterAt(position));
+  while (nextLight(&cursor)) {
+    let arriving = shadowedLight(lights[cursor.light], position, DROP_CLOUD, 0.5);
+    direct += arriving.irradiance * dropPhase(dot(arriving.direction, viewDirection));
   }
-  return light;
+  return ambient + direct * frame.exposure;
 }

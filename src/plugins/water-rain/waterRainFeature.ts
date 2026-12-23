@@ -72,7 +72,7 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
         drips.update(levels.runoff);
         patches.register(graph, water, frame.time, frame.weather.state.rain, levels.agitation);
         graph.shared.wetSurface = {
-          puddles: levels.puddles,
+          puddles: Math.max(levels.puddles, rain.wet.standing),
           stains: levels.stains,
           ringTile: patches.tiles(water).rings,
           waterline: rain.wet.waterline,

@@ -4,7 +4,7 @@
     "color": "#8b9088",
     "width": 0.003,
     "shutter": 0.032,
-    "opacity": 0.6,
+    "opacity": 0.42,
     "radius": 9,
     "sheets": [11, 24, 52],
     "brightness": 4
@@ -28,22 +28,23 @@
     "radius": 18,
     "metal": 0.1,
     "wood": 0.12,
-    "water": 0.16,
-    "brightness": 4.5
+    "water": 0.13,
+    "brightness": 3.6
   },
   "drips": {
     "minimumDrop": 0.8,
     "width": 0.008,
     "rate": 2.6,
-    "brightness": 3,
+    "brightness": 2.2,
     "clump": 0.55,
-    "streamWidth": 0.09
+    "streamWidth": 0.07
   },
   "wet": {
     "puddles": {
       "rise": 5,
       "fall": 9
     },
+    "standing": 0.34,
     "runoff": {
       "rise": 2.2,
       "fall": 7

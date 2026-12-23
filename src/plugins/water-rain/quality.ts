@@ -20,6 +20,8 @@ export interface WaterRainQuality {
   readonly bounceStep: 1 | 2;
   /** 沿视线方向取几个倒影样本，越多拉长得越平滑。 */
   readonly reflectionTaps: number;
+  /** 暴雨里取几个。 */
+  readonly stormReflectionTaps: number;
   readonly shelterSize: number;
   /** 挡雨深度图最多隔多少帧重画，会动的遮挡物靠它更新。 */
   readonly shelterInterval: number;
@@ -44,6 +46,7 @@ export const WATER_RAIN_QUALITY: PerTier<WaterRainQuality> = {
     stormPlanarScale: 0,
     bounceStep: 2,
     reflectionTaps: 1,
+    stormReflectionTaps: 1,
     shelterSize: 1024,
     shelterInterval: 20,
     shadowSamples: 1,
@@ -54,7 +57,7 @@ export const WATER_RAIN_QUALITY: PerTier<WaterRainQuality> = {
   medium: {
     patchSize: 512,
     causticsSize: 512,
-    causticsGrid: 192,
+    causticsGrid: 128,
     wakeSize: 384,
     wakeCell: 0.07,
     meshRings: 128,
@@ -63,6 +66,7 @@ export const WATER_RAIN_QUALITY: PerTier<WaterRainQuality> = {
     stormPlanarScale: 0,
     bounceStep: 2,
     reflectionTaps: 3,
+    stormReflectionTaps: 2,
     shelterSize: 1024,
     shelterInterval: 12,
     shadowSamples: 2,
@@ -73,20 +77,21 @@ export const WATER_RAIN_QUALITY: PerTier<WaterRainQuality> = {
   high: {
     patchSize: 512,
     causticsSize: 512,
-    causticsGrid: 256,
-    wakeSize: 640,
+    causticsGrid: 160,
+    wakeSize: 512,
     wakeCell: 0.05,
     meshRings: 160,
     meshSegments: 320,
     planarScale: 0.36,
-    stormPlanarScale: 0.25,
+    stormPlanarScale: 0.22,
     bounceStep: 2,
     reflectionTaps: 5,
+    stormReflectionTaps: 3,
     shelterSize: 2048,
     shelterInterval: 8,
     shadowSamples: 4,
-    streaks: 12000,
-    splashes: 5000,
+    streaks: 10500,
+    splashes: 7000,
     dripSites: 4096,
   },
   capture: {
@@ -101,11 +106,12 @@ export const WATER_RAIN_QUALITY: PerTier<WaterRainQuality> = {
     stormPlanarScale: 1,
     bounceStep: 1,
     reflectionTaps: 9,
+    stormReflectionTaps: 9,
     shelterSize: 4096,
     shelterInterval: 1,
     shadowSamples: 16,
     streaks: 24000,
-    splashes: 8000,
+    splashes: 14000,
     dripSites: 8192,
   },
 };

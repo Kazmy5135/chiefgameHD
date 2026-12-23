@@ -69,6 +69,8 @@ export const rainProfileSchema = z.strictObject({
   wet: z.strictObject({
     /** 低处的积水。 */
     puddles: response,
+    /** 低洼处一直干不掉的积水，0–1。 */
+    standing: z.number().min(0).max(1),
     /** 屋面往檐口流的水，决定滴水的多少。 */
     runoff: response,
     /** 水面的骚动。 */

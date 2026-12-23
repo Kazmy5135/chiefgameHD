@@ -1,4 +1,4 @@
-// 檐口的滴水点，由 rain/collect_drips.wgsl 从挡雨深度图里找出来。
+// 檐口的滴水点，由 rain/write_drips.wgsl 从挡雨深度图里找出来。
 // 每滴水在哪里、落了没有，都是时间的纯函数；画水滴、画水花、推水面三处用同一份。
 #include "engine/shaders/frame.wgsl"
 #include "plugins/water-rain/shaders/lib/random.wgsl"
@@ -34,7 +34,7 @@ fn streamFlow(site: DripSite) -> f32 {
   let along = vec2i(round(site.edge.xz / dripLook.clump));
   let clump = random2(bitcast<u32>(along.x), bitcast<u32>(along.y)).x;
   let offset = site.edge.xz / dripLook.clump - vec2f(along);
-  let share = (1.0 - smoothstep(0.15, 0.5, length(offset))) * smoothstep(0.25, 0.7, clump);
+  let share = (1.0 - smoothstep(0.15, 0.5, length(offset))) * smoothstep(0.55, 0.95, clump);
   return dripLook.runoff * site.supply * share;
 }
 

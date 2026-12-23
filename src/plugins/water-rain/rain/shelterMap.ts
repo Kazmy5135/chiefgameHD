@@ -64,7 +64,7 @@ export class ShelterMap {
   }
 
   private draw(graph: RenderGraph, frame: FrameContext, target: GraphTexture, camera: ShelterCamera): void {
-    const view = frame.createView(camera);
+    const view = frame.createView(camera, target);
     this.framesSinceDraw = 0;
     this.matrix = view.viewProjection;
     graph.raster({
