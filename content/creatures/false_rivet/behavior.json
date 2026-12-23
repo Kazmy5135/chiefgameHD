@@ -16,8 +16,8 @@
       "tags": ["disguised"],
       "next": [
         { "when": { "mode": "walk" }, "to": "scurry" },
-        { "when": { "distance": { "max": 3.2 } }, "to": "alert" },
-        { "when": { "peers": { "tag": "alerted", "within": 1, "min": 1 } }, "to": "stir" },
+        { "when": { "distance": { "max": 3.2 }, "route": {} }, "to": "alert" },
+        { "when": { "peers": { "tag": "alerted", "within": 1, "min": 1 }, "route": {} }, "to": "stir" },
         { "when": { "time": [6, 11], "peers": { "tag": "glancing", "within": 4, "max": 0 } }, "to": "glance" }
       ]
     },
@@ -27,7 +27,7 @@
       "look": "none",
       "tags": ["disguised", "glancing"],
       "next": [
-        { "when": { "distance": { "max": 3.2 } }, "to": "alert" },
+        { "when": { "distance": { "max": 3.2 }, "route": {} }, "to": "alert" },
         { "when": { "motionDone": true }, "to": "embedded" }
       ]
     },
@@ -63,10 +63,23 @@
     "scurry": {
       "posture": "rivet_run",
       "do": {
-        "strafe": { "distance": [1, 2.4], "speed": 3.2, "switchEvery": [0.4, 1.5], "pause": [0.1, 0.7] }
+        "strafe": {
+          "distance": [1, 2.4],
+          "speed": 3.2,
+          "switchEvery": [0.4, 1.5],
+          "pause": [0.1, 0.7],
+          "detour": true
+        }
       },
       "next": [
         { "when": { "rain": "falling" }, "to": "flatten" },
+        {
+          "when": {
+            "lasting": { "seconds": 1.2, "when": { "not": { "route": {} } } },
+            "slot": { "kind": "wall_rivet", "within": 14 }
+          },
+          "to": "return_run"
+        },
         {
           "when": {
             "distance": { "max": 5 },
@@ -258,11 +271,18 @@
     "return_run": {
       "posture": "rivet_run",
       "do": {
-        "seekSlot": { "kind": "wall_rivet", "within": 16, "speed": 2.5, "stop": 0.4, "heading": "front" }
+        "seekSlot": {
+          "kind": "wall_rivet",
+          "within": 16,
+          "speed": 2.5,
+          "stop": 0.4,
+          "heading": "front",
+          "detour": true
+        }
       },
       "next": [
         { "when": { "arrived": true }, "to": "return_jump" },
-        { "when": { "distance": { "max": 5 } }, "to": "scurry" },
+        { "when": { "distance": { "max": 5 }, "route": {} }, "to": "scurry" },
         { "when": { "time": 10 }, "to": "scurry" }
       ]
     },

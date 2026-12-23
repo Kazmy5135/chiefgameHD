@@ -59,9 +59,9 @@
       "from": "scurry",
       "then": ["leap", "unstick"],
       "view": {
-        "at": [0.1, 0.25, 1],
-        "zoom": 0.8,
-        "yaw": 22
+        "height": 0.16,
+        "zoom": 1.35,
+        "yaw": 15
       }
     },
     {
@@ -70,9 +70,9 @@
       "from": "scurry",
       "then": ["pin", "pinning", "unstick"],
       "view": {
-        "at": [0.2, 0.2, 1.1],
-        "zoom": 0.85,
-        "yaw": 22
+        "height": 0.16,
+        "zoom": 1.35,
+        "yaw": 15
       }
     },
     {
