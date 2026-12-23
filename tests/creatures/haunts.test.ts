@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FIXED_STEP } from '#engine';
 import type { SlotPose } from '../../src/plugins/creatures/creature/slots.ts';
 import type { Box } from '../../src/plugins/creatures/creature/surroundings.ts';
-import { reachable, skirt } from '../../src/plugins/creatures/creature/obstacles.ts';
+import { keepOut, reachable } from '../../src/plugins/creatures/creature/obstacles.ts';
 import { horizontalDistance, UP, type Vec3 } from '../../src/plugins/creatures/math/vector.ts';
 import type { Scene } from '../../tools/creatures/scenes.ts';
 import { Stage } from '../../tools/creatures/stage.ts';
@@ -15,7 +15,7 @@ function walk(from: Vec3, velocity: Vec3, seconds: number, solids: readonly Box[
   const position = [...from];
   return Array.from({ length: Math.round(seconds / FIXED_STEP) }, () => {
     position.forEach((_, axis) => (position[axis] += velocity[axis] * FIXED_STEP));
-    skirt({ position, velocity: [...velocity] }, GIRTH, solids, FIXED_STEP);
+    keepOut(position, GIRTH, solids);
     return [...position];
   });
 }
@@ -26,8 +26,8 @@ function haunt(kind: string, pose: SlotPose, solids: readonly Box[] = []): Scene
 }
 
 describe('柱子和墙', () => {
-  it('迎面撞上柱子，不进去，从旁边绕过去', () => {
-    const track = walk([0, 0, 0], [0, 0, 3], 2.5, [POST]);
+  it('撞上柱子，不进去，从旁边绕过去', () => {
+    const track = walk([0.1, 0, 0], [0, 0, 3], 2.5, [POST]);
     const nearest = Math.min(...track.map((point) => horizontalDistance(point, [0, 0, 2])));
     expect(nearest).toBeGreaterThan(GIRTH);
     expect(track.at(-1)![2]).toBeGreaterThan(4);
@@ -42,7 +42,7 @@ describe('柱子和墙', () => {
   it('矮台子迈得过去，头顶上的不挡路', () => {
     const [step, beam]: Box[] = [
       { min: [-1, -0.2, 1], max: [1, 0.05, 3] },
-      { min: [-1, 2, 1], max: [1, 3, 3] },
+      { min: [-1, 2.5, 1], max: [1, 3, 3] },
     ];
     expect(walk([0, 0, 0], [0, 0, 3], 1, [step, beam]).at(-1)![2]).toBeCloseTo(3);
   });

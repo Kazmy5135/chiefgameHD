@@ -17,7 +17,7 @@ export interface Actor {
   readonly meters: Meters;
   /** 占地半径，米。 */
   readonly radius: number;
-  /** 离柱子和墙至少多远，米；0 是不躲。 */
+  /** 身子中心离柱子和墙至少多远，米。 */
   readonly girth: number;
 }
 

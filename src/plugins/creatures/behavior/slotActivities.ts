@@ -198,7 +198,7 @@ export const SLOT_ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
 };
 
 /** 跳下来踩在哪：地面上，不进柱子、不翻到墙那边。 */
-function footingAt(point: Vec3, { girth, mover }: Actor, { ground, solids }: Surroundings): Vec3 {
-  const { position } = ground.project(point);
-  return girth > 0 ? ground.project(reachable(mover.position, position, girth, solids)).position : position;
+function footingAt(point: Vec3, { girth, mover }: Actor, { ground, solids = [] }: Surroundings): Vec3 {
+  const landing = ground.project(point).position;
+  return ground.project(reachable(mover.position, landing, girth, solids)).position;
 }

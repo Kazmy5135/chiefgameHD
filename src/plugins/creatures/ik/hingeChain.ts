@@ -1,4 +1,4 @@
-import { clamp } from '../math/scalar.ts';
+import { clamp, lerp, wrapAngle } from '../math/scalar.ts';
 
 export interface Hinge {
   /** 静止时这一段的方向角，弧度，在平面里从 u 轴往 v 轴量。 */
@@ -21,6 +21,13 @@ const RELAX = 0.12;
 const MAX_STEP = 0.35;
 /** 一个固定步里关节最多转多少，弧度，约每秒 5 圈。解有几种弯法时，靠它一路转过去而不是一帧翻过去。 */
 const MAX_TURN = 0.55;
+/** 还差这么多就算卡住了，米：多半是快伸直时弯错了方向，换个办法收短。 */
+const STUCK = 0.01;
+/** 收短时把弯曲量分成几档去试；一步转不过去就只往目标挪这几成。 */
+const FOLDS = 24;
+/** 平常弯得比这还少就算直的，弧度。 */
+const STRAIGHT = 0.1;
+const SHARES = [1, 0.5, 0.25, 0.1] as const;
 
 /**
  * 平面里任意节数的铰链 IK，两节就是普通的膝盖。
@@ -43,6 +50,8 @@ export class HingeChain {
   /** 这一步里允许的范围：关节极限和最高转速取交集。 */
   private readonly lower: Float64Array;
   private readonly upper: Float64Array;
+  /** 弯到底的姿势；平常是直的、两边都能弯的关节就一直直着。 */
+  private readonly folded: readonly number[];
 
   constructor(hinges: readonly Hinge[], preferredTip: number) {
     this.hinges = hinges;
@@ -52,6 +61,13 @@ export class HingeChain {
     this.flex = Float64Array.from(hinges, ({ bindAngle, min, max }, i) =>
       clamp(i === 0 ? bindAngle : hinges[i - 1].bindAngle - bindAngle, min, max),
     );
+    this.folded = hinges.map(({ min, max }, i) => {
+      const rest = this.flex[i];
+      // 平常是直的，就看它往哪边弯得了。
+      const bent = Math.abs(rest) < STRAIGHT ? min + max : rest;
+      if (Math.abs(rest) < STRAIGHT && min < -STRAIGHT && max > STRAIGHT) return rest;
+      return bent > 0 ? max : min;
+    });
     this.angles = new Float64Array(count);
     this.jointU = new Float64Array(count + 1);
     this.jointV = new Float64Array(count + 1);
@@ -79,6 +95,47 @@ export class HingeChain {
   /** 返回末端离目标还差多少米。curl 是末节这会儿比平常的朝向再往下扣多少，弧度。 */
   solve(u: number, v: number, curl = 0): number {
     this.wantedTip = this.preferredTip - curl;
+    const error = this.converge(u, v);
+    return error > STUCK ? this.refold(u, v, error) : error;
+  }
+
+  /** 照平常弯的方向把腿收短到目标那么远，再整条转过去。从现在的姿势接着收，脚走直线，不会甩。 */
+  private refold(u: number, v: number, error: number): number {
+    const start = this.flex.slice();
+    const [tipU, tipV] = this.tip;
+    for (const share of SHARES) {
+      const [goalU, goalV] = [lerp(tipU, u, share), lerp(tipV, v, share)];
+      if (this.fold(start, goalU, goalV) && this.distance(u, v) < error) return this.distance(u, v);
+    }
+    this.flex.set(start);
+    this.forward();
+    return error;
+  }
+
+  private fold(start: Float64Array, u: number, v: number): boolean {
+    const wanted = Math.hypot(u, v);
+    const spare = (share: number): number => {
+      for (let i = 1; i < start.length; i++) this.flex[i] = lerp(start[i], this.folded[i], share);
+      this.flex[0] = start[0];
+      this.forward();
+      return Math.hypot(...this.tip) - wanted;
+    };
+    let before = spare(0);
+    for (let i = 1; i <= FOLDS; i++) {
+      const after = spare(i / FOLDS);
+      if (before * after <= 0) {
+        spare((i - after / (after - before || 1)) / FOLDS);
+        const [tipU, tipV] = this.tip;
+        this.flex[0] += wrapAngle(Math.atan2(v, u) - Math.atan2(tipV, tipU));
+        this.forward();
+        return this.flex.every((flex, joint) => flex >= this.lower[joint] && flex <= this.upper[joint]);
+      }
+      before = after;
+    }
+    return false;
+  }
+
+  private converge(u: number, v: number): number {
     let error = this.distance(u, v);
     for (let i = 0; i < ITERATIONS; i++) {
       const relax = i < RELAX_ITERATIONS;
@@ -97,7 +154,8 @@ export class HingeChain {
     return Math.hypot(u - tipU, v - tipV);
   }
 
-  private forward(): void {
+  /** 改了 flex 以后把各段的方向和位置算出来。 */
+  forward(): void {
     let angle = 0;
     for (let i = 0; i < this.hinges.length; i++) {
       angle = i === 0 ? this.flex[0] : angle - this.flex[i];

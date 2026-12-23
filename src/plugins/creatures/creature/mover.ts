@@ -1,14 +1,5 @@
 import { z } from 'zod';
-import {
-  clamp,
-  DEGREES,
-  follow,
-  lerp,
-  moveTowards,
-  saturate,
-  smoothstep,
-  wrapAngle,
-} from '../math/scalar.ts';
+import { clamp, DEGREES, lerp, moveTowards, saturate, smoothstep, wrapAngle } from '../math/scalar.ts';
 import {
   orientation,
   type Quat,
@@ -21,7 +12,7 @@ import {
   yawOf,
   yawRotation,
 } from '../math/vector.ts';
-import type { RootMotion } from '../modules/gait.ts';
+import type { Footing, RootMotion } from '../modules/gait.ts';
 import type { Ground } from './ground.ts';
 import type { Slot } from './slots.ts';
 import { Winding } from './winding.ts';
@@ -70,8 +61,13 @@ interface Leap {
   elapsed: number;
 }
 
-/** 根的高度跟地面走多快，1/秒；上台阶时身体是滑上去的，不是弹上去的。 */
-const CLIMB_RATE = 7;
+/** 根的高度追脚踩的高度有多快，1/秒；上台阶时身体是撑上去的，不是弹上去的。 */
+const CLIMB_RATE = 8;
+/** 脚一高一低差到这么多，走路减到最慢，米；减到平时的几成。 */
+const CLIMB_STEP = 0.8;
+const CLIMB_PACE = 0.45;
+/** 身子底下的台面最多比身子高这么多，米。 */
+const MOUNT = 0.7;
 /** 转身提前收速，留的余量。 */
 const TURN_MARGIN = 0.8;
 
@@ -85,6 +81,8 @@ export class Mover implements RootMotion {
   /** 被直接挪到别处的次数；身上带惯性的东西看到它变了就重新摆好，不从老地方甩过来。 */
   teleports = 0;
   private readonly walk: Vec3 = [0, 0, 0];
+  /** 上下台阶时根往上走多快，米/秒。 */
+  private climb = 0;
   private readonly config: MoverConfig;
   private leap: Leap | undefined;
   private slot: Slot | undefined;
@@ -141,6 +139,7 @@ export class Mover implements RootMotion {
     this.slot = undefined;
     this.winding = undefined;
     vec3.zero(this.walk);
+    this.climb = 0;
   }
 
   /** 直接挂上去，出场时用。 */
@@ -179,7 +178,13 @@ export class Mover implements RootMotion {
     this.slot = undefined;
   }
 
-  update(intent: MoveIntent, authored: AuthoredMove, ground: Ground, dt: number): void {
+  /** footing 是上一步脚踩成什么样；没有脚的跟着身子底下的地面。 */
+  update(
+    intent: MoveIntent,
+    authored: AuthoredMove,
+    { ground, footing }: { ground: Ground; footing?: Footing },
+    dt: number,
+  ): void {
     const before = [...this.position];
     this.winding?.refresh();
     if (this.leap) this.advanceLeap(this.leap, dt);
@@ -190,11 +195,16 @@ export class Mover implements RootMotion {
       this.followSlot(this.slot);
     } else {
       this.turn(intent, authored.track, dt);
-      this.stride(intent, authored, ground, dt);
+      const { height, step } = footing ?? { height: ground.project(this.position).position[1], step: 0 };
+      const from = [...this.position];
+      this.stride(intent, authored, lerp(1, CLIMB_PACE, saturate(step / CLIMB_STEP)), dt);
+      if (footing && ground.project(this.position).position[1] > from[1] + MOUNT) this.halt(from);
+      this.rise(height, dt);
       return;
     }
     vec3.scale(vec3.sub(this.position, before), 1 / dt, this.velocity);
     vec3.zero(this.walk);
+    this.climb = 0;
     if (!this.hung) this.yawRate = 0;
   }
 
@@ -210,8 +220,8 @@ export class Mover implements RootMotion {
     quat.copy(yawRotation(this.yaw), this.rotation);
   }
 
-  private stride(intent: MoveIntent, authored: AuthoredMove, ground: Ground, dt: number): void {
-    const goal = vec3.scale(this.heading(intent.velocity as Vec3), authored.steer);
+  private stride(intent: MoveIntent, authored: AuthoredMove, pace: number, dt: number): void {
+    const goal = vec3.scale(this.heading(intent.velocity as Vec3), authored.steer * pace);
     const change = vec3.sub(goal, this.walk);
     const speedingUp = vec3.length(goal) > vec3.length(this.walk);
     const limit = (speedingUp ? this.config.acceleration : this.config.braking) * dt;
@@ -219,8 +229,20 @@ export class Mover implements RootMotion {
     vec3.addScaled(this.walk, change, size > limit ? limit / size : 1, this.walk);
     vec3.add(this.walk, rotate([authored.side, 0, authored.forward], this.rotation), this.velocity);
     vec3.addScaled(this.position, this.velocity, dt, this.position);
-    const height = ground.project(this.position).position[1];
-    this.position[1] = lerp(this.position[1], height, follow(CLIMB_RATE, dt));
+  }
+
+  /** 前面的台面比身子高太多：等腿把身子撑上去再往前，不从台板里钻过去。 */
+  private halt([x, , z]: Vec3): void {
+    [this.position[0], this.position[2]] = [x, z];
+    vec3.zero(this.velocity);
+    vec3.zero(this.walk);
+  }
+
+  /** 临界阻尼：起得慢、停得稳。 */
+  private rise(height: number, dt: number): void {
+    const pull = (height - this.position[1]) * CLIMB_RATE ** 2 - 2 * CLIMB_RATE * this.climb;
+    this.climb += pull * dt;
+    this.position[1] += this.climb * dt;
   }
 
   private heading(velocity: Vec3): Vec3 {

@@ -55,7 +55,7 @@ export const creatureSchema = z.strictObject({
   behavior: z.string(),
   /** 占地半径，米。 */
   radius: z.number().positive(),
-  /** 走路、落地时离柱子和墙至少多远，连腿算，米；不写就不躲。 */
+  /** 走路、落地时身子中心离柱子和墙至少多远，米；不写按 radius 的七成，腿跨不过去的小怪要写。 */
   girth: z.number().positive().optional(),
   move: moverSchema,
   gait: gaitSchema.optional(),

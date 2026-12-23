@@ -25,7 +25,7 @@ import { Appendages } from './appendages.ts';
 import type { CreatureDefinition } from './definition.ts';
 import { FLAT_GROUND } from './ground.ts';
 import { type AuthoredMove, Mover } from './mover.ts';
-import { skirt } from './obstacles.ts';
+import { keepOut } from './obstacles.ts';
 import type { SlotBoard } from './slots.ts';
 import { isSheltered, RAIN_THRESHOLD, type Surroundings, type Target } from './surroundings.ts';
 
@@ -38,6 +38,8 @@ export interface StepReport {
 
 /** 眼睛看人的哪个高度，占身高的比例。 */
 const EYE_LEVEL = 0.85;
+/** 没写 girth 的，身子占活动半径的几成：腿能跨、能收，只有身子会被挡住。 */
+const BODY_SHARE = 0.7;
 /** 离开雨以后每秒干掉几秒的量。 */
 const DRYING = 2;
 /** 动作发这个开头的信号就断掉那条肢体，演示断腕用。 */
@@ -111,7 +113,7 @@ export class Creature implements Actor {
     this.id = id;
     this.definition = definition;
     this.radius = config.radius;
-    this.girth = config.girth ?? 0;
+    this.girth = config.girth ?? config.radius * BODY_SHARE;
     this.mover = new Mover(config.move, hangingDrop(definition));
     this.player = new MotionPlayer(rig, motions, random.fork());
     this.vitals = new Vitals(config.vitals, rig);
@@ -179,8 +181,9 @@ export class Creature implements Actor {
     }
     if (this.player.playCount !== playCount) this.strikes.reset();
 
-    this.mover.update(intent, this.authoredMove(), world.ground, dt);
-    if (this.girth > 0 && this.mover.mode === 'walk') skirt(this.mover, this.girth, world.solids ?? [], dt);
+    const footing = this.legs?.footing(this.mover, this.values, world.ground, dt);
+    this.mover.update(intent, this.authoredMove(), { ground: world.ground, footing }, dt);
+    if (this.mover.mode === 'walk') keepOut(this.mover.position, this.girth, world.solids ?? []);
     this.animate(focus, dt);
     const footfalls = this.moveBody(world, focus, dt);
     this.updateEmitters();
