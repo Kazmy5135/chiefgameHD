@@ -28,9 +28,14 @@ fn gradientNoise(position: vec3f) -> f32 {
   for (var i = 0u; i < 8u; i++) {
     let corner = cornerOffset(i);
     let weight = mix(1.0 - fade, fade, corner);
-    result += weight.x * weight.y * weight.z * dot(cellNoise(cell + corner) * 2.0 - 1.0, f - corner);
+    result += weight.x * weight.y * weight.z * gradientAt(cell + corner, f - corner);
   }
   return result;
+}
+
+// 某个格点的随机方向在 offset 上的投影
+fn gradientAt(cell: vec3f, offset: vec3f) -> f32 {
+  return dot(cellNoise(cell) * 2.0 - 1.0, offset);
 }
 
 fn cornerOffset(index: u32) -> vec3f {

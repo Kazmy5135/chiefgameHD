@@ -290,7 +290,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 
 每个插件目录里有 README，写着接口、示例和先做什么。`setup(context)` 里登记，之后引擎来调。
 
-分支 `example/plugin-slots` 上六个插口各有一个能跑的最小实现（遮蔽、水面、挡雨、雾、怪物系统、程序化模型），拿来看怎么接，效果不作数：`git diff origin/main origin/example/plugin-slots -- src`。
+分支 `example/plugin-slots` 上六个插口各有一个能跑的最小实现（遮蔽、水面、挡雨、雾、怪物系统、程序化模型），拿来看怎么接，效果不作数：`git diff origin/main...origin/example/plugin-slots -- src`。
 
 | 插件 | 目录 | 通过什么接入 | 交出什么 |
 | :-- | :-- | :-- | :-- |
