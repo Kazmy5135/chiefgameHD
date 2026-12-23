@@ -369,7 +369,6 @@
       "door": "drum_hurt",
       "strain": "drum_creak",
       "pried_l": "drum_hurt",
-      "pried_r": "drum_hurt",
       "cap": {
         "cue": "drum_hurt",
         "gain": -6
