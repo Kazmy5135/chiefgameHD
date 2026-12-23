@@ -1,4 +1,5 @@
 import type { Bindings, RenderGraph } from '#engine';
+import type { BuildGeometry } from './geometryWorkers.ts';
 import { packLights } from './lightList.ts';
 import { TraceScene, type TraceSceneOptions } from './traceScene.ts';
 import type { TraceSource } from './traceSource.ts';
@@ -11,15 +12,20 @@ export class SceneBuffers {
   private lights: GPUBuffer | undefined;
   private readonly mirrors: Readonly<Record<string, GpuMirror>>;
 
-  constructor(device: GPUDevice, options: TraceSceneOptions) {
+  constructor(device: GPUDevice, options: TraceSceneOptions, build: BuildGeometry) {
     this.device = device;
-    this.scene = new TraceScene(options);
+    this.scene = new TraceScene(options, build);
     this.mirrors = {
       traceNodes: new GpuMirror(device, this.scene.nodes, 'gi.traceNodes'),
       traceTriangles: new GpuMirror(device, this.scene.triangles, 'gi.traceTriangles'),
       traceInstances: new GpuMirror(device, this.scene.instances, 'gi.traceInstances'),
       traceMaterials: new GpuMirror(device, this.scene.materials, 'gi.traceMaterials'),
     };
+  }
+
+  /** 等现有模型的几何全部建好。 */
+  prepare(source: TraceSource): Promise<void> {
+    return this.scene.prepare(source);
   }
 
   /**

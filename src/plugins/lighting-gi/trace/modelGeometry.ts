@@ -1,7 +1,25 @@
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { mat4, quat, type Mat4 } from 'wgpu-matrix';
-import type { MeshPrimitive, ModelAsset, ModelNode } from '#engine';
+import type { MeshPrimitive, ModelNode } from '#engine';
 import type { TriangleSet } from './triangles.ts';
+
+/** 建树只用得到的那部分模型数据，发给 Worker 时少复制一些。 */
+export type SourcePrimitive = Pick<
+  MeshPrimitive,
+  'positions' | 'normals' | 'indices' | 'joints' | 'weights' | 'material'
+>;
+
+export type NodePlacement = Pick<ModelNode, 'parent' | 'translation' | 'rotation' | 'scale'>;
+
+export interface SourceNode extends NodePlacement {
+  readonly skin?: number;
+  readonly primitives: readonly SourcePrimitive[];
+}
+
+export interface SourceModel {
+  readonly name: string;
+  readonly nodes: readonly SourceNode[];
+}
 
 /** 一块刚体跟着谁走。 */
 export type Anchor =
@@ -39,7 +57,7 @@ export const geometryReady: Promise<void> = MeshoptSimplifier.ready;
  * 把模型拆成若干块刚体。蒙皮网格按每个三角形的主骨头拆开，各块跟着骨头走：
  * 关节处会有细缝，但只用于间接光和反射，看不出来；换来的是怪物动起来只用更新矩阵，不用重建底层树。
  */
-export function extractGeometry(model: ModelAsset, options: GeometryOptions): ModelGeometry {
+export function extractGeometry(model: SourceModel, options: GeometryOptions): ModelGeometry {
   const materials: string[] = [];
   const parts = new Map<string, PartBuilder>();
   const restPose = restMatrices(model.nodes);
@@ -61,12 +79,12 @@ export function extractGeometry(model: ModelAsset, options: GeometryOptions): Mo
 }
 
 /** 静止姿态，格式和 TracedModel.pose 一样。 */
-export function restPose(nodes: readonly ModelNode[]): Float32Array {
+export function restPose(nodes: readonly NodePlacement[]): Float32Array {
   return new Float32Array(restMatrices(nodes).flatMap((matrix) => [...matrix]));
 }
 
 /** 各节点在模型空间的矩阵，按节点自带的变换算。 */
-function restMatrices(nodes: readonly ModelNode[]): Mat4[] {
+function restMatrices(nodes: readonly NodePlacement[]): Mat4[] {
   const matrices: Mat4[] = [];
   for (const { parent, translation, rotation, scale } of nodes) {
     const local = mat4.translation([translation[0], translation[1], translation[2]]);
@@ -87,8 +105,8 @@ interface Placement {
 type PlaceTriangle = (corners: readonly [number, number, number]) => Placement;
 
 function placement(
-  primitive: MeshPrimitive,
-  node: ModelNode,
+  primitive: SourcePrimitive,
+  node: SourceNode,
   index: number,
   rest: Mat4,
   articulated: boolean,
@@ -122,7 +140,7 @@ function dominantJoint(corners: readonly number[], joints: Uint16Array, weights:
 }
 
 function* trianglesOf(
-  primitive: MeshPrimitive,
+  primitive: SourcePrimitive,
   place: PlaceTriangle,
   proxyError: number,
 ): Generator<[[number, number, number], Placement]> {
@@ -133,7 +151,7 @@ function* trianglesOf(
   }
 }
 
-function simplify({ indices, positions }: MeshPrimitive, proxyError: number): Uint32Array {
+function simplify({ indices, positions }: SourcePrimitive, proxyError: number): Uint32Array {
   if (proxyError <= 0) return indices;
   const [simplified] = MeshoptSimplifier.simplify(indices, positions, 3, 0, proxyError, ['ErrorAbsolute']);
   // 比误差还小的零件会被简化没；留着原样，免得整个东西从反射里消失
@@ -158,7 +176,7 @@ class PartBuilder {
   }
 
   add(
-    { positions, normals }: MeshPrimitive,
+    { positions, normals }: SourcePrimitive,
     corners: readonly number[],
     { transform }: Placement,
     material: number,
