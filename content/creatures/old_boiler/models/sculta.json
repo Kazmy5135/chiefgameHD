@@ -1,6 +1,6 @@
 {
   "note": "Sculta 版老汽包。静止时环缝开着 0.34 米、手臂伸直在炉门外；漏灰口的铰链在后边，和配置相反。",
-  "gltf": "models/_local/old_drum.glb",
+  "gltf": "models/old_drum.glb",
   "rest": {
     "ring_*.gap": 0.34,
     "arm_*.slide": 4.2,
