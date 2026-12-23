@@ -9,11 +9,13 @@ import { GpuMirror } from './wordStore.ts';
 export class SceneBuffers {
   private readonly device: GPUDevice;
   private readonly scene: TraceScene;
+  private readonly proxyError: number;
   private lights: GPUBuffer | undefined;
   private readonly mirrors: Readonly<Record<string, GpuMirror>>;
 
   constructor(device: GPUDevice, options: TraceSceneOptions, build: BuildGeometry) {
     this.device = device;
+    this.proxyError = options.proxyError;
     this.scene = new TraceScene(options, build);
     this.mirrors = {
       traceNodes: new GpuMirror(device, this.scene.nodes, 'gi.traceNodes'),
@@ -38,7 +40,7 @@ export class SceneBuffers {
     const buffers = Object.entries(this.mirrors).map(([name, mirror]) => [name, mirror.sync()]);
     Object.assign(graph.shared, Object.fromEntries(buffers) as Bindings, {
       traceLights: this.uploadLights(packLights(lights)),
-      giFrame: { exposureChange, lightCount: lights.length },
+      giFrame: { exposureChange, lightCount: lights.length, proxyError: this.proxyError },
     } satisfies Bindings);
   }
 

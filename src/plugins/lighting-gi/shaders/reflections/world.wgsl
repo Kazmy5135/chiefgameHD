@@ -7,6 +7,10 @@
 #include "plugins/lighting-gi/shaders/reflections/previous_frame.wgsl"
 #include "plugins/lighting-gi/shaders/trace/path.wgsl"
 
+// 粗糙度在这两者之间，天空从清楚过渡到只剩大势：水面的倒影和背景对得上，铜皮、木板拿到照亮场景的天光
+const SHARP_SKY_ROUGHNESS = 0.1;
+const BLURRED_SKY_ROUGHNESS = 0.25;
+
 struct FilledQueue {
   dispatch: vec3u,
   count: u32,
@@ -27,7 +31,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   let pixel = tileSample(tile);
   let point = loadShadingPoint(pixel);
   let direction = textureLoad(rayDirection, tile, 0).xyz;
-  let ray = TraceRay(leaveSurface(point.position, point.normal), normalize(direction), 0.0, PATH_DISTANCE);
+  let ray = TraceRay(leavePixel(point.position, point.normal), normalize(direction), 0.0, PATH_DISTANCE);
   let hit = traceClosest(ray);
 #if USE_PREVIOUS_FRAME
   // 落点恰好在画面里看得见，就用真正的画面颜色：和屏幕空间那部分接得上，还省了上光
@@ -39,7 +43,8 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
     }
   }
 #endif
-  let path = shadePath(ray, hit, true, u32(BOUNCES), vec3u(pixel, frame.frameIndex));
+  let skyBlur = smoothstep(SHARP_SKY_ROUGHNESS, BLURRED_SKY_ROUGHNESS, reflectionRoughness(point));
+  let path = shadePath(ray, hit, PathViewer(true, skyBlur), u32(BOUNCES), vec3u(pixel, frame.frameIndex));
   textureStore(rayColor, tile, vec4f(path.radiance * frame.exposure, path.distance));
 }
 
