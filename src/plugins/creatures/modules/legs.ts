@@ -1,17 +1,21 @@
 import type { Random } from '#engine';
 import type { Ground } from '../creature/ground.ts';
+import { keepOut } from '../creature/obstacles.ts';
 import { SmoothNoise } from '../dynamics/noise.ts';
 import { Limb } from '../ik/limb.ts';
 import { follow, lerp, moveTowards } from '../math/scalar.ts';
 import { FORWARD, rotate, unrotate, type Vec3, vec3 } from '../math/vector.ts';
 import type { Pose } from '../rig/pose.ts';
 import type { Rig } from '../rig/rig.ts';
-import { type Foot, type Footfall, type Footing, Gait, type RootMotion } from './gait.ts';
+import { type Foot, type Footfall, type Footing, FOOT, Gait, type RootMotion, type Terrain } from './gait.ts';
 import type { GaitConfig } from './gaitSchema.ts';
+import { LayDown } from './layDown.ts';
 import type { Carrier } from './spine.ts';
 
 interface Leg {
   readonly limb: Limb;
+  /** 悬着的时候搭在地上。 */
+  readonly limp: LayDown;
   readonly foot: Foot;
   /** 静止时脚朝外的水平方向，模型空间。 */
   readonly outward: Vec3;
@@ -44,6 +48,9 @@ const YIELD_LIMIT = 0.12;
 const STRAINED = 0.03;
 /** 身体被拽开后自己回去有多快，1/秒。 */
 const YIELD_RELEASE = 6;
+/** 身体为迁就脚最多横着落后、往下沉脚到中心距离的几成；再多就让脚松开重踩，不然跑快了一只脚能把身体按在原地。 */
+const YIELD_FAR = 0.5;
+const YIELD_LOW = 0.2;
 /** 迈着的脚够不着时，试几次能提多高。 */
 const RAISE_ROUNDS = 3;
 /** 试的时候从上一步的高度往回让这么多，米。 */
@@ -98,6 +105,7 @@ export class Legs {
       const channel = (name: string): number => channels.indexOf(`${id}.${name}`);
       return {
         limb,
+        limp: new LayDown(limb.joints, [limb.footBone], 0, skeleton),
         carrier,
         foot: this.gait.feet[i],
         outward: [x / length, 0, z / length],
@@ -132,17 +140,17 @@ export class Legs {
   }
 
   /** 决定每只脚这一步在哪。返回这一步落地的脚。pose 用上一步的。 */
-  step(pose: Pose, values: ArrayLike<number>, root: RootMotion, ground: Ground, dt: number): Footfall[] {
+  step(pose: Pose, values: ArrayLike<number>, root: RootMotion, terrain: Terrain, dt: number): Footfall[] {
     for (const leg of this.legs) {
       const gripping = values[leg.channels.grip] > 0.5 && (leg.carrier?.grounded ?? true);
       if (gripping && leg.foot.airborne) this.gait.land(leg.foot);
       if (!gripping) this.lift(leg, pose);
     }
-    return this.gait.update(root, values[this.spread], ground, dt, values[this.lock] > 0.5);
+    return this.gait.update(root, values[this.spread], terrain, dt, values[this.lock] > 0.5);
   }
 
   /** 身体姿态定了之后，让每条腿够到脚的位置。返回踩地的脚最多差多少，米。 */
-  solve(pose: Pose, values: ArrayLike<number>, ground: Ground, dt: number): number {
+  solve(pose: Pose, values: ArrayLike<number>, terrain: Terrain, dt: number): number {
     const locked = values[this.lock] > 0.5;
     for (const { limb } of this.legs) limb.beginStep();
     this.yieldBody(pose, locked ? Infinity : YIELD_LIMIT, dt);
@@ -150,9 +158,8 @@ export class Legs {
     let worst = 0;
     for (const leg of this.legs) {
       const { foot, limb } = leg;
-      if (foot.airborne) this.hang(leg, pose, values, ground, dt);
-      const curl = foot.airborne ? values[leg.channels.curl] : 0;
-      const error = foot.swing ? raise(leg, pose) : limb.solve(pose, foot.position, curl);
+      if (foot.airborne) this.hang(leg, pose, values, terrain, dt);
+      const error = this.place(leg, pose, values, terrain.ground);
       const stuck = locked && !foot.swing;
       if (foot.airborne || (error > LET_GO && !stuck)) {
         // 以实际够到的位置为准，再落地时从那里出发，不会跳。
@@ -164,6 +171,15 @@ export class Legs {
     // 解腿只更新腿自己的骨头，挂在腿上的拳头、铲子、眼睛在这里跟上。
     pose.updateWorld();
     return worst;
+  }
+
+  /** 弯这条腿，去够它的脚该在的地方。返回差多少米。 */
+  private place(leg: Leg, pose: Pose, values: ArrayLike<number>, ground: Ground): number {
+    const { foot, limb } = leg;
+    const curl = foot.airborne ? values[leg.channels.curl] : 0;
+    const error = foot.swing ? raise(leg, pose) : limb.solve(pose, foot.position, curl);
+    leg.limp.apply(pose, ground, foot.airborne);
+    return error;
   }
 
   /** 各条腿的关节角度，度；测试和调试用。 */
@@ -179,8 +195,10 @@ export class Legs {
       const pull = this.solvePlanted(pose, limit);
       if (vec3.length(pull) < 1e-4) return;
       vec3.scale(pull, YIELD_SHARE, pull);
+      const before = [...this.drawn] as Vec3;
       vec3.add(this.drawn, pull, this.drawn);
-      this.shiftBody(pose, pull);
+      if (limit < Infinity) hold(this.drawn, this.gait.radius);
+      this.shiftBody(pose, vec3.sub(this.drawn, before));
     }
   }
 
@@ -222,7 +240,13 @@ export class Legs {
     );
   }
 
-  private hang(leg: Leg, pose: Pose, values: ArrayLike<number>, ground: Ground, dt: number): void {
+  private hang(
+    leg: Leg,
+    pose: Pose,
+    values: ArrayLike<number>,
+    { ground, solids }: Terrain,
+    dt: number,
+  ): void {
     const { channels, limb, outward, hanging, noise, bodyBone } = leg;
     const flail = values[channels.flail];
     const goal = [...limb.restFoot];
@@ -238,6 +262,7 @@ export class Legs {
     const offset = vec3.sub(hanging, pose.skeleton.bindPosition[bodyBone] as Vec3);
     const world = rotate(offset, pose.worldRotation[bodyBone]);
     vec3.add(world, pose.worldPosition[bodyBone], leg.foot.position);
+    keepOut(leg.foot.position, FOOT, solids);
     // 照身子站的高度找地面，脚低了也看得见旁边的台面。
     const heightAt = ([x, y, z]: Readonly<Vec3>): number =>
       ground.project([x, Math.max(y, pose.originPosition[1]), z]).position[1];
@@ -298,6 +323,14 @@ function climb(limb: Limb, [x, y, z]: Vec3, low: number, pose: Pose): boolean {
     } else far = share;
   }
   return reach(near);
+}
+
+/** 身体让开得太多就收回来；radius 是脚到中心的距离。 */
+function hold(drawn: Vec3, radius: number): void {
+  const share = Math.min(1, (radius * YIELD_FAR) / Math.max(Math.hypot(drawn[0], drawn[2]), 1e-6));
+  drawn[0] *= share;
+  drawn[1] = Math.max(drawn[1], -radius * YIELD_LOW);
+  drawn[2] *= share;
 }
 
 /** 太远的点水平往里收，收到腿伸得到的地方；太低的提到腿伸得到的高度。 */

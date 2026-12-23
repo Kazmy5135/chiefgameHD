@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { behaviorSchema, type BehaviorConfig } from '../behavior/behaviorSchema.ts';
 import { vitalsSchema } from '../combat/vitals.ts';
 import { bumpersSchema } from '../modules/bumpers.ts';
+import { layDownSchema } from '../modules/layDown.ts';
 import { dragSchema } from '../modules/drag.ts';
 import { gaitSchema, swaySchema } from '../modules/gaitSchema.ts';
 import { lifeSchema } from '../modules/life.ts';
@@ -59,7 +60,7 @@ export const creatureSchema = z.strictObject({
   girth: z.number().positive().optional(),
   /** 伸到身子外面、会碰上柱子和墙板的部位：碰上了，身子往旁边让。 */
   feelers: z.array(z.strictObject({ bone: z.string(), radius: z.number().min(0) })).default([]),
-  /** 人在同一层时，高低差过了这么多的台沿不迈，米；不写哪都去。腿短的小怪要写，不然身子从台面里穿。 */
+  /** 高低差过了这么多的台沿不迈过去：人在另一层就跳，在同一层就贴着边走，米；不写自己爬。腿短的小怪要写。 */
   ledge: z.number().positive().optional(),
   move: moverSchema,
   gait: gaitSchema.optional(),
@@ -69,6 +70,8 @@ export const creatureSchema = z.strictObject({
   recoil: z.array(recoilSchema).default([]),
   /** 身上哪几处不能插进地里。 */
   bumpers: bumpersSchema.optional(),
+  /** 会搭到地上的手臂、钳子。 */
+  layDown: z.array(layDownSchema).default([]),
   /** 身体吊在一条链子下面荡。 */
   suspension: suspensionSchema.optional(),
   /** 身体靠几条抓着东西的触腕吊着。 */

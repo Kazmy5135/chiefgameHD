@@ -121,6 +121,14 @@ export class Mover implements RootMotion {
     return this.reached(this.slid) || (this.slot !== undefined && !this.rail);
   }
 
+  /** 沿横梁、管子往前挪到头，那一头在哪；没有可挪的就是现在的地方。 */
+  get railTip(): Vec3 {
+    const rail = this.slot?.read().rail;
+    if (!rail) return [...this.position];
+    const left = vec3.length(rail as Vec3) - this.slid;
+    return vec3.addScaled(this.position, vec3.normalize(rail as Vec3), left);
+  }
+
   /** 沿横梁退到另一头了。 */
   get atRailStart(): boolean {
     return this.reached(-this.slid);

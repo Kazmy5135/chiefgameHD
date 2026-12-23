@@ -4,6 +4,13 @@
   "motions": "creatures/stoker/motions",
   "behavior": "creatures/stoker/behavior",
   "radius": 1.35,
+  "feelers": [
+    { "bone": "arm_l_hand", "radius": 0.15 },
+    { "bone": "arm_r_hand", "radius": 0.15 },
+    { "bone": "blade_r", "radius": 0.1 },
+    { "bone": "arm_l_foot", "radius": 0.05 },
+    { "bone": "arm_r_foot", "radius": 0.05 }
+  ],
   "move": { "acceleration": 5, "braking": 6, "turnRate": 95, "turnAcceleration": 220 },
   "gait": {
     "topSpeed": 4.4,

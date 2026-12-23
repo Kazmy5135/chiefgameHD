@@ -5,13 +5,15 @@ import { horizontalDistance, quat, type Vec3, vec3 } from '../math/vector.ts';
 import { Grasp } from '../modules/grasp.ts';
 import { nearestHold } from '../modules/hand.ts';
 import { Spine } from '../modules/spine.ts';
+import { LayDown } from '../modules/layDown.ts';
 import { SpringChain } from '../modules/springChain.ts';
 import type { Strand } from '../modules/strand.ts';
 import { Suspension } from '../modules/suspension.ts';
 import { Tentacle } from '../modules/tentacle.ts';
 import type { Pose } from '../rig/pose.ts';
+import { Burrow } from './burrow.ts';
 import type { CreatureDefinition } from './definition.ts';
-import type { Hold } from './holds.ts';
+import type { Hold, Wall } from './holds.ts';
 import type { Mover } from './mover.ts';
 import { SeveredLimb } from './severedLimb.ts';
 import type { Surroundings, Target } from './surroundings.ts';
@@ -50,6 +52,10 @@ export class Appendages {
   private readonly definition: CreatureDefinition;
   private readonly chains: readonly { readonly chain: SpringChain; readonly reach: number | undefined }[];
   private readonly grasps: readonly Grasp[];
+  private readonly limp: readonly LayDown[];
+  private readonly burrow = new Burrow();
+  /** 这一步触腕和身子要避开的墙。 */
+  private walls: readonly Wall[] = [];
   private bases: Readonly<Record<string, Vec3[]>> = {};
   /** 掉头之后，写给一头的通道换到另一头：第 i 个通道的目标从哪一个取。 */
   readonly swapped: readonly number[];
@@ -69,6 +75,7 @@ export class Appendages {
       reach: chain.reach === undefined ? undefined : rig.channels.indexOf(chain.reach),
     }));
     this.grasps = [...rig.grasps.values()].map((grasp) => new Grasp(rig, grasp));
+    this.limp = config.layDown.map((limb) => LayDown.of(limb, rig.skeleton));
     this.swapped = rig.channels.names.map((name) =>
       rig.channels.indexOf(this.spine?.counterpart(name) ?? name),
     );
@@ -116,6 +123,7 @@ export class Appendages {
   /** 定下整只怪此刻在哪：站着的跟着移动模块，吊着的荡，管身沿着路。 */
   placeBody(pose: Pose, mover: Mover, values: ArrayLike<number>, world: Surroundings, dt: number): void {
     const { spine, suspension } = this;
+    this.walls = this.barriers(world, mover);
     if (this.teleports !== mover.teleports) {
       this.teleports = mover.teleports;
       this.settled = false;
@@ -123,7 +131,7 @@ export class Appendages {
     }
     if (spine) {
       if (!this.settled) spine.reset(mover);
-      this.bases = spine.place(pose, mover, values, world.ground, dt);
+      this.bases = spine.place(pose, mover, values, { ground: world.ground, walls: this.walls }, dt);
       return;
     }
     vec3.copy(mover.position, pose.originPosition);
@@ -151,13 +159,16 @@ export class Appendages {
       const pull = focus && reach !== undefined && { target: focus.position, weight: values[reach] };
       chain.update(pose, pull || undefined, dt);
     }
-    for (const [id, tentacle] of this.tentacles) this.updateTentacle(id, tentacle, step, mover, dt);
+    for (const [id, tentacle] of this.tentacles) {
+      this.updateTentacle(id, tentacle, step, mover, dt);
+    }
     this.spine?.carry((id) => this.tentacles.get(id)!.strand.points, step.world.ground, dt);
     for (const limb of this.severed.values()) limb.update(pose, step.world, dt);
     this.settled = true;
     pose.updateWorld();
     for (const grasp of this.grasps) grasp.solve(pose, values);
     if (this.grasps.length > 0) pose.updateWorld();
+    for (const limb of this.limp) limb.apply(pose, step.world.ground);
   }
 
   /** 从断口分开：根上留着的一截照旧动，掉下来的归自己。 */
@@ -179,6 +190,11 @@ export class Appendages {
     return Math.max(0, ...this.grasps.map(({ error }) => error));
   }
 
+  /** 长条身子从墙里钻出来，还有一截没出来。 */
+  get emerging(): boolean {
+    return this.burrow.halfway;
+  }
+
   /** 全部还能动的节点链，测试和调试用。 */
   get strands(): readonly Strand[] {
     return [...this.tentacles.values()].map(({ strand }) => strand);
@@ -193,6 +209,13 @@ export class Appendages {
     return [...this.tentacles.values()].find(
       ({ strand, config }) => config.coil > 0 && strand.bones.includes(bone),
     );
+  }
+
+  /** 触腕要避开的墙：场景里标出来的，长条的身子还有身边的柱子和墙。 */
+  private barriers({ solids = [], walls = [] }: Surroundings, { mode }: Mover): readonly Wall[] {
+    if (!this.spine) return walls;
+    const points = this.strands.flatMap((strand) => strand.points);
+    return [...walls, ...this.burrow.outside(solids, points, mode !== 'walk' || !this.settled)];
   }
 
   private updateTentacle(
@@ -211,7 +234,7 @@ export class Appendages {
         values,
         target: held ?? this.targetOf(tentacle, pose, world, focus),
         ground: world.ground,
-        walls: world.walls,
+        walls: this.walls,
         carrying,
         base: this.bases[id],
         pin: hung ? mover.position : undefined,

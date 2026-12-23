@@ -32,7 +32,6 @@ const { values } = parseArgs({
     shot: { type: 'string' },
     quality: { type: 'string', default: 'high' },
     built: { type: 'boolean', default: false },
-    urgent: { type: 'boolean', default: false },
   },
 });
 
@@ -45,7 +44,7 @@ await withBrowserPage(
     for (const [shot, { weatherTime }] of Object.entries(sceneShots(values.scene)))
       if (!values.shot || values.shot === shot) await measureShot(page, session, { shot, weatherTime });
   },
-  { job: values.urgent ? 'review' : 'shot' },
+  { job: 'measure' },
 );
 
 interface Moment {

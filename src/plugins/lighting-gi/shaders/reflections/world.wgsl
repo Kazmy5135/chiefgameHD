@@ -7,10 +7,6 @@
 #include "plugins/lighting-gi/shaders/reflections/previous_frame.wgsl"
 #include "plugins/lighting-gi/shaders/trace/path.wgsl"
 
-// 粗糙度在这两者之间，天空从清楚过渡到只剩大势：水面的倒影和背景对得上，铜皮、木板拿到照亮场景的天光
-const SHARP_SKY_ROUGHNESS = 0.1;
-const BLURRED_SKY_ROUGHNESS = 0.25;
-
 struct FilledQueue {
   dispatch: vec3u,
   count: u32,
@@ -43,8 +39,8 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
     }
   }
 #endif
-  let skyBlur = smoothstep(SHARP_SKY_ROUGHNESS, BLURRED_SKY_ROUGHNESS, reflectionRoughness(point));
-  let path = shadePath(ray, hit, PathViewer(true, skyBlur), u32(BOUNCES), vec3u(pixel, frame.frameIndex));
+  // 天空用照亮场景的那种，湿的和干的同一块料才一样亮。背景里的云没有那么亮，积水里看不清一朵朵云
+  let path = shadePath(ray, hit, true, u32(BOUNCES), vec3u(pixel, frame.frameIndex));
   textureStore(rayColor, tile, vec4f(path.radiance * frame.exposure, path.distance));
 }
 

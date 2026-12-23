@@ -5,11 +5,14 @@ import { part, type PartType } from './registry.ts';
 import { nearestOpening, nearestShelter } from './shelters.ts';
 import { type Activity, STAY } from './situation.ts';
 import { SLOT_ACTIVITIES } from './slotActivities.ts';
+import { goAround, Wayfinder } from './wayfinding.ts';
 import { facingFor, goTowards, HEADINGS, orbit, surround, yawToTarget } from './steering.ts';
 
 const pair = z.tuple([z.number(), z.number()]);
 const heading = z.enum(HEADINGS).default('front');
 const speed = z.number().positive();
+/** 有墙和柱子挡着就绕过去；不写就直着走，让墙挡着滑。 */
+const detour = z.boolean().default(false);
 
 export const ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
   ...SLOT_ACTIVITIES,
@@ -25,30 +28,38 @@ export const ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
   })),
 
   /** 绕着目标横移，隔一阵换个方向、停一下。 */
-  strafe: part(z.strictObject({ distance: pair, speed, switchEvery: pair, pause: pair }), (params) => {
-    let side = 1;
-    let wait = 0;
-    let pause = 0;
-    return {
-      enter: ({ random }) => {
-        side = random.next() < 0.5 ? -1 : 1;
-        wait = random.range(...params.switchEvery);
-        pause = 0;
-      },
-      update: (situation) => {
-        const { random, dt } = situation;
-        wait -= dt;
-        pause -= dt;
-        if (wait <= 0) {
-          side = -side;
-          pause = random.range(...params.pause);
-          wait = pause + random.range(...params.switchEvery);
-        }
-        const velocity: Vec3 = pause > 0 ? [0, 0, 0] : orbit(situation, params.distance, params.speed, side);
-        return { velocity, facing: yawToTarget(situation) };
-      },
-    };
-  }),
+  strafe: part(
+    z.strictObject({ distance: pair, speed, switchEvery: pair, pause: pair, detour }),
+    (params) => {
+      let side = 1;
+      let wait = 0;
+      let pause = 0;
+      const finder = new Wayfinder();
+      return {
+        enter: ({ random }) => {
+          finder.forget();
+          side = random.next() < 0.5 ? -1 : 1;
+          wait = random.range(...params.switchEvery);
+          pause = 0;
+        },
+        update: (situation) => {
+          const { random, dt } = situation;
+          wait -= dt;
+          pause -= dt;
+          if (wait <= 0) {
+            side = -side;
+            pause = random.range(...params.pause);
+            wait = pause + random.range(...params.switchEvery);
+          }
+          const around = params.detour && goAround(finder, situation, params.speed, 'front');
+          if (around) return around;
+          const velocity: Vec3 =
+            pause > 0 ? [0, 0, 0] : orbit(situation, params.distance, params.speed, side);
+          return { velocity, facing: yawToTarget(situation) };
+        },
+      };
+    },
+  ),
 
   /** 和带 tag 标记的同伴一起围住目标，间隔自己拉匀，一起绕着转；turn 是度/秒。 */
   surround: part(
@@ -73,20 +84,26 @@ export const ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
   ),
 
   /** 走向目标，边到边剩 stop 米停下。 */
-  approach: part(z.strictObject({ speed, stop: z.number().min(0), heading }), (params) => ({
-    update: (situation) => {
-      const { actor, target, memory } = situation;
-      if (!target) return STAY;
-      const away = vec3.normalize(vec3.sub(actor.mover.position, target.position as Vec3));
-      const gap = params.stop + actor.radius + target.radius;
-      const goal = vec3.addScaled(target.position as Vec3, away, gap);
-      const { intent, remaining } = goTowards(situation, goal, params.speed, params.heading);
-      const tooClose = horizontalDistance(actor.mover.position, target.position) <= gap;
-      if (remaining > 0 && !tooClose) return intent;
-      memory.arrived = true;
-      return { velocity: [0, 0, 0], facing: yawToTarget(situation) };
-    },
-  })),
+  approach: part(z.strictObject({ speed, stop: z.number().min(0), heading, detour }), (params) => {
+    const finder = new Wayfinder();
+    return {
+      enter: () => finder.forget(),
+      update: (situation) => {
+        const { actor, target, memory } = situation;
+        if (!target) return STAY;
+        const around = params.detour && goAround(finder, situation, params.speed, params.heading);
+        if (around) return around;
+        const away = vec3.normalize(vec3.sub(actor.mover.position, target.position as Vec3));
+        const gap = params.stop + actor.radius + target.radius;
+        const goal = vec3.addScaled(target.position as Vec3, away, gap);
+        const { intent, remaining } = goTowards(situation, goal, params.speed, params.heading);
+        const tooClose = horizontalDistance(actor.mover.position, target.position) <= gap;
+        if (remaining > 0 && !tooClose) return intent;
+        memory.arrived = true;
+        return { velocity: [0, 0, 0], facing: yawToTarget(situation) };
+      },
+    };
+  }),
 
   /** 认准进状态那一刻的方向直冲，中途不拐弯：给人躲的机会。 */
   charge: part(z.strictObject({ speed, heading, overshoot: z.number().min(0) }), (params) => {
@@ -152,7 +169,7 @@ export const ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
     };
   }),
 
-  /** 走到没有遮挡的地方去，至少走 travel 米；挑近的、不用大转身的。 */
+  /** 走到没有遮挡的地方去，至少走 travel 米；挑近的、不用大转身的、路上不擦着墙的。 */
   seekExposure: part(
     z.strictObject({ speed, heading, travel: z.number().min(0), clearance: z.number().min(0) }),
     (params) => {
@@ -160,7 +177,7 @@ export const ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
       return {
         enter: ({ actor, world, memory }) => {
           memory.arrived = false;
-          goal = nearestOpening(world.shelters, actor.mover, params.travel, params.clearance);
+          goal = nearestOpening(world, actor.mover, params.travel, params.clearance, actor.radius);
         },
         update: (situation) => {
           if (!goal) return STAY;
