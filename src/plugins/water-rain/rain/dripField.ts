@@ -1,10 +1,14 @@
-import type { Bindings, ColorTarget, DepthTarget, FrameContext, RenderGraph } from '#engine';
+import type { Bindings, RenderGraph } from '#engine';
 import type { RainProfile } from '../config/rainProfile.ts';
-import { DROPLET_DEFINES, type WaterRainQuality } from '../quality.ts';
+import type { WaterRainQuality } from '../quality.ts';
+import {
+  drawDripSprites,
+  DROPS_PER_SITE,
+  SITE_BYTES,
+  type DripEmitter,
+  type DripPass,
+} from './dripSprites.ts';
 
-/** 与 lib/drips.wgsl 相同。 */
-const DROPS_PER_SITE = 4;
-const SITE_BYTES = 32;
 /** 两份间接绘制参数：先是每滴一片，再是每处一片；与 rain/place_drips.wgsl 相同。 */
 const DRAW_ARGUMENT_BYTES = 32;
 const PER_SITE_OFFSET = 16;
@@ -14,7 +18,7 @@ const DRY = 0.01;
 const TEXELS_PER_GROUP = 16;
 
 /** 檐口滴水。滴水点在显卡上从挡雨深度图里找出来，深度图没重画就沿用上次的。 */
-export class DripField {
+export class DripField implements DripEmitter {
   private readonly profile: RainProfile;
   private readonly capacity: number;
   private readonly sites: GPUBuffer;
@@ -74,55 +78,11 @@ export class DripField {
     step('write_drips', { starts, sites }, [groups, groups, 1]);
   }
 
-  /** 给每一滴（或每一处）画一个方片；shader 决定画的是水珠、水帘、水花还是水面受力。 */
   drawSprites(graph: RenderGraph, pass: DripPass): void {
     if (this.runoff < DRY || !this.isCollected) return;
-    const { drips, splashes, streaks } = this.profile;
-    const shader = { path: `plugins/water-rain/shaders/${pass.shader}`, defines: DROPLET_DEFINES };
-    graph.raster({
-      name: pass.name,
-      shader,
-      bindings: {
-        dripSites: this.sites,
-        dripLook: {
-          runoff: this.runoff,
-          rate: drips.rate,
-          width: drips.width,
-          shutter: streaks.shutter,
-          color: streaks.color,
-          brightness: drips.brightness,
-          splashHeight: splashes.water,
-          clump: drips.clump,
-          streamWidth: drips.streamWidth,
-        },
-        ...pass.bindings,
-      },
-      color: [pass.color],
-      depth: pass.depth,
-      draw: ({ encoder, setPipeline }) => {
-        setPipeline({ shader, blend: pass.blend, depth: { write: false }, topology: 'triangle-strip' });
-        encoder.drawIndirect(this.drawArguments, pass.perSite ? PER_SITE_OFFSET : 0);
-      },
-    });
+    const { sites, runoff, drawArguments, profile } = this;
+    const draw = (encoder: GPURenderPassEncoder, perSite: boolean): void =>
+      encoder.drawIndirect(drawArguments, perSite ? PER_SITE_OFFSET : 0);
+    drawDripSprites(graph, profile, { sites, runoff, draw }, pass);
   }
-
-  /** 水帘、水珠和落地的水花。 */
-  draw(graph: RenderGraph, frame: FrameContext, blend: GPUBlendState): void {
-    const target = { color: { target: frame.targets.hdr }, depth: { target: frame.targets.depth }, blend };
-    this.drawSprites(graph, { name: 'rain.streams', shader: 'rain/streams.wgsl', perSite: true, ...target });
-    this.drawSprites(graph, { name: 'rain.drips', shader: 'rain/drips.wgsl', ...target });
-    this.drawSprites(graph, { name: 'rain.dripSplashes', shader: 'rain/drip_splashes.wgsl', ...target });
-  }
-}
-
-export interface DripPass {
-  readonly name: string;
-  /** 从本插件的 shaders/ 算起。 */
-  readonly shader: string;
-  readonly blend: GPUBlendState;
-  readonly color: ColorTarget;
-  readonly depth?: DepthTarget;
-  readonly bindings?: Bindings;
-  /** 每处滴水点画一片，而不是每滴一片。 */
-  readonly perSite?: boolean;
 }

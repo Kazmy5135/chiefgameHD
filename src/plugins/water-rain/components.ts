@@ -1,7 +1,7 @@
 import { defineComponent } from '#engine';
 import { z } from 'zod';
 
-/** 场景里有它才画水面。水面永远是 y = 0 的无限平面，高矮由场景物件去配。 */
+/** 场景里有它才画水面。水面是无限平面，高度听天气的 waterLevel，平时 y = 0，高矮由场景物件去配。 */
 export const WaterBody = defineComponent(
   'WaterBody',
   z.strictObject({
@@ -30,6 +30,17 @@ export const WaterDisturber = defineComponent(
     reach: z.number().min(0).default(0.3),
     /** 1 表示把扫过的水全推起来。 */
     strength: z.number().min(0).default(1),
+  }),
+);
+
+/** 不管下没下雨都在渗水的地方：拱顶的石缝、刚出水的触腕、管子接头。水从实体的位置往下滴。 */
+export const Seep = defineComponent(
+  'Seep',
+  z.strictObject({
+    /** 0.15 是零星几滴，0.5 是断断续续的一串，1 是一小股。 */
+    flow: z.number().min(0).max(1).default(0.4),
+    /** 落到的地面多高，米；比水面低就落在水面上。 */
+    ground: z.number().default(0),
   }),
 );
 

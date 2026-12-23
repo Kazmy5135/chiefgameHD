@@ -47,7 +47,7 @@ export const rainProfileSchema = z.strictObject({
   }),
   splashes: z.strictObject({
     radius: z.number().positive(),
-    /** 水花多高，米。 */
+    /** 打在铜铁、木头、水面上的水花，中等大小的半宽，米。 */
     metal: z.number().positive(),
     wood: z.number().positive(),
     water: z.number().positive(),
@@ -62,8 +62,16 @@ export const rainProfileSchema = z.strictObject({
     rate: z.number().positive(),
     /** 水珠比周围亮几倍：它把背后的灯和天光聚到一起。 */
     brightness: z.number().positive(),
-    /** 水多时沿檐口每隔多远聚成一股，米；一股有多宽。 */
-    clump: z.number().positive(),
+    /** 屋面的水汇到檐口少数几个落水点：大约隔多远一处，一处有多宽，米。 */
+    falls: z.strictObject({ spacing: z.number().positive(), width: z.number().positive() }),
+    /** 一股水左右最多散开多少，米。 */
+    streamWidth: z.number().positive(),
+  }),
+  /** 手摆的渗水点（Seep）和檐口不一样的地方，单位同 drips。 */
+  seeps: z.strictObject({
+    width: z.number().positive(),
+    rate: z.number().positive(),
+    brightness: z.number().positive(),
     streamWidth: z.number().positive(),
   }),
   wet: z.strictObject({

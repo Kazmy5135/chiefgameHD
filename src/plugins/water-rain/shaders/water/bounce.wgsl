@@ -9,6 +9,7 @@
 #include "engine/shaders/shading.wgsl"
 #include "plugins/water-rain/shaders/lib/caustics.wgsl"
 #include "engine/shaders/incident_light.wgsl"
+#include "plugins/water-rain/shaders/lib/water_level.wgsl"
 #include "plugins/water-rain/shaders/lib/wet_detail.wgsl"
 #include "plugins/water-rain/shaders/water/bounce_scale.wgsl"
 #include "plugins/water-rain/shaders/water/fresnel.wgsl"
@@ -23,15 +24,13 @@ struct Bounce {
   refractiveIndex: f32,
   /** 离水面再高就不算了，米。 */
   reach: f32,
+  /** 太阳的反光最高照到水面以上几米。 */
+  sunReach: f32,
   gleamCount: u32,
   /** 各亮斑的 [x, z, 半径, 强度]、[散开, 最远, 0, 0]。 */
   gleams: array<vec4f, GLEAM_ITEMS>,
 }
 @group(1) @binding(0) var<uniform> bounce: Bounce;
-
-fn mirrored(value: vec3f) -> vec3f {
-  return value * vec3f(1.0, -1.0, 1.0);
-}
 
 struct BouncePath {
   /** 从表面指向水面上的反光点。 */
@@ -43,8 +42,8 @@ struct BouncePath {
 
 /** toLight 从 X' 指向光源，朝上。 */
 fn bouncePath(position: vec3f, toLight: vec3f) -> BouncePath {
-  let direction = mirrored(toLight);
-  let travel = position.y / max(toLight.y, 1e-3);
+  let direction = mirroredDirection(toLight);
+  let travel = heightAboveWater(position) / max(toLight.y, 1e-3);
   let hit = position + direction * travel;
   let reflectance = waterFresnel(toLight.y, bounce.refractiveIndex, 0.0);
   let pattern = causticAt(bounce.focus, hit.xz, travel, 0.0);
@@ -66,11 +65,11 @@ fn gleamLight(point: ShadingPoint, index: u32) -> vec3f {
   let place = bounce.gleams[index * 2u];
   let extent = bounce.gleams[index * 2u + 1u];
   let sun = incidentSun();
-  let source = vec3f(place.x, 0.0, place.y) + mirrored(sun.direction) * extent.x;
+  let source = vec3f(place.x, frame.waterLevel, place.y) + mirroredDirection(sun.direction) * extent.x;
   let toSource = source - point.position;
   let total = length(toSource);
   let direction = toSource / total;
-  let travel = point.position.y / max(-direction.y, 1e-3);
+  let travel = heightAboveWater(point.position) / max(-direction.y, 1e-3);
   if (travel > extent.y || dot(point.normal, direction) <= 0.0) {
     return vec3f(0.0);
   }
@@ -93,18 +92,20 @@ fn fragmentMain(in: FullscreenVertex) -> @location(0) vec4f {
     discard;
   }
   let point = loadShadingPoint(pixel);
+  let height = heightAboveWater(point.position);
   // 太高、在水下、朝上背对水面的都照不到。
-  if (point.position.y < 0.01 || point.position.y > bounce.reach || point.normal.y > 0.7) {
+  if (height < 0.01 || height > bounce.reach || point.normal.y > 0.7) {
     return vec4f(0.0, 0.0, 0.0, point.viewDepth);
   }
-  let below = mirrored(point.position);
+  let below = mirroredPoint(point.position);
   let noise = interleavedGradientNoise(point.pixel, frame.frameIndex);
   var color = vec3f(0.0);
 
   let sun = incidentSun();
-  if (dot(point.normal, mirrored(sun.direction)) > 0.0) {
+  if (height < bounce.sunReach && dot(point.normal, mirroredDirection(sun.direction)) > 0.0) {
     let path = bouncePath(point.position, sun.direction);
-    color += reflectPath(point, path, sun.irradiance * sunShadowAt(path.hit, noise));
+    color += reflectPath(point, path, sun.irradiance * sunShadowAt(path.hit, noise))
+      * (1.0 - smoothstep(bounce.sunReach * 0.5, bounce.sunReach, height));
   }
 
   for (var i = 0u; i < bounce.gleamCount; i++) {
@@ -115,13 +116,13 @@ fn fragmentMain(in: FullscreenVertex) -> @location(0) vec4f {
   while (nextLight(&cursor)) {
     let source = lights[cursor.light];
     let arriving = incidentLight(source, below, 0.0);
-    let isFacing = arriving.direction.y > 0.02 && dot(point.normal, mirrored(arriving.direction)) > 0.0;
+    let isFacing = arriving.direction.y > 0.02 && dot(point.normal, mirroredDirection(arriving.direction)) > 0.0;
     if (!isFacing || all(arriving.irradiance <= vec3f(0.0))) {
       continue;
     }
     let path = bouncePath(point.position, arriving.direction);
     color += reflectPath(point, path, arriving.irradiance * lightShadowAt(source, path.hit, noise));
   }
-  let fade = 1.0 - smoothstep(bounce.reach * 0.6, bounce.reach, point.position.y);
+  let fade = 1.0 - smoothstep(bounce.reach * 0.6, bounce.reach, height);
   return vec4f(color * frame.exposure * fade / bounceTint(point.albedo), point.viewDepth);
 }
