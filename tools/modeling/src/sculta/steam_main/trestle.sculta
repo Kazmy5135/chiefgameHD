@@ -1,0 +1,16 @@
+# 架粗管的铁架：两根角钢腿往上收成人字，一道横档，顶上一只抱管的鞍座。局部原点在水面，管子沿 Y 走，管底在 6.48
+H = 6.30
+RUNG = 2.75
+TL = atan2(0.65, H + 0.6)*180/pi
+def lx(z) = 1.10 - 0.65*(z + 0.6)/(H + 0.6)
+def bar(x, y, z, b=0.008) = box(x, y, z) | bevel(all, b, segs=1 + HI*2)
+def angle(a, t, h) = extrude2d([(0, 0), (a, 0), (a, t), (t, t), (t, a), (0, a)], 0, h) | bevel(sharp, 0.006, segs=1 + HI*2)
+leg_right = angle(0.20, 0.035, 7.10) | move(-0.10, -0.10, 0) | rot(0, -TL, 0) | move(1.12, 0, -0.80) | mat("iron_cast")
+leg_left = angle(0.20, 0.035, 7.10) | move(-0.10, -0.10, 0) | rot(0, 0, 90) | rot(0, TL, 0) | move(-1.12, 0, -0.80) | mat("iron_cast")
+rung = bar(2*lx(RUNG) + 0.12, 0.05, 0.16) | move(0, -0.13, RUNG) | mat("iron_cast")
+head = [bar(1.36, 0.30, 0.05) | move(0, 0, H), bar(1.36, 0.05, 0.20) | move(0, -0.125, H - 0.12), bar(1.36, 0.05, 0.20) | move(0, 0.125, H - 0.12)] | mat("iron_cast")
+saddle = extrude2d([(-0.46, 0)] + [(0.435*cos(pi + 0.12 + (pi - 0.24)*i/(10 + HI*22)), 0.575 + 0.435*sin(pi + 0.12 + (pi - 0.24)*i/(10 + HI*22))) for i in range(11 + HI*22)] + [(0.46, 0)], -0.13, 0.13) | rot(90, 0, 0) | bevel(sharp, 0.008, segs=1 + HI*2) | move(0, 0, H + 0.02) | mat("iron_cast")
+strap = sheet([[(0.436*cos(a), y, H + 0.595 + 0.436*sin(a)) for y in [-0.075, 0.075]] for a in [-0.12 + (pi + 0.24)*i/(14 + HI*34) for i in range(15 + HI*34)]], t=0.026) | mat("iron_cast")
+foot = [bar(0.52, 0.52, 0.06, 0.012) | move(s*1.12, 0, -0.80) for s in [-1, 1]] | mat("iron_cast")
+_B = [(-lx(RUNG), RUNG), (lx(RUNG), RUNG)]
+bolt = inst(hexbolt(0.034) | mat("iron_cast"), at=[(x, -0.155, z) for (x, z) in _B], rot=[(90, 0, 0) for i in range(2)], name="bolt")

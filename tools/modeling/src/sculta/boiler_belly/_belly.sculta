@@ -1,0 +1,47 @@
+# 躺倒的大炉筒。局部坐标：筒轴就是 Y 轴（-Y 是敞口，glTF 的 +Z），+X 右，+Z 上；离水 2.6 米由装配时抬。
+# 尺寸照灰模 L.belly：半径 4、长 14、七圈箍（z = -6.6 起每 2.2 米）。角度从 +X 起往上数，单位弧度。
+RS = 4.0
+TS = 0.06
+D = pi/180
+HB = 1.1
+HA = pi/6
+# 筒面上一点：半径 r，角 a，轴向 s（glTF 的 z）
+def cp(r, a, s) = (r*cos(a), -s, r*sin(a))
+# 立在筒面上的零件的朝向：+Z 朝外或朝里
+def out(a) = (0, 90 - a/D, 0)
+def inw(a) = (0, 270 - a/D, 0)
+# 铆钉头：几乎是整颗圆头
+def ball(r) = revolve([(0, r*0.98)] + [(r*sin(1.65*k/(3 + HI*5)), r*0.98*cos(1.65*k/(3 + HI*5))) for k in range(1, 4 + HI*5)] + [(r*0.96, -r*0.25)], segs=12 + HI*28)
+# 小铆钉用的简版，低模只有 40 来个面
+def stud(r) = revolve([(0, r*0.95)] + [(r*sin(pi/2*k/(2 + HI*4)), r*(0.10 + 0.85*cos(pi/2*k/(2 + HI*4)))) for k in range(1, 3 + HI*4)] + [(r*0.96, -r*0.25)], segs=7 + HI*21)
+
+# 筒外和板缝上成百颗的小钉：低模 18 个面，圆是烘出来的
+def dot(r) = revolve([(0, r*0.95)] + [(r*sin(pi/2*k/(1 + HI*5)), r*(0.10 + 0.85*cos(pi/2*k/(1 + HI*5)))) for k in range(1, 2 + HI*5)] + [(r*0.96, -r*0.12)], segs=6 + HI*22)
+
+# --- 筒壁 ---
+# 60 度一块的铜板，里外是同一张板，厚 6 厘米。四边的起伏归零，细分时折边不圆角（crease），拼起来没有痕迹；露缝的地方是真缝，外面压盖板挡光。
+# 逐点的式子写成一行，不调别的函数：Sculta 每次求值最多 2048 次函数调用。
+N = 14 + HI*10
+M = 6 + HI*8
+# 高模四边多伸出去一点：低模边上的烘焙射线是斜的，不伸就会打到板的侧面，拼缝处出黑线
+HAX = HA*(1 + HI*0.02)
+HBX = HB*(1 + HI*0.02)
+# 整板：锤打的缓波加两处凹坑；s1..s3 换一组就是另一张
+def plate(s1, s2, s3) = sheet([[(r*cos(a), -s, r*sin(a)) for (r, a, s) in [(RS + pow(1 - pow(2*i/M - 1, 4), 2)*pow(1 - pow(2*j/N - 1, 4), 2)*(0.009*sin(9.5*i/M + s1 + 2.1*sin(5*j/N + s2))*sin(17*j/N + s3) + 0.005*sin(23*i/M + 2*s2)*sin(31*j/N + 1.7*s1) + 0.020*pow(max(0, 1 - pow((j/N - 0.30 - 0.05*s1)/0.10, 2) - pow((i/M - 0.62)/0.14, 2)), 2) - 0.016*pow(max(0, 1 - pow((j/N - 0.74)/0.09, 2) - pow((i/M - 0.20 - 0.1*s3)/0.14, 2)), 2)), HAX*(2*j/N - 1), HBX*(2*i/M - 1)) for j in range(N + 1)]] for i in range(M + 1)], t=TS) | subsurf(L-1, crease=true)
+# 半张板，靠缝那边有剪口的毛边。e 是缝的角度；sg = 1 是角大的那半张，-1 是另一半
+K = 8 + HI*4
+RW = 6 + HI*24
+def half(e, sg, s1, s2) = sheet([[(r*cos(a), -s, r*sin(a)) for (r, a, s) in [(RS + pow(1 - pow(2*i/RW - 1, 4), 2)*pow(1 - pow(j/K, 4), 2)*0.007*sin(8*i/RW + s1)*sin(2.8*j/K + s2) + 0.006*pow(max(0, 1 - j/K*6), 2), e + sg*(0.0045 + HI*0.0018*(rand(i, 7 + sg) - 0.5)*max(0, 1 - j)) + (sg*HAX - e - sg*0.0045)*pow(j/K, 1.4), sg*HBX*(2*i/RW - 1)) for j in range(K + 1)]] for i in range(RW + 1)], t=TS) | subsurf(L-1, crease=true)
+def seamed(e, s1, s2) = [half(e, 1, s1, s2), half(e, -1, s2, s1)]
+
+# --- 窟窿 ---
+# 冰厂拆阀门留下的六个，光柱从这儿进来，角度、位置、大小照灰模。a 角，s 轴向，r 半径
+def bore(a, s, r) = cyl(r, 0.6, segs=20 + HI*28) | rot(0, 90 - a/D, 0) | move(RS*cos(a), -s, RS*sin(a))
+# 主光（layout.js 的 LIGHT）和孔轴差 50 度：压在光路上的箍和肋要顺着光再斜切一刀，不然小孔一点光都进不来
+def lit(a, s, r) = [bore(a, s, r), cyl(r, 1.4, segs=20 + HI*28) | rot(0, 59.9, 61.3) | move(RS*cos(a), -s, RS*sin(a))]
+# 整圈的件切出 60 度一段（中心角 0），贴图岛才不会长得放不下
+_wedge = extrude2d([(0, 0), (6*cos(HA), -6*sin(HA)), (7, 0), (6*cos(HA), 6*sin(HA))], -8, 8) | rot(90, 0, 0)
+# 肋和箍一圈七段：半角 HR，窟窿所在那段的中心角 HT（度）
+HR = pi/7
+HT = 19.2857 + 51.4286
+_wedge7 = extrude2d([(0, 0), (6*cos(HR), -6*sin(HR)), (7, 0), (6*cos(HR), 6*sin(HR))], -0.6, 0.6) | rot(90, 0, 0)

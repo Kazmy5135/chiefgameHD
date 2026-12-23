@@ -1,0 +1,13 @@
+# 水草的叶子，一片一件：根在原点，往上长，往 -Y 弯下去。长 1，宽是真实的米数；装配时按长度缩放。
+# bow 弯多少度，twist 尖上拧多少度，s 换一片。面片只留正面，见 src/assets/shore_reeds.py
+BN = 5
+def bend(i, bow) = bow*pi/180*pow(i/BN, 1.6)
+def fwd(i, bow) = sum([sin(bend(k + 0.5, bow))/BN for k in range(i)])
+def up(i, bow) = sum([cos(bend(k + 0.5, bow))/BN for k in range(i)])
+def blade(w, bow, twist, s) = sheet([[(x*w*(0.35 + 2.6*i/BN*(1 - i/BN) + 0.55*(1 - i/BN))*cos(twist*pi/180*i/BN)*max(0.04, 1 - pow(i/BN, 3)), x*w*0.8*sin(twist*pi/180*i/BN) + 0.02*sin(5*i/BN + s) - fwd(i, bow), up(i, bow)) for x in [-0.5, 0.5]] for i in range(BN + 1)], t=0.002)
+tall_a = blade(0.030, 38, 30, 1) | mat("reed_grass")
+tall_b = blade(0.036, 70, -40, 2) | mat("reed_grass")
+tall_c = blade(0.026, 18, 20, 3) | mat("reed_grass")
+tall_d = blade(0.034, 105, 35, 4) | mat("reed_grass")
+short_a = blade(0.050, 50, 40, 5) | mat("reed_grass")
+short_b = blade(0.044, 85, -30, 6) | mat("reed_grass")

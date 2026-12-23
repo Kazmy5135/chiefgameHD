@@ -70,6 +70,18 @@ export class ShaderLibrary {
     return true;
   }
 
+  /** 源文件和 define 都一样、什么都还没编译的另一份。 */
+  fork(): ShaderLibrary {
+    const copy = new ShaderLibrary(this.device, this.sources);
+    Object.assign(copy.globals, this.globals);
+    return copy;
+  }
+
+  /** 编译过的变体一共用到了哪些源文件。 */
+  get usedFiles(): ReadonlySet<string> {
+    return new Set([...this.programs.values()].flatMap(({ source }) => [...source.files]));
+  }
+
   /** 等所有已用到的变体编译完，返回错误清单。 */
   async collectErrors(): Promise<string[]> {
     const lists = await Promise.all([...this.programs.values()].map(compileErrors));

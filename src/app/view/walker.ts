@@ -2,12 +2,14 @@ import type { MoveIntent } from './input.ts';
 
 type Point = readonly [number, number, number];
 
-/** 走路要问场景的两件事。 */
+/** 走路要问场景的几件事。 */
 export interface Terrain {
   /** 脚下能站的高度；没有就是深水。 */
   groundAt(position: Point): number | undefined;
   /** 这一点在不在柱子、墙这样的实心东西里。 */
   isSolid(position: Point): boolean;
+  /** 高度 y 的地方水有多深，米。 */
+  waterDepthAt(y: number): number;
 }
 
 // 设定 2.1：走 3.0，跑 4.8，蹚水下路乘 0.85
@@ -54,7 +56,7 @@ export class Walker {
 
   update(elapsed: number, yaw: number, { right, forward, isFast }: MoveIntent): void {
     const length = Math.max(1, Math.hypot(right, forward));
-    const wading = this.feet[1] < 0 ? WADE_FACTOR : 1;
+    const wading = this.terrain.waterDepthAt(this.feet[1]) > 0 ? WADE_FACTOR : 1;
     const speed = ((isFast ? RUN_SPEED : WALK_SPEED) * wading) / length;
     const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
     const wanted = [(right * cos + forward * sin) * speed, (right * sin - forward * cos) * speed];

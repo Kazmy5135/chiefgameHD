@@ -1,0 +1,24 @@
+# 石桥。局部坐标：一跨的正中在水面上，+X 顺着桥，-Y 是朝镜头的那面（glTF 的 +Z），+Z 上。尺寸照灰模 L.bridge。
+# 拱是半个椭圆：半宽 8、矢高 7，圆心离水 5
+AX = 8.0
+AZ = 7.0
+ZS = 5.0
+# --- 一块石头 ---
+# 半长 a（X）、半厚 b（Y）、半高 c（Z），中心在原点，-Y 是露在外面的那面。s 换一个数就是另一块。
+# 没有一块是方正的：左右两头不一样高（w）、上下错一点（o），两头磕圆的程度也不同（e0、e1）。
+# 低模：外面的棱倒角。高模：棱线歪一点，角有磕掉的，前脸是凿出来的一片片小平面，所以不做细分
+C = 0.095
+NF = 11
+NS = 15
+def lo_cut(b, c, e, w, o) = [(-(z*w + o)*(1 - e/c), y) for (y, z) in [(b, -c), (C - b + e, -c), (e - b, C - c), (e - b, c - C), (C - b + e, c), (b, c)]]
+def hi_cut(b, c, e, k, s, w, o) = [(-(z*w + o)*(1 - e/c), y + e) for (y, z) in [(b, -c), (0.3*b, -c), (C - b, 0.030*(rand(k, s + 11) - 0.5) - c), (0.3*C - b + 0.08*max(0, rand(k, s + 12) - 0.72)/0.28, 0.3*C - c + 0.08*max(0, rand(k, s + 12) - 0.72)/0.28)]] + [(-((C - c + (2*c - 2*C)*i/NF)*w + o)*(1 - e/c), e - b + 0.026*(rand(i + 40*k, s) - 0.5) - 0.024*sin(pi*i/NF)) for i in range(NF + 1)] + [(-(z*w + o)*(1 - e/c), y + e) for (y, z) in [(0.3*C - b + 0.08*max(0, rand(k, s + 13) - 0.72)/0.28, c - 0.3*C - 0.08*max(0, rand(k, s + 13) - 0.72)/0.28), (C - b, c + 0.030*(rand(k, s + 14) - 0.5)), (0.3*b, c), (b, c), (b, 0)]]
+def body(s, a, b, c, w0, w1, o0, o1, e0, e1) = union([loft([(-a, lo_cut(b, c, e0, w0, o0)), (e0 - a, lo_cut(b, c, 0, w0, o0)), (a - e1, lo_cut(b, c, 0, w1, o1)), (a, lo_cut(b, c, e1, w1, o1))], exact=true) for i in range(1 - HI)] + [loft([(-a, hi_cut(b, c, e0, 0, s, w0, o0)), (0.3*e0 - a, hi_cut(b, c, 0.3*e0, 1, s, w0, o0))] + [(e0 - a + (2*a - e0 - e1)*k/NS, hi_cut(b, c, 0, k + 2, s, w0 + (w1 - w0)*k/NS, o0 + (o1 - o0)*k/NS)) for k in range(NS + 1)] + [(a - 0.3*e1, hi_cut(b, c, 0.3*e1, NS + 3, s, w1, o1)), (a, hi_cut(b, c, e1, NS + 4, s, w1, o1))], exact=true) for i in range(HI)]) | rot(0, 90, 0)
+def stone(s, a, b, c) = body(s, a, b, c, 1.030 - 0.065*rand(1, s + 60), 1.030 - 0.065*rand(2, s + 60), 0.022*(rand(3, s + 60) - 0.5), 0.022*(rand(4, s + 60) - 0.5), C*(0.55 + 0.85*rand(5, s + 60)), C*(0.55 + 0.85*rand(6, s + 60)))
+# 桥面的平石板：-Y 是走的面。低模只有一道窄倒角；高模面上微微起伏，边上磨圆、偶尔崩一口
+FN = 32
+# 越靠边网格越密，磨圆的边才有形
+FX = [sin(pi*(j/FN - 0.5)) for j in range(FN + 1)]
+def flag(s, a, b, c) = union([box(2*a, 2*b, 2*c) | bevel(all, 0.018, segs=1) for i in range(1 - HI)] + [box(2*a - 0.02, 2*b - 0.05, 2*c - 0.02) | move(0, 0.025, 0) for k in range(HI)] + [sheet([[(a*x, 0.005 - b + 0.022*min(1, pow(max(0, 1 - a*(1 - abs(x))/(0.035 + 0.06*pow(max(0, sin(9*z + s)*sin(5*z + 2*s)), 6))), 2) + pow(max(0, 1 - c*(1 - abs(z))/(0.035 + 0.06*pow(max(0, sin(11*x + s)*sin(4*x + 3*s)), 6))), 2)) - 0.005*sin(2.5*x + s)*sin(2*z + 2*s) - 0.0025*sin(11*x + 2*s)*sin(8*z + s), c*z) for x in FX] for z in FX], t=0.01) for k in range(HI)])
+def flag_far(s, a, b, c) = union([box(2*a + 0.012, 2*b, 2*c + 0.012) for i in range(1 - HI)] + [flag(s, a, b, c) for i in range(HI)])
+# 远处用的方块：低模 12 个面、把灰缝填满，高模还是那块石头，棱角和坑洼在法线里
+def far(s, a, b, c) = union([box(2*a + 0.012, 2*b, 2*c + 0.012) for i in range(1 - HI)] + [stone(s, a, b, c) for i in range(HI)])
