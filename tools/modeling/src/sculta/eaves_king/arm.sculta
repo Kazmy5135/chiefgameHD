@@ -4,7 +4,7 @@ def cs(r) = [(r*0.90*cos(2*pi*i/10) * (1 + 0.10*max(0, sin(2*pi*i/10))), r*(0.86
 # 断口：支撑腕第 3、4 节之间分成两截，根这截缩进去，梢这截像袖口套在外面，外形是连着的；攻击腕不断，照样连着
 def ring(z, k) = (z, cs(armr(z/7.8)*k))
 _rc = armr(cutz/7.8)
-arm_core_near = loft([ring(7.8*pow(i/34, 0.93), 1) for i in range(10)] + [ring(cutz - _rc*0.62, 1), ring(cutz - _rc*0.32, 1), ring(cutz - _rc*0.26, 0.985), ring(cutz - _rc*0.20, 0.92), ring(cutz - _rc*0.06, 0.88)], exact=true) | subsurf(L) | mat("wet_flesh")
+arm_core_near = loft([ring(7.8*pow(i/34, 0.93), 1) for i in range(9)] + [ring(cutz - _rc*0.62, 1), ring(cutz - _rc*0.32, 1), ring(cutz - _rc*0.26, 0.985), ring(cutz - _rc*0.20, 0.92), ring(cutz - _rc*0.06, 0.88)], exact=true) | subsurf(L) | mat("wet_flesh")
 arm_core_far = loft([ring(cutz - _rc*0.19, 0.97), ring(cutz - _rc*0.165, 1.0), ring(cutz + _rc*0.10, 1.0)] + [ring(7.8*pow(i/34, 0.93), 1) for i in range(12, 35)], exact=true) | subsurf(L) | mat("wet_flesh")
 # 断面，平时藏在里面。按断口处的半宽画，原点在关节：根上留的是圆鼓的肉桩，掉下来那截是平的截面
 def sc(k) = [(k*x, k*y) for (x, y) in cs(1)]
