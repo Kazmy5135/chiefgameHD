@@ -17,6 +17,7 @@ import {
   UP,
   type Vec3,
   vec3,
+  yawDirection,
   yawOf,
   yawRotation,
 } from '../math/vector.ts';
@@ -32,9 +33,14 @@ export const moverSchema = z.strictObject({
   /** 度/秒、度/秒²。 */
   turnRate: z.number().positive(),
   turnAcceleration: z.number().positive(),
+  /** 只能朝着头的方向走，拐弯靠头带：长条身体用，不然身子会对折。 */
+  headFirst: z.boolean().default(false),
 });
 
 export type MoverConfig = z.output<typeof moverSchema>;
+
+/** 只能朝前走的，背对着去处时还剩几成速度：边挪边转，转得过弯来。 */
+const TURNING_PACE = 0.25;
 
 /** 行为想要的移动。 */
 export interface MoveIntent {
@@ -98,6 +104,11 @@ export class Mover implements RootMotion {
     return this.leap ? 'leap' : this.slot ? 'attached' : 'walk';
   }
 
+  /** 正吊在位置下面，不是踩着、嵌着、趴着。 */
+  get hung(): boolean {
+    return this.drop > 0 && this.slot !== undefined && !this.slot.perch;
+  }
+
   /** 能来回挪的方向；待的地方不能挪就没有。 */
   get rail(): Vec3 | undefined {
     const rail = this.slot?.read().rail;
@@ -124,6 +135,7 @@ export class Mover implements RootMotion {
     this.leap = undefined;
     this.slot = slot;
     this.slid = 0;
+    this.yaw = yawOf(slot.read().forward);
     this.teleports++;
     this.followSlot(slot);
   }
@@ -136,7 +148,7 @@ export class Mover implements RootMotion {
       quat.copy(this.hanging.rotation, this.rotation);
     }
     const to = [...((slot?.read().position ?? goal) as Vec3)];
-    if (slot) to[1] -= this.drop;
+    if (slot && !slot.perch) to[1] -= this.drop;
     const heading = vec3.sub(to, this.position);
     if (Math.hypot(heading[0], heading[2]) > 0.05) this.yaw = yawOf(heading);
     this.leap = {
@@ -157,6 +169,8 @@ export class Mover implements RootMotion {
     if (this.leap) this.advanceLeap(this.leap, dt);
     else if (this.slot) {
       this.slide(this.slot, intent, authored, dt);
+      // 吊在链子上的能自己转着看人，嵌着、趴着的跟着待的地方。
+      if (this.hung) this.turn(intent, authored.track, dt);
       this.followSlot(this.slot);
     } else {
       this.turn(intent, authored.track, dt);
@@ -165,7 +179,7 @@ export class Mover implements RootMotion {
     }
     vec3.scale(vec3.sub(this.position, before), 1 / dt, this.velocity);
     vec3.zero(this.walk);
-    this.yawRate = 0;
+    if (!this.hung) this.yawRate = 0;
   }
 
   private turn({ facing }: MoveIntent, track: number, dt: number): void {
@@ -181,7 +195,7 @@ export class Mover implements RootMotion {
   }
 
   private stride(intent: MoveIntent, authored: AuthoredMove, ground: Ground, dt: number): void {
-    const goal = vec3.scale(intent.velocity as Vec3, authored.steer);
+    const goal = vec3.scale(this.heading(intent.velocity as Vec3), authored.steer);
     const change = vec3.sub(goal, this.walk);
     const speedingUp = vec3.length(goal) > vec3.length(this.walk);
     const limit = (speedingUp ? this.config.acceleration : this.config.braking) * dt;
@@ -193,12 +207,20 @@ export class Mover implements RootMotion {
     this.position[1] = lerp(this.position[1], height, follow(CLIMB_RATE, dt));
   }
 
+  private heading(velocity: Vec3): Vec3 {
+    if (!this.config.headFirst) return velocity;
+    const forward = yawDirection(this.yaw);
+    const pace = Math.max(vec3.dot(velocity, forward), vec3.length(velocity) * TURNING_PACE);
+    return vec3.scale(forward, pace);
+  }
+
   private advanceLeap(leap: Leap, dt: number): void {
     leap.elapsed += dt;
     const t = saturate(leap.elapsed / leap.duration);
     // 落点跟着走：蟹在挪，跳上去的铆钉也得跟着修正。
     const goal = leap.slot?.read();
-    const to = goal ? vec3.addScaled(goal.position as Vec3, UP as Vec3, -this.drop) : leap.to;
+    const drop = leap.slot?.perch ? 0 : this.drop;
+    const to = goal ? vec3.addScaled(goal.position as Vec3, UP as Vec3, -drop) : leap.to;
     const toRotation = goal ? orientation(goal.up, goal.forward) : leap.toRotation;
     vec3.lerp(leap.from, to, t, this.position);
     this.position[1] += 4 * leap.height * t * (1 - t);
@@ -226,6 +248,7 @@ export class Mover implements RootMotion {
     const { position, up, forward, rail } = slot.read();
     vec3.copy(position as Vec3, this.position);
     if (rail) vec3.addScaled(this.position, vec3.normalize(rail as Vec3), this.slid, this.position);
+    if (this.hung) return;
     quat.copy(orientation(up, forward), this.rotation);
     this.yaw = yawOf(rotate([0, 0, 1], this.rotation));
   }

@@ -3,11 +3,11 @@ import type { MoveIntent } from '../creature/mover.ts';
 import type { SlotBoard } from '../creature/slots.ts';
 import type { Surroundings, Target } from '../creature/surroundings.ts';
 import { vec3 } from '../math/vector.ts';
-import { ACTIVITIES, type Activity } from './activities.ts';
+import { ACTIVITIES } from './activities.ts';
 import type { BehaviorConfig, StateConfig, TransitionConfig } from './behaviorSchema.ts';
 import { compileCondition, type Condition } from './conditions.ts';
 import { build } from './registry.ts';
-import { type Actor, type Memory, type Peer, type Situation, STAY } from './situation.ts';
+import { type Activity, type Actor, type Memory, type Peer, type Situation, STAY } from './situation.ts';
 
 /** 一步想完之后交给身体的决定。 */
 export interface Decision {

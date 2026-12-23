@@ -1,9 +1,12 @@
-import { clamp, DEGREES, wrapAngle } from '../math/scalar.ts';
+import { clamp, DEGREES, moveTowards, wrapAngle } from '../math/scalar.ts';
 import { quat, type Vec3, unrotate, vec3 } from '../math/vector.ts';
 import type { Pose } from '../rig/pose.ts';
 import type { LegConfig, LegType } from '../rig/rigSchema.ts';
 import type { Skeleton } from '../rig/skeleton.ts';
 import { HingeChain } from './hingeChain.ts';
+
+/** 一个固定步里根部最多摆多少，弧度：脚绕到根部背后时，是转过去，不是闪过去。 */
+const MAX_SWIVEL = 0.5;
 
 /**
  * 一条腿的 IK：根部绕轴摆，决定腿所在的平面；平面里是一串铰链。
@@ -28,7 +31,10 @@ export class Limb {
   /** 脚尖偏离平面的距离。 */
   private readonly footSkew: number;
   private readonly side: number;
+  private readonly inward: boolean;
   private swivel = 0;
+  /** 这一步开始时的摆角。 */
+  private swivelBefore = 0;
 
   constructor(skeleton: Skeleton, leg: LegConfig, type: LegType) {
     this.swivelBone = skeleton.indexOf(leg.swivel);
@@ -50,6 +56,7 @@ export class Limb {
     // 摆动范围两侧同义：正值往前（虫）或往里收（兽）。
     this.side = this.outward[0] >= 0 ? -1 : 1;
     this.swivelRange = type.swivel;
+    this.inward = type.inward;
 
     const points = [...this.hingeBones, this.footBone].map((bone) => {
       const offset = vec3.sub(skeleton.bindPosition[bone], pivot);
@@ -77,35 +84,41 @@ export class Limb {
   }
 
   beginStep(): void {
+    this.swivelBefore = this.swivel;
     this.chain.beginStep();
   }
 
   /**
    * 让脚尖够到世界坐标 target，改写 pose 里这条腿的旋转。
-   * 前提是父骨头的世界变换已经是最新的。返回差多少米。
+   * 前提是父骨头的世界变换已经是最新的。返回差多少米。curl 见 HingeChain，这里用度。
    */
-  solve(pose: Pose, target: Readonly<Vec3>): number {
+  solve(pose: Pose, target: Readonly<Vec3>, curl = 0): number {
     pose.updateBone(this.swivelBone);
     const offset = vec3.sub(target as Vec3, pose.worldPosition[this.swivelBone]);
     const local = unrotate(offset, pose.worldRotation[this.parentBone]);
     const v = vec3.dot(local, this.axis);
     const along = vec3.dot(local, this.outward);
     const across = vec3.dot(local, this.normal);
-    const reach = Math.sqrt(Math.max(0, along * along + across * across - this.footSkew * this.footSkew));
-    this.updateSwivel(along, across, reach);
-    const error = this.chain.solve(reach - this.baseU, v - this.baseV);
+    // 能往里收的腿，脚到了根部另一侧就反着量，不把整条腿甩过去半圈。
+    const side = this.inward && along < 0 ? -1 : 1;
+    const reach = side * Math.sqrt(Math.max(0, along ** 2 + across ** 2 - this.footSkew ** 2));
+    this.updateSwivel(side * along, side * across, side * this.footSkew);
+    const error = this.chain.solve(reach - this.baseU, v - this.baseV, curl * DEGREES);
     this.write(pose);
     for (const bone of [this.swivelBone, ...this.hingeBones, this.footBone]) pose.updateBone(bone);
     return Math.max(error, vec3.distance(pose.worldPosition[this.footBone], target as Vec3));
   }
 
-  private updateSwivel(along: number, across: number, reach: number): void {
+  private updateSwivel(along: number, across: number, skew: number): void {
     // 目标几乎在转轴上时方向没有意义，保持原样，免得腿打转。
     if (Math.hypot(along, across) < 0.02) return;
     // 绕 axis 正转时 outward 转向 -normal。
-    const angle = wrapAngle(Math.atan2(-across, along) + Math.atan2(this.footSkew, reach));
+    const angle = wrapAngle(
+      Math.atan2(-across, along) + Math.asin(clamp(skew / Math.hypot(along, across), -1, 1)),
+    );
     const [min, max] = this.swivelRange;
-    this.swivel = clamp(angle * this.side, min * DEGREES, max * DEGREES) * this.side;
+    const wanted = clamp(angle * this.side, min * DEGREES, max * DEGREES) * this.side;
+    this.swivel = moveTowards(this.swivelBefore, wanted, MAX_SWIVEL);
   }
 
   private write(pose: Pose): void {

@@ -1,5 +1,5 @@
 import type { Random } from '#engine';
-import { clamp, DEGREES, wrapAngle } from '../math/scalar.ts';
+import { clamp, DEGREES, moveTowards, wrapAngle } from '../math/scalar.ts';
 import { unrotate, type Vec3, vec3 } from '../math/vector.ts';
 import type { Pose } from '../rig/pose.ts';
 import type { Rig } from '../rig/rig.ts';
@@ -14,6 +14,8 @@ interface Aim {
   readonly glance: readonly [number, number];
   /** 当前盯着的角度，度。 */
   current: [number, number];
+  /** 眼睛转到了哪，度。追着 current，但一步转不了太多。 */
+  readonly shown: [number, number];
   wait: number;
 }
 
@@ -23,6 +25,8 @@ const REFIXATE = [0.7, 2.6] as const;
 const GLANCE = [1.2, 4] as const;
 /** 重新对准时的误差，占死区的比例：眼睛不会每次都落在正中。 */
 const SLOPPINESS = 0.35;
+/** 眼睛最快转多快，度/秒：猛地看过去也要三四步，目标绕到背后时不会一帧翻过去。 */
+const SACCADE = 900;
 
 /**
  * 看向目标：眼睛、炮口、钳子都走这里。
@@ -47,6 +51,7 @@ export class Gaze {
         deadZone,
         glance,
         current: [0, 0],
+        shown: [0, 0],
         wait: random.range(...REFIXATE),
       };
     });
@@ -55,8 +60,10 @@ export class Gaze {
   add(target: Float64Array, pose: Pose, focus: Readonly<Vec3> | undefined, dt: number): void {
     for (const aim of this.aims) {
       this.update(aim, pose, focus, dt);
-      this.turn(target, aim.yaw, aim.current[0] * target[aim.weight]);
-      this.turn(target, aim.pitch, aim.current[1] * target[aim.weight]);
+      const { shown, current } = aim;
+      for (const axis of [0, 1] as const) shown[axis] = moveTowards(shown[axis], current[axis], SACCADE * dt);
+      this.turn(target, aim.yaw, shown[0] * target[aim.weight]);
+      this.turn(target, aim.pitch, shown[1] * target[aim.weight]);
     }
   }
 

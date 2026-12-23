@@ -107,9 +107,11 @@ export const SCENES = {
       [-4.5, 3.6, z],
       [4.5, 3.6, z],
     ]),
-    shot: { eye: [4, 3, 8], target: [0, 1.7, 0] },
+    shot: { eye: [2.6, 2.3, 5.6], target: [0, 1.95, 0] },
   },
   flanges: {
+    // 墙后头是锅炉肚子，淋不着雨。
+    shelters: [{ min: [-6, 0, -12], max: [6, 3, -3.8] }],
     slots: [...flange(-3, 0.95, -4), ...flange(3, 1.0, -4)],
     outlines: [
       ring(-3, 0.95, -4, 0.2),
@@ -129,6 +131,8 @@ export type SceneName = keyof typeof SCENES;
 /** 每种怪平常在哪出现，单看动作时从哪个状态起手；没列的在空地上。 */
 export const HOME: Readonly<Record<string, { readonly scene: SceneName; readonly from?: string }>> = {
   eaves_sovereign: { scene: 'arch', from: 'hang' },
+  roof_lamp: { scene: 'beams', from: 'stalk' },
+  pipe_worm: { scene: 'flanges' },
 };
 
 /** 效果图 04 的机位，换算到以旧王脚下为原点。 */

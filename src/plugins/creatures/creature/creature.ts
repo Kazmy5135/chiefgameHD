@@ -6,6 +6,7 @@ import type { Actor, Peer } from '../behavior/situation.ts';
 import { type HitPlace, hitCenter, type Strike, Strikes } from '../combat/strikes.ts';
 import { type HitOutcome, type IncomingHit, Vitals } from '../combat/vitals.ts';
 import { SpringBank } from '../dynamics/springBank.ts';
+import { saturate } from '../math/scalar.ts';
 import { unrotate, vec3, type Vec3 } from '../math/vector.ts';
 import { BodySway, SWAY_CHANNELS } from '../modules/bodySway.ts';
 import { Drag } from '../modules/drag.ts';
@@ -75,6 +76,8 @@ export class Creature implements Actor {
     Record<'forward' | 'side' | 'steer' | 'track' | 'tempo' | 'life', number>
   >;
   private readonly grips: readonly number[];
+  /** 强度跟着通道走的特效。 */
+  private readonly steady: readonly (readonly [emitter: string, channel: number])[];
   private driver: Driver;
   private state: StateConfig | undefined;
   private pending = new Set<string>();
@@ -113,6 +116,9 @@ export class Creature implements Actor {
       life: rig.channels.indexOf('life'),
     };
     this.grips = [...rig.legs.keys()].map((leg) => rig.channels.indexOf(`${leg}.grip`));
+    this.steady = Object.entries(config.emitters).flatMap(([name, { channel }]) =>
+      channel === undefined ? [] : [[name, rig.channels.indexOf(channel)] as const],
+    );
     this.driver = showcase
       ? new Showcase(behavior, this, showcase)
       : new Brain(behavior, this, random.fork());
@@ -164,6 +170,7 @@ export class Creature implements Actor {
   receive(hit: IncomingHit): HitOutcome {
     const outcome = this.vitals.receive(hit, this.pose, this.values);
     const force = vec3.scale(vec3.normalize(hit.direction as Vec3), hit.impact);
+    this.appendages.suspension?.push(force);
     this.recoil.hit(unrotate(force, this.pose.originRotation), outcome.part);
     this.pendingDamage += outcome.damage;
     this.pending.add('hit').add(`hit:${hit.kind}`).add(`hit:${hit.kind}:${outcome.part}`);
@@ -181,9 +188,10 @@ export class Creature implements Actor {
 
   /** 长条身体掉头：尾巴尖成了头，身体留在原地。 */
   reverse(): void {
-    const lead = this.mover.mode === 'walk' ? this.appendages.spine?.reverse() : undefined;
+    const lead = this.settled && this.mover.mode === 'walk' ? this.appendages.spine?.reverse() : undefined;
     if (!lead) return;
     this.mover.place(this.ground.project(lead.position).position, lead.yaw);
+    this.player.permute(this.appendages.swapped);
     this.legs?.gait.reverse();
   }
 
@@ -216,7 +224,10 @@ export class Creature implements Actor {
 
   /** 命中球此刻在哪：换了头的管子要换到带路的那头，往下倒的落到地上。 */
   private readonly locate = (place: HitPlace): Vec3 => {
-    const center = hitCenter({ ...place, bone: this.appendages.rename(place.bone) }, this.pose);
+    const bone = this.appendages.rename(place.bone);
+    // 另一头是绕竖轴转半圈的同一套骨头，位置也要跟着转。
+    const [x, y, z] = place.offset;
+    const center = hitCenter({ bone, offset: bone === place.bone ? place.offset : [-x, y, -z] }, this.pose);
     return place.drop ? this.ground.project(center).position : center;
   };
 
@@ -310,9 +321,11 @@ export class Creature implements Actor {
     const active = [
       ...Object.entries(this.state?.emit ?? {}),
       ...this.meters.emissions(),
+      ...this.steady.map(([name, channel]) => [name, saturate(this.values[channel])] as const),
       ...this.player.activeEmitters().map(({ emitter, strength }) => [emitter, strength] as const),
     ];
-    for (const [name, strength] of active) {
+    for (const [written, strength] of active) {
+      const name = this.appendages.rename(written);
       this.emitters.set(name, Math.max(strength, this.emitters.get(name) ?? 0));
     }
   }

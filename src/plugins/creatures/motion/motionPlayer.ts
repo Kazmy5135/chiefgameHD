@@ -12,6 +12,9 @@ interface Playback {
   previous: number;
 }
 
+/** 两头互换以后，用多久过渡到新的分工，秒。 */
+const SWAP_BLEND = 0.2;
+
 /**
  * 两层：底下是循环的站姿，上面是单次的动作，动作只盖住自己写了的通道。
  * 任何切换都交给惯性化混合，所以可以在任意时刻打断。
@@ -66,6 +69,12 @@ export class MotionPlayer {
     if (!this.action) return;
     this.action = undefined;
     this.inertializer.trigger(blend);
+  }
+
+  /** 身体两头互换：每一头接着做它正在做的，动作里的名字从下一步起指另一头。 */
+  permute(from: readonly number[]): void {
+    this.target.set(from.map((source) => this.target[source]));
+    this.inertializer.permute(from, SWAP_BLEND);
   }
 
   /** 返回这一步经过的信号名。 */

@@ -59,3 +59,9 @@ export interface Situation {
 }
 
 export const STAY: MoveIntent = { velocity: [0, 0, 0] };
+
+/** 状态里持续在做的事：决定往哪走、朝哪看。 */
+export interface Activity {
+  enter?(situation: Situation): void;
+  update(situation: Situation): MoveIntent;
+}

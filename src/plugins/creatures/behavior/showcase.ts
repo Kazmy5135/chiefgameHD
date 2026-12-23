@@ -44,7 +44,8 @@ export class Showcase implements Driver {
     else if (player.isLoop(motion)) player.setPosture(motion);
     else this.repeat(motion, dt);
     const { walk } = this.options;
-    const velocity = walk && vec3.scale(yawDirection(this.actor.mover.yaw), walk);
+    const { rail, yaw } = this.actor.mover;
+    const velocity = walk && vec3.scale(rail ?? yawDirection(yaw), walk);
     return { intent: velocity ? { velocity } : STAY, focus: world.targets[0], state: this.state };
   }
 

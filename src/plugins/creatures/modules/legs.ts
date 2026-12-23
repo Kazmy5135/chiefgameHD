@@ -16,7 +16,7 @@ interface Leg {
   /** 静止时脚朝外的水平方向，模型空间。 */
   readonly outward: Vec3;
   readonly noise: readonly [SmoothNoise, SmoothNoise, SmoothNoise];
-  readonly channels: Readonly<Record<'grip' | 'out' | 'up' | 'along' | 'flail', number>>;
+  readonly channels: Readonly<Record<'grip' | 'out' | 'up' | 'along' | 'curl' | 'flail', number>>;
   /** 悬空时脚相对身体的位置，模型空间。 */
   readonly hanging: Vec3;
   readonly bodyBone: number;
@@ -81,6 +81,7 @@ export class Legs {
           out: channel('out'),
           up: channel('up'),
           along: channel('along'),
+          curl: channel('curl'),
           flail: channel('flail'),
         },
         hanging: [...limb.restFoot],
@@ -123,7 +124,8 @@ export class Legs {
     for (const leg of this.legs) {
       const { foot, limb } = leg;
       if (foot.airborne) this.hang(leg, pose, values, ground, dt);
-      const error = limb.solve(pose, foot.position);
+      const curl = foot.airborne ? values[leg.channels.curl] : 0;
+      const error = limb.solve(pose, foot.position, curl);
       if (foot.airborne || error > LET_GO) {
         // 以实际够到的位置为准，再落地时从那里出发，不会跳。
         vec3.copy(pose.worldPosition[limb.footBone], foot.position);
