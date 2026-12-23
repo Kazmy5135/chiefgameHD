@@ -16,6 +16,8 @@ export interface Material {
   readonly defines: Defines;
   /** 只写深度时也要跑材质：镂空的算透明度，自己会动的算位移。 */
   readonly shapesDepth: boolean;
+  /** 顶点自己会动，如随风摆。 */
+  readonly displaces: boolean;
   readonly bindGroup: GPUBindGroup;
 }
 
@@ -106,11 +108,13 @@ export class MaterialLibrary {
     );
     const layout = this.pipelines.groupLayout(layoutEntries(bindings, BindGroup.material, false));
     const isMasked = config.alphaMode === 'mask';
+    const displaces = model.displaces === true;
     const defines = { ...config.defines, SURFACE_MODEL: model.shader, ALPHA_MASK: isMasked };
     return {
       config,
-      defines: model.displaces ? { ...defines, DISPLACED: true } : defines,
-      shapesDepth: isMasked || model.displaces === true,
+      defines: displaces ? { ...defines, DISPLACED: true } : defines,
+      shapesDepth: isMasked || displaces,
+      displaces,
       bindGroup: this.device.createBindGroup({ label, layout, entries }),
     };
   }

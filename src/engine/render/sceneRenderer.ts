@@ -10,6 +10,7 @@ import type { Material } from './materials/materialLibrary.ts';
 import { STANDARD_MODEL } from './materials/materialModels.ts';
 import { DEPTH_VERTEX_LAYOUT, MESH_VERTEX_LAYOUT } from './meshBuffers.ts';
 import type { RenderPrimitive } from './renderPrimitive.ts';
+import { castsShadow, stillCasters } from './shadowCasters.ts';
 import type { View } from './view.ts';
 
 const SHADERS: Readonly<Record<ScenePass, string>> = {
@@ -132,7 +133,7 @@ export class SceneRenderer implements SceneDrawer {
     });
     if (!this.instanceBuffer) return;
     const batches = this.list.batches.filter(({ primitive }) => {
-      if (pass === 'depth' && !primitive.castShadow) return false;
+      if (pass === 'depth') return castsShadow(primitive);
       return isBlended(primitive.material) === isTransparent;
     });
     if (isTransparent) sortFarToNear(batches, options.view);
@@ -158,6 +159,10 @@ export class SceneRenderer implements SceneDrawer {
       state.setIndices(mesh.indices);
       encoder.drawIndexed(mesh.indexCount, range.count, 0, 0, range.first);
     }
+  }
+
+  stillCasters({ frustum }: View): readonly unknown[] | undefined {
+    return stillCasters(this.list.batches, frustum);
   }
 
   private cull({ instances }: Batch, view: View): { first: number; count: number } {

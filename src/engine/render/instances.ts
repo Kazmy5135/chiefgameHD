@@ -22,7 +22,15 @@ const SKINNED_BOUNDS_SCALE = 1.6;
 /** 网格、材质都相同的一组实例，可以一次画完。 */
 export interface Batch {
   readonly primitive: RenderPrimitive;
-  readonly instances: { readonly index: number; readonly bounds: Sphere }[];
+  readonly instances: PlacedInstance[];
+}
+
+export interface PlacedInstance {
+  readonly entity: Entity;
+  /** 在 InstanceList.data 里排第几个。 */
+  readonly index: number;
+  readonly bounds: Sphere;
+  readonly isMoving: boolean;
 }
 
 /** 从场景提取出的全部可画物。 */
@@ -62,7 +70,8 @@ export function extractInstances(world: World): InstanceList {
       const byGeometry = getOrCreate(batches, primitive.material, () => new Map<unknown, Batch>());
       const batch = getOrCreate(byGeometry, geometry, (): Batch => ({ primitive, instances: [] }));
       const scale = primitive.skinned ? SKINNED_BOUNDS_SCALE : 1;
-      batch.instances.push({ index, bounds: transformSphere(primitive.mesh.bounds, current, scale) });
+      const bounds = transformSphere(primitive.mesh.bounds, current, scale);
+      batch.instances.push({ entity, index, bounds, isMoving: moving });
     }
   }
 
