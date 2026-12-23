@@ -93,7 +93,7 @@
         "sunIlluminance": 8
       }
     },
-    { "time": 28, "state": { "fogDensity": 0.008, "fogColor": "#3b4648" } },
+    { "time": 28, "state": { "fogDensity": 0.008, "fogColor": "#3b4648", "exposure": 1.5 } },
     {
       "time": 36,
       "state": {
@@ -101,6 +101,7 @@
         "skyHorizon": [0.95, 1.2, 1.27],
         "sunColor": "#bec9c6",
         "fogColor": "#3b4648",
+        "exposure": 1.25,
         "fogDensity": 0.015,
         "sunIlluminance": 5
       }
@@ -112,7 +113,7 @@
         "skyZenith": [0.17, 0.28, 0.34],
         "sunColor": "#bec9c6",
         "sunIlluminance": 5,
-        "exposure": 1.5,
+        "exposure": 1.25,
         "cloudGap": 1
       }
     },
