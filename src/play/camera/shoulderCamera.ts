@@ -56,10 +56,13 @@ const RUN_FOV = 63;
 const UP_FOV = 10;
 /** 镜头离墙、屋顶、水面至少多远。 */
 const MARGIN = 0.25;
-/** 离人近过这么多米，镜头就往上、往外让，免得钻进人身子里。 */
+/** 往后退时比往肩外挪时小一档：肩位正好顶着墙，再用同样的距离就一步都退不了。 */
+const BACK_MARGIN = 0.2;
+/** 离人近过这么多米，镜头就往人脑后收、视野放宽：再往外让，人就被挤出画面了。抬高一点，不钻进肩膀里。 */
 const CROWDED = 1.3;
-const LIFT = 0.42;
-const CROWDED_SHOULDER = 0.66;
+const LIFT = 0.1;
+const CROWDED_SHOULDER = 0.25;
+const CROWDED_FOV = 14;
 /** 贴墙时一下拉近，离开墙慢慢退回去，1/秒。 */
 const EASE_OUT = 3.5;
 /** 大家伙挤过来时拉近的快慢，1/秒：它自己在动，一下到位会一跳一跳的，来不及躲开的先透掉。 */
@@ -75,6 +78,7 @@ export class ShoulderCamera implements HunterCamera {
   private anchor: Vec3 | undefined;
   private reach = DISTANCE;
   private side = SHOULDER;
+  private crowd = 0;
   private fov = FOV;
   private jolt = 0;
   private clock = 0;
@@ -91,6 +95,7 @@ export class ShoulderCamera implements HunterCamera {
   cut(): void {
     this.anchor = undefined;
     this.reach = DISTANCE;
+    this.crowd = 0;
   }
 
   update({ feet, yaw, pitch, isRunning, isLaden }: CameraSubject, elapsed: number): CameraView {
@@ -101,15 +106,15 @@ export class ShoulderCamera implements HunterCamera {
     const forward = directionOf(yaw, pitch);
     const back = scale(directionOf(yaw, Math.min(pitch, LOWEST_ORBIT)), -1);
 
+    const wanted = isRunning ? RUN_DISTANCE : isLaden ? DISTANCE + 0.5 : DISTANCE;
+    const crowd = this.squeeze(head, yaw, scale(back, wanted), elapsed);
     // 先从头往肩外挪，再往后退；两段各查一次墙，窄地方自己收窄
-    const crowd = clamp((CROWDED - this.reach) / CROWDED, 0, 1);
     const shoulder = SHOULDER + (CROWDED_SHOULDER - SHOULDER) * crowd;
     const wide = add(head, scale(rightOf(yaw), shoulder));
     this.side = this.settle(this.side, shoulder * this.terrain.clearShare(head, wide, MARGIN), elapsed);
     const pivot = add(head, add(scale(rightOf(yaw), this.side), [0, LIFT * crowd, 0]));
-    const wanted = isRunning ? RUN_DISTANCE : isLaden ? DISTANCE + 0.5 : DISTANCE;
     const far = add(pivot, scale(back, wanted));
-    const walled = wanted * this.terrain.clearShare(pivot, far, MARGIN);
+    const walled = wanted * this.terrain.clearShare(pivot, far, BACK_MARGIN);
     const free = Math.min(walled, wanted * this.bulk.clearShare(pivot, far, MARGIN));
     const eased = this.reach + (free - this.reach) * follow(free < this.reach ? EASE_IN : EASE_OUT, elapsed);
     this.reach = Math.min(walled, eased);
@@ -117,10 +122,27 @@ export class ShoulderCamera implements HunterCamera {
     position[1] = Math.max(position[1], this.floorUnder(position) + MARGIN);
 
     const raised = clamp((pitch - LOWEST_ORBIT) / (PITCH_RANGE[1] - LOWEST_ORBIT), 0, 1);
-    const view = (isRunning ? RUN_FOV : FOV) + UP_FOV * raised;
+    const view = (isRunning ? RUN_FOV : FOV) + UP_FOV * raised + CROWDED_FOV * crowd;
     this.fov += (view - this.fov) * follow(5, elapsed);
     const shaken = this.shake(position, yaw);
     return { position: shaken, target: add(shaken, forward), fovY: this.fov + this.jolt * 2.5 };
+  }
+
+  /**
+   * 挤到几成：0 不挤，1 贴在脑后。只看从平常的肩位能退多远，不看镜头现在在哪；
+   * 不然收窄了就退得开、退开了又放宽被挡，站着不动也来回跳。
+   */
+  private squeeze(head: ReadonlyVec3, yaw: number, retreat: ReadonlyVec3, elapsed: number): number {
+    const wide = scale(rightOf(yaw), SHOULDER);
+    const from = add(head, scale(wide, this.terrain.clearShare(head, add(head, wide), MARGIN)));
+    const to = add(from, retreat);
+    const share = Math.min(
+      this.terrain.clearShare(from, to, BACK_MARGIN),
+      this.bulk.clearShare(from, to, MARGIN),
+    );
+    const goal = clamp(1 - (share * Math.hypot(...retreat)) / CROWDED, 0, 1);
+    this.crowd += (goal - this.crowd) * follow(goal > this.crowd ? EASE_IN : EASE_OUT, elapsed);
+    return this.crowd;
   }
 
   /** 收近一下到位，退远慢慢来。 */
