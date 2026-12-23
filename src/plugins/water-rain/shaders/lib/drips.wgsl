@@ -2,6 +2,7 @@
 // 每滴水在哪里、落了没有，都是时间的纯函数；画水滴、画水花、推水面三处用同一份。
 #include "engine/shaders/frame.wgsl"
 #include "plugins/water-rain/shaders/lib/random.wgsl"
+#include "plugins/water-rain/shaders/lib/water_level.wgsl"
 #include "plugins/water-rain/shaders/lib/drips_format.wgsl"
 
 struct DripLook {
@@ -63,10 +64,15 @@ struct Drop {
   alive: bool,
 }
 
+/** 水滴落到哪个高度：底下的木板或水面。滴水点很久才重找一次，水位却一直在变，所以用的时候才比。 */
+fn landingHeight(site: DripSite) -> f32 {
+  return max(site.ground, frame.waterLevel);
+}
+
 fn dropAt(instance: u32) -> Drop {
   let site = dripSites[instance / DROPS_PER_SITE];
   let slot = f32(instance % DROPS_PER_SITE) / f32(DROPS_PER_SITE);
-  let fallTime = sqrt(2.0 * max(site.edge.y - site.ground, 0.0) / GRAVITY);
+  let fallTime = sqrt(2.0 * max(site.edge.y - landingHeight(site), 0.0) / GRAVITY);
   let period = max(f32(DROPS_PER_SITE) / dripLook.rate, HANG_TIME + fallTime + SPLASH_TIME);
   let clock = frame.time / period + slot + random2(site.seed, 17u).x;
   let chance = random4(site.seed, u32(floor(clock)) * DROPS_PER_SITE + instance % DROPS_PER_SITE);

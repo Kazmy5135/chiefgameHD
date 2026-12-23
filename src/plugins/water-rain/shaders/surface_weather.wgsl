@@ -5,6 +5,7 @@
 #include "engine/shaders/rain_shelter.wgsl"
 #include "plugins/water-rain/shaders/lib/local_rain.wgsl"
 #include "plugins/water-rain/shaders/lib/patches.wgsl"
+#include "plugins/water-rain/shaders/lib/water_level.wgsl"
 #include "plugins/water-rain/shaders/lib/wet_detail.wgsl"
 #include "plugins/water-rain/shaders/lib/random.wgsl"
 
@@ -116,7 +117,7 @@ fn applyWeather(dry: Surface, input: SurfaceInput) -> Surface {
   place.height = clamp(ground.r * 0.8 - (1.0 - dry.occlusion) * 0.5 + clamp(place.position.y * 0.03, 0.0, 0.2), 0.0, 1.0);
   place.run = side.g;
   var wetness = wetnessAt(place);
-  let band = waterlineBand(place.position.y, side.a);
+  let band = waterlineBand(heightAboveWater(place.position), side.a);
   wetness.film = max(wetness.film, band.x);
   wetness.stain = max(wetness.stain, band.y * 0.8);
 

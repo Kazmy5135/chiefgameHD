@@ -26,8 +26,9 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
     return Stream(vec4f(0.0, 0.0, -1.0, 1.0), vec2f(0.0), vec3f(0.0), 0.0, 0u, 0.0);
   }
   let corner = quadCorner(vertex);
-  let length = site.edge.y - site.ground;
-  let middle = vec3f(site.edge.x, (site.edge.y + site.ground) * 0.5, site.edge.z) + vec3f(site.outward.x, 0.0, site.outward.y) * 0.03;
+  let ground = landingHeight(site);
+  let length = site.edge.y - ground;
+  let middle = vec3f(site.edge.x, (site.edge.y + ground) * 0.5, site.edge.z) + vec3f(site.outward.x, 0.0, site.outward.y) * 0.03;
   let halfWidth = dripLook.streamWidth;
   let position = axialBillboard(middle, vec3f(0.0, 1.0, 0.0), halfWidth, length * 0.5, corner);
   let light = scatteredLight(position, normalize(position - frame.cameraPosition), 0.3);

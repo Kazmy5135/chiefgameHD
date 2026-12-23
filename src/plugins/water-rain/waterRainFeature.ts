@@ -42,7 +42,13 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
     const { ambient, restless } = water.boil;
     const omen = wetState.omenAt(frame.weather, frame.time);
     const eye = frame.view.position;
-    wake.register(graph, frame, water.wake, scene.pushes(eye, frame.dt), drips);
+    wake.register(
+      graph,
+      frame,
+      water.wake,
+      scene.pushes(eye, frame.weather.state.waterLevel, frame.dt),
+      drips,
+    );
     const tiles = patches.tiles(water);
     const spots = scene.boilSpots(eye);
     graph.shared.waterSurface = {

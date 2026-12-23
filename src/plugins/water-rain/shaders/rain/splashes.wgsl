@@ -15,7 +15,7 @@ struct Splashes {
 
 /** 落点的材质直接查屏幕上那个像素；被挡住看不见的，画出来也会被深度剔掉，查错了没关系。 */
 fn surfaceKind(position: vec3f) -> u32 {
-  if (position.y < 0.01) {
+  if (heightAboveWater(position) < 0.01) {
     return SPLASH_WATER;
   }
   let clip = frame.viewProjection * vec4f(position, 1.0);

@@ -4,6 +4,7 @@
 #include "engine/shaders/indirect.wgsl"
 #include "engine/shaders/incident_light.wgsl"
 #include "plugins/water-rain/shaders/lib/caustics.wgsl"
+#include "plugins/water-rain/shaders/lib/water_level.wgsl"
 #include "plugins/water-rain/shaders/water/water_look.wgsl"
 
 @group(1) @binding(1) var background: texture_2d<f32>;
@@ -61,12 +62,12 @@ fn lookUnderwater(position: vec3f, uv: vec2f, view: vec3f, normal: vec3f, surfac
   let bent = clamp(screenUv(aim), vec2f(0.001), vec2f(0.999));
   var sampleUv = bent;
   var hit = sceneBehind(vec2i(bent * size), bent);
-  if (hit.y > 0.01) { // 投到了水面上方的东西，折射看不到它
+  if (heightAboveWater(hit) > 0.01) { // 投到了水面上方的东西，折射看不到它
     sampleUv = uv;
     hit = sceneBehind(vec2i(uv * size), uv);
   }
   let path = min(distance(hit, position), opaque);
-  let depth = max(-hit.y, 0.0);
+  let depth = max(-heightAboveWater(hit), 0.0);
 
   let caustic = causticAt(look.causticFocus, hit.xz, depth, 1.0);
   let transmitted = exp(-extinction * (path + depth));

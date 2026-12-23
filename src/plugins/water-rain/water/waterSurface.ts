@@ -95,7 +95,10 @@ export class WaterSurfacePass {
     const scaled = (length: number): number => Math.ceil(length * scale);
     const [width, height] = [scaled(hdr.width), scaled(hdr.height)];
     const size = [width, height] as const;
-    const view = frame.createView(mirrorCamera(frame.view, MIRROR_MARGIN), { width, height });
+    const view = frame.createView(mirrorCamera(frame.view, frame.weather.state.waterLevel, MIRROR_MARGIN), {
+      width,
+      height,
+    });
     const color = graph.texture('water.mirror', {
       format: hdr.desc.format,
       size,

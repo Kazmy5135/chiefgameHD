@@ -3,7 +3,6 @@
 // check: SHADOW_SAMPLES=1 PLANAR=false
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/brdf.wgsl"
-#include "engine/shaders/sky.wgsl"
 #include "engine/shaders/sampling.wgsl"
 #include "plugins/water-rain/shaders/lib/random.wgsl"
 #include "plugins/water-rain/shaders/lib/water_surface.wgsl"
@@ -30,7 +29,7 @@ fn vertexMain(@builtin(vertex_index) vertex: u32) -> WaterVertex {
   let radius = look.gridSpacing / look.gridGrowth * (growth - 1.0);
   let place = frame.cameraPosition.xz + vec2f(cos(angle), sin(angle)) * radius;
   let spacing = max(look.gridSpacing * growth, radius * TAU / f32(look.gridSegments));
-  let world = vec3f(place.x, waterHeight(place, spacing), place.y);
+  let world = vec3f(place.x, frame.waterLevel + waterHeight(place, spacing), place.y);
   return WaterVertex(frame.viewProjection * vec4f(world, 1.0), world);
 }
 
@@ -39,7 +38,7 @@ fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32) -> Re
   let away = normalize(view.xz + vec2f(1e-5, 0.0));
   let deviation = sqrt(variance * 0.5);
   var color = vec3f(0.0);
-  var sky = vec4f(0.0); // 没查到的方向按权重累加，w 是权重
+  var unseen = vec4f(0.0); // 没查到的方向按权重累加，w 是权重
   var distance = 0.0;
   var total = 0.0;
   for (var i = 0u; i < look.reflectionTaps; i++) {
@@ -50,12 +49,12 @@ fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32) -> Re
     direction = normalize(vec3f(direction.x, max(direction.y, 0.015), direction.z));
     let hit = traceReflection(position, direction, log2(1.0 + deviation * 90.0 / f32(look.reflectionTaps)));
     color += hit.color * weight;
-    sky += vec4f(direction, 1.0) * hit.missing * weight;
+    unseen += vec4f(direction, 1.0) * hit.missing * weight;
     distance += hit.distance * weight;
     total += weight;
   }
-  if (sky.w > 0.0) {
-    color += skyRadiance(normalize(sky.xyz)) * frame.exposure * sky.w;
+  if (unseen.w > 0.0) {
+    color += unseenReflection(position, normalize(unseen.xyz)) * unseen.w;
   }
   return Reflection(color / total, 0.0, distance / total);
 }
