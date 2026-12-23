@@ -1,12 +1,25 @@
 {
-  "params": {
-    "baseColor": "#c98a35",
-    "opacity": 0.22,
-    "roughness": 0.1
-  },
+  "model": "glass",
   "alphaMode": "blend",
   "doubleSided": true,
+  "params": {
+    "transmission": "#E2B061",
+    "thickness": 1.0,
+    "roughness": 0.1,
+    "scaleColor": "#9A8A6C",
+    "scaleAmount": 0.06,
+    "scaleLine": 0.04,
+    "scaleLineWidth": 0.02,
+    "runsAmount": 0.16,
+    "grimeAmount": 0.5,
+    "grungeTile": 0.45,
+    "flowTile": 0.6
+  },
+  "textures": {
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
+  },
   "average": {
-    "albedo": "#c98a35"
+    "albedo": "#6E4A29"
   }
 }
