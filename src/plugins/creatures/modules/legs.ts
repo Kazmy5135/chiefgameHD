@@ -8,10 +8,13 @@ import type { Pose } from '../rig/pose.ts';
 import type { Rig } from '../rig/rig.ts';
 import { type Foot, type Footfall, type Footing, Gait, type RootMotion } from './gait.ts';
 import type { GaitConfig } from './gaitSchema.ts';
+import { LayDown } from './layDown.ts';
 import type { Carrier } from './spine.ts';
 
 interface Leg {
   readonly limb: Limb;
+  /** 悬着的时候搭在地上。 */
+  readonly limp: LayDown;
   readonly foot: Foot;
   /** 静止时脚朝外的水平方向，模型空间。 */
   readonly outward: Vec3;
@@ -98,6 +101,7 @@ export class Legs {
       const channel = (name: string): number => channels.indexOf(`${id}.${name}`);
       return {
         limb,
+        limp: new LayDown(limb.joints, [limb.footBone], 0, skeleton),
         carrier,
         foot: this.gait.feet[i],
         outward: [x / length, 0, z / length],
@@ -151,8 +155,7 @@ export class Legs {
     for (const leg of this.legs) {
       const { foot, limb } = leg;
       if (foot.airborne) this.hang(leg, pose, values, ground, dt);
-      const curl = foot.airborne ? values[leg.channels.curl] : 0;
-      const error = foot.swing ? raise(leg, pose) : limb.solve(pose, foot.position, curl);
+      const error = this.place(leg, pose, values, ground);
       const stuck = locked && !foot.swing;
       if (foot.airborne || (error > LET_GO && !stuck)) {
         // 以实际够到的位置为准，再落地时从那里出发，不会跳。
@@ -164,6 +167,15 @@ export class Legs {
     // 解腿只更新腿自己的骨头，挂在腿上的拳头、铲子、眼睛在这里跟上。
     pose.updateWorld();
     return worst;
+  }
+
+  /** 弯这条腿，去够它的脚该在的地方。返回差多少米。 */
+  private place(leg: Leg, pose: Pose, values: ArrayLike<number>, ground: Ground): number {
+    const { foot, limb } = leg;
+    const curl = foot.airborne ? values[leg.channels.curl] : 0;
+    const error = foot.swing ? raise(leg, pose) : limb.solve(pose, foot.position, curl);
+    leg.limp.apply(pose, ground, foot.airborne);
+    return error;
   }
 
   /** 各条腿的关节角度，度；测试和调试用。 */

@@ -5,6 +5,7 @@ import { horizontalDistance, quat, type Vec3, vec3 } from '../math/vector.ts';
 import { Grasp } from '../modules/grasp.ts';
 import { nearestHold } from '../modules/hand.ts';
 import { Spine } from '../modules/spine.ts';
+import { LayDown } from '../modules/layDown.ts';
 import { SpringChain } from '../modules/springChain.ts';
 import type { Strand } from '../modules/strand.ts';
 import { Suspension } from '../modules/suspension.ts';
@@ -50,6 +51,7 @@ export class Appendages {
   private readonly definition: CreatureDefinition;
   private readonly chains: readonly { readonly chain: SpringChain; readonly reach: number | undefined }[];
   private readonly grasps: readonly Grasp[];
+  private readonly limp: readonly LayDown[];
   private bases: Readonly<Record<string, Vec3[]>> = {};
   /** 掉头之后，写给一头的通道换到另一头：第 i 个通道的目标从哪一个取。 */
   readonly swapped: readonly number[];
@@ -69,6 +71,7 @@ export class Appendages {
       reach: chain.reach === undefined ? undefined : rig.channels.indexOf(chain.reach),
     }));
     this.grasps = [...rig.grasps.values()].map((grasp) => new Grasp(rig, grasp));
+    this.limp = config.layDown.map((limb) => LayDown.of(limb, rig.skeleton));
     this.swapped = rig.channels.names.map((name) =>
       rig.channels.indexOf(this.spine?.counterpart(name) ?? name),
     );
@@ -158,6 +161,7 @@ export class Appendages {
     pose.updateWorld();
     for (const grasp of this.grasps) grasp.solve(pose, values);
     if (this.grasps.length > 0) pose.updateWorld();
+    for (const limb of this.limp) limb.apply(pose, step.world.ground);
   }
 
   /** 从断口分开：根上留着的一截照旧动，掉下来的归自己。 */
