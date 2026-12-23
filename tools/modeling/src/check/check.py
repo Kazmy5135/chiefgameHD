@@ -78,7 +78,11 @@ def check_mesh(r, m, geo):
             continue
         hi_, lo_, ar = surface.stretch(g[6][0], g[4], g[6][2]); bad = (ar * ((hi_ > 1.35) | (lo_ < 0.74))).sum(); big += bad; tot += ar.sum(); worst.append((bad / max(ar.sum(), 1e-9), cfg))
     r(big < 0.12 * max(tot, 1e-9), "米制 UV：拉伸超过三成的面积 < 12%", f"{big / max(tot, 1e-9):.1%}，最多的是 {max(worst, default=(0, '无'))[1]} {max(worst, default=(0, ''))[0]:.1%}")
-    c = np.concatenate([g[6][3] for g in geo]); white = (c > 0.98).all(1).mean(); r(white == 0 and np.ptp(c[:, 0]) > 0.2, "顶点色有内容、没有全白", f"曲率 {c[:, 0].min():.2f}..{c[:, 0].max():.2f}，遮蔽 {c[:, 1].min():.2f}..{c[:, 1].max():.2f}，邻近最大 {c[:, 3].max():.2f}")
+    own = lambda g: g[5]["name"].split("/")[-1].split("#")[0] in surface.OWN_COLOR; baked, drawn = [g[6][3] for g in geo if not own(g)], [g[6][3] for g in geo if own(g)]
+    if baked:
+        c = np.concatenate(baked); white = (c > 0.98).all(1).mean(); r(white == 0 and np.ptp(c[:, 0]) > 0.2, "顶点色有内容、没有全白", f"曲率 {c[:, 0].min():.2f}..{c[:, 0].max():.2f}，遮蔽 {c[:, 1].min():.2f}..{c[:, 1].max():.2f}，邻近最大 {c[:, 3].max():.2f}")
+    if drawn:       # 只读顶点色的材质：曲率按约定填常数，不查；另外三个通道要有内容
+        c = np.concatenate(drawn); lo, hi = c.min(0), c.max(0); r(not (c > 0.98).all(1).any() and (hi - lo)[1:].min() > 0.2, "自带的顶点色有内容、没有全白", f"遮蔽 {lo[1]:.2f}..{hi[1]:.2f}，部位 {lo[2]:.2f}..{hi[2]:.2f}，邻近 {lo[3]:.2f}..{hi[3]:.2f}")
 
 
 def angle(a, b):

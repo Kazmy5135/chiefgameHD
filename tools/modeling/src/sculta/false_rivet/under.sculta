@@ -23,4 +23,4 @@ _wh = [sheet([[((0.0310 - 0.0165*(u + v*0.485/_tn) + (0.0128 - 0.0045*u)*pow(max
 pin_thread = (_wl + _wh) | mat("iron_cast")
 drill_core = cone(0.013, 0.005, 0.018, segs=6 + HI*18) | rot(180, 0, 0) | move(0, 0, -0.262) | mat("wet_flesh")
 def third(r) = [(0, 0.022 - r*0.06)] + [(r*sin(-1.02 + 2.04*i/(2 + HI*10)), 0.022 - r*cos(-1.02 + 2.04*i/(2 + HI*10))) for i in range(3 + HI*10)]
-drill = loft([(z, third(r)) for (z, r) in [(0, 0.0075), (0.007, 0.0135), (0.018, 0.0180), (0.035, 0.0195)]], exact=true) | move(0, 0, -0.032) | mat("iron_cast")
+drill = loft([(z, third(r)) for (z, r) in [(0, 0.0075), (0.007, 0.0135), (0.017, 0.0190), (0.039, 0.0145)]], exact=true) | move(0, 0, -0.032) | mat("iron_cast")

@@ -24,6 +24,7 @@ UV_MODE = {"amber_eye": "eye", "amber_eye_lit": "eye", "round_eye": "eye", "flam
 # 肉类遮罩 A 是「发红」：往哪个颜色混、混多少。照材质库的 flushColor、flushAmount，只给预览用
 FLUSH = {"wet_flesh": (0x8E2A20, 0.4), "boiled_skin": (0xA65E4C, 0.75), "king_hide": (0x6E2A2E, 0.7), "king_sac": (0x6A1C24, 0.35), "joint_flesh": (0x5E241C, 0.4)}
 see_through = lambda name: ("glass" in name and "sealed" not in name) or name == "funnel_water"      # 预览里画成半透明的
+OWN_COLOR = ("reed_grass",)            # 只读顶点色、不读烘焙图的材质，顶点色由 Place.color 给
 PER_PIECE = ("wood", "stone")          # 每块料一个随机数、一个花纹错位，按摆放给，写在顶点上
 
 
