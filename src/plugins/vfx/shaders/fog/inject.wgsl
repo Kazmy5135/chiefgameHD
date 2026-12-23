@@ -6,6 +6,7 @@
 #include "engine/shaders/gbuffer.wgsl"
 #include "plugins/vfx/shaders/fog/medium.wgsl"
 #include "engine/shaders/incident_light.wgsl"
+#include "plugins/vfx/shaders/fog/shafts.wgsl"
 #include "plugins/vfx/shaders/lib/scattering.wgsl"
 
 struct Reprojection {
@@ -55,24 +56,15 @@ fn ambientLight(position: vec3f) -> vec3f {
   return 0.5 * (sampleIrradiance(position, up) + sampleIrradiance(position, -up)) * atmosphere.skyScattering;
 }
 
-// 查太阳影子的位置在垂直于光的方向上散开，几帧平均下来光柱的边就化开了
-fn softShaftPoint(position: vec3f, random: vec3f) -> vec3f {
-  let axis = select(vec3f(1.0, 0.0, 0.0), vec3f(0.0, 0.0, 1.0), abs(frame.sunDirection.x) > 0.7);
-  let right = normalize(cross(axis, frame.sunDirection));
-  let up = cross(frame.sunDirection, right);
-  let angle = random.y * 2.0 * PI;
-  let away = sqrt(random.z) * atmosphere.shaftBlur;
-  return position + (right * cos(angle) + up * sin(angle)) * away;
-}
-
 // 主光和灯。各向同性的散射把光均匀分到整个球面，所以除以 4π
 fn directLight(position: vec3f, uv: vec2f, viewDepth: f32, voxelSize: f32, random: vec3f) -> vec3f {
   let toCamera = normalize(frame.cameraPosition - position);
 
-  let sun = shadowedSun(softShaftPoint(position, random), random.x);
+  let sun = incidentSun();
+  let sunlight = sun.irradiance * shaftVisibility(position, random.yz);
   let sunShade = steamOpticalDepth(position, sun.direction, 0.0);
   let sunScatter = multipleScattering(sunShade, dot(-sun.direction, toCamera), atmosphere.anisotropy);
-  var light = sun.irradiance * sunScatter * atmosphere.sunScattering * frame.exposure / (4.0 * PI);
+  var light = sunlight * sunScatter * atmosphere.sunScattering * frame.exposure / (4.0 * PI);
 
   var cursor = beginLights(clusterIndex(uv, viewDepth));
   while (nextLight(&cursor)) {

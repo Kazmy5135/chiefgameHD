@@ -14,7 +14,7 @@ struct Atmosphere {
   steamCoupling: f32,
   anisotropy: f32,
   sunScattering: f32,
-  shaftBlur: f32,
+  shaftSpread: f32,
   lampScattering: f32,
   skyScattering: f32,
   skyFog: f32,

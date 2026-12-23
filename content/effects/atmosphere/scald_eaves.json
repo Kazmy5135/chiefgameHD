@@ -12,7 +12,7 @@
   "steamCoupling": 0.35,
   "anisotropy": 0.55,
   "sunScattering": 4,
-  "shaftBlur": 0.22,
+  "shaftSpread": 0.06,
   "lampScattering": 0.2,
   "skyScattering": 0.45,
   "skyFog": 0.25

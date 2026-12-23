@@ -31,8 +31,8 @@ export const atmosphereSchema = z.strictObject({
   anisotropy: z.number().min(0).max(0.95),
   /** 主光、灯、天光在雾里的亮度倍数；1 是物理上的值。 */
   sunScattering: z.number().min(0),
-  /** 光柱边上化开多宽，米。太阳有大小、雾里光会来回弹，光柱的边不是一刀切的。 */
-  shaftBlur: z.number().min(0),
+  /** 光柱从窟窿往下每走一米，边上化开多宽，米。靠窟窿处清楚，越往下越散。 */
+  shaftSpread: z.number().min(0),
   lampScattering: z.number().min(0),
   skyScattering: z.number().min(0),
   /** 雾在天空上盖几成。天空自己带着远处的雾，盖满会把云糊掉。 */
