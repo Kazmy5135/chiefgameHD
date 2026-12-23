@@ -84,14 +84,14 @@ export function viewExhibit(
   { yaw = 35, pitch = 10, stand = firstStand(world) }: { yaw?: number; pitch?: number; stand?: Entity } = {},
 ): Pick<CameraPose, 'position' | 'target'> {
   const { position, rotation } = world.require(stand, Transform);
-  const own = world.get(stand, CreatureExhibit)?.view;
-  const tilt = (pitch * Math.PI) / 180;
-  const flat = vec3.scale(yawDirection((yaw * Math.PI) / 180), Math.cos(tilt));
+  const own = world.require(stand, CreatureExhibit).view;
+  const tilt = ((pitch + own.pitch) * Math.PI) / 180;
+  const flat = vec3.scale(yawDirection(((yaw + own.yaw) * Math.PI) / 180), Math.cos(tilt));
   const outward = rotate(vec3.add(flat, [0, Math.sin(tilt), 0]), [...rotation]);
-  const target = own?.at
+  const target = own.at
     ? vec3.add([...position], rotate(own.at, [...rotation]))
-    : vec3.add(standingAt(world, stand), [0, own?.height ?? view.height, 0]);
-  const [x, y, z] = vec3.addScaled(target, outward, view.distance / (own?.zoom ?? 1));
+    : vec3.add(standingAt(world, stand), [0, own.height ?? view.height, 0]);
+  const [x, y, z] = vec3.addScaled(target, outward, view.distance / own.zoom);
   return { position: [x, y, z], target: [target[0], target[1], target[2]] };
 }
 

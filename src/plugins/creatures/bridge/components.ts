@@ -42,14 +42,16 @@ export const CreatureExhibit = defineComponent(
     meters,
     /** 歇着的时候离展台这么远就回到出场的样子重来，米。钻进管子出不来的写小一点。 */
     leash: z.number().positive().default(10),
-    /** 这个动作和清单里的机位不一样的地方：盯着多高，近几倍；at 是不跟着它走，一直盯着展台坐标里的这一点。 */
+    /** 这个动作和清单里的机位不一样的地方：盯着多高，近几倍，再绕过去、抬高多少度；at 是不跟着它走，一直盯着展台坐标里的这一点。 */
     view: z
       .strictObject({
         height: z.number().optional(),
         zoom: z.number().positive().default(1),
+        yaw: z.number().default(0),
+        pitch: z.number().default(0),
         at: z.tuple([z.number(), z.number(), z.number()]).optional(),
       })
-      .optional(),
+      .prefault({}),
   }),
 );
 

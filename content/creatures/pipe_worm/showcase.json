@@ -36,7 +36,9 @@
       "then": ["pipe_cinch", "drag", "pipe_let_go"],
       "view": {
         "at": [0.1, 0.45, 0.9],
-        "zoom": 1.25
+        "zoom": 1.2,
+        "yaw": 15,
+        "pitch": 12
       }
     },
     {
@@ -53,7 +55,8 @@
       "slot": "pipe_mouth",
       "view": {
         "at": [0, 1.0, -3.9],
-        "zoom": 1.6
+        "zoom": 1.6,
+        "yaw": 20
       },
       "leash": 6
     },
@@ -64,7 +67,8 @@
       "from": "inside",
       "view": {
         "at": [0, 1.0, -3.9],
-        "zoom": 1.6
+        "zoom": 1.6,
+        "yaw": 20
       },
       "then": ["pipe_blast", "pipe_withdraw"]
     },

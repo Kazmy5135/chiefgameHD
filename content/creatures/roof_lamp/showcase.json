@@ -51,7 +51,8 @@
       "show": "lamp_whip",
       "view": {
         "at": [0, 2.4, 0],
-        "zoom": 0.68
+        "zoom": 0.68,
+        "yaw": 30
       }
     },
     {
@@ -125,8 +126,9 @@
       "slot": null,
       "from": "spider",
       "view": {
-        "at": [0.1, 1.0, 0.9],
-        "zoom": 0.72
+        "at": [0.1, 1.0, 1],
+        "zoom": 0.66,
+        "yaw": 30
       },
       "then": ["hood", "hooded", "hood_off", "recover"]
     },

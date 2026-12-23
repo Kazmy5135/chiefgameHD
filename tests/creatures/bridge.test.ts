@@ -266,7 +266,7 @@ describe('展台', () => {
     expect(played.slice(0, 3)).toEqual(['pipe_peek', 'pipe_blast', 'pipe_withdraw']);
     // 从墙里头出来到口上，再回去
     expect(Math.max(...heads) - heads[0]).toBeGreaterThan(2.5);
-    expect(viewExhibit(bench.world, pipe).target[2]).toBeCloseTo(exhibit.view!.at![2]);
+    expect(viewExhibit(bench.world, pipe).target[2]).toBeCloseTo(exhibit.view.at![2]);
   });
 
   it('罩人连着位移一起演：跳过去罩住，停一会儿，跳开', () => {
