@@ -1,5 +1,5 @@
 import type { Plugin } from '#engine';
-import { BoilSpot, WaterBody, WaterDisturber } from './components.ts';
+import { BoilSpot, SunGleam, WaterBody, WaterDisturber } from './components.ts';
 import { rainProfileSchema } from './config/rainProfile.ts';
 import { WATER_RAIN_QUALITY } from './quality.ts';
 import { createWaterRainFeature } from './waterRainFeature.ts';
@@ -11,7 +11,8 @@ const RAIN_PROFILE = 'rain/black_rain';
 export const waterRainPlugin: Plugin = {
   name: 'water-rain',
   setup: (context) => {
-    for (const component of [WaterBody, BoilSpot, WaterDisturber]) context.registerComponent(component);
+    for (const component of [WaterBody, BoilSpot, WaterDisturber, SunGleam])
+      context.registerComponent(component);
     context.setShaderHook('SURFACE_WEATHER', 'plugins/water-rain/shaders/surface_weather.wgsl');
     context.addFeature(
       createWaterRainFeature({

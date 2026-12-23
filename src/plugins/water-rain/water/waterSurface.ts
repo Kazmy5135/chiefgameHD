@@ -10,6 +10,10 @@ import { buildRadialGrid, type RadialGrid } from './radialGrid.ts';
 /** 脚下的网格有多密、铺到多远，米。 */
 const GRID_SPACING = 0.035;
 const GRID_RADIUS = 1500;
+/** 雨大过这个值，倒影就碎得看不出细节了。 */
+const STORM = 0.6;
+/** 倒影图比画面多画的一圈。 */
+const MIRROR_MARGIN = 0.1;
 /** 水面反上来的光纹管到多高，米：够到大铜罩的檐底。 */
 const BOUNCE_REACH = 7;
 
@@ -32,34 +36,64 @@ export class WaterSurfacePass {
     device.queue.writeBuffer(this.indices, 0, this.grid.indices);
   }
 
-  register(graph: RenderGraph, frame: FrameContext, water: WaterProfile): void {
-    this.drawBounce(graph, frame, water);
+  register(
+    graph: RenderGraph,
+    frame: FrameContext,
+    water: WaterProfile,
+    gleams: readonly (readonly number[])[],
+  ): void {
+    this.drawBounce(graph, frame, water, gleams);
     const mirror = this.quality.planarScale > 0 ? this.drawMirror(graph, frame) : undefined;
     this.drawSurface(graph, frame, water, mirror);
   }
 
-  private drawBounce(graph: RenderGraph, frame: FrameContext, water: WaterProfile): void {
+  private drawBounce(
+    graph: RenderGraph,
+    frame: FrameContext,
+    water: WaterProfile,
+    gleams: readonly (readonly number[])[],
+  ): void {
+    const { hdr } = frame.targets;
+    const { bounceStep } = this.quality;
+    const defines = { BOUNCE_STEP: bounceStep };
+    const light = graph.texture('water.bounce', {
+      format: hdr.desc.format,
+      size: [Math.ceil(hdr.width / bounceStep), Math.ceil(hdr.height / bounceStep)],
+    });
     graph.fullscreen({
       name: 'water.bounce',
-      shader: { path: 'plugins/water-rain/shaders/water/bounce.wgsl', defines: this.defines },
+      shader: {
+        path: 'plugins/water-rain/shaders/water/bounce.wgsl',
+        defines: { ...this.defines, ...defines },
+      },
       bindings: {
         bounce: {
           focus: causticFocus(water),
           gain: water.caustics.gain,
           refractiveIndex: water.medium.refractiveIndex,
           reach: BOUNCE_REACH,
+          gleamCount: gleams.length,
+          gleams: gleams.flat(),
         },
       },
-      color: [{ target: frame.targets.hdr }],
+      color: [{ target: light, clear: { r: 0, g: 0, b: 0, a: 0 } }],
+    });
+    graph.fullscreen({
+      name: 'water.bounce',
+      shader: { path: 'plugins/water-rain/shaders/water/bounce_apply.wgsl', defines },
+      bindings: { bounceLight: light },
+      color: [{ target: hdr }],
       blend: ADDITIVE,
     });
   }
 
   /** 从水面底下往上看，把场景再画一遍。 */
   private drawMirror(graph: RenderGraph, frame: FrameContext): Mirror {
-    const view = frame.createView(mirrorCamera(frame.view));
+    const view = frame.createView(mirrorCamera(frame.view, MIRROR_MARGIN));
     const { hdr, depth } = frame.targets;
-    const scaled = (length: number): number => Math.ceil(length * this.quality.planarScale);
+    const { planarScale, stormPlanarScale } = this.quality;
+    const scale = frame.weather.state.rain > STORM ? stormPlanarScale : planarScale;
+    const scaled = (length: number): number => Math.ceil(length * scale);
     const size = [scaled(hdr.width), scaled(hdr.height)] as const;
     const color = graph.texture('water.mirror', {
       format: hdr.desc.format,
@@ -141,6 +175,7 @@ function lookUniforms(water: WaterProfile): Record<string, number | readonly num
     contactWidth: foam.contactWidth,
     foamColor: foam.color,
     foamCoverage: foam.coverage,
+    rainFroth: foam.rain,
     filmThickness: film.thickness,
     iridescence: film.iridescence,
     causticFocus: causticFocus(water),

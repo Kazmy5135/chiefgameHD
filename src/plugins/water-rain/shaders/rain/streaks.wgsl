@@ -1,4 +1,5 @@
 // 近处的雨，一根一根画。雨滴住在跟着相机走的盒子里，出了一边从另一边进来，但位置固定在世界上。
+// check: SHADOW_SAMPLES=1
 #include "plugins/water-rain/shaders/rain/rain_look.wgsl"
 
 struct Streak {
@@ -11,9 +12,6 @@ struct Streak {
 fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) instance: u32) -> Streak {
   let hidden = Streak(vec4f(0.0, 0.0, -1.0, 1.0), vec2f(0.0), vec4f(0.0));
   let chance = random4(instance, 71u);
-  if (chance.w >= frame.rain) {
-    return hidden;
-  }
   let side = 2.0 * rainLook.radius;
   let eye = frame.cameraPosition;
   let speed = rainLook.fallSpeed * (0.85 + 0.3 * random2(instance, 72u).x);
@@ -22,6 +20,9 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   let slant = rainSlant();
   let ground = fract(chance.xz - (eye.xz + slant * height) / side) - 0.5;
   let center = eye + vec3f(ground.x * side, height, ground.y * side);
+  if (chance.w >= localRain(center)) {
+    return hidden;
+  }
   let toCamera = distance(center, eye);
   let fade = smoothstep(0.35, 1.0, toCamera) * (1.0 - smoothstep(0.8, 1.0, toCamera / rainLook.radius));
   let exposure = rainExposure(center);
@@ -36,7 +37,7 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   let position = axialBillboard(center, axis, drawn, halfLength, corner);
   let opacity = rainLook.opacity * fade * exposure * halfWidth / drawn;
   let light = scatteredLight(center, normalize(center - eye)) * rainLook.color;
-  return Streak(frame.viewProjection * vec4f(position, 1.0), corner, vec4f(light * opacity * 3.0, opacity * 0.5));
+  return Streak(frame.viewProjection * vec4f(position, 1.0), corner, vec4f(light * opacity * rainLook.brightness, opacity * 0.5));
 }
 
 @fragment

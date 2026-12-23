@@ -5,13 +5,19 @@ import { mat4, vec4, type Mat4 } from 'wgpu-matrix';
  * 平面反射用的相机：放在水面 y = 0 的另一侧，近平面斜切到水面，水下的东西不会画进来。
  * 世界和画面各上下翻一次，所以仍是正常手性，不用改剔除方向；画出来是正着的景物，
  * 采样时用它的 viewProjection 投影就自动对上。
+ * margin 是比原画面多看到几成：波纹会把倒影光线带到画面外一点，不留余量边上就漏出天空。
  */
-export function mirrorCamera(camera: CameraState): CameraState {
+export function mirrorCamera(camera: CameraState, margin = 0): CameraState {
   const mirrorWorld = mat4.scaling([1, -1, 1]);
   const mirrorScreen = mat4.scaling([1, -1, 1]);
   const view = mat4.multiply(mat4.multiply(mirrorScreen, camera.view), mirrorWorld);
   const position = [camera.position[0], -camera.position[1], camera.position[2]];
-  return { position, view, projection: clipBelowWater(camera.projection, view) };
+  return { position, view, projection: clipBelowWater(widen(camera.projection, margin), view) };
+}
+
+function widen(projection: Mat4, margin: number): Mat4 {
+  const scale = 1 / (1 + margin);
+  return mat4.multiply(mat4.scaling([scale, scale, 1]), projection);
 }
 
 /**

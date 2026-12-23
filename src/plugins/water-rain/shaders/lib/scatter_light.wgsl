@@ -1,5 +1,6 @@
 // 照到雨丝、水花、滴水这类小水珠上的光。水珠主要往前散射，所以逆着灯看最亮，
 // 没有灯的地方几乎看不见。返回已预曝光的亮度。
+// check: SHADOW_SAMPLES=4
 #include "engine/shaders/math.wgsl"
 #include "engine/shaders/indirect.wgsl"
 #include "plugins/water-rain/shaders/lib/scene_light.wgsl"

@@ -1,7 +1,9 @@
 // 雨丝和雨幕共用的参数。
+// check: SHADOW_SAMPLES=1
 #include "plugins/water-rain/shaders/lib/billboard.wgsl"
 #include "plugins/water-rain/shaders/lib/random.wgsl"
 #include "plugins/water-rain/shaders/lib/scatter_light.wgsl"
+#include "plugins/water-rain/shaders/lib/local_rain.wgsl"
 #include "engine/shaders/rain_shelter.wgsl"
 
 struct RainLook {
@@ -13,6 +15,8 @@ struct RainLook {
   fallSpeed: f32,
   width: f32,
   shutter: f32,
+  /** 雨滴比周围亮几倍。 */
+  brightness: f32,
 }
 @group(1) @binding(0) var<uniform> rainLook: RainLook;
 

@@ -3,6 +3,7 @@
 //   多孔的（木头、石头）吸了水变暗；不吸水的（铜、铁）颜色不变，只是多一层亮的水膜和水珠。
 #include "engine/shaders/surface.wgsl"
 #include "engine/shaders/rain_shelter.wgsl"
+#include "plugins/water-rain/shaders/lib/local_rain.wgsl"
 #include "plugins/water-rain/shaders/lib/patches.wgsl"
 #include "plugins/water-rain/shaders/lib/wet_detail.wgsl"
 #include "plugins/water-rain/shaders/lib/random.wgsl"
@@ -45,7 +46,7 @@ fn wetnessAt(place: WetPlace) -> Wetness {
   wetness.film = smoothstep(threshold - 0.02, threshold + mix(0.28, 0.55, steep), level) * reach;
 
   let flatness = smoothstep(0.9, 0.985, place.normal.y);
-  wetness.puddle = smoothstep(0.0, 0.12, wetSurface.puddles * place.exposure * 0.6 - place.height) * flatness;
+  wetness.puddle = smoothstep(0.0, 0.2, wetSurface.puddles * place.exposure * 0.9 - place.height) * flatness;
 
   let retreat = (level - threshold) / 0.07;
   let tideMark = exp(-retreat * retreat);
@@ -126,7 +127,8 @@ fn wetten(
   let filled = wetness.film * 0.35 + wetness.puddle * 0.65;
   var normal = normalize(mix(dry.normal, place.normal, filled));
   if (place.normal.y > 0.6 && wetness.film > 0.01) {
-    let rings = sampleRipples(LAYER_RINGS, place.position.xz, wetSurface.ringTile, footprint, place.exposure);
+    let rings = sampleRipples(LAYER_RINGS, place.position.xz, wetSurface.ringTile, footprint,
+      place.exposure * localRainShare(place.position));
     let slope = rings.slope * (wetness.film * 0.25 + wetness.puddle * 0.75);
     normal = normalize(normal - vec3f(slope.x, 0.0, slope.y));
   } else if (pixel < 0.004 && dry.metallic > 0.5) {

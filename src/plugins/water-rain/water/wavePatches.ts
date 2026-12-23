@@ -10,6 +10,8 @@ const BOIL_REPEAT = 2;
 /** 层号，与 lib/patches.wgsl 一致。 */
 const LAYER = { rings: 0, swell: 1, boil: 2, cover: 3 } as const;
 const RING_LAYERS = 4;
+/** 同 simulate/rings.wgsl 的 RingDrop。 */
+const RING_DROP_BYTES = 16;
 
 export interface PatchTiles {
   readonly rings: number;
@@ -37,6 +39,11 @@ export class WavePatches {
     this.random = random;
   }
 
+  /** 随机数回到开头，波浪也跟着重排，每次加载才一样。 */
+  reset(): void {
+    this.waves = undefined;
+  }
+
   tiles(water: WaterProfile | undefined): PatchTiles {
     return patchTiles(water?.swell.tile ?? DEFAULT_SWELL_TILE);
   }
@@ -57,22 +64,24 @@ export class WavePatches {
     });
     const layer = (index: number): GraphTextureView => patches.view({ mip: 0, layer: index });
     const groups: [number, number, number] = [this.size / 8, this.size / 8, 1];
+    const rings = ringParams(this.rings, this.tiles(water).rings, time, rain);
+    const dropCount = rings.cells ** 2 * rings.layers;
+    const drops = graph.buffer('water.ringDrops', dropCount * RING_DROP_BYTES);
+    graph.compute({
+      name: 'water.rings',
+      shader: { path: 'plugins/water-rain/shaders/simulate/ring_drops.wgsl' },
+      bindings: { rings, drops },
+      dispatch: { groups: [Math.ceil(dropCount / 64), 1, 1] },
+    });
     graph.compute({
       name: 'water.rings',
       shader: { path: 'plugins/water-rain/shaders/simulate/patch_rings.wgsl' },
-      bindings: {
-        output: layer(LAYER.rings),
-        rings: ringParams(this.rings, this.tiles(water).rings, time, rain),
-      },
+      bindings: { output: layer(LAYER.rings), rings, drops },
       dispatch: { groups },
     });
     if (water) {
       const { slope, tile } = water.swell;
-      const waves = packWaves(
-        this.wavesFor(water),
-        time,
-        slope.calm + (slope.storm - slope.calm) * agitation,
-      );
+      const waves = packWaves(this.wavesFor(water), time, slope, agitation);
       graph.compute({
         name: 'water.swell',
         shader: { path: 'plugins/water-rain/shaders/simulate/patch_swell.wgsl' },
@@ -103,13 +112,18 @@ export class WavePatches {
   }
 }
 
+/** 同 simulate/rings.wgsl 的 Rings。 */
+type RingParams = Readonly<
+  Record<'tile' | 'cells' | 'layers' | 'time' | 'rain' | keyof Omit<RainProfile['rings'], 'density'>, number>
+>;
+
 /** 由「每平方米每秒几滴」换算成每层分几格；一格刚好装得下一圈波，只用查相邻的格子。 */
 export function ringParams(
   rings: RainProfile['rings'],
   tile: number,
   time: number,
   rain: number,
-): Record<string, number> {
+): RingParams {
   const reach = rings.speed * rings.lifetime + rings.wavelength;
   const largest = Math.max(1, Math.floor(tile / reach));
   // 水面把图案转个角度又叠了一份，这里只画一半的雨。

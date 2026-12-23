@@ -32,6 +32,8 @@ export const waterProfileSchema = z.strictObject({
   boil: z.strictObject({
     /** 没放 BoilSpot 的地方，随机冒泡的面积比例。 */
     ambient: fraction,
+    /** 雨来之前涨到这么多。 */
+    restless: fraction,
     /** 翻滚的水包有多高，米。 */
     domeHeight: z.number().min(0),
     bubbleRadius: span,
@@ -50,6 +52,8 @@ export const waterProfileSchema = z.strictObject({
     color,
     coverage: fraction,
     contactWidth: z.number().positive(),
+    /** 暴雨时砸出来的碎沫盖住多少。 */
+    rain: fraction,
   }),
   /** 物体推出来的波。 */
   wake: z.strictObject({

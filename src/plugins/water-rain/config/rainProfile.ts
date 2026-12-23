@@ -17,11 +17,25 @@ export const rainProfileSchema = z.strictObject({
     /** 快门时间，秒，决定雨丝拖多长。 */
     shutter: seconds,
     opacity: z.number().min(0).max(1),
+    brightness: z.number().positive(),
     /** 近处逐根画的范围，米。 */
     radius: z.number().positive(),
     /** 远处几层雨幕各在多远，米。 */
     sheets: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]),
   }),
+  /** 暴雨到来时的雨墙。 */
+  wall: z.strictObject({
+    /** 雨强涨过这个值就算墙来了；墙前面还是这么大。 */
+    threshold: z.number().min(0).max(0.99),
+    /** 往哪边扫，度，0 是 +X，90 是 +Z。 */
+    heading: z.number(),
+    /** 沿 heading 从哪里走到哪里，米。 */
+    start: z.number(),
+    end: z.number(),
+    thickness: z.number().positive(),
+  }),
+  /** 雨来之前多少秒水面开始不安分，泥泡变密。 */
+  omen: seconds,
   /** 水面和积水上的雨圈。 */
   rings: z.strictObject({
     /** 每平方米每秒落几滴。 */
@@ -37,6 +51,8 @@ export const rainProfileSchema = z.strictObject({
     metal: z.number().positive(),
     wood: z.number().positive(),
     water: z.number().positive(),
+    /** 同 drips.brightness。 */
+    brightness: z.number().positive(),
   }),
   drips: z.strictObject({
     /** 遮挡物边沿的高差超过多少米才算屋檐。 */
@@ -44,6 +60,11 @@ export const rainProfileSchema = z.strictObject({
     width: z.number().positive(),
     /** 同一处每秒最多滴几滴。 */
     rate: z.number().positive(),
+    /** 水珠比周围亮几倍：它把背后的灯和天光聚到一起。 */
+    brightness: z.number().positive(),
+    /** 水多时沿檐口每隔多远聚成一股，米；一股有多宽。 */
+    clump: z.number().positive(),
+    streamWidth: z.number().positive(),
   }),
   wet: z.strictObject({
     /** 低处的积水。 */

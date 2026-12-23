@@ -82,9 +82,10 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
 
   let bubbleSize = boil.tile / f32(BUBBLE_CELLS);
   let bubblePosition = uv * f32(BUBBLE_CELLS);
-  let bubbleCell = vec2i(floor(bubblePosition));
-  for (var i = 0; i < 9; i++) {
-    let cell = bubbleCell + vec2i(i % 3, i / 3) - 1;
+  // 气泡比格子小得多，只看最近的四格。
+  let bubbleCell = vec2i(round(bubblePosition)) - 1;
+  for (var i = 0; i < 4; i++) {
+    let cell = bubbleCell + vec2i(i & 1, i >> 1);
     let clock = boil.time / BUBBLE_PERIOD + cellRandom(cell, BUBBLE_CELLS, 5u).x;
     let chance = cellRandom(cell, BUBBLE_CELLS, 900u + u32(floor(clock)));
     // 平方让小泡远多于大泡。

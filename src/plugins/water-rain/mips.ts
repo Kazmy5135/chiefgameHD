@@ -11,7 +11,7 @@ export function buildMips(graph: RenderGraph, name: string, texture: GraphTextur
   const { format, layers, mips } = texture.desc;
   const shader = {
     path: 'plugins/water-rain/shaders/simulate/downsample.wgsl',
-    defines: { FORMAT: format, LAYERS: `${layers}u` },
+    defines: { FORMAT: format, LAYERS: layers },
   };
   for (let mip = 1; mip < mips; mip++) {
     const output = texture.view({ mip });

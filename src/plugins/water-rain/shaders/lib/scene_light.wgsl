@@ -1,5 +1,6 @@
 // 任意一点收到的灯光，不限于当前像素：水面反光点、雨丝、水花都要在别处查灯。
 // 需要 define SHADOW_SAMPLES。
+// check: SHADOW_SAMPLES=4
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/lights.wgsl"
 #include "engine/shaders/shadows.wgsl"

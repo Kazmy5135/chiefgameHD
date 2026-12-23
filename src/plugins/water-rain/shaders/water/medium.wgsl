@@ -1,4 +1,5 @@
 // 水面以下：折射看到的东西被泥水吸掉，泥水自己被天光和灯照亮。
+// check: SHADOW_SAMPLES=4
 #include "engine/shaders/math.wgsl"
 #include "engine/shaders/indirect.wgsl"
 #include "plugins/water-rain/shaders/lib/scene_light.wgsl"

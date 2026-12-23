@@ -30,3 +30,21 @@ export const WaterDisturber = defineComponent(
     strength: z.number().min(0).default(1),
   }),
 );
+
+/**
+ * 从孔洞漏进来的光照在水面上的亮斑，把光纹反到周围的墙上，圆心取实体的位置。
+ * 露天的主光自己会反（见 water.bounce），这里补的是孔太小、阴影图分不清的地方，如锅炉肚子。
+ */
+export const SunGleam = defineComponent(
+  'SunGleam',
+  z.strictObject({
+    /** 亮斑多大，米。 */
+    radius: z.number().positive(),
+    /** 反出来的光散得多开：越小越散，米。 */
+    spread: z.number().positive().default(4),
+    /** 最远照到多少米。 */
+    reach: z.number().positive().default(6),
+    /** 反出来的光是主光的几倍，光纹的亮线再高几倍。 */
+    strength: z.number().min(0).default(1),
+  }),
+);

@@ -2,6 +2,7 @@
 // 画水面、画焦散、顶点位移都用这里，三者看到的是同一片水。
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/rain_shelter.wgsl"
+#include "plugins/water-rain/shaders/lib/local_rain.wgsl"
 #include "plugins/water-rain/shaders/lib/patches.wgsl"
 #include "plugins/water-rain/shaders/lib/wet_detail.wgsl"
 
@@ -35,6 +36,8 @@ struct WaterShape {
   foam: f32,
   /** 油膜有多厚实，0–1。 */
   film: f32,
+  /** 这里此刻被雨砸得多厉害，0–1。 */
+  rain: f32,
 }
 
 fn boilAmount(position: vec2f) -> f32 {
@@ -70,7 +73,9 @@ fn sampleWater(position: vec2f, footprint: Footprint) -> WaterShape {
   let film = filmAmount(position, boil);
   let calm = mix(1.0, waterSurface.filmDamping, film);
   // 檐下淋不到雨，水面是静的，灯的倒影就清楚。
-  let exposure = rainExposure(vec3f(position.x, 0.02, position.y));
+  let place = vec3f(position.x, 0.02, position.y);
+  let open = rainExposure(place);
+  let exposure = open * localRainShare(place);
 
   // 两份叠加，各乘 1/√2，总坡度不变。
   var ripples = sampleRipples(LAYER_SWELL, position, waterSurface.swellTile, footprint, 0.7071 * mix(1.0, calm, 0.4));
@@ -82,7 +87,7 @@ fn sampleWater(position: vec2f, footprint: Footprint) -> WaterShape {
   ripples = addRipples(ripples, sampleRipples(LAYER_BOIL, position, waterSurface.boilTile, footprint, boil));
   ripples = addRipples(ripples, sampleWake(position));
   let cover = samplePatch(LAYER_COVER, position, waterSurface.boilTile, footprint);
-  return WaterShape(ripples, boil, cover.r * boil, cover.g * boil, film);
+  return WaterShape(ripples, boil, cover.r * boil, cover.g * boil, film, open * localRain(place));
 }
 
 /** 只要高度：顶点位移用。spacing 是顶点间距，比它细的波自动抹平，网格不会闪。 */

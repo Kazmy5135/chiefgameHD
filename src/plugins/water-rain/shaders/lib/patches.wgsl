@@ -1,6 +1,7 @@
 // 可平铺的波纹图案，每帧由 simulate/patch_*.wgsl 重画，各级 mip 是平均值。
 // 前三层存（高度，坡度 x，坡度 z，坡度平方）。远处看不清单个波纹时，
 // 「坡度平方的平均 - 平均坡度的平方」就是被抹掉的起伏，用来加粗糙度，所以远近亮度一致。
+#include "engine/shaders/frame.wgsl"
 
 const LAYER_RINGS = 0;
 const LAYER_SWELL = 1;

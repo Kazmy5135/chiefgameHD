@@ -1,4 +1,6 @@
 // 往受力图上盖一个方块，给会推水的东西和滴水共用。
+#include "plugins/water-rain/shaders/simulate/wake.wgsl"
+
 struct WakeQuad {
   @builtin(position) position: vec4f,
   /** 离中心多远，以半径为 1。 */

@@ -1,4 +1,5 @@
 // 屏幕空间反射：低中档用，不用多画一遍场景。画面外的东西反射不到，用天空顶上。
+// check: SHADOW_SAMPLES=4
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/sky.wgsl"
 #include "plugins/water-rain/shaders/water/medium.wgsl"

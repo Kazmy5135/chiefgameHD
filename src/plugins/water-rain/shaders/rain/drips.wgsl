@@ -1,4 +1,5 @@
 // 檐口滴下来的水：水多时是一根根扯长的水线，水少时是单颗的水珠。
+// check: SHADOW_SAMPLES=1
 #include "plugins/water-rain/shaders/lib/billboard.wgsl"
 #include "plugins/water-rain/shaders/lib/drips.wgsl"
 #include "plugins/water-rain/shaders/lib/scatter_light.wgsl"
@@ -23,7 +24,7 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   let corner = quadCorner(vertex);
   let position = axialBillboard(drop.position, vec3f(0.0, 1.0, 0.0), drawn, halfLength, corner);
   let light = scatteredLight(drop.position, normalize(drop.position - frame.cameraPosition));
-  return Strand(frame.viewProjection * vec4f(position, 1.0), corner, light * dripLook.color, width / drawn);
+  return Strand(frame.viewProjection * vec4f(position, 1.0), corner, light * dripLook.color * dripLook.brightness, width / drawn);
 }
 
 @fragment

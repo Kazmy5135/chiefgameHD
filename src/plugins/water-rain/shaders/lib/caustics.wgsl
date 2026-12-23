@@ -1,5 +1,6 @@
 // 水面波纹把光聚成的光纹，可平铺。平均值恒为 1：只是把光挪地方，不多也不少。
 // r 是近处聚焦的，g 是远处聚焦的；越远的 mip 越糊，对应光源有大小、光纹散开。
+#include "engine/shaders/frame.wgsl"
 
 @group(1) @binding(184) var waterCaustics: texture_2d<f32>;
 

@@ -41,15 +41,26 @@ export function buildWaves(swell: WaterProfile['swell'], random: Random): Wave[]
   return waves;
 }
 
+/** 最短的波比最长的波静得快这么多倍。 */
+const SHORT_WAVE_DECAY = 3;
+
 /**
- * 打包给着色器：每列波 [x 圈数, z 圈数, 此刻的相位, 振幅]。
- * 各列波分到相同的坡度，合起来的均方根坡度等于 slope。相位在这里取模，时间再久精度也不掉。
+ * 打包给着色器：每列波 [x 圈数, z 圈数, 此刻的相位, 振幅]。waves 由长到短排。
+ * 各列波分到相同的坡度，合起来的均方根坡度在 agitation 为 0 时等于 calm，为 1 时等于 storm；
+ * 停雨后短波先静，长波最后静，所以倒影先是不碎了，再慢慢不晃。相位在这里取模，时间再久精度也不掉。
  */
-export function packWaves(waves: readonly Wave[], time: number, slope: number): Float32Array {
+export function packWaves(
+  waves: readonly Wave[],
+  time: number,
+  { calm, storm }: WaterProfile['swell']['slope'],
+  agitation: number,
+): Float32Array {
   const packed = new Float32Array(waves.length * 4);
-  const share = slope * Math.sqrt(2 / waves.length);
   waves.forEach(({ cyclesX, cyclesZ, wavenumber, frequency, phase }, i) => {
-    packed.set([cyclesX, cyclesZ, (phase - frequency * time) % TAU, share / wavenumber], i * 4);
+    const shortness = i / (waves.length - 1);
+    const slope = calm + (storm - calm) * agitation ** (1 + (SHORT_WAVE_DECAY - 1) * shortness);
+    const amplitude = (slope * Math.sqrt(2 / waves.length)) / wavenumber;
+    packed.set([cyclesX, cyclesZ, (phase - frequency * time) % TAU, amplitude], i * 4);
   });
   return packed;
 }

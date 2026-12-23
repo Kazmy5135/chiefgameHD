@@ -1,7 +1,10 @@
 // 水面。从上到下：浮沫和气泡 → 油膜 → 水面反射 → 折射看进浑水。
+// check: SHADOW_SAMPLES=4 PLANAR=true REFLECTION_TAPS=5
+// check: SHADOW_SAMPLES=1 PLANAR=false REFLECTION_TAPS=1
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/brdf.wgsl"
 #include "engine/shaders/sampling.wgsl"
+#include "plugins/water-rain/shaders/lib/random.wgsl"
 #include "plugins/water-rain/shaders/lib/water_surface.wgsl"
 #include "plugins/water-rain/shaders/water/fresnel.wgsl"
 #include "plugins/water-rain/shaders/water/medium.wgsl"
@@ -72,6 +75,21 @@ fn filmTint(cosine: f32, film: f32, position: vec2f) -> vec3f {
   return mix(vec3f(1.0), interference, look.iridescence * film);
 }
 
+/** 暴雨砸出来的碎沫：细小、转瞬即逝。两张错开的花纹轮流淡入淡出，每次换个地方出现。 */
+fn rainFroth(position: vec2f, footprint: Footprint) -> f32 {
+  const life = 0.28;
+  const tile = 1.9;
+  var froth = 0.0;
+  for (var i = 0u; i < 2u; i++) {
+    let clock = frame.time / life + f32(i) * 0.5;
+    let place = position / tile + random2(u32(floor(clock)), 31u + i);
+    let grain = textureSampleGrad(wetDetail, anisotropicRepeat, place, footprint.dx / tile, footprint.dy / tile);
+    let fade = 1.0 - abs(fract(clock) * 2.0 - 1.0);
+    froth += smoothstep(0.42, 0.75, grain.b * 0.7 + grain.r * 0.3) * fade;
+  }
+  return froth * look.rainFroth;
+}
+
 /** 浮沫盖住多少：零散漂着的、冒泡处推出来的、贴着东西的。 */
 fn foamCoverage(position: vec2f, footprint: Footprint, shape: WaterShape, thickness: f32) -> f32 {
   let drift = vec2f(-0.011, 0.017) * frame.time;
@@ -85,7 +103,8 @@ fn foamCoverage(position: vec2f, footprint: Footprint, shape: WaterShape, thickn
   let grain = textureSampleGrad(
     wetDetail, anisotropicRepeat, (position + drift) / 0.62, footprint.dx / 0.62, footprint.dy / 0.62).b;
   let amount = clamp(max(max(floating * 0.75, contact * 0.8), churned), 0.0, 1.0);
-  return amount * smoothstep(0.62 - 0.5 * amount, 0.9 - 0.5 * amount, grain + 0.12);
+  let settled = amount * smoothstep(0.62 - 0.5 * amount, 0.9 - 0.5 * amount, grain + 0.12);
+  return max(settled, rainFroth(position, footprint) * shape.rain * shape.rain);
 }
 
 /** 倒影在相机移动时的走法和水面本身不同：它像是藏在水下同样深的地方。取看得更重的那个。 */

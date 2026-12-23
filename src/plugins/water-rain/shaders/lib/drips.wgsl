@@ -12,7 +12,11 @@ struct DripLook {
   width: f32,
   shutter: f32,
   color: vec3f,
+  brightness: f32,
   splashHeight: f32,
+  /** 沿檐口每隔多远聚成一股，米。 */
+  clump: f32,
+  streamWidth: f32,
 }
 
 @group(1) @binding(20) var<storage, read> dripSites: array<DripSite>;
@@ -24,6 +28,15 @@ const GRAVITY = 9.81;
 /** 水珠在檐口挂着长大的时间，秒。 */
 const HANG_TIME = 0.14;
 const SPLASH_TIME = 0.24;
+
+/** 檐口的水不是均匀往下淌的：波谷和铆钉之间聚成一股一股。返回这一处分到的水，0–1。 */
+fn streamFlow(site: DripSite) -> f32 {
+  let along = vec2i(round(site.edge.xz / dripLook.clump));
+  let clump = random2(bitcast<u32>(along.x), bitcast<u32>(along.y)).x;
+  let offset = site.edge.xz / dripLook.clump - vec2f(along);
+  let share = (1.0 - smoothstep(0.15, 0.5, length(offset))) * smoothstep(0.25, 0.7, clump);
+  return dripLook.runoff * site.supply * share;
+}
 
 struct Drop {
   position: vec3f,
@@ -50,7 +63,9 @@ fn dropAt(instance: u32) -> Drop {
   var drop: Drop;
   // 每滴挂的位置差一点，不会排成笔直的一条线。
   let spread = (chance.y - 0.5) * 0.09;
-  let along = vec2f(-site.outward.y, site.outward.x) * spread + site.outward * 0.02;
+  // 越落越散，落点不排成一条线。
+  let scatter = falling / max(fallTime, 1e-3) * (chance.zw - 0.5) * vec2f(0.3, 0.22);
+  let along = vec2f(-site.outward.y, site.outward.x) * (spread + scatter.x) + site.outward * (0.02 + scatter.y);
   drop.position = vec3f(site.edge.x + along.x, site.edge.y - 0.5 * GRAVITY * falling * falling, site.edge.z + along.y);
   drop.speed = GRAVITY * falling;
   drop.flow = flow;

@@ -1,24 +1,11 @@
-// 雨点砸出的圈。平面分格，每格每隔一段时间落一滴，圈的位置和时刻由哈希决定，
-// 所以是时间的纯函数，跳到任意时刻都对。多层错开叠加就密到像煮开。
+// 雨点砸出的圈。平面分格，每格每隔一段时间落一滴；多层错开叠加就密到像煮开。
 #include "plugins/water-rain/shaders/simulate/patch_output.wgsl"
+#include "plugins/water-rain/shaders/simulate/rings.wgsl"
 #include "plugins/water-rain/shaders/lib/random.wgsl"
 
 const TAU = 6.2831853;
 
-struct Rings {
-  tile: f32,
-  /** 每边分几格。 */
-  cells: i32,
-  layers: u32,
-  time: f32,
-  /** 落雨的格子比例。 */
-  rain: f32,
-  speed: f32,
-  lifetime: f32,
-  amplitude: f32,
-  wavelength: f32,
-}
-@group(1) @binding(1) var<uniform> rings: Rings;
+@group(1) @binding(2) var<storage, read> drops: array<RingDrop>;
 
 fn ring(offset: vec2f, age: f32) -> Wavelet {
   let radius = length(offset);
@@ -48,16 +35,12 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
       let center = vec2i(floor(local));
       for (var i = 0; i < 9; i++) {
         let cell = center + vec2i(i % 3, i / 3) - 1;
-        let timing = cellRandom(cell, rings.cells, layer * 7u + 1u);
-        let clock = rings.time / rings.lifetime + timing.x;
-        let drop = cellRandom(cell, rings.cells, hash2u(vec2u(u32(floor(clock)), layer)).x);
-        if (drop.z >= rings.rain) {
-          continue;
+        let wrapped = (cell + rings.cells) % rings.cells;
+        let drop = drops[u32(wrapped.x + rings.cells * (wrapped.y + rings.cells * i32(layer)))];
+        if (drop.size > 0.0) {
+          let wavelet = ring((local - vec2f(cell) - drop.place) * cellSize, drop.age);
+          sum = addWavelet(sum, Wavelet(wavelet.height * drop.size, wavelet.slope * drop.size));
         }
-        let offset = (local - vec2f(cell) - drop.xy) * cellSize;
-        let wavelet = ring(offset, fract(clock) * rings.lifetime);
-        let size = 0.5 + drop.w;
-        sum = addWavelet(sum, Wavelet(wavelet.height * size, wavelet.slope * size));
       }
     }
   }

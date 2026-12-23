@@ -27,16 +27,26 @@ describe('水面起伏', () => {
     }
   });
 
-  it('打包后的均方根坡度等于要求的值，与时间无关', () => {
+  const slopes = (time: number, agitation: number): number[] => {
+    const packed = packWaves(waves, time, swell.slope, agitation);
+    return waves.map(({ wavenumber }, i) => packed[i * 4 + 3] * wavenumber);
+  };
+  const rootMeanSquare = (values: readonly number[]): number =>
+    Math.sqrt(values.reduce((sum, slope) => sum + slope ** 2 / 2, 0));
+
+  it('全静和最乱时，均方根坡度等于配置的两头，与时间无关', () => {
     for (const time of [0, 12.5, 100000]) {
-      const packed = packWaves(waves, time, 0.05);
-      const variance = waves.reduce(
-        (sum, { wavenumber }, i) => sum + (packed[i * 4 + 3] * wavenumber) ** 2 / 2,
-        0,
-      );
-      expect(Math.sqrt(variance)).toBeCloseTo(0.05, 5);
+      expect(rootMeanSquare(slopes(time, 0))).toBeCloseTo(swell.slope.calm, 5);
+      expect(rootMeanSquare(slopes(time, 1))).toBeCloseTo(swell.slope.storm, 5);
+      const packed = packWaves(waves, time, swell.slope, 1);
       for (let i = 0; i < waves.length; i++) expect(Math.abs(packed[i * 4 + 2])).toBeLessThan(2 * Math.PI);
     }
+  });
+
+  it('慢慢静下来时短波比长波先静', () => {
+    const settling = slopes(0, 0.4);
+    expect(settling.at(-1)).toBeLessThan(settling[0] * 0.8);
+    expect(rootMeanSquare(settling)).toBeGreaterThan(rootMeanSquare(slopes(0, 0.1)));
   });
 
   it('波长范围太窄时直接报错', () => {

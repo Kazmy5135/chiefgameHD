@@ -38,6 +38,8 @@ export type StageCallback = (graph: RenderGraph, frame: FrameContext) => void;
 export interface RenderFeature {
   readonly name: string;
   readonly stages: Partial<Record<RenderStage, StageCallback>>;
+  /** 重新加载场景时调用：自己持有的跨帧状态（粒子池、探针）回到初始。graph.history 由引擎清，不用管。 */
+  reset?(): void;
 }
 
 /** 当前帧的上下文，每帧新建。 */

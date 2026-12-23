@@ -1,0 +1,28 @@
+// 只写深度。不透明材质只需要位置；镂空材质要跑材质算透明度。
+// check: SURFACE_MODEL=engine/render/materials/shaders/standard.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=true
+// check: SURFACE_MODEL=engine/render/materials/shaders/standard.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=false
+#include "engine/render/shaders/mesh_vertex.wgsl"
+
+#if ALPHA_MASK
+#include SURFACE_MODEL
+
+@vertex
+fn vertexMain(vertex: MeshAttributes) -> MeshVarying {
+  return transformMesh(vertex);
+}
+
+@fragment
+fn fragmentMain(in: MeshVarying, @builtin(front_facing) isFront: bool) {
+  if (evaluateSurface(surfaceInput(in, isFront)).opacity < 0.5) {
+    discard;
+  }
+}
+#else
+@vertex
+fn vertexMain(
+  @builtin(instance_index) instanceIndex: u32,
+  @location(0) position: vec3f,
+) -> @builtin(position) vec4f {
+  return frame.viewProjection * instances[visibleInstances[instanceIndex]].world * vec4f(position, 1.0);
+}
+#endif

@@ -14,6 +14,10 @@ export interface WaterRainQuality {
   readonly meshSegments: number;
   /** 平面反射相对渲染分辨率的比例；0 表示改用屏幕空间反射。 */
   readonly planarScale: number;
+  /** 暴雨里倒影全碎了，用不着那么清楚。 */
+  readonly stormPlanarScale: number;
+  /** 墙上的光纹每几个像素算一次。 */
+  readonly bounceStep: 1 | 2;
   /** 沿视线方向取几个倒影样本，越多拉长得越平滑。 */
   readonly reflectionTaps: number;
   readonly shelterSize: number;
@@ -37,6 +41,8 @@ export const WATER_RAIN_QUALITY: PerTier<WaterRainQuality> = {
     meshRings: 96,
     meshSegments: 192,
     planarScale: 0,
+    stormPlanarScale: 0,
+    bounceStep: 2,
     reflectionTaps: 1,
     shelterSize: 1024,
     shelterInterval: 20,
@@ -54,6 +60,8 @@ export const WATER_RAIN_QUALITY: PerTier<WaterRainQuality> = {
     meshRings: 128,
     meshSegments: 256,
     planarScale: 0,
+    stormPlanarScale: 0,
+    bounceStep: 2,
     reflectionTaps: 3,
     shelterSize: 1024,
     shelterInterval: 12,
@@ -70,13 +78,15 @@ export const WATER_RAIN_QUALITY: PerTier<WaterRainQuality> = {
     wakeCell: 0.05,
     meshRings: 160,
     meshSegments: 320,
-    planarScale: 0.5,
+    planarScale: 0.36,
+    stormPlanarScale: 0.25,
+    bounceStep: 2,
     reflectionTaps: 5,
     shelterSize: 2048,
     shelterInterval: 8,
     shadowSamples: 4,
     streaks: 12000,
-    splashes: 3000,
+    splashes: 5000,
     dripSites: 4096,
   },
   capture: {
@@ -88,12 +98,14 @@ export const WATER_RAIN_QUALITY: PerTier<WaterRainQuality> = {
     meshRings: 256,
     meshSegments: 512,
     planarScale: 1,
+    stormPlanarScale: 1,
+    bounceStep: 1,
     reflectionTaps: 9,
     shelterSize: 4096,
     shelterInterval: 1,
     shadowSamples: 16,
     streaks: 24000,
-    splashes: 6000,
+    splashes: 8000,
     dripSites: 8192,
   },
 };

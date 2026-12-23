@@ -14,6 +14,7 @@
 | `WaterBody` | 有它才画水面，一个场景一个。水面永远是 y = 0 |
 | `BoilSpot` | 这一片在翻滚冒泡。`radius` 米，`strength` 0–1。离相机最近的 16 个有效 |
 | `WaterDisturber` | 会推开水的东西，挂在贴近水面的骨骼实体上（蟹腿尖、脚、触腕尖）。`radius` 粗细，`reach` 原点高出水面多少米以内算碰到水。最近的 32 个有效 |
+| `SunGleam` | 从小孔漏进来的光在水面上的亮斑，把光纹反到周围墙上（锅炉肚子）。最近的 8 个有效 |
 
 屋檐不用标：挡雨深度图里「这边挡着、旁边空了、屋面往这边倾」的地方自动滴水，会动的蟹壳和假棚子也一样。
 
@@ -28,13 +29,13 @@
 | 阶段 | pass | 预算（毫秒） |
 | :-- | :-- | --: |
 | `simulate` | 波纹图案 `water.rings` `swell` `boil`，推水 `water.wake`，光纹 `water.caustics` | 0.2 |
-| `shadows` | `rain.shelter` 挡雨深度图，隔几帧重画；`rain.collectDrips` 找滴水点 | 0.1 |
+| `shadows` | `rain.shelter` 挡雨深度图，隔几帧重画；`rain.collectDrips` 找滴水点（数、排、写三步，次序固定，截图才能重现） | 0.1 |
 | `water` | `water.bounce` 光纹反到檐底和墙上，`water.mirror` 倒影，`water.surface` 水面 | 0.8 |
-| `transparent` | `rain.drips` `rain.streaks` `rain.splashes` | 0.4 |
+| `transparent` | `rain.streams` 水帘，`rain.drips` 水珠，`rain.streaks` 雨丝和雨幕，`rain.splashes` 水花 | 0.4 |
 
 `surface` 阶段空着：积水上的涟漪直接在湿润钩子里改法线，省一次复制 GBuffer。
 
-写进 `graph.shared` 的有 `rainShelter`、`rainShelterView`，以及只给本插件用的 `waterSurface`（180）、`waterPatches`（181）、`wakeMap`（182）、`wetDetail`（183）、`waterCaustics`（184）、`wetSurface`（185）、`shelterFrame`（186），括号里是组 1 的绑定号。
+写进 `graph.shared` 的有 `rainShelter`、`rainShelterView`，以及只给本插件用的 `waterSurface`（180）、`waterPatches`（181）、`wakeMap`（182）、`wetDetail`（183）、`waterCaustics`（184）、`wetSurface`（185）、`shelterFrame`（186）、`rainFront`（187），括号里是组 1 的绑定号。
 
 ## 几个关键做法
 
@@ -44,6 +45,11 @@
 - **反光**：照到点 X 的水面反光，等于灯直接照到 X 的倒影 X′ 的光，所以拿 X′ 查灯，再乘光纹、菲涅尔和水面那一点的阴影。
 - **湿润随时间变**：`state/rainResponse.ts` 把一整轮天气积分成表，得到积水、檐口流量、水面骚动、水渍各自的涨落，仍是时间的纯函数。
 - **干湿交界**：每一点有个「高低」，湿润程度降到它以下就干。低处先湿后干，交界处留水渍。多孔的变暗，金属只多一层水膜和水珠。
+
+- **停雨后静下来**：短波比长波静得快（`waveSpectrum.ts`），所以倒影先是不碎了，再慢慢不晃，第 16 秒像镜子。
+- **雨墙**：暴雨那两三秒不是全场一起变大，是一堵墙从桥扫到闸门（`state/rainFront.ts`）。着色器里要雨强就用 `lib/local_rain.wgsl` 的 `localRain(position)`，别直接用 `frame.rain`。
+- **檐口**：水多时每一股是一整片，花纹按「离开檐口的时刻」取，自然上密下疏；水少了断口从下往上爬，变珠串，再变单颗。
+- **墙上的光纹**：高档隔一个像素算一次，存的是除掉底色的亮度，放大时再乘回去，铜锈不会糊。
 
 ## 加新东西
 

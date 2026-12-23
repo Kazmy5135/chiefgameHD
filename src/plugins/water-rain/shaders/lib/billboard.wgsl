@@ -15,6 +15,11 @@ fn cameraUp() -> vec3f {
   return vec3f(frame.view[0].y, frame.view[1].y, frame.view[2].y);
 }
 
+/** 相机朝向。 */
+fn cameraForward() -> vec3f {
+  return -vec3f(frame.view[0].z, frame.view[1].z, frame.view[2].z);
+}
+
 /** 沿 axis 拉长、绕着它转向相机的方片。 */
 fn axialBillboard(center: vec3f, axis: vec3f, halfWidth: f32, halfLength: f32, corner: vec2f) -> vec3f {
   let side = normalize(cross(axis, frame.cameraPosition - center) + vec3f(1e-6, 0.0, 0.0));

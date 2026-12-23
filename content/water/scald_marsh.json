@@ -8,14 +8,15 @@
     "tile": 9.6,
     "wavelength": [0.22, 3.2],
     "slope": {
-      "calm": 0.022,
+      "calm": 0.012,
       "storm": 0.075
     },
     "heading": 25,
     "spread": 75
   },
   "boil": {
-    "ambient": 0.06,
+    "ambient": 0.05,
+    "restless": 0.3,
     "domeHeight": 0.045,
     "bubbleRadius": [0.012, 0.05]
   },
@@ -27,15 +28,16 @@
   },
   "foam": {
     "color": "#8f8264",
-    "coverage": 0.16,
-    "contactWidth": 0.07
+    "coverage": 0.08,
+    "contactWidth": 0.07,
+    "rain": 0.8
   },
   "wake": {
     "speed": 1.3,
     "damping": 0.55
   },
   "caustics": {
-    "focus": [0.5, 3.2],
+    "focus": [0.9, 6],
     "gain": 4
   }
 }

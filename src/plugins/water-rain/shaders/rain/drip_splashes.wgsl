@@ -1,4 +1,5 @@
 // 檐口滴水落地溅起的水花。
+// check: SHADOW_SAMPLES=1
 #include "plugins/water-rain/shaders/lib/drips.wgsl"
 #include "plugins/water-rain/shaders/rain/splash_sprite.wgsl"
 
@@ -9,6 +10,10 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
     return hiddenSplash();
   }
   let kind = select(SPLASH_WOOD, SPLASH_WATER, drop.position.y < 0.02);
-  let height = dripLook.splashHeight * (0.7 + 0.6 * drop.flow);
-  return splashVertex(vertex, drop.position, height, drop.sinceLanding / SPLASH_TIME, kind, drop.seed);
+  let size = random2(drop.seed, 9u).x;
+  let height = dripLook.splashHeight * (0.25 + 0.75 * size * size) * (0.6 + 0.6 * drop.flow);
+  if (height < pixelWidth(drop.position) * 2.0) {
+    return hiddenSplash();
+  }
+  return splashVertex(vertex, drop.position, height, drop.sinceLanding / SPLASH_TIME, kind, drop.seed, dripLook.brightness);
 }

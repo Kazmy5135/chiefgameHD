@@ -7,6 +7,8 @@ struct WaterLook {
   contactWidth: f32,
   foamColor: vec3f,
   foamCoverage: f32,
+  /** 暴雨时碎沫盖住多少。 */
+  rainFroth: f32,
   /** 油膜厚度范围，纳米。 */
   filmThickness: vec2f,
   iridescence: f32,

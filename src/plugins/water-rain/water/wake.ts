@@ -20,6 +20,10 @@ export class Wake {
     this.cell = quality.wakeCell;
   }
 
+  reset(): void {
+    this.previousWindow = undefined;
+  }
+
   /** 这一帧窗口的位置，画水面时要用。 */
   uniforms(): { readonly wakeOrigin: readonly number[]; readonly wakeExtent: number } {
     const [x, z] = this.previousWindow?.origin ?? [0, 0];

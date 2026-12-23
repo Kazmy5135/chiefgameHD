@@ -2,12 +2,19 @@
 // 平的水面是镜子：照到点 X 的反射光，等于灯直接照到 X 的水中倒影 X' 的光。
 // 所以拿 X' 去查灯，光锥、衰减都现成；光路与水面的交点 W 用来查光纹和阴影，
 // W 上面有木板时灯照不到水，阴影自然把它挡掉。
+// 输出除掉底色的亮度，a 是观察深度；由 bounce_apply.wgsl 加进画面。
+// check: SHADOW_SAMPLES=4 BOUNCE_STEP=2
 #include "engine/shaders/fullscreen.wgsl"
 #include "engine/shaders/gbuffer.wgsl"
 #include "engine/shaders/shading.wgsl"
 #include "plugins/water-rain/shaders/lib/caustics.wgsl"
 #include "plugins/water-rain/shaders/lib/scene_light.wgsl"
+#include "plugins/water-rain/shaders/lib/wet_detail.wgsl"
+#include "plugins/water-rain/shaders/water/bounce_scale.wgsl"
 #include "plugins/water-rain/shaders/water/fresnel.wgsl"
+
+/** 最多 8 个亮斑，每个占两项。 */
+const GLEAM_ITEMS = 16;
 
 struct Bounce {
   /** 近焦、远焦、图案边长。 */
@@ -16,6 +23,9 @@ struct Bounce {
   refractiveIndex: f32,
   /** 离水面再高就不算了，米。 */
   reach: f32,
+  gleamCount: u32,
+  /** 各亮斑的 [x, z, 半径, 强度]、[散开, 最远, 0, 0]。 */
+  gleams: array<vec4f, GLEAM_ITEMS>,
 }
 @group(1) @binding(0) var<uniform> bounce: Bounce;
 
@@ -41,21 +51,51 @@ fn bouncePath(position: vec3f, toLight: vec3f) -> BouncePath {
   return BouncePath(direction, hit, reflectance * bounce.gain * pattern);
 }
 
+/** 旧铜皮的氧化层和水垢会把光散开。纯金属只在镜面方向亮，墙上就看不到光纹。 */
+const TARNISH = 0.45;
+
 fn reflectPath(point: ShadingPoint, path: BouncePath, irradiance: vec3f) -> vec3f {
-  let light = LightSample(path.direction, dot(point.normal, path.direction), path.direction, 0.05);
-  return respond(point, light) * irradiance * path.strength;
+  let cosine = dot(point.normal, path.direction);
+  let light = LightSample(path.direction, cosine, path.direction, 0.05);
+  let scattered = point.albedo * point.metallic * TARNISH * saturate(cosine) / PI;
+  return (respond(point, light) + scattered) * irradiance * path.strength;
+}
+
+/** 孔里漏下的光照出的亮斑：像水底下有一盏灯，隔着波纹往上照。 */
+fn gleamLight(point: ShadingPoint, index: u32) -> vec3f {
+  let place = bounce.gleams[index * 2u];
+  let extent = bounce.gleams[index * 2u + 1u];
+  let sun = arrivingSun();
+  let source = vec3f(place.x, 0.0, place.y) + mirrored(sun.direction) * extent.x;
+  let toSource = source - point.position;
+  let total = length(toSource);
+  let direction = toSource / total;
+  let travel = point.position.y / max(-direction.y, 1e-3);
+  if (travel > extent.y || dot(point.normal, direction) <= 0.0) {
+    return vec3f(0.0);
+  }
+  let hit = point.position + direction * travel;
+  // 几束光各照一块，所以亮斑里有浓有淡。
+  let patches = textureSampleLevel(wetDetail, linearRepeat, hit.xz / 9.0, 2.0).a;
+  let spot = (1.0 - smoothstep(0.5, 1.0, distance(hit.xz, place.xy) / place.z)) * mix(0.08, 1.0, smoothstep(0.35, 0.7, patches));
+  let widening = (total - travel) / total;
+  let fade = widening * widening * (1.0 - smoothstep(0.6, 1.0, travel / extent.y));
+  // 孔很小，近乎点光源，光纹不会随距离糊掉；线与线之间压暗，墙上才是一张网而不是一片亮。
+  let web = causticAt(bounce.focus, hit.xz, min(travel, bounce.focus.y), 0.0);
+  let pattern = web * web / (web + 1.0);
+  return reflectPath(point, BouncePath(direction, hit, place.w * spot * fade * pattern), sun.irradiance);
 }
 
 @fragment
 fn fragmentMain(in: FullscreenVertex) -> @location(0) vec4f {
-  let pixel = vec2u(in.position.xy);
+  let pixel = bouncePixel(vec2u(in.position.xy));
   if (textureLoad(gDepth, pixel, 0) == 0.0) {
     discard;
   }
   let point = loadShadingPoint(pixel);
   // 太高、在水下、朝上背对水面的都照不到。
   if (point.position.y < 0.01 || point.position.y > bounce.reach || point.normal.y > 0.7) {
-    discard;
+    return vec4f(0.0, 0.0, 0.0, point.viewDepth);
   }
   let below = mirrored(point.position);
   let noise = interleavedGradientNoise(point.pixel, frame.frameIndex);
@@ -65,6 +105,10 @@ fn fragmentMain(in: FullscreenVertex) -> @location(0) vec4f {
   if (dot(point.normal, mirrored(sun.direction)) > 0.0) {
     let path = bouncePath(point.position, sun.direction);
     color += reflectPath(point, path, sun.irradiance * sunShadowAt(path.hit, noise));
+  }
+
+  for (var i = 0u; i < bounce.gleamCount; i++) {
+    color += gleamLight(point, i);
   }
 
   let cluster = clusterIndex(point.uv, point.viewDepth) * 2u;
@@ -83,5 +127,5 @@ fn fragmentMain(in: FullscreenVertex) -> @location(0) vec4f {
     }
   }
   let fade = 1.0 - smoothstep(bounce.reach * 0.6, bounce.reach, point.position.y);
-  return vec4f(color * fade, 0.0);
+  return vec4f(color * fade / bounceTint(point.albedo), point.viewDepth);
 }

@@ -27,6 +27,12 @@ export class ShelterMap {
     });
   }
 
+  /** 场景换了，深度图要重画。 */
+  reset(): void {
+    this.camera = undefined;
+    this.framesSinceDraw = 0;
+  }
+
   register(graph: RenderGraph, frame: FrameContext, drips: DripField): void {
     const shelter = graph.external('rain.shelter', this.texture);
     const camera = this.cameraFor(frame);
@@ -42,7 +48,7 @@ export class ShelterMap {
       inverseMatrix: mat4.inverse(this.matrix),
       texelSize: SHELTER_EXTENT / this.texture.width,
     };
-    if (isStale) drips.collect(graph, this.texture.width);
+    if (isStale) drips.collect(graph);
   }
 
   /** 和上次的差得不多就沿用上次的，免得风一动就重画。 */

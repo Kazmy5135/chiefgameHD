@@ -1,13 +1,22 @@
 {
-  "fallSpeed": 9,
+  "fallSpeed": 11,
   "streaks": {
     "color": "#8b9088",
-    "width": 0.0022,
-    "shutter": 0.022,
-    "opacity": 0.42,
+    "width": 0.003,
+    "shutter": 0.032,
+    "opacity": 0.6,
     "radius": 9,
-    "sheets": [11, 24, 52]
+    "sheets": [11, 24, 52],
+    "brightness": 4
   },
+  "wall": {
+    "threshold": 0.3,
+    "heading": 90,
+    "start": -75,
+    "end": 35,
+    "thickness": 14
+  },
+  "omen": 13,
   "rings": {
     "density": 170,
     "speed": 0.27,
@@ -16,20 +25,24 @@
     "wavelength": 0.034
   },
   "splashes": {
-    "radius": 22,
-    "metal": 0.075,
-    "wood": 0.06,
-    "water": 0.13
+    "radius": 18,
+    "metal": 0.1,
+    "wood": 0.12,
+    "water": 0.16,
+    "brightness": 4.5
   },
   "drips": {
     "minimumDrop": 0.8,
     "width": 0.008,
-    "rate": 2.6
+    "rate": 2.6,
+    "brightness": 3,
+    "clump": 0.55,
+    "streamWidth": 0.09
   },
   "wet": {
     "puddles": {
-      "rise": 6,
-      "fall": 22
+      "rise": 5,
+      "fall": 9
     },
     "runoff": {
       "rise": 2.2,
@@ -37,7 +50,7 @@
     },
     "agitation": {
       "rise": 1.2,
-      "fall": 5
+      "fall": 6
     },
     "stains": {
       "rise": 4,

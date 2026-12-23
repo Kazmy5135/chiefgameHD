@@ -1,10 +1,12 @@
 import { WorldMatrix, type ContentLibrary, type Entity, type World } from '#engine';
-import { BoilSpot, WaterBody, WaterDisturber } from '../components.ts';
+import { BoilSpot, SunGleam, WaterBody, WaterDisturber } from '../components.ts';
 import { waterProfileSchema, type WaterProfile } from '../config/waterProfile.ts';
 
 /** 与 lib/water_surface.wgsl 的 MAX_BOIL_SPOTS、simulate/wake_bodies.wgsl 的数组长度一致。 */
 export const MAX_BOIL_SPOTS = 16;
 export const MAX_BODIES = 32;
+/** 与 water/bounce.wgsl 的 GLEAM_ITEMS 一致。 */
+const MAX_GLEAMS = 8;
 /** 推力相对物体速度的比例，1/秒。 */
 const PUSH = 14;
 const PLUNGE = 8;
@@ -26,6 +28,11 @@ export class WaterScene {
     this.content = content;
   }
 
+  /** 换场景后没有「上一帧在哪」。 */
+  reset(): void {
+    this.lastPositions.clear();
+  }
+
   /** 场景里没有 WaterBody 就没有水面。 */
   get profile(): WaterProfile | undefined {
     const bodies = [...this.world.query(WaterBody)];
@@ -41,6 +48,15 @@ export class WaterScene {
       return [x, z, radius, strength];
     });
     return nearest(spots, eye, MAX_BOIL_SPOTS);
+  }
+
+  /** 离相机最近的亮斑，每个占两项：[x, z, 半径, 强度]、[散开, 最远, 0, 0]。 */
+  gleams(eye: ArrayLike<number>): number[][] {
+    const gleams = [...this.world.query(SunGleam)].map(([entity, { radius, strength, spread, reach }]) => {
+      const [x, , z] = this.positionOf(entity);
+      return [x, z, radius, strength, spread, reach, 0, 0];
+    });
+    return nearest(gleams, eye, MAX_GLEAMS);
   }
 
   /** 每帧调用一次：和上一帧比出速度，算出各自推水的力。 */
