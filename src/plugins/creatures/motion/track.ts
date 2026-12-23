@@ -19,23 +19,24 @@ export class Track {
     this.slopes = keys.map((_, i) => [slope(keys, i, 'value'), slope(keys, i, 'weight')]);
   }
 
-  /** 把 base 换成此刻的值。 */
-  sample(time: number, base: number): number {
+  /** 把 base 换成此刻的值。opening 是动作开始时身体真正在哪，开头从它出发，结尾才回到 base。 */
+  sample(time: number, base: number, opening = base): number {
     const { keys } = this;
     let i = 0;
     while (i < keys.length - 1 && keys[i + 1].time <= time) i++;
     const from = keys[i];
     const to = keys[i + 1];
-    if (time <= from.time || to === undefined) return lerp(base, from.value, from.weight);
+    const under = i === 0 && from.weight === 0 ? opening : base;
+    if (time <= from.time || to === undefined) return lerp(under, from.value, from.weight);
     const span = to.time - from.time;
     const t = (time - from.time) / span;
     if (to.ease !== 'auto') {
       const eased = EASINGS[to.ease](t);
-      return lerp(base, lerp(from.value, to.value, eased), lerp(from.weight, to.weight, eased));
+      return lerp(under, lerp(from.value, to.value, eased), lerp(from.weight, to.weight, eased));
     }
     const value = hermite(from.value, this.slopes[i][0] * span, to.value, this.slopes[i + 1][0] * span, t);
     const weight = hermite(from.weight, this.slopes[i][1] * span, to.weight, this.slopes[i + 1][1] * span, t);
-    return lerp(base, value, saturate(weight));
+    return lerp(under, value, saturate(weight));
   }
 }
 

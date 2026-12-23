@@ -10,6 +10,7 @@ import {
   type TentacleConfig,
 } from '../modules/tentacleSchema.ts';
 import { ChannelLayout } from './channels.ts';
+import { Cone } from './cones.ts';
 import { isLeft, mirrorName, withRightSide } from './mirror.ts';
 import type { Pose } from './pose.ts';
 import type { AimConfig, ChainConfig, GraspConfig, LegConfig, LegType, RigConfig } from './rigSchema.ts';
@@ -86,6 +87,7 @@ export class Rig {
   /** 左右镜像动作时，这些通道的值要取反（绕竖轴转、左右平移等）。 */
   readonly antisymmetric: ReadonlySet<string>;
   private readonly dofs: readonly DegreeOfFreedom[];
+  private readonly cones: readonly Cone[];
 
   constructor(config: RigConfig, skeleton: Skeleton) {
     this.skeleton = skeleton;
@@ -115,6 +117,9 @@ export class Rig {
       kind: rotate ? 'rotate' : move ? 'move' : 'scale',
       rate,
     }));
+    this.cones = Object.entries(config.cones).map(
+      ([bone, cone]) => new Cone(bone, cone, skeleton, this.channels),
+    );
     this.antisymmetric = new Set([
       'root.side',
       ...[...dofs].filter(([name, value]) => isAntisymmetric(name, value)).map(([name]) => name),
@@ -147,6 +152,7 @@ export class Rig {
         quat.mul(pose.rotation[bone], turn, pose.rotation[bone]);
       }
     }
+    for (const cone of this.cones) cone.apply(values, pose);
   }
 
   private collectChannels(config: RigConfig, dofs: ReadonlyMap<string, Dof>): Channel[] {

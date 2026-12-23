@@ -19,6 +19,8 @@ export const lifeSchema = z.discriminatedUnion('kind', [
     ...base,
     period: z.number().positive(),
     delay: z.number().default(0),
+    /** 只往大里鼓，呼完回到原样；不写就在原样上下来回。 */
+    outward: z.boolean().default(false),
   }),
   /** 抽动：隔一阵突然动一下，很快缩回。every 是间隔的上下限，秒。 */
   z.strictObject({
@@ -73,7 +75,7 @@ export class LifeSigns {
   private createSign(config: LifeConfig): Sign {
     switch (config.kind) {
       case 'breath':
-        return this.createBreath(config.amplitude, config.period, config.delay);
+        return this.createBreath(config);
       case 'twitch':
         return this.createTwitch(config);
       case 'drift': {
@@ -83,14 +85,14 @@ export class LifeSigns {
     }
   }
 
-  private createBreath(amplitude: number, period: number, delay: number): Sign {
+  private createBreath({ amplitude, period, delay, outward }: Extract<LifeConfig, { kind: 'breath' }>): Sign {
     const breath = this.breaths.get(period) ?? { phase: this.random.next(), length: period };
     this.breaths.set(period, breath);
     return () => {
       const phase = (breath.phase - delay + 1) % 1;
       const filled =
         phase < INHALE ? smoothstep(phase / INHALE) : 1 - smoothstep((phase - INHALE) / (1 - INHALE));
-      return amplitude * (filled * 2 - 1);
+      return amplitude * (outward ? filled : filled * 2 - 1);
     };
   }
 
