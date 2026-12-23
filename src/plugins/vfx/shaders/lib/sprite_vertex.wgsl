@@ -127,8 +127,9 @@ fn placeStreak(particle: Particle, radius: f32, seconds: f32) -> Placement {
 
 // 贴在面上的流痕：粘住越久、流得越远，拖得越长
 fn placeSmear(particle: Particle, dropRadius: f32) -> Placement {
-  // 拍在面上摊开
-  let radius = dropRadius * (1.0 + 0.7 * saturate(particle.age * 6.0));
+  // 拍在面上摊开，各滴摊得多少不一
+  let splash = 0.8 + 1.8 * randomFor(particle.seed, SALT_LOOK).y;
+  let radius = dropRadius * (1.0 + splash * saturate(particle.age * 8.0));
   let normal = particle.normal;
   let down = vec3f(0.0, -1.0, 0.0);
   let slope = down - normal * dot(down, normal);

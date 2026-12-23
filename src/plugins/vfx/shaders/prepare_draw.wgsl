@@ -57,7 +57,7 @@ fn prepareDraw(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_in
   }
   let kind = layers[particle.layer].kind;
   if (kind == KIND_SMOKE || kind == KIND_MOTE) {
-    particleLights[slot] = gatherLight(particle, radius, clip);
+    particleLights[slot] = gatherLight(particle, radius);
   }
 }
 

@@ -1,9 +1,12 @@
 // 浮在水面的一片墨或血：先聚着，边缘伸出细须，再从薄处化开。
+#include "engine/shaders/brdf.wgsl"
 #include "engine/shaders/indirect.wgsl"
 #include "engine/shaders/math.wgsl"
 #include "plugins/vfx/shaders/lib/noise_volume.wgsl"
 #include "plugins/vfx/shaders/lib/sprite_vertex.wgsl"
 #include "plugins/vfx/shaders/lib/scene_depth.wgsl"
+
+const WATER_F0 = 0.02;
 
 fn shadeSlick(sprite: Sprite, particle: Particle) -> vec4f {
   let layer = particle.layer;
@@ -24,5 +27,8 @@ fn shadeSlick(sprite: Sprite, particle: Particle) -> vec4f {
   let up = vec3f(0.0, 1.0, 0.0);
   let light = sampleIrradiance(sprite.worldPosition, up);
   let viewDepth = viewDepthOf(sprite.worldPosition);
-  return vec4f(light * layers[layer].color, cover * 0.92 * exposedThin(sprite.position.xy, viewDepth));
+  // 墨在水皮底下：越斜着看，越被水面的反光盖住
+  let toCamera = normalize(frame.cameraPosition - sprite.worldPosition);
+  let seenThrough = 1.0 - fresnelSchlick(vec3f(WATER_F0), saturate(toCamera.y)).x;
+  return vec4f(light * layers[layer].color, cover * seenThrough * exposedThin(sprite.position.xy, viewDepth));
 }
