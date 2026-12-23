@@ -43,10 +43,10 @@
     "streamWidth": 0.08
   },
   "seeps": {
-    "width": 0.026,
+    "width": 0.02,
     "rate": 1.2,
-    "brightness": 5,
-    "streamWidth": 0.07
+    "brightness": 4.2,
+    "streamWidth": 0.06
   },
   "wet": {
     "puddles": {

@@ -31,7 +31,8 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   let middle = vec3f(site.edge.x, (site.edge.y + ground) * 0.5, site.edge.z) + vec3f(site.outward.x, 0.0, site.outward.y) * 0.03;
   let halfWidth = dripLook.streamWidth;
   let position = axialBillboard(middle, vec3f(0.0, 1.0, 0.0), halfWidth, length * 0.5, corner);
-  let light = scatteredLight(position, normalize(position - frame.cameraPosition), 0.3);
+  // 水折进来的是四周一大片的光，不只是贴着檐底那点暗处的，整股按中段算。
+  let light = scatteredLight(middle, normalize(middle - frame.cameraPosition), 0.3);
   let place = vec2f(corner.x * halfWidth, site.edge.y - position.y);
   return Stream(frame.viewProjection * vec4f(position, 1.0), place, light * dripLook.brightness, flow, site.seed, pixelWidth(middle));
 }
@@ -50,7 +51,7 @@ fn beadCoverage(place: f32, center: f32, left: f32, sinceBreak: f32, width: f32,
   let queue = left * 30.0;
   let cell = i32(floor(queue));
   let chance = random4(bitcast<u32>(cell), seed + 7u);
-  if (chance.x > 0.95 - 0.6 * sinceBreak) {
+  if (chance.x > max(0.95 - 0.6 * sinceBreak, 0.4)) {
     return 0.0;
   }
   let along = (fract(queue) - 0.3 - 0.4 * chance.y) / (0.12 + 0.18 * chance.z);
@@ -88,5 +89,5 @@ fn fragmentMain(stream: Stream) -> @location(0) vec4f {
     rim = max(rim, strand * (smoothstep(0.3, 0.8, across) * 0.6 + smoothstep(0.6, 1.0, pulse)) + beads);
   }
   let ends = smoothstep(0.0, 0.03, fallen);
-  return vec4f(stream.light * (0.45 + 1.6 * rim) * body * ends, body * 0.45 * ends);
+  return vec4f(stream.light * (0.45 + 1.6 * rim) * body * ends, body * 0.25 * ends);
 }

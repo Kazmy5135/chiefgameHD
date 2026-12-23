@@ -1,8 +1,10 @@
-// 水滴落在静水上荡开的圈。推水模拟只管镜头近处，远处的靠它：平贴水面，只画朝着光的那道亮边。
+// 水滴落在静水上荡开的圈。推水模拟只管镜头近处，远处的靠它：平贴水面，只画映着天光的那道亮边。
+// 那道边是反光，和水面一样斜着看才亮；从高处往下看几乎没有。
 // check: SHADOW_SAMPLES=1
 #include "plugins/water-rain/shaders/lib/billboard.wgsl"
 #include "plugins/water-rain/shaders/lib/drips.wgsl"
 #include "plugins/water-rain/shaders/lib/scatter_light.wgsl"
+#include "plugins/water-rain/shaders/water/fresnel.wgsl"
 
 const RING_TIME = 1.6;
 /** 荡到多远，米。 */
@@ -24,7 +26,8 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   }
   let offset = quadCorner(vertex) * RING_RADIUS;
   let position = vec3f(drop.position.x + offset.x, frame.waterLevel + 0.015, drop.position.z + offset.y);
-  let light = scatteredLight(position, normalize(position - frame.cameraPosition), 0.5);
+  let view = normalize(frame.cameraPosition - position);
+  let light = scatteredLight(position, -view, 0.5) * waterFresnel(view.y, 1.33, 0.0);
   return Ring(frame.viewProjection * vec4f(position, 1.0), offset, light * dripLook.brightness, life);
 }
 
