@@ -1,9 +1,12 @@
 import type { Ground } from '../creature/ground.ts';
+import type { Wall } from '../creature/holds.ts';
+import type { Box } from '../creature/surroundings.ts';
 import { clamp, DEGREES, lerp, moveTowards, wrapAngle } from '../math/scalar.ts';
 import { quat, type Quat, rotate, unrotate, type Vec3, vec3 } from '../math/vector.ts';
 import type { Pose } from '../rig/pose.ts';
 import type { Skeleton } from '../rig/skeleton.ts';
 import { bridge, perpendicular, withinCone } from './curve.ts';
+import { bounce, type Bump, pushOut, withdraw } from './collide.ts';
 
 /** 成对的值是「根 → 梢」，中间按节插值。 */
 export type Taper = readonly [root: number, tip: number];
@@ -35,6 +38,10 @@ export interface StrandStep {
   readonly stretch: number;
   /** 不许插进去的地面。 */
   readonly ground?: Ground;
+  /** 会撞上的盒子，只对两头都不连着的一截有用。 */
+  readonly solids?: readonly Box[];
+  /** 不许插进去的墙。 */
+  readonly walls?: readonly Wall[];
   /** 从这一节到梢钉死在目标形状上；不写就没有。 */
   readonly pinned?: number;
   /** 各节腹面该朝的世界方向；没写的顺着上一节。 */
@@ -57,6 +64,8 @@ const BEND_SLACK = 1.3;
 const LIMP_STIFFNESS = 0.12;
 /** 离地多近算碰着，米。 */
 const CONTACT = 0.01;
+/** 贴着墙时每步被蹭掉几成速度。 */
+const WALL_GRIP = 0.25;
 /** 掉在地上还在抽动的一截，自己弹起来最快多快，米/秒。 */
 const FLOP = 0.8;
 /** 每步拧多少度。 */
@@ -89,6 +98,8 @@ export class Strand {
   private root: Vec3 | undefined;
   /** 各节上一步在父骨头坐标里的朝向，不含为了贴合拧的那点。 */
   private swings: (Quat | undefined)[] = [];
+  /** 这一步撞墙撞得最深的一处。 */
+  private bump: Bump | undefined;
   /** 掉下来的一截自己记着朝向：跟原来的父骨头已经没关系了，不能再从它推。 */
   private looseRotation: Quat | undefined;
 
@@ -159,7 +170,10 @@ export class Strand {
     const { pinned } = step;
     if (pinned !== undefined && fixed) this.pin(shape, pinned, before, step);
     this.constrain(rootDirection, before, step);
-    if (!rootDirection) this.settleFree(start, startBefore, step, dt);
+    if (!rootDirection) {
+      this.settleFree(start, startBefore, step, dt);
+      withdraw(this.points, this.previous, this.radii, step.solids);
+    }
     if (pinned === undefined || !rootDirection) return;
     // 从根往梢定关节时会把钉住的一头带偏，来回修几遍，最后一遍以钉住的为准。
     for (let round = 0; round < SETTLE_ROUNDS; round++) {
@@ -245,19 +259,21 @@ export class Strand {
     shape: readonly Readonly<Vec3>[],
     from: number,
     last: readonly Vec3[],
-    { stretch }: StrandStep,
+    { stretch, walls }: StrandStep,
   ): void {
     const gap = vec3.sub(shape[from] as Vec3, this.points[from]);
     const distance = vec3.length(gap);
     // 差得远就分几步收过去，不会一下弹到位。
     const share = distance > PIN_STEP ? PIN_STEP / distance : 1;
     vec3.addScaled(this.points[from], gap, share, this.points[from]);
-    bridge(this.points, this.lengths, from, { rounds: PIN_ROUNDS, stretch });
+    const clear = (point: Vec3, i: number): void => this.clearWalls(point, i, walls);
+    bridge(this.points, this.lengths, from, { rounds: PIN_ROUNDS, stretch, clear });
     let before = from > 0 && vec3.normalize(vec3.sub(this.points[from], this.points[from - 1]));
     for (let i = from; i < this.lengths.length; i++) {
       // 梢部一节节倒向表面，朝向差得再多也不会一步翻过去，也不会对折。
-      const wanted = vec3.normalize(vec3.sub(shape[i + 1] as Vec3, shape[i] as Vec3));
-      const turned = withinCone(last[i], wanted, MAX_TURN);
+      const next = vec3.add(this.points[i], vec3.sub(shape[i + 1] as Vec3, shape[i] as Vec3));
+      this.clearWalls(next, i + 1, walls);
+      const turned = withinCone(last[i], vec3.normalize(vec3.sub(next, this.points[i])), MAX_TURN);
       const direction = before ? withinCone(before, turned, this.bends[i] * BEND_SLACK) : turned;
       vec3.addScaled(this.points[i], direction, this.lengths[i] * stretch, this.points[i + 1]);
       before = direction;
@@ -303,6 +319,7 @@ export class Strand {
   private settleFree(from: Readonly<Vec3>, before: Readonly<Vec3>, step: StrandStep, dt: number): void {
     const { ground, gravity } = step;
     const travel = vec3.scale(vec3.sub(from as Vec3, before as Vec3), Math.exp(-this.tuning.drag * dt));
+    if (this.bump) bounce(travel, this.bump);
     travel[1] -= gravity * dt * dt;
     const touching = this.points.some(
       (point, i) => ground && point[1] < ground.project(point).position[1] + this.radii[i] + CONTACT,
@@ -324,19 +341,34 @@ export class Strand {
     recenter(this.previous, from);
   }
 
+  /** 撞进盒子的节点推回表面，记下陷得最深的那一处。 */
+  private collide(i: number, point: Vec3, solids: readonly Box[]): void {
+    for (const box of solids) {
+      const bump = pushOut(point, this.radii[i], box);
+      if (!bump) continue;
+      // 贴着墙往下蹭，不会一边陷一边攒速度。
+      vec3.lerp(this.previous[i], point, WALL_GRIP, this.previous[i]);
+      if (!this.bump || bump.depth > this.bump.depth) this.bump = bump;
+    }
+  }
+
   private constrain(
     rootDirection: Readonly<Vec3> | undefined,
     last: readonly Vec3[],
-    { stretch, ground }: StrandStep,
+    { stretch, ground, solids, walls }: StrandStep,
   ): void {
     let before = rootDirection;
+    this.bump = undefined;
     if (!before && ground) this.clear(0, this.points[0], ground);
+    if (!before && solids) this.collide(0, this.points[0], solids);
     this.lengths.forEach((length, i) => {
       const from = this.points[i];
       const wanted = vec3.normalize(vec3.sub(this.points[i + 1], from));
       const direction = before ? withinCone(before, wanted, this.bends[i]) : wanted;
       const settled = vec3.addScaled(from, direction, length * stretch);
       if (ground) this.clear(i + 1, settled, ground, { from, length: length * stretch });
+      if (solids) this.collide(i + 1, settled, solids);
+      this.clearWalls(settled, i + 1, walls);
       const reached = vec3.normalize(vec3.sub(settled, from));
       const turned = withinCone(last[i], reached, MAX_TURN);
       // 地面会把节点推得对折过来；关节的极限比不穿地更要紧。
@@ -350,6 +382,11 @@ export class Strand {
       vec3.copy(settled, this.points[i + 1]);
       before = vec3.normalize(vec3.sub(settled, from));
     });
+  }
+
+  /** 第 i 个节点推到墙外，留出自己的半径。 */
+  clearWalls(point: Vec3, i: number, walls: readonly Wall[] = []): void {
+    for (const wall of walls) wall.clear(point, this.radii[i]);
   }
 
   /** 顶出地面；有上一节时保持这一节的长度，多出来的往水平方向摊开。 */

@@ -131,10 +131,38 @@
         "multiplier": 0.05,
         "exposed": { "channel": "brow_m.open", "min": 40, "multiplier": 2 }
       },
-      "arm_l1": { "bone": "arm_l1_*", "radius": 0.3, "multiplier": 0.6 },
-      "arm_l2": { "bone": "arm_l2_*", "radius": 0.3, "multiplier": 0.6 },
-      "arm_l3": { "bone": "arm_l3_*", "radius": 0.34, "multiplier": 1 },
-      "arm_l4": { "bone": "arm_l4_*", "radius": 0.34, "multiplier": 1 }
+      "arm_l1": {
+        "bone": "arm_l1_*",
+        "radius": 0.3,
+        "multiplier": 1,
+        "plated": {
+          "side": [0, 1, 0],
+          "multiplier": 0.4,
+          "bones": ["arm_l1_0*", "arm_l1_10", "arm_l1_11", "arm_l1_12"]
+        }
+      },
+      "arm_l2": {
+        "bone": "arm_l2_*",
+        "radius": 0.3,
+        "multiplier": 1,
+        "plated": {
+          "side": [0, 1, 0],
+          "multiplier": 0.4,
+          "bones": ["arm_l2_0*", "arm_l2_10", "arm_l2_11", "arm_l2_12"]
+        }
+      },
+      "arm_l3": {
+        "bone": "arm_l3_*",
+        "radius": 0.34,
+        "multiplier": 1,
+        "plated": { "side": [0, 1, 0], "multiplier": 0.4 }
+      },
+      "arm_l4": {
+        "bone": "arm_l4_*",
+        "radius": 0.34,
+        "multiplier": 1,
+        "plated": { "side": [0, 1, 0], "multiplier": 0.4 }
+      }
     },
     "limbs": {
       "arm_l3": { "health": 900, "loosen": { "damage": 300, "seconds": 4 }, "cut": 3 },

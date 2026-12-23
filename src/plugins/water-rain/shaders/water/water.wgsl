@@ -3,6 +3,7 @@
 // check: SHADOW_SAMPLES=1 PLANAR=false
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/brdf.wgsl"
+#include "engine/shaders/sky.wgsl"
 #include "engine/shaders/sampling.wgsl"
 #include "plugins/water-rain/shaders/lib/random.wgsl"
 #include "plugins/water-rain/shaders/lib/water_surface.wgsl"
@@ -38,6 +39,7 @@ fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32) -> Re
   let away = normalize(view.xz + vec2f(1e-5, 0.0));
   let deviation = sqrt(variance * 0.5);
   var color = vec3f(0.0);
+  var sky = vec4f(0.0); // 没查到的方向按权重累加，w 是权重
   var distance = 0.0;
   var total = 0.0;
   for (var i = 0u; i < look.reflectionTaps; i++) {
@@ -48,10 +50,14 @@ fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32) -> Re
     direction = normalize(vec3f(direction.x, max(direction.y, 0.015), direction.z));
     let hit = traceReflection(position, direction, log2(1.0 + deviation * 90.0 / f32(look.reflectionTaps)));
     color += hit.color * weight;
+    sky += vec4f(direction, 1.0) * hit.missing * weight;
     distance += hit.distance * weight;
     total += weight;
   }
-  return Reflection(color / total, distance / total);
+  if (sky.w > 0.0) {
+    color += skyRadiance(normalize(sky.xyz)) * frame.exposure * sky.w;
+  }
+  return Reflection(color / total, 0.0, distance / total);
 }
 
 /** 主光在碎波上的闪光，没乘反射率。灯的倒影已经在反射里，不再算一遍。 */
@@ -112,7 +118,8 @@ fn sprayCover(position: vec2f, cosine: f32, rain: f32) -> f32 {
   let drift = vec2f(0.5, 0.25) * frame.time;
   let wisps = textureSampleLevel(wetDetail, linearRepeat, (position - drift) / 13.0, 1.0).a;
   let thickness = -log(1.0 - min(look.spray, 0.99)) * rain * rain * (0.4 + 1.2 * wisps);
-  return 1.0 - exp(-thickness / cosine);
+  // 水雾是一蓬一蓬的，贴着水看也能从缝里看到倒影，所以斜角封顶，不会整片盖满。
+  return 1.0 - exp(-thickness / (cosine + 0.3));
 }
 
 /** 倒影在相机移动时的走法和水面本身不同：它像是藏在水下同样深的地方。取看得更重的那个。 */

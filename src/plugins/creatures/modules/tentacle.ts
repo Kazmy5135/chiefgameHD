@@ -1,5 +1,6 @@
 import { FIXED_STEP, type Random } from '#engine';
 import type { Ground } from '../creature/ground.ts';
+import type { Wall } from '../creature/holds.ts';
 import { DEGREES, follow, lerp, saturate, smoothstep } from '../math/scalar.ts';
 import {
   orientation,
@@ -16,7 +17,7 @@ import { isLeft, mirrorName } from '../rig/mirror.ts';
 import type { Pose } from '../rig/pose.ts';
 import type { Rig } from '../rig/rig.ts';
 import { coil, contactCarried, contactPost, type Contact } from './coil.ts';
-import { bridge } from './curve.ts';
+import { bridge, placeAt } from './curve.ts';
 import { Hand } from './hand.ts';
 import { Strand, type StrandStep } from './strand.ts';
 import { boneNames, TENTACLE_CHANNELS, type TentacleConfig, tipName } from './tentacleSchema.ts';
@@ -34,6 +35,8 @@ export interface TentacleStep {
   readonly values: ArrayLike<number>;
   readonly target: Post | undefined;
   readonly ground: Ground;
+  /** 插不进去的面。 */
+  readonly walls?: readonly Wall[];
   /** 正卷着人：人跟着腕走。 */
   readonly carrying: boolean;
   /** 沿着别处给的走向，世界坐标；见 TentacleShape。 */
@@ -46,6 +49,8 @@ export interface TentacleStep {
 const TRACK_RATE = 9;
 /** 够目标时来回算几遍。 */
 const REACH_ROUNDS = 5;
+/** 旁边有墙时要多算几遍，长度和不穿墙才都满足。 */
+const WALL_ROUNDS = 12;
 /** 够东西时最多伸到全长的几成。 */
 const SLACK = 0.97;
 const GRAVITY = 9.8;
@@ -53,6 +58,8 @@ const GRAVITY = 9.8;
 const PIN_SLACK = 1.025;
 /** 最多记多久以前的形状，秒。 */
 const MEMORY = 3;
+/** 换手时垂下来软到几成。 */
+const DROOP = 0.85;
 /** 接触点之前多少节开始把腹面转过去。 */
 const TURN_AHEAD = 6;
 
@@ -129,13 +136,17 @@ export class Tentacle {
     const grasp = saturate(read('wrap'));
     const lag = this.config.lag * read('lag') * (1 - grasp);
     const points = this.trace(this.trail(directions, step.base, lag, dt), frame, anchor, stretch);
+    this.keepOut(points, step.walls, stretch);
     const { pinned, bellies } = this.hold(points, step, grasp, stretch);
+    // 换手时整条垂下来，再借着这一荡搭到下一处。
+    const limp = Math.max(read('limp'), this.config.grip ? this.hand.slack * DROOP : 0);
     const settings: StrandStep = {
-      limp: read('limp'),
+      limp,
       tense: read('tense'),
-      gravity: GRAVITY * read('limp'),
+      gravity: GRAVITY * limp,
       stretch,
       ground,
+      walls: step.walls,
       pinned,
       bellies,
     };
@@ -219,6 +230,15 @@ export class Tentacle {
     return points;
   }
 
+  /** 从根往梢一节节推到墙外，每节长度不变。 */
+  private keepOut(points: readonly Vec3[], walls: TentacleStep['walls'], stretch: number): void {
+    if (!walls?.length) return;
+    this.strand.lengths.forEach((length, i) => {
+      this.strand.clearWalls(points[i + 1], i + 1, walls);
+      placeAt(points[i], points[i + 1], length * stretch);
+    });
+  }
+
   /** 抓抓点、缠目标、钉在钩子上：改写 points 的后半截。 */
   private hold(
     points: Vec3[],
@@ -237,7 +257,9 @@ export class Tentacle {
     const grip = this.config.grip && this.hand.grip(thickness);
     if (grip && grip.weight > 0) {
       vec3.lerp(points[node], grip.contact.point as Vec3, grip.weight, points[node]);
-      bridge(points, lengths, node, { rounds: REACH_ROUNDS, stretch });
+      const { walls } = step;
+      const clear = (point: Vec3, i: number): void => this.strand.clearWalls(point, i, walls);
+      bridge(points, lengths, node, { rounds: walls?.length ? WALL_ROUNDS : REACH_ROUNDS, stretch, clear });
       const bellies = this.lay(points, grip.contact, grip.wrap, grip.weight);
       return { pinned: grip.weight >= 1 ? node : undefined, bellies };
     }

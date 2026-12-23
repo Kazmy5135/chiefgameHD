@@ -2,10 +2,10 @@ import type { Random } from '#engine';
 import type { MoveIntent } from '../creature/mover.ts';
 import type { SlotBoard } from '../creature/slots.ts';
 import type { Surroundings, Target } from '../creature/surroundings.ts';
-import { vec3 } from '../math/vector.ts';
 import { ACTIVITIES } from './activities.ts';
 import type { BehaviorConfig, StateConfig, TransitionConfig } from './behaviorSchema.ts';
 import { compileCondition, type Condition } from './conditions.ts';
+import { Prey } from './prey.ts';
 import { build } from './registry.ts';
 import { type Activity, type Actor, type Memory, type Peer, type Situation, STAY } from './situation.ts';
 
@@ -63,12 +63,14 @@ export class Brain implements Driver {
   private readonly interrupts: readonly Transition[];
   private readonly spent = new Set<Transition>();
   private readonly memory: Memory;
+  private readonly prey: Prey;
   private started = false;
 
   constructor(config: BehaviorConfig, actor: Actor, random: Random) {
     this.config = config;
     this.actor = actor;
     this.random = random;
+    this.prey = new Prey(config.prey);
     this.states = new Map(
       Object.entries(config.states).map(([name, state]) => [name, this.compileState(name, state)]),
     );
@@ -90,6 +92,12 @@ export class Brain implements Driver {
 
   get current(): string {
     return this.memory.state;
+  }
+
+  /** 从头来过：回到出场时的状态，冷却照算。 */
+  restart(): void {
+    this.memory.state = this.config.initial;
+    this.started = false;
   }
 
   update(senses: Senses, dt: number): Decision {
@@ -116,9 +124,8 @@ export class Brain implements Driver {
 
   private perceive({ world, slots, peers }: Senses, dt: number): Situation {
     const { actor, memory, random } = this;
-    const from = actor.mover.position;
-    const distances = world.targets.map(({ position }) => vec3.distance(position as number[], from));
-    const target = world.targets[distances.indexOf(Math.min(...distances))];
+    const committed = this.state(memory.state).config.tags.includes('attack');
+    const target = this.prey.choose(world.targets, actor.mover.position, committed);
     return { actor, memory, world, slots, peers, target, random, dt };
   }
 

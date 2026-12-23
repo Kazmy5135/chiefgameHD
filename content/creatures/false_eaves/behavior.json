@@ -221,5 +221,6 @@
       "look": "none",
       "tags": ["dead"]
     }
-  }
+  },
+  "entrance": { "state": "stalk", "speed": 0.95 }
 }
