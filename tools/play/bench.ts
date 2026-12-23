@@ -81,7 +81,7 @@ export class PlayBench {
     transformSystem.update(this.context());
     this.session.begin(this.world, this.weather, this.levels, this.time);
     this.stageCreatures(creatures);
-    this.camera = new ShoulderCamera(this.session.terrain);
+    this.camera = new ShoulderCamera(this.session.terrain, this.session.foes);
     this.loadModels();
   }
 

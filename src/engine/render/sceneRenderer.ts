@@ -11,7 +11,7 @@ import { STANDARD_MODEL } from './materials/materialModels.ts';
 import { DEPTH_VERTEX_LAYOUT, MESH_VERTEX_LAYOUT } from './meshBuffers.ts';
 import type { RenderPrimitive } from './renderPrimitive.ts';
 import { castsShadow, stillCasters } from './shadowCasters.ts';
-import type { View } from './view.ts';
+import { isInTheWay, type View } from './view.ts';
 
 const SHADERS: Readonly<Record<ScenePass, string>> = {
   depth: 'engine/render/shaders/mesh_depth.wgsl',
@@ -35,6 +35,9 @@ const NOTHING: InstanceList = {
   still: [],
 };
 
+/** 编完一种透掉的管线歇这么久再编下一种，毫秒。 */
+const CLEARING_PAUSE = 50;
+
 /** 一帧里所有视角加起来最多能画多少个实例。 */
 const MAX_VISIBLE = 1 << 18;
 
@@ -48,6 +51,7 @@ export class SceneRenderer implements SceneDrawer {
   /** 着色器里需要、但和材质无关的 define。 */
   private readonly defines: Readonly<Record<string, number>>;
   private readonly device: GPUDevice;
+  private readonly cache: PipelineCache;
   private readonly visible = new Uint32Array(MAX_VISIBLE);
   private readonly visibleBuffer: GPUBuffer;
   private visibleCount = 0;
@@ -61,12 +65,19 @@ export class SceneRenderer implements SceneDrawer {
   private readonly uses = new Map<string, SceneUse>();
   /** 每帧每个物体都要，同一种材质只描述一次。 */
   private readonly pipelines = new WeakMap<Material, Partial<Record<ScenePass, RasterPipelineDesc>>>();
+  /** 挡在人前面时换上的管线，编好了才放进来；之前照常画。 */
+  private readonly seeThrough = new WeakMap<Material, RasterPipelineDesc>();
+  private readonly uncleared = new Set<Material>();
+  private clearing: Promise<void> | undefined;
+  /** 标题出来以前不编，不占载入的时间。 */
+  private isPastTitle = false;
   /** 只写深度、材质又不起作用时，都用同一条管线。 */
   private readonly plainDepth: RasterPipelineDesc;
   private readonly drawGroups = new Map<GPUBindGroupLayout, GPUBindGroup>();
 
-  constructor(device: GPUDevice, shadowSamples: number) {
+  constructor(device: GPUDevice, pipelines: PipelineCache, shadowSamples: number) {
     this.device = device;
+    this.cache = pipelines;
     this.defines = { SHADOW_SAMPLES: shadowSamples };
     this.plainDepth = {
       shader: this.shaderFor('depth'),
@@ -128,12 +139,20 @@ export class SceneRenderer implements SceneDrawer {
   }
 
   /** 把新材质在各类 pass 里的管线先在后台编好。一帧都没画过时不知道有哪些 pass，直接返回。 */
-  prepareMaterial(material: Material, pipelines: PipelineCache): Promise<unknown> {
+  prepareMaterial(material: Material): Promise<unknown> {
+    if (this.isPastTitle) this.queueSeeThrough([material]);
     return Promise.all(
       [...this.uses.values()]
         .filter(({ isTransparent }) => isTransparent === isBlended(material))
-        .map(({ pass, targets }) => pipelines.prepareRaster(this.pipelineFor(material, pass), targets)),
+        .map(({ pass, targets }) => this.cache.prepareRaster(this.pipelineFor(material, pass), targets)),
     );
+  }
+
+  /** 标题出来以后调：场上的材质挡住人时要换的管线先编好，之后来的怪和道具到了就排上。 */
+  async prepareSeeThrough(): Promise<void> {
+    this.isPastTitle = true;
+    this.queueSeeThrough(this.sorted.opaque.map(({ primitive }) => primitive.material));
+    await this.clearing;
   }
 
   draw(context: RasterContext, options: SceneDrawOptions): void {
@@ -157,7 +176,9 @@ export class SceneRenderer implements SceneDrawer {
       }
       const range = this.cull(batch, options.view);
       if (range.count === 0) continue;
-      const { groupLayouts } = setPipeline(this.pipelineFor(material, pass));
+      const isBlocking = pass === 'gbuffer' && this.isBlocking(range, options.view);
+      const cleared = isBlocking ? this.clearedPipeline(material) : undefined;
+      const { groupLayouts } = setPipeline(cleared ?? this.pipelineFor(material, pass));
       state.setGroup(BindGroup.draw, this.drawGroup(groupLayouts[BindGroup.draw]));
       state.setVertices(0, skinned ? skinned.positions[skinned.current] : positions);
       if (pass !== 'depth' || material.shapesDepth) {
@@ -190,6 +211,42 @@ export class SceneRenderer implements SceneDrawer {
     }
     if (this.visibleCount > MAX_VISIBLE) throw new Error('可见实例超出 MAX_VISIBLE');
     return { first, count: this.visibleCount - first };
+  }
+
+  private isBlocking({ first, count }: { first: number; count: number }, view: View): boolean {
+    if (!view.focus) return false;
+    for (let i = first; i < first + count; i++) {
+      if (isInTheWay(view, this.list.bounds, this.visible[i] * 4)) return true;
+    }
+    return false;
+  }
+
+  /** 编好了才有；没编好就排上，这一帧照常画。 */
+  private clearedPipeline(material: Material): RasterPipelineDesc | undefined {
+    const ready = this.seeThrough.get(material);
+    if (!ready) this.queueSeeThrough([material]);
+    return ready;
+  }
+
+  /** 在后台一种一种编：生成一个着色器模块要二十毫秒，几种挤在一帧会顿。 */
+  private queueSeeThrough(materials: Iterable<Material>): void {
+    for (const material of materials) {
+      if (!isBlended(material) && !this.seeThrough.has(material)) this.uncleared.add(material);
+    }
+    this.clearing ??= this.buildQueued().finally(() => (this.clearing = undefined));
+  }
+
+  private async buildQueued(): Promise<void> {
+    const use = [...this.uses.values()].find(({ pass }) => pass === 'gbuffer');
+    if (!use) return;
+    for (const material of this.uncleared) {
+      const { shader, ...rest } = this.pipelineFor(material, 'gbuffer');
+      const desc = { ...rest, shader: { ...shader, defines: { ...shader.defines, SEE_THROUGH: true } } };
+      await this.cache.prepareRaster(desc, use.targets);
+      this.seeThrough.set(material, desc);
+      this.uncleared.delete(material);
+      await new Promise((done) => setTimeout(done, CLEARING_PAUSE));
+    }
   }
 
   private pipelineFor(material: Material, pass: ScenePass): RasterPipelineDesc {

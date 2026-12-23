@@ -374,6 +374,12 @@
     },
     "eaves_sovereign": {
       "block": 1.4,
+      "bulk": [
+        { "bone": "head", "at": [0, 0, 0.1], "radius": 1.45 },
+        { "bone": "crown", "at": [0, 0.9, 0], "radius": 1.5 },
+        { "bone": "crown", "at": [0, 1.65, 0], "radius": 1.5 },
+        { "bone": "crown", "at": [0, 2.4, 0], "radius": 1.5 }
+      ],
       "carve": [
         {
           "good": "king_arm",

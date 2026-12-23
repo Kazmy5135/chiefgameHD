@@ -1,8 +1,6 @@
-import type { Controls } from '../play/index.ts';
+import { type Controls, PITCH_RANGE } from '../play/index.ts';
 
 const RADIANS_PER_PIXEL = 0.0023;
-/** 往下、往上最多看多少，弧度。 */
-const PITCH_RANGE = [-1.05, 0.75] as const;
 /** 浏览器偶尔会报一下跳几百像素的假移动，丢掉。 */
 const GLITCH = 400;
 

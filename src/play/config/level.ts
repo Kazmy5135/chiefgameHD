@@ -114,6 +114,10 @@ export const levelSchema = z.strictObject({
       pull: z.strictObject({ speed: z.number().positive(), seconds: z.number().positive() }).optional(),
       /** 人走不进它身子多近，0 是能从底下钻。 */
       block: z.number().min(0).default(0),
+      /** 头和身子占的几个球，跟着骨头走，镜头不钻进去；at 是骨头自己的坐标。 */
+      bulk: z
+        .array(z.strictObject({ bone: z.string(), at: point, radius: z.number().positive() }))
+        .default([]),
       carve: z.array(z.strictObject({ good: z.string(), seconds: z.number().positive() })).default([]),
     }),
   ),
