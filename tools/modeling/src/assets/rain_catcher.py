@@ -12,7 +12,7 @@ SIDES = {"l": 1, "r": -1}
 HIP, KNEE, ANKLE, BALL = np.array([0.20, 1.45, 0.0]), np.array([0.22, 0.79, 0.356]), np.array([0.24, 0.10, -0.05]), np.array([0.293, 0.03, 0.165])
 THIGH, SHIN = 0.75, 0.80
 SHOULDER, UPPER, FORE = np.array([0.56, 2.62, 0.05]), 0.70, 0.80
-WRIST = SHOULDER - [0, UPPER + FORE, 0]
+WRIST = SHOULDER - [0, UPPER + FORE, 0]; ARM_UP = np.array([0, -(UPPER + FORE), 0])      # 胳膊和手是一个部件，原点在腕；加上 ARM_UP 就是以肩为原点
 PIPE_BASE = np.array([-0.50, 2.53, 0.05])
 PIPE = np.array([-0.64, 2.52, 0.05]); SEG = 0.26      # 鹅颈管的头一个球心；一节多长，和 pipe.sculta 一致
 HOOPS = {1: 1.70, 2: 2.11, 3: 2.52}
@@ -109,6 +109,14 @@ def hand_skin(P):
     rest = np.clip(1 - W.sum(1), 0, 1); W[:, 0] = rest * fore; W[:, 1] = rest * (1 - fore); return names, W
 
 
+_ARM = line_skin(["arm_base", "arm_upper", "arm_fore"], [(-(SHOULDER[1] - 0.01), 0.075), (-(SHOULDER[1] - UPPER), 0.085)])
+
+
+def arm_hand_skin(P):
+    """胳膊连手是一整块：腕上 6 厘米以上按胳膊，以下按手，交界处两边都是全归前臂。"""
+    na, A = _ARM(P); nh, H = hand_skin(P); up = (P[:, 1] > WRIST[1] + 0.06)[:, None]; return na + nh[1:], np.concatenate([A[:, :2] * up, np.where(up, A[:, 2:3], H[:, :1]), H[:, 1:] * ~up], 1)
+
+
 def tank_skin(P):
     """箱壁鼓胀：四面各由一根骨头往外推。"""
     d = P[:, [0, 2]] / np.maximum(np.hypot(P[:, 0], P[:, 2]), 1e-6)[:, None]; h = sstep(1.50, 1.85, P[:, 1]) * sstep(2.72, 2.37, P[:, 1]) * sstep(0.30, 0.44, np.hypot(P[:, 0], P[:, 2])); W = np.stack([np.clip(d @ v[[0, 2]], 0, 1) ** 2 * h for v in SWELL.values()], 1)
@@ -170,7 +178,7 @@ def build():
         put("pipe_seg", T(*(PIPE - [0, SEG * i, 0])) @ R("y", 73 * i), f"pipe_{i + 1}", f"pipe_{i % 2 + 1}", variant=i % 2, touch=0.3)
     put("nozzle", T(*(PIPE - [0, 5 * SEG, 0])), "nozzle", "nozzle", tex=1.2)
     # ----- 胳膊 -----
-    put("arm_skin", T(*SHOULDER), "arm_upper", "arm", "flesh", tex=1.5, skin=line_skin(["arm_base", "arm_upper", "arm_fore"], [(-(SHOULDER[1] - 0.01), 0.075), (-(SHOULDER[1] - UPPER), 0.085)])); put("hand", T(*WRIST), "arm_palm", "hand", "flesh", tex=1.8, skin=hand_skin)
+    put("hand", T(*WRIST), "arm_fore", "arm", "flesh", tex=1.7, skin=arm_hand_skin)
     # ----- 腿 -----
     put("pelvis", I, "body", "leg", "flesh", tex=0.8)
     At, As = T(*HIP) @ align(KNEE - HIP), T(*KNEE) @ align(ANKLE - KNEE)
@@ -223,7 +231,7 @@ def sculpt_arm(P, N):
     run = lambda c, w, a0, a1, b0, b1: np.exp(-(arc(c) / w) ** 2) * sstep(a0, a1, s) * sstep(b1, b0, s)      # 一条顺着胳膊走的肌束：中线角度、半宽、从哪起到哪止
     # 肘尖、前臂的筋、腕骨
     d += 0.0130 * np.exp(-((s - 0.712) / 0.028) ** 2 - ((f - np.pi) / 0.45) ** 2) + 0.0062 * (run(0.55 + 0.9 * (1.4 - s), 0.15, 0.95, 1.12, 1.40, 1.47) + run(-0.35 - 0.7 * (1.4 - s), 0.13, 0.95, 1.12, 1.40, 1.47) + 0.8 * run(2.3, 0.16, 0.95, 1.12, 1.40, 1.47)); d += 0.0070 * np.exp(-((s - 1.44) / 0.022) ** 2) * (np.exp(-(arc(2.5) / 0.40) ** 2) + 0.6 * np.exp(-(arc(0.3) / 0.40) ** 2))
-    return d * sstep(1.475, 1.435, s), np.clip(red + 0.25 * np.exp(-((s - 0.72) / 0.10) ** 2), 0, 1)
+    return d, np.clip(red + 0.25 * np.exp(-((s - 0.72) / 0.10) ** 2), 0, 1)
 
 
 def sculpt_foot(P, N):
@@ -244,7 +252,12 @@ def sculpt_hand(P, N):
         k = np.exp(-((s - c) / h) ** 2); d += k * back * (a * soft.soft_folds(s * L * 95 + 0.8 * w, 1.6) + 0.0010); red = np.maximum(red, 0.75 * k * (0.45 + 0.55 * back) * (0.8 + 0.8 * w))
     for zt in nz:                                          # 手背的筋
         k = np.clip(-y / 0.19, 0, 1); d += 0.0038 * back * np.exp(-((z - zt * (0.25 + 0.75 * k)) / 0.0048) ** 2) * sstep(0.02, 0.05, -y) * sstep(0.20, 0.17, -y)
-    tip = sstep(0.86, 0.98, s); nail = sstep(0.875, 0.89, s) * sstep(1.0, 0.985, s) * sstep(0.35, 0.65, N[:, 0]) * sstep(0.0112, 0.0094, np.abs(z - nz[i] * 1.05)); d = (d * (1 - 0.8 * nail) + 0.0008 * nail) * sstep(0.030, -0.010, y); return d, np.clip(np.maximum(red, 0.7 * tip) * (1 - 0.7 * nail), 0, 1)
+    tip = sstep(0.86, 0.98, s); nail = sstep(0.875, 0.89, s) * sstep(1.0, 0.985, s) * sstep(0.35, 0.65, N[:, 0]) * sstep(0.0112, 0.0094, np.abs(z - nz[i] * 1.05)); d = d * (1 - 0.8 * nail) + 0.0008 * nail; return d, np.clip(np.maximum(red, 0.7 * tip) * (1 - 0.7 * nail), 0, 1)
+
+
+def sculpt_arm_hand(P, N):
+    """腕上下 2 厘米里从胳膊的画法过渡到手的画法。"""
+    t = sstep(0.055, 0.010, P[:, 1]); da, ra = sculpt_arm(P + ARM_UP, N); dh, rh = sculpt_hand(P, N); return da * (1 - t) + dh * t, ra * (1 - t) + rh * t
 
 
 def sculpt_pelvis(P, N):
@@ -271,7 +284,7 @@ def sculpt_gut(P, N):
     w = fbm(P * 12, 2, 161); return 0.004 * w + 0.003 * folds(P[:, 1] * 55 + w, 0.4), 0.4 + 0.3 * w
 
 
-SCULPT = {"leg_skin": (0.0058, sculpt_leg), "arm_skin": (0.0058, sculpt_arm), "foot": (0.0042, sculpt_foot), "hand": (0.0036, sculpt_hand), "pelvis": (0.012, sculpt_pelvis), "funnel_cone": (0.024, sculpt_copper(1.0)), "funnel_band": (0.022, sculpt_copper(2.0, 0.0030)), "tank_shell": (0.032, sculpt_copper(3.0, 0.0055)), "funnel_rim": (0.014, sculpt_rim),
+SCULPT = {"leg_skin": (0.0058, sculpt_leg), "foot": (0.0042, sculpt_foot), "hand": (0.0038, sculpt_arm_hand), "pelvis": (0.012, sculpt_pelvis), "funnel_cone": (0.024, sculpt_copper(1.0)), "funnel_band": (0.022, sculpt_copper(2.0, 0.0030)), "tank_shell": (0.032, sculpt_copper(3.0, 0.0055)), "funnel_rim": (0.014, sculpt_rim),
           "funnel_gum": (0.017, sculpt_gum), "neck_gut": (0.012, sculpt_gut)}
 
 
@@ -281,7 +294,17 @@ def vertex_normals(V, F):
     return (s / np.maximum(np.linalg.norm(s, axis=1, keepdims=True), 1e-20))[k]
 
 
+def ease_wrist(V, F, n):
+    """把胳膊和手并起来那一圈棱抹平：只动腕上那几厘米，同一位置的顶点一起动。"""
+    _, a, k = np.unique(np.round(V, 5), axis=0, return_index=True, return_inverse=True); k = k.reshape(-1); X = V[a].astype(float); f = k[F]; e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); e = np.unique(np.concatenate([e, e[:, ::-1]]), axis=0); c = np.maximum(np.bincount(e[:, 0], minlength=len(X)), 1)[:, None]; w = (sstep(0.0, 0.018, X[:, 1]) * sstep(0.072, 0.050, X[:, 1]))[:, None]
+    for _ in range(n):
+        X += 0.6 * w * (np.stack([np.bincount(e[:, 0], X[e[:, 1], i], len(X)) for i in range(3)], 1) / c - X)
+    return X[k].astype(V.dtype)
+
+
 def prepare(parts):
+    for q, n in (("lo", 2), ("hi", 12)):
+        f, i, prims, L = parts["hand"][q]; parts["hand"][q] = (f, i, [(m, ease_wrist(V, F, n), F, uv) for m, V, F, uv in prims], L)
     for n, d in list(parts.items()):
         if n in SCULPT:
             f, i, prims, L = d["hi"]; prims = soft.sculpt_cached("rain_catcher", n, prims, *SCULPT[n]); d["hi"] = (f, i, prims, L)
@@ -292,7 +315,7 @@ def prepare(parts):
             if q == "lo":
                 LegSkin.learn(P, W)
         parts["leg_skin"][q] = (f, i, out, L)
-    f, i, prims, L = parts["arm_skin"]["lo"]; parts["arm_skin"]["lo"] = (f, i, [(m, V + vertex_normals(V, F) * arm_muscle(V)[:, None], F, uv) for m, V, F, uv in prims], L)
+    f, i, prims, L = parts["hand"]["lo"]; parts["hand"]["lo"] = (f, i, [(m, V + vertex_normals(V, F) * arm_muscle(V + ARM_UP)[:, None], F, uv) for m, V, F, uv in prims], L)
     for n in list(parts):
         f, i, prims, L = parts[n]["lo"]; parts[n + "~"] = {"lo": parts[n]["lo"], "hi": ("~" + f, i, [(m, V, F, None) for m, V, F, _ in prims], L)}
 

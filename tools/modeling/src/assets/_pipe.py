@@ -34,11 +34,11 @@ class Pipe:
 
     def go(self, length):
         """直走。每节长度尽量接近原样，隔一节转 135 度，看不出重复；要是 22.5 的倍数，低模 16 边的棱才对得上，不露缝。"""
-        # 一节管到处用，不能带着某一处的黑影，所以单独一个遮蔽组
+        # 一节管到处用，不能带着某一处的黑影，所以单独一个遮蔽组；粗细不同的也分开，细撑管会插进粗管里
         n = max(1, round(length / (LEN * self.r))); one = length / n
         for i in range(n):
             M = self.M @ R("y", 135 * self.runs) @ S(self.r, one / LEN, self.r); self.runs += 1
-            self.put(f"{self.kind}_run", M, keep=sides(M), **(self.place | {"group": "run"})); self.M = self.M @ T(0, one, 0)
+            self.put(f"{self.kind}_run", M, keep=sides(M), **(self.place | {"group": f"run_{round(self.r * 100)}"})); self.M = self.M @ T(0, one, 0)
         return self
 
     def to(self, p):

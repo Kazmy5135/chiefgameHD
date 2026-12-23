@@ -23,8 +23,8 @@ def prepare(parts):
 
     def meat(V, N):
         """肩甲下的肉：一束束竖着扎进胳膊的肌肉，粗细不一，被罩子压出横褶。"""
-        a = np.arctan2(-V[:, 2], V[:, 0]); y = V[:, 1]; h, U = bundles(a / (2 * np.pi), y, 26, 3, 11.0); fold = np.sin(62 * y + 2.2 * np.sin(5 * a) + 3 * _soft.fbm(V * 9.0, 2, 4))
-        d = 0.052 * h - 0.034 + 0.0055 * fold * h + 0.005 * _soft.fbm(np.stack([np.cos(a) * 30, np.sin(a) * 30, y * 7], 1), 3, 6)
+        a = np.arctan2(-V[:, 2], V[:, 0]); y = V[:, 1]; h, U = bundles(a / (2 * np.pi), y, 42, 3, 17.0); fold = np.sin(88 * y + 2.2 * np.sin(5 * a) + 3 * _soft.fbm(V * 9.0, 2, 4))
+        d = 0.044 * h - 0.030 + 0.0075 * fold * h + 0.005 * _soft.fbm(np.stack([np.cos(a) * 30, np.sin(a) * 30, y * 7], 1), 3, 6)
         return d, np.clip(0.15 + 0.75 * h, 0, 1)
     parts["shoulder_flesh"]["hi"][2][:] = _soft.sculpt(parts["shoulder_flesh"]["hi"][2], 0.008, meat); emboss(parts["shoulder_flesh"], meat)
 

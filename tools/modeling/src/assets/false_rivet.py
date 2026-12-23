@@ -15,7 +15,7 @@ VIEW = dict(at=(0, 0.2, 0), dist=1.75, h=0.5, fov=20, r=0.5)
 
 
 def compare(k):
-    m = k.model("false_rivet"); eye = {"eyelid_up": R("x", -10), "eyelid_low": R("x", 7.5)}; box = (1350, 1130, 1830, 1320); flat = {**eye, **overrides(make().bones, folded()), "body": T(0, -BASE, 0), "pin": T(0, 0.3, 0) @ S(0.01)}
+    m = k.model("false_rivet"); eye = {"eyelid_up": R("x", -7), "eyelid_low": R("x", 4.5)}; box = (1350, 1130, 1830, 1320); flat = {**eye, **overrides(make().bones, folded()), "body": T(0, -BASE, 0), "pin": T(0, 0.3, 0) @ S(0.01)}
     side_by_side(k, "false_rivet", box, [(m, m.geometry(0, override=eye), at(box, 1454, 1285) @ R("y", 14)), (m, m.geometry(0, override={**eye, "eye_ball": R("y", -5)}), at(box, 1640, 1295) @ R("y", -14)), (m, m.geometry(0, override=flat), at(box, 1754, 1267))], scale=3.0)
 
 
@@ -88,8 +88,8 @@ def make():
     cap = T(0, BASE, 0)
     B("root", None, np.eye(4)); B("body", "root", cap); B("cap", "body", cap)
     pl.append(Place("cap", cap, "cap", group="cap", tex=1.3, fastener=True))      # 装成铆钉，根部要有那圈积锈
-    pl.append(Place("cap_flesh", cap, "body", group="under", tex=0.7, lod_max=2))
-    B("eye_ball", "cap", EYE); pl.append(Place("eye_ball", EYE @ R("x", -43.8), "eye_ball", group="eye_ball", tex=1.5, lod_max=2, uv_r=0.036, keep=facing(EYE, 1)))
+    pl.append(Place("cap_flesh", cap, "body", group="under", tex=0.7, lod_max=2, keep=lambda p, n: n[:, 1] < 0.5))
+    B("eye_ball", "cap", EYE); pl.append(Place("eye_ball", EYE @ R("x", -45.6), "eye_ball", group="eye_ball", tex=1.5, lod_max=2, uv_r=0.040, keep=facing(EYE, 1)))
     for n, c in (("eyelid_up", EYE), ("eyelid_low", LID_LOW)):
         B(n, "cap", c); pl.append(Place(n, cap, n, group=n, lod_max=1, keep=facing(c, 1)))
     pl.append(Place("eye_rim", cap, "cap", group="eye_rim", lod_max=0, near=0.6, keep=OUT))
@@ -97,10 +97,10 @@ def make():
     pl.append(Place("slot_lip", cap, "cap", group="slot_lip", lod_max=1, keep=OUT))
     pin = T(0, 0.35, 0); B("pin", "body", pin)
     for n in ("pin_neck", "pin_rod", "pin_thread", "drill_core"):
-        pl.append(Place(n, pin, "pin", group="pin", lod_max=2 if n != "drill_core" else 0, keep=AROUND if n == "pin_thread" else None))
+        pl.append(Place(n, pin, "pin", group="pin", lod_max=2 if n != "drill_core" else 0, keep=AROUND if n == "pin_thread" else (lambda p, n: np.abs(n[:, 1]) < 0.9) if n == "pin_rod" else None))
     for i in range(3):
         a = 120 * i; m = R("y", a) @ T(0, 0.09, 0.022); m = T(*m[:3, 3])        # 骨骼朝向和模型轴一致，照 blockout
-        B(f"drill_{i + 1}", "pin", m); pl.append(Place("drill", m @ R("y", a), f"drill_{i + 1}", group="pin", lod_max=1))
+        B(f"drill_{i + 1}", "pin", m); pl.append(Place("drill", m @ R("y", a), f"drill_{i + 1}", group="pin", lod_max=1, keep=lambda p, n: n[:, 1] < 0.9))
     for s in SIDES:
         for i in (1, 2):
             p = leg_points(s, i); par = "body"

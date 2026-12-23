@@ -80,10 +80,10 @@ def concept_pose(sk, open=0.0, hands=True):
     d = {"ring_2": T(0, 0, open), "ring_1": T(0, 0, open), "ring_4": T(0, 0, -open), "ring_5": T(0, 0, -open), "stack_lid": R("x", -48), "needle_l": R("z", -118), "needle_r": R("z", -118), "door_l": R("y", 104), "door_r": R("y", -96)}
     if hands:
         for s, x in SIDES.items():
-            d |= sk.aim([(f"arm_{s}_upper", (x * 0.52, -0.46, 0.72), (x * 0.5, 0.7, 0.1)), (f"arm_{s}_fore", (-x * 0.22, -0.80, 0.56), (x * 0.15, 0.5, 0.8)), (f"arm_{s}_hand", (-x * 0.04, -0.95, 0.20), (0, 0.2, 1))])
+            d |= sk.aim([(f"arm_{s}_upper", (x * 0.52, -0.46, 0.72), (x * 0.5, 0.7, 0.1)), (f"arm_{s}_fore", (-x * 0.22, -0.80, 0.56), (x * 0.15, 0.5, 0.8)), (f"arm_{s}_hand", (-x * 0.04, -0.90, 0.42), (0, 0.42, 0.90))])
             for f in range(1, 6):
                 for k in (1, 2, 3):
-                    d[f"finger_{s}{f}_{k}"] = R("x", (6, 10, 10)[k - 1] * (0.5 + 0.22 * f)) if f > 1 else R("y", x * 6)
+                    d[f"finger_{s}{f}_{k}"] = R("x", (7, 5, 4)[k - 1] * (0.5 + 0.22 * f)) if f > 1 else R("y", x * 6)
     return sk.pose(d)
 
 
@@ -167,6 +167,29 @@ def arm_detail(V, N):
     return d, np.clip(0.5 * vein + 0.6 * el, 0, 1)
 
 
+def hand_detail(V, N):
+    """手高模：手背四根扇形绷起来的筋、筋之间的凹、两条斜血管、指节上的横皱。局部：Y 朝指尖，+Z 是手背，+X 拇指一侧。"""
+    x, y = V[:, 0], V[:, 1]; back = _soft.sstep(0.15, 0.6, N[:, 2]); P = np.stack([x, y], 1); st = _soft.sstep
+
+    def near(line, w):
+        L = np.array(line, float); b = np.full(len(V), 9.0)
+        for p, q in zip(L[:-1], L[1:]):
+            e = q - p; D = P - p; t = np.clip((D @ e) / (e @ e), 0, 1); b = np.minimum(b, np.linalg.norm(D - t[:, None] * e, axis=1))
+        return np.exp(-(b / w) ** 2)
+    ten = np.zeros(len(V)); gap = np.zeros(len(V))
+    for x0, x1, x2, z in ((0.034, 0.088, 0.135, 0.395), (0.012, 0.030, 0.045, 0.415), (-0.012, -0.026, -0.045, 0.400), (-0.036, -0.084, -0.130, 0.372)):
+        ten = np.maximum(ten, near([(x0, -0.02), (x1, 0.20), (x2, z)], 0.0100))
+    for x1, x2 in ((0.060, 0.090), (0.002, 0.000), (-0.056, -0.088)):
+        gap = np.maximum(gap, near([(x1 * 0.7, 0.12), (x1, 0.20), (x2, 0.36)], 0.020))
+    vein = np.maximum(near([(-0.075, 0.05), (-0.050, 0.14), (-0.066, 0.22), (-0.020, 0.31)], 0.0060), near([(0.075, 0.03), (0.052, 0.13), (0.068, 0.21), (0.010, 0.29), (0.008, 0.36)], 0.0060)); wr = np.zeros(len(V)); red = np.zeros(len(V))
+    for px, py in ((0.153, 0.583), (0.049, 0.624), (-0.054, 0.594), (-0.149, 0.523), (0.164, 0.692), (0.052, 0.748), (-0.060, 0.708), (-0.161, 0.613), (0.215, 0.200), (0.275, 0.335)):
+        g = np.exp(-(((x - px) / 0.045) ** 2 + ((y - py) / 0.024) ** 2)); wr += g * np.clip(np.sin((y - py) * 420), 0, 1); red = np.maximum(red, g)
+    for px, py in ((0.135, 0.395), (0.045, 0.415), (-0.045, 0.400), (-0.130, 0.372)):
+        red = np.maximum(red, np.exp(-(((x - px) / 0.05) ** 2 + ((y - py) / 0.05) ** 2)))
+    d = back * (0.0115 * ten * (1 - st(0.38, 0.43, y)) - 0.0075 * gap + 0.0045 * vein - 0.0032 * wr) + 0.0010 * _soft.fbm(V * 45.0, 3, 9)
+    return d, np.clip(0.12 + 0.55 * red + 0.10 * vein * back, 0, 1)
+
+
 def prepare(parts):
     for i in range(1, 6):
         parts[f"ring_{i}"]["lo"][2][:] = [strip_uv(p, 0.8401) for p in parts[f"ring_{i}"]["lo"][2]]
@@ -192,9 +215,11 @@ def prepare(parts):
         a = np.arctan2(-V[:, 2], V[:, 0]) * 2.4; r = np.hypot(V[:, 0], V[:, 2]); d = 0.0045 * _soft.fbm(np.stack([a * 34, r * 34, V[:, 1] * 3.0], 1), 3, 5) + 0.0025 * _soft.fbm(np.stack([a * 90, r * 90, V[:, 1] * 6.0], 1), 2, 8)
         return d, np.clip(0.10 + 30 * d, 0, 1)
     # 肌肉圈两头的圆盘端盖看不见，先去掉，不然加密出几百万面
-    parts["seam_flesh"]["hi"][2][:] = [(m, V, F[np.ptp(V[F][..., 1], axis=1) > 1e-4], uv) for m, V, F, uv in parts["seam_flesh"]["hi"][2]]
+    for q in ("lo", "hi"):
+        parts["seam_flesh"][q][2][:] = [(m, V, F[np.ptp(V[F][..., 1], axis=1) > 1e-4], uv) for m, V, F, uv in parts["seam_flesh"][q][2]]
     for n, h, fn in (("seam_flesh", 0.018, muscle), ("tendon_a", 0.009, sinew), ("tendon_b", 0.009, sinew), ("tendon_c", 0.009, sinew)):
         parts[n]["hi"][2][:] = cached_sculpt(n, parts[n]["hi"][2], h, fn)
+    parts["hand"]["hi"][2][:] = cached_sculpt("hand", parts["hand"]["hi"][2], 0.006, hand_detail)
     parts["arm"]["hi"][2][:] = cached_sculpt("arm", parts["arm"]["hi"][2], 0.010, arm_detail)
     emboss(parts["seam_flesh"], muscle)
     for n, h, fn in (("knee_flesh", 0.012, knee), ("gum_up", 0.012, gum(-1)), ("gum_low", 0.012, gum(1)), ("throat", 0.020, cavity)):
@@ -272,8 +297,8 @@ def make():
         add("arm", m @ S(1.18, 1, 1.18), up[1], atlas="flesh", group="arm", skin=chain_skin(up, [a0 - d * 2.0, a0, sk.at[up[2]], sk.at[up[3]], sk.to[up[3]]], (0.28, 0.27, 0.10)))
         add("hand", sk.M[up[3]] @ S(x * 1.25, 1.25, 1.25), up[3], atlas="flesh", group="hand", tex=1.5, skin=hand_skin(sk, s))
         for f in range(1, 6):
-            n = f"finger_{s}{f}_3"; q = 1.18 * (1.02, 1.0, 1.05, 0.98, 0.85)[f - 1]; r = 1.25 * (0.0305, 0.0249, 0.0259, 0.0244, 0.0219)[f - 1]
-            add("nail", sk.M[n] @ T(0, 1.25 * (0.030, 0.012, 0.014, 0.012, 0.008)[f - 1], r) @ S(x * q, q, q) @ R("x", 0), n, atlas="flesh", group="hand", tex=1.5, near=-1, lod_max=1)
+            n = f"finger_{s}{f}_3"; q = 1.18 * (1.02, 1.0, 1.05, 0.98, 0.85)[f - 1]; r = 1.25 * (0.0305, 0.0292, 0.0302, 0.0286, 0.0252)[f - 1]
+            add("nail", sk.M[n] @ T(0, 1.25 * (0.030, 0.046, 0.050, 0.046, 0.038)[f - 1], r) @ S(x * q, q, q) @ R("x", 0), n, atlas="flesh", group="hand", tex=1.5, near=-1, lod_max=1)
     # ----- 腿 -----
     for s, x in SIDES.items():
         for n in (1, 2):

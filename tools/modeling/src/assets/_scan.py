@@ -25,7 +25,6 @@ from pipeline.places import ROOT
 from . import _soft as soft
 
 SCANS = ROOT / "scans"
-TURN = np.array([[np.cos(2.4), -np.sin(2.4)], [np.sin(2.4), np.cos(2.4)]])      # 第二份转过去的角度
 
 
 # ===== 高度图 =====
@@ -37,34 +36,55 @@ def height(name, fine, coarse):
         raise ValueError(f"{name} 不是 16 位高度图")
     h = (im if im.ndim == 2 else im[:, :, 0]).astype("f4"); n = h.shape[0]; size = json.loads((SCANS / "scans.json").read_text(encoding="utf8"))[name]
     f = np.hypot(np.fft.fftfreq(n, size / n)[:, None], np.fft.rfftfreq(h.shape[1], size / n)[None]); band = np.exp(-(f * fine) ** 2) * (1 - np.exp(-(f * coarse) ** 2))
-    h = np.fft.irfft2(np.fft.rfft2(h) * band, h.shape); return np.clip(h / np.percentile(np.abs(h), 95), -1.8, 1.8).astype("f4"), n / size
+    h = np.fft.irfft2(np.fft.rfft2(h) * band, h.shape); return (1.6 * np.tanh(h / np.percentile(np.abs(h), 95) / 1.6)).astype("f4"), n / size
+
+
+@njit(inline="always")
+def _tap(h, x, y):
+    """双线性取样，四边循环。单位是格。"""
+    H, W = h.shape; a, b = int(np.floor(x)), int(np.floor(y)); u, v = x - a, y - b; p, q, r, s = a % W, (a + 1) % W, b % H, (b + 1) % H
+    return (h[r, p] * (1 - u) + h[r, q] * u) * (1 - v) + (h[s, p] * (1 - u) + h[s, q] * u) * v
 
 
 @njit(parallel=True, cache=True)
-def _tap(h, U):
-    """双线性取样，四边循环。U 的单位是格。"""
-    H, W = h.shape; out = np.empty(len(U), np.float32)
-    for i in prange(len(U)):
-        x, y = U[i, 0], U[i, 1]; a, b = int(np.floor(x)), int(np.floor(y)); u, v = x - a, y - b; p, q, r, s = a % W, (a + 1) % W, b % H, (b + 1) % H
-        out[i] = (h[r, p] * (1 - u) + h[r, q] * u) * (1 - v) + (h[s, p] * (1 - u) + h[s, q] * u) * v
+def _project(h, P, N, swap, shift, k):
+    """P 已经除过 scale；k 是每米几格；shift (3, 2, 2) 是六份取样各自错开多少米。"""
+    out = np.empty(len(P)); c, s = np.cos(2.4), np.sin(2.4)
+    for i in prange(len(P)):
+        n = np.sqrt(N[i, 0] ** 8 + N[i, 1] ** 8 + N[i, 2] ** 8) + 1e-20; b = swap[i]; a = 1 - b; m = np.sqrt(a * a + b * b); r = 0.0      # 按平方和归一，混合处起伏不会变小
+        for d in range(3):
+            w = N[i, d] ** 4
+            if w < 0.01 * n:
+                continue
+            u, v = P[i, 2 if d == 0 else 0], P[i, 2 if d == 1 else 1]; q = 0.0
+            if a > 0:
+                q += a * _tap(h, (u + shift[d, 0, 0]) * k, (v + shift[d, 0, 1]) * k)
+            if b > 0:
+                q += b * _tap(h, (c * u + s * v + shift[d, 1, 0]) * k, (c * v - s * u + shift[d, 1, 1]) * k)
+            r += w * q
+        out[i] = r / (n * m)
     return out
 
 
 def triplanar(name, P, N, band, seed=0, scale=1.0):
     """按米取样，返回约 -1..1。三个方向各投一次，按法线混；每个方向取两份错开、转过角度的，成片交替，看不出重复。scale 大于 1 是把花纹放大。"""
-    h, k = height(name, band[0] / scale, band[1] / scale); g = np.random.default_rng(zlib.crc32(name.encode()) + seed); w = np.abs(N) ** 4; w /= np.linalg.norm(w, axis=1, keepdims=True); size = len(h) / k * scale
-    swap = soft.sstep(-0.12, 0.12, soft.fbm(P / (0.45 * size), 2, seed + 900)); swap = np.stack([1 - swap, swap], 1) / np.hypot(1 - swap, swap)[:, None]      # 混合处不会变平
-    out = np.zeros(len(P))
-    for a, (u, v) in enumerate(((2, 1), (0, 2), (0, 1))):
-        q = P[:, [u, v]] / scale
-        for j, turn in enumerate((np.eye(2), TURN)):
-            out += w[:, a] * swap[:, j] * _tap(h, (q @ turn + g.uniform(0, 9, 2)) * k)
-    return out
+    h, k = height(name, band[0] / scale, band[1] / scale); size = len(h) / k * scale
+    swap = soft.sstep(-0.12, 0.12, soft.fbm(P / (0.45 * size), 2, seed + 900)); return _project(h, P / scale, N, swap, np.random.default_rng(zlib.crc32(name.encode()) + seed).uniform(0, 9, (3, 2, 2)), k)
 
 
 # ===== 哪里强哪里弱：每个都是 (P, N) -> 0..1 =====
+_seen = []                       # 几层常用同一个半径的棱，算一次就够：[(P, r, 结果)]
+
+
 def relief(P, N, r):
-    """r 米范围里是鼓还是凹：大于 0 是棱，小于 0 是窝。薄板的背面不算进来。"""
+    """r 米范围里是鼓还是凹：大于 0 是棱（直角的棱约 0.13），小于 0 是窝。薄板的背面不算进来。"""
+    for q, s, v in _seen:
+        if q is P and s == r:
+            return v
+    _seen.append((P, r, _relief(P, N, r))); del _seen[:-4]; return _seen[-1][2]
+
+
+def _relief(P, N, r):
     key = np.floor(P / (r / 2.5)).astype(np.int64); _, inv = np.unique(key @ [73856093, 19349663, 83492791] + (np.abs(N).argmax(1) * 2 + (N[np.arange(len(N)), np.abs(N).argmax(1)] > 0)), return_inverse=True); cnt = np.bincount(inv)
     mean = lambda X: np.stack([np.bincount(inv, X[:, c]) for c in range(3)], 1) / cnt[:, None]; Q, M = mean(P), mean(N); M /= np.maximum(np.linalg.norm(M, axis=1, keepdims=True), 1e-9)
     tree = cKDTree(Q); d, i = tree.query(Q, k=min(32, len(Q)), distance_upper_bound=1.5 * r, workers=4); ok = np.isfinite(d); i = np.where(ok, i, 0)
@@ -72,7 +92,7 @@ def relief(P, N, r):
     d, i = tree.query(P, k=min(4, len(Q)), workers=4); w = 1 / (d + 0.05 * r); return (v[i] * w).sum(1) / w.sum(1)
 
 
-def edges(r, lo=0.05, hi=0.22):
+def edges(r, lo=0.05, hi=0.13):
     return lambda P, N: soft.sstep(lo, hi, relief(P, N, r))
 
 
