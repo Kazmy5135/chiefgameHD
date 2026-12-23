@@ -1,0 +1,59 @@
+{
+  "layers": [
+    {
+      "name": "puff",
+      "emission": {
+        "shape": { "type": "sphere", "radius": 0.04 },
+        "bursts": [{ "time": 0, "count": 9 }],
+        "life": [0.4, 0.9],
+        "speed": [0.4, 1.3],
+        "spread": 60,
+        "prewarm": false
+      },
+      "motion": "effects/motions/dust_puff",
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.14, 0.3],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": "#7a3a1a",
+        "density": 1.1,
+        "sizeOverLife": [
+          [0, 0.3],
+          [0.3, 0.85],
+          [1, 1.5]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.08, 1],
+          [0.4, 0.5],
+          [1, 0]
+        ],
+        "erosion": 0.6,
+        "anisotropy": 0.3
+      }
+    },
+    {
+      "name": "flakes",
+      "emission": {
+        "shape": { "type": "sphere", "radius": 0.04 },
+        "bursts": [{ "time": 0, "count": 24 }],
+        "life": [1.4, 2.6],
+        "speed": [0.4, 1.8],
+        "spread": 70,
+        "prewarm": false
+      },
+      "motion": "effects/motions/debris",
+      "appearance": {
+        "kind": "chunk",
+        "size": [0.003, 0.01],
+        "color": "#6b2f14",
+        "roughness": 0.9,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    }
+  ]
+}

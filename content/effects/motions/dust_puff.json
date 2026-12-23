@@ -1,0 +1,9 @@
+{
+  "buoyancy": 0.12,
+  "cooling": 2,
+  "drag": 3.2,
+  "wind": 0.6,
+  "turbulence": { "strength": 0.45, "scale": 0.8, "growth": 0.5 },
+  "spin": [5, 40],
+  "collision": { "mode": "slide" }
+}

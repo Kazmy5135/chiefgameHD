@@ -1,0 +1,46 @@
+{
+  "layers": [
+    {
+      "name": "jet",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0.02 },
+        "rate": 110,
+        "life": [0.35, 0.8],
+        "speed": [3, 5],
+        "spread": 7,
+        "gust": { "amount": 0.3, "period": 0.08 },
+        "prewarm": false
+      },
+      "motion": {
+        "buoyancy": 1.5,
+        "cooling": 1,
+        "drag": 5,
+        "wind": 0.7,
+        "turbulence": { "strength": 0.8, "scale": 0.4, "growth": 0.3 },
+        "spin": [10, 60],
+        "collision": { "mode": "slide" }
+      },
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.2, 0.4],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": [0.97, 0.98, 1.0],
+        "density": 0.9,
+        "sizeOverLife": [
+          [0, 0.12],
+          [0.2, 0.5],
+          [1, 1.5]
+        ],
+        "opacityOverLife": [
+          [0, 0.2],
+          [0.08, 1],
+          [0.4, 0.45],
+          [1, 0]
+        ],
+        "streak": 0.05,
+        "erosion": 0.6,
+        "anisotropy": 0.6
+      }
+    }
+  ]
+}

@@ -8,8 +8,8 @@ const FLAME_BASE_COLOR = vec3f(0.06, 0.16, 1.0);
 
 fn shadeFlame(sprite: Sprite, particle: Particle) -> vec3f {
   let layer = particle.layer;
-  let temperature = layers[layer].look.x;
-  let flicker = layers[layer].look.z;
+  let temperature = layers[layer].temperature;
+  let flicker = layers[layer].look.x;
   let phase = vec3f(f32(particle.seed & 255u) * 0.37, 0.0, 0.0);
   let height = sprite.local.y * 0.5 + 0.5;
 
