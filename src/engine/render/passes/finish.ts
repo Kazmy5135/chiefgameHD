@@ -17,7 +17,8 @@ export function addFinish(graph: RenderGraph, frame: FrameContext, look: Look, o
 }
 
 function addBloom(graph: RenderGraph, hdr: GraphTexture, spread: number): GraphTexture {
-  const desc = { format: 'rgba16float', size: 'half', mips: BLOOM_LEVELS } as const;
+  const size = [Math.ceil(hdr.width / 2), Math.ceil(hdr.height / 2)] as const;
+  const desc = { format: 'rgba16float', size, mips: BLOOM_LEVELS } as const;
   const down = graph.texture('engine.bloomDown', desc);
   for (let mip = 0; mip < BLOOM_LEVELS; mip++) {
     const output = down.view({ mip });

@@ -42,6 +42,7 @@ export { sceneConfig } from './scene/sceneConfig.ts';
 export { Weather, type WeatherState } from './weather/weather.ts';
 
 export type * from './render/feature.ts';
+export { FrameBudget, NO_THRIFT, THRIFT_LADDER, type Economy, type Thrift } from './render/frameBudget.ts';
 export { QUALITY_TIERS, type PerTier, type QualityTier } from './render/quality.ts';
 export { lookAt, perspective, Frustum, type CameraState, type View, type ViewSize } from './render/view.ts';
 export {

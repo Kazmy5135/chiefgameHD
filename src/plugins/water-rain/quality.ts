@@ -91,7 +91,7 @@ export const WATER_RAIN_QUALITY: PerTier<WaterRainQuality> = {
     shelterInterval: 8,
     shadowSamples: 4,
     streaks: 9500,
-    splashes: 7000,
+    splashes: 9000,
     dripSites: 4096,
   },
   capture: {

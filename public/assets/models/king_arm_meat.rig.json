@@ -1,0 +1,57 @@
+{
+ "bones": [
+  {
+   "name": "root",
+   "parent": null
+  },
+  {
+   "name": "load_3",
+   "parent": "root"
+  },
+  {
+   "name": "load_2",
+   "parent": "load_3"
+  },
+  {
+   "name": "load_1",
+   "parent": "load_2"
+  },
+  {
+   "name": "load_4",
+   "parent": "root"
+  },
+  {
+   "name": "load_5",
+   "parent": "load_4"
+  },
+  {
+   "name": "load_6",
+   "parent": "load_5"
+  }
+ ],
+ "sockets": {
+  "drip_front": "load_1",
+  "drip_back": "load_6",
+  "shoulder": "root"
+ },
+ "clips": {
+  "load_carry": 1.2
+ },
+ "load": [
+  "load_1",
+  "load_2",
+  "load_3",
+  "load_4",
+  "load_5",
+  "load_6"
+ ],
+ "droop_deg": {
+  "load_3": 9,
+  "load_2": 15,
+  "load_1": 20,
+  "load_4": 12,
+  "load_5": 14,
+  "load_6": 14
+ },
+ "bend_limit": 35
+}

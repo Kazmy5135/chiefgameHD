@@ -1,0 +1,6 @@
+# 假铆钉帽子底下那一口肉，像田螺：从帽口鼓出来，拧着往上收成一个尖。帽子在 meat_rivet.py 里取自 false_rivet。原点在帽口正中，+Z 朝外
+SW = 14 + HI*66
+SM = 16 + HI*48
+# 每层一个圆，往上越来越细；有一道肩绕着轴拧上去，尖稍微歪向一边
+snail = loft([(z, [(cx + w*(1 + 0.10*cos(2*pi*j/SM - g) + 0.035*cos(2*(2*pi*j/SM - g)))*cos(2*pi*j/SM), w*(1 + 0.10*cos(2*pi*j/SM - g) + 0.035*cos(2*(2*pi*j/SM - g)))*sin(2*pi*j/SM)) for j in range(SM)]) for (z, cx, w, g) in [(-0.030 + 0.172*t, 0.034*pow(t, 2.2), 0.108*pow(max(0.0001, 1 - pow(t, 1.5)), 0.62) + 0.007, 2*pi*2.2*t) for t in [i/SW for i in range(SW + 1)]]], exact=true) | mat("king_cut")
+plug = revolve([(0, -0.040), (0.140, -0.040), (0.158, -0.012), (0.156, 0.010), (0.140, 0.026), (0.105, 0.038), (0.055, 0.044), (0, 0.045)], segs=24 + HI*72) | mat("king_cut")

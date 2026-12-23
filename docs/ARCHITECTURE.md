@@ -26,7 +26,9 @@
 
 ```
 src/app/        入口：组装引擎和插件、网页界面、镜头操作、读网址参数、截图接口
-src/plugins/    六个插件，互不引用，只从 #engine 引入
+src/play/       玩法：人物、武器、互动、流程；读 src/plugins/ 里怪物的状态
+src/plugins/    插件，互不引用，只从 #engine 和 #game 引入
+src/game/       玩法的状态和事件：玩法写，界面、声音、动作、特效读，见 src/game/README.md
 src/engine/     引擎，不认识任何插件
   core/         时钟（固定步）、随机数
   ecs/          实体、组件、系统
@@ -463,9 +465,16 @@ fn displace(input: DisplaceInput) -> vec3f {
 
 改着色器先跑 `pnpm shaders` 和 `--software`，确认没错再排队用真显卡。要单独跑某个 pass 试参数，拿 `tools/software/` 里的 `createSoftwareGpu`、`createSoftwareEngine`、`readTexture` 写几行临时脚本就行，放 `output/` 下不提交。软件适配器只在 Windows 上有，它的毫秒数没有参考价值。
 
+软件渲染一个要占好几个核、4–10 GB 内存，**全机最多同时 2 个**，`pnpm check` 里的排最前，处理器也让别的程序先用。`createSoftwareEngine` 会自己排队，自己写的脚本用它就行；只编译着色器的不算。
+
+`pnpm check` 里的单元测试也排队，全机最多两个会话同时跑：一起跑谁都快不了，还会超时。
+
 这台机器大家共用，**同一时间只允许一个跑 WebGPU 的浏览器**。工具会自己排队（系统临时目录里的锁和队伍），不要绕过它自己起浏览器。排队的规矩：
 
-- 分四档：`'check'` 是显卡检查，最前；`'review'` 是不带 `--shot`、`--models` 的 `pnpm review`，大家照它调颜色；`'shot'` 是别的截图和测量，不填就是它；`'recording'` 是录像，最后。同一档先到先得。后一档等满一小时，新来的上一档就不再插到它前面。
+- 分五档：`'check'` 是显卡检查和试玩，最前；`'measure'` 是量帧率和耗时；`'review'` 是不带 `--shot`、`--models` 的 `pnpm review`，大家照它调颜色；`'shot'` 是别的截图，不填就是它；`'recording'` 是录像，最后。同一档先到先得。后一档等满一小时，新来的上一档就不再插到它前面。
+- 不用挂着命令等：`pnpm gpu:submit tools/shot.ts --scene …` 登记完就走，轮到了自己跑，打印的内容写进 `output/queue/`，最后一行是「结束，退出码 0」就是做完了。
+- 同一个目录里又排了一次同样的命令，旧的自动撤下。`pnpm gpu:queue` 看有谁在排，`--first`、`--withdraw` 调顺序和撤下。
+- 页面的源码轮到时才读：排队期间别动那个工作树，也不会拍到旧代码。
 - 好几段的用 `withScenePageInTurns`，每做完一段，有该排前面的在等就先让出来。录像一次占显卡不超过 5 分钟，一段就超的把 `--seconds` 拆短。
 - 排多久都不会超时；只有同一个进程占着 20 分钟不放才报错。每次用完会打印等了多久、占了多久。
 - 显卡检查分「着色器」「试验台」「沸雨檐城」三项，各记下自己真正用到的东西：全部 TS、场景读过的配置、编译过的 WGSL、下载过的模型和贴图。一个都没变，就认本机任何一个工作树 24 小时内的通过结果，不占显卡。只改怪物配置不会重拍场景，改了 TS 一定全部重跑。

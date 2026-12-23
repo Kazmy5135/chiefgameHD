@@ -19,11 +19,14 @@
     },
     {
       "name": "pump_hut",
-      "components": { "Transform": { "position": [31, 1.9, 25.5] }, "Shelter": { "size": [3.2, 2.8, 3.2] } }
+      "components": {
+        "Transform": { "position": [31, 1.775, 25.5] },
+        "Shelter": { "size": [3.2, 2.55, 3.2] }
+      }
     },
     {
       "name": "east_hut",
-      "components": { "Transform": { "position": [40, 1.95, 14] }, "Shelter": { "size": [2.2, 2.9, 5] } }
+      "components": { "Transform": { "position": [40, 1.9, 14] }, "Shelter": { "size": [2.2, 2.8, 5] } }
     },
     {
       "name": "under_drum",
@@ -71,51 +74,51 @@
     },
     {
       "name": "west_post_0",
-      "components": { "Transform": { "position": [19.2, 1.5, 21] }, "Solid": { "size": [0.3, 3, 0.3] } }
+      "components": { "Transform": { "position": [19.2, 1.65, 21] }, "Solid": { "size": [0.3, 3.3, 0.3] } }
     },
     {
       "name": "west_post_1",
-      "components": { "Transform": { "position": [19.2, 1.5, 23] }, "Solid": { "size": [0.3, 3, 0.3] } }
+      "components": { "Transform": { "position": [19.2, 1.65, 23] }, "Solid": { "size": [0.3, 3.3, 0.3] } }
     },
     {
       "name": "west_post_2",
-      "components": { "Transform": { "position": [22.8, 1.5, 21] }, "Solid": { "size": [0.3, 3, 0.3] } }
+      "components": { "Transform": { "position": [22.8, 1.65, 21] }, "Solid": { "size": [0.3, 3.3, 0.3] } }
     },
     {
       "name": "west_post_3",
-      "components": { "Transform": { "position": [22.8, 1.5, 23] }, "Solid": { "size": [0.3, 3, 0.3] } }
+      "components": { "Transform": { "position": [22.8, 1.65, 23] }, "Solid": { "size": [0.3, 3.3, 0.3] } }
     },
     {
       "name": "pump_post_0",
-      "components": { "Transform": { "position": [29.6, 1.5, 24.1] }, "Solid": { "size": [0.3, 3, 0.3] } }
+      "components": { "Transform": { "position": [29.6, 1.65, 24.1] }, "Solid": { "size": [0.3, 3.3, 0.3] } }
     },
     {
       "name": "pump_post_1",
-      "components": { "Transform": { "position": [29.6, 1.5, 26.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+      "components": { "Transform": { "position": [29.6, 1.65, 26.9] }, "Solid": { "size": [0.3, 3.3, 0.3] } }
     },
     {
       "name": "pump_post_2",
-      "components": { "Transform": { "position": [32.4, 1.5, 24.1] }, "Solid": { "size": [0.3, 3, 0.3] } }
+      "components": { "Transform": { "position": [32.4, 1.65, 24.1] }, "Solid": { "size": [0.3, 3.3, 0.3] } }
     },
     {
       "name": "pump_post_3",
-      "components": { "Transform": { "position": [32.4, 1.5, 26.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+      "components": { "Transform": { "position": [32.4, 1.65, 26.9] }, "Solid": { "size": [0.3, 3.3, 0.3] } }
     },
     {
       "name": "east_post_0",
-      "components": { "Transform": { "position": [39.1, 1.5, 11.7] }, "Solid": { "size": [0.3, 3, 0.3] } }
+      "components": { "Transform": { "position": [39.1, 1.65, 11.7] }, "Solid": { "size": [0.3, 3.3, 0.3] } }
     },
     {
       "name": "east_post_1",
-      "components": { "Transform": { "position": [39.1, 1.5, 16.3] }, "Solid": { "size": [0.3, 3, 0.3] } }
+      "components": { "Transform": { "position": [39.1, 1.65, 16.3] }, "Solid": { "size": [0.3, 3.3, 0.3] } }
     },
     {
       "name": "east_post_2",
-      "components": { "Transform": { "position": [40.9, 1.5, 11.7] }, "Solid": { "size": [0.3, 3, 0.3] } }
+      "components": { "Transform": { "position": [40.9, 1.65, 11.7] }, "Solid": { "size": [0.3, 3.3, 0.3] } }
     },
     {
       "name": "east_post_3",
-      "components": { "Transform": { "position": [40.9, 1.5, 16.3] }, "Solid": { "size": [0.3, 3, 0.3] } }
+      "components": { "Transform": { "position": [40.9, 1.65, 16.3] }, "Solid": { "size": [0.3, 3.3, 0.3] } }
     },
     {
       "name": "scrap_pump",
@@ -124,6 +127,24 @@
     {
       "name": "scrap_north",
       "components": { "Transform": { "position": [24.3, 1.2, 6.5] }, "Solid": { "size": [1.7, 1.6, 1.1] } }
+    },
+    {
+      "name": "west_wall",
+      "components": {
+        "Transform": { "position": [20.98, 1.15, 23.17] },
+        "Solid": { "size": [3.6, 1.3, 0.2] }
+      }
+    },
+    {
+      "name": "pump_wall",
+      "components": { "Transform": { "position": [32.57, 1.15, 25.5] }, "Solid": { "size": [0.2, 1.3, 2.8] } }
+    },
+    {
+      "name": "scrap_pipe",
+      "components": {
+        "Transform": { "position": [35.3, 0.87, 5], "rotation": [0, 17, 0] },
+        "Solid": { "size": [4.6, 0.75, 0.6] }
+      }
     }
   ]
 }

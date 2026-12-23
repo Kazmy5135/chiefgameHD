@@ -1,11 +1,11 @@
 {
   "model": "flesh",
   "params": {
-    "baseColor": "#2E201A",
+    "baseColor": "#32211F",
     "roughness": 0.2,
     "deepColor": "#140C0C",
     "deepAmount": 0.45,
-    "raisedColor": "#5C463A",
+    "raisedColor": "#64493F",
     "raisedLevel": 0.7,
     "raisedAmount": 0.25,
     "raisedRoughness": 0.18,
@@ -14,7 +14,7 @@
     "toneRange": 0.6,
     "roughnessRange": 0.12,
     "reliefTile": 0.7,
-    "reliefStrength": 0.16,
+    "reliefStrength": 0.22,
     "cavityDepth": 0.3,
     "grungeTile": 1.6,
     "flowTile": 2.0,
@@ -27,6 +27,6 @@
     "vesselMap": "materials/vessels.png"
   },
   "average": {
-    "albedo": "#35271F"
+    "albedo": "#392823"
   }
 }
