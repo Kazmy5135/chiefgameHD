@@ -14,7 +14,13 @@ const variants = listShaderVariants(readShaders()).filter(
 if (variants.length === 0) throw new Error(`没有路径含有 ${filters.join('、')} 的着色器`);
 
 // 插件会往引擎的着色器里挂钩子，装好插件再编译才和网页里一样
-const { engine } = await createSoftwareEngine({ tier: 'low', seed: 1, width: 1, height: 1 });
+const { engine } = await createSoftwareEngine({
+  tier: 'low',
+  seed: 1,
+  width: 1,
+  height: 1,
+  isCompileOnly: true,
+});
 for (const variant of variants) engine.shaders.program(variant);
 const errors = await engine.shaders.collectErrors();
 console.log(`${variants.length} 个变体，${errors.length} 个错误`);

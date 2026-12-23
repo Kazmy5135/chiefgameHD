@@ -320,7 +320,8 @@ export class Creature implements Actor {
     mover.update(intent, this.authoredMove(), { ground: world.ground, footing }, dt);
     if (mover.mode !== 'walk') return;
     const { feelers } = this.definition.config;
-    sidestep(mover.position, feelers, { pose: this.pose, solids: world.solids ?? [] }, dt);
+    const speed = vec3.length(mover.velocity);
+    sidestep(mover.position, feelers, { pose: this.pose, solids: world.solids ?? [], speed, girth }, dt);
     // 刚落地的那一步还没走，不管台沿
     const ledge = walked ? this.ledge : undefined;
     confine(mover, { from, girth, ledge, goal: focus?.position[1] }, world, dt);

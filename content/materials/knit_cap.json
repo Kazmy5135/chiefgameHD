@@ -1,0 +1,35 @@
+{
+  "model": "fabric",
+  "params": {
+    "baseColor": "#2C2D31",
+    "roughness": 0.9,
+    "fadedColor": "#54545A",
+    "fadedRoughness": 0.88,
+    "fadedAmount": 0.3,
+    "stainColor": "#1C1A18",
+    "stainAmount": 0.2,
+    "toneRange": 0.35,
+    "reliefTile": 0.05,
+    "reliefStrength": 0.3,
+    "fuzz": 0.7,
+    "cavityDepth": 0.4,
+    "detailTile": 0.3,
+    "detailStrength": 0,
+    "detailRoughness": 0,
+    "roughnessRange": 0.1,
+    "grungeTile": 0.9,
+    "flowTile": 1.2,
+    "grimeColor": "#0E0D0C",
+    "grimeRoughness": 0.95,
+    "grimeAmount": 0.35
+  },
+  "textures": {
+    "reliefMap": "materials/knit.png",
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png",
+    "detailMap": "materials/grit.png"
+  },
+  "average": {
+    "albedo": "#2A2B2E"
+  }
+}

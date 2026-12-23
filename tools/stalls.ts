@@ -50,7 +50,7 @@ await withBrowserPage(
       await report(page, `${scene} 第一次出怪`, entrances);
     }
   },
-  { isFirstVisit: true },
+  { isFirstVisit: true, job: 'measure' },
 );
 
 /** 先播一会儿，开场的卡顿不算进第一项。 */
