@@ -1,0 +1,26 @@
+#! dev
+# 巴尔托的腰带、扣和工具包。腰带绕 Z，原点在带子中线高度；包的原点在贴腰那面的中心，-Y 朝外。
+N = 48 + HI*96
+AX = 0.226
+AY = 0.156
+W = 0.0360
+def ov(d) = sec(AX + d, AY + d, N, e=0.85)
+belt = loft([(-W, ov(0.0052)), (-W + 0.0018, ov(0.0074)), (W - 0.0018, ov(0.0074)), (W, ov(0.0052))], exact=true) | cut(loft([(-W - 0.01, ov(-0.0010)), (W + 0.01, ov(-0.0010))], exact=true)) | mat("leather_brown")
+# 带头：从扣里穿出来压在外面的一截，尖头；keeper 是箍住它的小皮圈
+def arcx(d, x) = -(AY + d)*pow(1 - pow(abs(x)/(AX + d), 2.353), 0.425)
+belt_tail = sheet([[(x, arcx(0.0106, x), z*(1 - pow(max(0, (-0.104 - x)/0.030), 2)*0.62)) for z in [-0.0330, -0.0165, 0, 0.0165, 0.0330]] for x in [-0.134, -0.126, -0.116, -0.104, -0.080, -0.055, -0.030, -0.005, 0.014]], t=0.0050) | mat("leather_brown")
+belt_keeper = box(0.0185, 0.0180, 0.0810) | bevel(all, 0.0025, segs=1 + HI*2) | mat("leather_brown")
+# 方扣：外框带圆棱，一根针
+belt_buckle = extrude2d(rect2d(0.1000, 0.1000) | fillet2d(0.0110, segs=2 + HI*6) | cut2d(rect2d(0.0680, 0.0720) | fillet2d(0.0050, segs=2 + HI*4)), 0, 0.0100) | bevel(all, 0.0030, segs=1 + HI*3) | rot(90, 0, 0) | mat("brass_worn")
+belt_prong = tube([(-0.0430, -0.0125, 0), (-0.0280, -0.0108, 0), (0.0, -0.0100, 0), (0.0280, -0.0104, 0), (0.0410, -0.0110, 0)], r=0.0042) | mat("brass_worn")
+# 工具包：圆角盒子，盖子盖到前面三分之二，铜扣一颗
+def bag(w, h, d) = box(w, d, h, at=(0, -d/2, 0)) | bevel(all, 0.0135, segs=2 + HI*4)
+def lid(w, h, d) = box(w + 0.008, d + 0.0075, h, at=(0, -(d + 0.0075)/2 + 0.001, 0)) | bevel(all, 0.0145, segs=2 + HI*4)
+pouch_big = bag(0.1080, 0.1340, 0.0560) | mat("leather_brown")
+flap_big = lid(0.1080, 0.0780, 0.0560) | move(0, 0, 0.0320) | mat("leather_brown")
+pouch_slim = bag(0.0840, 0.1240, 0.0480) | mat("leather_brown")
+flap_slim = lid(0.0840, 0.0700, 0.0480) | move(0, 0, 0.0310) | mat("leather_brown")
+pouch_stud = revolve([(0, 0.0052), (0.0042, 0.0046), (0.0076, 0.0025), (0.0088, 0.0002), (0.0088, -0.0024), (0, -0.0024)], segs=10 + HI*30) | mat("brass_worn")
+# 左胯后挂铁链的铁环和皮襻
+hook_ring = torus(0.0200, 0.0036, segs=18 + HI*30, rings=6 + HI*10) | rot(90, 0, 0) | mat("iron_cast")
+hook_hanger = box(0.0240, 0.0085, 0.0560) | bevel(all, 0.0025, segs=1 + HI*2) | mat("leather_brown")
