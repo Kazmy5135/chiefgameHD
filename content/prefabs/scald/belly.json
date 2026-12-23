@@ -1,0 +1,109 @@
+{
+  "components": {
+    "Model": {
+      "gltf": "models/blockout/belly.glb",
+      "materials": {
+        "copper": "materials/copper_aged",
+        "iron": "materials/iron_cast",
+        "brass": "materials/brass_worn"
+      }
+    }
+  },
+  "children": [
+    {
+      "name": "haze",
+      "components": {
+        "Transform": { "position": [0, 2.6, 0] },
+        "FogBank": { "size": [8, 8, 14], "density": 0.1, "steam": 0, "breakup": 0.5 }
+      }
+    },
+    {
+      "name": "pipe_steam_low",
+      "components": {
+        "Transform": { "position": [-3.35, 1, 6.1], "rotation": [90, 0, 0] },
+        "Emitter": { "effect": "effects/steam_seam" }
+      }
+    },
+    {
+      "name": "pipe_steam_high",
+      "components": {
+        "Transform": { "position": [-3.6, 1.65, 4.1], "rotation": [90, 0, 0] },
+        "Emitter": { "effect": "effects/steam_seam" }
+      }
+    },
+    {
+      "name": "shelter",
+      "components": { "Transform": { "position": [0, 2.6, 0] }, "Shelter": { "size": [7, 8, 14] } }
+    },
+    {
+      "name": "pipe_mouth_low",
+      "components": {
+        "Transform": { "position": [-3.35, 1, 6], "rotation": [90, 0, 0] },
+        "Slot": { "kind": "pipe_mouth" }
+      }
+    },
+    {
+      "name": "pipe_mouth_high",
+      "components": {
+        "Transform": { "position": [-3.6, 1.65, 4], "rotation": [90, 0, 0] },
+        "Slot": { "kind": "pipe_mouth" }
+      }
+    },
+    {
+      "name": "hoop_hook",
+      "components": {
+        "Transform": { "position": [0, 6.4, 0] },
+        "Slot": { "kind": "lamp_hook", "facing": "down" }
+      }
+    },
+    {
+      "name": "hoop_rivets_0",
+      "components": {
+        "Transform": { "position": [0, 2.6, -6.6], "rotation": [90, 0, 0] },
+        "Slot": { "kind": "wall_rivet", "count": 28, "radius": 3.84, "facing": "in" }
+      }
+    },
+    {
+      "name": "hoop_rivets_1",
+      "components": {
+        "Transform": { "position": [0, 2.6, -4.4], "rotation": [90, 0, 0] },
+        "Slot": { "kind": "wall_rivet", "count": 28, "radius": 3.84, "facing": "in" }
+      }
+    },
+    {
+      "name": "hoop_rivets_2",
+      "components": {
+        "Transform": { "position": [0, 2.6, -2.2], "rotation": [90, 0, 0] },
+        "Slot": { "kind": "wall_rivet", "count": 28, "radius": 3.84, "facing": "in" }
+      }
+    },
+    {
+      "name": "hoop_rivets_3",
+      "components": {
+        "Transform": { "position": [0, 2.6, 0], "rotation": [90, 0, 0] },
+        "Slot": { "kind": "wall_rivet", "count": 28, "radius": 3.84, "facing": "in" }
+      }
+    },
+    {
+      "name": "hoop_rivets_4",
+      "components": {
+        "Transform": { "position": [0, 2.6, 2.2], "rotation": [90, 0, 0] },
+        "Slot": { "kind": "wall_rivet", "count": 28, "radius": 3.84, "facing": "in" }
+      }
+    },
+    {
+      "name": "hoop_rivets_5",
+      "components": {
+        "Transform": { "position": [0, 2.6, 4.4], "rotation": [90, 0, 0] },
+        "Slot": { "kind": "wall_rivet", "count": 28, "radius": 3.84, "facing": "in" }
+      }
+    },
+    {
+      "name": "hoop_rivets_6",
+      "components": {
+        "Transform": { "position": [0, 2.6, 6.6], "rotation": [90, 0, 0] },
+        "Slot": { "kind": "wall_rivet", "count": 28, "radius": 3.84, "facing": "in" }
+      }
+    }
+  ]
+}

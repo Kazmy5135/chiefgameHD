@@ -1,0 +1,35 @@
+[
+  {
+    "date": "2026-12-23",
+    "commit": "64f7fca",
+    "note": "灰模起点",
+    "quality": "high",
+    "shots": {
+      "01_dry": {
+        "colorDifference": 15.09,
+        "blockDifference": 12.71,
+        "similarity": 0.5365,
+        "sampleDifference": 17.33
+      },
+      "02_rain": {
+        "colorDifference": 22.69,
+        "blockDifference": 21.47,
+        "similarity": 0.3574,
+        "sampleDifference": 25.4
+      },
+      "03_belly": {
+        "colorDifference": 29.54,
+        "blockDifference": 29.15,
+        "similarity": 0.0618,
+        "sampleDifference": 37.46
+      },
+      "04_bridge": {
+        "colorDifference": 14.19,
+        "blockDifference": 12.69,
+        "similarity": 0.5979,
+        "sampleDifference": 16.52
+      },
+      "05_aerial": { "colorDifference": 16.71, "blockDifference": 16.1, "similarity": 0.5576 }
+    }
+  }
+]

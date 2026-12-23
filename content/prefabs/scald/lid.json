@@ -1,0 +1,30 @@
+{
+  "components": {
+    "Model": {
+      "gltf": "models/blockout/lid.glb",
+      "materials": {
+        "iron": "materials/iron_cast",
+        "wood": "materials/wood_plank",
+        "wood2": "materials/wood_post"
+      }
+    }
+  },
+  "children": [
+    { "prefab": "prefabs/lamp_amber", "components": { "Transform": { "position": [0, 2.5, 2] } } },
+    {
+      "name": "haze",
+      "components": {
+        "Transform": { "position": [0, 1.6, 1] },
+        "FogBank": { "size": [9, 2.6, 8], "density": 0.03 }
+      }
+    },
+    {
+      "name": "shelter_front",
+      "components": { "Transform": { "position": [0, 2, 2] }, "Shelter": { "size": [8.4, 3, 3.6] } }
+    },
+    {
+      "name": "shelter_back",
+      "components": { "Transform": { "position": [0, 1.4, -1.2] }, "Shelter": { "size": [8.8, 1.8, 2.8] } }
+    }
+  ]
+}

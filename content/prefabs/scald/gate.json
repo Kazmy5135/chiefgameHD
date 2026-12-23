@@ -1,0 +1,15 @@
+{
+  "components": {
+    "Model": {
+      "gltf": "models/blockout/gate.glb",
+      "materials": { "wood": "materials/wood_plank", "wood2": "materials/wood_post" }
+    }
+  },
+  "children": [
+    { "prefab": "prefabs/lamp_red", "components": { "Transform": { "position": [5.6, 3.15, 22] } } },
+    {
+      "name": "shelter",
+      "components": { "Transform": { "position": [5.6, 2.2, 22] }, "Shelter": { "size": [6, 3.4, 5] } }
+    }
+  ]
+}

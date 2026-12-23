@@ -21,6 +21,7 @@
     "check": "node tools/check.ts",
     "shot": "node tools/shot.ts",
     "compare": "node tools/compare.ts",
+    "review": "node tools/review.ts",
     "import-layout": "node tools/importLayout.ts"
   },
   "dependencies": {

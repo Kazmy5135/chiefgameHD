@@ -1,0 +1,11 @@
+{
+  "components": {
+    "Model": { "gltf": "models/blockout/shell.glb", "materials": { "iron": "materials/iron_cast" } }
+  },
+  "children": [
+    {
+      "name": "shelter",
+      "components": { "Transform": { "position": [0, 1, 0] }, "Shelter": { "size": [3.2, 2, 3.2] } }
+    }
+  ]
+}

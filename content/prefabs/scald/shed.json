@@ -1,0 +1,41 @@
+{
+  "components": {
+    "Model": {
+      "gltf": "models/blockout/shed.glb",
+      "materials": {
+        "wood": "materials/wood_plank",
+        "wood2": "materials/wood_post",
+        "iron": "materials/iron_cast"
+      }
+    }
+  },
+  "children": [
+    { "prefab": "prefabs/lamp_red", "components": { "Transform": { "position": [-1.7, 2.55, 1] } } },
+    { "prefab": "prefabs/lamp_red", "components": { "Transform": { "position": [1.7, 2.55, 1] } } },
+    {
+      "name": "shelter",
+      "components": { "Transform": { "position": [0, 2, 0.1] }, "Shelter": { "size": [7, 3.4, 5.2] } }
+    },
+    {
+      "name": "back_mouth",
+      "components": {
+        "Transform": { "position": [2.433, 0.95, -2.013], "rotation": [-90, 0, 0] },
+        "Slot": { "kind": "pipe_mouth" }
+      }
+    },
+    {
+      "name": "beam_hook_left",
+      "components": {
+        "Transform": { "position": [-1.142, 4.4, -1.883] },
+        "Slot": { "kind": "lamp_hook", "facing": "down" }
+      }
+    },
+    {
+      "name": "beam_hook_right",
+      "components": {
+        "Transform": { "position": [1.228, 4.4, -1.924] },
+        "Slot": { "kind": "lamp_hook", "facing": "down" }
+      }
+    }
+  ]
+}
