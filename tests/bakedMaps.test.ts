@@ -103,6 +103,7 @@ describe('材质槽名', () => {
       meshes: { upload: () => ({}) } as unknown as MeshUploader,
       random: new Random(1),
       baseUrl: '',
+      prepareMaterial: () => Promise.resolve(),
     });
     const world = new World();
     world.set(world.create(), Model, { ...params, materials });
