@@ -6,7 +6,7 @@ import { skeletonSystem } from '../src/engine/animation/animationSystem.ts';
 import type { SystemContext } from '../src/engine/ecs/systems.ts';
 import type { Entity } from '../src/engine/ecs/world.ts';
 import { World } from '../src/engine/ecs/world.ts';
-import { extractInstances } from '../src/engine/render/instances.ts';
+import { InstanceExtractor } from '../src/engine/render/instances.ts';
 import type { RenderPrimitive } from '../src/engine/render/renderPrimitive.ts';
 import type { Sphere } from '../src/engine/render/view.ts';
 import {
@@ -120,7 +120,8 @@ describe('会不会动', () => {
     const { world, spawn, late } = createScene();
     const crate = spawn({ components: { Transform: { position: [3, 0, 0] } } });
     world.set(crate, ModelInstance, armInstance());
-    const still = (): readonly Entity[] => extractInstances(world).still;
+    const extractor = new InstanceExtractor();
+    const still = (): readonly Entity[] => extractor.extract(world).still;
     late();
     expect(world.require(crate, WorldMatrix).previous[12]).toBe(3);
     late();
@@ -141,7 +142,8 @@ describe('会不会动', () => {
       { node: 0, bounds: mesh.bounds, levels: [{ error: 0, primitives: [box] }], current: 0 },
     ];
     world.set(crate, ModelInstance, { ...armInstance(), lodGroups });
-    const placed = (): Sphere => extractInstances(world).bounds;
+    const extractor = new InstanceExtractor();
+    const placed = (): Sphere => extractor.extract(world).bounds.slice();
     placed();
     late();
     const still = placed();
@@ -153,13 +155,48 @@ describe('会不会动', () => {
     expect(placed()[0]).toBe(7);
   });
 
+  it('换了画的图元、少了实体，次序重新排', () => {
+    const { world, spawn, despawn, late } = createScene();
+    const primitive = (x: number, material: object): RenderPrimitive => {
+      const mesh = { bounds: new Float32Array([x, 0, 0, 1]) };
+      return { mesh, node: 0, material, skinned: undefined } as unknown as RenderPrimitive;
+    };
+    const [wood, iron] = [{}, {}];
+    const [fine, coarse, lamp] = [primitive(1, wood), primitive(2, wood), primitive(3, iron)];
+    const add = (...levels: RenderPrimitive[]): { entity: Entity; group: { current: number } } => {
+      const group = {
+        node: 0,
+        bounds: fine.mesh.bounds,
+        levels: levels.map((level) => ({ error: 0, primitives: [level] })),
+        current: 0,
+      };
+      const entity = spawn({});
+      world.set(entity, ModelInstance, { ...armInstance(), lodGroups: [group] });
+      return { entity, group };
+    };
+    const [crate, light] = [add(fine, coarse), add(lamp)];
+    late();
+    const extractor = new InstanceExtractor();
+    const centers = (): number[] => {
+      const { batches, bounds } = extractor.extract(world);
+      return batches.map(({ first }) => bounds[first * 4]);
+    };
+    expect(centers()).toEqual([1, 3]);
+    crate.group.current = 1;
+    expect(centers()).toEqual([2, 3]);
+    despawn(crate.entity);
+    expect(centers()).toEqual([3]);
+    despawn(light.entity);
+    expect(centers()).toEqual([]);
+  });
+
   it('只有骨头在动也算会动', () => {
     const { world, spawn, late } = createScene();
     const arm = world.set(spawn({}), ModelInstance, armInstance());
     late();
     vec3.set(0, 3, 0, arm.pose.translation.subarray(3, 6));
     late();
-    expect(extractInstances(world).still).toEqual([]);
+    expect(new InstanceExtractor().extract(world).still).toEqual([]);
   });
 });
 
