@@ -24,8 +24,8 @@ import { boneNames } from '../modules/tentacleSchema.ts';
 import { Appendages } from './appendages.ts';
 import type { CreatureDefinition } from './definition.ts';
 import { FLAT_GROUND } from './ground.ts';
-import { type AuthoredMove, Mover } from './mover.ts';
-import { keepOut } from './obstacles.ts';
+import { type AuthoredMove, type MoveIntent, Mover } from './mover.ts';
+import { keepLevel, keepOut } from './obstacles.ts';
 import type { SlotBoard } from './slots.ts';
 import { isSheltered, RAIN_THRESHOLD, type Surroundings, type Target } from './surroundings.ts';
 
@@ -181,9 +181,7 @@ export class Creature implements Actor {
     }
     if (this.player.playCount !== playCount) this.strikes.reset();
 
-    const footing = this.legs?.footing(this.mover, this.values, world.ground, dt);
-    this.mover.update(intent, this.authoredMove(), { ground: world.ground, footing }, dt);
-    if (this.mover.mode === 'walk') keepOut(this.mover.position, this.girth, world.solids ?? []);
+    this.travel(intent, world, focus, dt);
     this.animate(focus, dt);
     const footfalls = this.moveBody(world, focus, dt);
     this.updateEmitters();
@@ -303,6 +301,28 @@ export class Creature implements Actor {
   }
 
   /** 动作目标加上各种叠加，再过弹簧。 */
+  /** 身子挪一步，柱子、墙和太高的台沿挡得住它。 */
+  private travel(
+    intent: MoveIntent,
+    { ground, solids = [] }: Surroundings,
+    focus: Target | undefined,
+    dt: number,
+  ): void {
+    const { mover, girth } = this;
+    const { ledge } = this.definition.config;
+    const from = [...mover.position];
+    const walking = mover.mode === 'walk';
+    const footing = this.legs?.footing(mover, this.values, ground, dt);
+    mover.update(intent, this.authoredMove(), { ground, footing }, dt);
+    if (mover.mode !== 'walk') return;
+    keepOut(mover.position, girth, solids);
+    if (!walking || ledge === undefined) return;
+    if (!keepLevel({ from, position: mover.position, goal: focus?.position[1] }, { girth, ledge }, ground))
+      return;
+    // 腿按实际走的快慢迈，不在台沿上原地跑
+    for (const axis of [0, 2]) mover.velocity[axis] = (mover.position[axis] - from[axis]) / dt;
+  }
+
   private animate(focus: Target | undefined, dt: number): void {
     const { target } = this.player;
     const goal = this.appendages.redirect(target);

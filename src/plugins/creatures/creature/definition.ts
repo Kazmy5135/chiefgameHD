@@ -57,6 +57,8 @@ export const creatureSchema = z.strictObject({
   radius: z.number().positive(),
   /** 走路、落地时身子中心离柱子和墙至少多远，米；不写按 radius 的七成，腿跨不过去的小怪要写。 */
   girth: z.number().positive().optional(),
+  /** 人在同一层时，高低差过了这么多的台沿不迈，米；不写哪都去。腿短的小怪要写，不然身子从台面里穿。 */
+  ledge: z.number().positive().optional(),
   move: moverSchema,
   gait: gaitSchema.optional(),
   sway: swaySchema.optional(),

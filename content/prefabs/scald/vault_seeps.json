@@ -1,0 +1,137 @@
+{
+  "components": {},
+  "children": [
+    {
+      "name": "vault_seep_0",
+      "components": {
+        "Transform": {
+          "position": [-22.6, 11.57, -58.7]
+        },
+        "Seep": {
+          "flow": 0.38
+        }
+      }
+    },
+    {
+      "name": "vault_seep_1",
+      "components": {
+        "Transform": {
+          "position": [-22.2, 11.68, -60.2]
+        },
+        "Seep": {
+          "flow": 0.28
+        }
+      }
+    },
+    {
+      "name": "vault_seep_2",
+      "components": {
+        "Transform": {
+          "position": [-17.7, 11.65, -58.7]
+        },
+        "Seep": {
+          "flow": 0.42
+        }
+      }
+    },
+    {
+      "name": "vault_seep_3",
+      "components": {
+        "Transform": {
+          "position": [-17, 11.44, -58.7]
+        },
+        "Seep": {
+          "flow": 0.32
+        }
+      }
+    },
+    {
+      "name": "vault_seep_4",
+      "components": {
+        "Transform": {
+          "position": [-16.3, 11.16, -59.4]
+        },
+        "Seep": {
+          "flow": 0.28
+        }
+      }
+    },
+    {
+      "name": "vault_seep_5",
+      "components": {
+        "Transform": {
+          "position": [-35.2, 10.55, -58.7]
+        },
+        "Seep": {
+          "flow": 0.38
+        }
+      }
+    },
+    {
+      "name": "vault_seep_6",
+      "components": {
+        "Transform": {
+          "position": [-5.3, 10.19, -58.7]
+        },
+        "Seep": {
+          "flow": 0.3
+        }
+      }
+    },
+    {
+      "name": "vault_seep_7",
+      "components": {
+        "Transform": {
+          "position": [-2.9, 11.47, -58.7]
+        },
+        "Seep": {
+          "flow": 0.4
+        }
+      }
+    },
+    {
+      "name": "vault_seep_8",
+      "components": {
+        "Transform": {
+          "position": [-23.4, 11.35, -58.9]
+        },
+        "Seep": {
+          "flow": 0.28
+        }
+      }
+    },
+    {
+      "name": "vault_seep_9",
+      "components": {
+        "Transform": {
+          "position": [-18.4, 11.75, -59.6]
+        },
+        "Seep": {
+          "flow": 0.32
+        }
+      }
+    },
+    {
+      "name": "vault_seep_10",
+      "components": {
+        "Transform": {
+          "position": [-15.4, 10.8, -58.7]
+        },
+        "Seep": {
+          "flow": 0.36
+        }
+      }
+    },
+    {
+      "name": "vault_seep_11",
+      "components": {
+        "Transform": {
+          "position": [-36.6, 10.2, -59.2]
+        },
+        "Seep": {
+          "flow": 0.28
+        }
+      }
+    }
+  ]
+}

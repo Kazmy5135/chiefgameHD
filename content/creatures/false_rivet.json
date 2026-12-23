@@ -5,6 +5,7 @@
   "behavior": "creatures/false_rivet/behavior",
   "radius": 0.17,
   "girth": 0.3,
+  "ledge": 0.5,
   "move": { "acceleration": 14, "braking": 18, "turnRate": 540, "turnAcceleration": 4000 },
   "gait": {
     "topSpeed": 3.5,

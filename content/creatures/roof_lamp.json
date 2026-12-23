@@ -5,6 +5,7 @@
   "behavior": "creatures/roof_lamp/behavior",
   "radius": 0.3,
   "girth": 0.6,
+  "ledge": 0.5,
   "move": {
     "acceleration": 16,
     "braking": 18,

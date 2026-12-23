@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { FIXED_STEP } from '#engine';
+import type { Ground } from '../../src/plugins/creatures/creature/ground.ts';
 import type { SlotPose } from '../../src/plugins/creatures/creature/slots.ts';
 import type { Box } from '../../src/plugins/creatures/creature/surroundings.ts';
-import { keepOut, reachable } from '../../src/plugins/creatures/creature/obstacles.ts';
+import { keepLevel, keepOut, reachable } from '../../src/plugins/creatures/creature/obstacles.ts';
 import { horizontalDistance, UP, type Vec3 } from '../../src/plugins/creatures/math/vector.ts';
 import type { Scene } from '../../tools/creatures/scenes.ts';
 import { Stage } from '../../tools/creatures/stage.ts';
@@ -49,6 +50,37 @@ describe('柱子和墙', () => {
 
   it('往墙那边跳，落在墙这边', () => {
     expect(reachable([0, 3, -0.3], [0, 0, 0.6], GIRTH, [WALL])[2]).toBeCloseTo(-0.1 - GIRTH);
+  });
+});
+
+describe('台沿', () => {
+  /** x 小于 0 是 1.1 米高的台子。 */
+  const ground: Ground = {
+    project: ([x, , z]) => ({ position: [x, x < 0 ? 1.1 : 0, z], normal: UP }),
+  };
+  const stride = (goal?: number): Vec3 => {
+    const position = [-0.7, 1.1, 0.1];
+    keepLevel({ from: [-0.8, 1.1, 0], position, goal }, { girth: GIRTH, ledge: 0.5 }, ground);
+    return position;
+  };
+
+  it('人在同一层或没有人，贴着台沿走，不掉下去', () => {
+    expect(stride()).toEqual([-0.8, 1.1, 0.1]);
+    expect(stride(1.1)).toEqual([-0.8, 1.1, 0.1]);
+  });
+
+  it('人在下面，照样下去', () => {
+    expect(stride(0)[0]).toBeCloseTo(-0.7);
+  });
+
+  it.each(['roof_lamp', 'pipe_worm', 'false_rivet'])('%s 在台子边上跟人打，不会踩下去', (name) => {
+    const stage = new Stage({ ground, hunter: [-0.9, 1.1, 0], still: true });
+    const creature = stage.spawn(name, { position: [-2.5, 1.1, 0], slot: undefined });
+    let lowest = Infinity;
+    stage.run(20, () => {
+      if (creature.mover.mode === 'walk') lowest = Math.min(lowest, creature.mover.position[1]);
+    });
+    expect(lowest).toBeGreaterThan(1);
   });
 });
 
