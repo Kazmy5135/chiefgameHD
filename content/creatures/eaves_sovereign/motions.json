@@ -2278,7 +2278,7 @@
         "to": 1.7,
         "bone": "arm_l3_11",
         "radius": 1.2,
-        "damage": 30,
+        "damage": 20,
         "push": 4,
         "up": 2,
         "kind": "crush"
@@ -2288,7 +2288,7 @@
         "to": 1.7,
         "bone": "arm_r3_11",
         "radius": 1.2,
-        "damage": 30,
+        "damage": 20,
         "push": 4,
         "up": 2,
         "kind": "crush"
@@ -2298,7 +2298,7 @@
         "to": 1.7,
         "bone": "arm_l4_11",
         "radius": 1.2,
-        "damage": 30,
+        "damage": 20,
         "push": 4,
         "up": 2,
         "kind": "crush"
@@ -2308,7 +2308,7 @@
         "to": 1.7,
         "bone": "arm_r4_11",
         "radius": 1.2,
-        "damage": 30,
+        "damage": 20,
         "push": 4,
         "up": 2,
         "kind": "crush"
