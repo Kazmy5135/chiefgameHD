@@ -35,6 +35,7 @@ import {
 } from '../../src/plugins/creatures/index.ts';
 import { WaterDisturber } from '../../src/plugins/water-rain/components.ts';
 import { readContent } from '../../tools/lib/content.ts';
+import { SCENERY_COMPONENTS } from '../../tools/lib/sceneComponents.ts';
 
 const content = readContent();
 const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSchema));
@@ -49,7 +50,8 @@ class Bench {
 
   constructor() {
     registerBasicShapes(this.generators);
-    for (const component of [...SCENE_COMPONENTS, WaterDisturber]) this.factory.registerComponent(component);
+    for (const component of [...SCENE_COMPONENTS, ...SCENERY_COMPONENTS])
+      this.factory.registerComponent(component);
     void creaturesPlugin.setup({
       world: this.world,
       content,
