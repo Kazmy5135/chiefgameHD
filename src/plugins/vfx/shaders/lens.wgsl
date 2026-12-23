@@ -7,6 +7,7 @@
 const INK_ABSORPTION = vec3f(5.2, 7.4, 6.0);
 const INK_COLOR = vec3f(0.012, 0.007, 0.01);
 const SCALD_TINT = vec3f(1.12, 0.62, 0.52);
+const MAX_THICKNESS = 1.4;
 const BLUR_SAMPLES = 12u;
 
 // 0 刚开始，1 结束
@@ -37,14 +38,14 @@ fn lensFragment(input: FullscreenVertex) -> LensOutput {
 
   // 四周变糊、发红
   let scald = pow(saturate(1.0 - lens.scald), 1.5) * smoothstep(0.25, 1.05, length(centered));
-  let bent = input.uv + slope * vec2f(1.0 / aspect, 1.0) * 0.0035 * step(0.001, thickness);
+  let bent = input.uv + slope * vec2f(1.0 / aspect, 1.0) * 0.0007 * step(0.001, thickness);
   var color = blurred(bent, scald * 0.02, aspect, input.position.xy);
   color *= mix(vec3f(1.0), SCALD_TINT, scald);
 
   // 薄处透过来，发紫褐；厚处只剩墨自己的颜色和一点天光的反光
   let passed = exp(-INK_ABSORPTION * thickness);
   let sky = sampleIrradiance(frame.cameraPosition, vec3f(0.0, 1.0, 0.0));
-  let normal = normalize(vec3f(-slope * 0.06, 1.0));
+  let normal = normalize(vec3f(-slope * 0.05, 1.0));
   let sheen = pow(saturate(dot(normal, normalize(vec3f(-0.25, -0.6, 0.75)))), 24.0) * step(0.02, thickness);
   color = color * passed + sky * (INK_COLOR * (1.0 - passed) + 0.05 * sheen);
 
@@ -58,19 +59,20 @@ fn inkThickness(uv: vec2f, centered: vec2f, aspect: f32) -> f32 {
     return 0.0;
   }
   // 每一道淌得快慢不同
-  let column = sampleShapeNoise(vec3f(uv.x * aspect * 1.6, 0.31, 0.7)).g;
-  let slide = lens.ink * lens.ink * (0.12 + 0.5 * column);
+  let column = sampleShapeNoise(vec3f(uv.x * aspect * 4.0, 0.31, 0.7)).g;
+  let slide = lens.ink * lens.ink * (0.06 + 0.5 * column);
   let flowing = vec2f(uv.x * aspect, uv.y - slide);
-  let warp = sampleShapeNoise(vec3f(flowing * 0.9, 0.13)).rgb - 0.5;
-  let blots = sampleShapeNoise(vec3f(flowing * vec2f(0.75, 0.6) + warp.xy * 0.35, 0.5));
-  let streaks = sampleShapeNoise(vec3f(flowing.x * 2.4, flowing.y * 0.35, 0.9)).g;
-  let splash = smoothstep(0.0, 0.03, lens.ink);
+  let warp = sampleShapeNoise(vec3f(flowing * 1.7, 0.13)).rg - 0.5;
+  let blots = sampleShapeNoise(vec3f(flowing * vec2f(3.4, 2.7) + warp * 1.1, 0.5));
+  let streaks = sampleShapeNoise(vec3f(flowing.x * 9.0, flowing.y * 0.6, 0.9)).g;
 
   // 边上多，中间少；时间越久剩得越少，最后只有几滴
   let edge = smoothstep(0.2, 1.05, length(centered));
-  let level = edge * 0.95 + blots.g * 0.9 + blots.b * 0.25 + (streaks - 0.5) * 0.35 * smoothstep(0.1, 0.5, lens.ink);
-  let gone = 1.02 + 0.75 * smoothstep(0.35, 1.0, lens.ink);
-  return max(level - gone, 0.0) * splash * 1.6;
+  let level = edge * 0.72 + blots.g * 0.8 + blots.a * 0.2 + (streaks - 0.5) * 0.7 * smoothstep(0.05, 0.5, lens.ink);
+  let gone = 1.0 + 0.7 * smoothstep(0.3, 1.0, lens.ink);
+  // 边缘清楚，往里很快就厚了
+  let splash = smoothstep(0.0, 0.03, lens.ink);
+  return MAX_THICKNESS * (1.0 - exp(-6.0 * max(level - gone, 0.0))) * splash;
 }
 
 fn blurred(uv: vec2f, radius: f32, aspect: f32, pixel: vec2f) -> vec3f {

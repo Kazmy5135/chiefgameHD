@@ -17,7 +17,8 @@
         },
         "weather": {
           "channel": "steam",
-          "influence": 0.8
+          "influence": 1,
+          "threshold": 0.22
         }
       },
       "motion": "effects/motions/surface_steam",

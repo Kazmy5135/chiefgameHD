@@ -2,7 +2,7 @@
  * 录一段连续画面，看动态用。例：
  *   node tools/vfx/record.ts --scene scald_blockout --shot 01_dry --weather 20 --seconds 6
  * 输出到 output/：<场景>_<机位>_t<时刻>.mp4，外加一张从头到尾等间隔取帧的拼图。需要 ffmpeg。
- * 每帧固定走 1/60 秒，和机器快慢无关；所以录像流畅不代表实机够快，耗时看 --profile。
+ * 每帧固定走 1/60 秒，和机器快慢无关；所以录像流畅不代表实机够快，耗时看 pnpm measure。
  */
 import { spawn, type ChildProcessByStdio } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
@@ -31,8 +31,6 @@ const { values } = parseArgs({
     quality: { type: 'string', default: 'high' },
     size: { type: 'string', default: '1920x1080' },
     out: { type: 'string', default: path.join(ROOT, 'output') },
-    /** 只量逐 pass 耗时，不录像。 */
-    profile: { type: 'boolean', default: false },
   },
 });
 const [width, height] = values.size.split('x').map(Number);
@@ -42,8 +40,7 @@ const weatherTime = Number(values.weather);
 await withScenePage({ scene, quality, seed: 1 }, async (page) => {
   console.log(`显卡：${await requireHardwareAdapter(page)}`);
   await captureShot(page, { shot, weatherTime, width, height });
-  if (values.profile) await profile(page);
-  else await record(page);
+  await record(page);
   await requireNoErrors(page);
 });
 
@@ -108,18 +105,4 @@ async function writeContactSheet(file: string, frames: readonly Buffer[]): Promi
     )
     .png()
     .toFile(file);
-}
-
-/** 计时器取的是最近的结果，分几段量，取中位数，别的程序偶尔抢一下显卡不影响。 */
-async function profile(page: Page): Promise<void> {
-  const rounds: Record<string, number>[] = [];
-  for (let i = 0; i < 9; i++) rounds.push(await page.evaluate(() => window.automation!.measure(40)));
-  const median = (list: number[]): number => list.sort((a, b) => a - b)[Math.floor(list.length / 2)];
-  const rows = Object.keys(rounds.at(-1)!).map(
-    (name) => [name, median(rounds.map((round) => round[name] ?? 0))] as const,
-  );
-  const sum = (list: typeof rows): string => list.reduce((total, [, ms]) => total + ms, 0).toFixed(2);
-  const ours = rows.filter(([name]) => name.startsWith('vfx.')).sort((a, b) => b[1] - a[1]);
-  for (const [name, ms] of ours) console.log(`  ${ms.toFixed(3).padStart(7)}  ${name}`);
-  console.log(`特效合计 ${sum(ours)} 毫秒，整帧 ${sum(rows)} 毫秒（${width}×${height}，${quality} 档）`);
 }

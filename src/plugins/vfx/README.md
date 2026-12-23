@@ -60,8 +60,8 @@
 ## 看效果
 
 ```
-node tools/vfx/record.ts --scene scald_blockout --shot 01_dry --weather 20 --seconds 6   # 录像 + 九宫格拼图
-node tools/vfx/record.ts --scene scald_blockout --shot 01_dry --profile                  # 逐 pass 耗时
+node tools/vfx/record.ts --scene scald_eaves --shot 01_dry --weather 20 --seconds 6   # 录像 + 九宫格拼图
+pnpm measure --scene scald_eaves --shot 02_rain --only vfx.                       # 逐 pass 耗时
 ```
 
 汽要看动态，单帧好看的不一定动得对。
