@@ -5,6 +5,8 @@
 #include "plugins/vfx/shaders/lib/steam_grid.wgsl"
 
 const MAX_FOG_BANKS = 24;
+// 高过厚度这么多倍，贴水的汽薄得看不见了，不用算
+const THIN_MIST = 5.0;
 
 struct FogBank {
   // 世界坐标到单位球的三行变换
@@ -49,18 +51,31 @@ fn mediumAt(position: vec3f) -> Medium {
   let clear = atmosphere.clearDistance;
   var density = frame.fogDensity * exp(-height / frame.fogHeight) * max(uneven, 0.0) * smoothstep(clear.x, clear.y, away);
 
-  // 泥沼面上的一层：一缕一缕往上冒，离水面越高越碎
-  let mistPosition = (position - air.travel * 0.5 - vec3f(0.0, atmosphere.mistRise * frame.time, 0.0)) / atmosphere.mistScale;
-  let wisps = sampleShapeNoise(mistPosition * vec3f(1.0, 0.6, 1.0));
-  let lift = height / atmosphere.mistHeight;
-  let torn = smoothstep(0.15 + 0.4 * saturate(lift * 0.5), 0.95, wisps.g * 0.7 + wisps.a * 0.3 + patches.r * 0.35);
-  density += atmosphere.mistDensity * frame.steam * exp(-lift) * torn * 2.0 * smoothstep(clear.x * 0.5, clear.y * 0.5, away);
+  let mist = surfaceMist(position, height, patches.r);
+  density += mist * smoothstep(clear.x * 0.5, clear.y * 0.5, away);
 
   let steam = sampleSteam(position) * atmosphere.steamCoupling;
   let scattering = frame.fogColor * atmosphere.tint * density + steam.y;
   var medium = Medium(scattering, scattering, density + steam.x);
   addFogBanks(position, &medium);
   return medium;
+}
+
+// 水面上的汽：聚成一团一团，团里一缕一缕往上冒，离水面越高越碎
+fn surfaceMist(position: vec3f, height: f32, patches: f32) -> f32 {
+  let lift = height / atmosphere.mistHeight;
+  if (lift > THIN_MIST) {
+    return 0.0;
+  }
+  // 贴着水面取，一团汽上下是一体的
+  let drift = position.xz - air.travel.xz * 0.3;
+  let clump = sampleShapeNoise(vec3f(drift.x, 0.0, drift.y) / atmosphere.mistClumpScale);
+  let edge = 1.0 - atmosphere.mistCover;
+  let gathered = smoothstep(edge - 0.12, edge + 0.22, clump.r * 0.8 + clump.g * 0.2);
+  let mistPosition = (position - air.travel * 0.5 - vec3f(0.0, atmosphere.mistRise * frame.time, 0.0)) / atmosphere.mistScale;
+  let wisps = sampleShapeNoise(mistPosition * vec3f(1.0, 0.6, 1.0));
+  let torn = smoothstep(0.15 + 0.4 * saturate(lift * 0.5), 0.95, wisps.g * 0.7 + wisps.a * 0.3 + patches * 0.35);
+  return atmosphere.mistDensity * frame.steam * exp(-lift) * torn * gathered * 2.0;
 }
 
 fn addFogBanks(position: vec3f, medium: ptr<function, Medium>) {
