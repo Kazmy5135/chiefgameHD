@@ -198,6 +198,7 @@ describe('湿檐旧王', { timeout: 20_000 }, () => {
       // 游戏里拽下来接的是摔落，演完回待机那段不会有。
       ['king_drag', 'hang_2', 6],
       ['king_grab_l', 'hang', 5],
+      ['king_death', 'hang_2', 8],
     ] as const) {
       const stage = new Stage({ scene: SCENES.arch, hunter: [0.6, 0, 5], still: true });
       const king = stage.spawn(KING, { showcase: { show, rest: 1, from } });
