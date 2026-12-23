@@ -1,0 +1,7 @@
+# 一瓣穹顶：上下两块铜板（上压下，接缝露一道影子）
+# 板面：两条压条之间微微鼓起，再加几处手工敲出来的坑洼；s 换一种坑法。靠压条的两边归零，邻瓣才接得上
+def dent(u, v, s) = sin(pi*u) * (0.045 + 0.020*sin(5.1*u + 7.3*v + s*2.1)*sin(3.7*v - 4.0*u + s) + 0.012*sin(11*u + s*3)*sin(13*v + s*5) - 0.050/(1 + pow((u - (0.30 + 0.37*s))/0.13, 4)*3 + pow((v - (0.62 - 0.25*s))/0.16, 4)*3) - 0.034/(1 + pow((u - (0.72 - 0.4*s))/0.10, 4)*3 + pow((v - (0.25 + 0.4*s))/0.11, 4)*3))
+def panel(f0, f1, n, m, s, o) = sheet([[dp(f0 + (f1 - f0)*i/n, -HA + 2*HA*j/m, o*(1 - i/n) + dent(j/m, i/n, s)) for j in range(m + 1)] for i in range(n + 1)], t=0.040) | subsurf(L-1)
+dome_low_a = panel(0.0, FS + 0.012, 12, 12, 0, 0) | mat("copper_aged")
+dome_low_b = panel(0.0, FS + 0.012, 12, 12, 1, 0) | mat("copper_aged")
+dome_high = panel(FS, 1.46, 12, 8, 0.4, 0.040) | mat("copper_aged")

@@ -1,0 +1,15 @@
+#! use wood
+# 木桶：18 块桶板、四道铁箍、凹进去的桶盖。照灰模 P.barrel（高 1，腰径 0.76）和 06 拆件图；原点在桶底中心
+def br(z) = 0.315 + 0.058*(1 - pow((z - 0.5)/0.5, 2))
+A = 2*pi/18
+def stave(s) = sheet([[(br(i/6)*sin(A*0.485*(k - 1)), -br(i/6)*cos(A*0.485*(k - 1)) - 0.004*(k % 2) + 0.004*(rand(i, s) - 0.5), i/6 + 0.010*(rand(s, 7) - 0.5)*(i // 6)) for k in range(3)] for i in range(7)], t=0.026) | bevel(sharp, 0.0045, segs=1 + HI*2)
+stave_a = stave(1) | mat("wood_plank")
+stave_b = stave(2) | mat("wood_plank")
+stave_c = stave(3) | mat("wood_plank")
+def hoop(z0, z1) = revolve([(br(z0) + 0.008, z0), (br(z0) + 0.021, z0), (br(z1) + 0.021, z1), (br(z1) + 0.008, z1), (br(z0) + 0.008, z0)], segs=36 + HI*36)
+barrel_hoop = [hoop(0.025, 0.105), hoop(0.245, 0.325), hoop(0.675, 0.755), hoop(0.885, 0.965)] | mat("iron_cast")
+# 每道箍前后各两颗大铆钉
+RV = [(-0.34, 0.065), (0.34, 0.065), (2.80, 0.065), (3.48, 0.065), (-0.34, 0.285), (0.34, 0.285), (2.80, 0.285), (3.48, 0.285), (-0.34, 0.715), (0.34, 0.715), (2.80, 0.715), (3.48, 0.715), (-0.34, 0.925), (0.34, 0.925), (2.80, 0.925), (3.48, 0.925)]
+hoop_rivet = inst(bandbolt(0.0165) | mat("iron_cast"), at=[((br(z) + 0.021)*sin(a), -(br(z) + 0.021)*cos(a), z) for (a, z) in RV], rot=[(90, 0, a*180/pi) for (a, z) in RV], name="hoop_rivet")
+barrel_head = [plank(0.62, 0.118, 0.022, 140 + i) | move(0, (i - 2)*0.124, 0.965) for i in range(5)] | intersect(cyl(0.302, 0.2, segs=36) | move(0, 0, 0.95)) | mat("wood_plank")
+barrel_foot = cyl(0.300, 0.02, segs=24) | move(0, 0, 0.03) | mat("wood_plank")

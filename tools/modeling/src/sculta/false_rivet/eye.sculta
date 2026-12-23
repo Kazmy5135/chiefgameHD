@@ -1,0 +1,5 @@
+# 局部原点在球心，转到虹膜正对 -Y：眼珠材质的 UV 从正前方投影
+# 眼珠：贴着帽面的一条弧，两头伸进帽子里，左右滑 35 度也露不出边。虹膜处鼓起 1 毫米
+def er(a, e) = SR - 0.0100 + 0.0010 * max(0, 1 - (pow(a * 0.70, 2) + pow(e - E0, 2)) / 0.0480)
+def eb(a, e, r) = (r * cos(e) * sin(a), -r * cos(e) * cos(a), r * sin(e))
+eye_ball = sheet([[eb(-1.45 + 2.90*i/(22 + HI*10), E0 - 0.25 + 0.50*j/(2 + HI*12), er(-1.45 + 2.90*i/(22 + HI*10), E0 - 0.25 + 0.50*j/(2 + HI*12))) for i in range(23 + HI*10)] for j in range(3 + HI*12)], t=0.002) | subsurf(HI) | rot(E0*180/pi, 0, 0) | mat("rivet_eye")

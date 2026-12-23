@@ -1,0 +1,7 @@
+# 铁件：藏膝盖的铁箍、没有螺栓的柱靴。都以关节为原点，竖着
+_o = [(0.146*pow(abs(cos(2*pi*(i + 0.5)/28)), -0.38)*cos(2*pi*(i + 0.5)/28), 0.146*pow(abs(sin(2*pi*(i + 0.5)/28)), -0.38)*sin(2*pi*(i + 0.5)/28)) for i in range(28)]
+band = extrude2d([(x*1.11, y*1.11) for (x, y) in _o], -0.078, 0.078, holes=[[(x*0.985, y*0.985) for (x, y) in _o]]) | bevel(sharp, 0.005) | mat("iron_cast")
+band_rivet = revolve([(0, 0.015), (0.010, 0.012), (0.017, 0.004), (0.018, -0.004)], segs=8 + HI*24) | mat("iron_cast")
+# 柱靴：0.35 见方、高 0.25 的铁墩子，上头开口插柱子；底下也是空的，里头一团肉垫
+boot = box(0.37, 0.37, 0.25) | bevel(sharp, 0.014) | cut(box(0.246, 0.246, 0.10) | move(0, 0, 0.125)) | cut(cyl(0.128, 0.09, segs=20 + HI*28) | move(0, 0, -0.125)) | move(0, 0, 0.125) | mat("iron_cast")
+sole = sphere(1, segs=16 + HI*24, rings=8 + HI*10) | scale(0.126, 0.126, 0.040) | move(0, 0, 0.044) | mat("wet_flesh")

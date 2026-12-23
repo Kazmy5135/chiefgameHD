@@ -1,0 +1,6 @@
+#! use rubble
+# 石板缺口和石缝里的碎石、泥块，蟹壳里头墙根的一圈
+crumbs_a = crumbs(400, 13) | mat("mud_bed")
+gravel_a = crumbs(430, 13) | mat("pier_stone")
+gravel_b = crumbs(460, 13) | mat("pier_stone")
+lump_a = lump(11) | mat("pier_stone")

@@ -354,7 +354,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 - **贴图压成 KTX2**，显存是 PNG 的四分之一，读得也快：`pnpm textures --kind color hull.png`（底色、自发光 → BC7 sRGB；`data` 粗糙度等 → BC7；`normal` → BC5），GLB 直接 `pnpm textures crab.glb`，内嵌贴图原地换掉。种类压错了加载时会报错。
   四个通道互不相关的平铺遮罩压了会糊，1024 以内的留 PNG。压缩过的只提交 KTX2，原图不进仓库。
 - **贴图总量有预算**：high 档 1024 MB，`pnpm check` 超了就失败；调试面板和 `pnpm measure` 看现在用了多少、最大的是哪几张。大致分法：建筑和道具 500，怪物 350（一只 40），共用材质 100，特效 50。
-- 单个文件不超过 20 MB，Boss 整套放宽到 30 MB；单张贴图不超过 2048。角色一套不超过 40 MB，Boss 48 MB。
+- 模型导入引擎后的整包（网格、动作、贴图合计）不超过 20 MB，Boss 不超过 48 MB；单张贴图不超过 2048。
 - 能用参数生成的就写生成器，不存网格。
 - 只提交有权使用的资产，来源写进同目录的 `SOURCES.md`。
 - **没定稿的模型不进仓库**：LFS 历史删不掉，每推一次都占一份。先放 `public/assets/models/_local/`，配 `_` 开头的场景和机位（`content/scenes/_crab.json`）看效果，这些都不会被 git 收进去。

@@ -1,0 +1,14 @@
+# 筒外的箍，和里面的肋一样一圈七段；一圈小铆钉；敞口的厚卷边
+W = 8 + HI*16
+PROF = [(-1, 0), (-0.50, 0.004), (-0.36, 0.105), (-0.15, 0.140), (0.15, 0.140), (0.36, 0.105), (0.50, 0.004), (1, 0)]
+_hoop = sheet([[cp(4.044 + h, HR*1.08*(2*j/W - 1), 0.19*q + HI*0.008*(rand(j, 11) - 0.5)*abs(q)) for j in range(W + 1)] for (q, h) in PROF], t=0.030) | subsurf(L-1) | intersect(_wedge7)
+hoop = _hoop | mat("copper_aged")
+# 2 号孔骑在箍上：外面这段箍整个断开，从筒里斜着看出去才有天
+hoop_1 = _hoop | rot(0, -HT, 0) | cut(bore(0.973, 0.013, 0.357)) | mat("copper_aged")
+hoop_2 = _hoop | rot(0, -HT, 0) | cut(lit(1.00, 0.20, 0.145)) | mat("copper_aged")
+hoop_rivet = inst(dot(0.058) | mat("copper_aged"), at=[cp(4.060, 2*pi*(k // 2)/28, 0.142*(2*(k % 2) - 1)) for k in range(56)], rot=[out(2*pi*(k // 2)/28) for k in range(56)], name="hoop_rivet")
+mouth = revolve([(3.90, 6.90), (3.90, 7.03), (3.93, 7.07), (4.00, 7.09), (4.10, 7.08), (4.15, 7.04), (4.16, 6.96), (4.13, 6.88), (4.03, 6.86), (3.965, 6.87), (3.90, 6.90)], segs=72 + HI*56) | rot(90, 0, 0) | intersect(_wedge) | mat("copper_aged")
+# 窟窿边上的铸铁圈，里外各一片，口是喇叭形，斜着的光才进得来。按半径 1 写，装配时沿板面放大到窟窿的半径；+Z 朝筒里
+def flare(z) = revolve([(1.0, 0), (1.13, 0.036*z), (1.20, 0.049*z), (1.36, 0.048*z), (1.43, 0.041*z), (1.44, 0.020*z), (1.14, 0.008*z), (1.0, 0)], segs=28 + HI*60)
+hole_ring = flare(1) | mat("iron_cast")
+hole_ring_out = flare(-1) | mat("iron_cast")
