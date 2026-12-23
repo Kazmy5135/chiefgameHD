@@ -8,6 +8,7 @@ import { findGround, isSheltered, isSolid } from '../src/engine/scene/volumes.ts
 import { transformSystem } from '../src/engine/scene/transformSystem.ts';
 import { Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
 import { FogBank } from '../src/plugins/vfx/emitters/components.ts';
+import { BoilSpot, SunGleam, WaterBody } from '../src/plugins/water-rain/components.ts';
 import { PlayerStart } from '../src/plugins/world/components.ts';
 import { readContent } from '../tools/lib/content.ts';
 
@@ -16,7 +17,8 @@ const content = readContent();
 function spawnScene(name: string): World {
   const world = new World();
   const factory = new EntityFactory(world, content);
-  for (const component of [...SCENE_COMPONENTS, FogBank, PlayerStart]) factory.registerComponent(component);
+  for (const component of [...SCENE_COMPONENTS, FogBank, PlayerStart, WaterBody, SunGleam, BoilSpot])
+    factory.registerComponent(component);
   for (const entity of content.load(`scenes/${name}`, sceneConfig).entities) factory.spawn(entity);
   const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSchema));
   transformSystem.update({ world, weather, dt: 0, time: 0, alpha: 1 });

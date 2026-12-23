@@ -5,6 +5,7 @@
 #include "plugins/lighting-gi/shaders/probes/rays.wgsl"
 #include "plugins/lighting-gi/shaders/probes/grid.wgsl"
 #include "plugins/lighting-gi/shaders/probes/texels.wgsl"
+#include "engine/shaders/color.wgsl"
 #include "engine/shaders/frame.wgsl"
 
 struct Params {
@@ -26,6 +27,11 @@ const PLACEMENT_UPDATES = 3.0;
 const VISIBILITY_WEIGHT = 0.03;
 // 距离图的波瓣宽窄
 const VISIBILITY_SHARPNESS = 50.0;
+// 一次更新最多按旧值的几倍算。偶尔一条光线从细缝里看见天，会把整个探针点亮再慢慢暗下去；
+// 真的变亮时每次更新都亮，照样很快跟上
+const LARGEST_JUMP = 3.0;
+// 旧值很暗时至少允许跳到这么亮，已预曝光
+const SMALLEST_JUMP = 0.002;
 const GROUP_SIZE = 64;
 
 var<workgroup> hits: array<vec4f, RAYS_PER_PROBE>;
@@ -83,7 +89,12 @@ fn blendIrradiance(address: ProbeAddress, texel: i32, weight: f32) -> vec3f {
   if (total <= 0.0) {
     return previous;
   }
-  return mix(previous, sum / total, weight);
+  var fresh = sum / total;
+  if (weight < 1.0) {
+    let brightest = luminance(previous) * LARGEST_JUMP + SMALLEST_JUMP / frame.exposure;
+    fresh *= min(1.0, brightest / max(luminance(fresh), 1e-6));
+  }
+  return mix(previous, fresh, weight);
 }
 
 fn blendVisibility(address: ProbeAddress, texel: i32, weight: f32) -> vec2f {

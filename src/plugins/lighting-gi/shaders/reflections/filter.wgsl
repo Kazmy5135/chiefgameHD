@@ -17,7 +17,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   let pixel = id.xy;
   let center = textureLoad(source, pixel, 0);
   let own = unpackGuide(textureLoad(guide, pixel, 0));
-  if (own.viewDepth <= 0.0 || center.a < 0.0) {
+  if (own.viewDepth <= 0.0) {
     textureStore(output, pixel, center);
     return;
   }
