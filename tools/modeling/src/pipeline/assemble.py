@@ -61,7 +61,7 @@ class Asset:
     clips: dict = field(default_factory=dict)      # 名字 -> (时长, fps, 函数 t -> {骨骼: 局部矩阵})
     sockets: dict = field(default_factory=dict)    # 名字 -> (骨骼, 世界矩阵)。节点叫 socket_<名字>；脚尖 *_foot、钳尖 *_point 原样
     rig_notes: dict = field(default_factory=dict)
-    res: int = 2048              # 每套贴图的边长
+    res: int | dict = 2048       # 每套贴图的边长；几套图不一样大就写 {图集名: 边长}，按最大的烘再缩小
     lods: tuple = (0.38, 0.16, 0.05)
     lod_err: tuple = (0.004, 0.012, 0.03)          # 各级减面允许的偏差，米；薄板件别超过压条的厚度，不然露缝
     cage: float = 0.03
@@ -107,7 +107,7 @@ def nodes_of(parts, name):
 
 
 def build(asset, ss=2, spp=64, bake=True, crease=70.0):
-    t0 = time.time(); res = asset.res; work = CACHE / asset.name; out = OUT / asset.name; out.mkdir(parents=True, exist_ok=True)
+    t0 = time.time(); res = max(asset.res.values()) if isinstance(asset.res, dict) else asset.res; work = CACHE / asset.name; out = OUT / asset.name; out.mkdir(parents=True, exist_ok=True)
     parts = load_units(asset, work); log(t0, f"Sculta 出形体：{len(parts)} 个节点")
     if asset.prepare:
         asset.prepare(parts); log(t0, "形体加工")
@@ -207,7 +207,10 @@ def do_bake(asset, parts, units, insts, atlases, res, ss, spp):
     st["hi_tris"] = len(hi["tri"]); st["fasteners"] = len(fas)
     # 软肉在哪：角质靠近它的地方要发红
     ids = [surface.preview_id(n) for n in surface.MATERIALS if surface.kind(n) == "flesh"]; soft = hi["tri"][np.isin(hi["mat"], ids)].mean(1)[::3] if np.isin(hi["mat"], ids).any() else np.zeros((0, 3))
-    return {a: (normal, finish_mask(units, fas, soft, *rest)) for a, (normal, *rest) in maps.items()}, st
+    maps = {a: (normal, finish_mask(units, fas, soft, *rest)) for a, (normal, *rest) in maps.items()}
+    if isinstance(asset.res, dict):
+        maps = {a: tuple(im if im.shape[0] == n else cv2.resize(im, (n, n), interpolation=cv2.INTER_AREA) for im, n in zip(v, (asset.res[a], asset.res[a] // 2))) for a, v in maps.items()}
+    return maps, st
 
 
 def finish_mask(units, fas, soft, base, pos, own, cover):

@@ -1,0 +1,60 @@
+{
+  "components": { "Model": { "gltf": "models/rift_gate.glb" } },
+  "children": [
+    {
+      "name": "meat_scale",
+      "components": {
+        "Transform": { "position": [-2.1, 2.772, 0.1] },
+        "Model": { "gltf": "models/meat_scale.glb" }
+      }
+    },
+    {
+      "name": "cold_light",
+      "components": {
+        "Transform": { "position": [0, 2.2, -0.55] },
+        "Light": {
+          "kind": "point",
+          "color": "#a9c8ff",
+          "intensity": 9,
+          "range": 5,
+          "radius": 0.1,
+          "castShadow": true
+        }
+      }
+    },
+    {
+      "name": "floor",
+      "components": {
+        "Transform": { "position": [0, -0.1, -0.68] },
+        "Walkable": { "size": [2.6, 0.2, 1.56] }
+      }
+    },
+    {
+      "name": "wall_left",
+      "components": { "Transform": { "position": [-1.94, 1.45, 0] }, "Solid": { "size": [1.46, 3, 0.4] } }
+    },
+    {
+      "name": "wall_right",
+      "components": { "Transform": { "position": [1.94, 1.45, 0] }, "Solid": { "size": [1.46, 3, 0.4] } }
+    },
+    {
+      "name": "box_left",
+      "components": {
+        "Transform": { "position": [-1.35, 1.3, -0.83] },
+        "Solid": { "size": [0.2, 2.8, 1.26] }
+      }
+    },
+    {
+      "name": "box_right",
+      "components": { "Transform": { "position": [1.35, 1.3, -0.83] }, "Solid": { "size": [0.2, 2.8, 1.26] } }
+    },
+    {
+      "name": "box_back",
+      "components": { "Transform": { "position": [0, 1.3, -1.46] }, "Solid": { "size": [2.9, 2.8, 0.2] } }
+    },
+    {
+      "name": "rift_gate_leaf",
+      "components": { "Transform": { "position": [0, 1.25, 0.35] }, "Solid": { "size": [2.56, 2.5, 0.4] } }
+    }
+  ]
+}
