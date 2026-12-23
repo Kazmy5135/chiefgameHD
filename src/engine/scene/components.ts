@@ -5,6 +5,7 @@ import { color, rotation, triple } from '../content/values.ts';
 import { defineComponent, defineRuntimeComponent, type Entity } from '../ecs/world.ts';
 import type { Pose } from '../animation/pose.ts';
 import type { RenderPrimitive } from '../render/renderPrimitive.ts';
+import type { Motion } from './motion.ts';
 
 /** 相对父实体的位置、旋转、缩放。 */
 export const Transform = defineComponent(
@@ -81,20 +82,60 @@ export const Light = defineComponent(
 
 export type LightConfig = z.output<typeof Light.schema>;
 
-/** 能躲雨的盒子范围，中心在实体原点。给玩法用，不影响画面。 */
+/** 能躲雨的盒子范围，中心在实体原点。给玩法用，不影响画面；用 `isSheltered` 查。 */
 export const Shelter = defineComponent('Shelter', z.strictObject({ size: triple }));
 
+/** 能站的盒子，中心在实体原点，站在它朝上的那一面。斜着放就是坡道；用 `findGround` 查。 */
+export const Walkable = defineComponent('Walkable', z.strictObject({ size: triple }));
+
+/** 跟着父实体模型里的某个节点（骨骼）走，Transform 变成相对那个节点。 */
+export const Attachment = defineComponent('Attachment', z.strictObject({ node: z.string() }));
+
+/** 逐实例的四个材质参数，着色器里是 `input.instanceParams`；每个数的含义由材质模型定。 */
+export const InstanceParams = defineComponent(
+  'InstanceParams',
+  z.strictObject({ values: z.tuple([z.number(), z.number(), z.number(), z.number()]) }),
+);
+
+/** 喷特效，沿实体自己的 +Y。样子由 content/effects/ 定，由 vfx 插件画。 */
+export const Emitter = defineComponent(
+  'Emitter',
+  z.strictObject({
+    effect: z.string(),
+    /** 发射量的倍数，可以逐帧改；0 是停。 */
+    rate: z.number().min(0).default(1),
+    /** 由假变真时从头开始。 */
+    active: z.boolean().default(true),
+  }),
+);
+
 /** 引擎自带、能写进配置的组件。 */
-export const SCENE_COMPONENTS = [Transform, Model, Animator, Light, Shelter] as const;
+export const SCENE_COMPONENTS = [
+  Transform,
+  Model,
+  Animator,
+  Light,
+  Shelter,
+  Walkable,
+  Attachment,
+  InstanceParams,
+  Emitter,
+] as const;
 
 export const Name = defineRuntimeComponent<string>('Name');
 export const Parent = defineRuntimeComponent<Entity>('Parent');
 
-/** 世界矩阵，由变换系统每帧更新。 */
-export const WorldMatrix = defineRuntimeComponent<{ current: Mat4; previous: Mat4 }>('WorldMatrix');
+export interface WorldMatrixData {
+  readonly current: Mat4;
+  readonly previous: Mat4;
+  motion: Motion;
+}
 
-export function createWorldMatrix(): { current: Mat4; previous: Mat4 } {
-  return { current: mat4.identity(), previous: mat4.identity() };
+/** 世界矩阵，由变换系统每帧更新。 */
+export const WorldMatrix = defineRuntimeComponent<WorldMatrixData>('WorldMatrix');
+
+export function createWorldMatrix(): WorldMatrixData {
+  return { current: mat4.identity(), previous: mat4.identity(), motion: 'new' };
 }
 
 /** 在固定步里移动的实体加上它，画面会在两步之间插值。 */
@@ -113,6 +154,8 @@ export interface ModelInstanceData {
   /** 各节点在模型空间的矩阵，由 pose 算出，每个 16 个数。 */
   readonly globals: Float32Array;
   readonly previousGlobals: Float32Array;
+  /** 节点动没动过，不含实体自己的移动。 */
+  motion: Motion;
   readonly primitives: readonly RenderPrimitive[];
   /** 0–1，每个实例不同，材质用它错开花纹。 */
   readonly seed: number;

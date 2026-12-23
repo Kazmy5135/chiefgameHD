@@ -1,5 +1,4 @@
-import type { Bc7Image } from '../../src/plugins/vfx/textures/ktx2.ts';
-import { BLOCK_BYTES } from './bc7.ts';
+import { BLOCK_BYTES, type CompressedImage } from '../../src/engine/assets/ktx2.ts';
 
 /**
  * 最后一个分量当权重，把权重接近 0 的像素换成周围的加权平均，由粗到细一层层填。
@@ -77,7 +76,13 @@ export class BlockAtlas {
     });
   }
 
-  toImage(): Bc7Image {
-    return { width: this.size[0], height: this.size[1], layers: this.layers, levels: this.levels };
+  toImage(): CompressedImage {
+    return {
+      format: 'bc7-rgba-unorm',
+      width: this.size[0],
+      height: this.size[1],
+      layers: this.layers,
+      levels: this.levels,
+    };
   }
 }

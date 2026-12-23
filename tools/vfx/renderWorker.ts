@@ -1,6 +1,6 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import { fillEmpty, shrink } from './atlas.ts';
-import { encodeBc7 } from './bc7.ts';
+import { encodeBc7 } from '../textures/bc7.ts';
 import { renderSmoke, type Framing, type RenderOptions } from './renderSmoke.ts';
 import type { SmokeFrame } from './smokeSimulation.ts';
 

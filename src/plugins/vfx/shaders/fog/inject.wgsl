@@ -5,7 +5,7 @@
 #include "engine/shaders/fog.wgsl"
 #include "engine/shaders/gbuffer.wgsl"
 #include "plugins/vfx/shaders/fog/medium.wgsl"
-#include "plugins/vfx/shaders/lib/incident_light.wgsl"
+#include "engine/shaders/incident_light.wgsl"
 #include "plugins/vfx/shaders/lib/scattering.wgsl"
 
 struct Reprojection {
@@ -59,14 +59,14 @@ fn ambientLight(position: vec3f) -> vec3f {
 fn directLight(position: vec3f, uv: vec2f, viewDepth: f32, voxelSize: f32, noise: f32) -> vec3f {
   let toCamera = normalize(frame.cameraPosition - position);
 
-  let sun = incidentSun(position, viewDepth, noise);
+  let sun = shadowedSun(position, noise);
   let sunShade = steamOpticalDepth(position, sun.direction, 0.0);
   let sunScatter = multipleScattering(sunShade, dot(-sun.direction, toCamera), atmosphere.anisotropy);
   var light = sun.irradiance * sunScatter * atmosphere.sunScattering * frame.exposure / (4.0 * PI);
 
-  var cursor = beginLights(uv, viewDepth);
+  var cursor = beginLights(clusterIndex(uv, viewDepth));
   while (nextLight(&cursor)) {
-    let lamp = incidentLocal(lights[cursor.light], position, voxelSize, noise);
+    let lamp = shadowedLight(lights[cursor.light], position, voxelSize, noise);
     let scatter = multipleScattering(0.0, dot(-lamp.direction, toCamera), atmosphere.anisotropy);
     light += lamp.irradiance * scatter * atmosphere.lampScattering * frame.exposure / (4.0 * PI);
   }

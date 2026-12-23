@@ -9,14 +9,8 @@
         },
         "rate": 120,
         "duration": 0.9,
-        "life": [
-          0.1,
-          0.26
-        ],
-        "speed": [
-          2.5,
-          5
-        ],
+        "life": [0.1, 0.26],
+        "speed": [2.5, 5],
         "spread": 16,
         "gust": {
           "amount": 0.7,
@@ -34,41 +28,20 @@
       },
       "appearance": {
         "kind": "flame",
-        "size": [
-          0.2,
-          0.45
-        ],
+        "size": [0.2, 0.45],
         "temperature": 1650,
         "luminance": 70,
         "aspect": 1.9,
         "flicker": 0.9,
         "sizeOverLife": [
-          [
-            0,
-            0.4
-          ],
-          [
-            0.4,
-            1
-          ],
-          [
-            1,
-            0.7
-          ]
+          [0, 0.4],
+          [0.4, 1],
+          [1, 0.7]
         ],
         "opacityOverLife": [
-          [
-            0,
-            0
-          ],
-          [
-            0.15,
-            1
-          ],
-          [
-            1,
-            0
-          ]
+          [0, 0],
+          [0.15, 1],
+          [1, 0]
         ]
       }
     },
@@ -81,14 +54,8 @@
         },
         "rate": 80,
         "duration": 1.1,
-        "life": [
-          1.2,
-          2.8
-        ],
-        "speed": [
-          2,
-          5
-        ],
+        "life": [1.2, 2.8],
+        "speed": [2, 5],
         "spread": 20,
         "gust": {
           "amount": 0.7,
@@ -99,44 +66,20 @@
       "motion": "effects/motions/steam_jet",
       "appearance": {
         "kind": "smoke",
-        "size": [
-          0.8,
-          1.7
-        ],
+        "size": [0.8, 1.7],
         "flipbook": "effects/flipbooks/steam_puff",
         "color": "#1b1715",
         "density": 0.8,
         "sizeOverLife": [
-          [
-            0,
-            0.3
-          ],
-          [
-            0.3,
-            0.8
-          ],
-          [
-            1,
-            1.5
-          ]
+          [0, 0.3],
+          [0.3, 0.8],
+          [1, 1.5]
         ],
         "opacityOverLife": [
-          [
-            0,
-            0
-          ],
-          [
-            0.08,
-            0.9
-          ],
-          [
-            0.4,
-            0.6
-          ],
-          [
-            1,
-            0
-          ]
+          [0, 0],
+          [0.08, 0.9],
+          [0.4, 0.6],
+          [1, 0]
         ],
         "erosion": 0.6,
         "anisotropy": 0.2
@@ -151,24 +94,15 @@
         },
         "rate": 44,
         "duration": 0.9,
-        "life": [
-          3.4,
-          4.6
-        ],
-        "speed": [
-          3,
-          6.5
-        ],
+        "life": [3.4, 4.6],
+        "speed": [3, 6.5],
         "spread": 17,
         "prewarm": false
       },
       "motion": {
         "gravity": 1,
         "drag": 0.15,
-        "spin": [
-          120,
-          500
-        ],
+        "spin": [120, 500],
         "collision": {
           "mode": "bounce",
           "restitution": 0.3,
@@ -177,41 +111,20 @@
       },
       "appearance": {
         "kind": "chunk",
-        "size": [
-          0.04,
-          0.13
-        ],
+        "size": [0.04, 0.13],
         "color": "#0c0a09",
         "roughness": 0.8,
         "temperature": 1350,
         "luminance": 160,
         "temperatureOverLife": [
-          [
-            0,
-            1
-          ],
-          [
-            0.3,
-            0.92
-          ],
-          [
-            1,
-            0.6
-          ]
+          [0, 1],
+          [0.3, 0.92],
+          [1, 0.6]
         ],
         "opacityOverLife": [
-          [
-            0,
-            1
-          ],
-          [
-            0.94,
-            1
-          ],
-          [
-            1,
-            0
-          ]
+          [0, 1],
+          [0.94, 1],
+          [1, 0]
         ]
       }
     },
@@ -224,14 +137,8 @@
         },
         "rate": 120,
         "duration": 0.9,
-        "life": [
-          0.5,
-          1.6
-        ],
-        "speed": [
-          3,
-          8
-        ],
+        "life": [0.5, 1.6],
+        "speed": [3, 8],
         "spread": 24,
         "prewarm": false
       },

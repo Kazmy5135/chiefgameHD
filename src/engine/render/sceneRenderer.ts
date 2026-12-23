@@ -2,7 +2,7 @@ import { BindGroup } from '../gpu/bindLayout.ts';
 import type { RasterPipelineDesc } from '../gpu/pipelineCache.ts';
 import type { ShaderRef } from '../gpu/preprocess.ts';
 import type { RasterContext } from '../graph/index.ts';
-import type { World } from '../ecs/world.ts';
+import type { Entity, World } from '../ecs/world.ts';
 import type { SceneDrawer, SceneDrawOptions, ScenePass } from './feature.ts';
 import { extractInstances, type Batch, type InstanceList } from './instances.ts';
 import { STANDARD_MODEL } from './materials/materialModels.ts';
@@ -32,7 +32,8 @@ export class SceneRenderer implements SceneDrawer {
   private readonly visible = new Uint32Array(MAX_VISIBLE);
   private readonly visibleBuffer: GPUBuffer;
   private visibleCount = 0;
-  private list: InstanceList = { batches: [], data: new Float32Array() };
+  private list: InstanceList = { batches: [], data: new Float32Array(), still: [] };
+  private version = 0;
   private instanceBuffer: GPUBuffer | undefined;
   private readonly drawGroups = new Map<GPUBindGroupLayout, GPUBindGroup>();
 
@@ -50,7 +51,9 @@ export class SceneRenderer implements SceneDrawer {
   prepare(world: World): void {
     this.visibleCount = 0;
     this.drawGroups.clear();
+    const { still } = this.list;
     this.list = extractInstances(world);
+    if (!isSameList(still, this.list.still)) this.version++;
     const { byteLength } = this.list.data;
     if (byteLength > 0 && (this.instanceBuffer?.size ?? 0) < byteLength) {
       this.instanceBuffer?.destroy();
@@ -68,6 +71,15 @@ export class SceneRenderer implements SceneDrawer {
   /** 录制完、提交前调用。 */
   flush(): void {
     this.device.queue.writeBuffer(this.visibleBuffer, 0, this.visible, 0, this.visibleCount);
+  }
+
+  /** 换场景时调用。新旧场景的实体编号可能一样，要明确算作变了。 */
+  reset(): void {
+    this.version++;
+  }
+
+  get staticVersion(): number {
+    return this.version;
   }
 
   get primitives(): RenderPrimitive[] {
@@ -99,6 +111,8 @@ export class SceneRenderer implements SceneDrawer {
       if (options.pass !== 'depth' || material.config.alphaMode === 'mask') {
         encoder.setVertexBuffer(1, skinned?.attributes ?? mesh.attributes);
         encoder.setVertexBuffer(2, skinned ? skinned.positions[1 - skinned.current] : mesh.positions);
+        encoder.setVertexBuffer(3, mesh.positions);
+        encoder.setVertexBuffer(4, mesh.attributes);
       }
       encoder.setIndexBuffer(mesh.indices, 'uint32');
       encoder.drawIndexed(mesh.indexCount, range.count, 0, 0, range.first);
@@ -140,6 +154,10 @@ export class SceneRenderer implements SceneDrawer {
     }
     return group;
   }
+}
+
+function isSameList(a: readonly Entity[], b: readonly Entity[]): boolean {
+  return a.length === b.length && a.every((entity, i) => entity === b[i]);
 }
 
 /** 整批按第一个实例的距离排，同一批里不再细排；互相穿插的半透明物请用不同的材质配置。 */

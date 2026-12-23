@@ -77,6 +77,7 @@ export class ModelSpawner {
       restPose: createRestPose(asset),
       globals,
       previousGlobals: globals.slice(),
+      motion: 'new',
       primitives: asset.nodes.flatMap((node, index) =>
         this.primitivesOf(asset, node, index, materials, model),
       ),
@@ -101,8 +102,8 @@ export class ModelSpawner {
   }
 
   private loadMaterial(asset: ModelAsset, model: ModelConfig, name: string): Promise<Material> {
-    const replacement = model.materials[name];
-    if (replacement) return this.materials.load(replacement);
+    const path = model.materials[name] ?? libraryPath(name);
+    if (path) return this.materials.load(path, asset.baked?.get(name));
     const embedded = asset.materials.get(name);
     if (!embedded) throw new Error(`模型 ${asset.name} 的材质 ${name} 没有指定配置`);
     return this.materials.fromConfig(embedded, `${asset.name}/${name}`);
@@ -128,4 +129,9 @@ export class ModelSpawner {
       };
     });
   }
+}
+
+/** 模型里直接写材质库的名字就不用在场景里再映射。`#` 后面只用来区分同一材质的几套图集。 */
+function libraryPath(name: string): string | undefined {
+  return name.startsWith('materials/') ? name.split('#')[0] : undefined;
 }

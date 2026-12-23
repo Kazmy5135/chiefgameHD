@@ -1,6 +1,6 @@
 import type { Plugin } from '#engine';
 import { EffectLibrary } from './effects/effectLibrary.ts';
-import { Emitter, FogBank } from './emitters/components.ts';
+import { FogBank, Replay } from './emitters/components.ts';
 import { atmosphereSchema } from './fog/atmosphere.ts';
 import { LensEffect } from './lens/lensEffect.ts';
 import { createDyingLightSystem, DyingLight } from './lights/dyingLight.ts';
@@ -14,8 +14,8 @@ const ATMOSPHERE = 'effects/atmosphere/scald_eaves';
 /** 粒子、蒸汽、体积雾和光柱，以及糊在镜头上的东西、光怎么灭。 */
 export const vfxPlugin: Plugin = {
   name: 'vfx',
-  setup: async ({ device, tier, content, systems, registerComponent, addFeature }) => {
-    registerComponent(Emitter);
+  setup: async ({ device, tier, content, systems, textures, registerComponent, addFeature }) => {
+    registerComponent(Replay);
     registerComponent(FogBank);
     registerComponent(LensEffect);
     registerComponent(DyingLight);
@@ -25,7 +25,7 @@ export const vfxPlugin: Plugin = {
       createVfxFeature(device, {
         library: new EffectLibrary(content),
         flipbooks,
-        flipbookTextures: await loadFlipbookTextures(device, flipbooks),
+        flipbookTextures: await loadFlipbookTextures(textures, flipbooks),
         atmosphere: content.load(ATMOSPHERE, atmosphereSchema),
         quality: VFX_QUALITY[tier],
       }),

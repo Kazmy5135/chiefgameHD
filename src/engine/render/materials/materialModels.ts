@@ -21,6 +21,11 @@ export interface TextureSlot {
 /** 1×1 的内置贴图。 */
 export type BuiltinTexture = 'white' | 'black' | 'flatNormal';
 
+/** 材质模型登记了这两个贴图槽，就表示它在 define `BAKED` 下会读模型自带的烘焙贴图。 */
+export function acceptsBakedMaps({ textures = {} }: MaterialModel): boolean {
+  return 'bakedNormalMap' in textures && 'bakedMaskMap' in textures;
+}
+
 export class MaterialModels {
   private readonly models = new Map<string, MaterialModel>();
 
