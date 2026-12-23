@@ -9,13 +9,17 @@ const FORMAT: GPUTextureFormat = 'depth32float';
 /** 某一层上次画的是什么。 */
 interface DrawnLayer {
   readonly viewProjection: ArrayLike<number>;
-  readonly casters: readonly unknown[];
+  /** 有会动的东西时没有。 */
+  readonly casters: readonly unknown[] | undefined;
 }
 
-/** 局部灯的阴影图，一直留着：灯没动、照到的东西也没动的层沿用以前画的。 */
+/** 照着会动的东西的层隔几帧画一次，各层错开。 */
+const MOVING_INTERVAL = 2;
+
+/** 局部灯的阴影图，一直留着：灯没动、照到的东西也没动的层沿用以前画的，有东西在动的隔帧画。 */
 export class LocalShadowMap {
   private readonly texture: GPUTexture;
-  private readonly drawn: (DrawnLayer | undefined)[] = [];
+  private readonly drawn: DrawnLayer[] = [];
 
   constructor(device: GPUDevice, { localShadowSize: size, localShadowLayers: layers }: EngineQuality) {
     this.texture = device.createTexture({
@@ -35,20 +39,21 @@ export class LocalShadowMap {
   addPasses(graph: RenderGraph, frame: FrameContext, views: readonly View[]): void {
     const map = graph.external('localShadowMap', this.texture);
     views.forEach((view, layer) => {
-      const casters = frame.scene.stillCasters(view);
-      const known = this.drawn[layer];
-      if (
-        casters &&
-        known &&
-        isSame(casters, known.casters) &&
-        isSame(view.viewProjection, known.viewProjection)
-      )
-        return;
-      this.drawn[layer] = casters && { casters, viewProjection: view.viewProjection };
+      const drawing = { casters: frame.scene.stillCasters(view), viewProjection: view.viewProjection };
+      const isTurn = (frame.frameIndex + layer) % MOVING_INTERVAL === 0;
+      if (canKeep(this.drawn[layer], drawing, isTurn)) return;
+      this.drawn[layer] = drawing;
       drawShadowLayer(graph, frame, { name: 'engine.localShadow', target: map.view({ layer }), view });
     });
     graph.shared.localShadowMap = map;
   }
+}
+
+function canKeep(known: DrawnLayer | undefined, wanted: DrawnLayer, isTurn: boolean): boolean {
+  if (!known || !isSame(known.viewProjection, wanted.viewProjection)) return false;
+  if (known.casters && wanted.casters) return isSame(known.casters, wanted.casters);
+  // 刚开始动、刚停下的马上画，一直在动的等轮到
+  return !known.casters && !wanted.casters && !isTurn;
 }
 
 function isSame(a: ArrayLike<unknown>, b: ArrayLike<unknown>): boolean {
