@@ -25,6 +25,20 @@ fn surfaceKind(position: vec3f) -> u32 {
   return select(SPLASH_WOOD, SPLASH_METAL, metallic > 0.5);
 }
 
+/**
+ * 落点那块面背对着镜头，比如人在檐下抬头看见的屋顶外皮。
+ * 水花往镜头挪过一点，不剔掉就会穿过薄铁皮，在顶棚里面露出一片白点。
+ */
+fn facesAway(center: vec3f, aim: vec2f) -> bool {
+  if (center.y <= frame.cameraPosition.y) {
+    return false;
+  }
+  let step = shelterFrame.texelSize * 2.0;
+  let alongX = rainImpact(aim + vec2f(step, 0.0)) - center;
+  let alongZ = rainImpact(aim + vec2f(0.0, step)) - center;
+  return dot(cross(alongZ, alongX), frame.cameraPosition - center) < 0.0;
+}
+
 /** 每六个里有一个画成远处的薄沫。 */
 const MIST_SHARE = 6u;
 /** 薄沫铺到近处的几倍远，每片半宽多少米。 */
@@ -46,7 +60,7 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   let aim = middle + (fract(chance.xy - middle / (2.0 * radius)) - 0.5) * 2.0 * radius;
   let center = rainImpact(aim);
   let away = distance(center, frame.cameraPosition);
-  if (chance.z > localRain(center) || away < 0.5) {
+  if (chance.z > localRain(center) || away < 0.5 || facesAway(center, aim)) {
     return hiddenSplash();
   }
   let life = fract(clock);
