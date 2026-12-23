@@ -55,6 +55,11 @@ bool blocked(vec3 o,vec3 d,float tm,int g){ vec3 inv=1./(d+vec3(1e-9)); int st[4
   while(sp>0){ int n=st[--sp]; if(!box(o,inv,n,tm)) continue; int c=int(nodes[n].b.w), a=int(nodes[n].a.w);
     if(c==0){ st[sp++]=a; st[sp++]=a+1; } else for(int t=a;t<a+c;t++){ if((int(tp[t*3+1].w)&g)==0) continue; float h; vec2 bc; if(tri(o,d,t,h,bc)&&h>1e-5&&h<tm) return true; } }
   return false; }
+// 沿这个方向先碰到的是不是别的料的里侧：是就说明这一点埋在那块料里
+bool inside(vec3 o,vec3 d,float tm,int g){ vec3 inv=1./(d+vec3(1e-9)); int st[48]; int sp=0; st[sp++]=0; float r=tm; int hit=-1;
+  while(sp>0){ int n=st[--sp]; if(!box(o,inv,n,r)) continue; int c=int(nodes[n].b.w), a=int(nodes[n].a.w);
+    if(c==0){ st[sp++]=a; st[sp++]=a+1; } else for(int t=a;t<a+c;t++){ if((int(tp[t*3+1].w)&g)==0) continue; float h; vec2 bc; if(tri(o,d,t,h,bc)&&h>1e-5&&h<r){ r=h; hit=t; } } }
+  return hit>=0&&dot(tn[hit*3].xyz+tn[hit*3+1].xyz+tn[hit*3+2].xyz,d)>0.; }
 float vdc(uint b){ return float(bitfieldReverse(b))*2.3283064365386963e-10; }
 // 遮罩只要半幅，所以 2x2 格算一次，写给四个点
 void main(){ ivec2 o=ivec2(gl_GlobalInvocationID.xy)*2+ivec2(0,y0), q=o; if(q.y>=imageSize(iHP).y) return;
@@ -65,7 +70,9 @@ void main(){ ivec2 o=ivec2(gl_GlobalInvocationID.xy)*2+ivec2(0,y0), q=o; if(q.y>
   float ao=0.,cav=0.,thick=0.;
   for(int i=0;i<spp;i++){ float u=(float(i)+.5)/float(spp),v=fract(vdc(uint(i))+rot); float r=sqrt(u),ph=6.2831853*v; vec3 l=vec3(r*cos(ph),r*sin(ph),sqrt(1.-u)); vec3 d=t*l.x+b*l.y+N*l.z;
     float h=trace(H.xyz+N*4e-4,d,micro,g); if(h>=micro) h=blocked(H.xyz+N*4e-4,d,reach,g)?micro:reach; ao+=h<reach?0.:1.; cav+=1.-min(1.,h/micro); thick+=trace(H.xyz-N*4e-4,t*l.x+b*l.y-N*l.z,deep,g)/deep; }
-  float n=1./float(spp); for(int i=0;i<4;i++) imageStore(iAO,o+ivec2(i&1,i>>1),vec4(ao*n,clamp(cav*n*1.6,0.,1.),clamp(1.4*(1.-thick*n),0.,1.),0.)); }"""
+  float n=1./float(spp), bury=0.;
+  if(ao*n<.04) for(int i=0;i<16;i++){ float u=(float(i)+.5)/16.,r=sqrt(u),ph=6.2831853*fract(vdc(uint(i))+rot); if(inside(H.xyz+N*4e-4,normalize(t*r*cos(ph)+b*r*sin(ph)+N*sqrt(1.-u)),reach,g)) bury+=1./16.; }
+  for(int i=0;i<4;i++) imageStore(iAO,o+ivec2(i&1,i>>1),vec4(ao*n,clamp(cav*n*1.6,0.,1.),clamp(1.4*(1.-thick*n),0.,1.),bury)); }"""
 PACK = COMMON + """
 layout(std430,binding=5) writeonly buffer B5{ uint outv[]; };
 uint pk(vec4 c){ return packUnorm4x8(clamp(c,0.,1.)); }
@@ -74,11 +81,11 @@ float bendAlong(ivec2 q,ivec2 d,vec3 p,vec3 n,float unit,inout float w){ float s
     if(imageLoad(iP,r).w!=unit) continue; vec3 dp=imageLoad(iHP,r).xyz-p; float l=dot(dp,dp); if(l<1e-10||l>4e-3) continue; s+=dot(normalize(imageLoad(iHN,r).xyz)-n,dp)/l; k+=1.; }
   if(k>0.) w+=1.; return k>0.?s/k:0.; }
 void main(){ ivec2 q=ivec2(gl_GlobalInvocationID.xy); int i=(q.y*imageSize(iP).x+q.x)*2; vec4 P=imageLoad(iP,q); if(P.w<.5){ outv[i]=0u; outv[i+1]=0u; return; }
-  vec3 A=imageLoad(iAO,q).xyz, p=imageLoad(iHP,q).xyz, hn=normalize(imageLoad(iHN,q).xyz); float w=0.;
+  vec4 A=imageLoad(iAO,q); vec3 p=imageLoad(iHP,q).xyz, hn=normalize(imageLoad(iHN,q).xyz); float w=0.;
   float k=bendAlong(q,ivec2(2,0),p,hn,P.w,w)+bendAlong(q,ivec2(0,2),p,hn,P.w,w); k=w>0.?k/w:0.;
   vec3 N=normalize(imageLoad(iN,q).xyz); vec4 T4=imageLoad(iT,q); vec3 T=normalize(T4.xyz-N*dot(N,T4.xyz)),B=cross(N,T)*T4.w;
   outv[i]=pk(vec4(normalize(vec3(dot(hn,T),dot(hn,B),max(.05,dot(hn,N))))*.5+.5,1.));
-  outv[i+1]=pk(vec4(min(.5+.5*clamp(k*.02,-1.,1.),.5-.5*A.y+step(A.y,.02)),A.x,A.z,1.)); }"""      # 两块料相接的缝，曲率看不出来，用射线补
+  outv[i+1]=pk(vec4(min(.5+.5*clamp(k*.02,-1.,1.),.5-.5*A.y+step(A.y,.02)),A.x,A.z,A.w>.6?.5:1.)); }"""      # 两块料相接的缝，曲率看不出来，用射线补
 
 
 class Baker:
@@ -92,7 +99,7 @@ class Baker:
     def bake(self, los, hi, groups, res=2048, ss=2, tile=2048, spp=64, cage=0.03, micro=0.018):
         """los: 贴图套名 -> dict(P,S,N,T,uv,unit) 逐角展开；hi: dict(tri (n,3,3), nrm, unit, group 位)；groups: 每个部件接收哪些遮蔽组。
         返回 套名 -> (法线图, 半幅遮罩底图, 半幅位置和部件号, 半幅自定义遮罩, 半幅覆盖)；先按 ss 倍烘，再缩回 res。
-        遮罩底图：R 曲率，G 遮蔽，B 薄度，A 有没有内容。"""
+        遮罩底图：R 曲率，G 遮蔽，B 薄度，A 有没有内容（一半表示埋在别的料里）。"""
         ctx = self.ctx
         nodes, order = bvh.build(hi["tri"])
         tp = np.zeros((len(order), 3, 4), "f4"); tn = np.zeros_like(tp)
@@ -127,11 +134,24 @@ class Baker:
                     B = lambda x: x[:t2 * k, :t2 * k].reshape(t2, k, t2, k, -1).swapaxes(1, 2).reshape(t2, t2, k * k, -1)
                     w = B(P[:, :, 3:])[..., 0]; pick = w.argmax(2)[..., None, None]; hp = np.take_along_axis(B(HP), pick, 2)[:, :, 0]; pos[at] = np.concatenate([hp[..., :3], np.take_along_axis(w, pick[..., 0], 2)], 2); own[at] = hp[..., 3]
                     miss += int((hn[cov] < 0).sum()); tot += int(cov.sum())
-            vao.release(); vbo.release(); cover = full[1][:, :, 3] > 0; full = [dilate(f, cover) for f in full]; fit = lambda im, n: im if im.shape[0] == n else cv2.resize(im, (n, n), interpolation=cv2.INTER_AREA)
+            vao.release(); vbo.release(); cover = full[1][:, :, 3] > 0; full = [dilate(full[0], cover), fill_buried(full[1], cover)]; fit = lambda im, n: im if im.shape[0] == n else cv2.resize(im, (n, n), interpolation=cv2.INTER_AREA)
             maps[name] = (fit(full[0], res), fit(full[1], h), pos, own, pos[:, :, 3] > 0.5)
         for o in bufs + tex + [fbo, out]:
             o.release()
         return maps, {"miss": miss / max(1, tot)}
+
+
+def fill_buried(base, cover, rim=12):
+    """埋在铆钉、压条里的板面本来是全黑的，减面和 mip 会把它露出来或渗出一圈黑。曲率和遮蔽改取最近的露在外面的点；真正的深缝、内腔不动。
+    紧贴铆钉根的一圈也是黑的，不拿它当来源：再走 rim 个像素以内有不黑的点，就取那个。"""
+    out = dilate(base, cover); seen = base[:, :, 3] > 200; lit = seen & (base[:, :, 1] >= 8); bury = cover & ~seen
+    if not (bury.any() and lit.any()):
+        return out
+    far = lambda m: cv2.distanceTransform(np.where(m, 0, 255).astype(np.uint8), cv2.DIST_L2, 3)
+    foot = seen & ~lit & (far(bury) <= rim / 2); fill = bury | foot | ~cover; near = far(lit) - far(seen) <= rim
+    a, b = dilate(base[:, :, :2], seen), dilate(base[:, :, :2], lit)
+    out[:, :, :2] = np.where((fill & near)[..., None], b, np.where((bury | ~cover)[..., None], a, base[:, :, :2]))
+    return out
 
 
 def dilate(img, cover):
