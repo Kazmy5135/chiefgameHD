@@ -12,17 +12,18 @@ from . import mesh, uvpack, xf
 # 配置名 -> (预览着色器里的编号, 类别)。类别决定遮罩 B、A 两个通道填什么
 MATERIALS = {
     "iron_cast": (1, "metal"), "iron_hot": (1, "metal"), "copper_aged": (2, "metal"), "brass_worn": (3, "metal"), "corrugated_iron": (8, "metal"), "enamel_black": (17, "metal"), "dial_white": (23, "metal"), "iron_deck": (27, "metal"), "iron_plate": (28, "metal"),
-    "keratin": (4, "horn"), "keratin_boiled": (4, "horn"), "keratin_plum": (30, "horn"), "ivory_tooth": (20, "horn"), "wet_flesh": (5, "flesh"), "flesh_sac": (9, "flesh"), "boiled_skin": (6, "flesh"), "belly_skin": (6, "flesh"), "king_hide": (21, "flesh"), "king_sac": (22, "flesh"), "joint_flesh": (22, "flesh"),
-    "window_glass": (11, "pane"), "window_glass_sealed": (11, "pane"), "lamp_glass": (11, "plain"), "clear_glass": (11, "plain"), "funnel_water": (26, "plain"), "lamp_glass_red": (18, "plain"), "amber_eye": (7, "plain"), "amber_eye_lit": (7, "plain"), "round_eye": (7, "plain"), "rivet_eye": (29, "plain"), "flame": (10, "plain"),
+    "keratin": (4, "horn"), "keratin_boiled": (4, "horn"), "keratin_plum": (30, "horn"), "ivory_tooth": (20, "horn"), "fingernail": (31, "horn"), "wet_flesh": (5, "flesh"), "flesh_sac": (9, "flesh"), "boiled_skin": (6, "flesh"), "belly_skin": (6, "flesh"), "king_hide": (21, "flesh"), "king_sac": (22, "flesh"), "joint_flesh": (22, "flesh"), "human_skin": (32, "flesh"), "king_cut": (39, "flesh"),
+    "window_glass": (11, "pane"), "window_glass_sealed": (11, "pane"), "lamp_glass": (11, "plain"), "clear_glass": (11, "plain"), "funnel_water": (26, "plain"), "lamp_glass_red": (18, "plain"), "amber_eye": (7, "plain"), "amber_eye_lit": (7, "plain"), "round_eye": (7, "plain"), "human_eye": (7, "plain"), "rivet_eye": (29, "plain"), "flame": (10, "plain"),
     "furnace_core": (10, "plain"), "furnace_glow": (10, "plain"), "lamp_fat": (9, "flesh"),
-    "cracked_rubber": (19, "plain"), "wood_plank": (12, "wood"), "wood_post": (12, "wood"), "charred_wood": (24, "wood"), "pier_stone": (13, "stone"), "tar": (14, "plain"), "mud_bed": (15, "plain"), "rope": (16, "plain"), "reed_grass": (25, "plain"),
+    "cracked_rubber": (19, "plain"), "wood_plank": (12, "wood"), "wood_post": (12, "wood"), "charred_wood": (24, "wood"), "pier_stone": (13, "stone"), "tar": (14, "plain"), "mud_bed": (15, "plain"), "rope": (16, "plain"), "reed_grass": (25, "plain"), "steel_hook": (40, "metal"),
+    "hair_dark": (33, "cloth"), "knit_cap": (34, "cloth"), "shirt_linen": (35, "cloth"), "work_cloth": (36, "cloth"), "leather_dark": (37, "cloth"), "leather_brown": (38, "cloth"),
 }
 # 早先脚本里的 M 号还认
 ALIAS = {"M1_iron": "iron_cast", "M2_copper": "copper_aged", "M3_brass": "brass_worn", "M4_chitin": "keratin", "M5_flesh": "wet_flesh", "M6_boiled": "boiled_skin", "M7_eye": "amber_eye",
          "M7_core": "furnace_core", "M7_glass": "lamp_glass", "M8_tin": "corrugated_iron", "M9_fat": "lamp_fat"}
-UV_MODE = {"amber_eye": "eye", "amber_eye_lit": "eye", "round_eye": "eye", "rivet_eye": "eye", "flame": "flame", "rope": "rope", "window_glass": "pane", "window_glass_sealed": "pane", "lamp_glass": "tube", "lamp_glass_red": "tube"}
+UV_MODE = {"amber_eye": "eye", "amber_eye_lit": "eye", "round_eye": "eye", "human_eye": "eye", "rivet_eye": "eye", "flame": "flame", "rope": "rope", "window_glass": "pane", "window_glass_sealed": "pane", "lamp_glass": "tube", "lamp_glass_red": "tube"}
 # 肉类遮罩 A 是「发红」：往哪个颜色混、混多少。照材质库的 flushColor、flushAmount，只给预览用
-FLUSH = {"wet_flesh": (0x8E2A20, 0.4), "boiled_skin": (0xA65E4C, 0.75), "king_hide": (0x6E2A2E, 0.7), "king_sac": (0x6A1C24, 0.35), "joint_flesh": (0x5E241C, 0.4)}
+FLUSH = {"wet_flesh": (0x8E2A20, 0.4), "boiled_skin": (0xA65E4C, 0.75), "king_hide": (0x6E2A2E, 0.7), "king_sac": (0x6A1C24, 0.35), "joint_flesh": (0x5E241C, 0.4), "human_skin": (0xA84A38, 0.55), "king_cut": (0x3A2416, 0.85)}
 see_through = lambda name: ("glass" in name and "sealed" not in name) or name == "funnel_water"      # 预览里画成半透明的
 OWN_COLOR = ("reed_grass",)            # 只读顶点色、不读烘焙图的材质，顶点色由 Place.color 给
 per_piece = lambda name: kind(name) in ("wood", "stone") or name == "iron_deck"      # 每块料一个随机数、一个花纹错位，按摆放给，写在顶点上

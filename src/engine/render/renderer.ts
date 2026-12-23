@@ -19,6 +19,7 @@ import type { Weather } from '../weather/weather.ts';
 import { RENDER_STAGES, type FrameContext, type RenderFeature } from './feature.ts';
 import { FrameUniforms, type FrameState } from './frameUniforms.ts';
 import { selectLods } from './lod.ts';
+import { NO_THRIFT, type Thrift } from './frameBudget.ts';
 import { lookConfig, type Look } from './look.ts';
 import { addDebugView, type DebugViewOptions } from './passes/debugView.ts';
 import { addDepthPyramid } from './passes/depthPyramid.ts';
@@ -62,6 +63,8 @@ const MIN_JITTER_LENGTH = 16;
 export class Renderer {
   readonly timer: GpuTimer;
   look: Look = lookConfig.parse({});
+  /** 帧率不够时省到什么程度，下一帧生效。 */
+  thrift: Thrift = NO_THRIFT;
   /** 调试面板正在看的中间纹理。 */
   debugView: DebugViewOptions | undefined;
   /** 上一帧的纹理名单，供调试面板列出。 */
@@ -162,14 +165,15 @@ export class Renderer {
       rehearse?.(extra, frame);
       return extra.prepareAll();
     });
-    await Promise.all(building);
+    await Promise.all([...building, rehearseResample(graph.fork())]);
   }
 
   private record(input: FrameInput): RecordedFrame {
     const { device } = this.gpu;
     const canvas = this.context.getCurrentTexture();
-    const width = Math.max(1, Math.round(canvas.width * this.quality.renderScale));
-    const height = Math.max(1, Math.round(canvas.height * this.quality.renderScale));
+    const scale = this.quality.renderScale * this.thrift.renderScale;
+    const width = Math.max(1, Math.round(canvas.width * scale));
+    const height = Math.max(1, Math.round(canvas.height * scale));
     const state = this.frameState(input, width, height);
     const view = this.frames.createView(input.camera, state, {
       jitter: jitterAt(this.frameIndex, Math.max(MIN_JITTER_LENGTH, this.quality.accumulatedFrames)),
@@ -177,7 +181,7 @@ export class Renderer {
     });
     const graph = new RenderGraph(this.services, view.frameGroup, width, height);
     const output = graph.external('output', canvas);
-    const history = createTemporalHistory(graph);
+    const history = createTemporalHistory(graph, canvas);
     const frame: FrameContext = {
       device,
       view,
@@ -185,6 +189,7 @@ export class Renderer {
       weather: input.weather,
       levels: input.levels,
       tier: this.tier,
+      economy: this.thrift.economy,
       time: input.time,
       dt: input.dt,
       frameIndex: this.frameIndex,
@@ -268,6 +273,13 @@ export class Renderer {
     const { frameIndex } = this;
     return { width, height, time, dt, exposure, frameIndex, weather: weather.state, levels };
   }
+}
+
+/** 自动降分辨率时才用到，提前编好，切换那一帧才不顿。 */
+function rehearseResample(graph: RenderGraph): Promise<void> {
+  const desc = { format: 'rgba16float', size: 'full' } as const;
+  graph.resample(graph.texture('source', desc), graph.texture('target', desc));
+  return graph.prepareAll();
 }
 
 /** Halton(2, 3) 序列，范围 ±0.5 像素。 */

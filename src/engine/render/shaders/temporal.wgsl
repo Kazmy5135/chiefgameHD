@@ -1,4 +1,5 @@
-// 时域抗锯齿。ACCUMULATE 时场景静止，改为对全部帧求平均（截图用）。
+// 时域抗锯齿。输出比输入大时，每帧错开的采样落在不同的输出像素上，几帧就攒出细节。
+// ACCUMULATE 时场景静止，改为对全部帧求平均（截图用）。
 // check: ACCUMULATE=true
 // check: ACCUMULATE=false
 #include "engine/shaders/frame.wgsl"
@@ -20,7 +21,9 @@ struct Params {
 @compute @workgroup_size(8, 8)
 fn main(@builtin(global_invocation_id) id: vec3u) {
   let pixel = id.xy;
-  let color = textureLoad(current, pixel, 0).rgb;
+  let uv = (vec2f(pixel) + 0.5) / vec2f(textureDimensions(output));
+  let sample = sampleCurrent(pixel, uv);
+  let color = sample.color;
   if (params.currentWeight >= 1.0) {
     textureStore(output, pixel, vec4f(color, 1.0));
     return;
@@ -29,17 +32,50 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   let average = textureLoad(history, pixel, 0).rgb;
   textureStore(output, pixel, vec4f(mix(average, color, params.currentWeight), 1.0));
 #else
-  let uv = (vec2f(pixel) + 0.5) * frame.inverseResolution;
-  let previousUv = uv - motionOfNearest(vec2i(pixel));
+  let previousUv = uv - motionOfNearest(sample.nearest);
   if (any(previousUv < vec2f(0.0)) || any(previousUv > vec2f(1.0))) {
     textureStore(output, pixel, vec4f(color, 1.0));
     return;
   }
-  let sharp = sampleCatmullRom(history, linearClamp, previousUv, frame.resolution).rgb;
-  let previous = clipToNeighborhood(compress(max(sharp, vec3f(0.0))), vec2i(pixel));
-  let blended = mix(previous, compress(color), params.currentWeight);
+  let sharp = sampleCatmullRom(history, linearClamp, previousUv, vec2f(textureDimensions(history))).rgb;
+  let previous = clipToNeighborhood(compress(max(sharp, vec3f(0.0))), sample.nearest);
+  let blended = mix(previous, compress(color), params.currentWeight * sample.confidence);
   textureStore(output, pixel, vec4f(expand(blended), 1.0));
 #endif
+}
+
+struct CurrentSample {
+  color: vec3f,
+  // 离这个输出像素最近的输入像素
+  nearest: vec2i,
+  // 那个输入像素的采样点离得多近：1 正好落在上面
+  confidence: f32,
+}
+
+// 一样大时直接取；输入小时按采样点到输出像素的距离加权，采样点每帧随抖动挪动
+fn sampleCurrent(pixel: vec2u, uv: vec2f) -> CurrentSample {
+  let size = vec2f(textureDimensions(current));
+  let outputSize = vec2f(textureDimensions(output));
+  if (all(size == outputSize)) {
+    return CurrentSample(textureLoad(current, pixel, 0).rgb, vec2i(pixel), 1.0);
+  }
+  let position = uv * size + frame.jitter;
+  let nearest = vec2i(floor(position));
+  var sum = vec3f(0.0);
+  var total = 0.0;
+  var closest = 0.0;
+  for (var y = -1; y <= 1; y++) {
+    for (var x = -1; x <= 1; x++) {
+      let neighbor = nearest + vec2i(x, y);
+      let offset = (vec2f(neighbor) + 0.5 - position) * outputSize / size;
+      let weight = exp(-2.29 * dot(offset, offset));
+      let inside = clamp(neighbor, vec2i(0), vec2i(size) - 1);
+      sum += compress(textureLoad(current, inside, 0).rgb) * weight;
+      total += weight;
+      closest = max(closest, weight);
+    }
+  }
+  return CurrentSample(expand(sum / total), clamp(nearest, vec2i(0), vec2i(size) - 1), closest);
 }
 
 // 按亮度压缩后再混合，亮点不会闪

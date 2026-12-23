@@ -32,7 +32,8 @@ fn waterFilm(point: ShadingPoint) -> f32 {
   return select(0.0, point.param, point.shadingModel == SHADING_STANDARD);
 }
 
-// 算反射时该用的粗糙度：有水膜就按水膜来
+// 算反射时该用的粗糙度：有水膜就按水膜来。金属的反射几乎全来自底下的金属，水膜只占百分之二，仍按金属的算
 fn reflectionRoughness(point: ShadingPoint) -> f32 {
-  return mix(point.roughness, min(point.roughness, WATER_FILM_ROUGHNESS), waterFilm(point));
+  let film = waterFilm(point) * (1.0 - point.metallic);
+  return mix(point.roughness, min(point.roughness, WATER_FILM_ROUGHNESS), film);
 }

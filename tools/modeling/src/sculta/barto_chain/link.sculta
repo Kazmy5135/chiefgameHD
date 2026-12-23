@@ -1,0 +1,7 @@
+# 巴尔托的铁链，一节链环：圆铁条弯成的长圆环，长轴 +Z，环面在 XZ。节距 = 内长 0.056，相邻两节绕长轴差 90 度
+K = 8 + HI*16                # 半圈几段
+RW = 0.0078                  # 铁条半径
+def arcs(R, H) = [(R*cos(pi*i/K), 0, H + R*sin(pi*i/K)) for i in range(K + 1)] + [(-R*cos(pi*i/K), 0, -H - R*sin(pi*i/K)) for i in range(K + 1)]
+link = sweep(ngon(RW, 7 + HI*17), arcs(0.0165, 0.0193), closed=true) | mat("iron_cast")
+# 对焊的疤：一侧直边正中鼓一圈
+weld = revolve([(0, -0.0065), (RW*0.96, -0.0065), (RW*1.16, -0.0030), (RW*1.20, 0.0005), (RW*1.13, 0.0035), (RW*0.96, 0.0060), (0, 0.0060)], segs=7 + HI*17) | move(0.0165, 0, 0) | mat("iron_cast")
