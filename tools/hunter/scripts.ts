@@ -49,7 +49,8 @@ export const SCRIPTS: Readonly<Record<string, Script>> = {
     from: 0.5,
     seconds: 2.5,
   },
-  charge_smash: {
+  // 和动作同名的，代替「站着直接做一遍」：玩法里它们前面一定有别的动作
+  smash: {
     cues: [
       { at: 0.3, action: 'charge' },
       { at: 1.4, action: 'smash' },
@@ -67,13 +68,30 @@ export const SCRIPTS: Readonly<Record<string, Script>> = {
     from: 1.2,
     seconds: 1,
   },
-  fall: {
+  get_up: {
     cues: [
       { at: 0.5, action: 'knockdown' },
       { at: 2, action: 'get_up' },
     ],
     from: 0.5,
     seconds: 2.9,
+  },
+  climb_out: {
+    cues: [
+      { at: 0, state: { posture: 'held' } },
+      { at: 0.4, action: 'climb_out', state: { posture: 'free' } },
+    ],
+    from: 0.4,
+    seconds: 1.7,
+  },
+  carry_drop: {
+    cues: [
+      { at: 0, state: { posture: 'carry' } },
+      { at: 0.5, action: 'carry_drop' },
+      { at: 0.9, state: { posture: 'free' } },
+    ],
+    from: 0.45,
+    seconds: 1.2,
   },
   carry: {
     cues: [

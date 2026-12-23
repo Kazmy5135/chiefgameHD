@@ -23,6 +23,9 @@
     "cable": {
       "stand": "cable",
       "walk": "cable_walk"
+    },
+    "held": {
+      "stand": "held"
     }
   },
   "walkSpeed": 2.4,
@@ -290,7 +293,7 @@
   "support": {
     "arm": "l",
     "on": "hammer",
-    "at": [0, 0, -0.14],
+    "at": [0, 0, -0.13],
     "by": "hammer.support"
   }
 }

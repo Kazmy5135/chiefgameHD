@@ -12,7 +12,7 @@ const HUNTERS = ['barto'];
 /** 踩住的脚最多差多少够不着，米。 */
 const SLIDE_LIMIT = 0.01;
 /** 骨头在世界里一步最多转多少度。蓄力砸最快那几步锤子约 40；翻面、绕远路都在 90 以上。 */
-const JUMP_LIMIT = 55;
+const JUMP_LIMIT = 60;
 /** 身上哪里都不许插进地里这么深，米。 */
 const SINK_LIMIT = 0.05;
 /** 布片和铁链软，会甩，不算跳变。 */
@@ -88,7 +88,7 @@ const STAIRS: Ground = {
 };
 
 describe.each(HUNTERS)('%s', (name) => {
-  const path = `hunters/${name}`;
+  const path = `hunters/${name}/body`;
   const model = hunterBlockout(content, path);
   const definition = loadHunter(content, path, model);
   const shape = corners(model);

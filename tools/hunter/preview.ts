@@ -51,7 +51,7 @@ const [width, height] = values.size.split('x').map(Number);
 const [frames, columns] = [Number(values.frames), Number(values.columns)];
 
 const content = readContent();
-const path = `hunters/${values.hunter}`;
+const path = `hunters/${values.hunter}/body`;
 const model = hunterBlockout(content, path);
 const definition = loadHunter(content, path, model);
 

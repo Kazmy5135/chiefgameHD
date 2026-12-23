@@ -178,9 +178,13 @@ export class Stride {
   }
 
   /** 身子突然加速，踩着的脚被甩在身后太远：不等节拍，提前离地。 */
-  private dragged(foot: StrideFoot, cycle: number, { root }: { root: StrideRoot }): boolean {
+  private dragged(
+    foot: StrideFoot,
+    cycle: number,
+    { root, wish }: { root: StrideRoot; wish: FootWish },
+  ): boolean {
     if (cycle < 1 - this.pace.duty) return false;
-    const behind = vec3.sub(root.position as Vec3, foot.point);
+    const behind = vec3.sub(this.restPoint(root, wish, 0), foot.point);
     return (
       Math.hypot(behind[0], behind[2]) > this.config.stretch && vec3.dot(behind, root.velocity as Vec3) > 0
     );

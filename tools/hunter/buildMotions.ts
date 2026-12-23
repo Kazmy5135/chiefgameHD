@@ -32,10 +32,10 @@ const ROOT = join(import.meta.dirname, '../..');
 const [name, ...only] = process.argv.slice(2);
 if (!name) throw new Error('要写哪个猎手，如 barto');
 const content = readContent();
-const { rig: rigPath } = content.load(`hunters/${name}`, hunterSchema);
+const { rig: rigPath } = content.load(`hunters/${name}/body`, hunterSchema);
 const rig = new Rig(
   content.load(rigPath, rigSchema),
-  new Skeleton(hunterBlockout(content, `hunters/${name}`)),
+  new Skeleton(hunterBlockout(content, `hunters/${name}/body`)),
 );
 const source = JSON.parse(readFileSync(join(ROOT, `tools/hunter/poses/${name}.json`), 'utf8')) as Record<
   string,
@@ -48,7 +48,7 @@ type Fit = ReturnType<typeof fitArm>;
 const cache: Record<string, Fit> = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8')) : {};
 const setup = JSON.stringify([
   content.peek(rigPath),
-  content.peek(content.load(`hunters/${name}`, hunterSchema).blockout),
+  content.peek(content.load(`hunters/${name}/body`, hunterSchema).blockout),
   fitArm.toString(),
 ]);
 

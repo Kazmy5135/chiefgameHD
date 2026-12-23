@@ -9,12 +9,18 @@ const OPENING_STEP = 0.5;
 const OPENING_REACH = 20;
 /** 转身一弧度顶走多少米路。 */
 const OPENING_TURN_COST = 1.5;
+/** 路上每擦着墙走一步，顶走多少米路；已经贴着墙的先往外走。 */
+const OPENING_SCRAPE = 10;
+/** 看路时一步多长，米。 */
+const OPENING_PROBE = 0.25;
 
+/** 最近的露天处。离屋檐至少 clearance 米，半径 radius 的身子四周离柱子和墙板也留出这么多。 */
 export function nearestOpening(
-  shelters: readonly ShelterBox[],
+  { shelters, solids = [] }: Pick<Surroundings, 'shelters' | 'solids'>,
   { position, yaw }: { readonly position: Readonly<Vec3>; readonly yaw: number },
   travel: number,
   clearance: number,
+  radius = 0,
 ): Vec3 | undefined {
   const covered = (point: Vec3): boolean =>
     shelters.some((box) => {
@@ -30,13 +36,27 @@ export function nearestOpening(
     const direction = yawDirection(yaw + turn);
     for (let distance = travel; distance <= OPENING_REACH; distance += OPENING_STEP) {
       const point = vec3.addScaled(position as Vec3, direction, distance);
-      if (covered(point)) continue;
-      const cost = distance + Math.abs(turn) * OPENING_TURN_COST;
+      if (covered(point) || !hasRoom(point, radius + clearance, solids)) continue;
+      const scraped = scrapes(position, point, clearance, solids) * OPENING_SCRAPE;
+      const cost = distance + Math.abs(turn) * OPENING_TURN_COST + scraped;
       if (cost < bestCost) [best, bestCost] = [point, cost];
       break;
     }
   }
   return best;
+}
+
+/** 直着走过去，有几步离墙和柱子不到 clearance 米。 */
+function scrapes(
+  from: Readonly<Vec3>,
+  to: Readonly<Vec3>,
+  clearance: number,
+  solids: readonly Box[],
+): number {
+  const steps = Math.ceil(horizontalDistance(from, to) / OPENING_PROBE);
+  return Array.from({ length: steps }, (_, i) => vec3.lerp(from as Vec3, to as Vec3, (i + 1) / steps)).filter(
+    (point) => !hasRoom(point, clearance, solids),
+  ).length;
 }
 
 /** 屋檐底下先试想去的那处，再试正中和四角中间，占了柱子、墙板的不要。 */

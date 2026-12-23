@@ -1,6 +1,6 @@
 import { FIXED_STEP, Random } from '#engine';
 import { FLAT_GROUND, type Ground, type Vec3 } from '../../src/plugins/creatures/kit.ts';
-import { HunterBody } from '../../src/plugins/hunter/body/hunterBody.ts';
+import { Figure } from '../../src/plugins/hunter/body/figure.ts';
 import type { HunterDefinition } from '../../src/plugins/hunter/definition.ts';
 import type { HunterState } from '../../src/plugins/hunter/hunterState.ts';
 import type { Footfall } from '../../src/plugins/hunter/stride/stride.ts';
@@ -21,7 +21,7 @@ export interface Cue {
 
 /** 不带引擎和玩法的跑道：照剧本喂状态，动作自带的位移按动作表走。看动作和写测试都用它。 */
 export class Track {
-  readonly body: HunterBody;
+  readonly body: Figure;
   time = 0;
   state: HunterState;
   footfalls: readonly Footfall[] = [];
@@ -31,7 +31,7 @@ export class Track {
   private serial = 0;
 
   constructor(definition: HunterDefinition, cues: readonly Cue[], ground: Ground = FLAT_GROUND) {
-    this.body = new HunterBody(definition, new Random(7));
+    this.body = new Figure(definition, new Random(7));
     this.cues = [...cues];
     this.ground = ground;
     this.state = {
@@ -52,15 +52,7 @@ export class Track {
   step(): void {
     while (this.cues.length > 0 && this.cues[0].at <= this.time + 1e-6) this.follow(this.cues.shift()!);
     const { actions } = this.body.definition;
-    let { action } = this.state;
-    if (action) {
-      const { duration, loop } = actions[action.name];
-      const time = action.time + FIXED_STEP;
-      // 倒下以后停在最后一帧，等下一个动作。
-      const held = loop || action.name === 'knockdown';
-      if (time > duration && !held) action = undefined;
-      else action = { ...action, time: loop ? time % duration : Math.min(time, duration) };
-    }
+    const action = this.playOn(this.state.action);
     const spec = action && actions[action.name];
     const own = spec?.move.find(({ from, to }) => action!.time >= from && action!.time < to)?.speed ?? 0;
     const free = !spec || spec.upper || action!.time >= (spec.cancel ?? spec.duration);
@@ -79,6 +71,16 @@ export class Track {
     this.state = { ...this.state, action, velocity, position: this.ground.project(next).position };
     this.footfalls = this.body.step(this.state, this.ground, FIXED_STEP);
     this.time += FIXED_STEP;
+  }
+
+  private playOn(action: HunterState['action']): HunterState['action'] {
+    if (!action) return undefined;
+    const { duration, loop } = this.body.definition.actions[action.name];
+    const time = action.time + FIXED_STEP;
+    // 倒下以后停在最后一帧，等下一个动作。
+    const isHeld = loop || action.name === 'knockdown';
+    if (time > duration && !isHeld) return undefined;
+    return { ...action, time: loop ? time % duration : Math.min(time, duration) };
   }
 
   run(seconds: number, each?: () => void): void {

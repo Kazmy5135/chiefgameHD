@@ -13,7 +13,8 @@
     ]
   },
   "imports": {
-    "#engine": "./src/engine/index.ts"
+    "#engine": "./src/engine/index.ts",
+    "#game": "./src/game/index.ts"
   },
   "scripts": {
     "dev": "vite",
@@ -29,6 +30,9 @@
     "land": "node tools/land.ts",
     "shot": "node tools/shot.ts",
     "shaders": "node tools/shaders.ts",
+    "gpu:queue": "node tools/gpuQueue.ts",
+    "gpu:submit": "node tools/gpuSubmit.ts",
+    "package:demo": "node tools/packageDemo.ts",
     "measure": "node tools/measure.ts",
     "measure:cpu": "node tools/measureCpu.ts",
     "stalls": "node tools/stalls.ts",

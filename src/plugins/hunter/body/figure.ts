@@ -33,8 +33,8 @@ const CLIMB_RATE = 13;
 /** 离得比这还远就是传送（重来、换段），直接站过去，米。 */
 const TELEPORT = 2.5;
 
-/** 猎手的身子：读人物状态，出骨架姿态。不碰引擎，也不改状态。 */
-export class HunterBody {
+/** 猎手的身子：读人物状态，出骨架姿态。不碰引擎，也不改状态。接引擎的在 bridge/。 */
+export class Figure {
   readonly definition: HunterDefinition;
   readonly pose: Pose;
   /** 上一步的姿态，画面在两步之间插值。 */

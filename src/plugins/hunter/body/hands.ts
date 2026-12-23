@@ -40,6 +40,8 @@ export class Hands {
   private readonly config: HunterConfig;
   private readonly arms: readonly Arm[];
   private readonly weight: number;
+  /** 收起来的武器上一步该朝哪；移到一半时不换边。 */
+  private readonly stowed = new Map<number, Quat>();
 
   constructor(rig: Rig, config: HunterConfig) {
     const { skeleton, channels } = rig;
@@ -64,7 +66,10 @@ export class Hands {
     if (hookOut) pose.scale[skeleton.indexOf(this.config.thrown)] = FAINT;
     for (const { bone, at, by, turn } of this.config.stow) {
       const weight = smoothstep(saturate(values[channels.indexOf(by)]));
-      if (weight < FAINT) continue;
+      if (weight < FAINT) {
+        this.stowed.delete(skeleton.indexOf(bone));
+        continue;
+      }
       const [item, place] = [skeleton.indexOf(bone), skeleton.indexOf(at)];
       pose.updateWorld();
       const parent = skeleton.parents[item];
@@ -74,7 +79,11 @@ export class Hands {
       const [x, y, z] = turn.map((angle) => angle * DEGREES);
       const facing = quat.mul(pose.worldRotation[place], quat.fromEuler(x, y, z, 'xyz'));
       const stowed = quat.mul(quat.conjugate(pose.worldRotation[parent]), facing);
-      quat.slerp(pose.rotation[item], stowed, weight, pose.rotation[item]);
+      // 手上和背上的朝向差不多正好相反，每步都挑近的那边转会来回翻，所以认准一边。
+      const before = this.stowed.get(item) ?? pose.rotation[item];
+      if (quat.dot(before, stowed) < 0) quat.scale(stowed, -1, stowed);
+      this.stowed.set(item, stowed);
+      quat.normalize(quat.lerp(pose.rotation[item], stowed, weight), pose.rotation[item]);
     }
   }
 
