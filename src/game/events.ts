@@ -130,19 +130,6 @@ export type GameEvent =
       readonly type: 'boss';
       readonly phase: 'woken' | 'loosened' | 'dragged' | 'down' | 'exposed' | 'retreated' | 'dead';
     }
-  /** 怪自己的动静：换到哪个状态、动作里的信号、哪只脚落地。给声音用。 */
-  | {
-      readonly type: 'creature';
-      readonly entity: Entity;
-      /** 哪种怪，同 `hit`。 */
-      readonly creature: string;
-      readonly event: 'state' | 'signal' | 'footfall';
-      readonly name: string;
-      /** 落脚点；别的是怪站的地方。 */
-      readonly position: Position;
-      /** 落脚轻重，0–1；别的是 1。 */
-      readonly strength: number;
-    }
   | { readonly type: 'settled'; readonly settlement: Settlement };
 
 export type GameEventType = GameEvent['type'];

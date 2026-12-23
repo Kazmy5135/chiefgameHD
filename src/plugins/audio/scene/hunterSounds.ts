@@ -34,6 +34,8 @@ const SIMPLE: Partial<Readonly<Record<GameEvent['type'], string>>> = {
   dropped: 'put_down',
   spoiled: 'spoil',
   valve: 'valve_turn',
+  cable: 'cable_wrap',
+  taut: 'chain_taut',
 };
 const RUN_GAIN = 3;
 const LADEN_GAIN = 2;
@@ -68,7 +70,7 @@ export class HunterSounds {
         return this.hit(event);
       case 'clang':
         voices.play(CLANGS[event.surface], { position: event.position });
-        if (event.isHeavy) voices.play('hammer_slam', { position: event.position });
+        if (event.power > 0) voices.play('hammer_slam', { position: event.position });
         return;
       case 'hook':
         return this.hook(event);
@@ -107,14 +109,7 @@ export class HunterSounds {
       return;
     }
     if (event.type === 'gained' && !event.good.isHeavy) voices.play('pick_up', { position: event.position });
-    if (event.type === 'cable') this.cable(event);
     if (event.type === 'settled') this.settle(event);
-  }
-
-  /** 绕一圈响一声；绕够了，钢缆绷直。 */
-  private cable({ turn, turns, position }: EventOf<'cable'>): void {
-    this.voices.play('cable_wrap', { position });
-    if (turn === turns) this.voices.play('chain_taut', { position, after: 1.1, gain: 4 });
   }
 
   /** 老莫一样一样往账本上按，最后把钱拍在桌上。 */
