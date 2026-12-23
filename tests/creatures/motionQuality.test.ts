@@ -4,7 +4,7 @@ import type { Creature } from '../../src/plugins/creatures/creature/creature.ts'
 import { quat, type Quat, vec3 } from '../../src/plugins/creatures/math/vector.ts';
 import { Stage } from '../../tools/creatures/stage.ts';
 
-const CREATURES = ['kettle_crab', 'false_rivet', 'stoker', 'false_eaves'];
+const CREATURES = ['kettle_crab', 'false_rivet', 'stoker', 'false_eaves', 'rain_catcher'];
 /** 设计稿：滑步不超过 2 厘米。 */
 const SLIDE_LIMIT = 0.02;
 /** 任何骨头一步之内转的角度，度。相当于每秒 40 多圈，再快就是跳帧。 */

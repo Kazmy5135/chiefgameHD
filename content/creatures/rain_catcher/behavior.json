@@ -1,0 +1,212 @@
+{
+  "initial": "idle",
+  "interrupts": [
+    { "when": { "signal": "dead" }, "to": "death", "except": ["dead"] },
+    { "when": { "meter": { "name": "glass", "min": 120 } }, "to": "leak", "except": ["dead", "down"] },
+    { "when": { "signal": "hit:drain:drain" }, "to": "leak", "except": ["dead", "down"] },
+    {
+      "when": { "signal": "hit:hook", "meter": { "name": "water", "min": 75 } },
+      "to": "topple",
+      "except": ["dead", "down"]
+    },
+    { "when": { "signal": "hit:cryo" }, "to": "frozen", "except": ["dead", "down", "frozen"] },
+    { "when": { "signal": "broken" }, "to": "stagger", "except": ["dead", "down", "drinking"] }
+  ],
+  "states": {
+    "idle": {
+      "posture": "funnel_idle",
+      "do": { "wander": { "speed": 0.9, "radius": 2.5, "rest": [3, 7] } },
+      "next": [
+        { "when": { "rain": "falling", "sheltered": false }, "to": "drink" },
+        { "when": { "distance": { "max": 12 } }, "to": "alert" }
+      ]
+    },
+    "alert": {
+      "posture": "funnel_ready",
+      "enter": "funnel_alert",
+      "do": { "face": {} },
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "stalk": {
+      "posture": "funnel_walk",
+      "do": { "approach": { "speed": 1.6, "stop": 0.5 } },
+      "next": [
+        {
+          "when": { "rain": "falling" },
+          "to": [
+            { "to": "drink", "when": { "sheltered": false } },
+            { "to": "seek_rain", "when": { "sheltered": true } }
+          ]
+        },
+        { "when": { "meter": { "name": "water", "max": 25 } }, "to": "parched" },
+        { "when": { "meter": { "name": "water", "min": 72 } }, "to": "stalk_full" },
+        { "when": { "distance": { "min": 18 } }, "to": "idle" },
+        {
+          "when": { "time": [0.4, 1.2] },
+          "to": [
+            {
+              "to": "shove",
+              "weight": 2,
+              "when": { "distance": { "max": 0.9 }, "bearing": { "abs": true, "max": 40 } }
+            },
+            {
+              "to": "dump",
+              "weight": 4,
+              "when": {
+                "distance": { "min": 0.6, "max": 3 },
+                "bearing": { "abs": true, "max": 25 },
+                "meter": { "name": "water", "min": 50 }
+              }
+            },
+            {
+              "to": "spray",
+              "weight": 3,
+              "when": {
+                "distance": { "min": 2.5, "max": 8.5 },
+                "bearing": { "abs": true, "max": 20 },
+                "not": { "meter": { "name": "ice", "min": 0.01 } }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "stalk_full": {
+      "posture": "funnel_walk_full",
+      "do": { "approach": { "speed": 1.15, "stop": 0.5 } },
+      "next": [
+        {
+          "when": { "rain": "falling" },
+          "to": [
+            { "to": "drink", "when": { "sheltered": false } },
+            { "to": "seek_rain", "when": { "sheltered": true } }
+          ]
+        },
+        { "when": { "meter": { "name": "water", "max": 70 } }, "to": "stalk" },
+        { "when": { "distance": { "min": 18 } }, "to": "idle" },
+        {
+          "when": { "time": [0.5, 1.4] },
+          "to": [
+            {
+              "to": "shove",
+              "weight": 1,
+              "when": { "distance": { "max": 0.9 }, "bearing": { "abs": true, "max": 40 } }
+            },
+            {
+              "to": "dump",
+              "weight": 4,
+              "when": { "distance": { "min": 0.6, "max": 3 }, "bearing": { "abs": true, "max": 25 } }
+            },
+            {
+              "to": "spray",
+              "weight": 4,
+              "when": {
+                "distance": { "min": 2.5, "max": 8.5 },
+                "bearing": { "abs": true, "max": 20 },
+                "not": { "meter": { "name": "ice", "min": 0.01 } }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "parched": {
+      "posture": "funnel_walk",
+      "do": { "approach": { "speed": 2.6, "stop": 0.4 } },
+      "next": [
+        {
+          "when": { "rain": "falling" },
+          "to": [
+            { "to": "drink", "when": { "sheltered": false } },
+            { "to": "seek_rain", "when": { "sheltered": true } }
+          ]
+        },
+        { "when": { "meter": { "name": "water", "min": 26 } }, "to": "stalk" },
+        { "when": { "distance": { "min": 18 } }, "to": "idle" },
+        {
+          "when": { "distance": { "max": 0.9 }, "bearing": { "abs": true, "max": 40 }, "time": [0.2, 0.8] },
+          "to": "shove"
+        }
+      ]
+    },
+    "seek_rain": {
+      "posture": "funnel_walk",
+      "look": "none",
+      "do": { "seekExposure": { "speed": 2.4, "travel": 0, "clearance": 0.8 } },
+      "next": [
+        { "when": { "sheltered": false, "arrived": true }, "to": "drink" },
+        { "when": { "any": [{ "not": { "rain": "falling" } }, { "time": 10 }] }, "to": "stalk" }
+      ]
+    },
+    "drink": {
+      "posture": "funnel_drink",
+      "enter": "funnel_open",
+      "look": "none",
+      "tags": ["drinking"],
+      "next": [{ "when": { "not": { "rain": "falling" } }, "to": "alert" }]
+    },
+    "spray": {
+      "posture": "funnel_ready",
+      "enter": "funnel_spray",
+      "tags": ["attack"],
+      "do": { "face": {} },
+      "cooldown": [4.5, 5.5],
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "dump": {
+      "posture": "funnel_ready",
+      "enter": "funnel_dump",
+      "tags": ["attack"],
+      "do": { "face": {} },
+      "cooldown": [8, 10],
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "shove": {
+      "posture": "funnel_ready",
+      "enter": "funnel_shove",
+      "tags": ["attack"],
+      "do": { "face": {} },
+      "cooldown": [3.5, 4.5],
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "stagger": {
+      "posture": "funnel_ready",
+      "enter": "funnel_stagger",
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "frozen": {
+      "posture": "funnel_ready",
+      "enter": "funnel_frozen",
+      "look": "none",
+      "tags": ["frozen"],
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "leak": {
+      "posture": "funnel_ready",
+      "enter": "funnel_leak",
+      "look": "none",
+      "tags": ["down"],
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "topple": {
+      "posture": "funnel_down",
+      "enter": "funnel_topple",
+      "look": "none",
+      "tags": ["down"],
+      "next": [{ "when": { "time": 7.4 }, "to": "getup" }]
+    },
+    "getup": {
+      "posture": "funnel_ready",
+      "enter": "funnel_getup",
+      "look": "none",
+      "tags": ["down"],
+      "next": [{ "when": { "motionDone": true }, "to": "stalk" }]
+    },
+    "death": {
+      "posture": "funnel_dead",
+      "enter": "funnel_death",
+      "look": "none",
+      "tags": ["dead"]
+    }
+  }
+}
