@@ -19,6 +19,8 @@ import { positionOf } from './position.ts';
 import type { SimulationStep } from './simulationPlan.ts';
 
 const MAX_WARMUP = 8;
+/** 天气时刻一帧里差出这么多才算跳过去，要重新空跑；快走一点不算，秒。 */
+const JUMP = 0.5;
 
 /** 喷口这一帧和上一帧的世界矩阵。 */
 interface Place {
@@ -104,7 +106,8 @@ export class EmitterPool {
 
   /** 跟上世界的变化，返回需要预先空跑多少秒：场景刚出现、或天气跳到别的时刻时才大于 0。 */
   sync({ world, weather, levels, dt }: Surroundings): number {
-    const isFresh = this.timeline?.weather !== weather || this.timeline.offset !== weather.offset;
+    const jump = Math.abs((this.timeline?.offset ?? 0) - weather.offset);
+    const isFresh = this.timeline?.weather !== weather || jump > JUMP;
     this.timeline = { weather, offset: weather.offset };
     const seen = new Set<string>();
     for (const [entity, emitter, matrix] of world.query(Emitter, WorldMatrix)) {

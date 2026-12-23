@@ -291,6 +291,12 @@
       }
     },
     {
+      "line": "king_back",
+      "when": {
+        "climbedBack": true
+      }
+    },
+    {
       "line": "king_dead",
       "when": {
         "boss": ["dying"]
@@ -445,6 +451,7 @@
     "turns": [3, 2],
     "softSeconds": [18, 25, 32],
     "spares": [0.3, 0],
+    "nextRain": { "seconds": 30, "pace": 5 },
     "ease": {
       "mercyBelow": 0.4,
       "mercyAfterDowns": 3,

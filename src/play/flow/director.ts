@@ -34,6 +34,7 @@ export class Director {
   private readonly parts: DirectorParts;
   private readonly visited = new Set<string>();
   private readonly said = new Set<number>();
+  private hasHastened = false;
   private objective: Objective;
   private anchor: Anchor;
   private readonly nudge: Nudge;
@@ -84,6 +85,16 @@ export class Director {
       if (tip !== undefined) emit({ type: 'tip', id: tip });
     });
     this.remind(dt);
+    this.hasten();
+  }
+
+  /** Boss 头一次爬回去，要等雨才打得动：把下一场雨提前。正下着就等停了再算。 */
+  private hasten(): void {
+    const { boss, sky } = this.parts;
+    if (this.hasHastened || !boss.hasClimbedBack || sky.isRaining) return;
+    this.hasHastened = true;
+    const { seconds, pace } = this.run.level.boss.nextRain;
+    sky.hasten(seconds, pace);
   }
 
   /** 卡住了就把该干什么说得更直白。 */
@@ -160,11 +171,12 @@ export class Director {
     );
   }
 
-  private holdsForBoss({ boss, hooked }: Condition): boolean {
+  private holdsForBoss({ boss, hooked, climbedBack }: Condition): boolean {
     const { current } = this.parts.boss;
     return (
       (boss === undefined || (current !== undefined && boss.includes(current))) &&
-      (hooked === undefined || (this.parts.hook.latched?.isBoss === true) === hooked)
+      (hooked === undefined || (this.parts.hook.latched?.isBoss === true) === hooked) &&
+      (climbedBack === undefined || this.parts.boss.hasClimbedBack === climbedBack)
     );
   }
 
