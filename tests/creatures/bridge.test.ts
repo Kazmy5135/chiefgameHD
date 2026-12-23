@@ -36,6 +36,7 @@ import {
 import { WaterDisturber } from '../../src/plugins/water-rain/components.ts';
 import { readContent } from '../../tools/lib/content.ts';
 import { SCENERY_COMPONENTS } from '../../tools/lib/sceneComponents.ts';
+import { LEVELS } from '../calmLevels.ts';
 
 const content = readContent();
 const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSchema));
@@ -73,7 +74,14 @@ class Bench {
     for (let i = 0; i < Math.round(seconds / FIXED_STEP); i++) {
       this.time += FIXED_STEP;
       this.loadModels();
-      const context = { world: this.world, weather, dt: FIXED_STEP, time: this.time, alpha: 1 };
+      const context = {
+        world: this.world,
+        weather,
+        dt: FIXED_STEP,
+        levels: LEVELS,
+        time: this.time,
+        alpha: 1,
+      };
       this.systems.run('fixed', context);
       this.systems.run('procedural', context);
     }
@@ -104,7 +112,7 @@ class Bench {
     for (const [, { asset, pose, globals }] of this.world.query(ModelInstance)) {
       computeGlobals(asset, pose, globals);
     }
-    transformSystem.update({ world: this.world, weather, dt: 0, time: 0, alpha: 1 });
+    transformSystem.update({ world: this.world, weather, dt: 0, levels: LEVELS, time: 0, alpha: 1 });
   }
 }
 

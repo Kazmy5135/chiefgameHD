@@ -3,7 +3,7 @@ import { registerBasicShapes } from '../../src/engine/assets/basicShapes.ts';
 import { ModelGenerators } from '../../src/engine/assets/modelGenerators.ts';
 import { FIXED_STEP } from '../../src/engine/core/clock.ts';
 import { Random } from '../../src/engine/core/random.ts';
-import { SystemScheduler } from '../../src/engine/ecs/systems.ts';
+import { type SystemContext, SystemScheduler } from '../../src/engine/ecs/systems.ts';
 import { World } from '../../src/engine/ecs/world.ts';
 import type { PluginContext } from '../../src/engine/plugin.ts';
 import {
@@ -14,6 +14,7 @@ import {
   Transform,
 } from '../../src/engine/scene/components.ts';
 import { EntityFactory } from '../../src/engine/scene/entityFactory.ts';
+import { levelsAt, type LevelsConfig } from '../../src/engine/scene/levels.ts';
 import { type EntityConfig, sceneConfig } from '../../src/engine/scene/sceneConfig.ts';
 import { transformSystem } from '../../src/engine/scene/transformSystem.ts';
 import { Weather, weatherCycleSchema } from '../../src/engine/weather/weather.ts';
@@ -41,6 +42,7 @@ export class SceneBench {
   private readonly world = new World();
   private readonly systems = new SystemScheduler();
   private readonly weather: Weather;
+  private readonly levels: LevelsConfig;
   private readonly hunter: Float32Array;
 
   constructor(scene: string, name: string, path?: readonly Vec3[]) {
@@ -62,7 +64,8 @@ export class SceneBench {
       despawn: (entity) => factory.despawn(entity),
     } as PluginContext);
 
-    const { entities } = content.load(`scenes/${scene}`, sceneConfig);
+    const { entities, levels } = content.load(`scenes/${scene}`, sceneConfig);
+    this.levels = levels;
     const chosen = entities.find((entity) => entity.name === name);
     if (!chosen) throw new Error(`${scene} 里没有 ${name}，有：${creatureNames(entities).join('、')}`);
     const route = path ?? routeOf(chosen);
@@ -103,8 +106,10 @@ export class SceneBench {
     this.systems.run('fixed', { ...this.context(), dt: FIXED_STEP });
   }
 
-  private context(): { world: World; weather: Weather; dt: number; time: number; alpha: number } {
-    return { world: this.world, weather: this.weather, dt: 0, time: DRY + this.time, alpha: 1 };
+  private context(): SystemContext {
+    const { world, weather } = this;
+    const levels = levelsAt(this.levels, weather.state);
+    return { world, weather, levels, dt: 0, time: DRY + this.time, alpha: 1 };
   }
 
   private settle(): void {

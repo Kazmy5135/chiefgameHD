@@ -11,6 +11,7 @@ import { World } from '../src/engine/ecs/world.ts';
 import { ModelInstance, type ModelInstanceData } from '../src/engine/scene/components.ts';
 import { Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
 import { readContent } from '../tools/lib/content.ts';
+import { LEVELS } from './calmLevels.ts';
 
 const generators = new ModelGenerators();
 registerBasicShapes(generators);
@@ -91,7 +92,7 @@ describe('glTF', async () => {
     world.set(entity, ModelInstance, model);
     model.pose.translation[0] += 1;
     const weather = new Weather(readContent().load('weather/scald_cycle', weatherCycleSchema));
-    animationSystem.update({ world, weather, dt: 0.1, time: 0, alpha: 1 });
+    animationSystem.update({ world, weather, dt: 0.1, levels: LEVELS, time: 0, alpha: 1 });
     expect(model.pose).toEqual(model.restPose);
   });
 });

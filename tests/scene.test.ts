@@ -20,6 +20,7 @@ import { transformSystem } from '../src/engine/scene/transformSystem.ts';
 import { findGround, isSheltered, isSolid } from '../src/engine/scene/volumes.ts';
 import { Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
 import { readContent } from '../tools/lib/content.ts';
+import { LEVELS } from './calmLevels.ts';
 
 const content = readContent();
 const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSchema));
@@ -33,7 +34,7 @@ function createScene(): {
   const world = new World();
   const factory = new EntityFactory(world, content);
   for (const component of SCENE_COMPONENTS) factory.registerComponent(component);
-  const context: SystemContext = { world, weather, dt: 0, time: 0, alpha: 1 };
+  const context: SystemContext = { world, weather, dt: 0, levels: LEVELS, time: 0, alpha: 1 };
   return {
     world,
     spawn: (config, parent) => factory.spawn({ components: {}, children: [], ...config }, parent),

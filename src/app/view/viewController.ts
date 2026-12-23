@@ -34,7 +34,7 @@ export class ViewController {
     this.terrain = {
       groundAt: (position) => findGround(engine.world, position, STEP_HEIGHT)?.height,
       isSolid: (position) => isSolid(engine.world, position),
-      waterDepthAt: (y) => waterDepthAt(engine.weather, y),
+      waterDepthAt: (y) => waterDepthAt(engine.levels, y),
     };
     this.currentShot = shot;
     this.gaze = this.gazeOfCamera();

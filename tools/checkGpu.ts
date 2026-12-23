@@ -1,5 +1,6 @@
 /**
- * 真显卡检查：编译全部着色器变体，渲染测试场景和正式场景的每个机位，确认画面有内容、截图能重现、没有校验错误。
+ * 真显卡检查：编译全部着色器变体，渲染测试场景和正式场景的每个机位，确认画面有内容、截图能重现、没有校验错误；
+ * 正式场景的中、低画质再各拍一个机位。
  * 用到的文件一个都没变、本机已经通过的那几项直接认，不占显卡。
  *   pnpm check:gpu
  *   pnpm check:gpu --fresh   不认以前的结果，全部重跑
@@ -24,10 +25,8 @@ const remaining = values.fresh ? SCENE_CHECKS : SCENE_CHECKS.filter((check) => !
 if (remaining.length > 0) await withBrowserPage(serveSource, runRemaining, { job: 'check' });
 
 async function runRemaining(page: Page, url: string): Promise<void> {
-  for (const scene of new Set(remaining.map((check) => check.scene))) {
-    const checks = remaining.filter((check) => check.scene === scene);
-    await runScene(page, url, scene, checks);
-  }
+  const pages = Map.groupBy(remaining, ({ scene, quality }) => `${scene} ${quality}`);
+  for (const checks of pages.values()) await runScene(page, url, checks);
 }
 
 function isPassed({ id, name }: SceneCheck): boolean {
@@ -40,7 +39,8 @@ function isPassed({ id, name }: SceneCheck): boolean {
 }
 
 /** 打开场景跑几项检查，通过的记下来：当时用到了什么、结果如何。 */
-async function runScene(page: Page, url: string, scene: string, checks: SceneCheck[]): Promise<void> {
+async function runScene(page: Page, url: string, checks: readonly SceneCheck[]): Promise<void> {
+  const [{ scene, quality }] = checks;
   const stamp = stampFiles();
   const assets = new Set<string>();
   const collect = (request: { url(): string }): void => {
@@ -48,7 +48,7 @@ async function runScene(page: Page, url: string, scene: string, checks: SceneChe
     if (asset) assets.add(decodeURIComponent(asset));
   };
   page.on('request', collect);
-  await openScene(page, url, { scene, quality: 'high', seed: 1 });
+  await openScene(page, url, { scene, quality, seed: 1 });
   for (const { id, name, inputs = [], run } of checks) {
     const report = await run(page);
     console.log([`${name}：通过`, ...report].join('\n  '));

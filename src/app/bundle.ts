@@ -1,5 +1,6 @@
 /** 把 WGSL 和 JSON 配置打进包里，并接上开发时的热更新。 */
 import { ContentLibrary, type Engine } from '#engine';
+import { z } from 'zod';
 import { applyModelSet } from './modelSet.ts';
 
 const shaderModules = import.meta.glob<string>('/src/**/*.wgsl', {
@@ -16,6 +17,9 @@ export const shaderSources: ReadonlyMap<string, string> = new Map(
 const contentFiles: ReadonlyMap<string, unknown> = new Map(
   Object.entries(contentModules).map(([path, data]) => [path.replace(/^\/content\/|\.json$/g, ''), data]),
 );
+
+/** 打开页面先进哪个场景，写在 content/start.json 里。 */
+export const START_SCENE = z.strictObject({ scene: z.string() }).parse(contentFiles.get('start')).scene;
 
 /** 全部配置，模型已经换成指定的那一套。 */
 export function openContent(modelSet?: string): ContentLibrary {
