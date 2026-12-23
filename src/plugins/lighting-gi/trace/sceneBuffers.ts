@@ -32,11 +32,11 @@ export class SceneBuffers {
 
   /**
    * 跟上场景的变化；之后任何 pass 声明了 trace*、giFrame 就会自动绑上。
-   * exposureChange 是这一帧的曝光除以上一帧的。
+   * exposureChange 是这一帧的曝光除以上一帧的；isCut 表示刚切过镜头。
    */
-  update(graph: RenderGraph, source: TraceSource, exposureChange: number): void {
+  update(graph: RenderGraph, source: TraceSource, exposureChange: number, isCut: boolean): void {
     const lights = source.lights();
-    this.scene.update(source);
+    this.scene.update(source, isCut);
     const buffers = Object.entries(this.mirrors).map(([name, mirror]) => [name, mirror.sync()]);
     Object.assign(graph.shared, Object.fromEntries(buffers) as Bindings, {
       traceLights: this.uploadLights(packLights(lights)),

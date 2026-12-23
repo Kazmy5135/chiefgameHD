@@ -250,6 +250,123 @@
       }
     },
     {
+      "name": "water_wisps_0",
+      "components": {
+        "Transform": {
+          "position": [-28.7, 0.8, 30.8],
+          "scale": [9, 0.6, 7]
+        },
+        "Emitter": {
+          "effect": "effects/water_wisps",
+          "rate": 1.2
+        }
+      }
+    },
+    {
+      "name": "water_wisps_1",
+      "components": {
+        "Transform": {
+          "position": [58, 0.8, -13.4],
+          "scale": [10, 0.6, 8]
+        },
+        "Emitter": {
+          "effect": "effects/water_wisps",
+          "rate": 1.3
+        }
+      }
+    },
+    {
+      "name": "water_wisps_2",
+      "components": {
+        "Transform": {
+          "position": [12.8, 0.8, 28.4],
+          "scale": [8, 0.6, 4]
+        },
+        "Emitter": {
+          "effect": "effects/water_wisps",
+          "rate": 0.7
+        }
+      }
+    },
+    {
+      "name": "water_wisps_3",
+      "components": {
+        "Transform": {
+          "position": [43, 0.8, 14.3],
+          "scale": [4, 0.6, 8]
+        },
+        "Emitter": {
+          "effect": "effects/water_wisps",
+          "rate": 0.8
+        }
+      }
+    },
+    {
+      "name": "water_wisps_4",
+      "components": {
+        "Transform": {
+          "position": [38.9, 0.8, -68.2],
+          "scale": [7, 0.6, 5]
+        },
+        "Emitter": {
+          "effect": "effects/water_wisps",
+          "rate": 0.8
+        }
+      }
+    },
+    {
+      "name": "water_wisps_5",
+      "components": {
+        "Transform": {
+          "position": [14.4, 0.8, -65.4],
+          "scale": [6, 0.6, 4]
+        },
+        "Emitter": {
+          "effect": "effects/water_wisps",
+          "rate": 0.6
+        }
+      }
+    },
+    {
+      "name": "water_wisps_6",
+      "components": {
+        "Transform": {
+          "position": [63, 0.8, -66.9],
+          "scale": [7, 0.6, 6]
+        },
+        "Emitter": {
+          "effect": "effects/water_wisps",
+          "rate": 0.8
+        }
+      }
+    },
+    {
+      "name": "water_wisps_7",
+      "components": {
+        "Transform": {
+          "position": [23.7, 0.8, 2.4],
+          "scale": [7, 0.6, 3]
+        },
+        "Emitter": {
+          "effect": "effects/water_wisps",
+          "rate": 0.7
+        }
+      }
+    },
+    {
+      "name": "water_wisps_8",
+      "components": {
+        "Transform": {
+          "position": [39.6, 0.8, 1.3],
+          "scale": [6, 0.6, 4]
+        },
+        "Emitter": {
+          "effect": "effects/water_wisps",
+          "rate": 0.7
+        }
+      }
+    },
+    {
       "name": "walk_steam_0",
       "components": {
         "Transform": {
@@ -342,7 +459,7 @@
         },
         "FogBank": {
           "size": [9.5, 9.5, 18],
-          "density": 0.042,
+          "density": 0.022,
           "breakup": 0.15,
           "rise": 0.12,
           "steam": 0.2,

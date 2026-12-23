@@ -2,7 +2,7 @@
   "model": "keratin",
   "params": {
     "baseColor": "#38202A",
-    "roughness": 0.4,
+    "roughness": 0.3,
     "youngColor": "#6A4638",
     "bandAmount": 0.3,
     "thinTint": 0.5,
@@ -10,8 +10,8 @@
     "flakeAmount": 0.03,
     "jointColor": "#4A2220",
     "jointAmount": 0.5,
-    "toneRange": 0.5,
-    "roughnessRange": 0.3,
+    "toneRange": 0.35,
+    "roughnessRange": 0.16,
     "reliefTile": 0.45,
     "reliefStrength": 0.55,
     "cavityDepth": 0.55,
@@ -24,7 +24,7 @@
     "wearColor": "#8E664C",
     "wearRoughness": 0.34,
     "wearAmount": 0.6,
-    "grimeAmount": 0.45
+    "grimeAmount": 0.3
   },
   "textures": {
     "reliefMap": "materials/wood.png",

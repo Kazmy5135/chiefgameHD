@@ -6,6 +6,7 @@
 #include "engine/shaders/gbuffer.wgsl"
 #include "plugins/vfx/shaders/fog/medium.wgsl"
 #include "engine/shaders/incident_light.wgsl"
+#include "plugins/vfx/shaders/fog/shafts.wgsl"
 #include "plugins/vfx/shaders/lib/scattering.wgsl"
 
 struct Reprojection {
@@ -30,7 +31,7 @@ fn injectFog(@builtin(global_invocation_id) voxel: vec3u) {
 
   let medium = mediumAt(position);
   let voxelSize = depthFromFogSlice(uvw.z + 1.0 / size.z) - viewDepth;
-  let direct = directLight(position, uvw.xy, viewDepth, voxelSize, random.x);
+  let direct = directLight(position, uvw.xy, viewDepth, voxelSize, random);
   let light = medium.scattering * direct + medium.ambientScattering * ambientLight(position);
   let fresh = vec4f(light, medium.extinction);
   textureStore(output, voxel, blendHistory(fresh, center));
@@ -56,17 +57,18 @@ fn ambientLight(position: vec3f) -> vec3f {
 }
 
 // 主光和灯。各向同性的散射把光均匀分到整个球面，所以除以 4π
-fn directLight(position: vec3f, uv: vec2f, viewDepth: f32, voxelSize: f32, noise: f32) -> vec3f {
+fn directLight(position: vec3f, uv: vec2f, viewDepth: f32, voxelSize: f32, random: vec3f) -> vec3f {
   let toCamera = normalize(frame.cameraPosition - position);
 
-  let sun = shadowedSun(position, noise);
+  let sun = incidentSun();
+  let sunlight = sun.irradiance * shaftVisibility(position, random.yz);
   let sunShade = steamOpticalDepth(position, sun.direction, 0.0);
   let sunScatter = multipleScattering(sunShade, dot(-sun.direction, toCamera), atmosphere.anisotropy);
-  var light = sun.irradiance * sunScatter * atmosphere.sunScattering * frame.exposure / (4.0 * PI);
+  var light = sunlight * sunScatter * atmosphere.sunScattering * frame.exposure / (4.0 * PI);
 
   var cursor = beginLights(clusterIndex(uv, viewDepth));
   while (nextLight(&cursor)) {
-    let lamp = shadowedLight(lights[cursor.light], position, voxelSize, noise);
+    let lamp = shadowedLight(lights[cursor.light], position, voxelSize, random.x);
     let scatter = multipleScattering(0.0, dot(-lamp.direction, toCamera), atmosphere.anisotropy);
     light += lamp.irradiance * scatter * atmosphere.lampScattering * frame.exposure / (4.0 * PI);
   }
