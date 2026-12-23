@@ -74,10 +74,15 @@ export class Director {
     });
   }
 
-  /** 倒一次：扣时间，记一笔。 */
+  /** 倒一次：扣时间，记一笔。打着 Boss 倒的，回到它跟前的屋檐，不用从头跑过来。 */
   countDeath(): void {
+    const { collapse, checkpoints, boss } = this.run.level;
     this.deaths++;
-    this.timeLeft = Math.max(0, this.timeLeft - this.run.level.collapse.perDeath);
+    this.timeLeft = Math.max(0, this.timeLeft - collapse.perDeath);
+    if (!this.parts.boss.isFighting) return;
+    const near = checkpoints.find(({ id }) => id === boss.ease.checkpoint);
+    if (!near) throw new Error(`关卡配置的 checkpoints 里没有 ${boss.ease.checkpoint}`);
+    this.checkpoint = near;
   }
 
   private remember(): void {
