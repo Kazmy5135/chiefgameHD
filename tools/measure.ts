@@ -46,18 +46,18 @@ await withScenePage(
   values.urgent ? 'review' : 'shot',
 );
 
+/** 摆一次场景，几轮接着往下播；重新摆一次要十几秒，都在占显卡。 */
 async function measureShot(page: Page, shot: string): Promise<Round[]> {
+  await captureShot(page, { shot, width, height });
   const wanted = Number(values.rounds);
   const rounds: Round[] = [];
   const clean = (): Round[] => rounds.filter(({ load }) => !isDisturbed(load));
   while (clean().length < wanted && rounds.length < wanted + EXTRA_ROUNDS)
-    rounds.push(await measureOnce(page, shot));
+    rounds.push(await measureOnce(page));
   return clean().length > 0 ? clean() : rounds;
 }
 
-/** 每轮都从头摆好机位和天气，几轮量的是同一段。 */
-async function measureOnce(page: Page, shot: string): Promise<Round> {
-  await captureShot(page, { shot, width, height });
+async function measureOnce(page: Page): Promise<Round> {
   const play = (): Promise<GpuTimings> =>
     page.evaluate((frames) => window.automation!.measure(frames), Number(values.frames));
   const { result, load } = await watchGpu(play);
