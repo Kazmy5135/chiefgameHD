@@ -1,0 +1,271 @@
+{
+ "bones": [
+  {
+   "name": "root",
+   "parent": null
+  },
+  {
+   "name": "body",
+   "parent": "root"
+  },
+  {
+   "name": "neck_01",
+   "parent": "body"
+  },
+  {
+   "name": "neck_02",
+   "parent": "neck_01"
+  },
+  {
+   "name": "neck_03",
+   "parent": "neck_02"
+  },
+  {
+   "name": "neck_04",
+   "parent": "neck_03"
+  },
+  {
+   "name": "neck_05",
+   "parent": "neck_04"
+  },
+  {
+   "name": "neck_06",
+   "parent": "neck_05"
+  },
+  {
+   "name": "neck_07",
+   "parent": "neck_06"
+  },
+  {
+   "name": "neck_08",
+   "parent": "neck_07"
+  },
+  {
+   "name": "neck_09",
+   "parent": "neck_08"
+  },
+  {
+   "name": "neck_tip",
+   "parent": "neck_09"
+  },
+  {
+   "name": "hook_1",
+   "parent": "neck_tip"
+  },
+  {
+   "name": "hook_2",
+   "parent": "neck_tip"
+  },
+  {
+   "name": "hook_3",
+   "parent": "neck_tip"
+  },
+  {
+   "name": "leg_l1_upper",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l1_mid",
+   "parent": "leg_l1_upper"
+  },
+  {
+   "name": "leg_l1_lower",
+   "parent": "leg_l1_mid"
+  },
+  {
+   "name": "leg_l1_foot",
+   "parent": "leg_l1_lower"
+  },
+  {
+   "name": "leg_l2_upper",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l2_mid",
+   "parent": "leg_l2_upper"
+  },
+  {
+   "name": "leg_l2_lower",
+   "parent": "leg_l2_mid"
+  },
+  {
+   "name": "leg_l2_foot",
+   "parent": "leg_l2_lower"
+  },
+  {
+   "name": "leg_l3_upper",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l3_mid",
+   "parent": "leg_l3_upper"
+  },
+  {
+   "name": "leg_l3_lower",
+   "parent": "leg_l3_mid"
+  },
+  {
+   "name": "leg_l3_foot",
+   "parent": "leg_l3_lower"
+  },
+  {
+   "name": "leg_l4_upper",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l4_mid",
+   "parent": "leg_l4_upper"
+  },
+  {
+   "name": "leg_l4_lower",
+   "parent": "leg_l4_mid"
+  },
+  {
+   "name": "leg_l4_foot",
+   "parent": "leg_l4_lower"
+  },
+  {
+   "name": "leg_r1_upper",
+   "parent": "body"
+  },
+  {
+   "name": "leg_r1_mid",
+   "parent": "leg_r1_upper"
+  },
+  {
+   "name": "leg_r1_lower",
+   "parent": "leg_r1_mid"
+  },
+  {
+   "name": "leg_r1_foot",
+   "parent": "leg_r1_lower"
+  },
+  {
+   "name": "leg_r2_upper",
+   "parent": "body"
+  },
+  {
+   "name": "leg_r2_mid",
+   "parent": "leg_r2_upper"
+  },
+  {
+   "name": "leg_r2_lower",
+   "parent": "leg_r2_mid"
+  },
+  {
+   "name": "leg_r2_foot",
+   "parent": "leg_r2_lower"
+  },
+  {
+   "name": "leg_r3_upper",
+   "parent": "body"
+  },
+  {
+   "name": "leg_r3_mid",
+   "parent": "leg_r3_upper"
+  },
+  {
+   "name": "leg_r3_lower",
+   "parent": "leg_r3_mid"
+  },
+  {
+   "name": "leg_r3_foot",
+   "parent": "leg_r3_lower"
+  },
+  {
+   "name": "leg_r4_upper",
+   "parent": "body"
+  },
+  {
+   "name": "leg_r4_mid",
+   "parent": "leg_r4_upper"
+  },
+  {
+   "name": "leg_r4_lower",
+   "parent": "leg_r4_mid"
+  },
+  {
+   "name": "leg_r4_foot",
+   "parent": "leg_r4_lower"
+  },
+  {
+   "name": "sac",
+   "parent": "body"
+  },
+  {
+   "name": "pupil_l",
+   "parent": "sac"
+  },
+  {
+   "name": "pupil_r",
+   "parent": "sac"
+  },
+  {
+   "name": "valve_1",
+   "parent": "sac"
+  },
+  {
+   "name": "valve_2",
+   "parent": "sac"
+  },
+  {
+   "name": "valve_3",
+   "parent": "sac"
+  },
+  {
+   "name": "valve_4",
+   "parent": "sac"
+  }
+ ],
+ "sockets": {
+  "hang": "neck_tip",
+  "light": "sac",
+  "pour": "sac"
+ },
+ "clips": {
+  "lamp_folded": 1.0
+ },
+ "forward": "+Z",
+ "up": "+Y",
+ "units": "m",
+ "sac_tilt": [
+  [
+   1.0,
+   25
+  ],
+  [
+   1.1,
+   20
+  ],
+  [
+   1.2,
+   12
+  ]
+ ],
+ "limits_deg": {
+  "pupil_l": {
+   "y": [
+    0,
+    20
+   ]
+  },
+  "pupil_r": {
+   "y": [
+    -20,
+    0
+   ]
+  },
+  "valve": {
+   "x": [
+    0,
+    80
+   ]
+  },
+  "hook": {
+   "x": [
+    0,
+    60
+   ]
+  }
+ }
+}

@@ -11,6 +11,8 @@ LFS 历史删不掉，没定稿的先导到 `_local/`（不加 `--final`）。
 | `stoker` | 怪：添煤的 |
 | `rain_catcher` | 怪：接雨的 |
 | `false_eaves` | 怪：借檐的 |
+| `kettle_crab` | 怪：伞背沸蟹 |
+| `hanging_lamp` | 怪：挂檐灯 |
 | `old_drum` | Boss：老汽包 |
 | `eaves_king` | Boss：湿檐旧王 |
 | `scald_dome`、`round_deck` | 赤铜大穹顶和它底下的圆木台 |
