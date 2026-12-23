@@ -62,12 +62,12 @@ def lean(y, x, z, d=0.25):
 
 
 def scatter(pl, rng):
-    """泥岸上的碎块：裂壳带上最密，拖沟里没有；露出水面的才摆。"""
+    """泥岸上的碎块：裂壳带上最密，拖沟里没有；露出水面的才摆，贴着水线的不摆，免得水面在每块边上都起沫。"""
     y = lambda x, z: float(ground.height(np.array([x]), np.array([z]))[0]); put = lambda n, M, **k: pl.append(Place(n, T(-BANK[0, 3], 0, -BANK[2, 3]) @ M, "bank", group="stone", tex=0.4, **k))
     n = 0
     while n < 330:
         x, z = rng.uniform(-14, 21), rng.uniform(30.5, 48); h = y(x, z); thick = float(ground.dry(np.array([x]), np.array([z]))[0])
-        if h < -0.16 or rng.uniform() > 0.12 + thick:
+        if h < 0.03 or rng.uniform() > 0.12 + thick:
             continue
         n += 1; M = T(x, h, z) @ lean(y, x, z) @ R("y", rng.uniform(0, 360)); q = rng.uniform()
         if q < 0.50:
@@ -96,12 +96,12 @@ def make():
             q = r * rng.uniform(0.25, 0.95); b = rng.uniform(0, 2 * np.pi); a_, b_ = q * np.cos(b), q * np.sin(b); spot = lambda u, v: h * float(mound(np.array([u / (r / 2.1)]), np.array([v / (r / 2.1)]))[0])
             pl.append(Place("gravel_a" if k % 3 else "crumbs_a", T(a_, spot(a_, b_), b_) @ lean(spot, a_, b_) @ R("y", rng.uniform(0, 360)), piece, group="stone", tex=0.4, near_y=0.0 if k % 3 else None, lod_max=0))
     scatter(pl, rng)
-    return Asset("mud_bed", [], pl, prepare=prepare, layout=layout, cage=0.14, micro=0.08, lods=(0.5, 0.25, 0.12), lod_err=(0.05, 0.14, 0.32))
+    return Asset("mud_bed", [], pl, prepare=prepare, layout=layout, cage=0.14, micro=0.08, lods=(0.5, 0.25, 0.12), lod_err=(0.015, 0.03, 0.05))
 
 
 def measure(geo):
     P = np.concatenate([q[0] for q in geo]); g = lambda x0, x1, z0, z1: P[(P[:, 0] > x0) & (P[:, 0] < x1) & (P[:, 2] > z0) & (P[:, 2] < z1)][:, 1]
-    return {"深处的底": (np.median(g(-40, -10, -30, 10)), -0.8, 0.1), "大穹顶到岔口不冒头": (g(-8, 12, -34, 4).max(), -0.55, 0.25), "格栅路底下": (g(1, 7, -54, -42).max(), -0.6, 0.35), "泥岸露出水面": (g(-10, 16, 34, 46).max(), 0.5, 0.25)}
+    return {"深处的底": (np.median(g(-40, -10, -30, 10)), -0.8, 0.1), "大穹顶到岔口不冒头": (g(-8, 12, -34, 4).max(), -0.55, 0.25), "格栅路底下": (g(1, 7, -54, -42).max(), -0.6, 0.35), "泥岸露出水面": (g(-10, 16, 34, 46).max(), 0.2, 0.08)}
 
 
 def compare(k):

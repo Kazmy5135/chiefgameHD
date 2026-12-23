@@ -1,0 +1,5 @@
+# 巴尔托的头共用：原点在 head 骨，米，Z 向上，-Y 是脸的朝向，+X 是他的左边
+def el(x, y, z, a, b, c) = sphere(1, segs=32, rings=22) | scale(a, b, c) | move(x, y, z)
+def ball(x, y, z, r) = sphere(r, segs=22, rings=16) | move(x, y, z)
+def rod(r, pts, k) = sweep([(r*cos(2*pi*i/16), r*sin(2*pi*i/16)) for i in range(16)], bezier(pts, segs=14), scale_end=k)
+def both(s) = s | add(s | mirror("x"))
