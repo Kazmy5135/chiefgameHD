@@ -29,6 +29,8 @@ const FLAIL_FREQUENCY = 5;
 /** 腿够不着时拽身体的轮数和每轮拽回误差的几成。 */
 const YIELD_ROUNDS = 6;
 const YIELD_SHARE = 0.7;
+/** 差得比这还多的脚不去拽身体，直接松开重迈；不然一脚落空，整个身子会被扯过去，米。 */
+const YIELD_LIMIT = 0.12;
 /** 身体被拽开后自己回去有多快，1/秒。 */
 const YIELD_RELEASE = 6;
 /** 差到这么多还够不着，就松脚重新踩，米。 */
@@ -114,6 +116,8 @@ export class Legs {
         if (!foot.airborne && !foot.swing) this.gait.release(foot);
       } else if (!foot.swing) worst = Math.max(worst, error);
     }
+    // 解腿只更新腿自己的骨头，挂在腿上的拳头、铲子、眼睛在这里跟上。
+    pose.updateWorld();
     return worst;
   }
 
@@ -130,6 +134,7 @@ export class Legs {
       if (foot.airborne || foot.swing) continue;
       limb.solve(pose, foot.position);
       const gap = vec3.sub(foot.position, pose.worldPosition[limb.footBone]);
+      if (vec3.length(gap) > YIELD_LIMIT) continue;
       vec3.min(least, gap, least);
       vec3.max(most, gap, most);
     }

@@ -5,6 +5,7 @@
  *   node tools/creatures/preview.ts --creature kettle_crab --hunter 0,0,4 --seconds 12 --weather 50
  *
  * --show     状态名或动作名，循环演示；不写就跑真正的行为
+ * --walk     演示时一边往前走，米/秒
  * --view     相机方位角，度，0 在怪物正前方；默认 35
  * --hunter   占位猎手的位置，不写时演示放在 4 米外、行为没有猎手
  * --meter    水位、炉温、压力这类量定在多少，可写几个：--meter pressure=90
@@ -23,6 +24,7 @@ const { values } = parseArgs({
   options: {
     creature: { type: 'string', default: 'kettle_crab' },
     show: { type: 'string' },
+    walk: { type: 'string' },
     view: { type: 'string', default: '35' },
     distance: { type: 'string', default: '8.5' },
     hunter: { type: 'string' },
@@ -48,7 +50,8 @@ const stage = new Stage({
   hunter: hunter as [number, number, number] | undefined,
   still: values.show !== undefined,
 });
-const showcase = values.show === undefined ? undefined : { show: values.show, rest: 1 };
+const walk = values.walk === undefined ? undefined : Number(values.walk);
+const showcase = values.show === undefined ? undefined : { show: values.show, rest: 1, walk };
 const meters = Object.fromEntries(
   values.meter.map((entry): [string, number] => {
     const [meter, amount] = entry.split('=');
