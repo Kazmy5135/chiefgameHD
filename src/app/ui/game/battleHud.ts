@@ -5,6 +5,7 @@ import { Crosshair } from './crosshair.ts';
 import { replay, setClass, setHidden, setShare, setText, whenChanged } from './draw.ts';
 import { WeatherGauge } from './gauge.ts';
 import { HurtMarks } from './hurtMarks.ts';
+import { Patience } from './patience.ts';
 import { clockTime, lookUp, type UiText } from './text.ts';
 import { Tips } from './tips.ts';
 import { Vitals } from './vitals.ts';
@@ -29,6 +30,7 @@ export class BattleHud {
   private readonly tips: Tips;
   private readonly hurtMarks = new HurtMarks();
   private readonly waymark = new Waymark();
+  private readonly patience = new Patience();
   private readonly prompt = element('div', { className: 'prompt', hidden: true });
   private readonly verb = element('span');
   private readonly line = element('p', { className: 'line', role: 'status' });
@@ -96,6 +98,7 @@ export class BattleHud {
 
   hear(event: GameEvent, state: GameState): void {
     this.tips.hear(event, state);
+    if (this.patience.runsOut(event)) this.say('wait_slam');
     if (event.type === 'line') this.say(event.id);
     else if (event.type === 'gained') this.vitals.take(event.good);
     else if (event.type === 'spoiled') this.vitals.spoil();
