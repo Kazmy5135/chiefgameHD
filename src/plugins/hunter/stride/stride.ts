@@ -95,6 +95,8 @@ const AIM_RATE = 9;
 const LAG = 0.09;
 /** 高低差到这么多就算两层，米；楼梯一级不算。 */
 const ANOTHER_LEVEL = 0.3;
+/** 该踩的地方不在这一层时，往身子底下收到几成，挨个试。 */
+const DRAW_IN = [1, 0.75, 0.5, 0.25];
 /** 再急的一步也要占一圈的这么多。 */
 const MIN_SPAN = 0.14;
 /** 踩着的脚最多比身子拧开这么多，再转就踮着脚掌跟着转，弧度。 */
@@ -138,7 +140,7 @@ export class Stride {
     this.walking = false;
     this.moving = 0;
     this.feet.forEach((foot, i) => {
-      vec3.copy(ground.project(this.restPoint(root, wishes[i], 0)).position, foot.point);
+      vec3.copy(this.spot(root, wishes[i], ground, 0), foot.point);
       foot.yaw = root.yaw + wishes[i].turn;
       foot.pitch = 0;
       foot.swing = undefined;
@@ -251,7 +253,7 @@ export class Stride {
     const scheduled = swing.time === undefined && this.walking;
     const left = (1 - t) * (swing.time ?? period * swing.span);
     const ahead = scheduled ? left + (period * duty) / 2 : left;
-    const target = aimAt(swing, ground.project(this.restPoint(root, wish, ahead)).position, AIM_RATE * dt);
+    const target = aimAt(swing, this.spot(root, wish, ground, ahead), AIM_RATE * dt);
     const goalYaw = root.yaw + clamp(root.yawRate * left, -TURN_AHEAD, TURN_AHEAD) + wish.turn;
     const forward = scheduled ? this.along(goalYaw, root.velocity) : 0;
     // 越接近落地越不许横着改主意：剩下的路按比例走完，落点自然连续。
@@ -299,7 +301,7 @@ export class Stride {
     if (this.feet.some(({ swing }) => swing)) return;
     const { distance, angle, time } = this.config.settle;
     const off = this.feet.map((foot, i) => {
-      const goal = this.restPoint(root, wishes[i], 0);
+      const goal = this.spot(root, wishes[i], ground, 0);
       const away = Math.hypot(goal[0] - foot.point[0], goal[2] - foot.point[2]);
       const turned = Math.abs(wrapAngle(root.yaw + wishes[i].turn - foot.yaw)) / DEGREES;
       return Math.max(away / distance, turned / angle, isLeft(foot, root) ? 2 : 0);
@@ -316,6 +318,18 @@ export class Stride {
     const offset = rotate([rest[0] * narrow, 0, rest[2]], root.rotation);
     const point = vec3.add(root.position as Vec3, offset);
     return vec3.addScaled(point, root.velocity as Vec3, ahead);
+  }
+
+  /** ahead 秒以后脚踩哪儿。只踩身子那时所在的一层；落点在台上台下的别层，就往身子底下收。 */
+  private spot(root: StrideRoot, wish: FootWish, ground: Ground, ahead: number): Vec3 {
+    const under = vec3.addScaled(root.position as Vec3, root.velocity as Vec3, ahead);
+    const level = ground.project(under).position;
+    const wanted = this.restPoint(root, wish, ahead);
+    for (const share of DRAW_IN) {
+      const { position } = ground.project(vec3.lerp(under, wanted, share));
+      if (Math.abs(position[1] - level[1]) < ANOTHER_LEVEL) return position;
+    }
+    return level;
   }
 
   private topOnWay(
