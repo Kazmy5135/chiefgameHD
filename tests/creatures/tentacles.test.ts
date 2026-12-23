@@ -161,7 +161,7 @@ describe('湿檐旧王', () => {
     const bleeding = (id: string): number => king.emitters.get(`stump_${id}`) ?? 0;
     expect(bleeding('r4')).toBe(0);
     cut(king, 'arm_r4');
-    stage.run(0.5);
+    stage.run(1.3);
     expect(bleeding('r4')).toBe(1);
     stage.run(4);
     expect(bleeding('r4')).toBeGreaterThan(0.05);
@@ -221,8 +221,9 @@ describe('湿檐旧王', () => {
   it('断腕撞上桥墩会弹开，再滑下去，不插进石头', () => {
     const [stage, king] = perform('king_sweep_l');
     // 扫到一半，腕正往墩子那边甩。
-    stage.run(4);
+    stage.run(3.15);
     cut(king, 'arm_l3');
+    stage.run(0.85);
     const pier = SCENES.arch.solids[1];
     let deepest = 0;
     let turned = 0;
@@ -295,10 +296,12 @@ describe('湿檐旧王', () => {
       cut(king, 'arm_l1', 160);
       expect(king.vitals.limbs.state('arm_l3')).toBe('loose');
       cut(king, 'arm_l1', 160);
+      expect(king.vitals.limbs.state('arm_l3')).toBe('tearing');
     });
     expect(at.get('unstick')! - at.get('stuck')!).toBeCloseTo(2, 1);
     expect(king.vitals.limbs.state('arm_l3')).toBe('severed');
-    expect(at.has('severed:arm_l3')).toBe(false);
+    // 外面也收得到，断之前先绷 0.8 秒
+    expect(at.get('severed:arm_l3')! - at.get('tearing:arm_l3')!).toBeCloseTo(0.8, 1);
     expect(king.vitals.fraction).toBe(1);
   });
 
@@ -307,7 +310,7 @@ describe('湿檐旧王', () => {
     const king = stage.spawn(KING);
     stage.run(9, () => king.stateName === 'asleep' && king.notify('hit'));
     for (const id of ['arm_l3', 'arm_r3']) cut(king, id);
-    stage.run(3);
+    stage.run(4);
     king.notify('dragged');
     let exposed = 0;
     const at = (bone: string): Vec3 => king.pose.worldPosition[king.pose.skeleton.indexOf(bone)];
