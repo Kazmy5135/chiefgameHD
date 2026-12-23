@@ -1,14 +1,15 @@
 {
   "model": "keratin",
   "params": {
-    "baseColor": "#5E2A20",
-    "roughness": 0.56,
-    "youngColor": "#9A5038",
-    "bandAmount": 0.2,
-    "flakeColor": "#8A6A58",
-    "flakeAmount": 0.1,
-    "jointColor": "#9A3A28",
-    "jointAmount": 0.8,
+    "thinTint": 0.45,
+    "baseColor": "#33261F",
+    "roughness": 0.42,
+    "youngColor": "#6E4E3A",
+    "bandAmount": 0.18,
+    "flakeColor": "#6A584A",
+    "flakeAmount": 0.06,
+    "jointColor": "#5A2622",
+    "jointAmount": 0.6,
     "toneRange": 0.6,
     "roughnessRange": 0.4,
     "reliefTile": 0.4,
@@ -16,13 +17,13 @@
     "cavityDepth": 0.5,
     "grungeTile": 0.9,
     "flowTile": 1.2,
-    "translucency": 0.9,
+    "translucency": 0.2,
     "runsTint": "#D0C8C4",
     "runsRoughness": -0.16,
     "runsAmount": 0.15,
-    "wearColor": "#A87860",
-    "wearRoughness": 0.38,
-    "wearAmount": 0.6,
+    "wearColor": "#A47C5A",
+    "wearRoughness": 0.32,
+    "wearAmount": 0.7,
     "grimeAmount": 0.5
   },
   "textures": {
@@ -31,6 +32,6 @@
     "flowMap": "materials/flow.png"
   },
   "average": {
-    "albedo": "#5F3328"
+    "albedo": "#392B23"
   }
 }
