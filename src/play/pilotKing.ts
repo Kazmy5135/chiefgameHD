@@ -7,6 +7,8 @@ import type { Foe, HurtSphere } from './scene/creatures.ts';
 /** 锤子够得着的高低差、远近，米。 */
 const REACH_HEIGHT = 1.2;
 const REACH = 1.7;
+/** 离它这么远以内才管，倒地回去了就先照路线走过来，米。 */
+const ARENA = 18;
 /** 它起手以后过这么久滚开，秒。 */
 const DODGE_AT = 0.75;
 /** 等它出招时站在它跟前多远。 */
@@ -28,6 +30,7 @@ export class PilotKing {
     const { boss: state } = this.session.state;
     const { boss } = this.session.foes;
     if (!boss || !state || state.stage === 'dying') return false;
+    if (planar(boss.position, this.position) > ARENA) return false;
     if (state.stage === 'hard' || state.stage === 'soft') this.strikeCrown(boss, state.stage === 'soft', dt);
     else if (this.dodge(boss, dt)) return true;
     else if (state.stage === 'drag') this.haul(boss, dt);
@@ -75,13 +78,16 @@ export class PilotKing {
     else if (planar(limb.position, this.position) > 3) controls.intent.forward = 1;
   }
 
-  /** 没软就在它跟前等着，软了就钻到底下打。 */
+  /** 没软就在它跟前等着，下雨先躲；软了就钻到它撑起来的底下打。 */
   private strikeCrown(boss: Foe, isSoft: boolean, dt: number): void {
     const { crown } = this.session.level.boss;
     const target = boss.sphereOf(crown, this.position);
     if (!target) return;
+    const { sky, hunter } = this.session.state;
     if (isSoft) this.hammer(target, dt);
-    else if (planar(target.position, this.position) > 2)
+    else if (sky.stage !== 'clear' && sky.rainIn < 2) {
+      if (!hunter.isSheltered) this.pilot.takeShelter(dt);
+    } else if (planar(target.position, this.position) > 2)
       this.pilot.goTo(target.position[0], target.position[2], dt);
   }
 

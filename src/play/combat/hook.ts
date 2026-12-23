@@ -141,7 +141,7 @@ export class Hook implements HookState {
       damage: outcome.damage,
       surface: outcome.plated ? 'shell' : 'flesh',
       power: 0,
-      limb: outcome.limb === 'whole' ? undefined : outcome.limb,
+      limb: outcome.limb,
       isWeakSpot: false,
       isKill: outcome.killed,
       hitStop: 0.03,
