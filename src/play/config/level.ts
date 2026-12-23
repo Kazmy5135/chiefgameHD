@@ -10,6 +10,10 @@ const zone = z.union([
 ]);
 export type Zone = z.output<typeof zone>;
 
+/** 过场的镜头。 */
+const cutscene = z.strictObject({ position: point, target: point, fovY: z.number().positive() });
+export type CutsceneConfig = z.output<typeof cutscene>;
+
 const bossStage = z.enum(['legs', 'drag', 'hard', 'soft', 'dying']);
 
 /** 写了的都要成立。 */
@@ -40,6 +44,28 @@ export const levelSchema = z.strictObject({
   /** 推门进来时一轮天气的第几秒。 */
   weatherAtStart: z.number(),
   start: z.strictObject({ position: point, facing: z.number() }),
+  /** 进来的门：哪个实体放哪段动画，放到第几秒停；几秒后人开始走，走到哪交给玩家。 */
+  gate: z.strictObject({
+    entity: z.string(),
+    clip: z.string(),
+    seconds: z.number().positive(),
+    /** 门扇的碰撞是单独的实体，开了就拿掉。 */
+    leaf: z.string(),
+    walkAt: z.number().min(0),
+    walkTo: point,
+    view: cutscene,
+  }),
+  /** 过秤：肉挂在 socket，按 hang 摆好，几秒后结账。 */
+  scale: z.strictObject({
+    entity: z.string(),
+    clip: z.string(),
+    seconds: z.number().positive(),
+    socket: z.string(),
+    hang: z.strictObject({ position: point, rotation: point }),
+    view: cutscene,
+  }),
+  /** 场景文件之外，开局另外放的东西。 */
+  extras: z.array(z.strictObject({ prefab: z.string(), position: point.default([0, 0, 0]) })).default([]),
   /** 裂隙几秒塌；倒一次扣几秒。 */
   collapse: z.strictObject({ seconds: z.number().positive(), perDeath: z.number().min(0) }),
   zones: z.record(z.string(), zone),
@@ -85,8 +111,10 @@ export const levelSchema = z.strictObject({
   boss: z.strictObject({
     creature: z.string(),
     limbsNeeded: z.number().int().positive(),
-    /** 站在锚点旁多近、按住几秒一圈、几圈。实体名字，或直接写位置。 */
-    anchors: z.array(point).min(1),
+    /** 钢缆一圈画什么；每往上一圈抬多高、转多少度。 */
+    loop: z.strictObject({ prefab: z.string(), rise: z.number(), turn: z.number() }),
+    /** 锚点是场景里哪个实体，钢缆绕在哪个实体上。站在旁边多近、按住几秒一圈、几圈。 */
+    anchors: z.array(z.strictObject({ entity: z.string(), post: z.string() })).min(1),
     anchorReach: z.number().positive(),
     turns: z.number().int().positive(),
     secondsPerTurn: z.number().positive(),
@@ -110,8 +138,9 @@ export type LevelConfig = z.output<typeof levelSchema>;
 const good = z.strictObject({
   price: z.number().positive(),
   isHeavy: z.boolean().default(false),
-  /** 掉在地上、扛在肩上时画什么。 */
+  /** 大件掉在地上时画什么，扛着、挂在秤上时画什么。 */
   prefab: z.string().optional(),
+  carriedPrefab: z.string().optional(),
 });
 /** 货单。成色按淋了几秒雨算：[秒, 成色] 的折线。 */
 export const goodsSchema = z.strictObject({

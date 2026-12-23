@@ -112,12 +112,13 @@ export class Interactions {
 
   private offerWind(): Offer | undefined {
     const { level, body } = this.run;
-    const { anchors, anchorReach, secondsPerTurn } = level.boss;
+    const { anchorReach, secondsPerTurn } = level.boss;
     if (!this.boss.canWind()) return undefined;
-    const anchor = anchors.find((position) => planar(position, body.position) < anchorReach);
+    const anchor = this.boss.anchors.find(({ position }) => planar(position, body.position) < anchorReach);
     if (!anchor) return undefined;
     const finish = (): void => this.boss.wind(anchor);
-    return { verb: 'wind', position: anchor, seconds: secondsPerTurn, key: anchor, work: 'wind', finish };
+    const { position } = anchor;
+    return { verb: 'wind', position, seconds: secondsPerTurn, key: anchor, work: 'wind', finish };
   }
 
   private offerLift(): Offer | undefined {

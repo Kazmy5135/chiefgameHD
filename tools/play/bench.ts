@@ -94,8 +94,10 @@ export class PlayBench {
     return levelsAt(this.levelsConfig, this.weather.state);
   }
 
+  /** 不看开场，人直接站到门外。 */
   start(): void {
     this.session.start(this.weather, this.time);
+    this.session.skipEntrance();
   }
 
   /** 走一个固定步，镜头也跟一步。 */
