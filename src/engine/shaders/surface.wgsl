@@ -16,6 +16,8 @@ struct SurfaceInput {
   normal: vec3f,
   tangent: vec4f,
   uv: vec2f,
+  // 第二套 UV，读模型自带的烘焙贴图用；模型没有时是 0
+  atlasUv: vec2f,
   color: vec4f,
   // 从表面指向相机
   viewDirection: vec3f,

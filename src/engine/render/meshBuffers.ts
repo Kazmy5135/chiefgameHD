@@ -1,8 +1,8 @@
 import type { MeshPrimitive } from '../assets/model.ts';
 import type { SkinnedMesh } from './renderPrimitive.ts';
 
-/** 除位置外的顶点数据：法线 snorm16x4、切线 snorm16x4、uv float32x2、颜色 unorm8x4。 */
-const ATTRIBUTE_STRIDE = 28;
+/** 除位置外的顶点数据：法线 snorm16x4、切线 snorm16x4、uv float32x2、颜色 unorm8x4、图集 uv unorm16x2。 */
+const ATTRIBUTE_STRIDE = 32;
 const POSITION_STRIDE = 12;
 
 const POSITION_LAYOUT: GPUVertexBufferLayout = {
@@ -23,6 +23,7 @@ export const MESH_VERTEX_LAYOUT: readonly GPUVertexBufferLayout[] = [
       { shaderLocation: 2, offset: 8, format: 'snorm16x4' },
       { shaderLocation: 3, offset: 16, format: 'float32x2' },
       { shaderLocation: 4, offset: 24, format: 'unorm8x4' },
+      { shaderLocation: 8, offset: 28, format: 'unorm16x2' },
     ],
   },
   {
@@ -109,6 +110,7 @@ function packAttributes(mesh: MeshPrimitive): Uint8Array<ArrayBuffer> {
   const count = mesh.positions.length / 3;
   const bytes = new ArrayBuffer(count * ATTRIBUTE_STRIDE);
   const [shorts, floats, colors] = [new Int16Array(bytes), new Float32Array(bytes), new Uint8Array(bytes)];
+  const ushorts = new Uint16Array(bytes);
   const snorm = (value: number): number => Math.round(Math.max(-1, Math.min(1, value)) * 32767);
   for (let i = 0; i < count; i++) {
     const start = i * ATTRIBUTE_STRIDE;
@@ -119,8 +121,15 @@ function packAttributes(mesh: MeshPrimitive): Uint8Array<ArrayBuffer> {
     for (let k = 0; k < 4; k++) {
       colors[start + 24 + k] = Math.round((mesh.colors?.[i * 4 + k] ?? 1) * 255);
     }
+    for (let k = 0; k < 2; k++) {
+      ushorts[start / 2 + 14 + k] = Math.round(clamp01(mesh.atlasUvs?.[i * 2 + k] ?? 0) * 65535);
+    }
   }
   return new Uint8Array(bytes);
+}
+
+function clamp01(value: number): number {
+  return Math.max(0, Math.min(1, value));
 }
 
 /** 与 skinning.wgsl 的 SkinVertex 对应：4 个 u16 下标 + 4 个 unorm16 权重。 */
