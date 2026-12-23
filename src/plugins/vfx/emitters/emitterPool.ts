@@ -1,14 +1,22 @@
 import { Emitter, WorldMatrix, type Entity, type Weather, type WeatherState, type World } from '#engine';
 import type { EffectLayer, EffectLibrary } from '../effects/effectLibrary.ts';
-import type { AppearanceKind } from '../effects/schema.ts';
+import type { Emission } from '../effects/schema.ts';
+import type { AppearanceKind } from '../effects/appearanceSchema.ts';
 import { BLOCK_SIZE, BlockAllocator } from './blockAllocator.ts';
 import { EmissionClock, peakPopulation } from './emissionClock.ts';
 import { blockLayout, emitterLayout } from './emitterRecord.ts';
 import { Replay } from './components.ts';
+import { footingUnder, type FootingPoint } from './footing.ts';
 import { positionOf } from './position.ts';
 import type { SimulationStep } from './simulationPlan.ts';
 
 const MAX_WARMUP = 8;
+
+/** 喷口这一帧和上一帧的世界矩阵。 */
+interface Place {
+  readonly current: ArrayLike<number>;
+  readonly previous: ArrayLike<number>;
+}
 
 /** 一个实体上的一层特效。 */
 interface Instance {
@@ -16,15 +24,14 @@ interface Instance {
   readonly seed: number;
   readonly clock: EmissionClock;
   readonly blocks: readonly number[];
-  matrix: ArrayLike<number>;
-  /** 这一帧里喷口从 origin 走到 matrix 的位置。 */
+  place: Place;
+  /** 这一帧里喷口从 origin 走到 place.current 的位置。 */
   origin: readonly number[];
   velocity: readonly number[];
   rate: number;
   isActive: boolean;
-  /** 停喷之后过了多少秒；实体没了以后，等最后一个粒子消散再收回槽位。 */
+  /** 停喷之后过了多少秒；等最后一个粒子消散再收回槽位，实体没了也一样。 */
   idle: number;
-  isOrphan: boolean;
 }
 
 /** 一帧交给显卡的全部发射器数据。 */
@@ -44,6 +51,8 @@ export class EmitterPool {
   private readonly density: number;
   private readonly instances = new Map<string, Instance>();
   private readonly rejected = new Set<string>();
+  /** 每个喷口开过几次；喷完就把槽还回去，靠它让下一次和这一次不一样。 */
+  private readonly plays = new Map<string, number>();
   /** 上一帧的天气和它的偏移；变了就是换了场景或跳了时刻。 */
   private timeline: { readonly weather: Weather; readonly offset: number } | undefined;
 
@@ -60,6 +69,7 @@ export class EmitterPool {
     this.allocator = new BlockAllocator(this.blockCount);
     this.instances.clear();
     this.rejected.clear();
+    this.plays.clear();
     this.timeline = undefined;
   }
 
@@ -73,16 +83,24 @@ export class EmitterPool {
     this.timeline = { weather, offset: weather.offset };
     const seen = new Set<string>();
     for (const [entity, emitter, matrix] of world.query(Emitter, WorldMatrix)) {
-      this.library.effect(emitter.effect).forEach((layer) => {
+      const { layers } = this.library.effect(emitter.effect);
+      const { every = Infinity } = world.get(entity, Replay) ?? {};
+      const needsFooting = emitter.active && layers.some(({ emission }) => emission.ground);
+      const footing = needsFooting ? footingUnder(world, positionOf(matrix.current)) : undefined;
+      for (const layer of layers) {
         const key = `${entity}/${layer.name}`;
         seen.add(key);
+        const place = placeOn(layer.emission, matrix, footing);
+        const active = emitter.active && place !== undefined;
         const known = this.instances.get(key);
-        const instance = known ?? this.create(key, entity, emitter, layer);
+        // 没喷过的不占槽：一只怪身上十几个喷口，同时开的只有两三个
+        const instance = known ?? (active ? this.create(key, entity, emitter, layer) : undefined);
+        if (!instance) continue;
+        const { current, previous } = place ?? instance.place;
         // 刚出现的实体还没有上一帧
-        const origin = positionOf(known ? matrix.previous : matrix.current);
-        const { every = Infinity } = world.get(entity, Replay) ?? {};
-        if (instance) update(instance, { ...emitter, every }, matrix.current, origin, dt);
-      });
+        const origin = positionOf(known ? previous : current);
+        update(instance, { rate: emitter.rate, active, every }, { current, previous }, origin, dt);
+      }
     }
     this.retire(seen, dt);
     return isFresh ? this.warmupTime() : 0;
@@ -128,19 +146,21 @@ export class EmitterPool {
       return undefined;
     }
     this.rejected.delete(key);
-    const seed = (Math.imul(entity, 0x9e3779b1) ^ Math.imul(layer.index + 1, 0x85ebca6b)) >>> 0;
+    const play = this.plays.get(key) ?? 0;
+    this.plays.set(key, play + 1);
+    const identity = Math.imul(entity, 0x9e3779b1) ^ Math.imul(layer.index + 1, 0x85ebca6b);
+    const seed = (identity ^ Math.imul(play, 0xc2b2ae35)) >>> 0;
     const instance: Instance = {
       layer,
       seed,
       clock: new EmissionClock(layer.emission, seed, this.density),
       blocks,
-      matrix: [],
+      place: { current: [], previous: [] },
       origin: [0, 0, 0],
       velocity: [0, 0, 0],
       rate,
       isActive: false,
       idle: 0,
-      isOrphan: false,
     };
     this.instances.set(key, instance);
     return instance;
@@ -150,10 +170,9 @@ export class EmitterPool {
     for (const [key, instance] of this.instances) {
       if (!seen.has(key)) {
         instance.isActive = false;
-        instance.isOrphan = true;
       }
       instance.idle = instance.isActive ? 0 : instance.idle + dt;
-      if (instance.isOrphan && instance.idle > instance.layer.emission.life[1]) {
+      if (instance.idle > instance.layer.emission.life[1]) {
         this.allocator.release(instance.blocks);
         this.instances.delete(key);
       }
@@ -168,16 +187,23 @@ export class EmitterPool {
   }
 }
 
+/** 要看脚下的层喷在脚下那块面上，材质不对就不喷；其余的喷在实体自己的位置。 */
+function placeOn({ ground }: Emission, own: Place, footing: FootingPoint | undefined): Place | undefined {
+  if (!ground) return own;
+  if (!footing || !ground.includes(footing.material)) return undefined;
+  return { current: footing.matrix, previous: footing.matrix };
+}
+
 function update(
   instance: Instance,
   { rate, active, every }: { rate: number; active: boolean; every: number },
-  matrix: ArrayLike<number>,
+  place: Place,
   origin: readonly number[],
   dt: number,
 ): void {
   instance.origin = origin;
-  instance.velocity = positionOf(matrix).map((end, i) => (dt > 0 ? (end - origin[i]) / dt : 0));
-  instance.matrix = matrix;
+  instance.velocity = positionOf(place.current).map((end, i) => (dt > 0 ? (end - origin[i]) / dt : 0));
+  instance.place = place;
   instance.rate = rate;
   if (active && (!instance.isActive || instance.clock.time >= every)) instance.clock.restart();
   instance.isActive = active;
@@ -192,7 +218,8 @@ function writeEmitter(
   weather: WeatherState,
   path: readonly number[],
 ): void {
-  const { layer, matrix, clock, isActive, origin } = instance;
+  const { layer, clock, isActive, origin } = instance;
+  const matrix = instance.place.current;
   const isEmitting = isActive && (!step.isWarmup || layer.emission.prewarm);
   const spawn = isEmitting ? clock.step(step.dt, instance.rate, weather) : { first: 0, count: 0, vigor: 1 };
   const capacity = instance.blocks.length * BLOCK_SIZE;

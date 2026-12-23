@@ -5,7 +5,7 @@
 
 fn shadeSpark(sprite: Sprite, particle: Particle) -> vec3f {
   let layer = particle.layer;
-  let hottest = layers[layer].look.x;
+  let hottest = layers[layer].temperature;
   let temperature = hottest * sprite.curves.z;
   // 头亮尾暗：尾巴是刚才经过的地方，曝光时间内只被照到一小段
   let along = sprite.local.y * 0.5 + 0.5;

@@ -54,7 +54,7 @@ export class EmissionClock {
 
     const first = this.emitted;
     this.emitted += count;
-    return { first, count, vigor };
+    return { first, count, vigor: vigor * (1 - emission.throttle * (1 - Math.min(rate, 1))) };
   }
 }
 

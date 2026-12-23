@@ -2,7 +2,7 @@
 #include "engine/shaders/frame.wgsl"
 #include "plugins/vfx/shaders/lib/particle.wgsl"
 #include "plugins/vfx/shaders/lib/particle_light.wgsl"
-#include "plugins/vfx/shaders/lib/sprite.wgsl"
+#include "plugins/vfx/shaders/lib/puff.wgsl"
 
 @group(1) @binding(0) var<storage, read> particles: array<Particle>;
 @group(1) @binding(1) var<storage, read> order: array<u32>;
@@ -28,6 +28,11 @@ struct Footprint {
   dx: vec2f,
   dy: vec2f,
 }
+
+// 贴在表面上的一层，面片要比它的范围大一圈，斜着看才盖得全
+const COATING_MARGIN = 1.25;
+// 汽团最多拉长几倍
+const LONGEST_PUFF = 2.5;
 
 struct Placement {
   basis: SpriteBasis,
@@ -63,16 +68,25 @@ fn spriteVertex(@builtin(vertex_index) vertex: u32, @builtin(instance_index) ins
 }
 
 fn placeSprite(particle: Particle, radius: f32) -> Placement {
-  let look = layers[particle.layer].look;
-  switch layers[particle.layer].kind {
+  let layer = particle.layer;
+  switch layers[layer].kind {
     case KIND_SPARK: {
-      return placeStreak(particle, radius, look.y);
+      return placeStreak(particle, radius, layers[layer].streak);
     }
     case KIND_LIQUID: {
-      if (particle.isStuck != 0u) {
-        return placeSmear(particle, radius);
+      switch particle.contact {
+        case CONTACT_STUCK: {
+          return placeSmear(particle, radius);
+        }
+        case CONTACT_AFLOAT: {
+          // 先快后慢地摊开
+          let spread = 0.5 * layers[layer].collision.y * mix(0.6, 1.4, randomFor(particle.seed, SALT_LOOK).z);
+          return placeAfloat(particle, mix(radius, spread, 1.0 - exp(-1.1 * timeSinceContact(particle))));
+        }
+        default: {
+          return placeStreak(particle, radius, layers[layer].streak);
+        }
       }
-      return placeStreak(particle, radius, look.y);
     }
     case KIND_FLAME: {
       // 灯火竖着，喷出来的火舌顺着去的方向；绕这根轴转向相机，底部固定在原处
@@ -80,15 +94,26 @@ fn placeSprite(particle: Particle, radius: f32) -> Placement {
       let up = normalize(mix(vec3f(0.0, 1.0, 0.0), particle.velocity / max(speed, 1e-4), smoothstep(0.3, 1.5, speed)));
       let toCamera = normalize(frame.cameraPosition - particle.position);
       let front = normalize(toCamera - up * dot(toCamera, up) + vec3f(1e-5, 0.0, 0.0));
-      let height = radius * look.y;
+      let height = radius * layers[layer].aspect;
       return Placement(SpriteBasis(cross(up, front), up, front), particle.position + up * height * 0.8, vec2f(radius, height), 1.0);
     }
     case KIND_SLICK: {
-      // 平躺在水面上
-      let c = cos(particle.rotation);
-      let s = sin(particle.rotation);
-      let basis = SpriteBasis(vec3f(c, 0.0, s), vec3f(s, 0.0, -c), vec3f(0.0, 1.0, 0.0));
-      return Placement(basis, particle.position, vec2f(radius), 1.0);
+      return placeAfloat(particle, radius);
+    }
+    case KIND_COATING: {
+      let basis = cameraFacingBasis(particle.position, 0.0, false);
+      return Placement(basis, particle.position, vec2f(radius * COATING_MARGIN), 1.0);
+    }
+    case KIND_CHUNK: {
+      // 翻滚时一会儿看见宽面一会儿看见窄面
+      let turn = 0.45 + 0.55 * abs(cos(particle.rotation * 1.7));
+      let extent = vec2f(radius * turn, radius * layers[layer].aspect);
+      return Placement(puffBasis(particle), particle.position, extent, 1.0);
+    }
+    case KIND_SMOKE: {
+      let basis = puffBasis(particle);
+      let apparent = 0.5 * layers[layer].streak * length(vec2f(dot(particle.velocity, basis.right), dot(particle.velocity, basis.up)));
+      return Placement(basis, particle.position, vec2f(radius, min(radius + apparent, radius * LONGEST_PUFF)), 1.0);
     }
     case KIND_MOTE: {
       let basis = cameraFacingBasis(particle.position, 0.0, false);
@@ -96,10 +121,17 @@ fn placeSprite(particle: Particle, radius: f32) -> Placement {
       return Placement(basis, particle.position, vec2f(halfWidth), radius / halfWidth);
     }
     default: {
-      let basis = cameraFacingBasis(particle.position, particle.rotation, (particle.seed & 2u) != 0u);
-      return Placement(basis, particle.position, vec2f(radius), 1.0);
+      return Placement(puffBasis(particle), particle.position, vec2f(radius), 1.0);
     }
   }
+}
+
+// 平躺在水面上
+fn placeAfloat(particle: Particle, radius: f32) -> Placement {
+  let c = cos(particle.rotation);
+  let s = sin(particle.rotation);
+  let basis = SpriteBasis(vec3f(c, 0.0, s), vec3f(s, 0.0, -c), vec3f(0.0, 1.0, 0.0));
+  return Placement(basis, particle.position, vec2f(radius), 1.0);
 }
 
 // 画面正中一个像素张开的角度，弧度
@@ -129,7 +161,7 @@ fn placeStreak(particle: Particle, radius: f32, seconds: f32) -> Placement {
 fn placeSmear(particle: Particle, dropRadius: f32) -> Placement {
   // 拍在面上摊开，各滴摊得多少不一
   let splash = 0.8 + 1.8 * randomFor(particle.seed, SALT_LOOK).y;
-  let radius = dropRadius * (1.0 + splash * saturate(particle.age * 8.0));
+  let radius = dropRadius * (1.0 + splash * saturate(timeSinceContact(particle) * 8.0));
   let normal = particle.normal;
   let down = vec3f(0.0, -1.0, 0.0);
   let slope = down - normal * dot(down, normal);
@@ -138,7 +170,7 @@ fn placeSmear(particle: Particle, dropRadius: f32) -> Placement {
   let along = select(sideways, slope / max(steepness, 1e-4), steepness > 0.05);
   let up = -along;
   let right = normalize(cross(up, normal));
-  let stretch = 1.0 + steepness * min(particle.age * layers[particle.layer].collision.x * 12.0, 4.0);
+  let stretch = 1.0 + steepness * min(timeSinceContact(particle) * layers[particle.layer].collision.x * 12.0, 4.0);
   let center = particle.position + up * radius * (stretch - 1.0) + normal * 0.008;
   return Placement(SpriteBasis(right, up, normal), center, vec2f(radius, radius * stretch), 1.0);
 }

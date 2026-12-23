@@ -11,6 +11,8 @@ const ENDLESS = 1e9;
 const SNUFF_TIME = 0.25;
 // 弹得比这还慢就停住，米/秒
 const REST_SPEED = 0.25;
+// 溅起来的小滴最多再活多少秒
+const SPLASH_LIFE = 0.55;
 
 struct Step {
   dt: f32,
@@ -42,6 +44,10 @@ fn simulate(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index
   if (isSnuffed && particle.life == ENDLESS) {
     particle.life = particle.age + SNUFF_TIME;
   }
+  if (hasFlag(emitter.layer, FLAG_FOLLOW)) {
+    particles[slot] = ride(particle, emitter, step.dt);
+    return;
+  }
   particles[slot] = advance(particle, step.dt);
 }
 
@@ -61,7 +67,7 @@ fn spawn(emitter: Emitter, order: u32) -> Particle {
     direction = basis[0] * direction.x + basis[2] * direction.y + basis[1] * direction.z;
   }
   let speed = mix(layers[layer].speed.x, layers[layer].speed.y, body.y) * emitter.vigor;
-  let toWorld = mat3x3f(emitter.axisX, emitter.axisY, emitter.axisZ);
+  let toWorld = emitterAxes(emitter);
   let toWorldDirection = mat3x3f(normalize(emitter.axisX), normalize(emitter.axisY), normalize(emitter.axisZ));
 
   var particle: Particle;
@@ -72,6 +78,7 @@ fn spawn(emitter: Emitter, order: u32) -> Particle {
   particle.spin = mix(layers[layer].spin.x, layers[layer].spin.y, look.z) * select(-1.0, 1.0, (seed & 1u) == 0u);
   particle.seed = seed;
   particle.layer = layer;
+  particle.normal = toWorldDirection[1];
   return advance(particle, step.dt * (1.0 - birth));
 }
 
@@ -106,6 +113,24 @@ fn spawnDirection(layer: u32, random: vec3f) -> vec3f {
   return vec3f(cos(angle) * ring, height, sin(angle) * ring);
 }
 
+// 跟着发射器走：位置由出生时的那几个随机数重新算，不用另外存
+fn ride(previous: Particle, emitter: Emitter, dt: f32) -> Particle {
+  var particle = previous;
+  particle.age += dt;
+  if (particle.age >= particle.life) {
+    particle.life = 0.0;
+  }
+  let local = spawnPoint(particle.layer, randomFor(particle.seed, SALT_SHAPE));
+  particle.position = emitter.position + emitterAxes(emitter) * local;
+  particle.normal = normalize(emitter.axisY);
+  particle.velocity = emitter.velocity;
+  return particle;
+}
+
+fn emitterAxes(emitter: Emitter) -> mat3x3f {
+  return mat3x3f(emitter.axisX, emitter.axisY, emitter.axisZ);
+}
+
 fn advance(previous: Particle, dt: f32) -> Particle {
   var particle = previous;
   particle.age += dt;
@@ -113,10 +138,16 @@ fn advance(previous: Particle, dt: f32) -> Particle {
     particle.life = 0.0;
     return particle;
   }
-  if (particle.isStuck != 0u) {
+  if (particle.contact == CONTACT_STUCK) {
     return creep(particle, dt);
   }
-  particle.rotation += particle.spin * dt;
+  if (particle.contact == CONTACT_AFLOAT) {
+    return drift(particle, dt);
+  }
+  // 溅起来的不转；弹的东西停在地上也不再转
+  let isTurning = particle.contact == CONTACT_NONE
+    && (layers[particle.layer].collisionMode != COLLISION_BOUNCE || length(particle.velocity) > REST_SPEED);
+  particle.rotation += select(0.0, particle.spin * dt, isTurning);
   particle.velocity = applyForces(particle, dt);
   particle.position += particle.velocity * dt;
   return collide(particle);
@@ -168,17 +199,50 @@ fn collide(moved: Particle) -> Particle {
       particle.velocity = bounce(particle, contact.normal, into);
       particle.position += contact.normal * contact.penetration;
     }
+    case COLLISION_SPLASH: {
+      return splash(particle, contact, into);
+    }
     default: {
-      if (contact.isWater) {
-        particle.life = 0.0;
-        return particle;
-      }
-      particle.isStuck = 1u;
-      particle.normal = contact.normal;
-      particle.velocity = vec3f(0.0);
-      particle.position += contact.normal * (contact.penetration - size * 0.5);
+      return settle(particle, contact, size);
     }
   }
+  return particle;
+}
+
+// 粘在碰到的面上；落进水里的摊在水面上，配置里没写摊开多大就沉下去
+fn settle(moved: Particle, contact: Contact, size: f32) -> Particle {
+  var particle = moved;
+  if (contact.isWater && layers[particle.layer].collision.y == 0.0) {
+    particle.life = 0.0;
+    return particle;
+  }
+  particle.contact = select(CONTACT_STUCK, CONTACT_AFLOAT, contact.isWater);
+  particle.spin = particle.age;
+  particle.normal = contact.normal;
+  particle.position += contact.normal * (contact.penetration - size * 0.5);
+  // 摊在水面上的还带着一点原来的劲
+  particle.velocity = select(vec3f(0.0), particle.velocity * vec3f(0.12, 0.0, 0.12), contact.isWater);
+  return particle;
+}
+
+// 撞碎一次，变成往外崩的小滴；小滴再落下来就没了
+fn splash(moved: Particle, contact: Contact, into: f32) -> Particle {
+  var particle = moved;
+  if (particle.contact == CONTACT_SPLASHED) {
+    particle.life = 0.0;
+    return particle;
+  }
+  let random = randomFor(particle.seed, SALT_SPLASH);
+  let basis = orthonormalBasis(contact.normal);
+  let angle = random.x * 2.0 * PI;
+  let sideways = basis[0] * cos(angle) + basis[1] * sin(angle);
+  let along = particle.velocity - contact.normal * into;
+  let speed = abs(into) * layers[particle.layer].collision.x * (0.25 + random.y);
+  particle.contact = CONTACT_SPLASHED;
+  particle.spin = particle.age;
+  particle.velocity = contact.normal * speed + sideways * speed * (0.3 + 0.7 * random.z) + along * 0.35;
+  particle.position += contact.normal * contact.penetration;
+  particle.life = min(particle.life, particle.age + SPLASH_LIFE * (0.4 + 0.6 * random.z));
   return particle;
 }
 
@@ -190,6 +254,14 @@ fn bounce(particle: Particle, normal: vec3f, into: f32) -> vec3f {
   let wobble = (randomFor(particle.seed, u32(particle.age * 240.0) + 16u) - 0.5) * abs(into) * 0.6;
   let velocity = along * (1.0 - friction) - normal * into * restitution + wobble;
   return select(velocity, vec3f(0.0), length(velocity) < REST_SPEED);
+}
+
+// 摊在水面上慢慢停下来
+fn drift(afloat: Particle, dt: f32) -> Particle {
+  var particle = afloat;
+  particle.velocity *= exp(-1.2 * dt);
+  particle.position += particle.velocity * dt;
+  return particle;
 }
 
 // 粘在面上往下流：越竖直流得越快，每一滴快慢不同，越流越慢；流出边沿就掉下去
@@ -207,7 +279,7 @@ fn creep(stuck: Particle, dt: f32) -> Particle {
     particle.normal = normalize(mix(particle.normal, contact.normal, 0.2));
     particle.position += contact.normal * (contact.penetration - 0.03);
   } else if (isVisibleGap(particle.position)) {
-    particle.isStuck = 0u;
+    particle.contact = CONTACT_NONE;
   }
   return particle;
 }

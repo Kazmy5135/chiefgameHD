@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { z } from 'zod';
 import { ContentLibrary, Emitter } from '../../../src/engine/index.ts';
 import { EffectLibrary } from '../../../src/plugins/vfx/effects/effectLibrary.ts';
-import type { AppearanceKind } from '../../../src/plugins/vfx/effects/schema.ts';
+import type { AppearanceKind } from '../../../src/plugins/vfx/effects/appearanceSchema.ts';
 import { BLOCK_SIZE } from '../../../src/plugins/vfx/emitters/blockAllocator.ts';
 import { peakPopulation } from '../../../src/plugins/vfx/emitters/emissionClock.ts';
 import { atmosphereSchema } from '../../../src/plugins/vfx/fog/atmosphere.ts';
@@ -58,7 +58,7 @@ it.each(Object.entries(VFX_QUALITY))('%s 档装得下整个场景加一场混战
     .parse(new Map(files).get('prefabs/vfx/scald_eaves'))
     .children.flatMap(({ components }) => components.Emitter ?? []);
   const slots = [...placed, ...BATTLE].flatMap(({ effect, rate }) =>
-    library.effect(effect).map(({ emission }) => {
+    library.effect(effect).layers.map(({ emission }) => {
       const population = peakPopulation(emission, Math.max(1, rate) * quality.particleDensity);
       return Math.ceil(population / BLOCK_SIZE) * BLOCK_SIZE;
     }),

@@ -1,4 +1,5 @@
 // 汽和烟：形状来自模拟好的序列图，六个方向的受光按每个粒子收到的光合成。
+#include "plugins/vfx/shaders/lib/blackbody.wgsl"
 #include "plugins/vfx/shaders/lib/noise_volume.wgsl"
 #include "plugins/vfx/shaders/lib/sprite_vertex.wgsl"
 #include "plugins/vfx/shaders/lib/scene_depth.wgsl"
@@ -73,6 +74,17 @@ fn sampleMotion(cell: FlipbookFrame, uv: vec2f) -> vec2f {
   return textureSampleLevel(flipbookMotion, linearClamp, atlasUv(cell, uv), cell.layer, 0.0).rg * 2.0 - 1.0;
 }
 
+// 火：热气越厚的地方越热越亮，边上先冷成暗红，再冷就只剩烟。depth 是这一点的厚度，detail 是 0–1 的花纹
+fn fireGlow(layer: u32, warmth: f32, depth: f32, detail: f32) -> vec3f {
+  let luminance = layers[layer].look.z;
+  if (luminance == 0.0) {
+    return vec3f(0.0);
+  }
+  let hottest = layers[layer].temperature;
+  let temperature = hottest * warmth * (0.74 + 0.2 * smoothstep(0.1, 1.4, depth) + 0.14 * detail);
+  return blackbodyColor(temperature) * blackbodyBrightness(temperature, hottest) * luminance * frame.exposure;
+}
+
 // sceneDepth：身后不透明表面的观察深度
 fn shadeSmoke(sprite: Sprite, particle: Particle, footprint: Footprint, sceneDepth: f32) -> vec4f {
   let layer = particle.layer;
@@ -101,5 +113,5 @@ fn shadeSmoke(sprite: Sprite, particle: Particle, footprint: Footprint, sceneDep
     + shape.negative.g * unpackSharedExponent((*light)[AXIS_DOWN])
     + shape.positive.b * unpackSharedExponent((*light)[AXIS_BACK])
     + shape.negative.b * unpackSharedExponent((*light)[AXIS_FRONT]);
-  return vec4f(color * layers[layer].color, alpha);
+  return vec4f(color * layers[layer].color + fireGlow(layer, sprite.curves.z, depth, detail.g), alpha);
 }
