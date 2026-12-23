@@ -38,6 +38,7 @@ interface Struck {
   readonly part: string;
   readonly damage: number;
   readonly plated: boolean;
+  readonly weak: boolean;
   readonly killed: boolean;
   /** 这一下让腕松了手，或者打断了。 */
   readonly limb: 'loose' | 'severed' | undefined;
@@ -135,10 +136,11 @@ export class Foe {
     const position = add(sphere.position, scale(direction, -sphere.radius * 0.2));
     const hit = { position, direction, damage: damage * factor, impact, kind };
     const outcome = hitCreature(this.world, this.entity, hit);
-    const { part, plated, killed, limb } = outcome;
+    const { part, plated, weak, killed, limb } = outcome;
     return {
       part,
       plated,
+      weak,
       killed,
       damage: outcome.damage / factor,
       // 最后那一下打完它还绷一会儿才断，打的人当时就该知道断定了
@@ -198,6 +200,7 @@ export class Foes {
 
   update(): void {
     this.all.length = 0;
+    for (const entity of this.known.keys()) if (!this.world.get(entity, Body)) this.known.delete(entity);
     for (const [entity, , { definition }] of this.world.query(Body, Creature)) {
       let foe = this.known.get(entity);
       if (!foe) {

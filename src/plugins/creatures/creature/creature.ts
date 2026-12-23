@@ -1,8 +1,7 @@
 import type { Random } from '#engine';
-import type { BehaviorConfig, StateConfig } from '../behavior/behaviorSchema.ts';
-import { Ambush, type AmbushOptions } from '../behavior/ambush.ts';
-import { Brain, type Driver } from '../behavior/brain.ts';
-import { Showcase, type ShowcaseOptions } from '../behavior/showcase.ts';
+import type { StateConfig } from '../behavior/behaviorSchema.ts';
+import type { Driver } from '../behavior/brain.ts';
+import type { Pacing } from '../behavior/pacing.ts';
 import type { Actor, Peer } from '../behavior/situation.ts';
 import { type HitPlace, hitCenter, type Strike, Strikes } from '../combat/strikes.ts';
 import { type HitOutcome, type IncomingHit, Vitals } from '../combat/vitals.ts';
@@ -20,10 +19,10 @@ import { Meters } from '../modules/meters.ts';
 import { Recoil } from '../modules/recoil.ts';
 import { MotionPlayer } from '../motion/motionPlayer.ts';
 import { Pose } from '../rig/pose.ts';
-import { boneNames } from '../modules/tentacleSchema.ts';
 import { Appendages } from './appendages.ts';
 import { confine } from './confine.ts';
-import type { CreatureDefinition } from './definition.ts';
+import { type CreatureDefinition, hangingDrop } from './definition.ts';
+import { createDriver, type DriverOptions } from './driver.ts';
 import { FLAT_GROUND } from './ground.ts';
 import { type AuthoredMove, type MoveIntent, Mover } from './mover.ts';
 import { sidestep } from './obstacles.ts';
@@ -52,12 +51,17 @@ const SEVERED = 'severed:';
 /** 动作发这个信号时两头互换。 */
 const REVERSE = 'reverse';
 
-/** 谁来控制它：都不写就是平常的行为。 */
-export interface DriverOptions {
-  readonly showcase?: ShowcaseOptions;
-  readonly ambush?: AmbushOptions;
-  /** 还没被惊动时摆的站姿，换掉出场状态自己的那个。 */
-  readonly posture?: string;
+export interface CreatureOptions extends DriverOptions {
+  /** 沸雨烫它的伤害乘几；人少的局里跟着人的伤害一起放大。 */
+  readonly scaldFactor?: number;
+}
+
+/** 走一步要看的：外面的情况，和场上别的怪。 */
+export interface Company {
+  readonly world: Surroundings;
+  readonly slots: SlotBoard;
+  readonly peers: readonly Peer[];
+  readonly pacing: Pacing | undefined;
 }
 
 /** 一只怪：行为 → 动作 → 叠加 → 弹簧 → 骨骼 → 腿和链条，每个固定步走一遍。 */
@@ -99,6 +103,7 @@ export class Creature implements Actor {
   private readonly grips: readonly number[];
   /** 强度跟着通道走的特效。 */
   private readonly steady: readonly (readonly [emitter: string, channel: number])[];
+  private readonly scaldFactor: number;
   private driver: Driver;
   private state: StateConfig | undefined;
   private pending = new Set<string>();
@@ -106,16 +111,16 @@ export class Creature implements Actor {
   /** 正抓着谁、抓在哪根骨头上。 */
   private grabbed: { readonly target: string; readonly bone: number } | undefined;
   private settled = false;
+  private isResting = false;
   private ground = FLAT_GROUND;
 
   constructor(
     id: number,
     definition: CreatureDefinition,
     random: Random,
-    { showcase, ambush, posture }: DriverOptions = {},
+    { scaldFactor = 1, ...driving }: CreatureOptions = {},
   ) {
     const { config, rig, motions } = definition;
-    const behavior = posture ? posedAs(definition.behavior, posture) : definition.behavior;
     this.id = id;
     this.definition = definition;
     this.radius = config.radius;
@@ -150,11 +155,8 @@ export class Creature implements Actor {
     this.steady = Object.entries(config.emitters).flatMap(([name, { channel }]) =>
       channel === undefined ? [] : [[name, rig.channels.indexOf(channel)] as const],
     );
-    if (showcase) this.driver = new Showcase(behavior, this, showcase, random.fork());
-    else {
-      const brain = new Brain(behavior, this, random.fork());
-      this.driver = ambush ? new Ambush(behavior, brain, this, ambush) : brain;
-    }
+    this.scaldFactor = scaldFactor;
+    this.driver = createDriver(definition.behavior, this, random, driving);
     this.meters = new Meters(config.meters, rig.channels, random.fork());
   }
 
@@ -171,11 +173,12 @@ export class Creature implements Actor {
     return this.state?.tags ?? [];
   }
 
-  step(world: Surroundings, slots: SlotBoard, peers: readonly Peer[], dt: number): StepReport {
-    this.previousPose.copyFrom(this.pose);
+  step({ world, slots, peers, pacing }: Company, dt: number): StepReport {
+    if (!this.isResting) this.previousPose.copyFrom(this.pose);
+    this.isResting = false;
     this.ground = world.ground;
     this.sufferRain(world, dt);
-    const senses = { world, slots, peers, signals: this.pending, damage: this.pendingDamage };
+    const senses = { world, slots, peers, pacing, signals: this.pending, damage: this.pendingDamage };
     this.pending = new Set();
     this.pendingDamage = 0;
     const { playCount } = this.player;
@@ -205,6 +208,12 @@ export class Creature implements Actor {
     );
     this.updateGrab(strikes, signals);
     return { footfalls, strikes, signals };
+  }
+
+  /** 这一步不走，画面停在原处。 */
+  rest(): void {
+    if (!this.isResting) this.previousPose.copyFrom(this.pose);
+    this.isResting = true;
   }
 
   /** 挨一下。身体当场晃，状态反应由行为按信号决定。 */
@@ -282,7 +291,8 @@ export class Creature implements Actor {
   }
 
   private updateGrab(strikes: readonly Strike[], signals: readonly string[]): void {
-    for (const { target, kind, hold } of strikes) {
+    for (const { target, kind, hold, evaded } of strikes) {
+      if (evaded) continue;
       this.pending.add('landed').add(`landed:${kind}`);
       if (hold !== undefined) {
         const bone = this.pose.skeleton.indexOf(this.appendages.rename(hold));
@@ -296,7 +306,7 @@ export class Creature implements Actor {
   private sufferRain(world: Surroundings, dt: number): void {
     const wet = world.rain >= RAIN_THRESHOLD && !isSheltered(world.shelters, this.mover.position);
     this.soaked = wet ? this.soaked + world.rain * dt : Math.max(0, this.soaked - dt * DRYING);
-    const scald = this.state?.scald ?? 0;
+    const scald = (this.state?.scald ?? 0) * this.scaldFactor;
     if (scald === 0 || !wet) return;
     if (this.vitals.drain(scald * world.rain * dt)) this.pending.add('dead');
   }
@@ -394,20 +404,4 @@ export class Creature implements Actor {
       this.emitters.set(name, Math.max(strength, this.emitters.get(name) ?? 0));
     }
   }
-}
-
-/** 跳上去挂着的怪，链子放多长算到位，占全长的比例。 */
-const HOOKED = 0.9;
-
-/** 挂着的时候，脚底比吊点低多少米。 */
-function hangingDrop({ config: { suspension }, rig }: CreatureDefinition): number {
-  if (!suspension) return 0;
-  const [first] = boneNames(rig.tentacles.get(suspension.tentacle)!);
-  const socket = rig.skeleton.bindPosition[rig.skeleton.indexOf(first)][1];
-  return socket + rig.max[rig.channels.indexOf(suspension.length)] * HOOKED;
-}
-
-function posedAs(behavior: BehaviorConfig, posture: string): BehaviorConfig {
-  const { initial, states } = behavior;
-  return { ...behavior, states: { ...states, [initial]: { ...states[initial], posture } } };
 }

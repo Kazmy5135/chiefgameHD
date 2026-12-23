@@ -90,10 +90,11 @@ export class Wounds {
     }
   }
 
-  private takeStrike(foe: Foe, entity: Entity, { damage, kind, push, hold, position }: Strike): void {
+  private takeStrike(foe: Foe, entity: Entity, strike: Strike): void {
     const { run } = this;
+    const { damage, kind, push, hold, position, evaded } = strike;
     // 抓着甩出去的那一下躲不掉
-    if (this.isInvulnerable && this.heldBy !== foe) {
+    if (evaded || (this.isInvulnerable && this.heldBy !== foe)) {
       run.emit({ type: 'dodged', source: entity, position: [...run.body.position] });
       return;
     }
