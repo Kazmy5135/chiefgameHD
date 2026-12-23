@@ -19,6 +19,10 @@ export interface Actor {
   readonly radius: number;
   /** 身子中心离柱子和墙至少多远，米。 */
   readonly girth: number;
+  /** 刚从墙里、管子里钻出来，身子还有一截在里面。 */
+  readonly emerging: boolean;
+  /** 高低差过了这么多就跳或绕，米；不写自己爬。 */
+  readonly ledge: number | undefined;
 }
 
 /** 状态之间要记住的东西。 */

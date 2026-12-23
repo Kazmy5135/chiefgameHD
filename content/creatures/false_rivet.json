@@ -5,11 +5,11 @@
   "behavior": "creatures/false_rivet/behavior",
   "radius": 0.17,
   "girth": 0.3,
-  "ledge": 0.5,
+  "ledge": 0.25,
   "move": { "acceleration": 14, "braking": 18, "turnRate": 540, "turnAcceleration": 4000 },
   "gait": {
     "topSpeed": 3.5,
-    "period": [0.26, 0.17],
+    "period": [0.26, 0.14],
     "duty": [0.58, 0.5],
     "lift": [0.05, 0.08],
     "settle": 0.03,
