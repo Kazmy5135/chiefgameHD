@@ -14,12 +14,15 @@ import type { Page } from 'playwright-core';
 import sharp from 'sharp';
 import { withBrowserPage, type SiteServer } from './lib/page.ts';
 import { ROOT } from './lib/paths.ts';
+import { describeWhiteout, watchForWhiteout } from './play/whiteout.ts';
 
 /** 到标题最多等这么久，超过算打不开。 */
 const OPEN_TIMEOUT_MS = 60_000;
 /** 自动试玩至少玩这么久，到旧王跟前还要接着打一阵；这么久还没见到旧王，也算有毛病。 */
 const PLAY_SECONDS = 100;
 const KING_STAGE = 'king';
+/** 试玩时每隔几秒看一眼是不是整屏白。 */
+const WHITEOUT_CHECK_SECONDS = 5;
 /** 0–255。低于它说明画面全黑或糊成一片。 */
 const MIN_CONTRAST = 8;
 
@@ -86,7 +89,14 @@ async function tryOut(page: Page, url: string): Promise<string> {
   // 只在页面里按键，不碰人的鼠标键盘
   await openTitle(page, `${url}?pilot`);
   await page.click('button:has-text("推门进去")');
-  const { frames, worst, stages, state } = await page.evaluate(watchPace, PLAY_SECONDS);
+  const [{ frames, worst, stages, state }, whiteout] = await Promise.all([
+    page.evaluate(watchPace, PLAY_SECONDS),
+    watchForWhiteout(page, PLAY_SECONDS, WHITEOUT_CHECK_SECONDS),
+  ]);
+  if (whiteout) {
+    problems.push(whiteout.problem);
+    await writeFile(path.join(IMAGES, 'whiteout.png'), whiteout.image);
+  }
   if (!stages.includes(KING_STAGE)) problems.push(`没走到旧王跟前：${state}`);
   problems.push(...(await lookAt(page, 'play')));
   if (problems.length > 0) throw new Error(`新版有毛病，没有换：\n${problems.join('\n')}`);
@@ -118,6 +128,8 @@ async function lookAt(page: Page, name: string): Promise<string[]> {
   await writeFile(path.join(IMAGES, `${name}.png`), image);
   const { channels } = await sharp(image).removeAlpha().stats();
   if (Math.max(...channels.map(({ stdev }) => stdev)) < MIN_CONTRAST) problems.push(`${name} 几乎全黑`);
+  const whiteout = await describeWhiteout(image);
+  if (whiteout) problems.push(`${name} ${whiteout}`);
   return problems;
 }
 
