@@ -4,6 +4,7 @@ import type { AppearanceKind } from '../effects/schema.ts';
 import { BLOCK_SIZE, BlockAllocator } from './blockAllocator.ts';
 import { EmissionClock, peakPopulation } from './emissionClock.ts';
 import { blockLayout, emitterLayout } from './emitterRecord.ts';
+import { Replay } from './components.ts';
 import { positionOf } from './position.ts';
 import type { SimulationStep } from './simulationPlan.ts';
 
@@ -79,7 +80,8 @@ export class EmitterPool {
         const instance = known ?? this.create(key, entity, emitter, layer);
         // 刚出现的实体还没有上一帧
         const origin = positionOf(known ? matrix.previous : matrix.current);
-        if (instance) update(instance, emitter, matrix.current, origin, dt);
+        const { every = Infinity } = world.get(entity, Replay) ?? {};
+        if (instance) update(instance, { ...emitter, every }, matrix.current, origin, dt);
       });
     }
     this.retire(seen, dt);
@@ -168,7 +170,7 @@ export class EmitterPool {
 
 function update(
   instance: Instance,
-  { rate, active }: { rate: number; active: boolean },
+  { rate, active, every }: { rate: number; active: boolean; every: number },
   matrix: ArrayLike<number>,
   origin: readonly number[],
   dt: number,
@@ -177,7 +179,7 @@ function update(
   instance.velocity = positionOf(matrix).map((end, i) => (dt > 0 ? (end - origin[i]) / dt : 0));
   instance.matrix = matrix;
   instance.rate = rate;
-  if (active && !instance.isActive) instance.clock.restart();
+  if (active && (!instance.isActive || instance.clock.time >= every)) instance.clock.restart();
   instance.isActive = active;
 }
 

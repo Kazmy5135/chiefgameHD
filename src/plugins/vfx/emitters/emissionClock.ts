@@ -30,6 +30,11 @@ export class EmissionClock {
     this.remainder = 0;
   }
 
+  /** 从头播到现在多少秒。 */
+  get time(): number {
+    return this.elapsed;
+  }
+
   step(dt: number, rate: number, weather: WeatherState): Spawn {
     const { emission } = this;
     const start = this.elapsed;
@@ -62,7 +67,10 @@ export function peakPopulation(emission: Emission, scale: number): number {
 }
 
 function weatherFactor({ weather }: Emission, state: WeatherState): number {
-  return weather ? 1 + weather.influence * (state[weather.channel] - 1) : 1;
+  if (!weather) return 1;
+  const { channel, influence, threshold } = weather;
+  const level = Math.max(0, (state[channel] - threshold) / (1 - threshold));
+  return 1 + influence * (level - 1);
 }
 
 /** 一维平滑噪声，0–1。 */

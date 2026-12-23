@@ -1,0 +1,149 @@
+{
+  "layers": [
+    {
+      "name": "fire",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.16
+        },
+        "rate": 120,
+        "duration": 0.9,
+        "life": [0.1, 0.26],
+        "speed": [2.5, 5],
+        "spread": 16,
+        "gust": {
+          "amount": 0.7,
+          "period": 0.12
+        },
+        "prewarm": false
+      },
+      "motion": {
+        "buoyancy": 3,
+        "drag": 2.5,
+        "turbulence": {
+          "strength": 1.5,
+          "scale": 0.4
+        }
+      },
+      "appearance": {
+        "kind": "flame",
+        "size": [0.2, 0.45],
+        "temperature": 1650,
+        "luminance": 70,
+        "aspect": 1.9,
+        "flicker": 0.9,
+        "sizeOverLife": [
+          [0, 0.4],
+          [0.4, 1],
+          [1, 0.7]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.15, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "smoke",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.18
+        },
+        "rate": 80,
+        "duration": 1.1,
+        "life": [1.2, 2.8],
+        "speed": [2, 5],
+        "spread": 20,
+        "gust": {
+          "amount": 0.7,
+          "period": 0.15
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/steam_jet",
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.8, 1.7],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": "#1b1715",
+        "density": 0.8,
+        "sizeOverLife": [
+          [0, 0.3],
+          [0.3, 0.8],
+          [1, 1.5]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.08, 0.9],
+          [0.4, 0.6],
+          [1, 0]
+        ],
+        "erosion": 0.6,
+        "anisotropy": 0.2
+      }
+    },
+    {
+      "name": "coals",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.15
+        },
+        "rate": 44,
+        "duration": 0.9,
+        "life": [3.4, 4.6],
+        "speed": [3, 6.5],
+        "spread": 17,
+        "prewarm": false
+      },
+      "motion": {
+        "gravity": 1,
+        "drag": 0.15,
+        "spin": [120, 500],
+        "collision": {
+          "mode": "bounce",
+          "restitution": 0.3,
+          "friction": 0.35
+        }
+      },
+      "appearance": {
+        "kind": "chunk",
+        "size": [0.04, 0.13],
+        "color": "#0c0a09",
+        "roughness": 0.8,
+        "temperature": 1350,
+        "luminance": 160,
+        "temperatureOverLife": [
+          [0, 1],
+          [0.3, 0.92],
+          [1, 0.6]
+        ],
+        "opacityOverLife": [
+          [0, 1],
+          [0.94, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "embers",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.15
+        },
+        "rate": 120,
+        "duration": 0.9,
+        "life": [0.5, 1.6],
+        "speed": [3, 8],
+        "spread": 24,
+        "prewarm": false
+      },
+      "motion": "effects/motions/ember",
+      "appearance": "effects/appearances/rust_spark"
+    }
+  ]
+}

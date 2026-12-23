@@ -3,8 +3,9 @@ import type { EmitterFrame } from '../emitters/emitterPool.ts';
 import type { SimulationStep } from '../emitters/simulationPlan.ts';
 import type { VfxQuality } from '../quality.ts';
 import type { FlipbookTextures } from '../textures/flipbookTextures.ts';
-import { HAZE_DRAW_OFFSET, MAIN_DRAW_OFFSET, type ParticleBuffers } from './particleBuffers.ts';
+import { DRAW_OFFSETS, type ParticleBuffers } from './particleBuffers.ts';
 import { addSortPasses } from './radixSort.ts';
+import { addSmokePasses } from './smokePasses.ts';
 import type { SteamGrid } from './steamGrid.ts';
 
 const SHADERS = 'plugins/vfx/shaders';
@@ -64,13 +65,14 @@ export interface DrawInputs {
   readonly flipbookTable: Float32Array;
   readonly quality: VfxQuality;
   readonly blockCount: number;
+  readonly lampScattering: number;
   /** 场上有没有热气；没有就不用复制画面。 */
   readonly hasHaze: boolean;
 }
 
-/** 剔除、受光、排序，然后画热气和其余粒子。 */
+/** 剔除、受光、排序，然后依次画热气、汽、其余粒子。 */
 export function addDrawPasses(graph: RenderGraph, frame: FrameContext, inputs: DrawInputs): void {
-  const { buffers, blockCount, quality, hasHaze } = inputs;
+  const { buffers, blockCount, quality, hasHaze, lampScattering } = inputs;
   if (blockCount === 0) return;
   const { layers, particles, particleLights, blocks, drawArguments } = buffers;
   const count = blockCount * BLOCK_SIZE;
@@ -81,12 +83,21 @@ export function addDrawPasses(graph: RenderGraph, frame: FrameContext, inputs: D
       path: `${SHADERS}/prepare_draw.wgsl`,
       defines: { SHADOW_SAMPLES: '1u', VOLUME_SAMPLES: `${quality.particleShadowSamples}u` },
     },
-    bindings: { layers, blocks, particles, particleLights, drawArguments, order },
+    bindings: {
+      layers,
+      blocks,
+      particles,
+      particleLights,
+      drawArguments,
+      order,
+      lighting: { lampScattering },
+    },
     dispatch: { groups: [blockCount, 1, 1] },
   });
   addSortPasses(graph, order, count);
 
   if (hasHaze) drawHaze(graph, frame, buffers, order);
+  const smokeMoments = addSmokePasses(graph, frame, inputs, order);
   const shader: ShaderRef = { path: `${SHADERS}/particles.wgsl`, defines: { SHADOW_SAMPLES: '4u' } };
   graph.raster({
     name: 'vfx.particles',
@@ -96,14 +107,12 @@ export function addDrawPasses(graph: RenderGraph, frame: FrameContext, inputs: D
       particles,
       particleLights,
       order,
-      flipbookLight: graph.external('vfx.flipbookLight', inputs.flipbookTextures.light),
-      flipbookMotion: graph.external('vfx.flipbookMotion', inputs.flipbookTextures.motion),
-      flipbooks: { books: inputs.flipbookTable },
+      smokeMoments,
     },
     color: [{ target: frame.targets.hdr }],
     draw: ({ encoder, setPipeline }) => {
       setPipeline({ shader, blend: PREMULTIPLIED });
-      encoder.drawIndirect(drawArguments, MAIN_DRAW_OFFSET);
+      encoder.drawIndirect(drawArguments, DRAW_OFFSETS.rest);
     },
   });
 }
@@ -123,7 +132,7 @@ function drawHaze(
     color: [{ target: frame.targets.hdr }],
     draw: ({ encoder, setPipeline }) => {
       setPipeline({ shader, blend: PREMULTIPLIED });
-      encoder.drawIndirect(drawArguments, HAZE_DRAW_OFFSET);
+      encoder.drawIndirect(drawArguments, DRAW_OFFSETS.haze);
     },
   });
 }

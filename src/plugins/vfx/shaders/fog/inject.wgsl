@@ -30,8 +30,9 @@ fn injectFog(@builtin(global_invocation_id) voxel: vec3u) {
 
   let medium = mediumAt(position);
   let voxelSize = depthFromFogSlice(uvw.z + 1.0 / size.z) - viewDepth;
-  let light = inscatteredLight(position, uvw.xy, viewDepth, voxelSize, random.x);
-  let fresh = vec4f(medium.scattering * light, medium.extinction);
+  let direct = directLight(position, uvw.xy, viewDepth, voxelSize, random.x);
+  let light = medium.scattering * direct + medium.ambientScattering * ambientLight(position);
+  let fresh = vec4f(light, medium.extinction);
   textureStore(output, voxel, blendHistory(fresh, center));
 }
 
@@ -48,17 +49,20 @@ fn worldAt(uvw: vec3f) -> vec3f {
   return worldFromDepth(uvw.xy, frame.near / viewDepth);
 }
 
-// 各向同性的散射把光均匀分到整个球面，所以除以 4π
-fn inscatteredLight(position: vec3f, uv: vec2f, viewDepth: f32, voxelSize: f32, noise: f32) -> vec3f {
-  let toCamera = normalize(frame.cameraPosition - position);
-  // 上下两个朝向取平均，正好剩下四面八方的平均亮度
+// 上下两个朝向取平均，正好剩下四面八方的平均亮度
+fn ambientLight(position: vec3f) -> vec3f {
   let up = vec3f(0.0, 1.0, 0.0);
-  var light = 0.5 * (sampleIrradiance(position, up) + sampleIrradiance(position, -up)) * atmosphere.skyScattering;
+  return 0.5 * (sampleIrradiance(position, up) + sampleIrradiance(position, -up)) * atmosphere.skyScattering;
+}
+
+// 主光和灯。各向同性的散射把光均匀分到整个球面，所以除以 4π
+fn directLight(position: vec3f, uv: vec2f, viewDepth: f32, voxelSize: f32, noise: f32) -> vec3f {
+  let toCamera = normalize(frame.cameraPosition - position);
 
   let sun = shadowedSun(position, noise);
   let sunShade = steamOpticalDepth(position, sun.direction, 0.0);
   let sunScatter = multipleScattering(sunShade, dot(-sun.direction, toCamera), atmosphere.anisotropy);
-  light += sun.irradiance * sunScatter * atmosphere.sunScattering * frame.exposure / (4.0 * PI);
+  var light = sun.irradiance * sunScatter * atmosphere.sunScattering * frame.exposure / (4.0 * PI);
 
   var cursor = beginLights(clusterIndex(uv, viewDepth));
   while (nextLight(&cursor)) {
