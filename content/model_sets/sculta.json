@@ -143,21 +143,6 @@
         "gltf": "models/stoker.glb"
       }
     ],
-    "creatures/roof_lamp/blockout": [
-      {
-        "gltf": "models/hanging_lamp.glb"
-      }
-    ],
-    "creatures/pipe_worm/blockout": [
-      {
-        "gltf": "models/passing_pipe.glb"
-      }
-    ],
-    "creatures/false_rivet/blockout": [
-      {
-        "gltf": "models/false_rivet.glb"
-      }
-    ],
     "creatures/eaves_sovereign/blockout": [
       {
         "gltf": "models/eaves_king.glb"
