@@ -121,6 +121,20 @@ describe('旧王单人战', () => {
     expect(struck).toEqual(['pound']);
   });
 
+  it('抓住人的那一下，人就在腕梢上，不会先飞到别处', () => {
+    const [stage, king] = perform('king_grab_l');
+    let farthest = 0;
+    let wasHeld = false;
+    stage.run(4, () => {
+      if (!king.held) return;
+      wasHeld = true;
+      const tip = king.pose.worldPosition[king.pose.skeleton.indexOf('arm_l1_tip')];
+      farthest = Math.max(farthest, vec3.distance(king.held.position as Vec3, tip));
+    });
+    expect(wasHeld).toBe(true);
+    expect(farthest).toBeLessThan(4);
+  });
+
   it('人残血时隔得久才出下一招，不喷墨也不震地', () => {
     const attacks = (isHurt: boolean): string[] => {
       const stage = new Stage({ scene: SCENES.arch, hunter: [0, 0, 5], still: true, weather: 0 });
