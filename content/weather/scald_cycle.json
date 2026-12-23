@@ -8,7 +8,7 @@
     "extinction": 0.05,
     "drift": [-9, 4],
     "churn": 5,
-    "brightness": { "skylight": 2.4, "gap": 1.65, "haze": 0.53, "bounce": 0.17, "lighting": 2.5 }
+    "brightness": { "skylight": 2.4, "gap": 1.65, "haze": 0.53, "bounce": 0.17, "lighting": 1.6 }
   },
   "base": {
     "rain": 0,
