@@ -33,7 +33,8 @@ export class Rehearsal {
           element('p', { textContent: text }),
         ]),
       );
-    host.append(this.root);
+    // 压力表的渐变按编号找，找到的是最前面那份；原件还藏着，找到它就画不出颜色
+    host.prepend(this.root);
   }
 
   /** 每帧一次；摆够了自己撤。第二帧才摆姿势，滑进来的过程也要画到。 */
