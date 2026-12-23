@@ -100,7 +100,8 @@ function run(command: string): Promise<Result> {
   const started = performance.now();
   return new Promise((resolve) => {
     // 由 pnpm 启动时 node_modules/.bin 已在 PATH 里
-    const child = spawn(command, { cwd: ROOT, shell: true });
+    const env = { ...process.env, CHIEFGAME_CHECK: '1' };
+    const child = spawn(command, { cwd: ROOT, shell: true, env });
     let output = '';
     child.stdout.on('data', (chunk: Buffer) => (output += chunk.toString()));
     child.stderr.on('data', (chunk: Buffer) => (output += chunk.toString()));

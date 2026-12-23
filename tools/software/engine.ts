@@ -41,11 +41,7 @@ export interface SoftwareEngine {
 /** 在 Node 里用软件适配器跑整个引擎，插件、场景、着色器都和网页里一样。 */
 export async function createSoftwareEngine(options: SoftwareOptions): Promise<SoftwareEngine> {
   const { tier, seed, models, width, height, isCompileOnly = false } = options;
-  if (!isCompileOnly) {
-    await RENDER_SLOTS.hold(Date.now());
-    // 检查、试玩和人在用的程序先占处理器
-    os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL);
-  }
+  if (!isCompileOnly) await takeTurn();
   const gpu = await createSoftwareGpu();
   const target = createTarget(gpu, width, height);
   serveAssets();
@@ -72,6 +68,13 @@ function createCanvas(target: GPUTexture): HTMLCanvasElement {
   const context = { configure: () => undefined, getCurrentTexture: () => target };
   const canvas = { width: target.width, height: target.height, getContext: () => context };
   return canvas as unknown as HTMLCanvasElement;
+}
+
+/** 检查里的小图排最前；别的渲染慢慢来，处理器先给检查、试玩和人在用的程序。 */
+async function takeTurn(): Promise<void> {
+  const isCheck = process.env.CHIEFGAME_CHECK === '1';
+  await RENDER_SLOTS.hold(isCheck ? 0 : Date.now());
+  if (!isCheck) os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL);
 }
 
 /** 引擎用 fetch 取模型和贴图，这里改成读 public/。 */
