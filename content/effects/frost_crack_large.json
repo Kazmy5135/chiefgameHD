@@ -1,0 +1,8 @@
+{
+  "variantOf": {
+    "effect": "effects/frost_crack",
+    "scale": 1.6,
+    "time": 1.1,
+    "amount": 1
+  }
+}
