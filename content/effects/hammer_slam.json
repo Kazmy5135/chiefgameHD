@@ -97,11 +97,11 @@
       "appearance": {
         "kind": "liquid",
         "size": [0.1, 0.3],
-        "color": [0.22, 0.26, 0.26],
+        "color": [0.15, 0.18, 0.185],
         "roughness": 0.07,
         "streak": 0.09,
-        "clarity": 0.6,
-        "tear": 0.8,
+        "clarity": 0.74,
+        "tear": 0.9,
         "opacityOverLife": [
           [0, 1],
           [0.85, 1],
@@ -134,10 +134,10 @@
       "appearance": {
         "kind": "liquid",
         "size": [0.1, 0.26],
-        "color": [0.22, 0.26, 0.26],
+        "color": [0.15, 0.18, 0.185],
         "roughness": 0.07,
         "streak": 0.1,
-        "clarity": 0.6,
+        "clarity": 0.74,
         "tear": 0.9,
         "opacityOverLife": [
           [0, 1],

@@ -5,13 +5,6 @@ import { Stage } from '../../tools/creatures/stage.ts';
 
 afterEach(() => vi.restoreAllMocks());
 
-it('骨头飞到场地外很远也算坏，不等它变成无穷大', () => {
-  const { pose } = new Stage({}).spawn('kettle_crab');
-  expect(pose.isSound).toBe(true);
-  pose.worldPosition[0][1] = 1e6;
-  expect(pose.isSound).toBe(false);
-});
-
 it.each([
   ['kettle_crab', undefined],
   ['rain_catcher', undefined],
@@ -38,4 +31,11 @@ it.each([
   stage.run(2);
   expect(creature.pose.isSound).toBe(true);
   expect(complain).not.toHaveBeenCalled();
+});
+
+it('骨头被扯出去老远，还没变成无穷大，也算坏', () => {
+  const { pose } = new Stage().spawn('kettle_crab');
+  expect(pose.isSound).toBe(true);
+  pose.worldPosition[3][1] = 1e5;
+  expect(pose.isSound).toBe(false);
 });
