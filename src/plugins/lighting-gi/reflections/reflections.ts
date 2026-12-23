@@ -27,7 +27,6 @@ export class Reflections {
       name: 'gi.reflectResolve',
       shader: { path: `${SHADERS}/resolve.wgsl`, defines: { DIVISOR: this.quality.divisor } },
       bindings: {
-        params: { maxRoughness: this.quality.maxRoughness },
         rayColor: rays.color,
         rayDirection: rays.direction,
         output: resolved,

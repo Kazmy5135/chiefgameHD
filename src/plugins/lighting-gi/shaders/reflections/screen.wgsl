@@ -1,11 +1,12 @@
 // check: DIVISOR=2 SCREEN_STEPS=64 USE_PREVIOUS_FRAME=true
 // check: DIVISOR=1 SCREEN_STEPS=128 USE_PREVIOUS_FRAME=false
-// 反射第一步：每格抽一条光线，先在屏幕空间里追；没追到的排队交给 BVH。
+// 反射第一步：每格抽一条光线，先在屏幕空间里追；没追到的排队交给 BVH。太粗糙的不追，直接由探针回答。
 // 需要 define DIVISOR、SCREEN_STEPS、USE_PREVIOUS_FRAME。
 #include "engine/shaders/gbuffer.wgsl"
 #include "engine/shaders/color.wgsl"
 #include "plugins/lighting-gi/shaders/common/random.wgsl"
 #include "plugins/lighting-gi/shaders/common/tile.wgsl"
+#include "plugins/lighting-gi/shaders/probes/sample.wgsl"
 #include "plugins/lighting-gi/shaders/reflections/lobe.wgsl"
 #include "plugins/lighting-gi/shaders/reflections/previous_frame.wgsl"
 #include "plugins/lighting-gi/shaders/reflections/ray_queue.wgsl"
@@ -19,10 +20,13 @@ struct Params {
 
 @group(1) @binding(0) var<uniform> params: Params;
 @group(1) @binding(1) var<storage, read_write> queue: RayQueue;
-// rgb 已预曝光；a 是命中距离，米
+// rgb 已预曝光；a 是命中距离，米；探针回答的没有距离，记 0
 @group(1) @binding(2) var rayColor: texture_storage_2d<rgba16float, write>;
 // 方向和抽到它的概率密度；密度 0 表示这格没有光线
 @group(1) @binding(3) var rayDirection: texture_storage_2d<rgba16float, write>;
+
+// 从追光线过渡到用探针的粗糙度范围
+const ROUGHNESS_FADE = 0.15;
 
 @compute @workgroup_size(8, 8)
 fn main(@builtin(global_invocation_id) id: vec3u) {
@@ -37,15 +41,20 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   }
   let point = loadShadingPoint(pixel);
   let roughness = reflectionRoughness(point);
-  if (roughness > params.maxRoughness) {
-    return;
-  }
   let alpha = max(roughness * roughness, NARROWEST_ALPHA);
   var random = pixelSequence(id.xy, frame.frameIndex, 2u);
   random.x *= 1.0 - params.lobeTrim;
   let ray = sampleReflection(point.view, point.normal, alpha, random);
   // 16 位浮点最大 65504，镜面的密度会超出
   textureStore(rayDirection, id.xy, vec4f(ray.direction, clamp(ray.density, 1e-3, 6e4)));
+
+  // 过渡带里按比例抽签，平均下来就是两者的混合，每格仍只付一份钱
+  let tracedShare = remap(roughness, params.maxRoughness, params.maxRoughness - ROUGHNESS_FADE);
+  if (random3(vec3u(id.xy, frame.frameIndex)).z >= tracedShare) {
+    let cached = sampleProbesToward(point.position, point.normal, ray.direction) * frame.exposure;
+    textureStore(rayColor, id.xy, vec4f(cached, 0.0));
+    return;
+  }
 
 #if USE_PREVIOUS_FRAME
   let origin = point.position + point.normal * 0.002 * point.viewDepth;
