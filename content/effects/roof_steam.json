@@ -23,10 +23,10 @@
       "motion": "effects/motions/steam_rise",
       "appearance": {
         "kind": "smoke",
-        "size": [2, 4.5],
+        "size": [1.6, 3.4],
         "flipbook": "effects/flipbooks/steam_puff",
         "color": [0.97, 0.98, 1.0],
-        "density": 0.072,
+        "density": 0.045,
         "sizeOverLife": [
           [0, 0.45],
           [0.4, 0.9],
@@ -39,7 +39,8 @@
           [1, 0]
         ],
         "erosion": 0.35,
-        "anisotropy": 0.6
+        "anisotropy": 0.6,
+        "streak": 1.0
       }
     }
   ]
