@@ -249,12 +249,6 @@ def downed(rng: Rng, i: int) -> np.ndarray:
     return mix((fall, -5), (fall, 0, 0.55), (hammer, -5, 0.38), (hammer, -14, 0.6), (clinks(rng, 0.7, 30), -13, 0.45), (breath, -12, 0.8))
 
 
-@shot("hunter", "land", 3)
-def land(rng: Rng, i: int) -> np.ndarray:
-    plank = body(rng, plate(rng, 92, 14, 3, 2000), 0.16, 0.24, -6)
-    return mix((through(tap(rng, 5), plank), 0), (thump(50, 110, 0.18), -1), (clinks(rng, 0.25, 34), -14))
-
-
 # ---- 割肉、扛货 ----
 
 
@@ -355,7 +349,9 @@ def hit_stone(rng: Rng, i: int) -> np.ndarray:
 @shot("hunter", "hit_mud", 5)
 def hit_mud(rng: Rng, i: int) -> np.ndarray:
     """砸进泥水里：闷，溅一片。"""
-    return mix((thump(44, 150, 0.3), 0), (splash(rng, 0.7, 0.55), 0), (squelch(rng, 0.35, 100, 1100), -5, 0.03))
+    drop = thump(rng.uniform(38, 52), rng.uniform(120, 190), 0.3)
+    mud = squelch(rng, 0.35, rng.uniform(80, 130), rng.uniform(800, 1700))
+    return mix((drop, 0), (splash(rng, 0.7, rng.uniform(0.4, 0.75)), rng.uniform(-4, 1)), (mud, rng.uniform(-6, 0), 0.03))
 
 
 @shot("hunter", "weak_spot", 4)

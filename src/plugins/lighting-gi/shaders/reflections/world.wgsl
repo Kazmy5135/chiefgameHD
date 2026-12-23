@@ -3,27 +3,20 @@
 // 反射第二步：屏幕里追不到的光线改追 BVH，画面外的东西也能反射到。
 // 需要 define DIVISOR、BOUNCES、USE_PREVIOUS_FRAME。
 #include "engine/shaders/gbuffer.wgsl"
+#include "plugins/lighting-gi/shaders/common/read_ray_queue.wgsl"
 #include "plugins/lighting-gi/shaders/common/tile.wgsl"
 #include "plugins/lighting-gi/shaders/reflections/previous_frame.wgsl"
 #include "plugins/lighting-gi/shaders/trace/path.wgsl"
 
-struct FilledQueue {
-  dispatch: vec3u,
-  count: u32,
-  tiles: array<u32>,
-}
+@group(1) @binding(0) var rayDirection: texture_2d<f32>;
+@group(1) @binding(1) var rayColor: texture_storage_2d<rgba16float, write>;
 
-@group(1) @binding(0) var<storage, read> queue: FilledQueue;
-@group(1) @binding(1) var rayDirection: texture_2d<f32>;
-@group(1) @binding(2) var rayColor: texture_storage_2d<rgba16float, write>;
-
-@compute @workgroup_size(64)
+@compute @workgroup_size(QUEUE_GROUP_SIZE)
 fn main(@builtin(global_invocation_id) id: vec3u) {
   if (id.x >= queue.count) {
     return;
   }
-  let packed = queue.tiles[id.x];
-  let tile = vec2u(packed & 0xffffu, packed >> 16u);
+  let tile = unpackTile(queue.tiles[id.x]);
   let pixel = tileSample(tile);
   let point = loadShadingPoint(pixel);
   let direction = textureLoad(rayDirection, tile, 0).xyz;

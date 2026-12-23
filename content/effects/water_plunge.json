@@ -1,0 +1,7 @@
+{
+  "variantOf": {
+    "effect": "effects/body_splash",
+    "scale": 0.24,
+    "amount": 0.45
+  }
+}

@@ -195,6 +195,7 @@ export class Renderer {
       economy: this.thrift.economy,
       time: input.time,
       dt: input.dt,
+      exposure: state.exposure,
       frameIndex: this.frameIndex,
       accumulation: input.accumulation,
       // lighting 之前 hdr 是上一帧的内容

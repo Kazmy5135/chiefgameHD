@@ -156,11 +156,14 @@ def king_drone(rng: Rng) -> np.ndarray:
                 f = round(root * detune * k * seconds) / seconds
                 swell = 0.6 + 0.4 * np.sin(2 * np.pi * rng.integers(1, 5) * np.arange(n) / n + rng.uniform(0, 6.28))
                 out[channel] += level / k**1.25 * swell * np.sin(2 * np.pi * f * np.arange(n) / SR + rng.uniform(0, 6.28))
+    # 弓到头换一下，正好落在绕回去的地方：压缩会让两头对不齐，声音小就听不见
+    turn = np.minimum(np.arange(n), n - np.arange(n)) / SR
+    bow = 1 - 0.92 * np.exp(-((turn / 0.5) ** 2))
     grit = band(noise(rng, seconds + 1, -2), 120, 900) * wander(rng, seconds + 1, 6, 0.3, 1)
     ramp = np.linspace(0, 1, SR)
     loop = grit[:n].copy()
     loop[:SR] = loop[:SR] * np.sqrt(ramp) + grit[n : n + SR] * np.sqrt(1 - ramp)
-    return out / np.max(np.abs(out)) + loop / np.max(np.abs(loop)) * 0.16
+    return (out / np.max(np.abs(out)) + loop / np.max(np.abs(loop)) * 0.16) * bow
 
 
 @looped_exact("music", "king_iron")

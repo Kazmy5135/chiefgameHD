@@ -1,3 +1,4 @@
+import { gameState } from '#game';
 import type { ContentLibrary, FrameContext, Random, RenderFeature, RenderGraph, World } from '#engine';
 import { PREMULTIPLIED } from './blend.ts';
 import type { WaterProfile } from './config/waterProfile.ts';
@@ -68,7 +69,10 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
       simulate: (graph, frame) => {
         const { body, rain } = scene;
         const water = body?.profile;
-        graph.shared.rainFront = rainFrontAt(frame.weather, frame.time, rain.wall);
+        graph.shared.rainFront = {
+          ...rainFrontAt(frame.weather, frame.time, rain.wall),
+          dryPatch: dryPatchIn(options.world),
+        };
         const levels = wetState.at(rain, frame.weather, frame.time);
         wetDetail.register(graph);
         drips.update(rain, levels.runoff);
@@ -100,6 +104,12 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
       },
     },
   };
+}
+
+/** 旧王瘫在地上时身下淋不到雨的圆：x、z、半径。 */
+function dryPatchIn(world: World): readonly number[] {
+  const patch = gameState(world)?.boss?.dryPatch;
+  return patch ? [patch.center[0], patch.center[2], patch.radius] : [0, 0, 0];
 }
 
 function surfaceUniforms(

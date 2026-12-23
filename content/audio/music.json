@@ -1,1 +1,16 @@
-{}
+{
+  "tavern": {
+    "sound": "tavern",
+    "gain": -9
+  },
+  "king": {
+    "sounds": ["king_pulse_low", "king_drone", "king_iron"],
+    "levels": {
+      "legs": [-15, -20, -60],
+      "drag": [-13, -17, -20],
+      "hard": [-14, -17, -60],
+      "soft": [-12, -15, -17],
+      "dying": [-60, -18, -60]
+    }
+  }
+}

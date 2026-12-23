@@ -30,13 +30,21 @@
 
 | 用在哪 | 名字 |
 | :-- | :-- |
-| 一直在的白汽 | `steam_vent` 阀门 · `steam_seam` 缝里 · `chimney_steam` 烟囱 · `roof_steam` 雨打热铜顶 · `water_steam` 水面 · `ground_steam` 木板地 · `steam_bank` 远处成片的亮汽 |
+| 一直在的白汽 | `steam_vent` 阀门 · `steam_seam` 缝里 · `chimney_steam` 烟囱，雨里压短 · `dome_steam` 穹顶汽口，雨越大越多 · `roof_steam` 雨打热铜顶 · `water_steam` 水面 · `ground_steam` 木板地 · `steam_bank` 远处成片的亮汽 |
 | 一直在的别的 | `lamp_flame` 灯火 · `scald_heat` 热气 · `dust_motes` 光柱里的浮尘 |
 | 触发一次 | `rust_sparks` `rust_sparks_small` 铁锈火花 · `pressure_burst` 泄压爆开 · `steam_attack` 喷汽攻击 · `coal_spit` 喷煤 · `ink_burst` 喷墨 · `severed_limb` 断肢 · `scald_person` 人被烫 · `first_drops` 头几滴雨 · `bubble_pop` 水泡破 · `creature_deflate` 泄气（小怪）· `creature_deflate_large` 泄气（大怪） |
 | 怪物，开着就一直喷 | `ink_jet` 旧王喷墨 · `coal_spit` 炉口的火 · `hot_ash` 漏热灰 · `embers` 火炭 · `valve_blast` 六阀齐喷 · `whistle_steam` 汽笛 · `steam_jet` `crab_vent` `steam_leak` 由大到小的漏汽 · `crab_shell_steam` 开壳 · `stoker_steam` `kettle_steam` `creature_scald` `nerve_steam` 身上冒的汽 · `death_gas` `death_gas_small` 死后跑的气 · `stoker_smoke` 黑烟 |
 | 怪物，水、血、灰 | `water_jet` `water_leak` `water_dump` `gutter_spill` 喷、漏、泼、淌的水 · `hot_drool` `rust_water` 口水、锈水 · `lamp_pour` `lamp_drip` `lamp_splash` 灯油 · `stump_bleed` 断口的血 · `roof_dust` `ceiling_dust` `rust_dust` `arch_shake` 抖下来的灰 |
 | 怪物，砸和裂 | `ground_hit` `ground_hit_large` `body_splash` 砸地、整个摔下来，跟着脚下的材质和干湿变 · `frost_crack` `frost_crack_large` 结霜、冷缩开裂，大的盖得住一整只桶 · `seam_glow` `lamp_glow` `stoker_glow` 缝里透的光 |
+| 玩法：打中 | `hit_iron` 火星和漆皮 · `hit_horn` 碎屑 · `hit_flesh` 血沫和水珠，各有大一号的 `_heavy` · `hit_wood` `hit_stone` 打在场景上 · `hammer_slam` 蓄力砸地的一圈 · `hammer_tap` 轻的 |
+| 玩法：钩链和肉 | `chain_shake` 链子绷直抖水，沿 +Y 长 1 米，按链长拉长 · `drag_scrape` 拖着走的刮痕和水花 · `limb_cut` 割断的断面 · `carried_drip` 扛着走一路滴 |
+| 玩法：人 | `soak_steam` 淋雨冒汽 · `step_splash` 脚步 · `wade_splash` 蹚水 · `roll_splash` 翻滚 · `plunge` 掉进水里 |
+| 旧王的神经冠 | `crown_soften` 淋软的那一下 · `crown_soft` 软着的时候一直开 |
 | 触发一次，实体放在水面高度 | `ink_slick` 墨在水里化开 · `blood_slick` 血 |
+
+## 玩法里的特效
+
+`gameplay/` 读 `#game` 的状态和事件，自己放特效，玩法不用管。打中的是铁壳、角质还是肉，由 `content/effects/reactions/materials.json` 按怪和部位查。新加一类反应：写一个 `Reaction`，列进 `gameplaySystem.ts`。
 
 ## 写新特效
 
@@ -98,6 +106,7 @@ pnpm measure --scene scald_eaves --shot 02_rain --only vfx.                     
 | `emitters/` | 组件、发射时钟、粒子槽分配、脚下是什么、模拟分几步 |
 | `particles/` | 显存缓冲、模拟和绘制的 pass、基数排序、汽浓度网格 |
 | `fog/` | 体素雾的 pass、雾团收集、雾跟着风漂 |
+| `gameplay/` | 照玩法的状态和事件放特效 |
 | `lens/` | 糊在镜头上的效果 |
 | `lights/` | 特效自带的灯、光灭掉的过程 |
 | `textures/` | 序列图加载、平铺噪声体 |
