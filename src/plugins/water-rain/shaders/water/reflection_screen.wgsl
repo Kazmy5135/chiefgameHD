@@ -55,7 +55,7 @@ fn traceReflection(position: vec3f, direction: vec3f, level: f32) -> Reflection 
 /** 屏幕外的东西：大半是天，照这里能见到多少天空打折，筒里和檐下就不会发白。 */
 fn unseenReflection(position: vec3f, direction: vec3f) -> vec3f {
   let sky = skyRadiance(direction) * frame.exposure;
-  let arriving = sampleIrradiance(position, direction);
+  let arriving = sampleIrradiance(openAirAbove(position), direction);
   let visible = luminance(arriving) / max(luminance(sky), 1e-6);
   return mix(arriving, sky, smoothstep(0.35, 0.8, visible));
 }

@@ -2,6 +2,7 @@
 // 直接拿法线去偏移贴图会糊成一片；这里真的算反射光线打到多远，倒影才会被波纹断开、竖着拉长。
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/indirect.wgsl"
+#include "plugins/water-rain/shaders/lib/open_air.wgsl"
 #include "plugins/water-rain/shaders/lib/water_level.wgsl"
 #include "plugins/water-rain/shaders/water/water_look.wgsl"
 
@@ -61,7 +62,5 @@ fn traceReflection(position: vec3f, direction: vec3f, level: f32) -> Reflection 
 
 /** 倒影图外面是什么：查那个方向的平均亮度。封闭的筒里是铜壁，露天是天，不能一律补天空。 */
 fn unseenReflection(position: vec3f, direction: vec3f) -> vec3f {
-  // 辐照度体一格一米多，贴着墙取会混进墙外的天光；往镜头这边和往上挪半格，那里一定是空的。
-  let toEye = normalize(frame.cameraPosition.xz - position.xz + vec2f(1e-4, 0.0));
-  return sampleIrradiance(position + vec3f(toEye.x, 1.0, toEye.y) * 0.8, direction);
+  return sampleIrradiance(openAirAbove(position), direction);
 }

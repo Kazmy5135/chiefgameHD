@@ -4,6 +4,7 @@
 #include "engine/shaders/indirect.wgsl"
 #include "engine/shaders/incident_light.wgsl"
 #include "plugins/water-rain/shaders/lib/caustics.wgsl"
+#include "plugins/water-rain/shaders/lib/open_air.wgsl"
 #include "plugins/water-rain/shaders/lib/water_level.wgsl"
 #include "plugins/water-rain/shaders/water/water_look.wgsl"
 
@@ -36,7 +37,7 @@ fn diffuseLightAt(position: vec3f, normal: vec3f, noise: f32) -> DiffuseLight {
       direct += arriving.irradiance * facing * lightShadowAt(source, position, noise);
     }
   }
-  return DiffuseLight(sampleIrradiance(position, normal), direct * frame.exposure / PI);
+  return DiffuseLight(sampleIrradiance(openAirAbove(position), normal), direct * frame.exposure / PI);
 }
 
 fn screenUv(position: vec3f) -> vec2f {
