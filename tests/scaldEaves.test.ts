@@ -1,33 +1,19 @@
 import { vec3 } from 'wgpu-matrix';
 import { describe, expect, it } from 'vitest';
-import { World } from '../src/engine/ecs/world.ts';
-import { Model, Name, Parent, SCENE_COMPONENTS, WorldMatrix } from '../src/engine/scene/components.ts';
-import { EntityFactory } from '../src/engine/scene/entityFactory.ts';
-import { camerasConfig, sceneConfig } from '../src/engine/scene/sceneConfig.ts';
+import type { World } from '../src/engine/ecs/world.ts';
+import { Model, Name, Parent, WorldMatrix } from '../src/engine/scene/components.ts';
+import { camerasConfig } from '../src/engine/scene/sceneConfig.ts';
 import { findGround, isSheltered, isSolid } from '../src/engine/scene/volumes.ts';
-import { transformSystem } from '../src/engine/scene/transformSystem.ts';
-import { Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
 import { ScenePerception } from '../src/plugins/creatures/bridge/scenePerception.ts';
 import { SlotBoard } from '../src/plugins/creatures/creature/slots.ts';
-import { Creature, SlotRail, Vault } from '../src/plugins/creatures/index.ts';
+import { Creature } from '../src/plugins/creatures/index.ts';
 import { PlayerStart } from '../src/plugins/world/components.ts';
 import { exposureOffsetAt } from '../src/plugins/world/exposure.ts';
 import { readContent } from '../tools/lib/content.ts';
-import { SCENERY_COMPONENTS } from '../tools/lib/sceneComponents.ts';
 import { LEVELS } from './calmLevels.ts';
+import { spawnScene } from './spawnScene.ts';
 
 const content = readContent();
-
-function spawnScene(name: string): World {
-  const world = new World();
-  const factory = new EntityFactory(world, content);
-  const added = [Creature, SlotRail, Vault, ...SCENERY_COMPONENTS];
-  for (const component of [...SCENE_COMPONENTS, ...added]) factory.registerComponent(component);
-  for (const entity of content.load(`scenes/${name}`, sceneConfig).entities) factory.spawn(entity);
-  const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSchema));
-  transformSystem.update({ world, weather, dt: 0, levels: LEVELS, time: 0, alpha: 1 });
-  return world;
-}
 
 /** 名字 → 顶层部件的世界坐标。 */
 function placements(world: World): Map<string, number[]> {
@@ -63,11 +49,11 @@ const STEP_HEIGHT = 0.65;
 const OMITTED = ['fords', 'placeholder_drum', 'placeholder_sovereign'];
 
 describe('沸雨檐城', () => {
-  const world = spawnScene('scald_eaves');
+  const world = spawnScene(content, 'scald_eaves');
 
   it('每个部件都和灰模摆在同一处，轮廓才对得上效果图', () => {
     const placed = placements(world);
-    for (const [name, matrix] of placements(spawnScene('scald_blockout'))) {
+    for (const [name, matrix] of placements(spawnScene(content, 'scald_blockout'))) {
       if (!OMITTED.includes(name)) expect(placed.get(name), name).toEqual(matrix);
     }
   });
@@ -90,7 +76,7 @@ describe('沸雨檐城', () => {
 
   it('要占位置的怪，摆的地方都有位置给它，没有的话场景打不开', () => {
     const board = new SlotBoard();
-    new ScenePerception(world).offerSlots(world, board);
+    new ScenePerception(world, LEVELS).offerSlots(world, board);
     for (const [entity, { slot }, name, { current }] of world.query(Creature, Name, WorldMatrix)) {
       if (slot === null) continue;
       // 旧王的位置在拱顶，离摆它的点有几米
@@ -140,6 +126,8 @@ describe('沸雨檐城', () => {
         [9.3, -28],
         [8.2, -40],
         [3.5, -47.5],
+        // 绕开第三座锅炉左边的立管
+        [1.6, -50],
         [0, -57],
         [0, -64],
       ],
@@ -150,7 +138,8 @@ describe('沸雨檐城', () => {
         [9.9, -21],
         [11.6, -20.5],
         [13, -25],
-        [15.6, -33.5],
+        // 再往里有根管子横在走道尽头
+        [15.1, -31.9],
       ],
     ],
     [

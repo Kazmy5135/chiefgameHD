@@ -116,6 +116,14 @@
     {
       "name": "east_post_3",
       "components": { "Transform": { "position": [40.9, 1.5, 16.3] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "scrap_pump",
+      "components": { "Transform": { "position": [30.3, 1.2, 26.3] }, "Solid": { "size": [1.9, 1.6, 0.9] } }
+    },
+    {
+      "name": "scrap_north",
+      "components": { "Transform": { "position": [24.3, 1.2, 6.5] }, "Solid": { "size": [1.7, 1.6, 1.1] } }
     }
   ]
 }

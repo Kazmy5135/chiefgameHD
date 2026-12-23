@@ -213,7 +213,51 @@
           "gltf": "models/blockout/steam_main.glb",
           "materials": { "copper": "materials/copper_aged", "iron": "materials/iron_cast" }
         }
-      }
+      },
+      "children": [
+        {
+          "name": "trestle_0",
+          "components": {
+            "Transform": { "position": [-2.8, 1.1, -26.3] },
+            "Solid": { "size": [0.4, 3.8, 0.4] }
+          }
+        },
+        {
+          "name": "trestle_1",
+          "components": {
+            "Transform": { "position": [-1, 1.1, -26.5] },
+            "Solid": { "size": [0.4, 3.8, 0.4] }
+          }
+        },
+        {
+          "name": "trestle_2",
+          "components": {
+            "Transform": { "position": [-0.5, 1.1, -34.3] },
+            "Solid": { "size": [0.4, 3.8, 0.4] }
+          }
+        },
+        {
+          "name": "trestle_3",
+          "components": {
+            "Transform": { "position": [1.3, 1.1, -34.8] },
+            "Solid": { "size": [0.4, 3.8, 0.4] }
+          }
+        },
+        {
+          "name": "trestle_4",
+          "components": {
+            "Transform": { "position": [1.5, 1.1, -42.5] },
+            "Solid": { "size": [0.4, 3.8, 0.4] }
+          }
+        },
+        {
+          "name": "trestle_5",
+          "components": {
+            "Transform": { "position": [3.3, 1.1, -42.8] },
+            "Solid": { "size": [0.4, 3.8, 0.4] }
+          }
+        }
+      ]
     },
     {
       "name": "sovereign",
@@ -347,8 +391,10 @@
         "Creature": {
           "ambush": {
             "path": [
-              [12, 0, -50],
-              [12, 0, -43]
+              [13, 0, -55.5],
+              [22, 0, -50],
+              [22, 0, -40],
+              [12.2, 0, -40.5]
             ]
           }
         },
@@ -374,7 +420,7 @@
       "name": "crab_husk_north",
       "prefab": "prefabs/creatures/kettle_crab",
       "components": {
-        "Creature": { "ambush": { "path": [[8, 0, -55]] } },
+        "Creature": { "ambush": { "path": [[7, 0, -56.3]] } },
         "Transform": { "position": [5, -0.8, -62] }
       }
     },

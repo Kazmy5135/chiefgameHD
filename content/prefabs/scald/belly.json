@@ -110,8 +110,8 @@
     {
       "name": "wall_left",
       "components": {
-        "Transform": { "position": [-4.1, 2.5, -0.75] },
-        "Solid": { "size": [0.3, 4.2, 12.5] }
+        "Transform": { "position": [-3.8, 2.5, -0.75] },
+        "Solid": { "size": [0.9, 4.2, 12.5] }
       }
     },
     {
@@ -126,6 +126,13 @@
       "components": {
         "Transform": { "position": [0, 2.5, -7.1] },
         "Solid": { "size": [8, 4.2, 0.3] }
+      }
+    },
+    {
+      "name": "pipe_bend",
+      "components": {
+        "Transform": { "position": [-2.15, 1.2, -5.6], "rotation": [0, 18, 0] },
+        "Solid": { "size": [0.5, 2.2, 2.6] }
       }
     },
     {

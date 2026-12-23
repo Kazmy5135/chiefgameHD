@@ -5,5 +5,11 @@
       "materials": { "wood2": "materials/wood_post", "iron": "materials/iron_cast" }
     }
   },
-  "children": [{ "prefab": "prefabs/lamp_red", "components": { "Transform": { "position": [0.9, 3.1, 0] } } }]
+  "children": [
+    { "prefab": "prefabs/lamp_red", "components": { "Transform": { "position": [0.9, 3.1, 0] } } },
+    {
+      "name": "post",
+      "components": { "Transform": { "position": [0, 1.5, 0] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    }
+  ]
 }
