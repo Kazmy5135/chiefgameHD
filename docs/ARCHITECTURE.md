@@ -1,0 +1,353 @@
+# 沸雨檐城 · 引擎架构
+
+浏览器里实时渲染的 3D 场景。TypeScript + WebGPU + 手写 WGSL，不用现成渲染引擎。
+目标：桌面 Chrome / Edge，RTX 3060 Ti，1920×1080，60 帧。
+
+想直接开工，先看[六个插口](#六个插口)，再看[开工步骤](#开工步骤)。
+
+---
+
+## 1. 总规则
+
+- **单位**：米、秒、千克。配置里的角度用度，代码里用弧度。
+- **坐标**：右手系，**+Y 向上**，水面 y = 0。角色和模型的正前方是 **+Z**（与 glTF 一致），相机看向自己的 **-Z**。
+- **旋转**：配置里写欧拉角 `[x, y, z]`，顺序 XYZ（与 three.js 默认一致）；运行时是四元数 xyzw。
+- **矩阵**：列主序，`clip = projection * view * world * position`。
+- **深度**：反向，`depth32float`，近平面 1，无穷远 0。没画到东西的地方是 0，也就是天空。
+- **UV 和屏幕坐标**：原点在左上。
+- **颜色**：线性 Rec.709 计算。配置里的 `#rrggbb` 是 sRGB，读入时转线性。底色贴图用 `-srgb` 格式，其余贴图是线性。
+- **光的单位**：主光勒克斯（lx），局部灯坎德拉（cd），自发光和天空尼特（nt），曝光 EV100。
+- **预曝光**：凡是写进 HDR 纹理的颜色都已经乘过 `frame.exposure`，数值落在 0 到几十之间，时域滤波才稳。自己写颜色的 shader 必须乘。
+- **确定性**：随机数用 `Random`，天气是时间的纯函数。同一个种子、机位、时刻，截出来的图一样。
+
+## 2. 分层和目录
+
+依赖只能往下指，ESLint 会拦。
+
+```
+src/app/        入口：组装引擎和插件、读网址参数、截图接口
+src/plugins/    六个插件，互不引用，只从 #engine 引入
+src/engine/     引擎，不认识任何插件
+  core/         时钟（固定步）、随机数
+  ecs/          实体、组件、系统
+  gpu/          设备、着色器预处理与反射、管线缓存、耗时统计
+  graph/        渲染图
+  render/       渲染流程：视角、GBuffer、阴影、光照、TAA、后处理、材质
+  shaders/      共用 WGSL
+  assets/       glTF 和贴图加载，模型的统一格式
+  animation/    动画采样、混合、蒙皮矩阵
+  weather/      天气时间轴
+  scene/        场景与预制体加载、变换层级、内置组件
+  debug/        调试面板、自由相机
+content/        全部 JSON 配置：场景、预制体、材质、天气、调色、机位、怪物
+public/assets/  二进制资产（Git LFS）
+tools/          命令行：截图、对比、检查、资产转换
+tests/          单元测试
+```
+
+**为什么这样分**：五六个会话同时改代码，冲突多半来自共用文件。每个插件只动自己的目录和自己那部分 `content/`，引擎的公共接口集中在 `src/engine/index.ts` 一处，改它要先说。
+
+## 3. 技术选择和理由
+
+| 选择 | 理由 | 没选什么 |
+| :-- | :-- | :-- |
+| 延迟着色 + 分簇灯光 | 灯多、材质多、屏幕空间效果多，都要 GBuffer | 前向：每个效果都要重算表面 |
+| 计算着色器做光照和后处理 | 不受图元限制，可一次写多张目标 | 全屏三角形只留给上屏和天空 |
+| TypeScript 6.0 | typescript-eslint 还不支持 7 | |
+| 数学 wgpu-matrix，glTF 解析 glTF-Transform，配置校验 zod | 都小而成熟；glTF-Transform 在工具侧也能用 | 自己写解析器没有收益 |
+| 浏览器自动化 playwright-core + 本机 Chrome | 无头模式也用真显卡，不弹窗、不抢鼠标 | |
+| three.js **只在 `tools/` 里**用来执行灰模脚本 | 灰模是 three.js 写的，执行它比手抄准确 | 运行时不含它 |
+
+### 光照路线
+
+场景的特点：阴天主光很弱，画面靠灯和间接光撑着；到处是几厘米厚的铁皮、屋檐；雨一来全场变湿，反射极多；天气每 90 秒变一轮，所以**光照不能烘死**。
+
+| 部分 | 做法 | 归谁 |
+| :-- | :-- | :-- |
+| 主光 | 4 级级联阴影，旋转圆盘采样，TAA 收噪点 | 引擎 |
+| 局部灯 | 点光、聚光、矩形面光；16×9×24 分簇，每簇 256 位掩码；重要的灯有阴影 | 引擎 |
+| 漫反射全局光照 | **探针网格 + 计算着色器里的软件光追（两级 BVH）**，每帧更新一部分，探针存带深度的可见性来挡漏光 | lighting-gi |
+| 近处细节 | 屏幕空间环境遮蔽（GTAO），补探针分辨率够不到的接触阴影 | lighting-gi |
+| 反射 | 屏幕空间追踪 → 没命中就用同一套 BVH 追 → 粗糙或太远用探针兜底；大水面可加平面反射 | lighting-gi、water-rain |
+| 体积光 | 视锥体素雾，读主光阴影和分簇灯光 | vfx |
+| 截图档 | 同一套代码，时间静止后累积 128 帧抖动求平均 | 引擎 |
+
+**为什么用 BVH，不用距离场**：距离场的体素一般在 10 到 20 厘米，本场景的屋檐、铁皮、木板只有 3 到 10 厘米，光会直接漏过去，而「檐下是暗的」正是画面的关键。BVH 用真三角形，不会漏。代价是追踪更慢，所以只追低模代理，每帧射线数有上限。
+
+**为什么不只用屏幕空间全局光照**：灯经常在画面外，屏幕空间拿不到，一转镜头亮度就跳。
+
+## 4. 一帧的流程
+
+```
+固定步（0–5 次，每次 1/60 秒）  行为、位移
+animation → procedural → late   动画、IK、变换层级、蒙皮矩阵、相机
+提取                             ECS → 实例数组、灯光数组
+渲染图                           按下表的阶段登记 pass → 剔除 → 分配纹理 → 录制 → 提交
+```
+
+每个阶段里引擎的 pass 先登记，插件的随后，按 `src/plugins/index.ts` 的顺序。
+
+### 阶段和预算（high 档，1080p，毫秒）
+
+| 阶段 | 内容 | 归谁 | 预算 |
+| :-- | :-- | :-- | --: |
+| simulate | 蒙皮 | 引擎 | 0.3 |
+| | 粒子、水波模拟 | vfx、water-rain | 0.4 |
+| shadows | 主光级联 | 引擎 | 1.2 |
+| | 局部灯阴影 | 引擎 | 0.8 |
+| | 挡雨深度图（场景不动就不重画） | water-rain | 0.1 |
+| geometry | GBuffer | 引擎 | 1.5 |
+| surface | 深度金字塔、分簇 | 引擎 | 0.3 |
+| | 涟漪、贴花 | water-rain | 0.3 |
+| indirect | 探针光追和更新 | lighting-gi | 2.0 |
+| | 环境遮蔽 | lighting-gi | 0.6 |
+| | 反射 | lighting-gi | 2.0 |
+| lighting | 直接光、合成、天空 | 引擎 | 1.3 |
+| water | 水面 | water-rain | 0.8 |
+| volumetrics | 体积雾 | vfx | 0.9 |
+| transparent | 粒子、雨丝、玻璃 | vfx、water-rain | 0.9 |
+| post | TAA、泛光、色调映射 | 引擎 | 1.1 |
+| **合计** | | | **14.5** |
+
+16.6 毫秒里留 2 毫秒余量。各人盯自己那几行，调试面板有逐 pass 耗时；超了先降自己的。
+
+## 5. 渲染图
+
+代码在 `src/engine/graph/`。每帧新建一张图，按顺序登记 pass。
+
+```ts
+stages: {
+  indirect: (graph, frame) => {
+    const ao = graph.texture('gtao', { format: 'r8unorm', size: 'half' });
+    graph.compute({
+      name: 'gi.gtao',
+      shader: { path: 'plugins/lighting-gi/shaders/gtao.wgsl' },
+      bindings: { output: ao, params: { radius: 0.8, steps: 4 } },
+      dispatch: { over: ao },
+    });
+    graph.shared.ambientOcclusion = ao;
+  },
+}
+```
+
+要点：
+
+- **绑定按变量名**。`bindings` 的键就是 WGSL 里 `@group(1)` 的变量名。普通对象会按结构体成员名打包成 uniform，写错名字当场报错。
+- **没写的名字到共享资源里找**。着色器里声明 `var gDepth: texture_depth_2d;` 就自动绑上深度。
+- **读写关系由着色器推出来**，不用手写。没人用的 pass 不会执行。
+- 三种 pass：`compute`、`fullscreen`、`raster`。边读边写同一张图时先 `graph.copy`。
+- 跨帧纹理用 `graph.history(名字, 描述)`，写 `current`、读 `previous`，`valid` 为假时 `previous` 没有内容。
+- pass 名写成「模块.步骤」，如 `water.surface`；同名会合并计时。
+
+### 绑定约定
+
+| 组 | 用途 | 谁来绑 |
+| --: | :-- | :-- |
+| 0 | `Frame` uniform 和公用采样器 | 渲染图 |
+| 1 | pass 的资源 | 渲染图，按名字 |
+| 2 | 材质参数和贴图 | 引擎的场景绘制 |
+| 3 | 实例数据 | 引擎的场景绘制 |
+
+组 1 里 0–99 号归各 pass 自己用；`engine/shaders/` 下的共用文件声明绑定时从 100 起，已占用的号见各文件开头。
+
+### 共享资源
+
+这些名字全引擎通用。**提供者**每帧写入 `graph.shared`；没有插件提供时，引擎给一个中性的默认值，所以任何插件缺席画面都不会坏。
+
+| 名字 | WGSL 类型 | 内容 | 提供者 |
+| :-- | :-- | :-- | :-- |
+| `gDepth` | `texture_depth_2d` | 反向深度 | 引擎 |
+| `gAlbedo` `gNormal` `gMaterial` `gMotion` `gEmissive` | `texture_2d<f32>` | 见下一节 | 引擎 |
+| `hzb` | `texture_2d<f32>` | 深度金字塔，每级取**最近**（最大值），r32float | 引擎 |
+| `previousHdr` | `texture_2d<f32>` | 上一帧的场景颜色（抗锯齿之后、泛光之前） | 引擎 |
+| `lights` | `array<Light>` 只读存储 | 局部灯 | 引擎 |
+| `clusters` | `array<vec4u>` 只读存储 | 每簇两个 vec4u，共 256 位灯光掩码 | 引擎 |
+| `sunShadowMap` `sunShadow` | `texture_depth_2d_array`、uniform | 主光级联 | 引擎 |
+| `localShadowMap` `localShadows` | `texture_depth_2d_array`、只读存储 | 局部灯阴影 | 引擎 |
+| `irradianceR` `irradianceG` `irradianceB` `irradianceVolume` | `texture_3d<f32>` ×3、uniform | 全场辐照度，L1 球谐；给雾、粒子、水面、半透明物用 | lighting-gi；默认由天空色算出 |
+| `ambientOcclusion` | `texture_2d<f32>` | 0 全挡，1 不挡 | lighting-gi；默认全 1 |
+| `diffuseIndirect` | `texture_2d<f32>` | 白色漫反射表面会发出的间接光，已预曝光，未乘底色 | lighting-gi；默认采样 irradiance 体 |
+| `specularIndirect` | `texture_2d<f32>` | 反射方向来的光，已按粗糙度滤好、已预曝光，未乘菲涅尔 | lighting-gi；默认是天空 |
+| `rainShelter` `rainShelterView` | `texture_depth_2d`、uniform | 从雨来的方向看下去的深度，判断某点有没有被屋檐挡住 | water-rain；默认全场露天 |
+| `fogVolume` | `texture_3d<f32>` | rgb 是到该距离为止散射进来的光，a 是透过率 | vfx；默认无雾 |
+
+读这些资源请用配好的函数，不要自己解码：`shadows.wgsl`、`lights.wgsl`、`indirect.wgsl`、`fog.wgsl`、`rain_shelter.wgsl`、`gbuffer.wgsl`。
+
+## 6. GBuffer
+
+每像素 24 字节，1080p 约 50 MB。
+
+| 纹理 | 格式 | r | g | b | a |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `gAlbedo` | rgba8unorm-srgb | 底色 | | | 材质自带的遮蔽 |
+| `gNormal` | rg16snorm | 世界法线，八面体编码 | | | |
+| `gMaterial` | rgba8unorm | 粗糙度（感知） | 金属度 | 着色模型的参数 | 着色模型编号 / 255 |
+| `gMotion` | rg16float | 本帧 UV 减上一帧 UV，不含抖动 | | | |
+| `gEmissive` | rg11b10ufloat | 自发光，已预曝光 | | | |
+| `gDepth` | depth32float | 反向深度 | | | |
+
+法线用 16 位而不是常见的 10 位：湿铜和水膜的反射很锐，10 位会看出一圈圈台阶。
+
+| 编号 | 着色模型 | 参数 b 的含义 |
+| --: | :-- | :-- |
+| 0 | standard | 水膜厚度：在原表面上再加一层光滑水膜，湿木板、湿铁靠它 |
+| 1 | subsurface | 透光强度：角质边沿、湿肉、皮肤 |
+| 2 | cloth | 绒毛强度：衣物 |
+
+## 7. 着色器
+
+- WGSL 放在使用它的模块旁边的 `shaders/`，共用的在 `src/engine/shaders/`。路径从 `src/` 算起。
+- 预处理只有 `#include "路径"`、`#if NAME`、`#if !NAME`、`#else`、`#endif`，以及 define 按整词替换。同一文件只展开一次。
+- 每个能单独编译的文件自己 include 用到的东西，不依赖别人先 include。
+- 开发时改 WGSL 立即生效；编译出错会在控制台指回源文件行号，画面保留旧的。
+- 相同的数学只写一处：噪声在 `noise.wgsl`，BRDF 在 `brdf.wgsl`，采样序列在 `sampling.wgsl`。要新函数先搜，没有再加到这里。
+
+共用文件：`frame` 每帧参数和坐标变换 · `math` · `noise` · `color` · `sampling` · `brdf` · `gbuffer` 编解码 · `surface` 表面结构 · `lights` · `shadows` · `shading` 给一个表面算全部直接光 · `indirect` · `fog` · `sky` · `rain_shelter` · `fullscreen`。
+
+## 8. 数据驱动
+
+`content/` 下全是 JSON，用 zod 校验，出错会说是哪个文件哪个字段。引用时不带扩展名。
+
+| 目录 | 内容 | 归谁 |
+| :-- | :-- | :-- |
+| `scenes/` | 场景：用哪套天气、调色、机位，摆哪些实体 | world |
+| `prefabs/` | 预制体：一组可复用的实体 | world；灯具、道具 |
+| `cameras/` | 每个场景的机位，含对应效果图的文件名 | world |
+| `materials/` | 材质：选一个材质模型，填参数和贴图 | materials |
+| `weather/` | 一轮天气的关键帧 | 引擎；数值跟着设定走 |
+| `looks/` | 调色：对比、饱和、冷暖、泛光、暗角 | 引擎 |
+| `creatures/` | 怪物：模型、动作、行为、参数 | creatures |
+| `effects/` | 粒子和蒸汽 | vfx |
+
+```jsonc
+// content/scenes/test_bench.json 节选
+{
+  "weather": "weather/scald_cycle",
+  "look": "looks/amber_and_ash",
+  "cameras": "cameras/test_bench",
+  "entities": [
+    {
+      "name": "copper_ball",
+      "components": {
+        "Transform": { "position": [0, 0.6, 0] },
+        "Model": { "generator": "sphere", "params": { "radius": 0.6 }, "materials": { "default": "materials/copper_aged" } }
+      }
+    },
+    { "name": "lamp", "prefab": "prefabs/oil_lamp", "components": { "Transform": { "position": [2, 2.6, 0] } } }
+  ]
+}
+```
+
+预制体里可以有 `children`；引用处写的组件会覆盖预制体里的同名字段。
+
+### 引擎自带的组件
+
+| 组件 | 作用 |
+| :-- | :-- |
+| `Transform` | 位置、旋转、缩放，相对父实体 |
+| `Model` | 画一个模型：`gltf` 或 `generator` 二选一，`materials` 按名字替换材质 |
+| `Animator` | 播放和混合模型自带的动画，姿态可被 procedural 阶段的系统改写 |
+| `Light` | `point`、`spot`、`rect`，强度坎德拉，可开阴影、可闪烁 |
+| `Shelter` | 能躲雨的盒子范围，给玩法判断用；画面上的遮雨由 water-rain 的深度图决定 |
+
+### 天气
+
+`Weather` 是唯一的时钟：雨强、湿润、蒸汽、雾、风、主光、天空、曝光都从它读，WGSL 里对应 `frame.rain` 等。雨的预警、开始、结束由关键帧决定，玩法系统读 `weather.state.rain`，不要自己计时。要加字段，改 `weather.ts` 和 `frame.wgsl` 各一处，并在提交里说明。
+
+## 9. 材质
+
+材质模型是一段 WGSL，写三样东西，引擎把它套进写 GBuffer、前向、阴影三种 pass：
+
+```wgsl
+#include "engine/shaders/surface.wgsl"
+
+struct MaterialParams { baseColor: vec3f, roughness: f32 }
+@group(2) @binding(0) var<uniform> material: MaterialParams;
+@group(2) @binding(1) var baseColorMap: texture_2d<f32>;
+
+fn evaluateSurface(input: SurfaceInput) -> Surface {
+  var surface = defaultSurface(input);
+  surface.albedo = material.baseColor * textureSample(baseColorMap, anisotropicRepeat, input.uv).rgb;
+  surface.roughness = material.roughness;
+  return surface;
+}
+```
+
+登记：`materialModels.register('painted_iron', { shader, params, textures })`。之后任何 JSON 都能用它：`{ "model": "painted_iron", "params": { "roughness": 0.6 } }`。
+
+每个材质配置都可以写 `average`（平均底色、自发光），光追命中时用它，不跑完整材质。
+
+表面算完后统一经过 `applyWeather` 钩子变湿，材质作者不用管雨。
+
+## 10. 六个插口
+
+每个插件目录里有 README，写着接口、示例和先做什么。`setup(context)` 里登记，之后引擎来调。
+
+| 插件 | 目录 | 通过什么接入 | 交出什么 |
+| :-- | :-- | :-- | :-- |
+| 全局光照与反射 | `src/plugins/lighting-gi/` | `addFeature`，阶段 `indirect` | `ambientOcclusion`、`diffuseIndirect`、`specularIndirect`、`irradiance*` |
+| 水面与雨 | `src/plugins/water-rain/` | `addFeature`，阶段 `simulate` `shadows` `surface` `water` `transparent`；钩子 `SURFACE_WEATHER` | `rainShelter`，改写 `frame.targets.hdr` |
+| 材质库 | `src/plugins/materials/`、`content/materials/` | `materialModels.register` | 材质模型、材质配置 |
+| 动画与怪物行为 | `src/plugins/creatures/`、`content/creatures/` | `registerComponent`、`systems.add`，阶段 `fixed` `procedural` | 改写 `Transform` 和 `Animator` |
+| 粒子与体积特效 | `src/plugins/vfx/`、`content/effects/` | `registerComponent`、`addFeature`，阶段 `simulate` `volumetrics` `transparent` | `fogVolume`，改写 `frame.targets.hdr` |
+| 场景搭建与资产 | `src/plugins/world/`、`content/scenes|prefabs|cameras/`、`tools/assets/` | `modelGenerators.register`、JSON | 场景、预制体、模型 |
+
+**交界处怎么定**
+
+- 雨丝、水花、檐口滴水归 water-rain；蒸汽、烟、火星、墨归 vfx。
+- 怪物身上的特效：creatures 只给挂了 `Emitter` 组件的骨骼实体发开关，长什么样由 vfx 的 `content/effects/` 定。
+- 湿润怎么改变表面归 water-rain，干的时候长什么样归 materials。
+- 怪物的模型和骨骼归 creatures，材质用 materials 的。
+- 引擎接口不够用：先在自己插件里绕过，同时告诉引擎的人要什么；不要直接改 `src/engine/`。确实是引擎的错，单独开分支修。
+
+## 11. 资产
+
+- 模型用 GLB，贴图优先 KTX2（BC7 / BC5），临时可用 PNG、WebP。放 `public/assets/<类别>/`，**一律走 Git LFS**（`.gitattributes` 已配）。
+- 单个文件不超过 20 MB，单张贴图不超过 2048。角色一套不超过 40 MB。
+- 能用参数生成的就写生成器，不存网格。
+- 只提交有权使用的资产，来源写进同目录的 `SOURCES.md`。
+- 效果图不进仓库，用环境变量 `CHIEFGAME_CONCEPT_DIR` 指过去。
+
+## 12. 检查和截图
+
+| 命令 | 做什么 |
+| :-- | :-- |
+| `pnpm dev` | 开发，改代码、配置、WGSL 即时生效 |
+| `pnpm check` | 类型、lint、单元测试、显卡检查，并行跑，一分钟左右 |
+| `pnpm check:gpu` | 用真显卡编译全部着色器变体，渲染测试场景，打印适配器名；是软件渲染就失败 |
+| `pnpm shot --scene test_bench --shot hero --weather 60 --quality capture` | 截图到 `output/` |
+| `pnpm compare --shot output/a.png --concept b.jpg` | 并排、叠加、差异图和数值 |
+
+这台机器大家共用，**同一时间只允许一个跑 WebGPU 的浏览器**。工具会自己排队（系统临时目录里的锁），不要绕过它自己起浏览器。
+
+## 13. 代码规范
+
+- 严格模式；导入写全 `.ts` 扩展名；不用 `enum`、参数属性（Node 要能直接跑工具脚本）。
+- 一个文件一件事，350 行以内；函数 80 行以内。超了说明该拆。
+- 名字用英文全称，注释和文档用中文。注释写为什么、写约定，不复述代码。
+- 不留死代码、不留注释掉的代码、不留「以后可能用」的参数。
+- 没有跨文件的魔法数字：能调的进 `content/` 或 `quality.ts`。
+- 错误要当场抛出并说清是谁、缺什么，不要悄悄用默认值。
+- 着色器和 TypeScript 一样审：不复制粘贴，共用的进 `engine/shaders/`。
+
+### Git
+
+- `main` 只放能跑的版本，合并前 `pnpm check` 必须全过。
+- 开发走分支 `feat/<插件>-<内容>`，修错 `fix/<内容>`。并行的会话各用一个 worktree，不要共用工作目录。
+- 提交信息用中文说清做了什么，前缀写模块：`water-rain: 水面折射`。
+- 不提交密钥、本机路径、个人信息、构建产物。
+
+## 开工步骤
+
+```bash
+git worktree add ../chiefgameHD-water -b feat/water-surface origin/main
+cd ../chiefgameHD-water
+pnpm install
+pnpm check
+pnpm dev
+```
+
+1. 读本文第 1、5、8、10 节，再读自己插件目录的 README。
+2. 只动自己的目录和自己那部分 `content/`。
+3. 用 `pnpm shot` 截图对着效果图看，用调试面板盯耗时。
+4. 合并前把自己当审查的人读一遍改动。

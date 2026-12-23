@@ -1,0 +1,67 @@
+import type { BoundPipeline, RasterPipelineDesc } from '../gpu/pipelineCache.ts';
+import type { ShaderRef } from '../gpu/preprocess.ts';
+import type { UniformValues } from '../gpu/structLayout.ts';
+import type { GraphBuffer, GraphTexture, GraphTextureView } from './resources.ts';
+
+/**
+ * 能绑到着色器变量上的东西。普通对象表示 uniform 结构体，按成员名打包：
+ *   bindings: { gDepth: depth, output: ao, params: { radius: 0.5 } }
+ */
+export type BindingValue =
+  GraphTexture | GraphTextureView | GraphBuffer | GPUBuffer | GPUBufferBinding | GPUSampler | UniformValues;
+
+/** 键是 WGSL 里 @group(1) 的变量名。没给出的名字到 `graph.shared` 里找。 */
+export type Bindings = Readonly<Record<string, BindingValue>>;
+
+interface PassBase {
+  /** 出现在调试面板里，用「模块.步骤」的写法，如 `gi.trace`。 */
+  readonly name: string;
+  /** 换一个视角的 frame 组（阴影、平面反射），默认是主相机。 */
+  readonly frameGroup?: GPUBindGroup;
+}
+
+export interface ComputePass extends PassBase {
+  readonly shader: ShaderRef;
+  readonly bindings?: Bindings;
+  /** over：按纹理大小和着色器的 workgroup_size 算组数；groups：直接给组数。 */
+  readonly dispatch: DispatchSize;
+}
+
+export type DispatchSize =
+  | { readonly over: GraphTexture | GraphTextureView }
+  | { readonly groups: readonly [number, number, number] }
+  | { readonly indirect: GPUBuffer | GraphBuffer; readonly offset?: number };
+
+export interface ColorTarget {
+  readonly target: GraphTexture | GraphTextureView;
+  /** 给出则先清成这个颜色，否则接着原内容画。 */
+  readonly clear?: GPUColor;
+}
+
+export interface DepthTarget {
+  readonly target: GraphTexture | GraphTextureView;
+  /** 反向深度清成 0。 */
+  readonly clear?: number;
+}
+
+export interface FullscreenPass extends PassBase {
+  readonly shader: ShaderRef;
+  readonly bindings?: Bindings;
+  readonly color: readonly ColorTarget[];
+  readonly blend?: GPUBlendState;
+}
+
+export interface RasterPass extends PassBase {
+  /** 它的 @group(1) 声明决定这个 pass 读哪些资源；pass 里用到的管线只能读其中的。 */
+  readonly shader: ShaderRef;
+  readonly bindings?: Bindings;
+  readonly color: readonly ColorTarget[];
+  readonly depth?: DepthTarget;
+  draw(context: RasterContext): void;
+}
+
+export interface RasterContext {
+  readonly encoder: GPURenderPassEncoder;
+  /** 设好管线、frame 组和 pass 组；材质组和 draw 组由调用者设。 */
+  setPipeline(desc: RasterPipelineDesc): BoundPipeline<GPURenderPipeline>;
+}

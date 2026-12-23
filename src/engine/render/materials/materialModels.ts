@@ -1,0 +1,35 @@
+import type { UniformValue } from '../../gpu/structLayout.ts';
+
+/**
+ * 材质模型：一段 WGSL，给出 `struct MaterialParams`、贴图声明和
+ * `fn evaluateSurface(input: SurfaceInput) -> Surface`，见 docs/ARCHITECTURE.md「材质」。
+ */
+export interface MaterialModel {
+  readonly shader: string;
+  /** MaterialParams 每个成员的默认值；材质配置只写要改的。 */
+  readonly params: Readonly<Record<string, UniformValue>>;
+  /** 每张贴图没指定时用什么。 */
+  readonly textures?: Readonly<Record<string, DefaultTexture>>;
+}
+
+/** 1×1 的内置贴图。 */
+export type DefaultTexture = 'white' | 'black' | 'flatNormal';
+
+export class MaterialModels {
+  private readonly models = new Map<string, MaterialModel>();
+
+  register(name: string, model: MaterialModel): void {
+    if (this.models.has(name)) throw new Error(`材质模型 ${name} 重复登记`);
+    this.models.set(name, model);
+  }
+
+  get(name: string): MaterialModel {
+    const model = this.models.get(name);
+    if (!model) throw new Error(`没有材质模型 ${name}，已有：${[...this.models.keys()].join('、')}`);
+    return model;
+  }
+
+  get names(): string[] {
+    return [...this.models.keys()];
+  }
+}

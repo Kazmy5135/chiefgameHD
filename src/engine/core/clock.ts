@@ -1,0 +1,22 @@
+export const FIXED_STEP = 1 / 60;
+/** 卡顿后最多补这么多步，避免越追越慢。 */
+const MAX_STEPS_PER_FRAME = 5;
+
+/** 固定时间步：玩法和物理按 1/60 秒推进，画面在两步之间插值。 */
+export class Clock {
+  /** 模拟时间，秒。 */
+  time = 0;
+  /** 画面处在上一步和这一步之间的位置，0–1。 */
+  alpha = 1;
+  private accumulator = 0;
+
+  /** 返回这一帧要走几步。 */
+  advance(elapsed: number): number {
+    this.accumulator = Math.min(this.accumulator + elapsed, FIXED_STEP * MAX_STEPS_PER_FRAME);
+    const steps = Math.floor(this.accumulator / FIXED_STEP + 1e-6);
+    this.accumulator = Math.max(0, this.accumulator - steps * FIXED_STEP);
+    this.time += steps * FIXED_STEP;
+    this.alpha = this.accumulator / FIXED_STEP;
+    return steps;
+  }
+}

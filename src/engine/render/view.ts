@@ -1,0 +1,55 @@
+import { mat4, vec3, vec4, type Mat4 } from 'wgpu-matrix';
+
+/** 相机的全部参数。投影用反向深度：近平面 1，无穷远 0。 */
+export interface CameraState {
+  readonly position: ArrayLike<number>;
+  /** 世界到观察空间；观察空间右手系，看向 -Z。 */
+  readonly view: Mat4;
+  readonly projection: Mat4;
+}
+
+/** 一个可以拿来画场景的视角。 */
+export interface View extends CameraState {
+  readonly viewProjection: Mat4;
+  readonly frustum: Frustum;
+  /** 装着这个视角 Frame uniform 的绑定组。 */
+  readonly frameGroup: GPUBindGroup;
+}
+
+/** 包围球 [x, y, z, 半径]。 */
+export type Sphere = ArrayLike<number>;
+
+/** 五个或六个朝内的平面 [nx, ny, nz, d]；无穷远投影没有远平面。 */
+export class Frustum {
+  private readonly planes: Float32Array[] = [];
+
+  constructor(viewProjection: Mat4) {
+    const m = mat4.transpose(viewProjection);
+    const row = (i: number): Float32Array => m.subarray(i * 4, i * 4 + 4) as Float32Array;
+    const [x, y, z, w] = [row(0), row(1), row(2), row(3)];
+    const candidates = [vec4.add(w, x), vec4.subtract(w, x), vec4.add(w, y), vec4.subtract(w, y), z];
+    candidates.push(vec4.subtract(w, z));
+    for (const plane of candidates) {
+      const length = vec3.length(plane);
+      if (length > 1e-6) this.planes.push(vec4.scale(plane, 1 / length) as Float32Array);
+    }
+  }
+
+  intersects(sphere: Sphere): boolean {
+    const [x, y, z, radius] = [sphere[0], sphere[1], sphere[2], sphere[3]];
+    return this.planes.every(([a, b, c, d]) => a * x + b * y + c * z + d >= -radius);
+  }
+}
+
+export function lookAt(position: ArrayLike<number>, target: ArrayLike<number>): Mat4 {
+  return mat4.lookAt([...asTriple(position)], [...asTriple(target)], [0, 1, 0]);
+}
+
+/** 无穷远的反向深度透视投影。fovY 单位是弧度。 */
+export function perspective(fovY: number, aspect: number, near: number): Mat4 {
+  return mat4.perspectiveReverseZ(fovY, aspect, near);
+}
+
+function asTriple(value: ArrayLike<number>): [number, number, number] {
+  return [value[0], value[1], value[2]];
+}
