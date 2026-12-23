@@ -1,5 +1,5 @@
 import { Field } from '../field.ts';
-import { packRelief, type PackedTexture } from '../packing.ts';
+import { packMasks, packRelief, type PackedTexture } from '../packing.ts';
 import { smoothstep, TileNoise } from '../tileNoise.ts';
 
 const SIZE = 1024;
@@ -67,4 +67,39 @@ export function wrinkledSkin(): PackedTexture {
       return (puffy + texture) * (1 - dome) + 0.62 * dome * (0.7 + 0.3 * blister.id) + slack;
     }),
   );
+}
+
+/**
+ * 血管，四个通道都是强度，大部分地方是 0。
+ * R 薄皮底下连成网的粗筋，约五格一张；G 网眼里的毛细血管；B 眼白上的血丝，顺着 V 从眼角爬向虹膜；
+ * A 是粗筋晕开的影子，埋得深的地方用。
+ */
+export function vessels(): PackedTexture {
+  // 筋比纤维粗得多，边长减半也够清楚
+  const size = SIZE / 2;
+  const noise = new TileNoise(53);
+  const web = (u: number, v: number, count: number, width: number, layer: number): number => {
+    const [warpU, warpV] = noise.warp(u, v, 0.35 / count, count);
+    const { nearest, second } = noise.cells(warpU, warpV, count, count, layer);
+    // 粗细不匀，有的段落沉下去看不见
+    const swell = noise.fractal(u, v, count, count, { octaves: 2 });
+    return (
+      smoothstep(width * (1 + swell), 0, second - nearest) *
+      smoothstep(-0.12, 0.3, swell + 0.35 * noise.fractal(v, u, 3, 3, { octaves: 2 }))
+    );
+  };
+  const thread = (u: number, v: number, count: number, width: number, layer: number): number => {
+    const wander = 0.8 * noise.fractal(u, v, 3, 5, { octaves: 5, gain: 0.66 });
+    const across = Math.abs(Math.sin(Math.PI * (count * u + wander + 0.37 * layer)));
+    const present = noise.fractal(u, v, count, 3, { octaves: 2 });
+    return smoothstep(width, 0, across) * smoothstep(-0.05, 0.3, present);
+  };
+  return packMasks([
+    Field.paint(size, (u, v) => web(u, v, 5, 0.065, 0)),
+    Field.paint(size, (u, v) => Math.max(0.75 * web(u, v, 11, 0.07, 1), 0.5 * web(u, v, 23, 0.09, 2))),
+    Field.paint(size, (u, v) =>
+      Math.max(thread(u, v, 5, 0.09, 0), 0.75 * thread(u, v, 11, 0.1, 1), 0.5 * thread(u, v, 19, 0.12, 2)),
+    ),
+    Field.paint(size, (u, v) => web(u, v, 5, 0.38, 0)),
+  ]);
 }

@@ -1,0 +1,2028 @@
+{
+  "pipe_idle": {
+    "duration": 25,
+    "loop": true,
+    "blend": 0.5,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "front_petal_*.open": 0,
+          "back_petal_*.open": 0,
+          "life": 0.12,
+          "front.wave": 0,
+          "back.wave": 0
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "front_3_leak",
+        "from": 1,
+        "to": 2.4,
+        "strength": 0.5
+      },
+      {
+        "emitter": "back_2_leak",
+        "from": 6,
+        "to": 7.4,
+        "strength": 0.5
+      },
+      {
+        "emitter": "middle_leak",
+        "from": 11,
+        "to": 12.4,
+        "strength": 0.5
+      },
+      {
+        "emitter": "front_5_leak",
+        "from": 16,
+        "to": 17.4,
+        "strength": 0.5
+      },
+      {
+        "emitter": "back_4_leak",
+        "from": 21,
+        "to": 22.4,
+        "strength": 0.5
+      }
+    ]
+  },
+  "pipe_run": {
+    "duration": 1.2,
+    "loop": true,
+    "blend": 0.25,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "front_petal_*.open": 10,
+          "back_petal_*.open": 3,
+          "front.wave": 2,
+          "back.wave": 2,
+          "front.bend_a": 6,
+          "front.bend_c": -4
+        }
+      },
+      {
+        "at": 0.6,
+        "pose": {
+          "front_petal_*.open": 16,
+          "front.bend_a": 10,
+          "front.bend_c": -10
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "back_3_leak",
+        "from": 0.2,
+        "to": 0.5,
+        "strength": 0.3
+      }
+    ]
+  },
+  "pipe_alert": {
+    "duration": 0.9,
+    "blend": 0.12,
+    "keys": [
+      {
+        "at": 0.08,
+        "pose": {
+          "front_petal_*.open": 0,
+          "root.steer": 0
+        }
+      },
+      {
+        "at": 0.3,
+        "pose": {
+          "front.bend_a": 92,
+          "front.bend_b": 14,
+          "front.bend_c": -64,
+          "front_petal_*.open": 8,
+          "front.side_b": 0,
+          "root.track": 0.2
+        }
+      },
+      {
+        "at": 0.42,
+        "pose": {
+          "front_petal_*.open": 55,
+          "front.side_b": 16
+        }
+      },
+      {
+        "at": 0.52,
+        "pose": {
+          "front_petal_*.open": 10
+        }
+      },
+      {
+        "at": 0.62,
+        "pose": {
+          "front_petal_*.open": 60,
+          "front.side_b": -16
+        }
+      },
+      {
+        "at": 0.72,
+        "pose": {
+          "front_petal_*.open": 20,
+          "front.bend_a": 92,
+          "front.bend_b": 14,
+          "front.bend_c": -80
+        }
+      },
+      {
+        "at": 0.9,
+        "pose": {
+          "front_petal_*.open": 12,
+          "front.side_b": 0,
+          "front.bend_a": 8,
+          "front.bend_b": 0,
+          "front.bend_c": -6,
+          "root.steer": 1,
+          "root.track": 1
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "front_5_leak",
+        "from": 0.35,
+        "to": 0.75,
+        "strength": 0.4
+      }
+    ]
+  },
+  "pipe_hit": {
+    "duration": 0.35,
+    "blend": 0.05,
+    "keys": [
+      {
+        "at": 0.07,
+        "ease": "snap",
+        "pose": {
+          "front.stretch": 0.88,
+          "back.stretch": 0.9,
+          "front.side_b": 34,
+          "back.side_b": 34,
+          "root.steer": 0.2,
+          "front_petal_*.open": 60
+        }
+      },
+      {
+        "at": 0.18,
+        "pose": {
+          "front.side_b": -14,
+          "back.side_b": -10,
+          "front.stretch": 1.04,
+          "back.stretch": 1.02
+        }
+      },
+      {
+        "at": 0.35,
+        "pose": {
+          "front.side_b": 0,
+          "back.side_b": 0,
+          "front.stretch": 1,
+          "back.stretch": 1,
+          "root.steer": 1,
+          "front_petal_*.open": 10
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "front_2_leak",
+        "from": 0,
+        "to": 0.3,
+        "strength": 1
+      },
+      {
+        "emitter": "back_1_leak",
+        "from": 0.05,
+        "to": 0.35,
+        "strength": 1
+      }
+    ]
+  },
+  "pipe_reverse": {
+    "duration": 0.34,
+    "blend": 0.06,
+    "variation": 0,
+    "keys": [
+      {
+        "at": 0.02,
+        "pose": {
+          "root.steer": 0,
+          "spine.slide": 0
+        }
+      },
+      {
+        "at": 0.1,
+        "ease": "out",
+        "pose": {
+          "front_petal_*.open": 0,
+          "back_petal_*.open": 62,
+          "front.bend_a": -4,
+          "back.bend_a": 34,
+          "back.bend_c": -20,
+          "spine.slide": -0.05
+        }
+      },
+      {
+        "at": 0.2,
+        "pose": {
+          "front_petal_*.open": 66,
+          "back_petal_*.open": 0,
+          "front.bend_a": 30,
+          "front.bend_c": -18,
+          "back.bend_a": 0,
+          "back.bend_c": 0,
+          "root.steer": 0.3
+        }
+      },
+      {
+        "at": 0.34,
+        "pose": {
+          "front_petal_*.open": 12,
+          "front.bend_a": 8,
+          "front.bend_c": -6,
+          "root.steer": 1,
+          "spine.slide": 0
+        }
+      }
+    ],
+    "signals": [
+      {
+        "at": 0.13,
+        "name": "reverse"
+      }
+    ]
+  },
+  "pipe_snap": {
+    "duration": 1.4,
+    "blend": 0.1,
+    "variation": 0.03,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.forward": 0,
+          "spine.slide": 0
+        }
+      },
+      {
+        "at": 0.1,
+        "pose": {
+          "spine.slide": -0.16,
+          "front.bend_a": 30,
+          "front.bend_c": -26,
+          "front_petal_*.open": 30,
+          "back_petal_*.open": 0
+        }
+      },
+      {
+        "at": 0.2,
+        "ease": "snap",
+        "pose": {
+          "spine.slide": 0.14,
+          "front.bend_a": 8,
+          "front.bend_c": 0,
+          "front_petal_*.open": 72,
+          "root.forward": 1.2
+        }
+      },
+      {
+        "at": 0.27,
+        "ease": "snap",
+        "pose": {
+          "front_petal_*.open": 0,
+          "root.forward": 0
+        }
+      },
+      {
+        "at": 0.3,
+        "pose": {
+          "back.bend_a": 10,
+          "back.bend_b": 0,
+          "back.bend_c": 0,
+          "spine.slide": 0.14,
+          "front.side_b": 0,
+          "front.side_a": 0
+        }
+      },
+      {
+        "at": 0.42,
+        "pose": {
+          "back.bend_a": 90,
+          "back.bend_b": 30,
+          "back_petal_*.open": 30,
+          "spine.slide": 0.35
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "back.bend_a": 150,
+          "back.bend_b": 62,
+          "back.bend_c": 30,
+          "spine.slide": 0.75,
+          "back_petal_*.open": 70,
+          "front.side_a": 44,
+          "front.side_b": 70,
+          "front.bend_a": -4,
+          "root.track": 0.3,
+          "root.forward": 0.5
+        }
+      },
+      {
+        "at": 0.62,
+        "ease": "in",
+        "pose": {
+          "back.bend_a": 172,
+          "back.bend_b": 16,
+          "back.bend_c": -34,
+          "spine.slide": 1.32,
+          "root.forward": 3.2,
+          "front.side_a": 60,
+          "front.side_b": 95,
+          "root.track": 0,
+          "back_petal_*.open": 75
+        }
+      },
+      {
+        "at": 0.68,
+        "ease": "snap",
+        "pose": {
+          "back_petal_*.open": 0,
+          "root.forward": 1
+        }
+      },
+      {
+        "at": 0.76,
+        "pose": {
+          "back.bend_a": 178,
+          "back.bend_b": 20,
+          "back.bend_c": -44,
+          "spine.slide": 1.3,
+          "root.forward": 0
+        }
+      },
+      {
+        "at": 0.86,
+        "pose": {
+          "back.bend_a": 150,
+          "back.bend_b": 50,
+          "back.bend_c": 0,
+          "back_petal_*.open": 6
+        }
+      },
+      {
+        "at": 1.08,
+        "pose": {
+          "back.bend_a": 64,
+          "back.bend_b": 30,
+          "spine.slide": 0.6,
+          "front.side_a": 20,
+          "front.side_b": 36
+        }
+      },
+      {
+        "at": 1.4,
+        "pose": {
+          "back.bend_a": 0,
+          "back.bend_b": 0,
+          "back.bend_c": 0,
+          "spine.slide": 0,
+          "front.side_a": 0,
+          "front.side_b": 0,
+          "front.bend_a": 6,
+          "front_petal_*.open": 10,
+          "root.steer": 1,
+          "root.track": 1
+        }
+      }
+    ],
+    "hits": [
+      {
+        "from": 0.5,
+        "to": 0.76,
+        "bone": "back_tip",
+        "radius": 0.3,
+        "damage": 14,
+        "push": 2,
+        "kind": "bite"
+      }
+    ],
+    "warnings": [
+      {
+        "from": 0.1,
+        "to": 0.6,
+        "bone": "front_tip",
+        "drop": true,
+        "offset": [0, 0, -0.1],
+        "end": [0, 0, 1.1],
+        "radius": 0.4
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "back_5_glow",
+        "from": 0.12,
+        "to": 0.72,
+        "strength": 1
+      },
+      {
+        "emitter": "back_4_glow",
+        "from": 0.2,
+        "to": 0.7,
+        "strength": 0.7
+      }
+    ],
+    "signals": [
+      {
+        "at": 0.68,
+        "name": "snap"
+      }
+    ]
+  },
+  "pipe_wrap": {
+    "duration": 1.5,
+    "blend": 0.12,
+    "variation": 0.02,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.forward": 0,
+          "front.wrap": 0,
+          "front.height": 0.32
+        }
+      },
+      {
+        "at": 0.2,
+        "pose": {
+          "spine.slide": -0.2,
+          "front.side_b": 26,
+          "back.side_b": -20,
+          "front_petal_*.open": 40
+        }
+      },
+      {
+        "at": 0.42,
+        "pose": {
+          "spine.slide": -0.3,
+          "front.side_b": -26,
+          "back.side_b": 20,
+          "front.bend_a": -4
+        }
+      },
+      {
+        "at": 0.56,
+        "pose": {
+          "spine.slide": -0.34,
+          "front.side_b": 0,
+          "back.side_b": 0,
+          "root.track": 1,
+          "root.forward": 0
+        }
+      },
+      {
+        "at": 0.62,
+        "ease": "snap",
+        "pose": {
+          "spine.slide": 0.1,
+          "root.forward": 5.6,
+          "root.track": 0
+        }
+      },
+      {
+        "at": 0.74,
+        "ease": "hold",
+        "pose": {
+          "front.wrap": 0
+        }
+      },
+      {
+        "at": 0.9,
+        "pose": {
+          "root.forward": 4.6,
+          "front.wrap": 0.6
+        }
+      },
+      {
+        "at": 1.0,
+        "pose": {
+          "root.forward": 0,
+          "front.wrap": 1,
+          "front.tense": 2
+        }
+      },
+      {
+        "at": 1.06,
+        "ease": "hold",
+        "pose": {
+          "front.wrap": 1
+        }
+      },
+      {
+        "at": 1.2,
+        "pose": {
+          "front.wrap": 0,
+          "front.tense": 1,
+          "spine.slide": 0,
+          "front_petal_*.open": 50
+        }
+      },
+      {
+        "at": 1.5,
+        "pose": {
+          "root.steer": 1,
+          "root.track": 1,
+          "front_petal_*.open": 10
+        }
+      }
+    ],
+    "hits": [
+      {
+        "from": 0.7,
+        "to": 1.02,
+        "bone": "front_0*",
+        "radius": 0.2,
+        "damage": 2,
+        "kind": "wrap",
+        "hold": true
+      }
+    ],
+    "warnings": [
+      {
+        "from": 0.1,
+        "to": 0.62,
+        "bone": "front_tip",
+        "drop": true,
+        "end": [0, 0, 1.6],
+        "radius": 0.35
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "front_1_glow",
+        "from": 0.15,
+        "to": 1.0,
+        "strength": 0.6
+      },
+      {
+        "emitter": "front_2_glow",
+        "from": 0.2,
+        "to": 1.0,
+        "strength": 0.6
+      },
+      {
+        "emitter": "front_3_glow",
+        "from": 0.25,
+        "to": 1.0,
+        "strength": 0.6
+      },
+      {
+        "emitter": "front_4_glow",
+        "from": 0.3,
+        "to": 1.0,
+        "strength": 0.6
+      },
+      {
+        "emitter": "front_5_glow",
+        "from": 0.35,
+        "to": 1.0,
+        "strength": 0.6
+      }
+    ]
+  },
+  "pipe_hold": {
+    "duration": 1,
+    "loop": true,
+    "blend": 0.08,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "front.wrap": 1,
+          "front.height": 0.32,
+          "front.tense": 2.4,
+          "root.steer": 0,
+          "root.track": 0,
+          "front_petal_*.open": 30,
+          "back_petal_*.open": 20
+        }
+      }
+    ]
+  },
+  "pipe_cinch": {
+    "duration": 0.6,
+    "blend": 0.05,
+    "variation": 0,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "front.wrap": 1,
+          "front.height": 0.32,
+          "front.tense": 2.4,
+          "root.steer": 0,
+          "root.track": 0,
+          "front.stretch": 1.04
+        }
+      },
+      {
+        "at": 0.14,
+        "ease": "snap",
+        "pose": {
+          "front.stretch": 0.96,
+          "back.side_b": 22,
+          "back_petal_*.open": 60
+        }
+      },
+      {
+        "at": 0.24,
+        "pose": {
+          "front.stretch": 1
+        }
+      },
+      {
+        "at": 0.34,
+        "ease": "snap",
+        "pose": {
+          "front.stretch": 0.92,
+          "back.side_b": -22,
+          "back.bend_a": 30,
+          "back.bend_c": -24
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "back.side_b": 0,
+          "back.bend_a": 12,
+          "back.bend_c": -10,
+          "front.stretch": 0.94,
+          "back_petal_*.open": 70
+        }
+      },
+      {
+        "at": 0.6,
+        "ease": "hold",
+        "pose": {
+          "front.wrap": 1,
+          "front.stretch": 0.94
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "front_1_glow",
+        "from": 0.05,
+        "to": 0.6,
+        "strength": 0.8
+      },
+      {
+        "emitter": "front_2_glow",
+        "from": 0.1,
+        "to": 0.6,
+        "strength": 0.8
+      },
+      {
+        "emitter": "front_3_glow",
+        "from": 0.15,
+        "to": 0.6,
+        "strength": 0.8
+      },
+      {
+        "emitter": "front_4_glow",
+        "from": 0.2,
+        "to": 0.6,
+        "strength": 0.8
+      },
+      {
+        "emitter": "front_5_glow",
+        "from": 0.25,
+        "to": 0.6,
+        "strength": 0.8
+      }
+    ],
+    "signals": [
+      {
+        "at": 0.57,
+        "name": "reverse"
+      }
+    ]
+  },
+  "pipe_drag": {
+    "duration": 0.9,
+    "loop": true,
+    "blend": 0.2,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "back.wrap": 1,
+          "back.tense": 2.4,
+          "back.stretch": 0.95,
+          "back.height": 0.32,
+          "front_petal_*.open": 40,
+          "root.steer": 0.45,
+          "front.bend_a": 14,
+          "front.bend_c": -12,
+          "spine.slide": 0,
+          "front.wave": 6
+        }
+      },
+      {
+        "at": 0.3,
+        "pose": {
+          "root.steer": 1.0,
+          "spine.slide": 0.1,
+          "back.stretch": 0.98,
+          "front_petal_*.open": 10
+        }
+      },
+      {
+        "at": 0.6,
+        "pose": {
+          "root.steer": 1.0,
+          "front.side_b": 12
+        }
+      },
+      {
+        "at": 0.75,
+        "pose": {
+          "root.steer": 0.5,
+          "spine.slide": -0.04,
+          "front.side_b": -6,
+          "back.stretch": 0.93
+        }
+      }
+    ]
+  },
+  "pipe_let_go": {
+    "duration": 0.6,
+    "blend": 0.1,
+    "keys": [
+      {
+        "at": 0.05,
+        "pose": {
+          "back.wrap": 0.6,
+          "back.tense": 1,
+          "root.steer": 0
+        }
+      },
+      {
+        "at": 0.25,
+        "pose": {
+          "back.wrap": 0,
+          "back.stretch": 1.05,
+          "back.side_b": 30
+        }
+      },
+      {
+        "at": 0.42,
+        "pose": {
+          "back.side_b": -12,
+          "back.stretch": 1
+        }
+      },
+      {
+        "at": 0.6,
+        "pose": {
+          "back.side_b": 0,
+          "root.steer": 1
+        }
+      }
+    ]
+  },
+  "pipe_air": {
+    "duration": 1,
+    "loop": true,
+    "blend": 0.15,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "leg_*.out": -0.07,
+          "leg_*.up": 0.08,
+          "leg_*.grip": 0,
+          "front_petal_*.open": 6,
+          "back_petal_*.open": 6,
+          "front.bend_a": 6,
+          "front.bend_c": -8
+        }
+      }
+    ]
+  },
+  "pipe_tuck": {
+    "duration": 1,
+    "loop": true,
+    "blend": 0.15,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "front.tense": 3,
+          "back.tense": 3,
+          "leg_*.out": -0.11,
+          "leg_*.up": 0.13,
+          "leg_*.grip": 0,
+          "front.wave": 0,
+          "back.wave": 0,
+          "front_petal_*.open": 0,
+          "back_petal_*.open": 10
+        }
+      }
+    ]
+  },
+  "pipe_enter": {
+    "duration": 1.1,
+    "blend": 0.05,
+    "variation": 0,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "front.tense": 3,
+          "back.tense": 3,
+          "leg_*.out": -0.05,
+          "leg_*.up": 0.13,
+          "leg_*.grip": 0,
+          "front.wave": 0,
+          "back.wave": 0,
+          "root.forward": 0.8,
+          "front_petal_*.open": 30,
+          "root.steer": 0
+        }
+      },
+      {
+        "at": 0.06,
+        "pose": {
+          "root.forward": 0,
+          "front.side_c": 14
+        }
+      },
+      {
+        "at": 0.16,
+        "pose": {
+          "root.forward": 0,
+          "front.side_c": -14,
+          "front_petal_*.open": 0
+        }
+      },
+      {
+        "at": 0.22,
+        "ease": "in",
+        "pose": {
+          "root.forward": 4.6,
+          "front.side_c": 0
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "root.forward": 4.6,
+          "leg_*.out": -0.11
+        }
+      },
+      {
+        "at": 0.84,
+        "ease": "hold",
+        "pose": {
+          "root.forward": 4.6
+        }
+      },
+      {
+        "at": 0.87,
+        "ease": "snap",
+        "pose": {
+          "root.forward": 0,
+          "back_petal_*.open": 60,
+          "back.stretch": 1.03
+        }
+      },
+      {
+        "at": 0.98,
+        "pose": {
+          "root.forward": 0,
+          "back.side_c": 16
+        }
+      },
+      {
+        "at": 1.01,
+        "ease": "snap",
+        "pose": {
+          "root.forward": 6,
+          "back_petal_*.open": 0,
+          "back.side_c": 0,
+          "back.stretch": 0.96
+        }
+      },
+      {
+        "at": 1.1,
+        "pose": {
+          "root.forward": 6
+        }
+      }
+    ],
+    "signals": [
+      {
+        "at": 0.86,
+        "name": "clunk"
+      }
+    ]
+  },
+  "pipe_inside": {
+    "duration": 1,
+    "loop": true,
+    "blend": 0.1,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "front.tense": 3,
+          "back.tense": 3,
+          "leg_*.out": -0.11,
+          "leg_*.up": 0.13,
+          "leg_*.grip": 0,
+          "front.wave": 0,
+          "back.wave": 0,
+          "front_petal_*.open": 0,
+          "back_petal_*.open": 0,
+          "life": 0.2
+        }
+      }
+    ]
+  },
+  "pipe_peek": {
+    "duration": 1.6,
+    "blend": 0.05,
+    "variation": 0,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "front.tense": 3,
+          "back.tense": 3,
+          "leg_*.out": -0.11,
+          "leg_*.up": 0.13,
+          "leg_*.grip": 0,
+          "front.wave": 0,
+          "back.wave": 0,
+          "root.forward": 0,
+          "root.steer": 0,
+          "front_petal_*.open": 0
+        }
+      },
+      {
+        "at": 0.15,
+        "pose": {
+          "root.forward": 2.9
+        }
+      },
+      {
+        "at": 1.0,
+        "pose": {
+          "root.forward": 2.9
+        }
+      },
+      {
+        "at": 1.25,
+        "pose": {
+          "root.forward": 1.2,
+          "front_petal_*.open": 0
+        }
+      },
+      {
+        "at": 1.45,
+        "ease": "hold",
+        "pose": {
+          "root.forward": 1.2
+        }
+      },
+      {
+        "at": 1.5,
+        "pose": {
+          "root.forward": 0,
+          "front_petal_*.open": 26
+        }
+      },
+      {
+        "at": 1.6,
+        "pose": {
+          "front_petal_*.open": 14
+        }
+      }
+    ]
+  },
+  "pipe_lurk": {
+    "duration": 2.4,
+    "loop": true,
+    "blend": 0.25,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "front.tense": 3,
+          "back.tense": 3,
+          "leg_*.out": -0.11,
+          "leg_*.up": 0.13,
+          "leg_*.grip": 0,
+          "front.wave": 0,
+          "back.wave": 0,
+          "front_petal_*.open": 12,
+          "spine.slide": 0.0,
+          "back_petal_*.open": 0
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "front_petal_*.open": 46,
+          "spine.slide": 0.03,
+          "front.side_c": 9
+        }
+      },
+      {
+        "at": 0.8,
+        "pose": {
+          "front_petal_*.open": 16
+        }
+      },
+      {
+        "at": 1.3,
+        "pose": {
+          "front_petal_*.open": 52,
+          "spine.slide": 0.01,
+          "front.side_c": -9
+        }
+      },
+      {
+        "at": 1.7,
+        "pose": {
+          "front_petal_*.open": 10,
+          "spine.slide": -0.02
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "front_5_leak",
+        "from": 0.4,
+        "to": 0.9,
+        "strength": 0.4
+      }
+    ]
+  },
+  "pipe_blast": {
+    "duration": 3.9,
+    "blend": 0.12,
+    "variation": 0.02,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "front.tense": 3,
+          "back.tense": 3,
+          "leg_*.out": -0.11,
+          "leg_*.up": 0.13,
+          "leg_*.grip": 0,
+          "front.wave": 0,
+          "back.wave": 0,
+          "root.steer": 0,
+          "front_petal_*.open": 10,
+          "spine.slide": 0
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "front_petal_*.open": 0,
+          "spine.slide": -0.05
+        }
+      },
+      {
+        "at": 0.95,
+        "pose": {
+          "spine.slide": -0.06,
+          "front_petal_*.open": 0
+        }
+      },
+      {
+        "at": 1.08,
+        "ease": "out",
+        "pose": {
+          "spine.slide": 0.1,
+          "front_petal_*.open": 8
+        }
+      },
+      {
+        "at": 1.12,
+        "ease": "snap",
+        "pose": {
+          "front_petal_*.open": 75
+        }
+      },
+      {
+        "at": 1.2,
+        "pose": {
+          "spine.slide": -0.088,
+          "front.side_c": 3
+        }
+      },
+      {
+        "at": 1.255,
+        "pose": {
+          "spine.slide": -0.052,
+          "front.side_c": 3
+        }
+      },
+      {
+        "at": 1.31,
+        "pose": {
+          "spine.slide": -0.088,
+          "front.side_c": -3
+        }
+      },
+      {
+        "at": 1.365,
+        "pose": {
+          "spine.slide": -0.052,
+          "front.side_c": -3
+        }
+      },
+      {
+        "at": 1.42,
+        "pose": {
+          "spine.slide": -0.088,
+          "front.side_c": 3
+        }
+      },
+      {
+        "at": 1.475,
+        "pose": {
+          "spine.slide": -0.052,
+          "front.side_c": 3
+        }
+      },
+      {
+        "at": 1.53,
+        "pose": {
+          "spine.slide": -0.088,
+          "front.side_c": -3
+        }
+      },
+      {
+        "at": 1.585,
+        "pose": {
+          "spine.slide": -0.052,
+          "front.side_c": -3
+        }
+      },
+      {
+        "at": 1.64,
+        "pose": {
+          "spine.slide": -0.088,
+          "front.side_c": 3
+        }
+      },
+      {
+        "at": 1.695,
+        "pose": {
+          "spine.slide": -0.052,
+          "front.side_c": 3
+        }
+      },
+      {
+        "at": 1.75,
+        "pose": {
+          "spine.slide": -0.088,
+          "front.side_c": -3
+        }
+      },
+      {
+        "at": 1.805,
+        "pose": {
+          "spine.slide": -0.052,
+          "front.side_c": -3
+        }
+      },
+      {
+        "at": 1.86,
+        "pose": {
+          "spine.slide": -0.088,
+          "front.side_c": 3
+        }
+      },
+      {
+        "at": 1.915,
+        "pose": {
+          "spine.slide": -0.052,
+          "front.side_c": 3
+        }
+      },
+      {
+        "at": 1.97,
+        "pose": {
+          "spine.slide": -0.088,
+          "front.side_c": -3
+        }
+      },
+      {
+        "at": 2.025,
+        "pose": {
+          "spine.slide": -0.052,
+          "front.side_c": -3
+        }
+      },
+      {
+        "at": 2.08,
+        "pose": {
+          "spine.slide": -0.088,
+          "front.side_c": 3
+        }
+      },
+      {
+        "at": 2.135,
+        "pose": {
+          "spine.slide": -0.052,
+          "front.side_c": 3
+        }
+      },
+      {
+        "at": 2.19,
+        "pose": {
+          "spine.slide": -0.088,
+          "front.side_c": -3
+        }
+      },
+      {
+        "at": 2.245,
+        "pose": {
+          "spine.slide": -0.052,
+          "front.side_c": -3
+        }
+      },
+      {
+        "at": 2.3,
+        "pose": {
+          "spine.slide": -0.088,
+          "front.side_c": 3
+        }
+      },
+      {
+        "at": 2.355,
+        "pose": {
+          "spine.slide": -0.052,
+          "front.side_c": 3
+        }
+      },
+      {
+        "at": 2.41,
+        "pose": {
+          "spine.slide": -0.088,
+          "front.side_c": -3
+        }
+      },
+      {
+        "at": 2.465,
+        "pose": {
+          "spine.slide": -0.052,
+          "front.side_c": -3
+        }
+      },
+      {
+        "at": 2.52,
+        "pose": {
+          "spine.slide": -0.088,
+          "front.side_c": 3
+        }
+      },
+      {
+        "at": 2.575,
+        "pose": {
+          "spine.slide": -0.052,
+          "front.side_c": 3
+        }
+      },
+      {
+        "at": 2.63,
+        "pose": {
+          "spine.slide": -0.088,
+          "front.side_c": -3
+        }
+      },
+      {
+        "at": 2.685,
+        "pose": {
+          "spine.slide": -0.052,
+          "front.side_c": -3
+        }
+      },
+      {
+        "at": 2.74,
+        "pose": {
+          "spine.slide": -0.088,
+          "front.side_c": 3
+        }
+      },
+      {
+        "at": 2.795,
+        "pose": {
+          "spine.slide": -0.052,
+          "front.side_c": 3
+        }
+      },
+      {
+        "at": 2.85,
+        "pose": {
+          "spine.slide": -0.088,
+          "front.side_c": -3
+        }
+      },
+      {
+        "at": 2.9,
+        "pose": {
+          "front_petal_*.open": 75,
+          "spine.slide": -0.06,
+          "front.side_c": 0
+        }
+      },
+      {
+        "at": 3.05,
+        "pose": {
+          "spine.slide": 0.05,
+          "front.bend_c": 0,
+          "front_petal_*.open": 52
+        }
+      },
+      {
+        "at": 3.3,
+        "pose": {
+          "front.bend_c": -34,
+          "front_petal_*.open": 60,
+          "spine.slide": 0.03
+        }
+      },
+      {
+        "at": 3.6,
+        "pose": {
+          "front_petal_*.open": 22,
+          "front.bend_c": -26
+        }
+      },
+      {
+        "at": 3.9,
+        "pose": {
+          "front_petal_*.open": 12,
+          "front.bend_c": 0,
+          "spine.slide": 0
+        }
+      }
+    ],
+    "hits": [
+      {
+        "from": 1.14,
+        "to": 2.9,
+        "bone": "front_tip",
+        "offset": [0, 0, 0.4],
+        "radius": 0.25,
+        "damage": 3,
+        "push": 4,
+        "repeat": 0.5,
+        "kind": "scald"
+      },
+      {
+        "from": 1.14,
+        "to": 2.9,
+        "bone": "front_tip",
+        "offset": [0, 0, 1.1],
+        "radius": 0.4,
+        "damage": 3,
+        "push": 4,
+        "repeat": 0.5,
+        "kind": "scald"
+      },
+      {
+        "from": 1.14,
+        "to": 2.9,
+        "bone": "front_tip",
+        "offset": [0, 0, 2],
+        "radius": 0.6,
+        "damage": 3,
+        "push": 4,
+        "repeat": 0.5,
+        "kind": "scald"
+      },
+      {
+        "from": 1.14,
+        "to": 2.9,
+        "bone": "front_tip",
+        "offset": [0, 0, 3.1],
+        "radius": 0.85,
+        "damage": 3,
+        "push": 4,
+        "repeat": 0.5,
+        "kind": "scald"
+      },
+      {
+        "from": 1.14,
+        "to": 2.9,
+        "bone": "front_tip",
+        "offset": [0, 0, 4.1],
+        "radius": 1.05,
+        "damage": 3,
+        "push": 4,
+        "repeat": 0.5,
+        "kind": "scald"
+      }
+    ],
+    "warnings": [
+      {
+        "from": 0.2,
+        "to": 1.2,
+        "bone": "front_tip",
+        "drop": true,
+        "offset": [0, 0, 0.4],
+        "end": [0, 0, 4.1],
+        "radius": 0.9
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "back_5_glow",
+        "from": 0.2,
+        "to": 2.65,
+        "strength": 0.55
+      },
+      {
+        "emitter": "back_4_glow",
+        "from": 0.28,
+        "to": 2.68,
+        "strength": 0.5950000000000001
+      },
+      {
+        "emitter": "back_3_glow",
+        "from": 0.36,
+        "to": 2.71,
+        "strength": 0.64
+      },
+      {
+        "emitter": "back_2_glow",
+        "from": 0.44,
+        "to": 2.74,
+        "strength": 0.685
+      },
+      {
+        "emitter": "back_1_glow",
+        "from": 0.52,
+        "to": 2.77,
+        "strength": 0.73
+      },
+      {
+        "emitter": "middle_glow",
+        "from": 0.6,
+        "to": 2.8,
+        "strength": 0.775
+      },
+      {
+        "emitter": "front_1_glow",
+        "from": 0.68,
+        "to": 2.83,
+        "strength": 0.8200000000000001
+      },
+      {
+        "emitter": "front_2_glow",
+        "from": 0.76,
+        "to": 2.86,
+        "strength": 0.865
+      },
+      {
+        "emitter": "front_3_glow",
+        "from": 0.84,
+        "to": 2.89,
+        "strength": 0.91
+      },
+      {
+        "emitter": "front_4_glow",
+        "from": 0.92,
+        "to": 2.92,
+        "strength": 0.9550000000000001
+      },
+      {
+        "emitter": "front_5_glow",
+        "from": 1.0,
+        "to": 2.95,
+        "strength": 1.0
+      },
+      {
+        "emitter": "front_steam",
+        "from": 1.12,
+        "to": 2.92,
+        "strength": 1
+      },
+      {
+        "emitter": "front_drool",
+        "from": 3.1,
+        "to": 3.7,
+        "strength": 0.5
+      }
+    ]
+  },
+  "pipe_withdraw": {
+    "duration": 0.8,
+    "blend": 0.1,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "front.tense": 3,
+          "back.tense": 3,
+          "leg_*.out": -0.11,
+          "leg_*.up": 0.13,
+          "leg_*.grip": 0,
+          "front.wave": 0,
+          "back.wave": 0,
+          "root.steer": 0,
+          "root.forward": 0
+        }
+      },
+      {
+        "at": 0.12,
+        "pose": {
+          "front_petal_*.open": 0,
+          "root.forward": -1
+        }
+      },
+      {
+        "at": 0.3,
+        "pose": {
+          "root.forward": -5.5
+        }
+      },
+      {
+        "at": 0.8,
+        "pose": {
+          "root.forward": -5.5
+        }
+      }
+    ]
+  },
+  "pipe_stiff": {
+    "duration": 3.5,
+    "blend": 0.05,
+    "variation": 0.03,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "spine.stiff": 0,
+          "spine.lift": 0,
+          "front.wave": 0,
+          "back.wave": 0,
+          "front.bend_a": 0,
+          "front.bend_c": 0
+        }
+      },
+      {
+        "at": 0.06,
+        "ease": "snap",
+        "pose": {
+          "spine.stiff": 0.3,
+          "front_petal_*.open": 70,
+          "front.stretch": 1.03
+        }
+      },
+      {
+        "at": 0.16,
+        "ease": "hold",
+        "pose": {
+          "spine.stiff": 0.3
+        }
+      },
+      {
+        "at": 0.2,
+        "ease": "snap",
+        "pose": {
+          "spine.stiff": 0.6,
+          "spine.lift": 0.05,
+          "back.stretch": 1.03,
+          "back_petal_*.open": 70
+        }
+      },
+      {
+        "at": 0.31,
+        "ease": "hold",
+        "pose": {
+          "spine.stiff": 0.6,
+          "spine.lift": 0.05
+        }
+      },
+      {
+        "at": 0.35,
+        "ease": "snap",
+        "pose": {
+          "spine.stiff": 0.85,
+          "spine.lift": 0.08
+        }
+      },
+      {
+        "at": 0.46,
+        "ease": "hold",
+        "pose": {
+          "spine.stiff": 0.85,
+          "leg_*.grip": 1,
+          "spine.lift": 0.08
+        }
+      },
+      {
+        "at": 0.5,
+        "ease": "snap",
+        "pose": {
+          "spine.stiff": 1,
+          "spine.lift": 0.1,
+          "front.stretch": 1.08,
+          "back.stretch": 1.08,
+          "leg_*.grip": 0,
+          "leg_*.out": 0.05,
+          "leg_*.up": 0.1
+        }
+      },
+      {
+        "at": 0.66,
+        "ease": "in",
+        "pose": {
+          "spine.lift": -0.08
+        }
+      },
+      {
+        "at": 0.76,
+        "pose": {
+          "spine.lift": -0.03
+        }
+      },
+      {
+        "at": 0.86,
+        "pose": {
+          "spine.lift": -0.085
+        }
+      },
+      {
+        "at": 1.3,
+        "pose": {
+          "front_petal_*.open": 60,
+          "back_petal_*.open": 66,
+          "leg_*.flail": 0.02
+        }
+      },
+      {
+        "at": 1.9,
+        "pose": {
+          "front_petal_*.open": 72,
+          "back_petal_*.open": 58,
+          "leg_*.flail": 0.05,
+          "spine.slide": 0.02
+        }
+      },
+      {
+        "at": 2.4,
+        "pose": {
+          "spine.slide": -0.02,
+          "leg_*.flail": 0.03,
+          "spine.stiff": 1
+        }
+      },
+      {
+        "at": 2.75,
+        "ease": "snap",
+        "pose": {
+          "spine.stiff": 0.7,
+          "front.side_b": 14
+        }
+      },
+      {
+        "at": 2.9,
+        "ease": "hold",
+        "pose": {
+          "spine.stiff": 0.7
+        }
+      },
+      {
+        "at": 2.95,
+        "ease": "snap",
+        "pose": {
+          "spine.stiff": 0.4,
+          "back.side_b": -16,
+          "leg_*.grip": 0,
+          "front.stretch": 1,
+          "back.stretch": 1,
+          "spine.lift": -0.05
+        }
+      },
+      {
+        "at": 3.1,
+        "ease": "hold",
+        "pose": {
+          "leg_*.grip": 0
+        }
+      },
+      {
+        "at": 3.12,
+        "pose": {
+          "leg_*.grip": 1,
+          "leg_*.flail": 0
+        }
+      },
+      {
+        "at": 3.2,
+        "pose": {
+          "spine.stiff": 0.1,
+          "spine.lift": 0
+        }
+      },
+      {
+        "at": 3.5,
+        "pose": {
+          "spine.stiff": 0,
+          "front_petal_*.open": 10,
+          "back_petal_*.open": 3,
+          "front.side_b": 0,
+          "back.side_b": 0,
+          "spine.slide": 0
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "back_5_leak",
+        "from": 0.1,
+        "to": 0.9,
+        "strength": 0.6
+      },
+      {
+        "emitter": "back_4_leak",
+        "from": 0.14,
+        "to": 0.9,
+        "strength": 0.6
+      },
+      {
+        "emitter": "back_3_leak",
+        "from": 0.18,
+        "to": 0.9,
+        "strength": 0.6
+      },
+      {
+        "emitter": "back_2_leak",
+        "from": 0.22,
+        "to": 0.9,
+        "strength": 0.6
+      },
+      {
+        "emitter": "back_1_leak",
+        "from": 0.26,
+        "to": 0.9,
+        "strength": 0.6
+      },
+      {
+        "emitter": "middle_leak",
+        "from": 0.3,
+        "to": 0.9,
+        "strength": 0.6
+      },
+      {
+        "emitter": "front_1_leak",
+        "from": 0.34,
+        "to": 0.9,
+        "strength": 0.6
+      },
+      {
+        "emitter": "front_2_leak",
+        "from": 0.38,
+        "to": 0.9,
+        "strength": 0.6
+      },
+      {
+        "emitter": "front_3_leak",
+        "from": 0.42,
+        "to": 0.9,
+        "strength": 0.6
+      },
+      {
+        "emitter": "front_4_leak",
+        "from": 0.46,
+        "to": 0.9,
+        "strength": 0.6
+      },
+      {
+        "emitter": "front_5_leak",
+        "from": 0.5,
+        "to": 0.9,
+        "strength": 0.6
+      }
+    ]
+  },
+  "pipe_death": {
+    "duration": 2.6,
+    "blend": 0.06,
+    "variation": 0.03,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "spine.gap": 0,
+          "root.forward": 0,
+          "life": 0.6
+        }
+      },
+      {
+        "at": 0.1,
+        "ease": "snap",
+        "pose": {
+          "front.side_a": -34,
+          "back.side_a": 30,
+          "front.bend_a": 24,
+          "back.bend_a": 24,
+          "front_petal_*.open": 75,
+          "back_petal_*.open": 75,
+          "spine.gap": 0.04
+        }
+      },
+      {
+        "at": 0.26,
+        "pose": {
+          "front.side_a": 20,
+          "back.side_a": -20,
+          "spine.gap": 0.14
+        }
+      },
+      {
+        "at": 0.42,
+        "pose": {
+          "front.bend_a": 6,
+          "back.bend_a": 4,
+          "front.side_b": 24,
+          "back.side_b": -24,
+          "spine.gap": 0.2
+        }
+      },
+      {
+        "at": 0.7,
+        "pose": {
+          "spine.gap": 0.44,
+          "front.side_b": -28,
+          "back.side_b": 26
+        }
+      },
+      {
+        "at": 0.8,
+        "pose": {
+          "spine.gap": 0.46
+        }
+      },
+      {
+        "at": 1.05,
+        "pose": {
+          "spine.gap": 0.72,
+          "front.side_b": 24,
+          "back.side_b": -22,
+          "front_petal_*.open": 40,
+          "back_petal_*.open": 50
+        }
+      },
+      {
+        "at": 1.15,
+        "pose": {
+          "spine.gap": 0.74
+        }
+      },
+      {
+        "at": 1.5,
+        "pose": {
+          "spine.gap": 0.95,
+          "front.side_b": -12,
+          "back.side_b": 12
+        }
+      },
+      {
+        "at": 1.65,
+        "pose": {
+          "spine.gap": 1.0,
+          "leg_*.grip": 1
+        }
+      },
+      {
+        "at": 1.8,
+        "ease": "hold",
+        "pose": {
+          "leg_*.grip": 1,
+          "spine.lift": 0
+        }
+      },
+      {
+        "at": 1.84,
+        "pose": {
+          "leg_*.grip": 0,
+          "leg_*.out": 0.05,
+          "leg_*.up": 0.06
+        }
+      },
+      {
+        "at": 2.0,
+        "pose": {
+          "spine.lift": -0.085,
+          "front.side_b": -16,
+          "front_petal_*.open": 20
+        }
+      },
+      {
+        "at": 2.15,
+        "pose": {
+          "front_petal_*.open": 66,
+          "back_petal_*.open": 20
+        }
+      },
+      {
+        "at": 2.4,
+        "pose": {
+          "back_petal_*.open": 70,
+          "life": 0
+        }
+      },
+      {
+        "at": 2.6,
+        "pose": {
+          "front.limp": 0
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "front_1_leak",
+        "from": 0.05,
+        "to": 1.2,
+        "strength": 1
+      },
+      {
+        "emitter": "back_1_leak",
+        "from": 0.05,
+        "to": 1.4,
+        "strength": 1
+      },
+      {
+        "emitter": "front_drool",
+        "from": 2.1,
+        "to": 2.6,
+        "strength": 1
+      },
+      {
+        "emitter": "back_drool",
+        "from": 2.35,
+        "to": 2.6,
+        "strength": 1
+      }
+    ],
+    "signals": [
+      {
+        "at": 0.1,
+        "name": "split"
+      }
+    ]
+  },
+  "pipe_dead": {
+    "duration": 4,
+    "loop": true,
+    "blend": 0.3,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "spine.gap": 1,
+          "spine.lift": -0.085,
+          "front.side_b": -16,
+          "back.side_b": 12,
+          "front_petal_*.open": 66,
+          "back_petal_*.open": 70,
+          "life": 0,
+          "leg_*.grip": 0,
+          "leg_*.out": 0.05,
+          "leg_*.up": 0.06,
+          "root.steer": 0,
+          "root.track": 0,
+          "front.wave": 0,
+          "back.wave": 0
+        }
+      }
+    ]
+  }
+}

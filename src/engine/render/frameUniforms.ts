@@ -78,8 +78,6 @@ function weatherUniforms(weather: WeatherState): Record<string, number | ArrayLi
     rain: weather.rain,
     wetness: weather.wetness,
     steam: weather.steam,
-    skyZenith: weather.skyZenith,
-    skyHorizon: weather.skyHorizon,
     fogDensity: weather.fogDensity,
     fogColor: weather.fogColor,
     fogHeight: weather.fogHeight,

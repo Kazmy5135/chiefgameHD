@@ -1,0 +1,172 @@
+{
+  "name": "伞背沸蟹",
+  "rig": "creatures/kettle_crab/rig",
+  "motions": "creatures/kettle_crab/motions",
+  "behavior": "creatures/kettle_crab/behavior",
+  "radius": 1.3,
+  "move": { "acceleration": 3.2, "braking": 5, "turnRate": 125, "turnAcceleration": 340 },
+  "gait": {
+    "topSpeed": 6.5,
+    "stride": 1.2,
+    "period": [0.86, 0.3],
+    "duty": [0.62, 0.5],
+    "lift": [0.2, 0.3],
+    "settle": 0.12,
+    "stretch": 0.46,
+    "jitter": { "time": 0.1, "place": 0.05 }
+  },
+  "sway": { "frequency": 2, "damping": 0.45, "footfall": 0.3, "shift": 0.35, "tilt": 4, "lean": 1.1 },
+  "life": [
+    { "kind": "breath", "channel": "body.y", "amplitude": 0.015, "period": 3.7 },
+    { "kind": "breath", "channel": "body.x", "amplitude": 0.03, "period": 5.3 },
+    { "kind": "breath", "channel": "body.z", "amplitude": 0.02, "period": 5.3, "delay": 0.25 },
+    { "kind": "breath", "channel": "shell.open", "amplitude": 0.8, "period": 3.7, "delay": 0.12 },
+    { "kind": "drift", "channel": "claw_*.swing", "amplitude": 4, "frequency": 0.5 },
+    { "kind": "drift", "channel": "claw_*.lift", "amplitude": 3.5, "frequency": 0.45 },
+    { "kind": "drift", "channel": "claw_*.elbow", "amplitude": 4, "frequency": 0.6 },
+    { "kind": "twitch", "channel": "claw_*.finger", "amplitude": 14, "every": [1.4, 5], "decay": 0.25 },
+    { "kind": "drift", "channel": "palp_*.rub", "amplitude": 20, "frequency": 4.5 },
+    { "kind": "drift", "channel": "mouth_*.open", "amplitude": 6, "frequency": 1.1 },
+    { "kind": "twitch", "channel": "eye_*.sway", "amplitude": 9, "every": [1, 4], "decay": 0.2 },
+    { "kind": "twitch", "channel": "vent_*.open", "amplitude": 16, "every": [2.5, 8], "decay": 0.3 },
+    { "kind": "twitch", "channel": "belly_*.slide", "amplitude": 0.015, "every": [0.8, 3] }
+  ],
+  "drag": [
+    { "channel": "shell.roll", "source": "body.roll", "amount": 0.7, "frequency": 2.2, "damping": 0.4 },
+    { "channel": "shell.pitch", "source": "body.pitch", "amount": 0.7, "frequency": 2.2, "damping": 0.4 },
+    { "channel": "shell.lift", "source": "body.y", "amount": 0.25, "frequency": 3.5, "damping": 0.35 },
+    { "channel": "eye_l.sway", "source": "body.roll", "amount": 1.2, "frequency": 3.2, "damping": 0.35 },
+    { "channel": "eye_r.sway", "source": "body.roll", "amount": 1.2, "frequency": 3, "damping": 0.35 }
+  ],
+  "recoil": [
+    {
+      "channel": "shell.roll",
+      "part": "shell",
+      "from": "side",
+      "gain": -4,
+      "frequency": 4,
+      "damping": 0.2,
+      "limit": 6
+    },
+    {
+      "channel": "shell.pitch",
+      "part": "shell",
+      "from": "front",
+      "gain": 4,
+      "frequency": 4,
+      "damping": 0.2,
+      "limit": 6
+    },
+    { "channel": "body.roll", "from": "side", "gain": -1.5, "frequency": 2.4, "damping": 0.4, "limit": 10 },
+    { "channel": "body.pitch", "from": "front", "gain": 1.5, "frequency": 2.4, "damping": 0.4, "limit": 10 },
+    { "channel": "body.y", "from": "any", "gain": -0.012, "frequency": 2.6, "damping": 0.5, "limit": 0.12 },
+    {
+      "channel": "eye_*.retract",
+      "from": "any",
+      "gain": 0.12,
+      "frequency": 1.4,
+      "damping": 0.8,
+      "limit": 0.24
+    },
+    {
+      "channel": "leg_l1.grip",
+      "part": "leg_l1",
+      "from": "any",
+      "gain": -0.6,
+      "frequency": 0.7,
+      "damping": 0.8,
+      "limit": 1
+    },
+    {
+      "channel": "leg_l2.grip",
+      "part": "leg_l2",
+      "from": "any",
+      "gain": -0.6,
+      "frequency": 0.7,
+      "damping": 0.8,
+      "limit": 1
+    },
+    {
+      "channel": "leg_l3.grip",
+      "part": "leg_l3",
+      "from": "any",
+      "gain": -0.6,
+      "frequency": 0.7,
+      "damping": 0.8,
+      "limit": 1
+    },
+    {
+      "channel": "leg_r1.grip",
+      "part": "leg_r1",
+      "from": "any",
+      "gain": -0.6,
+      "frequency": 0.7,
+      "damping": 0.8,
+      "limit": 1
+    },
+    {
+      "channel": "leg_r2.grip",
+      "part": "leg_r2",
+      "from": "any",
+      "gain": -0.6,
+      "frequency": 0.7,
+      "damping": 0.8,
+      "limit": 1
+    },
+    {
+      "channel": "leg_r3.grip",
+      "part": "leg_r3",
+      "from": "any",
+      "gain": -0.6,
+      "frequency": 0.7,
+      "damping": 0.8,
+      "limit": 1
+    }
+  ],
+  "vitals": {
+    "health": 420,
+    "poise": 100,
+    "poiseRecovery": 12,
+    "hurtboxes": {
+      "shell": { "bone": "shell", "offset": [0, 0.2, 1.25], "radius": 1.2, "multiplier": 0.05 },
+      "fat": {
+        "bone": "body",
+        "offset": [0, 0.05, 0.9],
+        "radius": 0.45,
+        "multiplier": 0.6,
+        "exposed": { "channel": "shell.open", "min": 12, "multiplier": 2 }
+      },
+      "belly": {
+        "bone": "belly_3",
+        "radius": 0.6,
+        "multiplier": 0.6,
+        "exposed": { "channel": "body.flip", "min": 90, "multiplier": 2 }
+      },
+      "claw_l": { "bone": "claw_l_palm", "radius": 0.3, "multiplier": 0.5 },
+      "leg_l1": { "bone": "leg_l1_tibia", "radius": 0.22, "multiplier": 0.6 },
+      "leg_l2": { "bone": "leg_l2_tibia", "radius": 0.22, "multiplier": 0.6 },
+      "leg_l3": { "bone": "leg_l3_tibia", "radius": 0.22, "multiplier": 0.6 }
+    }
+  },
+  "emitters": {
+    "vent_1": { "bone": "vent_1", "effect": "effects/crab_vent" },
+    "vent_2": { "bone": "vent_2", "effect": "effects/crab_vent" },
+    "vent_3": { "bone": "vent_3", "effect": "effects/crab_vent" },
+    "vent_4": { "bone": "vent_4", "effect": "effects/crab_vent" },
+    "vent_5": { "bone": "vent_5", "effect": "effects/crab_vent" },
+    "vent_6": { "bone": "vent_6", "effect": "effects/crab_vent" },
+    "shell_steam": { "bone": "body", "offset": [0, 0.1, 1.1], "effect": "effects/crab_shell_steam" },
+    "death_gas": { "bone": "body", "offset": [0, 0.05, 1.2], "effect": "effects/death_gas" },
+    "claw_dust": { "bone": "claw_r_point", "effect": "effects/ground_hit" }
+  },
+  "slots": {
+    "under_shell": {
+      "bone": "shell",
+      "count": 10,
+      "center": [0, 0.32, 1.25],
+      "radius": 0.98,
+      "up": [0, -1, 0],
+      "whenTag": "canopy"
+    }
+  }
+}

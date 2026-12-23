@@ -1,0 +1,48 @@
+{
+  "layers": [
+    {
+      "name": "film",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.35
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 3
+          },
+          {
+            "time": 0.5,
+            "count": 3
+          }
+        ],
+        "life": [16, 20],
+        "prewarm": false
+      },
+      "motion": {
+        "spin": [0.5, 3],
+        "wind": 0.02,
+        "drag": 1
+      },
+      "appearance": {
+        "kind": "slick",
+        "size": [1, 2],
+        "color": "#33120a",
+        "tendrils": 0.5,
+        "sizeOverLife": [
+          [0, 0.25],
+          [0.12, 0.55],
+          [0.5, 0.85],
+          [1, 1.2]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.03, 1],
+          [0.45, 0.85],
+          [1, 0]
+        ]
+      }
+    }
+  ]
+}

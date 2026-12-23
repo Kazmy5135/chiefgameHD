@@ -1,0 +1,1550 @@
+{
+  "crab_idle": {
+    "duration": 5.3,
+    "loop": true,
+    "blend": 0.4,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "body.y": -0.04,
+          "claw_r.lift": -4,
+          "claw_l.lift": 3
+        }
+      }
+    ]
+  },
+  "crab_walk": {
+    "duration": 4,
+    "loop": true,
+    "blend": 0.35,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "life": 1.2,
+          "body.y": -0.1,
+          "claw_*.swing": -8,
+          "claw_*.elbow": 14,
+          "claw_*.lift": 8
+        }
+      }
+    ]
+  },
+  "crab_alert": {
+    "duration": 0.9,
+    "blend": 0.12,
+    "variation": 0.03,
+    "stagger": {
+      "vent_*.open": 0.05
+    },
+    "keys": [
+      {
+        "at": 0.06,
+        "ease": "out",
+        "pose": {
+          "life": 0,
+          "eyes.focus": 1
+        }
+      },
+      {
+        "at": 0.25,
+        "pose": {
+          "life": 0,
+          "body.y": 0.02,
+          "claw_*.swing": 0,
+          "claw_*.lift": 0,
+          "claw_*.finger": 0
+        }
+      },
+      {
+        "at": 0.42,
+        "ease": "in",
+        "pose": {
+          "life": 1.5,
+          "body.y": -0.2,
+          "body.pitch": -6,
+          "claw_*.swing": 34,
+          "claw_*.lift": 26,
+          "claw_*.elbow": -20,
+          "claw_*.finger": 42,
+          "vent_*.open": 0
+        }
+      },
+      {
+        "at": 0.5,
+        "ease": "snap",
+        "pose": {
+          "vent_*.open": 40
+        }
+      },
+      {
+        "at": 0.62,
+        "pose": {
+          "body.y": -0.16,
+          "claw_*.swing": 30,
+          "claw_*.lift": 22,
+          "claw_*.finger": 36,
+          "vent_*.open": 0
+        }
+      }
+    ],
+    "emit": [
+      {
+        "from": 0.45,
+        "to": 0.58,
+        "emitter": "vent_1"
+      },
+      {
+        "from": 0.5,
+        "to": 0.63,
+        "emitter": "vent_2"
+      },
+      {
+        "from": 0.55,
+        "to": 0.68,
+        "emitter": "vent_3"
+      },
+      {
+        "from": 0.6,
+        "to": 0.73,
+        "emitter": "vent_4"
+      },
+      {
+        "from": 0.65,
+        "to": 0.78,
+        "emitter": "vent_5"
+      },
+      {
+        "from": 0.7,
+        "to": 0.83,
+        "emitter": "vent_6"
+      }
+    ]
+  },
+  "crab_charge_l": {
+    "duration": 3.2,
+    "blend": 0.2,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 1,
+          "root.side": 0
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "root.track": 0.6
+        }
+      },
+      {
+        "at": 0.62,
+        "pose": {
+          "body.x": -0.38,
+          "body.y": -0.34,
+          "body.roll": 9,
+          "claw_l.swing": 20,
+          "claw_l.elbow": 40,
+          "claw_r.swing": 40,
+          "claw_r.lift": 20
+        }
+      },
+      {
+        "at": 0.7,
+        "ease": "out",
+        "pose": {
+          "root.track": 0
+        }
+      },
+      {
+        "at": 0.9,
+        "pose": {
+          "root.side": 0,
+          "body.x": -0.44,
+          "body.y": -0.4,
+          "body.roll": 11,
+          "life": 0.3
+        }
+      },
+      {
+        "at": 1.02,
+        "ease": "in",
+        "pose": {
+          "root.side": 6.6
+        }
+      },
+      {
+        "at": 1.06,
+        "ease": "snap",
+        "pose": {
+          "body.x": 0.22,
+          "body.y": -0.14,
+          "body.roll": -12,
+          "claw_l.swing": -30,
+          "claw_r.swing": -25
+        }
+      },
+      {
+        "at": 1.9,
+        "pose": {
+          "root.side": 6.6,
+          "body.x": 0.18,
+          "body.y": -0.16,
+          "body.roll": -11
+        }
+      },
+      {
+        "at": 2.3,
+        "ease": "out",
+        "pose": {
+          "root.side": 0,
+          "body.x": 0.26,
+          "body.y": -0.28,
+          "body.roll": -13
+        }
+      },
+      {
+        "at": 2.62,
+        "pose": {
+          "body.x": -0.1,
+          "body.y": 0.02,
+          "body.roll": 5,
+          "claw_l.swing": 12,
+          "claw_r.swing": 10
+        }
+      },
+      {
+        "at": 2.9,
+        "pose": {
+          "body.x": 0.03,
+          "body.y": -0.08,
+          "body.roll": -1.5,
+          "root.track": 0,
+          "root.steer": 0
+        }
+      }
+    ],
+    "hits": [
+      {
+        "from": 0.98,
+        "to": 2.05,
+        "bone": "body",
+        "offset": [0.9, -0.2, 0],
+        "radius": 0.95,
+        "damage": 25,
+        "push": 7,
+        "up": 1.5,
+        "kind": "ram"
+      }
+    ],
+    "warnings": [
+      {
+        "from": 0.15,
+        "to": 0.95,
+        "offset": [1.5, 0, 0],
+        "end": [7, 0, 0],
+        "radius": 1.2
+      }
+    ],
+    "emit": [
+      {
+        "from": 0.75,
+        "to": 0.95,
+        "emitter": "vent_5"
+      },
+      {
+        "from": 0.75,
+        "to": 0.95,
+        "emitter": "vent_6"
+      }
+    ]
+  },
+  "crab_charge_r": {
+    "mirrorOf": "crab_charge_l"
+  },
+  "crab_slam": {
+    "duration": 1.8,
+    "blend": 0.15,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 1,
+          "root.forward": 0
+        }
+      },
+      {
+        "at": 0.12,
+        "pose": {
+          "claw_r.lift": -14,
+          "body.y": -0.14
+        }
+      },
+      {
+        "at": 0.45,
+        "pose": {
+          "root.track": 0.7
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "claw_r.lift": 60,
+          "claw_r.swing": 6,
+          "claw_r.elbow": -34,
+          "claw_r.wrist": 26,
+          "claw_r.finger": 14,
+          "claw_l.swing": 28,
+          "claw_l.lift": -10,
+          "body.x": 0.16,
+          "body.z": -0.26,
+          "body.pitch": -12,
+          "body.roll": 7,
+          "body.yaw": -10,
+          "body.y": 0
+        }
+      },
+      {
+        "at": 0.58,
+        "ease": "out",
+        "pose": {
+          "root.track": 0
+        }
+      },
+      {
+        "at": 0.68,
+        "pose": {
+          "claw_r.lift": 66,
+          "claw_r.wrist": 32,
+          "body.z": -0.3,
+          "body.pitch": -14,
+          "root.forward": 0
+        }
+      },
+      {
+        "at": 0.74,
+        "ease": "in",
+        "pose": {
+          "root.forward": 2.2
+        }
+      },
+      {
+        "at": 0.86,
+        "ease": "in",
+        "pose": {
+          "claw_r.lift": -16,
+          "claw_r.swing": -6,
+          "claw_r.elbow": -46,
+          "claw_r.wrist": -24,
+          "claw_r.finger": 0,
+          "body.x": -0.08,
+          "body.z": 0.34,
+          "body.pitch": 11,
+          "body.roll": -5,
+          "body.yaw": 8,
+          "body.y": -0.22
+        }
+      },
+      {
+        "at": 0.96,
+        "ease": "out",
+        "pose": {
+          "root.forward": 0
+        }
+      },
+      {
+        "at": 1.08,
+        "pose": {
+          "claw_r.lift": -17,
+          "claw_r.wrist": -24,
+          "body.z": 0.32,
+          "body.pitch": 11,
+          "body.y": -0.2
+        }
+      },
+      {
+        "at": 1.2,
+        "ease": "out",
+        "pose": {
+          "claw_r.lift": -8,
+          "claw_r.wrist": -14,
+          "body.z": 0.16,
+          "body.pitch": 3
+        }
+      },
+      {
+        "at": 1.3,
+        "ease": "in",
+        "pose": {
+          "claw_r.lift": -16,
+          "claw_r.wrist": -24,
+          "body.z": 0.26,
+          "body.pitch": 7
+        }
+      },
+      {
+        "at": 1.44,
+        "ease": "out",
+        "pose": {
+          "claw_r.lift": 22,
+          "claw_r.wrist": 10,
+          "claw_r.elbow": -10,
+          "body.z": -0.12,
+          "body.pitch": -6,
+          "root.track": 0
+        }
+      }
+    ],
+    "hits": [
+      {
+        "from": 0.76,
+        "to": 0.98,
+        "bone": "claw_r_point",
+        "radius": 0.85,
+        "damage": 30,
+        "push": 3.5,
+        "up": 1,
+        "kind": "slam"
+      }
+    ],
+    "warnings": [
+      {
+        "from": 0.2,
+        "to": 0.9,
+        "offset": [-0.2, 0, 1.9],
+        "radius": 1.1
+      }
+    ],
+    "emit": [
+      {
+        "from": 0.86,
+        "to": 0.98,
+        "emitter": "claw_dust"
+      }
+    ],
+    "signals": [
+      {
+        "at": 0.86,
+        "name": "impact"
+      }
+    ]
+  },
+  "crab_grab": {
+    "duration": 1.6,
+    "blend": 0.15,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 1,
+          "root.forward": 0
+        }
+      },
+      {
+        "at": 0.42,
+        "pose": {
+          "root.track": 0.8
+        }
+      },
+      {
+        "at": 0.46,
+        "pose": {
+          "claw_l.finger": 50,
+          "claw_l.lift": -8,
+          "claw_l.swing": 24,
+          "claw_l.elbow": 22,
+          "claw_r.lift": 14,
+          "claw_r.elbow": 26,
+          "body.y": -0.32,
+          "body.z": -0.26,
+          "body.roll": -5,
+          "body.yaw": 12
+        }
+      },
+      {
+        "at": 0.52,
+        "ease": "out",
+        "pose": {
+          "root.track": 0
+        }
+      },
+      {
+        "at": 0.58,
+        "pose": {
+          "root.forward": 0,
+          "body.z": -0.3,
+          "claw_l.finger": 50
+        }
+      },
+      {
+        "at": 0.66,
+        "ease": "in",
+        "pose": {
+          "root.forward": 2
+        }
+      },
+      {
+        "at": 0.74,
+        "ease": "in",
+        "pose": {
+          "claw_l.swing": -18,
+          "claw_l.elbow": -50,
+          "claw_l.wrist": 8,
+          "claw_l.lift": -4,
+          "claw_l.finger": 50,
+          "body.z": 0.4,
+          "body.yaw": -10,
+          "body.y": -0.28
+        }
+      },
+      {
+        "at": 0.84,
+        "ease": "in",
+        "pose": {
+          "claw_l.finger": 0,
+          "root.forward": 0
+        }
+      },
+      {
+        "at": 1.05,
+        "ease": "out",
+        "pose": {
+          "claw_l.elbow": -30,
+          "claw_l.finger": 6,
+          "body.z": 0.2,
+          "root.track": 0
+        }
+      }
+    ],
+    "hits": [
+      {
+        "from": 0.68,
+        "to": 0.88,
+        "bone": "claw_l_point",
+        "radius": 0.5,
+        "damage": 4,
+        "kind": "grab",
+        "hold": true
+      }
+    ],
+    "warnings": [
+      {
+        "from": 0.15,
+        "to": 0.85,
+        "offset": [0.3, 0, 1.9],
+        "radius": 0.7
+      }
+    ]
+  },
+  "crab_hold": {
+    "duration": 0.9,
+    "loop": true,
+    "blend": 0.45,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.track": 0,
+          "claw_l.lift": 24,
+          "claw_l.swing": -6,
+          "claw_l.elbow": 0,
+          "claw_l.wrist": 22,
+          "claw_l.finger": 4,
+          "claw_r.lift": 12,
+          "claw_r.swing": 16,
+          "body.z": -0.16,
+          "body.pitch": -6,
+          "life": 1.6
+        }
+      },
+      {
+        "at": 0.4,
+        "pose": {
+          "claw_l.finger": 0,
+          "claw_l.lift": 27
+        }
+      }
+    ],
+    "hits": [
+      {
+        "from": 0,
+        "to": 0.9,
+        "bone": "claw_l_point",
+        "radius": 0.6,
+        "damage": 4,
+        "kind": "squeeze",
+        "repeat": 0.5
+      }
+    ]
+  },
+  "crab_throw": {
+    "duration": 1.5,
+    "blend": 0.2,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.track": 0,
+          "root.steer": 0,
+          "claw_l.finger": 0
+        }
+      },
+      {
+        "at": 0.4,
+        "pose": {
+          "claw_l.lift": 30,
+          "claw_l.swing": -40,
+          "claw_l.elbow": 40,
+          "body.yaw": -28,
+          "body.roll": -6,
+          "body.y": -0.18,
+          "claw_l.finger": 0
+        }
+      },
+      {
+        "at": 0.56,
+        "ease": "hold",
+        "pose": {
+          "claw_l.finger": 50
+        }
+      },
+      {
+        "at": 0.62,
+        "ease": "in",
+        "pose": {
+          "claw_l.swing": 62,
+          "claw_l.elbow": -55,
+          "claw_l.lift": 20,
+          "body.yaw": 36,
+          "body.roll": 6,
+          "body.y": -0.04
+        }
+      },
+      {
+        "at": 0.95,
+        "ease": "out",
+        "pose": {
+          "claw_l.swing": 40,
+          "claw_l.elbow": -20,
+          "claw_l.finger": 30,
+          "body.yaw": 18,
+          "root.track": 0
+        }
+      }
+    ],
+    "hits": [
+      {
+        "from": 0.57,
+        "to": 0.63,
+        "bone": "claw_l_point",
+        "radius": 0.8,
+        "damage": 6,
+        "push": 8,
+        "up": 3,
+        "kind": "throw"
+      }
+    ],
+    "signals": [
+      {
+        "at": 0.56,
+        "name": "release"
+      }
+    ]
+  },
+  "crab_tuck": {
+    "duration": 1.3,
+    "blend": 0.15,
+    "stagger": {
+      "vent_*.open": 0.05
+    },
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0
+        }
+      },
+      {
+        "at": 0.12,
+        "ease": "in",
+        "pose": {
+          "eye_r.retract": 0.24
+        }
+      },
+      {
+        "at": 0.22,
+        "ease": "in",
+        "pose": {
+          "eye_l.retract": 0.24
+        }
+      },
+      {
+        "at": 0.22,
+        "pose": {
+          "stance.spread": 1,
+          "body.y": 0.03,
+          "vent_*.open": 30
+        }
+      },
+      {
+        "at": 0.3,
+        "pose": {
+          "leg_*3.tuck": 0
+        }
+      },
+      {
+        "at": 0.4,
+        "ease": "in",
+        "pose": {
+          "stance.spread": 1.09
+        }
+      },
+      {
+        "at": 0.42,
+        "pose": {
+          "claw_*.swing": -14,
+          "claw_*.elbow": 50,
+          "claw_*.lift": 16,
+          "claw_*.wrist": 18,
+          "leg_*2.tuck": 0
+        }
+      },
+      {
+        "at": 0.55,
+        "pose": {
+          "body.y": -0.3,
+          "leg_*1.tuck": 0,
+          "body.pitch": -4
+        }
+      },
+      {
+        "at": 0.72,
+        "pose": {
+          "leg_*3.tuck": 0.45
+        }
+      },
+      {
+        "at": 0.8,
+        "pose": {
+          "body.y": -0.5,
+          "body.pitch": 2,
+          "vent_*.open": 24,
+          "shell.drop": 0
+        }
+      },
+      {
+        "at": 0.88,
+        "pose": {
+          "leg_*2.tuck": 0.45
+        }
+      },
+      {
+        "at": 1.0,
+        "ease": "in",
+        "pose": {
+          "body.y": -0.7,
+          "body.pitch": 0,
+          "body.z": -0.1,
+          "vent_*.open": 0,
+          "leg_*1.tuck": 0.45
+        }
+      },
+      {
+        "at": 1.08,
+        "ease": "in",
+        "pose": {
+          "shell.drop": 0.1
+        }
+      },
+      {
+        "at": 1.3,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "stance.spread": 1.09,
+          "leg_*.tuck": 0.45,
+          "shell.drop": 0.1,
+          "eye_*.retract": 0.24,
+          "claw_*.swing": -14,
+          "claw_*.elbow": 50,
+          "claw_*.lift": 16,
+          "claw_*.wrist": 18,
+          "body.y": -0.7,
+          "body.z": -0.1
+        }
+      }
+    ],
+    "signals": [
+      {
+        "at": 1.08,
+        "name": "shut"
+      }
+    ]
+  },
+  "crab_tucked": {
+    "duration": 4,
+    "loop": true,
+    "blend": 0.2,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 0.25,
+          "eyes.focus": 0.3,
+          "stance.spread": 1.09,
+          "leg_*.tuck": 0.45,
+          "shell.drop": 0.1,
+          "eye_*.retract": 0.24,
+          "claw_*.swing": -14,
+          "claw_*.elbow": 50,
+          "claw_*.lift": 16,
+          "claw_*.wrist": 18,
+          "body.y": -0.7,
+          "body.z": -0.1
+        }
+      }
+    ]
+  },
+  "crab_untuck": {
+    "duration": 1,
+    "blend": 0.1,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "stance.spread": 1.09,
+          "leg_*.tuck": 0.45,
+          "shell.drop": 0.1,
+          "eye_*.retract": 0.24,
+          "claw_*.elbow": 50,
+          "claw_*.lift": 16,
+          "claw_*.swing": -14,
+          "body.y": -0.7
+        }
+      },
+      {
+        "at": 0.15,
+        "ease": "out",
+        "pose": {
+          "shell.drop": 0,
+          "body.y": -0.74,
+          "vent_*.open": 34
+        }
+      },
+      {
+        "at": 0.35,
+        "pose": {
+          "leg_*1.tuck": 0.4,
+          "stance.spread": 1.09
+        }
+      },
+      {
+        "at": 0.55,
+        "pose": {
+          "eye_l.retract": 0.05,
+          "body.y": -0.2,
+          "leg_*1.tuck": 0,
+          "stance.spread": 1,
+          "claw_*.elbow": 30
+        }
+      },
+      {
+        "at": 0.7,
+        "pose": {
+          "eye_r.retract": 0,
+          "leg_*2.tuck": 0,
+          "body.y": 0.06
+        }
+      },
+      {
+        "at": 0.8,
+        "pose": {
+          "leg_*3.tuck": 0,
+          "root.steer": 0
+        }
+      }
+    ]
+  },
+  "crab_vent": {
+    "duration": 3,
+    "blend": 0.25,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0
+        }
+      },
+      {
+        "at": 0.15,
+        "pose": {
+          "shell.open": 0,
+          "body.y": -0.12,
+          "claw_*.swing": 10
+        }
+      },
+      {
+        "at": 0.6,
+        "pose": {
+          "shell.open": 17,
+          "body.y": 0.02,
+          "body.pitch": -3
+        }
+      },
+      {
+        "at": 0.85,
+        "pose": {
+          "shell.open": 18,
+          "body.y": -0.03
+        }
+      },
+      {
+        "at": 1.5,
+        "pose": {
+          "shell.open": 35,
+          "body.y": 0.1,
+          "body.pitch": -6,
+          "mouth_*.open": 24,
+          "claw_*.swing": 26,
+          "claw_*.lift": -12
+        }
+      },
+      {
+        "at": 1.78,
+        "pose": {
+          "body.y": -0.08,
+          "mouth_*.open": 6
+        }
+      },
+      {
+        "at": 2,
+        "pose": {
+          "body.y": 0.05,
+          "mouth_*.open": 18
+        }
+      },
+      {
+        "at": 2.18,
+        "pose": {
+          "body.y": -0.06,
+          "mouth_*.open": 4
+        }
+      },
+      {
+        "at": 2.34,
+        "pose": {
+          "body.y": 0,
+          "mouth_*.open": 10,
+          "shell.open": 34,
+          "body.pitch": -5
+        }
+      },
+      {
+        "at": 2.72,
+        "ease": "in",
+        "pose": {
+          "shell.open": 0,
+          "body.pitch": 3,
+          "body.y": -0.12
+        }
+      }
+    ],
+    "emit": [
+      {
+        "from": 0.35,
+        "to": 2.5,
+        "emitter": "shell_steam"
+      }
+    ],
+    "signals": [
+      {
+        "at": 2.72,
+        "name": "shut"
+      }
+    ]
+  },
+  "crab_flip": {
+    "duration": 0.8,
+    "blend": 0.08,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "body.flip": 0,
+          "leg_l*.grip": 1,
+          "leg_r*.grip": 1,
+          "life": 2
+        }
+      },
+      {
+        "at": 0.03,
+        "ease": "hold",
+        "pose": {
+          "leg_l*.grip": 0
+        }
+      },
+      {
+        "at": 0.2,
+        "pose": {
+          "leg_l*.flail": 0.4,
+          "claw_*.finger": 45
+        }
+      },
+      {
+        "at": 0.4,
+        "ease": "hold",
+        "pose": {
+          "leg_r*.grip": 0
+        }
+      },
+      {
+        "at": 0.45,
+        "pose": {
+          "body.flip": 74,
+          "body.y": 0.42,
+          "body.x": -0.2,
+          "claw_*.swing": 40
+        }
+      },
+      {
+        "at": 0.8,
+        "ease": "in",
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 2.4,
+          "body.flip": 180,
+          "body.y": -0.26,
+          "body.x": 0,
+          "leg_*.grip": 0,
+          "leg_*.flail": 0.4,
+          "leg_*.up": 0.1,
+          "leg_*.out": -0.25,
+          "claw_*.lift": 40,
+          "claw_*.swing": 40,
+          "claw_*.finger": 45
+        }
+      }
+    ],
+    "signals": [
+      {
+        "at": 0.8,
+        "name": "impact"
+      }
+    ]
+  },
+  "crab_flipped": {
+    "duration": 3.1,
+    "loop": true,
+    "blend": 0.12,
+    "variation": 0.1,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 2.4,
+          "eyes.focus": 0.4,
+          "body.flip": 180,
+          "body.y": -0.26,
+          "body.roll": -9,
+          "body.pitch": 6,
+          "leg_*.grip": 0,
+          "leg_*.up": 0.1,
+          "leg_*.out": -0.25,
+          "leg_l*.flail": 0.5,
+          "leg_r*.flail": 0.3,
+          "claw_l.lift": 62,
+          "claw_r.lift": 20,
+          "claw_*.swing": 45,
+          "claw_*.elbow": -20,
+          "claw_*.finger": 45
+        }
+      },
+      {
+        "at": 0.7,
+        "pose": {
+          "body.roll": 8,
+          "body.pitch": -5,
+          "claw_l.lift": 30,
+          "claw_r.lift": 64
+        }
+      },
+      {
+        "at": 1.2,
+        "pose": {
+          "body.roll": -4,
+          "body.pitch": -8,
+          "leg_l*.flail": 0.25,
+          "leg_r*.flail": 0.55
+        }
+      },
+      {
+        "at": 1.9,
+        "pose": {
+          "body.roll": 11,
+          "body.pitch": 3,
+          "claw_r.lift": 68,
+          "claw_l.lift": 44,
+          "belly_*.slide": 0.03
+        }
+      },
+      {
+        "at": 2.3,
+        "pose": {
+          "body.roll": -7,
+          "body.pitch": 7,
+          "belly_*.slide": -0.03,
+          "claw_l.lift": 66
+        }
+      }
+    ]
+  },
+  "crab_right": {
+    "duration": 1.7,
+    "blend": 0.15,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "body.flip": 180,
+          "body.y": -0.26,
+          "leg_*.grip": 0,
+          "leg_*.flail": 0.3,
+          "leg_*.out": -0.25,
+          "claw_r.lift": 66,
+          "claw_r.swing": 50,
+          "claw_r.elbow": -40
+        }
+      },
+      {
+        "at": 0.25,
+        "pose": {
+          "body.flip": 152,
+          "body.y": -0.14
+        }
+      },
+      {
+        "at": 0.45,
+        "pose": {
+          "body.flip": 184,
+          "body.y": -0.26
+        }
+      },
+      {
+        "at": 0.68,
+        "pose": {
+          "body.flip": 140,
+          "body.y": -0.04,
+          "claw_r.lift": 70
+        }
+      },
+      {
+        "at": 0.85,
+        "pose": {
+          "body.flip": 178,
+          "body.y": -0.24,
+          "claw_r.lift": 50
+        }
+      },
+      {
+        "at": 1.1,
+        "ease": "in",
+        "pose": {
+          "body.flip": 84,
+          "body.y": 0.4,
+          "claw_r.lift": 70,
+          "claw_r.elbow": -63
+        }
+      },
+      {
+        "at": 1.16,
+        "ease": "hold",
+        "pose": {
+          "leg_r*.grip": 1
+        }
+      },
+      {
+        "at": 1.34,
+        "ease": "hold",
+        "pose": {
+          "leg_l*.grip": 1
+        }
+      },
+      {
+        "at": 1.38,
+        "ease": "out",
+        "pose": {
+          "body.flip": 0,
+          "body.y": -0.34,
+          "body.roll": -8,
+          "leg_*.flail": 0,
+          "leg_*.out": 0,
+          "claw_r.lift": 10
+        }
+      },
+      {
+        "at": 1.55,
+        "pose": {
+          "body.y": 0.04,
+          "body.roll": 3,
+          "body.flip": 0,
+          "root.steer": 0
+        }
+      }
+    ],
+    "signals": [
+      {
+        "at": 1.38,
+        "name": "impact"
+      }
+    ]
+  },
+  "crab_stagger": {
+    "duration": 1.6,
+    "blend": 0.06,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "root.forward": 0,
+          "life": 0.2
+        }
+      },
+      {
+        "at": 0.08,
+        "ease": "snap",
+        "pose": {
+          "root.forward": -1.8
+        }
+      },
+      {
+        "at": 0.12,
+        "ease": "snap",
+        "pose": {
+          "body.z": -0.36,
+          "body.pitch": -18,
+          "claw_*.swing": 48,
+          "claw_*.lift": 30,
+          "claw_*.finger": 40
+        }
+      },
+      {
+        "at": 0.45,
+        "ease": "out",
+        "pose": {
+          "root.forward": 0
+        }
+      },
+      {
+        "at": 0.5,
+        "pose": {
+          "body.z": 0.12,
+          "body.pitch": 9,
+          "body.y": -0.4,
+          "claw_*.lift": -14,
+          "life": 1.8
+        }
+      },
+      {
+        "at": 0.95,
+        "pose": {
+          "body.z": -0.04,
+          "body.pitch": 4,
+          "body.y": -0.34,
+          "body.roll": 5,
+          "claw_*.swing": 14
+        }
+      },
+      {
+        "at": 1.2,
+        "pose": {
+          "body.roll": -3,
+          "body.y": -0.2,
+          "root.steer": 0
+        }
+      }
+    ]
+  },
+  "crab_climb": {
+    "duration": 1.6,
+    "blend": 0.2,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 1,
+          "root.forward": 0
+        }
+      },
+      {
+        "at": 0.22,
+        "pose": {
+          "claw_*.lift": 48,
+          "claw_*.elbow": -40,
+          "claw_*.swing": -4,
+          "body.pitch": -10,
+          "body.y": -0.1,
+          "root.track": 0.4,
+          "root.forward": 0.4
+        }
+      },
+      {
+        "at": 0.42,
+        "ease": "in",
+        "pose": {
+          "claw_*.lift": 26,
+          "body.y": -0.16,
+          "body.z": 0.2,
+          "root.track": 0
+        }
+      },
+      {
+        "at": 0.6,
+        "pose": {
+          "body.pitch": -20,
+          "body.y": 0.1,
+          "root.forward": 1.4
+        }
+      },
+      {
+        "at": 0.8,
+        "pose": {
+          "body.pitch": -20,
+          "body.y": 0.12,
+          "claw_*.lift": 10,
+          "root.forward": 1.2
+        }
+      },
+      {
+        "at": 1.05,
+        "pose": {
+          "body.pitch": 6,
+          "body.y": 0,
+          "body.z": 0.1,
+          "root.forward": 3
+        }
+      },
+      {
+        "at": 1.3,
+        "ease": "out",
+        "pose": {
+          "body.pitch": 4,
+          "body.y": -0.26,
+          "root.forward": 0.4,
+          "claw_*.lift": -8
+        }
+      },
+      {
+        "at": 1.42,
+        "pose": {
+          "body.roll": 7
+        }
+      },
+      {
+        "at": 1.5,
+        "pose": {
+          "body.roll": -6,
+          "body.y": -0.02,
+          "root.steer": 0,
+          "root.track": 0
+        }
+      }
+    ]
+  },
+  "crab_death": {
+    "duration": 3.2,
+    "blend": 0.12,
+    "stagger": {
+      "leg_*.grip": 0.17,
+      "leg_*.out": 0.17,
+      "leg_*.flail": 0.17
+    },
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 1.4,
+          "leg_*.grip": 1,
+          "leg_*.out": 0,
+          "leg_*.flail": 0
+        }
+      },
+      {
+        "at": 0.35,
+        "pose": {
+          "body.y": -0.34,
+          "body.pitch": 8,
+          "belly_*.slide": 0.04,
+          "claw_*.lift": 24,
+          "shell.open": 6
+        }
+      },
+      {
+        "at": 0.7,
+        "ease": "hold",
+        "pose": {
+          "leg_*.grip": 0
+        }
+      },
+      {
+        "at": 0.9,
+        "ease": "in",
+        "pose": {
+          "body.y": -0.74,
+          "body.pitch": -3,
+          "body.roll": 6,
+          "claw_*.lift": 14,
+          "claw_*.swing": 30,
+          "shell.open": 14
+        }
+      },
+      {
+        "at": 1.3,
+        "pose": {
+          "leg_*.out": -0.55,
+          "leg_*.up": 0.62,
+          "leg_*.flail": 0.16,
+          "life": 0.6
+        }
+      },
+      {
+        "at": 1.9,
+        "pose": {
+          "shell.open": 10,
+          "eye_*.retract": 0.1,
+          "body.roll": 4
+        }
+      },
+      {
+        "at": 2.1,
+        "ease": "in",
+        "pose": {
+          "shell.open": 0,
+          "leg_*.flail": 0.05
+        }
+      },
+      {
+        "at": 2.5,
+        "ease": "snap",
+        "pose": {
+          "leg_r1.up": 0.2
+        }
+      },
+      {
+        "at": 2.62,
+        "ease": "in",
+        "pose": {
+          "leg_r1.up": 0.02
+        }
+      },
+      {
+        "at": 2.8,
+        "ease": "snap",
+        "pose": {
+          "leg_r1.up": 0.14
+        }
+      },
+      {
+        "at": 2.92,
+        "ease": "in",
+        "pose": {
+          "leg_r1.up": 0.02
+        }
+      },
+      {
+        "at": 3.2,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 0,
+          "eyes.focus": 0,
+          "body.y": -0.74,
+          "body.pitch": -3,
+          "body.roll": 4,
+          "belly_*.slide": 0.04,
+          "claw_*.lift": 14,
+          "claw_*.swing": 30,
+          "eye_*.retract": 0.12,
+          "leg_*.grip": 0,
+          "leg_*.out": -0.55,
+          "leg_*.up": 0.62,
+          "leg_*.flail": 0,
+          "shell.open": 0
+        }
+      }
+    ],
+    "emit": [
+      {
+        "from": 0.9,
+        "to": 1.9,
+        "emitter": "death_gas"
+      },
+      {
+        "from": 2,
+        "to": 2.15,
+        "emitter": "death_gas",
+        "strength": 0.5
+      },
+      {
+        "from": 2.35,
+        "to": 2.45,
+        "emitter": "death_gas",
+        "strength": 0.25
+      }
+    ],
+    "signals": [
+      {
+        "at": 2.1,
+        "name": "shut"
+      }
+    ]
+  },
+  "crab_dead": {
+    "duration": 4,
+    "loop": true,
+    "blend": 0.2,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 0,
+          "eyes.focus": 0,
+          "body.y": -0.74,
+          "body.pitch": -3,
+          "body.roll": 4,
+          "belly_*.slide": 0.04,
+          "claw_*.lift": 14,
+          "claw_*.swing": 30,
+          "eye_*.retract": 0.12,
+          "leg_*.grip": 0,
+          "leg_*.out": -0.55,
+          "leg_*.up": 0.62
+        }
+      }
+    ]
+  }
+}

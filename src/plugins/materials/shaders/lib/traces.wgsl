@@ -8,6 +8,8 @@ struct Traces {
   // 细颗粒，几毫米一粒。
   speckle: f32,
   chips: f32,
+  // 云状噪声缩小几倍，厘米一块：贴着边缝长的东西用它，大小物件都合适。
+  crumbs: f32,
   runs: f32,
   fineRuns: f32,
   // 强度，大部分地方是 0。
@@ -31,16 +33,33 @@ fn readTraces(
   grungeTile: f32,
   flowTile: f32,
 ) -> Traces {
-  let grunge = sampleSolid(grungeMap, site, grungeTile);
+  return tracesFrom(site, sampleSolid(grungeMap, site, grungeTile), grungeMap, flowMap, grungeTile, flowTile);
+}
+
+// 大块斑驳由调用方取好；其余几次采样各种料都一样。
+fn tracesFrom(
+  site: Site,
+  grunge: vec4f,
+  grungeMap: texture_2d<f32>,
+  flowMap: texture_2d<f32>,
+  grungeTile: f32,
+  flowTile: f32,
+) -> Traces {
   let downhill = sampleDownhill(flowMap, site, flowTile);
   let along = sampleAlongUv(flowMap, site, flowTile * 0.5);
   // 同一张图缩小几倍再读一次：给大块图案的边缘补上毫米级的碎边，近看才不像剪纸。
-  let fine = sampleAlongUv(grungeMap, site, grungeTile * FINE_SCALE);
+  let fine = sampleSolid(grungeMap, site, grungeTile * FINE_SCALE);
   let fray = (fine.g - 0.5) * FRAY;
   return Traces(
-    grunge.r, saturate(grunge.g + fray), fine.b, saturate(grunge.a + fray), saturate(downhill.r + fray), downhill.g,
+    grunge.r, saturate(grunge.g + fray), fine.b, saturate(grunge.a + fray), fine.g,
+    saturate(downhill.r + fray), downhill.g,
     along.b * (0.4 + fine.r), along.a,
   );
+}
+
+// 流痕成簇：有的地方一道挨一道，有的地方整片没有。平均覆盖率不变。
+fn clustered(traces: Traces, amount: f32) -> f32 {
+  return amount * 3.0 * traces.blotch * traces.blotch;
 }
 
 // 大块的深浅和粗糙度变化，防止整面一个样。平均值不变。

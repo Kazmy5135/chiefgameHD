@@ -1,0 +1,38 @@
+{
+  "layers": [
+    {
+      "name": "motes",
+      "emission": {
+        "shape": {
+          "type": "box",
+          "size": [1, 1, 1]
+        },
+        "rate": 330,
+        "life": [6, 12],
+        "speed": [0, 0.05],
+        "spread": 180
+      },
+      "motion": {
+        "drag": 0.6,
+        "wind": 0.03,
+        "turbulence": {
+          "strength": 0.06,
+          "scale": 0.8
+        }
+      },
+      "appearance": {
+        "kind": "mote",
+        "size": [0.003, 0.009],
+        "color": [1.0, 0.97, 0.9],
+        "glint": 9,
+        "opacityOverLife": [
+          [0, 0],
+          [0.15, 1],
+          [0.85, 1],
+          [1, 0]
+        ],
+        "anisotropy": 0.6
+      }
+    }
+  ]
+}

@@ -73,24 +73,26 @@ fn sampleMotion(cell: FlipbookFrame, uv: vec2f) -> vec2f {
   return textureSampleLevel(flipbookMotion, linearClamp, atlasUv(cell, uv), cell.layer, 0.0).rg * 2.0 - 1.0;
 }
 
-fn shadeSmoke(sprite: Sprite, particle: Particle, footprint: Footprint) -> vec4f {
+// sceneDepth：身后不透明表面的观察深度
+fn shadeSmoke(sprite: Sprite, particle: Particle, footprint: Footprint, sceneDepth: f32) -> vec4f {
   let layer = particle.layer;
   let life = lifeFraction(particle);
   let uv = vec2f(sprite.local.x, -sprite.local.y) * 0.5 + 0.5;
   let shape = sampleFlipbook(layers[layer].flipbook, uv, footprint.dx * vec2f(0.5, -0.5), footprint.dy * vec2f(0.5, -0.5), life);
 
-  // 变淡主要靠薄的地方先断开，剩下的部分才整体变透
+  // 变淡先靠薄的地方断开；快散尽时剩下的也要跟着变薄，不然会留下一片片孤零零的小卷
   let opacity = sprite.curves.y;
   let erosion = layers[layer].look.x;
   let detail = sampleShapeNoise(sprite.worldPosition * 5.0 + vec3f(f32(particle.seed & 63u), particle.age * 0.4, 0.0));
   let threshold = erosion * (1.0 - opacity) * (0.5 + 1.6 * detail.g);
-  let torn = max(shape.opticalDepth - threshold, 0.0) * mix(opacity, 1.0, erosion);
+  let firmness = erosion * smoothstep(0.0, 0.55, opacity);
+  let torn = max(shape.opticalDepth - threshold, 0.0) * mix(opacity, 1.0, firmness);
   let depth = torn * layers[layer].strength * mix(1.0, 0.4 + 1.2 * detail.a, 0.5);
 
   // 汽团当成一个球：只有露在表面前面、相机前面的那一截算数
   let edge = saturate(1.0 - dot(sprite.local, sprite.local));
   let halfThickness = sprite.extent.x * (0.25 + 0.75 * sqrt(edge));
-  let alpha = 1.0 - exp(-depth * exposedFraction(sprite.position.xy, viewDepthOf(sprite.worldPosition), halfThickness));
+  let alpha = 1.0 - exp(-depth * exposedFraction(sceneDepth, viewDepthOf(sprite.worldPosition), halfThickness));
 
   let light = &particleLights[sprite.slot].axes;
   let color = shape.positive.r * unpackSharedExponent((*light)[AXIS_RIGHT])

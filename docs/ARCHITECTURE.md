@@ -18,7 +18,7 @@
 - **颜色**：线性 Rec.709 计算。配置里的 `#rrggbb` 是 sRGB，读入时转线性。底色贴图用 `-srgb` 格式，其余贴图是线性。
 - **光的单位**：主光勒克斯（lx），局部灯坎德拉（cd），自发光和天空尼特（nt），曝光 EV100。
 - **预曝光**：凡是写进 HDR 纹理的颜色都已经乘过 `frame.exposure`，数值落在 0 到几十之间，时域滤波才稳。自己写颜色的 shader 必须乘。
-- **确定性**：随机数用 `Random`，天气是时间的纯函数。同一个种子、机位、时刻，截出来的图逐像素一样，`pnpm check` 会验。跨帧状态放组件或 `graph.history`；自己持有的缓冲在 `RenderFeature.reset` 里清。
+- **确定性**：随机数用 `Random`，天气是时间的纯函数。同一个种子、机位、时刻，截出来的图逐像素一样，`pnpm check` 会验。跨帧状态放组件或 `graph.history`；自己持有的缓冲在 `RenderFeature.reset` 里清；放到 Worker 里算的东西在 `RenderFeature.prepare` 里等齐。
 
 ## 2. 分层和目录
 
@@ -92,6 +92,7 @@ animation → procedural → late   动画、IK、变换层级、蒙皮矩阵、
 | 阶段 | 内容 | 归谁 | 预算 |
 | :-- | :-- | :-- | --: |
 | simulate | 蒙皮 | 引擎 | 0.3 |
+| | 云层天空，每帧画 1/256 | 引擎 | 0.5 |
 | | 粒子、水波模拟 | vfx、water-rain | 0.4 |
 | shadows | 主光级联 | 引擎 | 1.2 |
 | | 局部灯阴影 | 引擎 | 0.8 |
@@ -107,9 +108,9 @@ animation → procedural → late   动画、IK、变换层级、蒙皮矩阵、
 | volumetrics | 体积雾 | vfx | 0.9 |
 | transparent | 粒子、雨丝、玻璃 | vfx、water-rain | 0.9 |
 | post | TAA、泛光、色调映射 | 引擎 | 1.1 |
-| **合计** | | | **14.5** |
+| **合计** | | | **15.0** |
 
-16.6 毫秒里留 2 毫秒余量。各人盯自己那几行，调试面板有逐 pass 耗时；超了先降自己的。
+16.6 毫秒里留 1.6 毫秒余量。各人盯自己那几行，调试面板有逐 pass 耗时；超了先降自己的。
 
 ## 5. 渲染图
 
@@ -171,6 +172,7 @@ stages: {
 | `clusters` | `array<vec4u>` 只读存储 | 每簇两个 vec4u，共 256 位灯光掩码 | 引擎 |
 | `sunShadowMap` `sunShadow` | `texture_depth_2d_array`、uniform | 主光级联 | 引擎 |
 | `localShadowMap` `localShadows` | `texture_depth_2d_array`、只读存储 | 局部灯阴影 | 引擎 |
+| `skyMap` `skyMapPrevious` `skyBlend` | `texture_2d<f32>` ×2、uniform | 朝上半球的云层天空，新旧两张慢慢过渡 | 引擎 |
 | `irradianceR` `irradianceG` `irradianceB` `irradianceVolume` | `texture_3d<f32>` ×3、uniform | 全场辐照度，L1 球谐；给雾、粒子、水面、半透明物用 | lighting-gi；默认由天空色算出 |
 | `ambientOcclusion` | `texture_2d<f32>` | 0 全挡，1 不挡 | lighting-gi；默认全 1 |
 | `diffuseIndirect` | `texture_2d<f32>` | 白色漫反射表面会发出的间接光，已预曝光，未乘底色 | lighting-gi；默认采样 irradiance 体 |
@@ -178,7 +180,7 @@ stages: {
 | `rainShelter` `rainShelterView` | `texture_depth_2d`、uniform | 从雨来的方向看下去的深度，判断某点有没有被屋檐挡住 | water-rain；默认全场露天 |
 | `fogVolume` | `texture_3d<f32>` | rgb 是到该距离为止散射进来的光，a 是透过率 | vfx；默认无雾 |
 
-读这些资源请用配好的函数，不要自己解码：`shadows.wgsl`、`lights.wgsl`、`incident_light.wgsl`、`indirect.wgsl`、`fog.wgsl`、`rain_shelter.wgsl`、`gbuffer.wgsl`。
+读这些资源请用配好的函数，不要自己解码：`shadows.wgsl`、`lights.wgsl`、`incident_light.wgsl`、`indirect.wgsl`、`sky.wgsl`、`fog.wgsl`、`rain_shelter.wgsl`、`gbuffer.wgsl`。
 
 ## 6. GBuffer
 
@@ -210,7 +212,7 @@ stages: {
 - 开发时改 WGSL 立即生效；编译出错会在控制台指回源文件行号，画面保留旧的。
 - 相同的数学只写一处：噪声在 `noise.wgsl`，BRDF 在 `brdf.wgsl`，采样序列在 `sampling.wgsl`。要新函数先搜，没有再加到这里。
 
-共用文件：`frame` 每帧参数和坐标变换 · `math` · `noise` · `color` · `sampling` · `brdf` · `gbuffer` 编解码 · `surface` 表面结构 · `lights` 分簇和遍历 · `shadows` · `shading` 给一个表面算全部直接光 · `incident_light` 任意一点收到的灯光，雾、雨丝、水花用 · `indirect` · `fog` · `sky` · `rain_shelter` · `fullscreen`。
+共用文件：`frame` 每帧参数和坐标变换 · `math` · `noise` · `tiling_noise` 首尾相接的噪声，烘贴图用 · `color` · `sampling` · `brdf` · `gbuffer` 编解码 · `surface` 表面结构 · `lights` 分簇和遍历 · `shadows` · `shading` 给一个表面算全部直接光 · `incident_light` 任意一点收到的灯光，雾、雨丝、水花用 · `indirect` · `fog` · `sky` 天空：背景和镜面反射用 `skyRadiance`，照亮东西用 `skyGradient` · `sky_mapping` · `rain_shelter` · `fullscreen`。
 
 ## 8. 数据驱动
 
@@ -255,12 +257,14 @@ stages: {
 | `Transform` | 位置、旋转、缩放，相对父实体 |
 | `Model` | 画一个模型：`gltf` 或 `generator` 二选一，`materials` 按名字替换材质 |
 | `Animator` | 播放和混合模型自带的动画，姿态可被 procedural 阶段的系统改写 |
-| `Light` | `point`、`spot`、`rect`，强度坎德拉，可开阴影、可闪烁 |
+| `Light` | `point`、`spot`、`rect`，强度坎德拉，可开阴影、可闪烁；灯罩或炉口本身看得见时把 `specular` 设 0，免得和反射重一次 |
 | `Attachment` | 跟着父实体模型里的某根骨头走：`{ "node": "hand_r" }`，写在子实体上，`Transform` 相对那根骨头 |
 | `InstanceParams` | 逐实例的四个材质参数，着色器里是 `input.instanceParams`：过热、瞳孔开合、呼吸光。每个数的含义由材质模型定，系统可以逐帧改 |
 | `Emitter` | 喷特效：`effect` 是 `content/effects/` 下的路径，`active` 开关，`rate` 发射倍数 |
 | `Shelter` | 能躲雨的盒子范围，给玩法判断用，查 `isSheltered(world, position)`；画面上的遮雨由 water-rain 的深度图决定 |
-| `Walkable` | 能站的盒子，斜放就是坡道，查 `findGround(world, position)` 得到高度和法线 |
+| `Walkable` | 能站的盒子，斜放就是坡道，查 `findGround(world, position)` 得到高度和法线；默认能跨上 0.65 米 |
+| `Solid` | 走不进去的盒子：柱子、墙、木桶，查 `isSolid(world, position)` |
+| `Slot` | 怪物能待的位置：钉眼、管口、挂灯的梁；一处，或绕实体 +Y 的一圈（第一处在 +X，往 +Z 数，`skip` 跳过用不了的） |
 
 ### 改姿势
 
@@ -271,6 +275,10 @@ stages: {
 ### 天气
 
 `Weather` 是唯一的时钟：雨强、湿润、蒸汽、雾、风、主光、天空、曝光都从它读，WGSL 里对应 `frame.rain` 等。雨的预警、开始、结束由关键帧决定，玩法系统读 `weather.state.rain`，不要自己计时。要加字段，改 `weather.ts` 和 `frame.wgsl` 各一处，并在提交里说明。
+
+天空是一层按体积算的低云，代码在 `render/sky/`。随时刻变的写在关键帧里：`cloudCover` 盖多满、`cloudBase` 多低、`cloudGap` 漏光的云缝开多大、`skyZenith` 云上天光的颜色、`skyHorizon` 远处雾的颜色。不变的写在 `clouds`：云缝的方向和大小、云团大小、飘的速度、各种光的倍数。云一轮 256 帧画完，按它显示出来那一刻的天气画，不会滞后；切机位会立刻重画，只跳时刻则要八秒左右才完全跟上。
+
+`clouds.brightness.lighting` 只影响天空照亮场景的强度，不影响看见的天空。天空盖几成雾由 `effects/atmosphere/` 的 `skyFog` 定。
 
 ## 9. 材质
 
@@ -381,6 +389,8 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 | `pnpm dev` | 开发，改代码、配置、WGSL 即时生效 |
 | `pnpm check` | 类型、lint、单元测试、显卡检查，并行跑，一分钟左右 |
 | `pnpm check:gpu` | 用真显卡编译全部着色器变体，渲染测试场景，打印适配器名；是软件渲染就失败 |
+| `pnpm shaders [路径里的字]` | 编译全部 WGSL 或路径匹配的几个，三秒内出结果，不占显卡 |
+| `pnpm shot --scene scald_blockout --shot 01_dry --software` | 在处理器上渲染一张 640×360 小图，十几秒，不占显卡、不用排队；加 `--texture gNormal --scale 1` 看中间贴图 |
 | `pnpm shot --scene scald_blockout --shot 01_dry --weather 18 --quality capture` | 截图到 `output/`。省略 `--shot` 截全部机位，省略 `--weather` 用机位自己的时刻；另有 `--seed`、`--size` |
 | `pnpm measure --scene scald_blockout --shot 01_dry` | 逐 pass 的显卡毫秒数，和占显存最多的贴图；`--only gi.` 只看某个模块 |
 | `pnpm import-model ../chief-assets/out/kettle_crab` | 导入模型，见第 11 节 |
@@ -393,7 +403,9 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 
 平时调效果用 `--quality high`，一张不到两秒；`capture` 档累积 128 帧，出最终图用。`review`、`compare` 和 `import-layout` 要先设 `CHIEFGAME_CONCEPT_DIR`。
 
-这台机器大家共用，**同一时间只允许一个跑 WebGPU 的浏览器**。工具会自己排队（系统临时目录里的锁），不要绕过它自己起浏览器。
+改着色器先跑 `pnpm shaders` 和 `--software`，确认没错再排队用真显卡。要单独跑某个 pass 试参数，拿 `tools/software/` 里的 `createSoftwareGpu`、`createSoftwareEngine`、`readTexture` 写几行临时脚本就行，放 `output/` 下不提交。软件适配器只在 Windows 上有，它的毫秒数没有参考价值。
+
+这台机器大家共用，**同一时间只允许一个跑 WebGPU 的浏览器**。工具会自己排队，先到先得（系统临时目录里的锁和队伍），不要绕过它自己起浏览器。
 
 ## 13. 代码规范
 

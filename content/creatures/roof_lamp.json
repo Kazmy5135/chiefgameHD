@@ -1,0 +1,210 @@
+{
+  "name": "挂檐灯",
+  "rig": "creatures/roof_lamp/rig",
+  "motions": "creatures/roof_lamp/motions",
+  "behavior": "creatures/roof_lamp/behavior",
+  "radius": 0.3,
+  "move": {
+    "acceleration": 16,
+    "braking": 18,
+    "turnRate": 260,
+    "turnAcceleration": 1100
+  },
+  "gait": {
+    "topSpeed": 3,
+    "period": [0.34, 0.22],
+    "duty": [0.6, 0.52],
+    "lift": [0.07, 0.12],
+    "settle": 0.06,
+    "stretch": 0.3,
+    "jitter": {
+      "time": 0.14,
+      "place": 0.02
+    }
+  },
+  "sway": {
+    "frequency": 5,
+    "damping": 0.35,
+    "footfall": 0.22,
+    "shift": 0.25,
+    "tilt": 5,
+    "lean": 1
+  },
+  "life": [
+    {
+      "kind": "breath",
+      "channel": "sac.swell",
+      "amplitude": 0.02,
+      "period": 2.6
+    },
+    {
+      "kind": "drift",
+      "channel": "sac.sway",
+      "amplitude": 3,
+      "frequency": 0.9
+    },
+    {
+      "kind": "drift",
+      "channel": "sac.rock",
+      "amplitude": 3,
+      "frequency": 0.8
+    },
+    {
+      "kind": "twitch",
+      "channel": "leg_*.out",
+      "amplitude": 0.05,
+      "every": [1.5, 7],
+      "decay": 0.12
+    },
+    {
+      "kind": "twitch",
+      "channel": "pupil_*.open",
+      "amplitude": 2,
+      "every": [1, 4],
+      "decay": 0.15
+    }
+  ],
+  "drag": [
+    {
+      "channel": "sac.y",
+      "source": "body.y",
+      "amount": 0.5,
+      "frequency": 3,
+      "damping": 0.25
+    },
+    {
+      "channel": "sac.rock",
+      "source": "body.pitch",
+      "amount": 0.7,
+      "frequency": 2.6,
+      "damping": 0.25
+    },
+    {
+      "channel": "sac.sway",
+      "source": "body.roll",
+      "amount": 0.7,
+      "frequency": 2.6,
+      "damping": 0.25
+    }
+  ],
+  "recoil": [
+    {
+      "channel": "sac.swell",
+      "from": "any",
+      "gain": -0.12,
+      "frequency": 5,
+      "damping": 0.2,
+      "limit": 0.12
+    },
+    {
+      "channel": "neck.side_b",
+      "from": "side",
+      "gain": 90,
+      "frequency": 4,
+      "damping": 0.25,
+      "limit": 60
+    },
+    {
+      "channel": "neck.bend_b",
+      "from": "front",
+      "gain": 90,
+      "frequency": 4,
+      "damping": 0.25,
+      "limit": 60
+    },
+    {
+      "channel": "body.pitch",
+      "from": "front",
+      "gain": 20,
+      "frequency": 5,
+      "damping": 0.3,
+      "limit": 20
+    },
+    {
+      "channel": "body.roll",
+      "from": "side",
+      "gain": -20,
+      "frequency": 5,
+      "damping": 0.3,
+      "limit": 20
+    }
+  ],
+  "suspension": {
+    "tentacle": "neck",
+    "length": "hang.length",
+    "side": "hang.side",
+    "front": "hang.front",
+    "drive": "hang.drive",
+    "power": 1.3,
+    "impulse": 0.16,
+    "drag": 0.35,
+    "bounce": {
+      "frequency": 2.2,
+      "damping": 0.22
+    },
+    "tilt": {
+      "frequency": 2.6,
+      "damping": 0.3
+    }
+  },
+  "vitals": {
+    "health": 160,
+    "poise": 35,
+    "poiseRecovery": 6,
+    "hurtboxes": {
+      "sac": {
+        "bone": "sac",
+        "offset": [0, -0.17, 0],
+        "radius": 0.17,
+        "multiplier": 2
+      },
+      "cap": {
+        "bone": "body",
+        "offset": [0, -0.12, 0],
+        "radius": 0.24,
+        "multiplier": 0.5
+      },
+      "rib_l": {
+        "bone": "leg_l*_lower",
+        "radius": 0.12,
+        "multiplier": 0.5
+      },
+      "neck": {
+        "bone": "neck_0*",
+        "radius": 0.07,
+        "multiplier": 0.5
+      }
+    }
+  },
+  "emitters": {
+    "glow": {
+      "bone": "sac",
+      "offset": [0, -0.17, 0],
+      "effect": "effects/lamp_glow",
+      "channel": "glow"
+    },
+    "pour": {
+      "bone": "sac",
+      "offset": [0, -0.34, 0],
+      "effect": "effects/lamp_pour"
+    },
+    "drip": {
+      "bone": "sac",
+      "offset": [0, -0.34, 0],
+      "effect": "effects/lamp_drip"
+    },
+    "dust": {
+      "bone": "neck_tip",
+      "effect": "effects/ceiling_dust"
+    },
+    "splash": {
+      "bone": "sac",
+      "offset": [0, -0.2, 0],
+      "effect": "effects/lamp_splash"
+    },
+    "crash": {
+      "bone": "body",
+      "effect": "effects/ground_hit"
+    }
+  }
+}
