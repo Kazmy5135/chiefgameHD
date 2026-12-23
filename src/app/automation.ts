@@ -9,7 +9,7 @@ export interface Automation {
   readonly shots: string[];
   /** 渲染一张截图，返回 PNG 的 data URL。weatherTime 省略时用机位自己的。 */
   capture(request: CaptureRequest): Promise<string>;
-  /** 从头加载、跳到某一刻，准备一帧帧录。给了 exhibit 就换展台上的怪，机位也绕着它。 */
+  /** 从头加载、跳到某一刻，换上要录的怪，准备一帧帧录。 */
   startClip(request: ClipRequest): Promise<void>;
   /** 往下播 elapsed 秒，返回这一帧的 JPEG data URL。 */
   nextFrame(elapsed: number): Promise<string>;
@@ -30,8 +30,12 @@ export interface CaptureRequest {
   readonly height: number;
 }
 
-export interface ClipRequest extends CaptureRequest {
-  readonly exhibit?: {
+export interface ClipRequest {
+  /** 省略时用场景默认机位的时刻。 */
+  readonly weatherTime?: number;
+  readonly width: number;
+  readonly height: number;
+  readonly exhibit: {
     /** 怪的目录名。 */
     readonly creature: string;
     /** 清单里的中文名，或者动作名、状态名。 */
@@ -79,17 +83,13 @@ export function createAutomation(
       await engine.gpu.device.queue.onSubmittedWorkDone();
       return image;
     },
-    async startClip({ shot, weatherTime, width, height, exhibit }) {
+    async startClip({ weatherTime, width, height, exhibit }) {
       Object.assign(canvas, { width, height });
       await engine.loadScene(scene);
-      const { weatherTime: preset } = engine.selectShot(shot);
-      const moment = weatherTime ?? preset;
-      follow = (): void => {};
-      if (exhibit) {
-        follow = placeExhibit(engine, content, exhibit);
-        // 先走一遍让展台放上新的、模型载完，它才会进场
-        await engine.settleAt(moment);
-      }
+      const moment = weatherTime ?? engine.shots[engine.defaultShot].weatherTime;
+      follow = placeExhibit(engine, content, exhibit);
+      // 先走一遍让展台放上新的、模型载完，它才会进场
+      await engine.settleAt(moment);
       await engine.settleAt(moment);
     },
     async nextFrame(elapsed) {
@@ -127,7 +127,7 @@ export function createAutomation(
 function placeExhibit(
   engine: Engine,
   content: ContentLibrary,
-  { creature, show, yaw, pitch, zoom }: NonNullable<ClipRequest['exhibit']>,
+  { creature, show, yaw, pitch, zoom }: ClipRequest['exhibit'],
 ): () => void {
   const { world } = engine;
   const found = listExhibits(content).find(({ id }) => id === creature);

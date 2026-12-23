@@ -235,7 +235,7 @@ engine.camera = { ...engine.camera, ...viewExhibit(world, creatures[0], { yaw: 3
 "replace": { "creatures/old_boiler/blockout": [{ "gltf": "models/_local/old_drum.glb" }] }
 ```
 
-没定稿的模型和套装都用 `_` 开头，不进仓库。`pnpm record --exhibit old_boiler:走路,漏热灰 --models _sculta` 用真显卡录一段，存到 `output/clips/`。
+没定稿的模型和套装都用 `_` 开头，不进仓库。`node tools/creatures/record.ts --creature old_boiler --show 走路,漏热灰 --models _sculta` 用真显卡录下来，存到 `output/clips/`。
 
 ## 系统
 

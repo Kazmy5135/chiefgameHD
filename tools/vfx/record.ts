@@ -4,23 +4,18 @@
  * 输出到 output/：<场景>_<机位>_t<时刻>.mp4，外加一张从头到尾等间隔取帧的拼图。需要 ffmpeg。
  * 每帧固定走 1/60 秒，和机器快慢无关；所以录像流畅不代表实机够快，耗时看 pnpm measure。
  */
-import { spawn, type ChildProcessByStdio } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import type { Writable } from 'node:stream';
 import { parseArgs } from 'node:util';
 import type { Page } from 'playwright-core';
-import sharp from 'sharp';
 import { captureShot, requireHardwareAdapter, requireNoErrors, withScenePage } from '../lib/page.ts';
 import { ROOT } from '../lib/paths.ts';
+import { VideoWriter } from '../lib/video.ts';
 
 const FRAMES_PER_SECOND = 30;
 const STEPS_PER_FRAME = 2;
 /** 每次从页面取回多少帧；一帧一趟太慢。 */
 const BATCH = 15;
-const SHEET_COLUMNS = 3;
-const SHEET_CELLS = 9;
-const SHEET_CELL_WIDTH = 640;
 
 const { values } = parseArgs({
   options: {
@@ -50,22 +45,13 @@ async function record(page: Page): Promise<void> {
   await mkdir(out, { recursive: true });
   const name = path.join(out, `${scene}_${shot}_t${values.weather}`);
   const total = Math.round(Number(values.seconds) * FRAMES_PER_SECOND);
-  const encoder = spawnEncoder(`${name}.mp4`);
-  const kept: Buffer[] = [];
+  const video = new VideoWriter({ name, framesPerSecond: FRAMES_PER_SECOND, totalFrames: total });
   for (let start = 0; start < total; start += BATCH) {
     const count = Math.min(BATCH, total - start);
     const images = await page.evaluate(playFrames, { count, steps: STEPS_PER_FRAME });
-    for (const [i, image] of images.entries()) {
-      const frame = Buffer.from(image.slice(image.indexOf(',') + 1), 'base64');
-      if (!encoder.stdin.write(frame)) await new Promise((resolve) => encoder.stdin.once('drain', resolve));
-      if ((start + i) % Math.ceil(total / SHEET_CELLS) === 0) kept.push(frame);
-    }
+    for (const image of images) await video.write(image);
   }
-  encoder.stdin.end();
-  const code = await new Promise((resolve) => encoder.once('close', resolve));
-  if (code !== 0) throw new Error(`ffmpeg 退出码 ${code}`);
-  await writeContactSheet(`${name}_sheet.png`, kept);
-  console.log(`${name}.mp4\n${name}_sheet.png`);
+  console.log((await video.finish()).join('\n'));
 }
 
 /** 在页面里跑。画布内容只在渲染它的那个任务里取得到，所以 measure 一返回 Promise 就取图。 */
@@ -78,33 +64,4 @@ async function playFrames({ count, steps }: { count: number; steps: number }): P
     await isDone;
   }
   return images;
-}
-
-function spawnEncoder(file: string): ChildProcessByStdio<Writable, null, null> {
-  const input = ['-f', 'image2pipe', '-framerate', String(FRAMES_PER_SECOND), '-c:v', 'mjpeg', '-i', '-'];
-  const output = ['-c:v', 'libx264', '-crf', '17', '-preset', 'fast', '-threads', '4', '-pix_fmt', 'yuv420p'];
-  return spawn('ffmpeg', ['-loglevel', 'error', '-y', ...input, ...output, file], {
-    stdio: ['pipe', 'inherit', 'inherit'],
-  });
-}
-
-async function writeContactSheet(file: string, frames: readonly Buffer[]): Promise<void> {
-  const cellHeight = Math.round((SHEET_CELL_WIDTH * height) / width);
-  const cells = await Promise.all(
-    frames.map((frame) => sharp(frame).resize(SHEET_CELL_WIDTH, cellHeight).toBuffer()),
-  );
-  const rows = Math.ceil(cells.length / SHEET_COLUMNS);
-  const background = '#000';
-  await sharp({
-    create: { width: SHEET_CELL_WIDTH * SHEET_COLUMNS, height: cellHeight * rows, channels: 3, background },
-  })
-    .composite(
-      cells.map((input, i) => ({
-        input,
-        left: (i % SHEET_COLUMNS) * SHEET_CELL_WIDTH,
-        top: Math.floor(i / SHEET_COLUMNS) * cellHeight,
-      })),
-    )
-    .png()
-    .toFile(file);
 }
