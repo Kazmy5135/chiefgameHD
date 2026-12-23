@@ -3,6 +3,9 @@ import { element } from '../element.ts';
 import { setClass, setHidden, setShare, setText } from './draw.ts';
 import { lookUp, type UiText } from './text.ts';
 
+/** 它死了以后血条再留几秒。 */
+const DEATH_SHOWN = 2.5;
+
 /** 旧王的血，和它现在打不打得动。 */
 export class BossBar {
   readonly root: HTMLElement;
@@ -13,6 +16,7 @@ export class BossBar {
   private readonly isSoft;
   private readonly health;
   private readonly softness;
+  private deadFor = 0;
 
   constructor(text: UiText['boss']) {
     this.text = text;
@@ -37,9 +41,11 @@ export class BossBar {
     this.softness = setShare(this.root, '--softness');
   }
 
-  update(boss: BossState | undefined): void {
-    this.hide(boss === undefined);
-    if (!boss) return;
+  update(boss: BossState | undefined, elapsed: number): void {
+    this.deadFor = boss?.stage === 'dying' ? this.deadFor + elapsed : 0;
+    const isShown = boss !== undefined && this.deadFor < DEATH_SHOWN;
+    this.hide(!isShown);
+    if (!isShown) return;
     this.stage(lookUp(this.text.stages, boss.stage, '旧王的步骤'));
     this.count(countOf(boss));
     this.isSoft(boss.stage === 'soft');

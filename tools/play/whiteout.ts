@@ -1,5 +1,3 @@
-import { setTimeout as sleep } from 'node:timers/promises';
-import type { Page } from 'playwright-core';
 import sharp from 'sharp';
 
 /** 三个通道都到这么亮，就算过曝，0–255。 */
@@ -23,24 +21,4 @@ export async function whiteShare(image: Buffer): Promise<number> {
 export async function describeWhiteout(image: Buffer): Promise<string | undefined> {
   const share = await whiteShare(image);
   return share > LARGEST_WHITE_SHARE ? `画面 ${(share * 100).toFixed(0)}% 过曝` : undefined;
-}
-
-export interface Whiteout {
-  readonly image: Buffer;
-  readonly problem: string;
-}
-
-/** 试玩这段时间里每隔几秒看一眼，返回第一次整屏白；一直正常就返回 undefined。 */
-export async function watchForWhiteout(
-  page: Page,
-  seconds: number,
-  everySeconds: number,
-): Promise<Whiteout | undefined> {
-  for (let at = everySeconds; at <= seconds; at += everySeconds) {
-    await sleep(everySeconds * 1000);
-    const image = await page.screenshot();
-    const problem = await describeWhiteout(image);
-    if (problem) return { image, problem: `玩到约 ${at} 秒：${problem}` };
-  }
-  return undefined;
 }

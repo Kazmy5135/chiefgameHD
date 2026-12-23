@@ -4,7 +4,7 @@ import type { Wounds } from '../hunter/wounds.ts';
 import { planar } from '../math.ts';
 import type { Run } from '../run.ts';
 import type { Sky } from '../scene/sky.ts';
-import type { BossFight } from './bossFight.ts';
+import type { Anchor, BossFight } from './bossFight.ts';
 import type { Cargo } from './cargo.ts';
 import type { Interactions } from './interactions.ts';
 
@@ -18,6 +18,9 @@ export interface DirectorParts {
   readonly interactions: Interactions;
 }
 
+/** 指着的铁座，要另一个近出这么多米才换，免得人站在中间时箭头来回跳。 */
+const ANCHOR_SWITCH = 2;
+
 /** 走到第几段、该干什么、说什么话、倒地回哪。全照关卡配置里的条件，不认识具体的地图。 */
 export class Director {
   timeLeft: number;
@@ -29,6 +32,7 @@ export class Director {
   private readonly visited = new Set<string>();
   private readonly said = new Set<number>();
   private objective: Objective;
+  private anchor: Anchor;
 
   constructor(run: Run, parts: DirectorParts) {
     this.run = run;
@@ -36,6 +40,7 @@ export class Director {
     this.timeLeft = run.level.collapse.seconds;
     [this.checkpoint] = run.level.checkpoints;
     this.objective = run.level.objectives[run.level.objectives.length - 1];
+    [this.anchor] = parts.boss.anchors;
   }
 
   get stage(): string {
@@ -48,7 +53,7 @@ export class Director {
 
   get waypoint(): Position | undefined {
     const { waypoint, when } = this.objective;
-    if (waypoint) return waypoint;
+    if (waypoint) return waypoint === 'anchor' ? this.anchor.position : waypoint;
     // 肉掉在哪，就指哪
     const item = this.parts.cargo.dropped.find(({ meat }) => meat.kind === when.dropped);
     return item?.position ?? (this.objective.when.boss ? this.run.foes.boss?.position : undefined);
@@ -61,6 +66,7 @@ export class Director {
     const [x, , z] = body.position;
     for (const [name, zone] of Object.entries(level.zones)) if (isInZone(zone, x, z)) this.visited.add(name);
     this.remember();
+    this.pickAnchor();
     const objective = level.objectives.find(({ when }) => this.holds(when));
     if (!objective) throw new Error('关卡配置的 objectives 最后一条要什么条件都不写，兜底用');
     if (objective.stage !== this.objective.stage)
@@ -95,6 +101,12 @@ export class Director {
     emit({ type: 'checkpoint', name: reached.id, position: reached.position });
   }
 
+  private pickAnchor(): void {
+    const far = ({ position }: Anchor): number => planar(position, this.run.body.position);
+    for (const anchor of this.parts.boss.anchors)
+      if (far(anchor) < far(this.anchor) - ANCHOR_SWITCH) this.anchor = anchor;
+  }
+
   private holds(when: Condition): boolean {
     return this.holdsForPlace(when) && this.holdsForThings(when);
   }
@@ -126,13 +138,16 @@ export class Director {
     );
   }
 
-  private holdsForThings({ carrying, dropped, boss, near, canCarve }: Condition): boolean {
+  private holdsForThings({ carrying, dropped, wasLifted, boss, near, canCarve }: Condition): boolean {
     const { parts } = this;
     const { cargo } = parts;
     const stage = parts.boss.current;
     return (
       (carrying === undefined || cargo.carried?.kind === carrying) &&
-      (dropped === undefined || cargo.dropped.some(({ meat }) => meat.kind === dropped)) &&
+      (dropped === undefined ||
+        cargo.dropped.some(
+          ({ meat }) => meat.kind === dropped && (wasLifted === undefined || meat.wasLifted === wasLifted),
+        )) &&
       (boss === undefined || (stage !== undefined && boss.includes(stage))) &&
       (near === undefined || this.isNear(near)) &&
       (canCarve === undefined || parts.interactions.canCarve() === canCarve)
