@@ -8,7 +8,7 @@
     {
       "name": "ring_water",
       "emission": {
-        "ground": ["wood", "metal", "stone", "mud"],
+        "ground": ["wood", "metal", "stone", "mud", "water"],
         "shape": {
           "type": "disc",
           "radius": 0.55,
@@ -33,7 +33,7 @@
       "motion": "effects/motions/water",
       "appearance": {
         "kind": "liquid",
-        "size": [0.007, 0.03],
+        "size": [0.012, 0.05],
         "color": [0.13, 0.15, 0.16],
         "roughness": 0.05,
         "streak": 0.04,
@@ -48,7 +48,7 @@
     {
       "name": "ring_sheet",
       "emission": {
-        "ground": ["wood", "metal", "stone", "mud"],
+        "ground": ["wood", "metal", "stone", "mud", "water"],
         "shape": {
           "type": "disc",
           "radius": 0.55,
@@ -57,7 +57,7 @@
         "bursts": [
           {
             "time": 0,
-            "count": 18
+            "count": 28
           }
         ],
         "life": [0.25, 0.5],

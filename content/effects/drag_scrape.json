@@ -22,8 +22,8 @@
         "kind": "coating",
         "pattern": "scrape",
         "size": [0.7, 0.95],
-        "color": "#a8804f",
-        "roughness": 0.75,
+        "color": "#6f5333",
+        "roughness": 0.8,
         "aspect": 0.35,
         "opacityOverLife": [
           [0, 0],
@@ -55,7 +55,7 @@
         "kind": "coating",
         "pattern": "scrape",
         "size": [0.7, 0.95],
-        "color": "#a9a29a",
+        "color": "#8f8a84",
         "roughness": 0.35,
         "aspect": 0.35,
         "opacityOverLife": [

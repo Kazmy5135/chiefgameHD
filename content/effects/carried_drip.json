@@ -20,8 +20,8 @@
       "motion": "effects/motions/ink_heavy",
       "appearance": {
         "kind": "liquid",
-        "size": [0.03, 0.075],
-        "color": "#1d0a0c",
+        "size": [0.022, 0.055],
+        "color": "#2c0b0a",
         "roughness": 0.12,
         "streak": 0.05,
         "opacityOverLife": [
@@ -51,8 +51,8 @@
       "motion": "effects/motions/ink_heavy",
       "appearance": {
         "kind": "liquid",
-        "size": [0.06, 0.12],
-        "color": "#1d0a0c",
+        "size": [0.045, 0.09],
+        "color": "#2c0b0a",
         "roughness": 0.12,
         "streak": 0.09,
         "tear": 0.4,
