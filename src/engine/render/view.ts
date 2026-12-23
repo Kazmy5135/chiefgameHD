@@ -42,8 +42,10 @@ export class Frustum {
   }
 
   intersects(sphere: Sphere): boolean {
-    const [x, y, z, radius] = [sphere[0], sphere[1], sphere[2], sphere[3]];
-    return this.planes.every(([a, b, c, d]) => a * x + b * y + c * z + d >= -radius);
+    // 一帧要算上万次，不解构：解构 Float32Array 会走迭代器
+    return this.planes.every(
+      (plane) => plane[0] * sphere[0] + plane[1] * sphere[1] + plane[2] * sphere[2] + plane[3] >= -sphere[3],
+    );
   }
 }
 

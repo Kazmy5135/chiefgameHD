@@ -57,10 +57,10 @@ export function extractInstances(world: World): InstanceList {
       const previous = nodeMatrix(matrix.previous, model.previousGlobals, primitive);
       const flags = (primitive.skinned ? FLAG_SKINNED : 0) | (moving ? FLAG_MOVING : 0);
       const index = instances.push({ current, previous, params, seed: model.seed, flags }) - 1;
-      // 蒙皮网格各有自己的顶点缓冲，不能合批
+      // 同一种材质的挨着画，少换管线和绑定；蒙皮网格各有自己的顶点缓冲，不能合批
       const geometry = primitive.skinned ?? primitive.mesh;
-      const byMaterial = getOrCreate(batches, geometry, () => new Map<unknown, Batch>());
-      const batch = getOrCreate(byMaterial, primitive.material, (): Batch => ({ primitive, instances: [] }));
+      const byGeometry = getOrCreate(batches, primitive.material, () => new Map<unknown, Batch>());
+      const batch = getOrCreate(byGeometry, geometry, (): Batch => ({ primitive, instances: [] }));
       const scale = primitive.skinned ? SKINNED_BOUNDS_SCALE : 1;
       batch.instances.push({ index, bounds: transformSphere(primitive.mesh.bounds, current, scale) });
     }

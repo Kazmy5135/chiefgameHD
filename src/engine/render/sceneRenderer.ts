@@ -3,6 +3,7 @@ import type { PipelineCache, RasterPipelineDesc, TargetFormats } from '../gpu/pi
 import type { ShaderRef } from '../gpu/preprocess.ts';
 import type { RasterContext } from '../graph/index.ts';
 import type { Entity, World } from '../ecs/world.ts';
+import { DrawState } from './drawState.ts';
 import type { SceneDrawer, SceneDrawOptions, ScenePass } from './feature.ts';
 import { extractInstances, type Batch, type InstanceList } from './instances.ts';
 import type { Material } from './materials/materialLibrary.ts';
@@ -46,11 +47,20 @@ export class SceneRenderer implements SceneDrawer {
   private readonly uses = new Map<string, SceneUse>();
   /** 每帧每个物体都要，同一种材质只描述一次。 */
   private readonly pipelines = new WeakMap<Material, Partial<Record<ScenePass, RasterPipelineDesc>>>();
+  /** 只写深度、材质又不起作用时，都用同一条管线。 */
+  private readonly plainDepth: RasterPipelineDesc;
   private readonly drawGroups = new Map<GPUBindGroupLayout, GPUBindGroup>();
 
   constructor(device: GPUDevice, shadowSamples: number) {
     this.device = device;
     this.defines = { SHADOW_SAMPLES: shadowSamples };
+    this.plainDepth = {
+      shader: this.shaderFor('depth'),
+      vertex: 'vertexMain',
+      fragment: null,
+      buffers: DEPTH_VERTEX_LAYOUT,
+      depth: { write: true },
+    };
     this.visibleBuffer = device.createBuffer({
       label: 'visible instances',
       size: this.visible.byteLength,
@@ -126,6 +136,7 @@ export class SceneRenderer implements SceneDrawer {
       return isBlended(primitive.material) === isTransparent;
     });
     if (isTransparent) sortFarToNear(batches, options.view);
+    const state = new DrawState(encoder);
     for (const batch of batches) {
       const { mesh, material, skinned } = batch.primitive;
       if (isRehearsal) {
@@ -134,18 +145,17 @@ export class SceneRenderer implements SceneDrawer {
       }
       const range = this.cull(batch, options.view);
       if (range.count === 0) continue;
-      const bound = setPipeline(this.pipelineFor(material, pass));
-      const layout = bound.groupLayouts[BindGroup.draw];
-      encoder.setBindGroup(BindGroup.material, material.bindGroup);
-      encoder.setBindGroup(BindGroup.draw, this.drawGroup(layout));
-      encoder.setVertexBuffer(0, skinned ? skinned.positions[skinned.current] : mesh.positions);
+      const { groupLayouts } = setPipeline(this.pipelineFor(material, pass));
+      state.setGroup(BindGroup.draw, this.drawGroup(groupLayouts[BindGroup.draw]));
+      state.setVertices(0, skinned ? skinned.positions[skinned.current] : mesh.positions);
       if (pass !== 'depth' || material.shapesDepth) {
-        encoder.setVertexBuffer(1, skinned?.attributes ?? mesh.attributes);
-        encoder.setVertexBuffer(2, skinned ? skinned.positions[1 - skinned.current] : mesh.positions);
-        encoder.setVertexBuffer(3, mesh.positions);
-        encoder.setVertexBuffer(4, mesh.attributes);
+        state.setGroup(BindGroup.material, material.bindGroup);
+        state.setVertices(1, skinned?.attributes ?? mesh.attributes);
+        state.setVertices(2, skinned ? skinned.positions[1 - skinned.current] : mesh.positions);
+        state.setVertices(3, mesh.positions);
+        state.setVertices(4, mesh.attributes);
       }
-      encoder.setIndexBuffer(mesh.indices, 'uint32');
+      state.setIndices(mesh.indices);
       encoder.drawIndexed(mesh.indexCount, range.count, 0, 0, range.first);
     }
   }
@@ -167,16 +177,13 @@ export class SceneRenderer implements SceneDrawer {
 
   private describePipeline(material: Material, pass: ScenePass): RasterPipelineDesc {
     const { config, defines, shapesDepth } = material;
+    if (pass === 'depth' && !shapesDepth) return this.plainDepth;
     const isTransparent = isBlended(material);
-    const isPlainDepth = pass === 'depth' && !shapesDepth;
     return {
-      // 只写深度、材质又不起作用时，都用同一条管线
-      shader: isPlainDepth
-        ? this.shaderFor(pass)
-        : { path: SHADERS[pass], defines: { ...this.defines, ...defines } },
+      shader: { path: SHADERS[pass], defines: { ...this.defines, ...defines } },
       vertex: 'vertexMain',
       fragment: pass === 'depth' && config.alphaMode !== 'mask' ? null : 'fragmentMain',
-      buffers: isPlainDepth ? DEPTH_VERTEX_LAYOUT : MESH_VERTEX_LAYOUT,
+      buffers: MESH_VERTEX_LAYOUT,
       // 阴影两面都画，薄铁皮才不会漏光
       cull: config.doubleSided || pass === 'depth' ? 'none' : 'back',
       blend: isTransparent ? PREMULTIPLIED : undefined,

@@ -11,6 +11,7 @@ import {
   WorldMatrix,
 } from './components.ts';
 import { nextMotion } from './motion.ts';
+import { forgetPlacedBoxes } from './placedBoxes.ts';
 
 /** 每个固定步开始前记下位置，供画面插值。 */
 export const snapshotSystem: System = {
@@ -35,6 +36,7 @@ export const transformSystem: System = {
       updateMatrix(world, entity, alpha, done);
       matrix.motion = nextMotion(matrix.motion, matrix.previous, matrix.current);
     }
+    forgetPlacedBoxes(world);
   },
 };
 

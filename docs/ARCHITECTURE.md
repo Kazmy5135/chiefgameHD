@@ -460,7 +460,7 @@ fn displace(input: DisplaceInput) -> vec3f {
 3. `--merged` 只跑不占显卡的：类型、规范、格式、单元测试、全部着色器、两个场景各一张软件小图。合完又改过、改了公共代码（`src/engine/`、`src/app/`、依赖）、动了不止一个模块、或 main 上也改了同一个代码文件时，它会说明原因，自己改跑完整的。
 4. 有冲突时 `land` 会停下、退回合并前。自己合好、解掉冲突、提交，从第 1 步再来。
 
-main 最新提交的完整检查由引擎会话一个人负责，用 `node tools/checkMain.ts`：有新提交就排一次，攒着的合成一次跑。最近一次通过的提交是本机的 `refs/checked/main`，`git log refs/checked/main..origin/main` 看还没查到的。没过的话，它会通知引进问题的会话马上修，修好之前别的功能先不往上叠。
+main 最新提交的完整检查由引擎会话一个人负责，用 `node tools/checkMain.ts`：有新提交就排一次，攒着的合成一次跑。加 `--once` 只查到最新为止。最近一次通过的提交是本机的 `refs/checked/main`，`git log refs/checked/main..origin/main` 看还没查到的。没过的话，它会通知引进问题的会话马上修，修好之前别的功能先不往上叠。
 
 ## 13. 代码规范
 
