@@ -97,8 +97,8 @@
         "at": 0.3,
         "pose": {
           "front.bend_a": 40,
-          "front.bend_b": 66,
-          "front.bend_c": -58,
+          "front.bend_b": 62,
+          "front.bend_c": -40,
           "back.bend_a": 0,
           "spine.lift": 0.02,
           "front_petal_*.open": 8,
@@ -131,8 +131,8 @@
         "pose": {
           "front_petal_*.open": 20,
           "front.bend_a": 40,
-          "front.bend_b": 66,
-          "front.bend_c": -76,
+          "front.bend_b": 62,
+          "front.bend_c": -52,
           "back.bend_a": 0,
           "spine.lift": 0.02
         }
@@ -186,8 +186,8 @@
         "ease": "out",
         "pose": {
           "front.bend_a": 40,
-          "front.bend_b": 66,
-          "front.bend_c": -58,
+          "front.bend_b": 62,
+          "front.bend_c": -40,
           "back.bend_a": 0,
           "spine.lift": 0.02,
           "front_petal_*.open": 18,
@@ -216,8 +216,8 @@
           "front.side_b": -24,
           "front.side_c": -14,
           "front.bend_a": 34,
-          "front.bend_b": 66,
-          "front.bend_c": -58,
+          "front.bend_b": 62,
+          "front.bend_c": -40,
           "back.bend_a": 0,
           "spine.lift": 0.02
         }
@@ -238,7 +238,7 @@
           "front.side_c": 0,
           "front.bend_a": 28,
           "front.bend_b": 42,
-          "front.bend_c": -52,
+          "front.bend_c": -40,
           "spine.slide": 0.14,
           "root.track": 1
         }
@@ -428,8 +428,9 @@
       {
         "at": 0.42,
         "pose": {
-          "back.bend_a": 90,
-          "back.bend_b": 30,
+          "back.bend_a": 48,
+          "back.bend_b": 70,
+          "back.bend_c": 20,
           "back_petal_*.open": 30,
           "spine.slide": 0.35
         }
@@ -437,9 +438,9 @@
       {
         "at": 0.5,
         "pose": {
-          "back.bend_a": 150,
-          "back.bend_b": 62,
-          "back.bend_c": 30,
+          "back.bend_a": 62,
+          "back.bend_b": 112,
+          "back.bend_c": 52,
           "spine.slide": 0.75,
           "back_petal_*.open": 70,
           "front.side_a": 44,
@@ -453,10 +454,10 @@
         "at": 0.62,
         "ease": "in",
         "pose": {
-          "back.bend_a": 172,
-          "back.bend_b": 16,
-          "back.bend_c": -34,
-          "spine.slide": 1.32,
+          "back.bend_a": 72,
+          "back.bend_b": 104,
+          "back.bend_c": 4,
+          "spine.slide": 1.5,
           "root.forward": 3.2,
           "front.side_a": 60,
           "front.side_b": 95,
@@ -475,27 +476,28 @@
       {
         "at": 0.76,
         "pose": {
-          "back.bend_a": 178,
-          "back.bend_b": 20,
-          "back.bend_c": -44,
-          "spine.slide": 1.3,
+          "back.bend_a": 74,
+          "back.bend_b": 108,
+          "back.bend_c": -4,
+          "spine.slide": 1.48,
           "root.forward": 0
         }
       },
       {
         "at": 0.86,
         "pose": {
-          "back.bend_a": 150,
-          "back.bend_b": 50,
-          "back.bend_c": 0,
+          "back.bend_a": 66,
+          "back.bend_b": 100,
+          "back.bend_c": 20,
           "back_petal_*.open": 6
         }
       },
       {
         "at": 1.08,
         "pose": {
-          "back.bend_a": 64,
-          "back.bend_b": 30,
+          "back.bend_a": 32,
+          "back.bend_b": 52,
+          "back.bend_c": 8,
           "spine.slide": 0.6,
           "front.side_a": 20,
           "front.side_b": 36
