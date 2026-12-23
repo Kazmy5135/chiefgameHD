@@ -35,6 +35,10 @@ struct WetPlace {
   height: f32,
   /** 竖直面上水流过的痕迹。 */
   run: f32,
+  /** 料吸不吸水，0–1。 */
+  porosity: f32,
+  /** 雨停后水渗走了几成；吸水的料才渗得走。 */
+  drained: f32,
 }
 
 fn wetnessAt(place: WetPlace) -> Wetness {
@@ -47,7 +51,9 @@ fn wetnessAt(place: WetPlace) -> Wetness {
   wetness.film = smoothstep(threshold - 0.02, threshold + mix(0.28, 0.55, steep), level) * reach;
 
   let flatness = smoothstep(0.9, 0.985, place.normal.y);
-  wetness.puddle = smoothstep(0.0, 0.2, wetSurface.puddles * place.exposure * 0.9 - place.height) * flatness;
+  // 木板、石头雨停后水往缝里渗，只有最低洼的几处还积着。
+  let standing = wetSurface.puddles * (1.0 - 0.45 * place.drained);
+  wetness.puddle = smoothstep(0.0, 0.2, standing * place.exposure * 0.9 - place.height) * flatness;
 
   let retreat = (level - threshold) / 0.07;
   let tideMark = exp(-retreat * retreat);
@@ -147,6 +153,8 @@ fn applyWeather(dry: Surface, input: SurfaceInput) -> Surface {
   // 材质自带的凹处（遮蔽小于 1）比周围低；场景里越高的东西干得越早。
   place.height = clamp(ground.r * 0.8 - (1.0 - dry.occlusion) * 0.5 + clamp(place.position.y * 0.03, 0.0, 0.2), 0.0, 1.0);
   place.run = side.g;
+  place.porosity = (1.0 - dry.metallic) * clamp((dry.roughness - 0.35) / 0.45, 0.0, 1.0);
+  place.drained = place.porosity * (1.0 - smoothstep(0.0, 0.3, frame.rain));
   var wetness = wetnessAt(place);
   let band = waterlineBand(heightAboveWater(place.position), side.a);
   wetness.film = max(wetness.film, band.x);
@@ -165,7 +173,7 @@ fn wetten(
   dry: Surface, wetness: Wetness, place: WetPlace, pattern: Pattern, footprint: Footprint, pixel: f32,
 ) -> Surface {
   var surface = dry;
-  let porosity = (1.0 - dry.metallic) * clamp((dry.roughness - 0.35) / 0.45, 0.0, 1.0);
+  let porosity = place.porosity;
   let seeped = porosity * seepage(place);
   let puddle = wetness.puddle * (1.0 - seeped);
 
@@ -191,8 +199,7 @@ fn wetten(
   surface.normal = normal;
 
   // 吸水的粗糙面，雨一停水就渗进去，只剩变暗；要雨一直浇着，表面才蒙着一层亮的水。
-  let drained = 0.75 * porosity * (1.0 - smoothstep(0.0, 0.3, frame.rain));
-  let film = max(wetness.film * 0.7 * (1.0 - drained) * (1.0 - seeped), puddle);
+  let film = max(wetness.film * 0.7 * (1.0 - 0.75 * place.drained) * (1.0 - seeped), puddle);
   if (surface.shadingModel == SHADING_STANDARD) {
     surface.param = max(surface.param, film);
     surface.roughness = mix(surface.roughness, min(surface.roughness, 0.08), puddle);

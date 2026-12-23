@@ -47,6 +47,11 @@ export class LayDown {
     return new LayDown(joints.map(index), tips.map(index), radius, skeleton);
   }
 
+  /** 忘掉上一步，从动作给的样子重新来。 */
+  reset(): void {
+    for (const turn of this.lifted) quat.identity(turn);
+  }
+
   /** pose 的世界变换要先算好；动过的骨头当场更新。limp 是假就慢慢放回动作给的样子。 */
   apply(pose: Pose, ground: Ground, limp = true): void {
     if (!limp && this.lifted.every((turn) => angleOf(turn) < 1e-4)) return;

@@ -1,10 +1,10 @@
 {
   "kind": "liquid",
   "size": [0.07, 0.2],
-  "color": [0.12, 0.145, 0.155],
+  "color": [0.17, 0.2, 0.21],
   "roughness": 0.07,
   "streak": 0.11,
-  "clarity": 0.8,
+  "clarity": 0.74,
   "tear": 1,
   "sizeOverLife": [
     [0, 0.4],

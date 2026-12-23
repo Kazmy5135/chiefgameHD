@@ -212,6 +212,7 @@ function lookUniforms(water: WaterProfile): Record<string, number | readonly num
     foamColor: foam.color,
     sunSpread: sun.spread,
     sunBeam: sun.beam,
+    lampGain: water.lampGain,
     foamCoverage: foam.coverage,
     rainFroth: foam.rain,
     rainPits: foam.pits,

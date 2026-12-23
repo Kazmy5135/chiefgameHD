@@ -4,6 +4,7 @@
   "motions": "creatures/eaves_sovereign/motions",
   "behavior": "creatures/eaves_sovereign/behavior",
   "radius": 1.4,
+  "everyStep": true,
   "move": { "acceleration": 1.5, "braking": 2.5, "turnRate": 40, "turnAcceleration": 60 },
   "support": { "hands": 4, "down": 2.4, "side": 1.8, "roll": 30 },
   "life": [
@@ -197,22 +198,23 @@
       "arm_l1": {
         "bone": "arm_l1_*",
         "radius": 0.3,
-        "multiplier": 1,
+        "multiplier": 0.3,
         "plated": {
           "side": [0, 1, 0],
-          "multiplier": 0.4,
+          "multiplier": 0.15,
           "bones": ["arm_l1_0*", "arm_l1_10", "arm_l1_11", "arm_l1_12"]
         },
+        "exposed": { "channel": "arm_l1.tense", "min": 3.5, "multiplier": 1 },
         "vital": false,
         "strains": ["arm_l3", "arm_l4"]
       },
       "arm_l2": {
         "bone": "arm_l2_*",
         "radius": 0.3,
-        "multiplier": 1,
+        "multiplier": 0.3,
         "plated": {
           "side": [0, 1, 0],
-          "multiplier": 0.4,
+          "multiplier": 0.15,
           "bones": ["arm_l2_0*", "arm_l2_10", "arm_l2_11", "arm_l2_12"]
         },
         "vital": false,

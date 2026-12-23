@@ -37,6 +37,8 @@ export class Limb {
   private readonly side: number;
   private readonly inward: boolean;
   private swivel = 0;
+  /** 刚搭好时弯成什么样。 */
+  private readonly restBend: readonly number[];
   /** 这一步开始时的摆角。 */
   private swivelBefore = 0;
 
@@ -82,6 +84,7 @@ export class Limb {
     this.reach = this.length + Math.hypot(this.baseU, this.baseV);
     this.bindAngles = hinges.map(({ bindAngle }) => bindAngle);
     this.chain = new HingeChain(hinges, type.tipAngle * DEGREES);
+    this.restBend = [...this.bend];
   }
 
   /** 当前各关节的角度，度：先是根部摆动，再是各铰链的弯曲。 */
@@ -98,6 +101,11 @@ export class Limb {
     this.swivel = swivel;
     this.chain.flex.set(flex);
     this.chain.forward();
+  }
+
+  /** 回到刚搭好时的弯曲。 */
+  reset(): void {
+    this.bend = this.restBend;
   }
 
   /** 会转的骨头，从根到梢；髋的摆动和第一个铰链常是同一根。 */
