@@ -20,6 +20,7 @@ LFS 历史删不掉，没定稿的先导到 `_local/`（不加 `--final`）。
 | `meat_claw`、`meat_fat`、`meat_lamp`、`meat_pipe`、`meat_rivet` | 割下来的小件肉：蟹钳、油脂囊、灯囊、管节肉、铆钉肉 |
 | `cold_box` | 背在身上的冷链箱 |
 | `king_cable` | 拴旧王的一圈钢缆 |
+| `rift_gate`、`meat_scale` | 裂隙闸门、挂肉的秤 |
 | `scald_dome`、`round_deck` | 赤铜大穹顶和它底下的圆木台 |
 | `cauldron_lid`、`crab_husk` | 倒扣铁釜棚、空蟹壳 |
 | `boiler_belly` | 躺倒的大炉筒 |
