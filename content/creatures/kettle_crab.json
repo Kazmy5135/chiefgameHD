@@ -4,6 +4,29 @@
   "motions": "creatures/kettle_crab/motions",
   "behavior": "creatures/kettle_crab/behavior",
   "radius": 1.3,
+  "feelers": [
+    { "bone": "claw_l_palm", "radius": 0.2 },
+    { "bone": "claw_r_palm", "radius": 0.2 },
+    { "bone": "claw_l_finger", "radius": 0.1 },
+    { "bone": "claw_r_finger", "radius": 0.1 },
+    { "bone": "claw_l_point", "radius": 0.05 },
+    { "bone": "claw_r_point", "radius": 0.05 }
+  ],
+  "bumpers": {
+    "body": "body",
+    "parts": [
+      { "bone": "vent_1", "radius": 0.05 },
+      { "bone": "vent_2", "radius": 0.05 },
+      { "bone": "vent_3", "radius": 0.05 },
+      { "bone": "vent_4", "radius": 0.05 },
+      { "bone": "vent_5", "radius": 0.05 },
+      { "bone": "vent_6", "radius": 0.05 }
+    ]
+  },
+  "layDown": [
+    { "joints": ["claw_l_upper", "claw_l_fore", "claw_l_palm"], "tips": ["claw_l_point", "claw_l_finger"] },
+    { "joints": ["claw_r_upper", "claw_r_fore", "claw_r_palm"], "tips": ["claw_r_point", "claw_r_finger"] }
+  ],
   "move": { "acceleration": 3.2, "braking": 5, "turnRate": 125, "turnAcceleration": 340 },
   "gait": {
     "topSpeed": 6.5,

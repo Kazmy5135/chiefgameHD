@@ -213,8 +213,8 @@ export class Creature implements Actor {
     this.pending.add('hit').add(`hit:${hit.kind}`).add(`hit:${hit.kind}:${outcome.part}`);
     if (outcome.broken) this.pending.add('broken').add(`broken:${outcome.part}`);
     if (outcome.killed) this.pending.add('dead');
-    if (outcome.limb) this.pending.add(outcome.limb).add(`${outcome.limb}:${outcome.part}`);
-    if (outcome.limb === 'severed') this.sever(outcome.part);
+    if (outcome.limb) this.pending.add(outcome.limb).add(`${outcome.limb}:${outcome.limbName}`);
+    if (outcome.limb === 'severed') this.sever(outcome.limbName!);
     return outcome;
   }
 
@@ -320,7 +320,8 @@ export class Creature implements Actor {
     mover.update(intent, this.authoredMove(), { ground: world.ground, footing }, dt);
     if (mover.mode !== 'walk') return;
     const { feelers } = this.definition.config;
-    sidestep(mover.position, feelers, { pose: this.pose, solids: world.solids ?? [] }, dt);
+    const speed = vec3.length(mover.velocity);
+    sidestep(mover.position, feelers, { pose: this.pose, solids: world.solids ?? [], speed, girth }, dt);
     // 刚落地的那一步还没走，不管台沿
     const ledge = walked ? this.ledge : undefined;
     confine(mover, { from, girth, ledge, goal: focus?.position[1] }, world, dt);
