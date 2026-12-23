@@ -13,19 +13,24 @@ import { WaterDisturber } from '../components.ts';
 const PLUNGE_SPEED = 1.6;
 /** 比这还快是瞬移，不是砸下来的，米/秒。 */
 const TELEPORT_SPEED = 60;
-/** 同一个东西刚溅过，这么久以内不再溅，秒。 */
-const REST = 0.35;
 /** 水花从喷出来到散完，秒；实体留这么久，别的水花才不会借到它的编号。 */
 const LIFETIME = 4;
 /** 人的脚和小腿：推水的半径，和脚离水面多高还算碰到，米。 */
 const HUNTER = { radius: 0.2, reach: 0.12, strength: 0.4, splashes: false } as const;
 
-/** 从小到大：溅起来的力气不超过 effort 就用它。 */
+/**
+ * 从小到大：溅起来的力气不超过 effort 就用它。cost 是占多少粒子，同特效文件的 amount；
+ * 同一个东西溅过以后歇 rest 秒，大的水花还没落完不会再溅一蓬。
+ */
 const SPLASHES = [
-  { effort: 0.6, effect: 'effects/water_step' },
-  { effort: 1.6, effect: 'effects/water_plunge' },
-  { effort: Infinity, effect: 'effects/water_slam' },
+  { effort: 0.6, effect: 'effects/water_step', cost: 0.1, rest: 0.6 },
+  { effort: 1.6, effect: 'effects/water_plunge', cost: 0.45, rest: 1.2 },
+  { effort: Infinity, effect: 'effects/water_slam', cost: 0.7, rest: 2.5 },
 ] as const;
+/** 同时在空中的水花一共占多少粒子。旧王的腕子不停起落，不封顶会把全场的粒子用光。 */
+const CREATURE_BUDGET = 4.5;
+/** 人溅的水另留一份，怪再闹也有。 */
+const HUNTER_BUDGET = 6;
 
 type Point = readonly [x: number, y: number, z: number];
 
@@ -45,6 +50,7 @@ interface Plunger {
 interface LiveSplash {
   readonly entity: Entity;
   readonly emitter: unknown;
+  readonly cost: number;
   readonly left: number;
 }
 
@@ -68,16 +74,23 @@ export class SplashSystem implements System {
   update({ levels, dt }: SystemContext): void {
     this.retire(dt);
     if (!levels.hasWater) return;
-    const impacts = [...this.plunges(levels.water, dt), ...this.hunterImpacts(levels.water)];
-    for (const impact of impacts) this.splash(impact);
+    const hunter = this.hunterImpacts(levels.water);
+    const creatures = this.plunges(levels.water, dt);
+    for (const impact of affordable(hunter, HUNTER_BUDGET - this.spent)) this.splash(impact);
+    for (const impact of affordable(creatures, CREATURE_BUDGET - this.spent)) this.splash(impact);
+  }
+
+  private get spent(): number {
+    return this.live.reduce((sum, { cost }) => sum + cost, 0);
   }
 
   private retire(dt: number): void {
     const { world } = this.context;
-    this.live = this.live.flatMap(({ entity, emitter, left }) => {
+    this.live = this.live.flatMap((splash) => {
+      const { entity, emitter, left } = splash;
       // 换场景会清掉实体、编号从头数，所以认的是组件本身，不是编号。
       if (world.get(entity, Emitter) !== emitter) return [];
-      if (left > dt) return [{ entity, emitter, left: left - dt }];
+      if (left > dt) return [{ ...splash, left: left - dt }];
       this.context.despawn(entity);
       return [];
     });
@@ -92,12 +105,10 @@ export class SplashSystem implements System {
       const [x, y, z] = [current[12], current[13], current[14]];
       const { height, rest } = before.get(entity) ?? { height: undefined, rest: 0 };
       const speed = plungeSpeed(height, y, level, dt);
-      const doesSplash = disturber.splashes && speed > 0 && rest <= 0;
-      if (doesSplash) {
-        const effort = disturber.radius * disturber.strength * speed;
-        impacts.push({ position: [x, level, z], effort, amount: 1 });
-      }
-      this.plungers.set(entity, { height: y, rest: doesSplash ? REST : rest - dt });
+      const effort = disturber.radius * disturber.strength * speed;
+      const doesSplash = disturber.splashes && effort > 0 && rest <= 0;
+      if (doesSplash) impacts.push({ position: [x, level, z], effort, amount: 1 });
+      this.plungers.set(entity, { height: y, rest: doesSplash ? splashFor(effort).rest : rest - dt });
     }
     return impacts;
   }
@@ -112,13 +123,31 @@ export class SplashSystem implements System {
   }
 
   private splash({ position, effort, amount }: WaterImpact): void {
-    const { effect } = SPLASHES.find((size) => effort <= size.effort)!;
+    const { effect, cost } = splashFor(effort);
     const entity = this.context.spawn({
       name: 'water_splash',
       components: { Transform: { position: [...position] }, [Emitter.name]: { effect, rate: amount } },
     });
-    this.live.push({ entity, emitter: this.context.world.require(entity, Emitter), left: LIFETIME });
+    const emitter = this.context.world.require(entity, Emitter);
+    this.live.push({ entity, emitter, cost: cost * amount, left: LIFETIME });
   }
+}
+
+function splashFor(effort: number): (typeof SPLASHES)[number] {
+  return SPLASHES.find((size) => effort <= size.effort)!;
+}
+
+/** 余下的份额 budget 里溅得起哪些，力气大的先挑。 */
+export function affordable(impacts: readonly WaterImpact[], budget: number): WaterImpact[] {
+  let left = budget;
+  return impacts
+    .toSorted((a, b) => b.effort - a.effort)
+    .filter(({ effort, amount }) => {
+      const cost = splashFor(effort).cost * amount;
+      if (cost > left) return false;
+      left -= cost;
+      return true;
+    });
 }
 
 /** 从水面上扎下去有多快；没碰到水、太慢、瞬移都是 0。 */
