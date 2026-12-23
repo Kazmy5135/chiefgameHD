@@ -108,6 +108,7 @@ body {
   opacity: 0;
 }
 
+#hud .items,
 #hud .timeline,
 #hud .bar {
   pointer-events: auto;
@@ -162,12 +163,19 @@ body {
 
 .choices {
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 0 20px;
 }
 
 .group .label {
   margin-right: -20px;
   color: var(--ash);
+}
+
+/* 展台的动作清单 */
+
+.items {
+  margin-bottom: 10px;
 }
 
 /* 天气时间条 */

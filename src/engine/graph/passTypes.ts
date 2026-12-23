@@ -1,4 +1,4 @@
-import type { BoundPipeline, RasterPipelineDesc } from '../gpu/pipelineCache.ts';
+import type { RasterPipelineDesc, TargetFormats } from '../gpu/pipelineCache.ts';
 import type { ShaderRef } from '../gpu/preprocess.ts';
 import type { UniformValues } from '../gpu/structLayout.ts';
 import type { GraphBuffer, GraphTexture, GraphTextureView } from './resources.ts';
@@ -62,11 +62,16 @@ export interface RasterPass extends PassBase {
   readonly bindings?: Bindings;
   readonly color: readonly ColorTarget[];
   readonly depth?: DepthTarget;
+  /** 只录制，别改自己的状态：彩排时会多调一次，见 RenderGraph.prepare。 */
   draw(context: RasterContext): void;
 }
 
 export interface RasterContext {
   readonly encoder: GPURenderPassEncoder;
-  /** 设好管线、frame 组和 pass 组；材质组和 draw 组由调用者设。 */
-  setPipeline(desc: RasterPipelineDesc): BoundPipeline<GPURenderPipeline>;
+  /** 彩排：只为了收集管线，把可能用到的都 setPipeline 一遍，视野外的也算。 */
+  readonly isRehearsal: boolean;
+  /** 这个 pass 画到什么格式上。 */
+  readonly targets: TargetFormats;
+  /** 设好管线、frame 组和 pass 组；材质组和 draw 组由调用者照返回的布局设。 */
+  setPipeline(desc: RasterPipelineDesc): { readonly groupLayouts: readonly GPUBindGroupLayout[] };
 }

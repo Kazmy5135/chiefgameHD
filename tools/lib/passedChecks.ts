@@ -1,4 +1,5 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { Inputs } from './checkInputs.ts';
 
@@ -18,7 +19,7 @@ export interface PassedCheck {
 export class PassedChecks {
   private readonly directory: string;
 
-  constructor(directory: string) {
+  constructor(directory = path.join(tmpdir(), 'chiefgame-passed')) {
     this.directory = directory;
     mkdirSync(directory, { recursive: true });
   }

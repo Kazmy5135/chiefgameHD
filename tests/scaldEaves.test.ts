@@ -3,13 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { World } from '../src/engine/ecs/world.ts';
 import { Model, Name, Parent, SCENE_COMPONENTS, WorldMatrix } from '../src/engine/scene/components.ts';
 import { EntityFactory } from '../src/engine/scene/entityFactory.ts';
-import { sceneConfig } from '../src/engine/scene/sceneConfig.ts';
+import { camerasConfig, sceneConfig } from '../src/engine/scene/sceneConfig.ts';
 import { findGround, isSheltered, isSolid } from '../src/engine/scene/volumes.ts';
 import { transformSystem } from '../src/engine/scene/transformSystem.ts';
 import { Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
+import { Creature, SlotRail, Vault } from '../src/plugins/creatures/index.ts';
 import { FogBank } from '../src/plugins/vfx/emitters/components.ts';
 import { BoilSpot, SunGleam, WaterBody } from '../src/plugins/water-rain/components.ts';
-import { PlayerStart } from '../src/plugins/world/components.ts';
+import { ExposureZone, PlayerStart } from '../src/plugins/world/components.ts';
+import { exposureOffsetAt } from '../src/plugins/world/exposure.ts';
 import { readContent } from '../tools/lib/content.ts';
 
 const content = readContent();
@@ -17,8 +19,18 @@ const content = readContent();
 function spawnScene(name: string): World {
   const world = new World();
   const factory = new EntityFactory(world, content);
-  for (const component of [...SCENE_COMPONENTS, FogBank, PlayerStart, WaterBody, SunGleam, BoilSpot])
-    factory.registerComponent(component);
+  const added = [
+    Creature,
+    SlotRail,
+    Vault,
+    FogBank,
+    PlayerStart,
+    ExposureZone,
+    WaterBody,
+    SunGleam,
+    BoilSpot,
+  ];
+  for (const component of [...SCENE_COMPONENTS, ...added]) factory.registerComponent(component);
   for (const entity of content.load(`scenes/${name}`, sceneConfig).entities) factory.spawn(entity);
   const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSchema));
   transformSystem.update({ world, weather, dt: 0, time: 0, alpha: 1 });
@@ -55,8 +67,8 @@ function stepsAlong(corners: readonly (readonly [number, number])[]): [number, n
 /** 台面 0.5 和水下路 -0.12 差 0.62，要跨得上去。 */
 const STEP_HEIGHT = 0.65;
 
-/** 效果图目录里灰模有、正式场景故意不要的示意物。 */
-const OMITTED = ['fords'];
+/** 效果图目录里灰模有、正式场景故意不要的示意物和怪物占位。 */
+const OMITTED = ['fords', 'placeholder_drum', 'placeholder_sovereign'];
 
 describe('沸雨檐城', () => {
   const world = spawnScene('scald_eaves');
@@ -66,6 +78,11 @@ describe('沸雨檐城', () => {
     for (const [name, matrix] of placements(spawnScene('scald_blockout'))) {
       if (!OMITTED.includes(name)) expect(placed.get(name), name).toEqual(matrix);
     }
+  });
+
+  it('从机位离开时曝光不跳：机位的补偿和它所在的曝光区一样', () => {
+    for (const [name, shot] of Object.entries(content.load('cameras/scald_eaves', camerasConfig).shots))
+      expect(exposureOffsetAt(world, shot.position), name).toBe(shot.exposureOffset);
   });
 
   it.each([

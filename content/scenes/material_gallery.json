@@ -368,6 +368,23 @@
           }
         },
         {
+          "name": "joint_flesh_ball",
+          "components": {
+            "Transform": {
+              "position": [-2.175, 0, 0.62]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/joint_flesh"
+              }
+            }
+          }
+        },
+        {
           "name": "wet_flesh_block",
           "components": {
             "Transform": {

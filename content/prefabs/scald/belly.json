@@ -11,10 +11,10 @@
   },
   "children": [
     {
-      "name": "haze",
+      "name": "dark",
       "components": {
         "Transform": { "position": [0, 2.6, 0] },
-        "FogBank": { "size": [8, 8, 14], "density": 0.1, "steam": 0, "breakup": 0.5 }
+        "ExposureZone": { "size": [8, 8, 14], "offset": 4 }
       }
     },
     {
@@ -39,14 +39,16 @@
       "name": "pipe_mouth_low",
       "components": {
         "Transform": { "position": [-3.35, 1, 6], "rotation": [90, 0, 0] },
-        "Slot": { "kind": "pipe_mouth" }
+        "Slot": { "kind": "pipe_mouth" },
+        "SlotRail": { "travel": 3 }
       }
     },
     {
       "name": "pipe_mouth_high",
       "components": {
         "Transform": { "position": [-3.6, 1.65, 4], "rotation": [90, 0, 0] },
-        "Slot": { "kind": "pipe_mouth" }
+        "Slot": { "kind": "pipe_mouth" },
+        "SlotRail": { "travel": 3 }
       }
     },
     {

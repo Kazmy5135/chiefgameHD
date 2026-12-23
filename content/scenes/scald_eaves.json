@@ -14,7 +14,7 @@
       "name": "belly_gleam",
       "components": {
         "Transform": { "position": [15.6, 0, -27] },
-        "SunGleam": { "radius": 6, "spread": 8, "reach": 10, "strength": 25 }
+        "SunGleam": { "radius": 6, "spread": 8, "reach": 2.6, "strength": 5 }
       }
     },
     {
@@ -213,10 +213,22 @@
       }
     },
     {
-      "name": "placeholder_sovereign",
+      "name": "sovereign",
+      "prefab": "prefabs/creatures/eaves_sovereign",
+      "components": { "Transform": { "position": [-20, 0, -61] }, "Creature": { "posture": "king_shot04" } }
+    },
+    {
+      "name": "sovereign_vault",
       "components": {
         "Transform": { "position": [-20, 0, -61] },
-        "Model": { "gltf": "models/blockout/placeholder_sovereign.glb", "materials": {} }
+        "Vault": {
+          "half": 8,
+          "spring": 5,
+          "rise": 7,
+          "depth": [-4.1, 2.1],
+          "rows": [-3.6, -2.3, -1, 0.4, 1.8],
+          "seat": { "kind": "throne", "height": 3, "slide": 1.5 }
+        }
       }
     },
     { "name": "gate", "prefab": "prefabs/scald/gate" },
@@ -244,20 +256,6 @@
       "name": "shell",
       "prefab": "prefabs/scald/shell",
       "components": { "Transform": { "position": [3.5, 0, -47.5] } }
-    },
-    {
-      "name": "placeholder_drum",
-      "components": {
-        "Transform": { "position": [30, 0.5, 16], "rotation": [0, -90, 0] },
-        "Model": {
-          "gltf": "models/blockout/placeholder_drum.glb",
-          "materials": {
-            "copper": "materials/copper_aged",
-            "iron": "materials/iron_cast",
-            "brass": "materials/brass_worn"
-          }
-        }
-      }
     },
     {
       "name": "fords",
@@ -312,6 +310,168 @@
         "Transform": { "position": [5, 0.5, 13.5], "rotation": [0, -173.8, 0] },
         "PlayerStart": {}
       }
+    },
+    { "name": "steam", "prefab": "prefabs/vfx/scald_eaves" },
+    {
+      "name": "crab_walkway_west",
+      "prefab": "prefabs/creatures/kettle_crab",
+      "components": {
+        "Creature": { "ambush": { "path": [[0, 0, 8]] } },
+        "Transform": { "position": [-1, -0.8, 50], "rotation": [0, 90, 0] }
+      }
+    },
+    {
+      "name": "crab_walkway_east",
+      "prefab": "prefabs/creatures/kettle_crab",
+      "components": {
+        "Creature": {
+          "ambush": {
+            "path": [
+              [44, 0, 22],
+              [44, 0, 4],
+              [38, 0, 0],
+              [8, 0, 0]
+            ]
+          }
+        },
+        "Transform": { "position": [47, -0.8, 28], "rotation": [0, -90, 0] }
+      }
+    },
+    {
+      "name": "crab_grating_north",
+      "prefab": "prefabs/creatures/kettle_crab",
+      "components": {
+        "Creature": {
+          "ambush": {
+            "path": [
+              [12, 0, -50],
+              [12, 0, -43]
+            ]
+          }
+        },
+        "Transform": { "position": [6, -0.8, -56], "rotation": [0, -90, 0] }
+      }
+    },
+    {
+      "name": "crab_husk_west",
+      "prefab": "prefabs/creatures/kettle_crab",
+      "components": {
+        "Creature": {
+          "ambush": {
+            "path": [
+              [-1, 0, -59],
+              [-1, 0, -52]
+            ]
+          }
+        },
+        "Transform": { "position": [9, -0.8, -70], "rotation": [0, 90, 0] }
+      }
+    },
+    {
+      "name": "crab_husk_north",
+      "prefab": "prefabs/creatures/kettle_crab",
+      "components": {
+        "Creature": { "ambush": { "path": [[8, 0, -55]] } },
+        "Transform": { "position": [5, -0.8, -62] }
+      }
+    },
+    {
+      "name": "crab_shoal",
+      "prefab": "prefabs/creatures/kettle_crab",
+      "components": {
+        "Creature": { "ambush": { "path": [[-10, 0, -50]] } },
+        "Transform": { "position": [-11, -0.8, -30], "rotation": [0, -60, 0] }
+      }
+    },
+    {
+      "name": "crab_plaza",
+      "prefab": "prefabs/creatures/kettle_crab",
+      "components": {
+        "Creature": {
+          "ambush": {
+            "path": [
+              [36, 0.5, 27],
+              [36, 0.5, 8],
+              [24, 0.5, 11]
+            ]
+          }
+        },
+        "Transform": { "position": [35, -0.8, 36], "rotation": [0, 45, 0] }
+      }
+    },
+    {
+      "name": "false_eaves_walkway",
+      "prefab": "prefabs/creatures/false_eaves",
+      "components": {
+        "Creature": {
+          "ambush": {
+            "path": [
+              [-10.3, 0.5, -26.5],
+              [-21, 0.5, -37.3]
+            ]
+          }
+        },
+        "Transform": { "position": [-10, 0.5, -23], "rotation": [0, -57.4, 0] }
+      }
+    },
+    {
+      "name": "false_eaves_plaza",
+      "prefab": "prefabs/creatures/false_eaves",
+      "components": {
+        "Creature": {
+          "ambush": {
+            "path": [
+              [36, 0.5, 27],
+              [36, 0.5, 8]
+            ]
+          }
+        },
+        "Transform": { "position": [41, -0.8, 33] }
+      }
+    },
+    {
+      "name": "rain_catcher_walkway",
+      "prefab": "prefabs/creatures/rain_catcher",
+      "components": {
+        "Creature": { "ambush": { "path": [[8.2, 0.5, -39]] } },
+        "Transform": { "position": [15, -0.8, -38] }
+      }
+    },
+    {
+      "name": "rain_catcher_plaza",
+      "prefab": "prefabs/creatures/rain_catcher",
+      "components": {
+        "Creature": { "ambush": { "path": [[24, 0.5, 26]] } },
+        "Transform": { "position": [27, -0.8, 39], "rotation": [0, 149, 0] }
+      }
+    },
+    {
+      "name": "stoker_plaza",
+      "prefab": "prefabs/creatures/stoker",
+      "components": {
+        "Creature": {
+          "ambush": {
+            "path": [
+              [36, 0.5, 13],
+              [38, 0.5, 24]
+            ]
+          }
+        },
+        "Transform": { "position": [27, 0.5, 11.5], "rotation": [0, -135, 0] }
+      }
+    },
+    {
+      "name": "stoker_dome",
+      "prefab": "prefabs/creatures/stoker",
+      "components": {
+        "Creature": { "ambush": { "path": [[-8, 0.5, -21.5]] } },
+        "Transform": { "position": [-8, 0.5, -21.5], "rotation": [0, 180, 0] }
+      }
+    },
+    {
+      "name": "old_boiler",
+      "prefab": "prefabs/creatures/old_boiler",
+      "components": { "Transform": { "position": [30, 0.5, 16], "rotation": [0, -90, 0] } }
     }
   ]
 }
