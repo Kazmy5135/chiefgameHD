@@ -7,6 +7,7 @@ import type { Pose } from '../rig/pose.ts';
 import type { Skeleton } from '../rig/skeleton.ts';
 import { bridge, perpendicular, withinCone } from './curve.ts';
 import { bounce, type Bump, pushOut, withdraw } from './collide.ts';
+import { veer } from './veer.ts';
 
 /** 成对的值是「根 → 梢」，中间按节插值。 */
 export type Taper = readonly [root: number, tip: number];
@@ -42,6 +43,8 @@ export interface StrandStep {
   readonly solids?: readonly Box[];
   /** 不许插进去的墙。 */
   readonly walls?: readonly Wall[];
+  /** 正随着惯性荡：离墙老远就得开始拐。使着劲的动作自己避过墙了，不用为墙收着。 */
+  readonly adrift?: boolean;
   /** 从这一节到梢钉死在目标形状上；不写就没有。 */
   readonly pinned?: number;
   /** 各节腹面该朝的世界方向；没写的顺着上一节。 */
@@ -355,7 +358,7 @@ export class Strand {
   private constrain(
     rootDirection: Readonly<Vec3> | undefined,
     last: readonly Vec3[],
-    { stretch, ground, solids, walls }: StrandStep,
+    { stretch, ground, solids, adrift, walls = [] }: StrandStep,
   ): void {
     let before = rootDirection;
     this.bump = undefined;
@@ -368,7 +371,8 @@ export class Strand {
       const settled = vec3.addScaled(from, direction, length * stretch);
       if (ground) this.clear(i + 1, settled, ground, { from, length: length * stretch });
       if (solids) this.collide(i + 1, settled, solids);
-      this.clearWalls(settled, i + 1, walls);
+      const reach = { from, radius: this.radii[i + 1], turning: adrift ? length / this.bends[i] : 0 };
+      const push = veer(settled, reach, walls);
       const reached = vec3.normalize(vec3.sub(settled, from));
       const turned = withinCone(last[i], reached, MAX_TURN);
       // 地面会把节点推得对折过来；关节的极限比不穿地更要紧。
@@ -376,7 +380,8 @@ export class Strand {
       vec3.addScaled(from, kept, length * stretch, settled);
       if (before || i > 0) {
         // 拉直下一节的力要反作用到这一节上，不然整条链会凭空越甩越高。
-        const correction = vec3.sub(settled, this.points[i + 1]);
+        // 墙推的那一份由墙担着，不然上一节会被反推进墙里。
+        const correction = vec3.sub(vec3.sub(settled, this.points[i + 1]), push);
         vec3.addScaled(this.previous[i], correction, REACTION, this.previous[i]);
       }
       vec3.copy(settled, this.points[i + 1]);
