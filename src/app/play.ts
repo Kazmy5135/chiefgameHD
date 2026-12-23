@@ -1,4 +1,4 @@
-import { type ContentLibrary, DebugPanel, type Engine } from '#engine';
+import { type ContentLibrary, DebugPanel, type Engine, FrameBudget } from '#engine';
 import { hasGallery, openGallery } from './gallery.ts';
 import type { AppOptions } from './options.ts';
 import { bindShortcuts } from './shortcuts.ts';
@@ -28,6 +28,7 @@ export async function play(
   // 给开发用的，平时不露面；按 ` 键打开
   document.querySelector<HTMLElement>('#debug')!.hidden = true;
 
+  const budget = new FrameBudget();
   let previous = performance.now();
   const step = async (): Promise<void> => {
     const now = await nextFrame();
@@ -39,7 +40,14 @@ export async function play(
   };
   for (let i = 0; i < WARMUP_FRAMES; i++) await step();
   await engine.gpu.device.queue.onSubmittedWorkDone();
-  repeat(step).catch(onFailure);
+  const { renderer } = engine;
+  const stepWithinBudget = async (): Promise<void> => {
+    const before = previous;
+    await step();
+    budget.observe(previous - before, renderer.timer.frameMilliseconds || undefined);
+    renderer.thrift = budget.thrift;
+  };
+  repeat(stepWithinBudget).catch(onFailure);
 }
 
 async function repeat(step: () => Promise<void>): Promise<never> {
