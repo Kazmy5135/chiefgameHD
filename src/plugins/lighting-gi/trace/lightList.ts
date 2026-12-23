@@ -1,7 +1,7 @@
 import type { TracedLight } from './traceSource.ts';
 
-/** engine/shaders/light_types.wgsl 里 Light 的大小，以 32 位字计。 */
-const LIGHT_WORDS = 20;
+/** engine/shaders/light_types.wgsl 里 Light 的大小，以 32 位字计；引擎改了结构，单元测试会报。 */
+const LIGHT_WORDS = 24;
 const KINDS = { point: 0, spot: 1, rect: 2 } as const;
 const NO_SHADOW_LAYER = -1;
 
@@ -18,6 +18,7 @@ export function packLights(lights: readonly TracedLight[]): ArrayBuffer {
     floats.set(direction, at + 8);
     floats.set(coneFalloff(cone), at + 17);
     words[at + 19] = NO_SHADOW_LAYER;
+    floats[at + 20] = 1;
   });
   return floats.buffer;
 }

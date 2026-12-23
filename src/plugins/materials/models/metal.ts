@@ -1,4 +1,6 @@
 import {
+  DETAIL_DEFAULTS,
+  DETAIL_TEXTURE,
   defineModel,
   DUST_DEFAULTS,
   GRIME_DEFAULTS,
@@ -14,6 +16,7 @@ export const layeredMetal = defineModel(
   'layered_metal',
   {
     ...SURFACE_DEFAULTS,
+    ...DETAIL_DEFAULTS,
     ...RUNS_DEFAULTS,
     ...WEAR_DEFAULTS,
     ...GRIME_DEFAULTS,
@@ -32,11 +35,12 @@ export const layeredMetal = defineModel(
     oxideRunsAmount: 0,
     oxideCling: 0,
     oxideEdge: 0.25,
+    oxideThin: 0,
     oxideSeep: 0,
     heatColor: hex('#FF5A1E'),
     heatLuminance: 9,
     heatAmount: 0,
     pieceAmount: 0,
   },
-  SCULPTED_TEXTURES,
+  { ...SCULPTED_TEXTURES, ...DETAIL_TEXTURE },
 );

@@ -58,7 +58,7 @@ fn gatherRays(point: ShadingPoint, alpha: f32) -> vec4f {
   }
   if (total <= 0.0) {
     // 细杆、边缘，周围没有同一块表面上的光线
-    return vec4f(sampleProbesToward(point.position, point.normal, reflect(-point.view, point.normal)) * frame.exposure, 0.0);
+    return vec4f(sampleProbesToward(point.position, point.normal, reflect(-point.view, point.normal)).toward * frame.exposure, 0.0);
   }
   return sum / total;
 }

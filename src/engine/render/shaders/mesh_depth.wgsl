@@ -1,6 +1,7 @@
 // 只写深度。一般的材质只需要位置；镂空的要跑材质算透明度，自己会动的要跑材质算位移。
 // check: SURFACE_MODEL=engine/render/materials/shaders/standard.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=true
 // check: SURFACE_MODEL=engine/render/materials/shaders/standard.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=false
+// check: SURFACE_MODEL=plugins/materials/shaders/foliage.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=false DISPLACED=true
 #include "engine/render/shaders/mesh_vertex.wgsl"
 
 #if ALPHA_MASK

@@ -33,7 +33,7 @@ export function triangleBounds(set: TriangleSet): Float32Array {
 }
 
 /** 按 BVH 给出的顺序写成显存格式，见 format.ts。 */
-export function packTriangles(set: TriangleSet, order: Uint32Array): Uint32Array {
+export function packTriangles(set: TriangleSet, order: Uint32Array): Uint32Array<ArrayBuffer> {
   const floats = new Float32Array(order.length * TRIANGLE_WORDS);
   const words = new Uint32Array(floats.buffer);
   const closed = findClosedTriangles(set.positions);
