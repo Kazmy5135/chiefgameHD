@@ -1,7 +1,7 @@
 {
   "model": "timber",
   "params": {
-    "baseColor": "#44291A",
+    "baseColor": "#54301F",
     "roughness": 0.78,
     "grainColor": "#1C100A",
     "grainAmount": 0.8,
@@ -14,7 +14,7 @@
     "roughnessRange": 0.2,
     "reliefTile": 1,
     "reliefStrength": 0.7,
-    "cavityDepth": 0.6,
+    "cavityDepth": 0.15,
     "grungeTile": 1.4,
     "flowTile": 1.6,
     "runsTint": "#C4C2BE",
@@ -34,6 +34,6 @@
     "flowMap": "materials/flow.png"
   },
   "average": {
-    "albedo": "#452A1C"
+    "albedo": "#50301F"
   }
 }
