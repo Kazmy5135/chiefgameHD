@@ -29,6 +29,8 @@ const condition = z.strictObject({
   boss: z.array(bossStage).optional(),
   /** 钩着 Boss。 */
   hooked: z.boolean().optional(),
+  /** Boss 头一次拽下来没打死，已经爬回去挂好了。 */
+  climbedBack: z.boolean().optional(),
   sky: z.array(z.enum(['clear', 'warning', 'rain'])).optional(),
   isSheltered: z.boolean().optional(),
   /** 离得近的有哪种怪，几米以内。 */
@@ -142,6 +144,8 @@ export const levelSchema = z.strictObject({
     softSeconds: z.array(z.number().positive()).min(1),
     /** 第几次拽下来血最多打到剩几成，打到了它就爬回去；0 是打得死。 */
     spares: z.array(z.number().min(0).lt(1)).min(1),
+    /** 头一次爬回去以后，下一场雨最多等 seconds 秒，免得干等；天快走 pace 倍赶上。 */
+    nextRain: z.strictObject({ seconds: z.number().positive(), pace: z.number().gt(1) }),
     /** 打它时放宽多少：人的血低于 mercyBelow 成、或者倒了 mercyAfterDowns 次以后它就手下留情，雨只烫平时的 rainShare 成，倒了回到 checkpoint。 */
     ease: z.strictObject({
       mercyBelow: z.number().min(0).max(1),
