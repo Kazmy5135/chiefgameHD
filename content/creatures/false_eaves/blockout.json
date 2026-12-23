@@ -198,13 +198,13 @@
     "cage": { "parent": "body", "at": [0, 0.9, 0] },
     "leg_l1_hip": {
       "parent": "body",
-      "at": [1.36, 2.3, 0.72],
-      "shapes": [{ "kind": "limb", "to": [1.36, 2.3, 1.22], "radius": 0.11, "tip": 0.12 }],
+      "at": [1.36, 2.24, 0.72],
+      "shapes": [{ "kind": "limb", "to": [1.36, 2.12, 1.22], "radius": 0.11, "tip": 0.12 }],
       "material": "wood"
     },
     "leg_l1_thigh": {
       "parent": "leg_l1_hip",
-      "at": [1.36, 2.3, 1.22],
+      "at": [1.36, 2.12, 1.22],
       "shapes": [{ "kind": "limb", "to": [1.408, 1.2, 1.22], "radius": 0.12, "tip": 0.11 }],
       "material": "wood"
     },
@@ -225,13 +225,13 @@
     "leg_l1_foot": { "parent": "leg_l1_shin", "at": [1.46, 0, 1.22] },
     "leg_l2_hip": {
       "parent": "body",
-      "at": [1.36, 2.9, -0.72],
-      "shapes": [{ "kind": "limb", "to": [1.36, 2.9, -1.22], "radius": 0.11, "tip": 0.12 }],
+      "at": [1.36, 2.6, -0.72],
+      "shapes": [{ "kind": "limb", "to": [1.36, 2.7, -1.22], "radius": 0.11, "tip": 0.12 }],
       "material": "wood"
     },
     "leg_l2_thigh": {
       "parent": "leg_l2_hip",
-      "at": [1.36, 2.9, -1.22],
+      "at": [1.36, 2.7, -1.22],
       "shapes": [{ "kind": "limb", "to": [1.419, 1.2, -1.22], "radius": 0.12, "tip": 0.11 }],
       "material": "wood"
     },

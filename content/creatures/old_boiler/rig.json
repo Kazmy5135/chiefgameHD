@@ -5,6 +5,7 @@
     "ring": { "frequency": 1.1, "damping": 0.4 },
     "gap": { "frequency": 1.6, "damping": 0.5 },
     "door": { "frequency": 1.8, "damping": 0.35 },
+    "swell": { "frequency": 2.4, "damping": 0.4, "response": 0.4 },
     "jaw": { "frequency": 3.5, "damping": 0.6, "response": 0.5 },
     "eye": { "frequency": 4, "damping": 0.7 },
     "needle": { "frequency": 1.6, "damping": 0.4 },
@@ -101,6 +102,56 @@
       "delay": 0.45
     },
     "ring_5.gap": { "bone": "ring_5", "move": [0, 0, -1], "range": [0, 0.38], "spring": "gap" },
+    "ring_1.swell": { "bone": "ring_1", "scale": true, "range": [-0.05, 0.1], "spring": "swell" },
+    "ring_2.swell": {
+      "bone": "ring_2",
+      "scale": true,
+      "range": [-0.05, 0.1],
+      "spring": "swell",
+      "delay": 0.1
+    },
+    "ring_4.swell": {
+      "bone": "ring_4",
+      "scale": true,
+      "range": [-0.05, 0.1],
+      "spring": "swell",
+      "delay": 0.26
+    },
+    "ring_5.swell": {
+      "bone": "ring_5",
+      "scale": true,
+      "range": [-0.05, 0.1],
+      "spring": "swell",
+      "delay": 0.36
+    },
+    "meat_1.swell": {
+      "bone": "meat_1",
+      "scale": true,
+      "range": [-0.1, 0.2],
+      "spring": "swell",
+      "delay": 0.06
+    },
+    "meat_2.swell": {
+      "bone": "meat_2",
+      "scale": true,
+      "range": [-0.1, 0.2],
+      "spring": "swell",
+      "delay": 0.16
+    },
+    "meat_3.swell": {
+      "bone": "meat_3",
+      "scale": true,
+      "range": [-0.1, 0.2],
+      "spring": "swell",
+      "delay": 0.26
+    },
+    "meat_4.swell": {
+      "bone": "meat_4",
+      "scale": true,
+      "range": [-0.1, 0.2],
+      "spring": "swell",
+      "delay": 0.36
+    },
     "door_l.open": { "bone": "door_l", "rotate": [0, 1, 0], "range": [0, 120], "spring": "door" },
     "jaw.up": { "bone": "jaw_up", "move": [0, -1, 0], "range": [-0.05, 0.6], "spring": "jaw" },
     "jaw.low": { "bone": "jaw_low", "move": [0, 1, 0], "range": [-0.05, 0.6], "spring": "jaw" },
@@ -122,7 +173,8 @@
     "eye_l3.press": { "bone": "eye_l3", "move": [0, 0, 1], "range": [-0.3, 0.06], "spring": "eye" },
     "needle.left": { "bone": "needle_left", "rotate": [0, 0, -1], "range": [0, 280], "spring": "needle" },
     "needle.right": { "bone": "needle_right", "rotate": [0, 0, -1], "range": [0, 280], "spring": "needle" },
-    "arm_l.slide": { "bone": "arm_l", "move": [0, 0, 1], "range": [0, 4.1], "spring": "arm" },
+    "arm_l.slide": { "bone": "arm_l", "move": [0, 0, 1], "range": [0, 4.5], "spring": "arm" },
+    "arm_l.drop": { "bone": "arm_l", "move": [0, -1, 0], "range": [0, 0.6], "spring": "arm" },
     "arm_l.yaw": { "bone": "arm_l", "rotate": [0, 1, 0], "range": [-40, 75], "spring": "arm" },
     "arm_l.pitch": {
       "bone": "arm_l_upper",
@@ -222,11 +274,11 @@
       "spring": "finger",
       "delay": 0.16
     },
-    "valve_l1.turn": { "bone": "valve_l1", "rotate": [1, 0, 0], "range": [0, 720], "spring": "valve" },
+    "valve_l1.turn": { "bone": "valve_l1", "rotate": [1, 0, 0], "range": [-90, 720], "spring": "valve" },
     "valve_l1.shake": { "bone": "valve_l1_pipe", "rotate": [0, 0, 1], "range": [-8, 8], "spring": "small" },
-    "valve_l2.turn": { "bone": "valve_l2", "rotate": [1, 0, 0], "range": [0, 720], "spring": "valve" },
+    "valve_l2.turn": { "bone": "valve_l2", "rotate": [1, 0, 0], "range": [-90, 720], "spring": "valve" },
     "valve_l2.shake": { "bone": "valve_l2_pipe", "rotate": [0, 0, 1], "range": [-8, 8], "spring": "small" },
-    "valve_l3.turn": { "bone": "valve_l3", "rotate": [1, 0, 0], "range": [0, 720], "spring": "valve" },
+    "valve_l3.turn": { "bone": "valve_l3", "rotate": [1, 0, 0], "range": [-90, 720], "spring": "valve" },
     "valve_l3.shake": { "bone": "valve_l3_pipe", "rotate": [0, 0, 1], "range": [-8, 8], "spring": "small" },
     "hatch.open": { "bone": "hatch", "rotate": [-1, 0, 0], "range": [0, 95], "spring": "hatch" },
     "hatch.pin": { "bone": "hatch_pin", "move": [1, 0, 0], "range": [-0.5, 0.5], "spring": "small" },
@@ -248,7 +300,9 @@
     "seams": { "range": [0, 1] },
     "strain": { "range": [0, 1] },
     "shriek": { "range": [0, 1] },
-    "arm_l.reach": { "range": [0, 1], "spring": "arm" }
+    "arm_l.reach": { "range": [0, 1], "spring": "arm" },
+    "arm_l.grasp": { "range": [0, 1], "spring": "hand" },
+    "arm_l.seam": { "range": [0, 1], "spring": "hand" }
   },
   "legTypes": {
     "pillar": {
@@ -321,6 +375,28 @@
       "damping": 4,
       "gravity": 3,
       "reach": "arm_l.reach"
+    }
+  },
+  "grasps": {
+    "arm_l": {
+      "arm": ["arm_l_upper", "arm_l_fore", "arm_l_hand"],
+      "palm": [0, -0.1, 0.4],
+      "on": "valve_l1",
+      "at": [0.04, -0.29, 0.17],
+      "palmDirection": [0, 0.86, -0.5],
+      "fingerDirection": [0.75, 0, -0.65],
+      "elbowDirection": [0.1, -1, 0],
+      "weight": "arm_l.grasp"
+    },
+    "seam_l": {
+      "arm": ["arm_l_upper", "arm_l_fore", "arm_l_hand"],
+      "palm": [0, -0.1, 0.35],
+      "on": "ring_2",
+      "at": [0.8, -2.42, 0.4],
+      "palmDirection": [-0.2, 1, 0],
+      "fingerDirection": [0.1, 0, -1],
+      "elbowDirection": [0.45, -1, 0],
+      "weight": "arm_l.seam"
     }
   }
 }

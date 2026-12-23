@@ -8,7 +8,8 @@
     "arm": { "frequency": 3, "damping": 0.6, "response": 0.5 },
     "pipe": { "frequency": 3.4, "damping": 0.5, "response": 0.5 },
     "small": { "frequency": 5, "damping": 0.6, "response": 0.6 },
-    "slow": { "frequency": 0.9, "damping": 0.9 }
+    "slow": { "frequency": 0.9, "damping": 0.9 },
+    "eye": { "frequency": 6, "damping": 0.75, "response": 0.5 }
   },
   "dofs": {
     "body.x": { "bone": "body", "move": [1, 0, 0], "range": [-0.6, 0.6], "spring": "body" },
@@ -106,6 +107,12 @@
       "spring": "small"
     },
     "eye_l3.squint": { "bone": "eye_l3", "move": [-0.4, 0.25, 0.693], "range": [0, 0.08], "spring": "small" },
+    "eye_l1.yaw": { "bone": "eye_l1", "rotate": [-0.407, 0.5, -0.765], "range": [-34, 34], "spring": "eye" },
+    "eye_l1.pitch": { "bone": "eye_l1", "rotate": [0.883, 0, -0.469], "range": [-42, 42], "spring": "eye" },
+    "eye_l2.yaw": { "bone": "eye_l2", "rotate": [-0.865, 0.5, -0.03], "range": [-34, 34], "spring": "eye" },
+    "eye_l2.pitch": { "bone": "eye_l2", "rotate": [0.035, 0, -0.999], "range": [-42, 42], "spring": "eye" },
+    "eye_l3.yaw": { "bone": "eye_l3", "rotate": [-0.433, 0.5, 0.75], "range": [-34, 34], "spring": "eye" },
+    "eye_l3.pitch": { "bone": "eye_l3", "rotate": [-0.866, 0, -0.5], "range": [-42, 42], "spring": "eye" },
     "pipe.yaw": { "bone": "pipe_base", "rotate": [0, 1, 0], "range": [-60, 60], "spring": "arm" },
     "pipe_1.raise": {
       "bone": "pipe_1",
@@ -215,6 +222,7 @@
   },
   "params": {
     "aim.focus": { "range": [0, 1], "spring": "default" },
+    "eyes.focus": { "range": [0, 1], "rest": 1, "spring": "eye" },
     "slosh": { "range": [0, 1.2], "spring": "slow" }
   },
   "legTypes": {
@@ -245,6 +253,33 @@
       "pitch": "tank.lean",
       "weight": "aim.focus",
       "deadZone": 7
+    },
+    "eye_l1": {
+      "bone": "eye_l1",
+      "yaw": "eye_l1.yaw",
+      "pitch": "eye_l1.pitch",
+      "weight": "eyes.focus",
+      "facing": [0.235, 0.866, 0.441],
+      "deadZone": 3,
+      "glance": [22, 14]
+    },
+    "eye_l2": {
+      "bone": "eye_l2",
+      "yaw": "eye_l2.yaw",
+      "pitch": "eye_l2.pitch",
+      "weight": "eyes.focus",
+      "facing": [0.5, 0.866, 0.017],
+      "deadZone": 5,
+      "glance": [22, 14]
+    },
+    "eye_l3": {
+      "bone": "eye_l3",
+      "yaw": "eye_l3.yaw",
+      "pitch": "eye_l3.pitch",
+      "weight": "eyes.focus",
+      "facing": [0.25, 0.866, -0.433],
+      "deadZone": 6,
+      "glance": [22, 14]
     }
   },
   "chains": {

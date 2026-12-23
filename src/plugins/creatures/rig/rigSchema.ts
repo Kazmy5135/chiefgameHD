@@ -64,6 +64,8 @@ const aim = z.strictObject({
   yaw: z.string(),
   pitch: z.string(),
   weight: z.string(),
+  /** 静止时朝哪，两个自由度的轴要和它垂直：长在侧面、斜着看的眼睛用。 */
+  facing: triple.default([0, 0, 1]),
   /** 目标偏离多少度才重新对准。眼睛是一跳一跳看的，不是粘着转。 */
   deadZone: z.number().min(0).default(0),
   /** 没东西可看时左右、上下随便瞟的幅度，度。 */
@@ -85,6 +87,24 @@ const chain = z.strictObject({
   reach: z.string().optional(),
 });
 
+/** 手抓住自己身上的一处（手轮、环缝的边），抓点动手就跟着动。朝向都按静止姿态的模型轴写。 */
+const grasp = z.strictObject({
+  /** 上臂、前臂、手。 */
+  arm: z.tuple([z.string(), z.string(), z.string()]),
+  /** 手心相对手骨头的位置。 */
+  palm: triple,
+  /** 抓哪根骨头，抓点相对它的位置。 */
+  on: z.string(),
+  at: triple,
+  /** 抓住时手心朝哪、手指往哪伸，跟着被抓的骨头转。 */
+  palmDirection: triple,
+  fingerDirection: triple,
+  /** 肘往哪边弯，跟着整只怪转。 */
+  elbowDirection: triple,
+  /** 0 完全听动作的，1 手心正好贴住。 */
+  weight: z.string(),
+});
+
 export const rigSchema = z.strictObject({
   springs: z.record(z.string(), spring),
   dofs: z.record(z.string(), dof),
@@ -99,6 +119,7 @@ export const rigSchema = z.strictObject({
   legs: z.record(z.string(), leg).default({}),
   aims: z.record(z.string(), aim).default({}),
   chains: z.record(z.string(), chain).default({}),
+  grasps: z.record(z.string(), grasp).default({}),
   tentacles: z.record(z.string(), tentacleSchema).default({}),
 });
 
@@ -107,3 +128,4 @@ export type LegConfig = z.output<typeof leg>;
 export type LegType = z.output<typeof legType>;
 export type AimConfig = z.output<typeof aim>;
 export type ChainConfig = z.output<typeof chain>;
+export type GraspConfig = z.output<typeof grasp>;
