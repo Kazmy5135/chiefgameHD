@@ -64,7 +64,7 @@ export class CreatureSimulation {
     for (const creature of order) {
       const { id } = creature;
       const from = creature.stateName;
-      const { footfalls, strikes, signals } = creature.step(world, this.slots, this.creatures.values(), dt);
+      const { footfalls, strikes, signals } = creature.step(world, this.slots, order, dt);
       const to = creature.stateName;
       if (to !== from) events.push({ type: 'state', creature: id, from, to });
       for (const footfall of footfalls) events.push({ type: 'footfall', creature: id, ...footfall });
