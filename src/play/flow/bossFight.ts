@@ -107,12 +107,13 @@ export class BossFight {
       : undefined;
   }
 
-  /** healthShare 是人还剩几成血。 */
-  update(healthShare: number, dt: number): void {
+  /** healthShare 是人还剩几成血，downs 是人这一局倒过几次。 */
+  update(healthShare: number, downs: number, dt: number): void {
     const { boss } = this.run.foes;
     if (!boss) return;
     this.wake(boss);
-    if (this.wasAwake && healthShare < this.run.level.boss.ease.mercyBelow) boss.signal('mercy');
+    const { mercyBelow, mercyAfterDowns } = this.run.level.boss.ease;
+    if (this.wasAwake && (healthShare < mercyBelow || downs >= mercyAfterDowns)) boss.signal('mercy');
     if (this.isTaut) this.haul(boss);
     if (this.stage === 'dying') this.dyingFor += dt;
     const stage = this.read(boss);

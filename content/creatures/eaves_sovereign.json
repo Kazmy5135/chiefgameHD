@@ -187,27 +187,27 @@
       },
       "arm_l1": {
         "bone": "arm_l1_*",
-        "radius": 0.3,
+        "radius": 0.45,
         "multiplier": 0.5,
         "plated": {
           "side": [0, 1, 0],
           "multiplier": 0.35,
           "bones": ["arm_l1_0*", "arm_l1_10", "arm_l1_11", "arm_l1_12"]
         },
-        "exposed": { "channel": "arm_l1.tense", "min": 3.5, "multiplier": 1, "guarded": true },
+        "exposed": { "channel": "arm_l1.tense", "min": 3.5, "multiplier": 1.6, "guarded": true },
         "vital": false,
         "strains": ["arm_l3", "arm_l4"]
       },
       "arm_l2": {
         "bone": "arm_l2_*",
-        "radius": 0.3,
+        "radius": 0.45,
         "multiplier": 0.5,
         "plated": {
           "side": [0, 1, 0],
           "multiplier": 0.35,
           "bones": ["arm_l2_0*", "arm_l2_10", "arm_l2_11", "arm_l2_12"]
         },
-        "exposed": { "channel": "arm_l2.tense", "min": 3.5, "multiplier": 1, "guarded": true },
+        "exposed": { "channel": "arm_l2.tense", "min": 3.5, "multiplier": 1.6, "guarded": true },
         "vital": false,
         "strains": ["arm_l3", "arm_l4"]
       },
@@ -225,8 +225,8 @@
       }
     },
     "limbs": {
-      "arm_l3": { "health": 300, "loosen": { "damage": 150, "seconds": 4 }, "tear": 0.8, "cut": 3 },
-      "arm_l4": { "health": 300, "loosen": { "damage": 150, "seconds": 4 }, "tear": 0.8, "cut": 3 }
+      "arm_l3": { "health": 160, "loosen": { "damage": 80, "seconds": 4 }, "tear": 0.8, "cut": 3 },
+      "arm_l4": { "health": 160, "loosen": { "damage": 80, "seconds": 4 }, "tear": 0.8, "cut": 3 }
     }
   },
   "meters": {

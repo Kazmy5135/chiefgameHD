@@ -297,7 +297,7 @@
     }
   },
   "deepWater": {
-    "perSecond": 10,
+    "perSecond": 3,
     "seconds": 1.2
   },
   "creatures": {
@@ -423,6 +423,7 @@
     "softSeconds": [18, 25, 32],
     "ease": {
       "mercyBelow": 0.4,
+      "mercyAfterDowns": 3,
       "rainShare": 0.5,
       "checkpoint": "hut"
     },

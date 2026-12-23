@@ -134,9 +134,10 @@ export const levelSchema = z.strictObject({
     /** 第几次拽要绕几圈、第几次露出软处软几秒；次数比写的多就一直用最后一个。 */
     turns: z.array(z.number().int().positive()).min(1),
     softSeconds: z.array(z.number().positive()).min(1),
-    /** 打它时放宽多少：人的血低于 mercyBelow 成它就手下留情，雨只烫平时的 rainShare 成，倒了回到 checkpoint。 */
+    /** 打它时放宽多少：人的血低于 mercyBelow 成、或者倒了 mercyAfterDowns 次以后它就手下留情，雨只烫平时的 rainShare 成，倒了回到 checkpoint。 */
     ease: z.strictObject({
       mercyBelow: z.number().min(0).max(1),
+      mercyAfterDowns: z.number().int().positive(),
       rainShare: z.number().min(0).max(1),
       checkpoint: z.string(),
     }),

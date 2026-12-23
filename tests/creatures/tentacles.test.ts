@@ -117,10 +117,10 @@ describe('触腕', () => {
 
 // 整场演完要模拟一两分钟，电脑忙时会超过默认的 5 秒。
 describe('湿檐旧王', () => {
-  it('砍够 150 腕松开垂下来，4 秒后又抓回去；砍断就再也抓不住，断下的一截落到水里', () => {
+  it('砍够 80 腕松开垂下来，4 秒后又抓回去；砍断就再也抓不住，断下的一截落到水里', () => {
     const [stage, king] = perform('king_idle');
     stage.run(2);
-    cut(king, 'arm_l3', 160);
+    cut(king, 'arm_l3', 90);
     stage.run(1.5);
     expect(king.vitals.limbs.state('arm_l3')).toBe('loose');
     expect(arm(king, 'arm_l3').hand.strength).toBe(0);

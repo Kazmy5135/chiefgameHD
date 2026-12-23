@@ -12,6 +12,45 @@ describe('打旧王', () => {
     expect(play.state.boss).toBeUndefined();
   });
 
+  it('被抓起来甩出去，落地后两秒内不再挨打', () => {
+    const play = new PlayBench({ creatures: (name) => name === 'sovereign' });
+    play.start();
+    play.teleport(-20, -57);
+    const { wounds } = play.session.control['parts'];
+    // 被打飞了就放回它跟前，直到它来抓
+    const stay = (): void => {
+      wounds.health = Math.max(wounds.health, 100);
+      const { boss } = play.session.foes;
+      const [x, , z] = boss?.position ?? [-20, 0, -57];
+      const [atX, , atZ] = play.state.hunter.position;
+      if (play.state.boss && !play.state.hunter.isHeld && Math.hypot(atX - x, atZ - z) > 4)
+        play.teleport(x, z + 3);
+    };
+    const isThrown = play.run(120, () => play.events('hurt').at(-1)?.kind === 'throw', stay);
+    expect(isThrown).toBe(true);
+    expect(play.run(3, () => play.state.hunter.locomotion.isGrounded)).toBe(true);
+    const before = wounds.health;
+    play.run(1.5);
+    expect(wounds.isInvulnerable).toBe(true);
+    expect(wounds.health).toBe(before);
+  });
+
+  it('倒够三次，不等残血它也手下留情', () => {
+    const play = new PlayBench({ creatures: (name) => name === 'sovereign' });
+    play.start();
+    play.teleport(-20, -54);
+    play.run(5);
+    const boss = play.session.foes.boss!;
+    const told: string[] = [];
+    const signal = boss.signal.bind(boss);
+    boss.signal = (name) => (told.push(name), signal(name));
+    play.run(1);
+    expect(told).not.toContain('mercy');
+    play.session['current'].director.deaths = 3;
+    play.run(1);
+    expect(told).toContain('mercy');
+  });
+
   it('断两条腕、钩住绕缆拽下来、躲在干地里砸神经冠，割下主触腕扛走', () => {
     const play = new PlayBench({ creatures: (name) => name === 'sovereign' });
     play.start();

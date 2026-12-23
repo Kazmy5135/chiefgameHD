@@ -96,21 +96,23 @@ describe('旧王单人战', () => {
     const stuck = strikeAt(STUCK_AT);
     expect(stuck).toMatchObject({ guarded: false, weak: true });
     expect(stuck.flinch).toBeGreaterThan(5);
+    // 手生的人赶到时也还来得及
+    expect(strikeAt(STUCK_AT + 1.5)).toMatchObject({ weak: true });
   });
 
-  it('砸桩后腕卡住两秒，抡它，同侧撑着拱的先松手再断', () => {
+  it('砸桩后腕卡住三秒多，一直是弱点；抡它，同侧撑着拱的先松手再断', () => {
     const [stage, king] = perform('king_pound_l');
     const at = new Map<string, number>();
     stage.run(6, (events) => {
       for (const event of events) if (event.type === 'signal') at.set(event.name, stage.time);
       if (at.has('stuck') || !events.some((event) => event.type === 'signal' && event.name === 'impact'))
         return;
-      cut(king, 'arm_l1', 160);
+      cut(king, 'arm_l1', 90);
       expect(king.vitals.limbs.state('arm_l3')).toBe('loose');
-      cut(king, 'arm_l1', 160);
+      cut(king, 'arm_l1', 90);
       expect(king.vitals.limbs.state('arm_l3')).toBe('tearing');
     });
-    expect(at.get('unstick')! - at.get('stuck')!).toBeCloseTo(2, 1);
+    expect(at.get('unstick')! - at.get('stuck')!).toBeCloseTo(3.2, 1);
     expect(king.vitals.limbs.state('arm_l3')).toBe('severed');
     // 外面也收得到，断之前先绷 0.8 秒
     expect(at.get('severed:arm_l3')! - at.get('tearing:arm_l3')!).toBeCloseTo(0.8, 1);
