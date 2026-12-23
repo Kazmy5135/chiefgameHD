@@ -1946,6 +1946,9 @@
     "emit": [
       { "from": 1.02, "to": 1.32, "emitter": "gasp" },
       { "from": 1.67, "to": 4.8, "emitter": "strain_mid_l" },
+      { "from": 1.95, "to": 2.05, "emitter": "plates_l" },
+      { "from": 3, "to": 3.1, "emitter": "plates_l" },
+      { "from": 4.2, "to": 4.3, "emitter": "plates_l" },
       { "from": 1.67, "to": 4.8, "emitter": "strain_low_l" },
       { "from": 1.65, "to": 1.83, "emitter": "pound_l" }
     ]
