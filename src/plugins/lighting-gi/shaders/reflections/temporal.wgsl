@@ -32,7 +32,8 @@ struct Reprojection {
 @compute @workgroup_size(8, 8)
 fn main(@builtin(global_invocation_id) id: vec3u) {
   let pixel = id.xy;
-  let sampled = textureLoad(current, pixel, 0);
+  let fresh = textureLoad(current, pixel, 0);
+  let sampled = vec4f(fresh.rgb, max(fresh.a, 0.0));
   if (textureLoad(gDepth, pixel, 0) == 0.0) {
     textureStore(output, pixel, sampled);
     textureStore(guideOutput, pixel, vec4f(0.0));
@@ -41,6 +42,12 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   let point = loadShadingPoint(pixel);
   let nearby = measureNeighborhood(vec2i(pixel));
   let past = bestHistory(point, sampled.a, nearby.mean);
+  if (fresh.a < 0.0 && past.length > 0.0) {
+    // 这一帧没有新光线，留用历史
+    textureStore(output, pixel, vec4f(past.color, sampled.a));
+    textureStore(guideOutput, pixel, packGuide(Guide(point.normal, point.viewDepth, past.length)));
+    return;
+  }
   let length = min(past.length + 1.0, max(params.longestHistory, 1.0));
 
   var kept = yCoCgFromRgb(past.color);
