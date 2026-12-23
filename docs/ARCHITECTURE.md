@@ -18,7 +18,7 @@
 - **颜色**：线性 Rec.709 计算。配置里的 `#rrggbb` 是 sRGB，读入时转线性。底色贴图用 `-srgb` 格式，其余贴图是线性。
 - **光的单位**：主光勒克斯（lx），局部灯坎德拉（cd），自发光和天空尼特（nt），曝光 EV100。
 - **预曝光**：凡是写进 HDR 纹理的颜色都已经乘过 `frame.exposure`，数值落在 0 到几十之间，时域滤波才稳。自己写颜色的 shader 必须乘。
-- **确定性**：随机数用 `Random`，天气是时间的纯函数。同一个种子、机位、时刻，截出来的图逐像素一样，`pnpm check` 会验。跨帧状态放组件或 `graph.history`；自己持有的缓冲在 `RenderFeature.reset` 里清。
+- **确定性**：随机数用 `Random`，天气是时间的纯函数。同一个种子、机位、时刻，截出来的图逐像素一样，`pnpm check` 会验。跨帧状态放组件或 `graph.history`；自己持有的缓冲在 `RenderFeature.reset` 里清；放到 Worker 里算的东西在 `RenderFeature.prepare` 里等齐。
 
 ## 2. 分层和目录
 
