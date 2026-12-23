@@ -68,7 +68,7 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
     return hiddenSplash();
   }
   // 远处的细滴比像素还小，会被抹淡，补回来一些。
-  let gathered = mix(1.0, 2.2, smoothstep(3.0, 11.0, away));
+  let gathered = mix(1.0, 1.6, smoothstep(3.0, 11.0, away));
   let brightness = splashes.brightness * gathered * mix(0.5, 1.0, chance.w) * (1.0 - smoothstep(0.7, 1.0, away / splashes.radius));
   return splashVertex(vertex, SplashEvent(center, size, life, form, seed, brightness));
 }
