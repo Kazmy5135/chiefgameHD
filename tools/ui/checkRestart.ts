@@ -5,7 +5,7 @@
  */
 import type { Page } from 'playwright-core';
 import type { GameMode } from '#game';
-import { withPreview } from './browser.ts';
+import { untilRehearsed, withPreview } from './browser.ts';
 
 type Ending = 'won' | 'collapsedDown' | 'collapsedUp' | 'quitDown';
 const ENDINGS: Readonly<Record<Ending, string>> = {
@@ -21,6 +21,7 @@ await withPreview(async (page, url) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(`${url}?show=title`);
+  await untilRehearsed(page);
   await press(page, '推门进去', 'playing');
   const first = await look(page);
   for (const [ending, name] of Object.entries(ENDINGS) as [Ending, string][]) {

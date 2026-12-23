@@ -9,7 +9,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { ROOT } from '../lib/paths.ts';
-import { withPreview } from './browser.ts';
+import { untilRehearsed, withPreview } from './browser.ts';
 import { SAMPLES } from './samples.ts';
 
 const SIZES = ['1920x1080', '2560x1440', '1280x720'];
@@ -45,6 +45,7 @@ await withPreview(async (page, url) => {
       await page.goto(`${url}?show=${name}&backdrop=/${backdrop}`);
       if (values['plain-fonts']) await page.addStyleTag({ content: PLAIN_FONTS });
       await page.waitForFunction(() => window.costs?.length > 1);
+      await untilRehearsed(page);
       await page.waitForTimeout(state.mode === 'settled' ? LEDGER_MS : SETTLE_MS);
       problems.push(...(await page.evaluate(overflowing)).map((what) => `${size} ${name}：${what} 出了画面`));
       await page.screenshot({
