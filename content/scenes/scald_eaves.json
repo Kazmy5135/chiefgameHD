@@ -316,7 +316,7 @@
         "Walkable": { "size": [3.6, 0.2, 1.8] }
       }
     },
-    { "name": "anchor_east", "components": { "Transform": { "position": [-7.05, 0.68, -47.4] } } },
+    { "name": "anchor_east", "components": { "Transform": { "position": [-7.2, 0.68, -46.85] } } },
     { "name": "anchor_west", "components": { "Transform": { "position": [-31.5, 0.68, -49.3] } } },
     {
       "name": "piles",
