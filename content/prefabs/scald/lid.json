@@ -57,6 +57,14 @@
     {
       "name": "floor_7",
       "components": { "Transform": { "position": [0, 0.4, 4.7] }, "Walkable": { "size": [1.404, 0.2, 0.4] } }
+    },
+    {
+      "name": "post_left",
+      "components": { "Transform": { "position": [-3.1, 1.5, 3.3] }, "Solid": { "size": [0.4, 3, 0.4] } }
+    },
+    {
+      "name": "post_right",
+      "components": { "Transform": { "position": [3.1, 1.5, 3.3] }, "Solid": { "size": [0.4, 3, 0.4] } }
     }
   ]
 }

@@ -302,6 +302,13 @@
           }
         }
       ]
+    },
+    {
+      "name": "player_start",
+      "components": {
+        "Transform": { "position": [5, 0.5, 13.5], "rotation": [0, -173.8, 0] },
+        "PlayerStart": {}
+      }
     }
   ]
 }

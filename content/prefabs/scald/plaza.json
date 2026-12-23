@@ -56,6 +56,54 @@
     {
       "name": "floor",
       "components": { "Transform": { "position": [30, 0.4, 16] }, "Walkable": { "size": [24, 0.2, 24] } }
+    },
+    {
+      "name": "west_post_0",
+      "components": { "Transform": { "position": [19.2, 1.5, 21] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "west_post_1",
+      "components": { "Transform": { "position": [19.2, 1.5, 23] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "west_post_2",
+      "components": { "Transform": { "position": [22.8, 1.5, 21] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "west_post_3",
+      "components": { "Transform": { "position": [22.8, 1.5, 23] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "pump_post_0",
+      "components": { "Transform": { "position": [29.6, 1.5, 24.1] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "pump_post_1",
+      "components": { "Transform": { "position": [29.6, 1.5, 26.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "pump_post_2",
+      "components": { "Transform": { "position": [32.4, 1.5, 24.1] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "pump_post_3",
+      "components": { "Transform": { "position": [32.4, 1.5, 26.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "east_post_0",
+      "components": { "Transform": { "position": [39.1, 1.5, 11.7] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "east_post_1",
+      "components": { "Transform": { "position": [39.1, 1.5, 16.3] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "east_post_2",
+      "components": { "Transform": { "position": [40.9, 1.5, 11.7] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "east_post_3",
+      "components": { "Transform": { "position": [40.9, 1.5, 16.3] }, "Solid": { "size": [0.3, 3, 0.3] } }
     }
   ]
 }

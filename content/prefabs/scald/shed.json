@@ -40,6 +40,46 @@
     {
       "name": "floor",
       "components": { "Transform": { "position": [0, 0.4, 0] }, "Walkable": { "size": [7, 0.2, 4.4] } }
+    },
+    {
+      "name": "post_0",
+      "components": { "Transform": { "position": [-3.2, 1.5, -1.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "post_1",
+      "components": { "Transform": { "position": [-3.2, 1.5, 1.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "post_2",
+      "components": { "Transform": { "position": [0, 1.5, -1.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "post_3",
+      "components": { "Transform": { "position": [0, 1.5, 1.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "post_4",
+      "components": { "Transform": { "position": [3.2, 1.5, -1.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "post_5",
+      "components": { "Transform": { "position": [3.2, 1.5, 1.9] }, "Solid": { "size": [0.3, 3, 0.3] } }
+    },
+    {
+      "name": "back_wall",
+      "components": { "Transform": { "position": [0, 1.5, -2.05] }, "Solid": { "size": [7, 3, 0.2] } }
+    },
+    {
+      "name": "barrel_0",
+      "components": { "Transform": { "position": [-2.6, 1, 0.6] }, "Solid": { "size": [0.7, 1.2, 0.7] } }
+    },
+    {
+      "name": "barrel_1",
+      "components": { "Transform": { "position": [-2, 1, -0.5] }, "Solid": { "size": [0.7, 1.2, 0.7] } }
+    },
+    {
+      "name": "barrel_2",
+      "components": { "Transform": { "position": [2.7, 1, 0.4] }, "Solid": { "size": [0.7, 1.2, 0.7] } }
     }
   ]
 }

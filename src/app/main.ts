@@ -1,50 +1,56 @@
-import { createGpu, DebugPanel, Engine, FreeCamera } from '#engine';
+import { createGpu, Engine, Model, ModelInstance } from '#engine';
 import { PLUGINS } from '../plugins/index.ts';
 import { createAutomation } from './automation.ts';
 import { content, enableShaderReload, shaderSources } from './bundle.ts';
 import { readOptions, type AppOptions } from './options.ts';
+import { play } from './play.ts';
+import { LoadingScreen } from './ui/loadingScreen.ts';
+
+const PROGRESS_MS = 100;
+/** 进度条里模型占多少，剩下的留给编译着色器和画出第一帧。 */
+const MODELS_SHARE = 0.8;
 
 const canvas = document.querySelector<HTMLCanvasElement>('#view')!;
-const message = document.querySelector<HTMLParagraphElement>('#message')!;
+const loading = new LoadingScreen();
 
 async function start(options: AppOptions): Promise<void> {
+  loading.show('正在唤醒显卡', 0);
   const gpu = await createGpu();
   const assetUrl = `${import.meta.env.BASE_URL}assets/`;
   const { quality: tier, seed } = options;
   const engine = new Engine({ gpu, canvas, content, shaderSources, assetUrl, tier, seed });
   await engine.install(PLUGINS);
   const scene = `scenes/${options.scene}`;
-  await engine.loadScene(scene);
+  await reportModels(engine, engine.loadScene(scene));
   enableShaderReload(engine);
-  message.hidden = true;
-  if (options.isAutomated) window.automation = createAutomation(engine, canvas, scene);
-  else play(engine);
+  if (options.isAutomated) {
+    window.automation = createAutomation(engine, canvas, scene);
+  } else {
+    loading.show('正在点灯', MODELS_SHARE);
+    await play(engine, canvas, options);
+    await engine.gpu.device.queue.onSubmittedWorkDone();
+  }
+  loading.finish();
 }
 
-function play(engine: Engine): void {
-  new DebugPanel(engine);
-  const camera = new FreeCamera(engine, canvas);
-  const resize = (): void => {
-    canvas.width = Math.round(canvas.clientWidth * devicePixelRatio);
-    canvas.height = Math.round(canvas.clientHeight * devicePixelRatio);
+/** 场景加载期间，按就绪的模型数更新进度。 */
+async function reportModels(engine: Engine, isLoaded: Promise<void>): Promise<void> {
+  const report = (): void => {
+    const total = [...engine.world.query(Model)].length;
+    const ready = [...engine.world.query(ModelInstance)].length;
+    if (total > 0) loading.show(`正在搭棚子 ${ready} / ${total}`, (ready / total) * MODELS_SHARE);
   };
-  resize();
-  window.addEventListener('resize', resize);
-  let previous = performance.now();
-  const tick = (now: number): void => {
-    const elapsed = Math.min((now - previous) / 1000, 0.1);
-    previous = now;
-    camera.update(elapsed);
-    engine.frame(elapsed);
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
+  const timer = window.setInterval(report, PROGRESS_MS);
+  try {
+    await isLoaded;
+  } finally {
+    window.clearInterval(timer);
+  }
 }
 
 start(readOptions(location.search)).catch((error: unknown) => {
   const reason = error instanceof Error ? error.message : String(error);
   window.startupError = reason;
-  message.hidden = false;
-  message.textContent = reason;
+  loading.fail(reason);
   console.error(error);
 });

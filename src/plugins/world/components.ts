@@ -1,4 +1,4 @@
-import { defineComponent } from '#engine';
+import { defineComponent, triple } from '#engine';
 import { z } from 'zod';
 
 /**
@@ -17,3 +17,9 @@ export const Slot = defineComponent(
     facing: z.enum(['up', 'down', 'out', 'in']).default('up'),
   }),
 );
+
+/** 走不进去的盒子：柱子、墙、木桶、锅炉腿。中心在实体原点，用 `isSolid` 查。 */
+export const Solid = defineComponent('Solid', z.strictObject({ size: triple }));
+
+/** 第一人称从这里开始走，面朝实体的 +Z。一个场景一个。 */
+export const PlayerStart = defineComponent('PlayerStart', z.strictObject({}));

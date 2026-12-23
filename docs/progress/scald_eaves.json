@@ -31,5 +31,38 @@
       },
       "05_aerial": { "colorDifference": 16.71, "blockDifference": 16.1, "similarity": 0.5576 }
     }
+  },
+  {
+    "date": "2026-12-23",
+    "commit": "d3bd889",
+    "note": "正式场景骨架，色调粗调",
+    "quality": "high",
+    "shots": {
+      "01_dry": {
+        "colorDifference": 11.99,
+        "blockDifference": 9.18,
+        "similarity": 0.5467,
+        "sampleDifference": 13.09
+      },
+      "02_rain": {
+        "colorDifference": 15.22,
+        "blockDifference": 12.91,
+        "similarity": 0.4397,
+        "sampleDifference": 15.1
+      },
+      "03_belly": {
+        "colorDifference": 23.62,
+        "blockDifference": 22.78,
+        "similarity": 0.332,
+        "sampleDifference": 30.73
+      },
+      "04_bridge": {
+        "colorDifference": 11.1,
+        "blockDifference": 9.13,
+        "similarity": 0.6274,
+        "sampleDifference": 11.34
+      },
+      "05_aerial": { "colorDifference": 12.23, "blockDifference": 11.08, "similarity": 0.6514 }
+    }
   }
 ]

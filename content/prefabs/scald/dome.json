@@ -227,6 +227,62 @@
         "Transform": { "position": [5.82, 0.4, -2.411], "rotation": [0, -337.5, 0] },
         "Walkable": { "size": [5.1, 0.2, 3.521] }
       }
+    },
+    {
+      "name": "leg_0",
+      "components": {
+        "Transform": { "position": [8.281, 1.5, 2.126], "rotation": [0, -14.4, 0] },
+        "Solid": { "size": [0.7, 3, 0.7] }
+      }
+    },
+    {
+      "name": "leg_1",
+      "components": {
+        "Transform": { "position": [4.352, 1.5, 7.359], "rotation": [0, -59.4, 0] },
+        "Solid": { "size": [0.7, 3, 0.7] }
+      }
+    },
+    {
+      "name": "leg_2",
+      "components": {
+        "Transform": { "position": [-2.126, 1.5, 8.281], "rotation": [0, -104.4, 0] },
+        "Solid": { "size": [0.7, 3, 0.7] }
+      }
+    },
+    {
+      "name": "leg_3",
+      "components": {
+        "Transform": { "position": [-7.359, 1.5, 4.352], "rotation": [0, -149.4, 0] },
+        "Solid": { "size": [0.7, 3, 0.7] }
+      }
+    },
+    {
+      "name": "leg_4",
+      "components": {
+        "Transform": { "position": [-8.281, 1.5, -2.126], "rotation": [0, -194.4, 0] },
+        "Solid": { "size": [0.7, 3, 0.7] }
+      }
+    },
+    {
+      "name": "leg_5",
+      "components": {
+        "Transform": { "position": [-4.352, 1.5, -7.359], "rotation": [0, -239.4, 0] },
+        "Solid": { "size": [0.7, 3, 0.7] }
+      }
+    },
+    {
+      "name": "leg_6",
+      "components": {
+        "Transform": { "position": [2.126, 1.5, -8.281], "rotation": [0, -284.4, 0] },
+        "Solid": { "size": [0.7, 3, 0.7] }
+      }
+    },
+    {
+      "name": "leg_7",
+      "components": {
+        "Transform": { "position": [7.359, 1.5, -4.352], "rotation": [0, -329.4, 0] },
+        "Solid": { "size": [0.7, 3, 0.7] }
+      }
     }
   ]
 }

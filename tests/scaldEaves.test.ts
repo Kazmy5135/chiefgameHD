@@ -8,7 +8,8 @@ import { findGround, isSheltered } from '../src/engine/scene/volumes.ts';
 import { transformSystem } from '../src/engine/scene/transformSystem.ts';
 import { Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
 import { FogBank } from '../src/plugins/vfx/emitters/components.ts';
-import { Slot } from '../src/plugins/world/components.ts';
+import { PlayerStart, Slot, Solid } from '../src/plugins/world/components.ts';
+import { isSolid } from '../src/plugins/world/solids.ts';
 import { readContent } from '../tools/lib/content.ts';
 
 const content = readContent();
@@ -16,7 +17,8 @@ const content = readContent();
 function spawnScene(name: string): World {
   const world = new World();
   const factory = new EntityFactory(world, content);
-  for (const component of [...SCENE_COMPONENTS, FogBank, Slot]) factory.registerComponent(component);
+  for (const component of [...SCENE_COMPONENTS, FogBank, Slot, Solid, PlayerStart])
+    factory.registerComponent(component);
   for (const entity of content.load(`scenes/${name}`, sceneConfig).entities) factory.spawn(entity);
   const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSchema));
   transformSystem.update({ world, weather, dt: 0, time: 0, alpha: 1 });
@@ -153,7 +155,15 @@ describe('沸雨檐城', () => {
       const ground = findGround(world, [x, height, z], STEP_HEIGHT);
       expect(ground, `(${x.toFixed(1)}, ${z.toFixed(1)}) 脚下是空的`).toBeDefined();
       height = ground!.height;
+      expect(isSolid(world, [x, height + 1, z]), `(${x.toFixed(1)}, ${z.toFixed(1)}) 被挡住了`).toBe(false);
     }
+  });
+
+  it('第一人称从栈道上开始，面朝大穹顶那边', () => {
+    const [[, , { current }], ...others] = [...world.query(PlayerStart, WorldMatrix)];
+    expect(others).toHaveLength(0);
+    expect(findGround(world, [current[12], current[13], current[14]])?.height).toBeCloseTo(0.5);
+    expect(current[10]).toBeLessThan(-0.9);
   });
 
   it('水下路在水面下 0.12，台面高 0.5，深水没有底', () => {
