@@ -2,7 +2,7 @@ import type { Random } from '#engine';
 import { Inertializer } from '../dynamics/inertializer.ts';
 import type { Rig } from '../rig/rig.ts';
 import type { Motion } from './motion.ts';
-import type { HitWindow, WarningWindow } from './motionSchema.ts';
+import type { Gate, HitWindow, WarningWindow } from './motionSchema.ts';
 
 interface Playback {
   readonly motion: Motion;
@@ -81,25 +81,32 @@ export class MotionPlayer {
     return signals;
   }
 
-  activeHits(): HitWindow[] {
-    return this.within((config) => config.hits);
+  /** values 是各通道此刻的实际值，窗口上的 gate 看它。 */
+  activeHits(values: ArrayLike<number>): HitWindow[] {
+    return this.within(values, (config) => config.hits);
   }
 
-  activeWarnings(): WarningWindow[] {
-    return this.within((config) => config.warnings);
+  activeWarnings(values: ArrayLike<number>): WarningWindow[] {
+    return this.within(values, (config) => config.warnings);
   }
 
-  activeEmitters(): { emitter: string; strength: number }[] {
-    return this.within((config) => config.emit);
+  activeEmitters(values: ArrayLike<number>): { emitter: string; strength: number }[] {
+    return this.within(values, (config) => config.emit);
   }
 
-  private within<T extends { from: number; to: number }>(
+  private within<T extends { from: number; to: number; gate?: Gate | undefined }>(
+    values: ArrayLike<number>,
     select: (config: Motion['config']) => readonly T[],
   ): T[] {
+    const open = (gate: Gate | undefined): boolean => {
+      if (!gate) return true;
+      const value = values[this.rig.channels.indexOf(gate.channel)];
+      return value >= gate.min && value <= gate.max;
+    };
     return [this.posture, this.action].flatMap((playback) =>
       playback
         ? select(playback.motion.config).filter(
-            ({ from, to }) => playback.time >= from && playback.time <= to,
+            ({ from, to, gate }) => playback.time >= from && playback.time <= to && open(gate),
           )
         : [],
     );

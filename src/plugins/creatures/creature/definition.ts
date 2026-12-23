@@ -93,6 +93,9 @@ export function loadDefinition(
       `${config.motions} 的动作 ${name}`,
     );
     for (const { bone } of motion.hits) rig.skeleton.indexOf(bone);
+    for (const { gate } of [...motion.hits, ...motion.warnings, ...motion.emit]) {
+      if (gate) rig.channels.indexOf(gate.channel);
+    }
   }
   return { path, config, rig, motions, behavior };
 }

@@ -142,7 +142,7 @@ export class Creature implements Actor {
     const footfalls = this.moveBody(world, focus, dt);
     this.updateEmitters();
     this.vitals.recover(dt);
-    const strikes = this.strikes.update(this.player.activeHits(), this.pose, world.targets, dt);
+    const strikes = this.strikes.update(this.player.activeHits(this.values), this.pose, world.targets, dt);
     this.updateGrab(strikes, signals);
     return { footfalls, strikes, signals };
   }
@@ -169,7 +169,7 @@ export class Creature implements Actor {
   /** 当前要给人看的危险范围，世界坐标。 */
   warnings(): { from: Vec3; to: Vec3; radius: number }[] {
     const bone = this.pose.skeleton.names[0];
-    return this.player.activeWarnings().map(({ offset, end, radius }) => ({
+    return this.player.activeWarnings(this.values).map(({ offset, end, radius }) => ({
       from: hitCenter({ bone, offset }, this.pose),
       to: hitCenter({ bone, offset: end ?? offset }, this.pose),
       radius,
@@ -178,7 +178,7 @@ export class Creature implements Actor {
 
   hits(): { position: Vec3; radius: number }[] {
     return this.player
-      .activeHits()
+      .activeHits(this.values)
       .map((window) => ({ position: hitCenter(window, this.pose), radius: window.radius }));
   }
 
@@ -264,7 +264,7 @@ export class Creature implements Actor {
     const active = [
       ...Object.entries(this.state?.emit ?? {}),
       ...this.meters.emissions(),
-      ...this.player.activeEmitters().map(({ emitter, strength }) => [emitter, strength] as const),
+      ...this.player.activeEmitters(this.values).map(({ emitter, strength }) => [emitter, strength] as const),
     ];
     for (const [name, strength] of active) {
       this.emitters.set(name, Math.max(strength, this.emitters.get(name) ?? 0));
