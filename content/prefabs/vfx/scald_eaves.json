@@ -555,7 +555,7 @@
         "FogBank": {
           "size": [130, 16, 30],
           "density": 0.1,
-          "color": "#56757f",
+          "color": "#5f7376",
           "breakup": 0.35,
           "steam": 0.2
         }
