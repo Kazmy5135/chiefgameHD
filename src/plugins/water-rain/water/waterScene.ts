@@ -111,8 +111,10 @@ function remember<T>(load: (path: string) => T): (path: string) => T {
   };
 }
 
-/** 瞬移（换场景、跳时刻）不该掀起巨浪。 */
+/** 再快也按这么快推，米/秒：触腕砸下来有十几米每秒，全算进去浪会尖得戳出来。 */
 const MAX_SPEED = 12;
+/** 比这还快是瞬移（换场景、跳时刻），不推水。 */
+const TELEPORT_SPEED = 60;
 
 export function waterPush(
   position: Point,
@@ -125,8 +127,8 @@ export function waterPush(
   const immersion = Math.min(1, Math.max(0, 1 - (position[1] - waterLevel) / Math.max(reach, 1e-3)));
   const velocity = position.map((value, i) => (value - previous[i]) / dt);
   const speed = Math.hypot(...velocity);
-  if (immersion === 0 || speed < 0.02 || speed > MAX_SPEED) return undefined;
-  const push = strength * immersion * dt;
+  if (immersion === 0 || speed < 0.02 || speed > TELEPORT_SPEED) return undefined;
+  const push = (strength * immersion * dt * Math.min(speed, MAX_SPEED)) / speed;
   return [
     position[0],
     position[2],

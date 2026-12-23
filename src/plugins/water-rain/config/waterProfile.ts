@@ -18,7 +18,14 @@ export const waterProfileSchema = z.strictObject({
     /** 天光照进泥水再散出来的只剩几成。直射光成束地往深处走，照得透；散开的天光多半在水面就反走了。 */
     skyGlow: fraction,
     refractiveIndex: z.number().min(1).max(2),
+    /** 浅处搅起来的淡泥，水下的路靠它认：最浓时盖住水底几成，水底比 depth 米还深就没有了。 */
+    silt: z.strictObject({ color, amount: fraction, depth: z.number().positive() }),
   }),
+  /**
+   * 太阳在水面上的闪光。云把太阳摊成一大片，散进云里的那些已经在天空的倒影里了：
+   * spread 是摊多开（当成多出来的坡度方差），beam 是还成一束的剩几成，晴天是 1。
+   */
+  sun: z.strictObject({ spread: z.number().positive(), beam: fraction }),
   /** 停雨时也在的缓慢起伏。 */
   swell: z.strictObject({
     /** 图案多大一块重复，米；雨点和冒泡图案是它的整数分之一。 */
