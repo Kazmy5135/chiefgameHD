@@ -144,6 +144,8 @@ export interface BossState {
   /** 神经冠还会软几秒，和一共几秒；没软是 0。 */
   readonly softLeft: number;
   readonly softTotal: number;
+  /** 瘫在地上时，它的腕和头冠罩出来的一小块干地，站进去淋不到雨；没瘫着就没有。 */
+  readonly dryPatch: { readonly center: Position; readonly radius: number } | undefined;
   /** 钢缆绕了几圈，绕几圈拽得动。 */
   readonly cable: { readonly turns: number; readonly needed: number };
 }
