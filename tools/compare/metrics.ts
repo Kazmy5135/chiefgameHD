@@ -7,7 +7,8 @@ export interface RgbImage {
   readonly height: number;
 }
 
-type Lab = [number, number, number];
+/** 明度 0–100、红绿、黄蓝。 */
+export type Lab = [number, number, number];
 
 const SSIM_WINDOW = 8;
 /** 取样点周围取平均的半径，像素；避开噪点。 */
@@ -71,6 +72,20 @@ function windowSimilarity(a: Float32Array, b: Float32Array, width: number, x0: n
   const [c1, c2] = [1, 9];
   const luminance = (2 * meanA * meanB + c1) / (meanA ** 2 + meanB ** 2 + c1);
   return (luminance * (2 * covariance + c2)) / (varianceA + varianceB + c2);
+}
+
+/** 缩成每格 size 像素的平均 Lab；边上不满一格的不算。 */
+export function blockAverages(lab: Float32Array, width: number, size: number): Float32Array {
+  const [columns, rows] = [Math.floor(width / size), Math.floor(lab.length / 3 / width / size)];
+  const blocks = new Float32Array(columns * rows * 3);
+  for (let y = 0; y < rows * size; y++) {
+    for (let x = 0; x < columns * size; x++) {
+      const block = Math.floor(y / size) * columns + Math.floor(x / size);
+      for (let channel = 0; channel < 3; channel++)
+        blocks[block * 3 + channel] += lab[(y * width + x) * 3 + channel] / size ** 2;
+    }
+  }
+  return blocks;
 }
 
 /** 全图平均的 L、a、b。 */
