@@ -21,6 +21,10 @@ struct WaterSurface {
   filmCoverage: f32,
   /** 油膜底下还剩多少细波。 */
   filmDamping: f32,
+  /** 风吹的方向除以条纹的长，和横过来的方向除以条纹的宽。 */
+  gustAlong: vec2f,
+  gustAcross: vec2f,
+  gustStrength: f32,
   /** x、z、半径、强度。 */
   boilSpots: array<vec4f, MAX_BOIL_SPOTS>,
 }
@@ -60,6 +64,16 @@ fn filmAmount(position: vec2f, boil: f32) -> f32 {
   return smoothstep(threshold - 0.06, threshold + 0.1, noise) * (1.0 - boil);
 }
 
+/** 阵风扫过的地方细波更陡，远看是一条条深浅。返回起伏该乘几倍。 */
+fn gustAmount(position: vec2f) -> f32 {
+  let drift = frame.time * 0.35; // 条纹顺风慢慢走，米每秒
+  let along = dot(position, waterSurface.gustAlong) - drift * length(waterSurface.gustAlong);
+  let across = dot(position, waterSurface.gustAcross);
+  let bend = textureSampleLevel(wetDetail, linearRepeat, position / 210.0, 0.0).a;
+  let streaks = textureSampleLevel(wetDetail, linearRepeat, vec2f(along, across + bend * 0.8), 0.0).a;
+  return 1.0 + waterSurface.gustStrength * smoothstep(0.45, 0.75, streaks);
+}
+
 fn sampleWake(position: vec2f) -> Ripples {
   let local = (position - waterSurface.wakeOrigin) / waterSurface.wakeExtent;
   let border = min(min(local.x, local.y), min(1.0 - local.x, 1.0 - local.y));
@@ -78,9 +92,10 @@ fn sampleWater(position: vec2f, footprint: Footprint) -> WaterShape {
   let exposure = open * localRainShare(place);
 
   // 两份叠加，各乘 1/√2，总坡度不变。
-  var ripples = sampleRipples(LAYER_SWELL, position, waterSurface.swellTile, footprint, 0.7071 * mix(1.0, calm, 0.4));
+  let wind = 0.7071 * gustAmount(position);
+  var ripples = sampleRipples(LAYER_SWELL, position, waterSurface.swellTile, footprint, wind * mix(1.0, calm, 0.4));
   ripples = addRipples(ripples, sampleRotatedRipples(
-    LAYER_SWELL, position, waterSurface.swellTile * 0.83, footprint, 0.7071 * calm));
+    LAYER_SWELL, position, waterSurface.swellTile * 0.83, footprint, wind * calm));
   ripples = addRipples(ripples, sampleRipples(LAYER_RINGS, position, waterSurface.ringTile, footprint, exposure));
   ripples = addRipples(ripples, sampleRotatedRipples(
     LAYER_RINGS, position, waterSurface.ringTile * 1.17, footprint, exposure));

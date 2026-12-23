@@ -52,6 +52,7 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
       ambientBoil: ambient + (restless - ambient) * omen,
       filmCoverage: water.film.coverage,
       filmDamping: water.film.damping,
+      ...gustUniforms(water),
       boilSpotCount: spots.length,
       boilSpots: spots.flat(),
     };
@@ -89,5 +90,17 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
         precipitation.register(graph, frame);
       },
     },
+  };
+}
+
+/** 条纹的两根轴：顺风的除以长，横着的除以宽，点乘出来直接是花纹坐标。 */
+function gustUniforms({ swell, gusts }: WaterProfile): Record<string, number | readonly number[]> {
+  const heading = (swell.heading * Math.PI) / 180;
+  const [x, z] = [Math.cos(heading), Math.sin(heading)];
+  const [length, width] = gusts.size;
+  return {
+    gustAlong: [x / length, z / length],
+    gustAcross: [-z / width, x / width],
+    gustStrength: gusts.strength,
   };
 }

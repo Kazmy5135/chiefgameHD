@@ -191,6 +191,7 @@ function lookUniforms(water: WaterProfile): Record<string, number | readonly num
     foamColor: foam.color,
     foamCoverage: foam.coverage,
     rainFroth: foam.rain,
+    spray: foam.spray,
     filmThickness: film.thickness,
     iridescence: film.iridescence,
     causticFocus: causticFocus(water),

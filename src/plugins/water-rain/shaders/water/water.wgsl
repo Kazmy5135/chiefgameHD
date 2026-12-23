@@ -107,6 +107,14 @@ fn foamCoverage(position: vec2f, footprint: Footprint, shape: WaterShape, thickn
   return max(settled, rainFroth(position, footprint) * shape.rain * shape.rain);
 }
 
+/** 雨砸起来的一层贴水水雾，斜着看要穿过更厚的一层。浓淡随风飘。返回盖住多少。 */
+fn sprayCover(position: vec2f, cosine: f32, rain: f32) -> f32 {
+  let drift = vec2f(0.5, 0.25) * frame.time;
+  let wisps = textureSampleLevel(wetDetail, linearRepeat, (position - drift) / 13.0, 1.0).a;
+  let thickness = -log(1.0 - min(look.spray, 0.99)) * rain * rain * (0.4 + 1.2 * wisps);
+  return 1.0 - exp(-thickness / cosine);
+}
+
 /** 倒影在相机移动时的走法和水面本身不同：它像是藏在水下同样深的地方。取看得更重的那个。 */
 fn waterMotion(position: vec3f, view: vec3f, reflectionDistance: f32, reflectance: f32) -> vec2f {
   let seen = select(position, position - view * reflectionDistance, reflectance > 0.4);
@@ -146,6 +154,9 @@ fn fragmentMain(input: WaterVertex) -> WaterOutput {
   color = mix(color, foamLight + reflected.color * 0.03, foam);
   // 气泡是一层薄膜：里头略亮，边上一圈反光。
   color += (foamLight * 0.35 + reflected.color * 0.1) * shape.bubble * (1.0 - foam);
+
+  // 水雾四面受光，亮度就是那里的平均照度。
+  color = mix(color, surfaceLight, sprayCover(position.xz, cosine, shape.rain));
 
   // 贴着东西的地方水面往上弯一点，最后一厘米过渡到干的那边，没有硬边。
   let edge = smoothstep(0.0, 0.012, under.distance);

@@ -29,6 +29,11 @@ export const waterProfileSchema = z.strictObject({
     /** 方向散开的程度，度。 */
     spread: z.number().min(0).max(180),
   }),
+  /** 阵风吹皱的一条条：顺着波走的方向拉长，条纹里的坡度多出几倍，条纹长宽几米。 */
+  gusts: z.strictObject({
+    strength: z.number().min(0),
+    size: z.tuple([z.number().positive(), z.number().positive()]),
+  }),
   boil: z.strictObject({
     /** 没放 BoilSpot 的地方，随机冒泡的面积比例。 */
     ambient: fraction,
@@ -54,6 +59,8 @@ export const waterProfileSchema = z.strictObject({
     contactWidth: z.number().positive(),
     /** 暴雨时砸出来的碎沫盖住多少。 */
     rain: fraction,
+    /** 暴雨溅起的水雾有多浓：正对着往下看时的不透明度，斜着看更浓。 */
+    spray: fraction,
   }),
   /** 物体推出来的波。 */
   wake: z.strictObject({
