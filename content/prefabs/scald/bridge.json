@@ -40,7 +40,11 @@
     },
     {
       "name": "deck",
-      "components": { "Transform": { "position": [0, 14.3, -62] }, "Walkable": { "size": [108, 0.2, 8.4] } }
+      "components": {
+        "Transform": { "position": [0, 14.3, -62] },
+        "Walkable": { "size": [108, 0.2, 8.4] },
+        "Footing": { "material": "stone" }
+      }
     }
   ]
 }

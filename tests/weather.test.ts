@@ -21,6 +21,15 @@ describe('Weather', () => {
     expect(Math.abs(end.sunIlluminance - start.sunIlluminance)).toBeLessThan(1.1);
   });
 
+  it('暴雨里水涨 15 厘米，收雨后 12 秒退光，晴天的水面不动', () => {
+    const weather = new Weather(cycle);
+    const level = (time: number): number => weather.sample(time).waterLevel;
+    expect([72, 85, 0, 4].map(level)).toEqual([0.15, 0.15, 0.15, 0.15]);
+    expect(level(10)).toBeCloseTo(0.075);
+    const clear = Array.from({ length: 50 }, (_, i) => 16 + i);
+    expect(clear.map(level)).toEqual(clear.map(() => 0));
+  });
+
   it('水涨了，原来露着的地方也没进水里', () => {
     const weather = new Weather({ ...cycle, base: { ...cycle.base, waterLevel: 0.15 }, keyframes: [] });
     expect([-0.12, 0.1, 0.5].map((y) => waterDepthAt(weather, y))).toEqual([

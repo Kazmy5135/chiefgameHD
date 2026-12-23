@@ -32,6 +32,9 @@ function textureView(binding: ShaderBinding, view: GraphTextureView): GPUTexture
   return createView(view, viewDimensionOf(binding.type), isStorage ? 1 : undefined);
 }
 
+const views = new WeakMap<GPUTexture, Map<string, GPUTextureView>>();
+
+/** 纹理跨帧复用，同样的视图只建一次。 */
 export function createView(
   { texture, range }: GraphTextureView,
   dimension: GPUTextureViewDimension,
@@ -39,11 +42,24 @@ export function createView(
 ): GPUTextureView {
   const gpu = texture.gpu;
   if (!gpu) throw new Error(`纹理 ${texture.name} 还没有分配`);
-  return gpu.createView({
-    dimension,
-    baseMipLevel: range.mip ?? 0,
-    mipLevelCount: range.mipCount ?? (range.mip === undefined ? defaultMipCount : 1),
-    baseArrayLayer: range.layer ?? 0,
-    arrayLayerCount: range.layerCount ?? (dimension === '2d' ? 1 : undefined),
-  });
+  const mip = range.mip ?? 0;
+  const mipCount = range.mipCount ?? (range.mip === undefined ? defaultMipCount : 1);
+  const layer = range.layer ?? 0;
+  const layerCount = range.layerCount ?? (dimension === '2d' ? 1 : undefined);
+
+  let known = views.get(gpu);
+  if (!known) views.set(gpu, (known = new Map()));
+  const key = `${dimension}|${mip}|${mipCount}|${layer}|${layerCount}`;
+  let view = known.get(key);
+  if (!view) {
+    view = gpu.createView({
+      dimension,
+      baseMipLevel: mip,
+      mipLevelCount: mipCount,
+      baseArrayLayer: layer,
+      arrayLayerCount: layerCount,
+    });
+    known.set(key, view);
+  }
+  return view;
 }

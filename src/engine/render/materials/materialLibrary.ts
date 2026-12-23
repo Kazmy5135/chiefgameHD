@@ -1,6 +1,7 @@
 import type { BakedMaps } from '../../assets/model.ts';
 import type { ContentLibrary } from '../../content/contentLibrary.ts';
 import type { Defines } from '../../gpu/preprocess.ts';
+import { loadOnce } from '../../core/loadOnce.ts';
 import type { PipelineCache } from '../../gpu/pipelineCache.ts';
 import type { ShaderLibrary } from '../../gpu/shaderLibrary.ts';
 import { StructBuffer } from '../../gpu/structLayout.ts';
@@ -16,6 +17,8 @@ export interface Material {
   readonly defines: Defines;
   /** 只写深度时也要跑材质：镂空的算透明度，自己会动的算位移。 */
   readonly shapesDepth: boolean;
+  /** 顶点自己会动，如随风摆。 */
+  readonly displaces: boolean;
   readonly bindGroup: GPUBindGroup;
 }
 
@@ -53,9 +56,7 @@ export class MaterialLibrary {
       const config = this.content.load(path, materialConfig);
       if (acceptsBakedMaps(this.models.get(config.model))) return this.loadBaked(path, config, maps);
     }
-    const known = this.named.get(path) ?? this.create(this.content.load(path, materialConfig), path);
-    this.named.set(path, known);
-    return known;
+    return loadOnce(this.named, path, () => this.create(this.content.load(path, materialConfig), path));
   }
 
   private loadBaked(path: string, config: MaterialConfig, maps: BakedMaps): Promise<Material> {
@@ -66,16 +67,12 @@ export class MaterialLibrary {
       defines: { ...config.defines, BAKED: true },
       textures: { ...config.textures, bakedNormalMap: maps.normal, bakedMaskMap: maps.masks },
     };
-    const known = byPath.get(path) ?? this.create(combined, path);
-    byPath.set(path, known);
-    return known;
+    return loadOnce(byPath, path, () => this.create(combined, path));
   }
 
   /** 模型文件自带的材质。 */
   fromConfig(config: MaterialConfig, label: string): Promise<Material> {
-    const known = this.embedded.get(config) ?? this.create(config, label);
-    this.embedded.set(config, known);
-    return known;
+    return loadOnce(this.embedded, config, () => this.create(config, label));
   }
 
   private async create(config: MaterialConfig, label: string): Promise<Material> {
@@ -106,11 +103,13 @@ export class MaterialLibrary {
     );
     const layout = this.pipelines.groupLayout(layoutEntries(bindings, BindGroup.material, false));
     const isMasked = config.alphaMode === 'mask';
+    const displaces = model.displaces === true;
     const defines = { ...config.defines, SURFACE_MODEL: model.shader, ALPHA_MASK: isMasked };
     return {
       config,
-      defines: model.displaces ? { ...defines, DISPLACED: true } : defines,
-      shapesDepth: isMasked || model.displaces === true,
+      defines: displaces ? { ...defines, DISPLACED: true } : defines,
+      shapesDepth: isMasked || displaces,
+      displaces,
       bindGroup: this.device.createBindGroup({ label, layout, entries }),
     };
   }

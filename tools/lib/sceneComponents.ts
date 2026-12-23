@@ -1,4 +1,5 @@
 import { FogBank } from '../../src/plugins/vfx/emitters/components.ts';
+import { Footing } from '../../src/plugins/vfx/emitters/footing.ts';
 import {
   BoilSpot,
   Seep,
@@ -13,6 +14,7 @@ export const SCENERY_COMPONENTS = [
   BoilSpot,
   ExposureZone,
   FogBank,
+  Footing,
   PlayerStart,
   Seep,
   SunGleam,

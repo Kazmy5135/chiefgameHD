@@ -97,6 +97,8 @@ export interface SceneDrawer {
   /** 这类 pass 应该填给 `graph.raster({ shader })` 的着色器。 */
   shaderFor(pass: ScenePass): ShaderRef;
   draw(context: RasterContext, options: SceneDrawOptions): void;
+  /** 画这个视角的阴影会画到哪些东西，逐项相同就不必重画；有会动的返回 undefined。 */
+  stillCasters(view: View): readonly unknown[] | undefined;
 }
 
 export interface SceneDrawOptions {

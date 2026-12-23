@@ -142,8 +142,8 @@ export class Engine {
     const { content } = this.options;
     const scene = content.load(path, sceneConfig);
     const cameras = content.load(scene.cameras, camerasConfig);
-    // 旧场景没加载完的模型会按实体编号回填，等它们结束再重新编号
-    await this.models.loadAll(this.world);
+    // 旧场景没加载完的模型会按实体编号回填，等它们结束再重新编号；没加载成的不管
+    await this.models.settle();
     this.world.clear();
     this.clock.reset();
     this.renderer.resetScene();
@@ -206,6 +206,7 @@ export class Engine {
   }
 
   private advance(elapsed: number): void {
+    this.world.releaseRemoved();
     const steps = this.clock.advance(elapsed);
     for (let i = 0; i < steps; i++) this.run('fixed', FIXED_STEP);
     this.weather.update(this.clock.time);

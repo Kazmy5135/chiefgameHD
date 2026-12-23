@@ -2,6 +2,7 @@
  * 盯着 main：有新提交就把最新那个检出来做一次完整检查，攒着的几个提交合成一次。只由一个会话开着。
  *   git worktree add --detach ../.main-check origin/main     第一次先单独建一个工作树，里面装好依赖
  *   node tools/checkMain.ts --in ../.main-check
+ * 加 --once 就查到最新为止，不再等后面的提交。
  * 过了就把本机的 refs/checked/main 挪到那个提交，各工作树都看得见；没过就列出可疑的提交，退出。
  */
 import { spawnSync } from 'node:child_process';
@@ -13,13 +14,14 @@ import { git, tryGit } from './lib/git.ts';
 const POLL_MS = 30_000;
 const CHECKED = 'refs/checked/main';
 
-const { values } = parseArgs({ options: { in: { type: 'string' } } });
+const { values } = parseArgs({ options: { in: { type: 'string' }, once: { type: 'boolean' } } });
 if (values.in === undefined) throw new Error('用 --in 给出专门检查 main 的工作树');
 const tree = path.resolve(values.in);
 
 for (;;) {
   const newest = fetchMain();
   if (newest === lastChecked()) {
+    if (values.once) break;
     await sleep(POLL_MS);
     continue;
   }

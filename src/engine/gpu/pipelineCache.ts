@@ -1,3 +1,4 @@
+import { loadOnce } from '../core/loadOnce.ts';
 import { BindGroup, layoutEntries } from './bindLayout.ts';
 import type { ShaderRef } from './preprocess.ts';
 import { shaderKey } from './preprocess.ts';
@@ -199,15 +200,10 @@ function prepare<T extends GPUComputePipeline | GPURenderPipeline>(
   build: () => Promise<BoundPipeline<T>>,
 ): Promise<void> {
   if (ready.has(key)) return Promise.resolve();
-  let promise = building.get(key);
-  if (!promise) {
-    promise = build().then((bound) => {
-      ready.set(key, bound);
-      building.delete(key);
-    });
-    building.set(key, promise);
-  }
-  return promise;
+  return loadOnce(building, key, async () => {
+    ready.set(key, await build());
+    building.delete(key);
+  });
 }
 
 /** 深度反向：近处 1、远处 0，所以默认比较是 greater-equal。 */

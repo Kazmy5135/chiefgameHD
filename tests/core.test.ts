@@ -2,7 +2,7 @@ import { mat4, vec4 } from 'wgpu-matrix';
 import { describe, expect, it } from 'vitest';
 import { Clock, FIXED_STEP } from '../src/engine/core/clock.ts';
 import { Random } from '../src/engine/core/random.ts';
-import { defineRuntimeComponent, World } from '../src/engine/ecs/world.ts';
+import { defineRuntimeComponent, World, type Entity } from '../src/engine/ecs/world.ts';
 import { computeCascades } from '../src/engine/render/sunCascades.ts';
 import { Frustum, lookAt, perspective } from '../src/engine/render/view.ts';
 
@@ -62,6 +62,25 @@ describe('World', () => {
     expect([...world.query(Wet, Health)]).toEqual([[crab, false, 10]]);
     world.destroy(crab);
     expect([...world.query(Health)]).toEqual([]);
+  });
+
+  it('移走的组件占的显存攒着，引擎说可以了再还，只还一次', () => {
+    const released: string[] = [];
+    const Skin = defineRuntimeComponent<string>('Skin', (name) => released.push(name));
+    const world = new World();
+    const wear = (name: string): Entity => {
+      const entity = world.create();
+      world.set(entity, Skin, name);
+      return entity;
+    };
+    world.destroy(wear('销毁'));
+    world.remove(wear('移除'), Skin);
+    wear('清空');
+    world.clear();
+    expect(released).toEqual([]);
+    world.releaseRemoved();
+    world.releaseRemoved();
+    expect(released).toEqual(['销毁', '移除', '清空']);
   });
 });
 
