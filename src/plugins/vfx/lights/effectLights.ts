@@ -1,4 +1,11 @@
-import { defineRuntimeComponent, Emitter, Light, type Entity, type PluginContext, type System } from '#engine';
+import {
+  defineRuntimeComponent,
+  Emitter,
+  Light,
+  type Entity,
+  type PluginContext,
+  type System,
+} from '#engine';
 import type { z } from 'zod';
 import type { EffectLibrary } from '../effects/effectLibrary.ts';
 import type { EffectLight } from '../effects/lightSchema.ts';

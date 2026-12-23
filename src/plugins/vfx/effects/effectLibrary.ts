@@ -5,15 +5,20 @@ import { layerLayout, writeLayer, type ResolvedLayer } from './layerRecord.ts';
 import { appearanceSchema } from './appearanceSchema.ts';
 import type { EffectLight } from './lightSchema.ts';
 import { effectSchema, emissionSchema, motionSchema } from './schema.ts';
+import { scaleLayer, scaleLight } from './variant.ts';
 
 export interface EffectLayer extends ResolvedLayer {
   /** 在显存 layers 数组里的下标。 */
   readonly index: number;
 }
 
-export interface Effect {
-  readonly layers: readonly EffectLayer[];
+interface ResolvedEffect {
+  readonly layers: readonly ResolvedLayer[];
   readonly lights: readonly EffectLight[];
+}
+
+export interface Effect extends ResolvedEffect {
+  readonly layers: readonly EffectLayer[];
 }
 
 /** content/effects/ 下的全部特效。启动时一次读完并校验，写错了马上知道，不用等它出场。 */
@@ -24,14 +29,8 @@ export class EffectLibrary {
   constructor(content: ContentLibrary) {
     const layers: EffectLayer[] = [];
     for (const path of content.list('effects/').filter(isEffectPath)) {
-      const { layers: parts, lights } = content.load(path, effectSchema);
-      const resolved = parts.map((layer) => ({
-        name: `${path}.${layer.name}`,
-        emission: resolve(content, layer.emission, emissionSchema),
-        motion: resolve(content, layer.motion, motionSchema),
-        appearance: resolve(content, layer.appearance, appearanceSchema),
-      }));
-      const indexed = resolved.map((layer, i) => ({ ...layer, index: layers.length + i }));
+      const { layers: parts, lights } = resolveEffect(content, path);
+      const indexed = parts.map((part, i) => ({ ...part, index: layers.length + i }));
       layers.push(...indexed);
       this.effects.set(path, { layers: indexed, lights });
     }
@@ -64,6 +63,26 @@ export class EffectLibrary {
 /** effects/ 根下的是特效；子目录里是共用的部件。 */
 function isEffectPath(path: string): boolean {
   return path.split('/').length === 2;
+}
+
+/** 引用、变体都展开。变体照着的特效自己也可以是变体。 */
+function resolveEffect(content: ContentLibrary, path: string): ResolvedEffect {
+  const { variantOf, layers, lights } = content.load(path, effectSchema);
+  const base = variantOf && resolveEffect(content, variantOf.effect);
+  const inherited = base?.layers.map((layer) => scaleLayer(layer, variantOf!)) ?? [];
+  const own = layers.map((layer) => ({
+    name: layer.name,
+    emission: resolve(content, layer.emission, emissionSchema),
+    motion: resolve(content, layer.motion, motionSchema),
+    appearance: resolve(content, layer.appearance, appearanceSchema),
+  }));
+  return {
+    layers: [...inherited, ...own].map((layer) => ({
+      ...layer,
+      name: `${path}.${layer.name.split('.').at(-1)}`,
+    })),
+    lights: [...(base?.lights.map((light) => scaleLight(light, variantOf!)) ?? []), ...lights],
+  };
 }
 
 function resolve<S extends z.ZodType>(

@@ -18,6 +18,14 @@ interface Place {
   readonly previous: ArrayLike<number>;
 }
 
+/** 喷口这一帧的样子；脚下的材质不对时没有位置，也不喷。 */
+interface Nozzle {
+  readonly rate: number;
+  readonly active: boolean;
+  readonly every: number;
+  readonly place: Place | undefined;
+}
+
 /** 一个实体上的一层特效。 */
 interface Instance {
   readonly layer: EffectLayer;
@@ -86,24 +94,28 @@ export class EmitterPool {
       const { layers } = this.library.effect(emitter.effect);
       const { every = Infinity } = world.get(entity, Replay) ?? {};
       const needsFooting = emitter.active && layers.some(({ emission }) => emission.ground);
-      const footing = needsFooting ? footingUnder(world, positionOf(matrix.current)) : undefined;
+      const footing = needsFooting
+        ? footingUnder(world, positionOf(matrix.current), weather.state.waterLevel)
+        : undefined;
       for (const layer of layers) {
         const key = `${entity}/${layer.name}`;
         seen.add(key);
         const place = placeOn(layer.emission, matrix, footing);
-        const active = emitter.active && place !== undefined;
-        const known = this.instances.get(key);
-        // 没喷过的不占槽：一只怪身上十几个喷口，同时开的只有两三个
-        const instance = known ?? (active ? this.create(key, entity, emitter, layer) : undefined);
-        if (!instance) continue;
-        const { current, previous } = place ?? instance.place;
-        // 刚出现的实体还没有上一帧
-        const origin = positionOf(known ? previous : current);
-        update(instance, { rate: emitter.rate, active, every }, { current, previous }, origin, dt);
+        this.drive(key, entity, layer, { ...emitter, every, active: emitter.active && !!place, place }, dt);
       }
     }
     this.retire(seen, dt);
     return isFresh ? this.warmupTime() : 0;
+  }
+
+  /** 没喷过的不占槽：一只怪身上十几个喷口，同时开的只有两三个。 */
+  private drive(key: string, entity: Entity, layer: EffectLayer, nozzle: Nozzle, dt: number): void {
+    const known = this.instances.get(key);
+    const instance = known ?? (nozzle.active ? this.create(key, entity, nozzle, layer) : undefined);
+    if (!instance) return;
+    const place = nozzle.place ?? instance.place;
+    // 刚出现的实体还没有上一帧
+    update(instance, nozzle, place, positionOf(known ? place.previous : place.current), dt);
   }
 
   /** 推进每个发射器的时钟，写出这一帧各步的状态。 */
@@ -196,7 +208,7 @@ function placeOn({ ground }: Emission, own: Place, footing: FootingPoint | undef
 
 function update(
   instance: Instance,
-  { rate, active, every }: { rate: number; active: boolean; every: number },
+  { rate, active, every }: Nozzle,
   place: Place,
   origin: readonly number[],
   dt: number,

@@ -126,12 +126,16 @@ fn placeSprite(particle: Particle, radius: f32) -> Placement {
   }
 }
 
-// 平躺在水面上
+// 比水面高一点，免得和它抢，米
+const FLOAT_HEIGHT = 0.01;
+
+// 平躺在水面上，水涨跟着涨
 fn placeAfloat(particle: Particle, radius: f32) -> Placement {
   let c = cos(particle.rotation);
   let s = sin(particle.rotation);
   let basis = SpriteBasis(vec3f(c, 0.0, s), vec3f(s, 0.0, -c), vec3f(0.0, 1.0, 0.0));
-  return Placement(basis, particle.position, vec2f(radius), 1.0);
+  let center = vec3f(particle.position.x, frame.waterLevel + FLOAT_HEIGHT, particle.position.z);
+  return Placement(basis, center, vec2f(radius), 1.0);
 }
 
 // 画面正中一个像素张开的角度，弧度

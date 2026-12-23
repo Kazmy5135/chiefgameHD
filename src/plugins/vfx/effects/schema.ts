@@ -1,4 +1,4 @@
-import { triple } from '#engine';
+import { color, triple } from '#engine';
 import { z } from 'zod';
 import { FOOTINGS } from '../emitters/footing.ts';
 import { appearanceSchema } from './appearanceSchema.ts';
@@ -126,10 +126,25 @@ export const layerSchema = z.strictObject({
   appearance: z.union([path, appearanceSchema]),
 });
 
+/** 照着另一个特效改：尺寸、数量、颜色几倍。大号的砸地、小一口的浊气都这么写，不用再抄一遍。 */
+export const variantSchema = z.strictObject({
+  effect: path,
+  scale: z.number().positive().default(1),
+  /** 时间几倍；不写就是尺寸的平方根，重力才对得上。 */
+  time: z.number().positive().optional(),
+  /** 粒子数量几倍。 */
+  amount: z.number().positive().default(1),
+  /** 乘到颜色上，发光的不变。 */
+  tint: color.default([1, 1, 1]),
+});
+
 export const effectSchema = z.strictObject({
+  variantOf: variantSchema.optional(),
+
   layers: z.array(layerSchema).default([]),
   lights: z.array(effectLightSchema).default([]),
 });
 
 export type Emission = z.output<typeof emissionSchema>;
+export type Variant = z.output<typeof variantSchema>;
 export type Motion = z.output<typeof motionSchema>;

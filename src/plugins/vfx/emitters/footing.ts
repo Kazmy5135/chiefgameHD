@@ -23,11 +23,13 @@ export interface FootingPoint {
   readonly matrix: Float32Array;
 }
 
-/** 某点脚下的面。下面没有能站的，或者站的地方淹在水里，就是水面（y = 0）。 */
-export function footingUnder(world: World, position: readonly number[]): FootingPoint {
+/** 某点脚下的面。下面没有能站的，或者站的地方淹在水里，就是水面。 */
+export function footingUnder(world: World, position: readonly number[], waterLevel: number): FootingPoint {
   const [x, , z] = position;
   const ground = findGround(world, position);
-  if (!ground || ground.height < SUBMERGED) return { material: 'water', matrix: standing(x, 0, z, [0, 1, 0]) };
+  if (!ground || ground.height < waterLevel + SUBMERGED) {
+    return { material: 'water', matrix: standing(x, waterLevel, z, [0, 1, 0]) };
+  }
   return { material: 'wood', matrix: standing(x, ground.height, z, ground.normal) };
 }
 
