@@ -6,6 +6,8 @@ export interface CaptureOptions {
   readonly scene: string;
   readonly quality: string;
   readonly seed: number;
+  /** 用哪一套模型；省略时用配置里写的。 */
+  readonly models?: string;
   /** 省略时截全部机位。 */
   readonly shots?: readonly string[];
   /** 省略时用机位自己的时刻。 */
@@ -31,9 +33,9 @@ export function shotFile(
 
 /** 截一个场景的若干机位，存成 PNG，返回文件路径。显卡报错就抛出。 */
 export function captureScene(options: CaptureOptions): Promise<string[]> {
-  const { scene, quality, seed, weatherTime, out } = options;
+  const { scene, quality, seed, models, weatherTime, out } = options;
   const [width, height] = options.size.split('x').map(Number);
-  return withScenePage({ scene, quality, seed }, async (page) => {
+  return withScenePage({ scene, quality, seed, models }, async (page) => {
     console.log(`显卡：${await requireHardwareAdapter(page)}`);
     const shots = options.shots ?? (await page.evaluate(() => window.automation!.shots));
     await mkdir(out, { recursive: true });

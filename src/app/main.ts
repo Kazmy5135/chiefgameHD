@@ -1,7 +1,7 @@
 import { createGpu, Engine, Model, ModelInstance } from '#engine';
 import { PLUGINS } from '../plugins/index.ts';
 import { createAutomation } from './automation.ts';
-import { content, enableShaderReload, shaderSources } from './bundle.ts';
+import { enableShaderReload, openContent, shaderSources } from './bundle.ts';
 import { readOptions, type AppOptions } from './options.ts';
 import { play } from './play.ts';
 import { LoadingScreen } from './ui/loadingScreen.ts';
@@ -17,7 +17,8 @@ async function start(options: AppOptions): Promise<void> {
   loading.show('正在唤醒显卡', 0);
   const gpu = await createGpu();
   const assetUrl = `${import.meta.env.BASE_URL}assets/`;
-  const { quality: tier, seed } = options;
+  const { quality: tier, seed, models } = options;
+  const content = openContent(models);
   const engine = new Engine({ gpu, canvas, content, shaderSources, assetUrl, tier, seed });
   await engine.install(PLUGINS);
   const scene = `scenes/${options.scene}`;

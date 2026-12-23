@@ -2,6 +2,7 @@
  * 五个机位一次截完、和效果图比完，出一张总表。每次合并都跑，看是变好还是变坏：
  *   pnpm review                        和上次记录比
  *   pnpm review --record "换上正式穹顶"   比完把分数记进 docs/progress/，随提交进仓库
+ *   pnpm review --models sculta.local   换上另一套模型来比（不能记录），图在 output/review/sculta.local/
  *   pnpm review --shot 01_dry,02_rain  只看几个机位（不能记录）
  * 效果图目录用 --concept-dir 或环境变量 CHIEFGAME_CONCEPT_DIR。
  * 图在 output/review/：<场景>_overview.jpg 是总表，*_vs_*.png 是每个机位的四格对照。
@@ -26,19 +27,23 @@ const { values } = parseArgs({
     shot: { type: 'string' },
     quality: { type: 'string', default: 'high' },
     size: { type: 'string', default: '1920x1080' },
+    models: { type: 'string' },
     record: { type: 'string' },
     'concept-dir': { type: 'string' },
   },
 });
-const { scene, quality, size, record } = values;
+const { scene, quality, size, models, record } = values;
 if (record !== undefined && values.shot !== undefined) throw new Error('只截几个机位时不能记录，去掉 --shot');
+if (record !== undefined && models !== undefined)
+  throw new Error('记录的是仓库里正在用的那套模型，去掉 --models');
 
-const out = path.join(ROOT, 'output/review');
+const out = path.join(ROOT, 'output/review', models ?? '');
 const wanted = conceptShots(scene, values.shot);
 const files = await captureScene({
   scene,
   quality,
   seed: SEED,
+  models,
   shots: wanted.map(({ name }) => name),
   size,
   out,
@@ -61,7 +66,7 @@ const against = previous ? `对比 ${previous.commit}「${previous.note}」` : '
 const overview = path.join(out, `${scene}_overview.jpg`);
 await writeOverview(
   overview,
-  `${scene} · ${quality} · ${commit}  ${against}  （实机 / 效果图 / 色差）`,
+  `${scene} · ${models ?? '默认模型'} · ${quality} · ${commit}  ${against}  （实机 / 效果图 / 色差）`,
   rows,
 );
 console.log(`${against}\n${overview}`);

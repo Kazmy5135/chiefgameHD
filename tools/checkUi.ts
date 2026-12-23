@@ -12,6 +12,8 @@ import { ROOT } from './lib/paths.ts';
 
 const LOAD_TIMEOUT_MS = 60_000;
 const WALK_MS = 2500;
+/** 字幕按整秒报时，等够两秒才看得出天气有没有停。 */
+const PAUSE_CHECK_MS = 2000;
 /** 界面卡住不响应的时间超过它，人会以为死机了。 */
 const MAX_FREEZE_MS = 1000;
 
@@ -42,8 +44,10 @@ await withBrowserPage(values.built ? serveBuilt : serveSource, async (page, url)
 
   await page.click('button:has-text("旧王桥拱")');
   await page.keyboard.press('Space');
-  const caption = await page.textContent('.caption');
+  // 界面下一帧才刷新，截完图再读，免得读到上个机位的字
   await snapshot(page, '2_bridge_paused');
+  const caption = await page.textContent('.caption');
+  await page.waitForTimeout(PAUSE_CHECK_MS);
   expectThat(await page.textContent('.caption'), caption, '天气停住了');
 
   await page.keyboard.press('KeyG');

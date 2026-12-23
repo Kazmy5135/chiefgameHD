@@ -15,7 +15,27 @@
 | 能站的面 | `Walkable`，台面高 0.5，水下路 -0.12 | 怪物、第一人称 |
 | 钉眼、管口、挂灯的梁 | `Slot` | 怪物 |
 
-**换正式模型**：改对应预制体的 `Model`，场景里所有引用一起换。`Transform` 不动，轮廓就一直对得上效果图；`tests/scaldEaves.test.ts` 会查每个部件和灰模摆在同一处，还会沿设定里的几条路线走一遍，脚下断了就报错。
+**换模型**：场景和预制体里一直写灰模的路径，别处不改。每套模型在 `content/model_sets/` 里有一份对照表，没列的仍用灰模：
+
+```json
+{
+  "note": "谁做的、做到哪了",
+  "replace": {
+    "models/blockout/dome.glb": [{ "gltf": "models/scald/dome.glb" }, { "gltf": "models/scald/deck.glb" }],
+    "models/blockout/walkway_0.glb": []
+  },
+  "add": { "scenes/scald_eaves": [{ "gltf": "models/scald/boardwalk.glb" }] }
+}
+```
+
+- `replace`：一件灰模换成一件、几件，或者空着拿掉。每件可以带 `position`、`rotation`，都从原来那件的原点算起。
+- `add`：往场景里另加几件，给几件灰模合成一件的模型用，从世界原点算起。
+- **正式切换只改一处**：`content/model_sets/current.json` 的 `use`。
+- 临时看：网址加 `?models=<套装名>`；对照效果图用 `pnpm review --models <套装名>`，几套可以并排比。
+- 只在本机试、不进仓库的：模型放 `public/assets/models/local/`，对照表起名 `<名字>.local.json`，套装名就是 `<名字>.local`。这两处 git 都不收。
+- 模型材质槽已经直接写配置名（`materials/iron_cast`）时不用管材质；用别的名字时加 `"materials": { "槽名": "materials/copper_aged" }`。
+
+各套模型的原点、朝向都要和灰模一样。`Transform` 不动，轮廓就一直对得上效果图；`tests/scaldEaves.test.ts` 会查每个部件和灰模摆在同一处，还会沿设定里的几条路线走一遍，脚下断了就报错。
 
 `placeholder_sovereign` 和 `placeholder_drum` 是两只 Boss 的占位，由 creatures 换掉。
 

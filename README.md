@@ -30,4 +30,4 @@ pnpm check    # 全部检查
 | `H` | 藏起界面，截图用 |
 | `` ` `` | 开发用的调试面板 |
 
-网址参数：`?quality=low|medium|high`、`?shot=04_bridge`、`?weather=76`（一轮天气的第几秒）、`?scene=test_bench`。
+网址参数：`?quality=low|medium|high`、`?shot=04_bridge`、`?weather=76`（一轮天气的第几秒）、`?scene=test_bench`、`?models=<套装名>`（临时换一套模型看）。
