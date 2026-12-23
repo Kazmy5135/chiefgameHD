@@ -21,7 +21,6 @@ export class GlobalIllumination implements RenderFeature {
   private readonly gather: DiffuseGather | undefined;
   private readonly reflections: Reflections;
   private framesSinceCut = 0;
-  private previousExposure = 1;
 
   constructor(device: GPUDevice, quality: LightingGiQuality, source: TraceSource) {
     this.device = device;
@@ -52,7 +51,7 @@ export class GlobalIllumination implements RenderFeature {
     // 切镜头、跳时刻时引擎让帧号归零
     this.framesSinceCut = frame.frameIndex === 0 ? 0 : this.framesSinceCut + 1;
     const isCut = this.framesSinceCut === 0;
-    this.scene.update(graph, this.source, this.exposureChange(frame), isCut);
+    this.scene.update(graph, this.source, isCut);
     const economy = this.economyOf(frame);
     this.probes.update(graph, frame, isCut, economy);
 
@@ -66,12 +65,5 @@ export class GlobalIllumination implements RenderFeature {
   private economyOf(frame: FrameContext): EconomySettings {
     const { economies } = this.quality;
     return economies[Math.min(frame.economy, economies.length - 1)];
-  }
-
-  /** 天气在变，玩家进出暗处时镜头也在适应，历史里乘过曝光的颜色要跟着换算。 */
-  private exposureChange({ exposure }: FrameContext): number {
-    const change = this.framesSinceCut === 0 ? 1 : exposure / this.previousExposure;
-    this.previousExposure = exposure;
-    return change;
   }
 }

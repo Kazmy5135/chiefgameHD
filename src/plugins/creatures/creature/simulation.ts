@@ -57,6 +57,7 @@ export class CreatureSimulation {
   private readonly random: Random;
   private nextId = 1;
   private tick = 0;
+  private readonly failures = new Set<string>();
 
   constructor(random: Random) {
     this.random = random;
@@ -97,10 +98,17 @@ export class CreatureSimulation {
       }
       creature.pace = every;
       const from = creature.stateName;
+      const { position, yaw } = creature.mover;
+      const stood = [...position];
       const { footfalls, strikes, signals } = creature.step(
         { world, slots, peers: order, pacing },
         dt * stretch,
       );
+      if (!creature.pose.isSound || !creature.mover.position.every(Number.isFinite)) {
+        this.report(creature);
+        creature.rewind(stood, yaw);
+        continue;
+      }
       const to = creature.stateName;
       if (to !== from) events.push({ type: 'state', creature: id, from, to });
       for (const footfall of footfalls) events.push({ type: 'footfall', creature: id, ...footfall });
@@ -109,6 +117,13 @@ export class CreatureSimulation {
     }
     this.separate();
     return events;
+  }
+
+  /** 同一只怪在同一个状态里反复算坏只说一次。 */
+  private report({ id, definition, stateName }: Creature): void {
+    const failure = `${definition.config.name}（${id} 号）在 ${stateName} 里`;
+    if (!this.failures.has(failure)) console.error(`[creatures] ${failure}算出了无穷大或非数，已退回上一步`);
+    this.failures.add(failure);
   }
 
   private paceOf({ mover, isCalm }: Creature, targets: readonly Target[]): Pace {

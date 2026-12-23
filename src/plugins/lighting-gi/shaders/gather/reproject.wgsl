@@ -4,7 +4,6 @@
 // 刚露出来的地方不会一片噪点。需要 define DIVISOR。
 #include "engine/shaders/gbuffer.wgsl"
 #include "plugins/lighting-gi/shaders/common/fill_ray_queue.wgsl"
-#include "plugins/lighting-gi/shaders/common/gi_frame.wgsl"
 #include "plugins/lighting-gi/shaders/common/guide.wgsl"
 #include "plugins/lighting-gi/shaders/common/tile.wgsl"
 #include "plugins/lighting-gi/shaders/common/rest.wgsl"
@@ -94,5 +93,5 @@ fn reproject(point: ShadingPoint) -> History {
   if (total < 0.01) {
     return History(vec4f(0.0), 0.0);
   }
-  return History(vec4f(color.rgb * giFrame.exposureChange, color.a) / total, length / total);
+  return History(vec4f(color.rgb * frame.exposureChange, color.a) / total, length / total);
 }

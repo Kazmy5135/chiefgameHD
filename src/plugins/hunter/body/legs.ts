@@ -13,11 +13,14 @@ import {
   type Quat,
   type Rig,
   rotate,
+  saturate,
   smoothstep,
+  unrotate,
   type Vec3,
   vec3,
 } from '../../creatures/kit.ts';
 import type { HunterConfig } from '../hunterSchema.ts';
+import { kneeAbove, turnKnee } from './knee.ts';
 import { type FootPose, type FootShape, placeFoot } from '../stride/footPose.ts';
 import { type FootWish, type Footfall, Stride, type StrideRoot } from '../stride/stride.ts';
 
@@ -34,6 +37,10 @@ interface Leg {
   /** 悬空、踩地之间换的那一刻差多少，之后慢慢放掉；踩实之前要放完。 */
   readonly gap: { readonly shift: Vec3; readonly turn: Quat; elapsed: number };
   pose: FootPose;
+  /** 上一步膝盖朝胯的哪边弯。 */
+  kneeSide: Vec3 | undefined;
+  /** 为了不插进地里抬了多高，米。 */
+  raised: number;
 }
 
 const SIDES = ['l', 'r'] as const;
@@ -45,6 +52,8 @@ const HANDOVER = 0.18;
 const RELEASE = 7;
 /** 抬脚跟时一次加几度试。 */
 const RISE_ROUNDS = 6;
+/** 胯最多为够着脚降这么低，米；还不够，那只脚就不能再踩着了。 */
+const MOST_DROP = 0.5;
 /** 膝盖朝向：几成跟胯，其余跟脚尖。 */
 const KNEE_WITH_HIP = 0.45;
 /** 动作给的抓地到多少才踩下去、低到多少才离地；隔开一段，弹簧来回晃时不会连着换手。 */
@@ -52,6 +61,10 @@ const GRIP_ON = 0.7;
 const GRIP_OFF = 0.4;
 /** 脚踝离胯最近多少，米。 */
 const NEAREST = 0.34;
+/** 迈着的脚踝至少比胯低这么多，跨高台也一样，米。 */
+const BELOW_HIP = 0.15;
+/** 脚一步最多为躲开地面抬这么高，米。 */
+const RAISE = 0.16;
 /** 膝盖多粗，米。 */
 const KNEE_SIZE = 0.09;
 
@@ -102,6 +115,8 @@ export class HunterLegs {
         airborne: false,
         gap: { shift: [0, 0, 0], turn: quat.identity(), elapsed: Infinity },
         pose: placeFoot(shape, rest, { yaw: 0, pitch: 0, airborne: 0 }),
+        kneeSide: undefined,
+        raised: 0,
       };
     });
   }
@@ -112,6 +127,7 @@ export class HunterLegs {
     for (const leg of this.legs) {
       leg.airborne = false;
       leg.gap.elapsed = Infinity;
+      leg.kneeSide = undefined;
     }
   }
 
@@ -208,8 +224,11 @@ export class HunterLegs {
   }
 
   /** 腿折到底也就这么近；没踩住的脚再近就推开，不然膝盖会翻到另一面。 */
-  private keepOff({ bones, pose: foot }: Leg, pose: Pose): void {
-    const away = vec3.sub(foot.ankle, pose.worldPosition[bones.thigh]);
+  private keepOff({ bones, shape, pose: foot, airborne }: Leg, pose: Pose): void {
+    const hip = pose.worldPosition[bones.thigh];
+    const lowest = pose.originPosition[1] + shape.ankle[1];
+    if (!airborne) foot.ankle[1] = Math.min(foot.ankle[1], Math.max(lowest, hip[1] - BELOW_HIP));
+    const away = vec3.sub(foot.ankle, hip);
     const distance = vec3.length(away);
     if (distance < NEAREST) vec3.addScaled(foot.ankle, away, NEAREST / distance - 1, foot.ankle);
   }
@@ -244,12 +263,17 @@ export class HunterLegs {
   }
 
   /** 没踩住的脚不插进地里。 */
-  private keepAbove({ shape, pose: { ankle, boot } }: Leg, pose: Pose, ground: Ground): void {
+  private keepAbove(leg: Leg, pose: Pose, ground: Ground): void {
+    const { shape } = leg;
+    const { ankle, boot } = leg.pose;
     const corners = [shape.toe, [0, 0, shape.tip + shape.toe[2]], [0, 0, -shape.heel]].map(
       (corner) => vec3.add(ankle, rotate(vec3.sub(corner as Vec3, shape.ankle as Vec3), boot))[1],
     );
-    const above = [ankle[0], Math.max(ankle[1], pose.originPosition[1]), ankle[2]];
-    ankle[1] += Math.max(0, ground.project(above).position[1] - Math.min(...corners));
+    // 按人站的高度查：按脚的高度查，抬起来的脚会被旁边更高的台子顶上去。
+    const under = ground.project([ankle[0], pose.originPosition[1], ankle[2]]).position[1];
+    // 跨高台时脚下的地一步高出一大截，脚跟着抬，不能一帧弹上去。
+    leg.raised = Math.min(leg.raised + RAISE, Math.max(0, under - Math.min(...corners)));
+    ankle[1] += leg.raised;
   }
 
   /** 踩着的脚够不着：抬脚跟还不够的那部分，胯降下来。迈着的脚快落地时也算上，胯提前降。 */
@@ -265,7 +289,9 @@ export class HunterLegs {
         pitch: foot.swing || foot.pitch < 0 ? foot.pitch : Math.max(foot.pitch, this.rise),
         airborne: 0,
       });
-      needed = Math.max(needed, this.excess(leg, pose, highest.ankle) * share);
+      const excess = this.excess(leg, pose, highest.ankle) * share;
+      foot.strained = !foot.swing && excess > MOST_DROP;
+      needed = Math.max(needed, Math.min(excess, MOST_DROP));
     });
     // 往下是硬的，不然脚会被扯离地面；松回来慢慢松。
     this.drop = Math.max(needed, lerp(this.drop, needed, follow(RELEASE, dt)));
@@ -305,13 +331,21 @@ export class HunterLegs {
     // 膝盖绕左右轴弯。照轴算而不是照「往前」算：腿往后蹬平、抬平时，往前就没有意义了。
     const outward = side * (0.12 + values[channels.knee]);
     const across = rotate([1, 0, -outward], pose.worldRotation[this.pelvis]);
-    const axis = vec3.lerp(rotate([1, 0, -outward * 0.5], boot), across, KNEE_WITH_HIP);
+    const toward = rotate([1, 0, -outward * 0.5], boot);
+    // 脚和胯拧得快成直角时只听胯的，两边一样重膝盖就不知道往哪弯了。
+    const agree = smoothstep(saturate(vec3.dot(toward, across) / 0.5));
+    const axis = vec3.lerp(across, toward, (1 - KNEE_WITH_HIP) * agree);
     const inward = vec3.normalize(vec3.addScaled(axis, along, -vec3.dot(axis, along)));
     const front = vec3.cross(along, inward);
     const wanted = bendJoint(hip, ankle, front, lengths);
-    const floor = ground.project([wanted[0], pose.originPosition[1], wanted[2]]).position[1] + KNEE_SIZE;
-    const knee = kneeAbove(floor, wanted, { hip, along, front, outward: vec3.scale(inward, side) });
-    const bent = vec3.sub(knee, hip);
+    const under = ground.project([wanted[0], pose.originPosition[1], wanted[2]]).position[1];
+    // 膝盖前面是高台时不算压着地，它在台子外面。
+    const floor = Math.min(under, ankle[1]) + KNEE_SIZE;
+    const target = kneeAbove(floor, wanted, { hip, along, front, outward: vec3.scale(inward, side) });
+    const hips = pose.worldRotation[this.pelvis];
+    const before = leg.kneeSide && rotate(leg.kneeSide, hips);
+    const bent = turnKnee(vec3.sub(target, hip), along, before);
+    leg.kneeSide = unrotate(vec3.addScaled(bent, along, -vec3.dot(bent, along)), hips);
     const hinge = vec3.normalize(vec3.cross(vec3.addScaled(bent, along, -vec3.dot(bent, along)), along));
     hingeBone(pose, bones.thigh, bones.shin, { direction: bent, hinge });
     const shin = vec3.sub(ankle, pose.worldPosition[bones.shin]);
@@ -320,26 +354,4 @@ export class HunterLegs {
     pose.updateBone(bones.toe);
     faceBone(pose, bones.toe, toe);
   }
-}
-
-/** 膝盖碰到地：绕着胯到脚踝的连线往外撇，撇到刚好离地。 */
-function kneeAbove(
-  floor: number,
-  knee: Vec3,
-  leg: { readonly hip: Vec3; readonly along: Vec3; readonly front: Vec3; readonly outward: Vec3 },
-): Vec3 {
-  if (knee[1] >= floor) return knee;
-  const { hip, along, front, outward } = leg;
-  const bent = vec3.sub(knee, hip);
-  const centre = vec3.addScaled(hip, along, vec3.dot(bent, along));
-  const radius = vec3.distance(knee, centre);
-  const highest = Math.hypot(front[1], outward[1]);
-  if (radius * highest < 1e-4) return knee;
-  const angle =
-    Math.atan2(outward[1], front[1]) - Math.acos(clamp((floor - centre[1]) / (radius * highest), -1, 1));
-  return vec3.addScaled(
-    vec3.addScaled(centre, front, Math.cos(angle) * radius),
-    outward,
-    Math.sin(angle) * radius,
-  );
 }

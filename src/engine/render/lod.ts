@@ -58,7 +58,11 @@ function selectLevel({ bounds, levels, current }: LodGroup, matrix: Mat4, view: 
   // 投影矩阵第二行是 1 / tan(半视角)
   const pixelsPerMeter = (height * camera.projection[5]) / (2 * Math.max(MIN_DISTANCE, toSurface));
   const pixelError = (level: number): number => levels[level].error * scale * pixelsPerMeter;
-  const wanted = levels.findLastIndex((_, level) => pixelError(level) <= maxPixelError);
+  // 矩阵坏了一级也挑不出来，就用最细的，别让整局停住
+  const wanted = Math.max(
+    0,
+    levels.findLastIndex((_, level) => pixelError(level) <= maxPixelError),
+  );
   const keepsCurrent = !isCut && wanted < current && pixelError(current) <= maxPixelError * HYSTERESIS;
   return keepsCurrent ? current : wanted;
 }
