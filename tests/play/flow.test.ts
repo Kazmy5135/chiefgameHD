@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Name, Solid } from '../../src/engine/index.ts';
+import { GameEventReader } from '../../src/game/index.ts';
 import { PlayBench } from '../../tools/play/bench.ts';
 
 function empty(): PlayBench {
@@ -102,5 +103,37 @@ describe('一局的头和尾', () => {
     expect(pointedFrom(west[0] + 3, west[2])).toEqual(west);
     expect(pointedFrom((east[0] + west[0]) / 2 + 0.5, west[2])).toEqual(west);
     expect(pointedFrom(east[0] - 3, east[2])).toEqual(east);
+  });
+
+  it('换一趟先说「重来了」，再说新一趟的事；头一趟不说', () => {
+    const play = new PlayBench();
+    const reader = new GameEventReader();
+    const heard = (): string[] => reader.read(play.world).map(({ type }) => type);
+    heard();
+    play.start();
+    play.run(1);
+    expect(heard()).not.toContain('restarted');
+    // 正下着雨走人，新一趟不该补一条「雨停了」
+    play.weather.offset += play.session['parts']!.sky['onset'] - play.weather.phase(play.time) + 1;
+    play.run(0.5);
+    expect(play.state.sky.stage).toBe('rain');
+    heard();
+
+    play.reload();
+    expect(heard(), '回标题：还没点开始就收干净').toEqual(['restarted']);
+    play.start();
+    play.run(1);
+    const second = heard();
+    expect(second[0]).toBe('started');
+    expect(second).not.toContain('restarted');
+    expect(second).not.toContain('rain');
+
+    // 再来一趟、暂停里重来：重载完马上开始，两条在同一帧里
+    play.reload();
+    play.start();
+    play.run(1);
+    const third = heard();
+    expect(third.slice(0, 2)).toEqual(['restarted', 'started']);
+    expect(third.filter((type) => type === 'restarted')).toHaveLength(1);
   });
 });

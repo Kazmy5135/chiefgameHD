@@ -47,7 +47,9 @@ export class PlayBench {
   private readonly levelsConfig: LevelsConfig;
   private readonly factory: EntityFactory;
   private readonly generators = new ModelGenerators();
-  private readonly camera: ShoulderCamera;
+  private readonly scene: ReturnType<typeof sceneConfig.parse>;
+  private readonly isWanted: (name: string) => boolean;
+  private camera!: ShoulderCamera;
   private seen = 0;
 
   constructor({ level = 'play/scald_eaves', creatures = () => true, seed = 1 }: BenchOptions = {}) {
@@ -72,17 +74,11 @@ export class PlayBench {
     plugin.setup(context);
     this.session = plugin.session;
 
-    const scene = content.load(this.session.level.scene, sceneConfig);
-    this.levelsConfig = scene.levels;
-    this.weather = new Weather(content.load(scene.weather, weatherCycleSchema));
-    for (const entity of scene.entities) {
-      if (!IS_CREATURE.test(entity.prefab ?? '')) this.factory.spawn(entity);
-    }
-    transformSystem.update(this.context());
-    this.session.begin(this.world, this.weather, this.levels, this.time);
-    this.stageCreatures(creatures);
-    this.camera = new ShoulderCamera(this.session.terrain, this.session.foes);
-    this.loadModels();
+    this.scene = content.load(this.session.level.scene, sceneConfig);
+    this.levelsConfig = this.scene.levels;
+    this.weather = new Weather(content.load(this.scene.weather, weatherCycleSchema));
+    this.isWanted = creatures;
+    this.open();
   }
 
   get state(): GameState {
@@ -101,6 +97,13 @@ export class PlayBench {
   start(): void {
     this.session.start(this.weather, this.time);
     this.session.skipEntrance();
+  }
+
+  /** 回标题、再来一趟、暂停里重来，都先这样重载场景。 */
+  reload(): void {
+    this.world.clear();
+    this.time = 0;
+    this.open();
   }
 
   /** 走一个固定步，镜头也跟一步。 */
@@ -136,11 +139,22 @@ export class PlayBench {
     return this.log.filter((event): event is Extract<GameEvent, { type: T }> => event.type === type);
   }
 
+  private open(): void {
+    for (const entity of this.scene.entities) {
+      if (!IS_CREATURE.test(entity.prefab ?? '')) this.factory.spawn(entity);
+    }
+    transformSystem.update(this.context());
+    this.session.begin(this.world, this.weather, this.levels, this.time);
+    this.stageCreatures();
+    this.camera = new ShoulderCamera(this.session.terrain, this.session.foes);
+    this.loadModels();
+  }
+
   /** 走一步让这一局的怪上场，再拿掉不要的。 */
-  private stageCreatures(isWanted: (name: string) => boolean): void {
+  private stageCreatures(): void {
     this.systems.run('fixed', { ...this.context(), dt: FIXED_STEP });
     for (const [entity, name] of [...this.world.query(Name, Creature)])
-      if (!isWanted(name)) this.factory.despawn(entity);
+      if (!this.isWanted(name)) this.factory.despawn(entity);
   }
 
   private subject(): Parameters<ShoulderCamera['update']>[0] {

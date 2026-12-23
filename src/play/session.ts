@@ -119,6 +119,10 @@ export class PlaySession {
 
   /** 场景刚载入：把人放到起点，停在标题。 */
   begin(world: World, weather: Weather, levels: Levels, time: number): void {
+    this.now = time;
+    // 回到标题上一趟就算完了，不等再点开始；排在新一趟的消息前面，听的人先收干净
+    if (this.parts) this.emit({ type: 'restarted' });
+    this.lastSky = 'clear';
     const { position, facing } = this.level.start;
     const entity = this.context.spawn({
       name: 'hunter',
@@ -131,7 +135,6 @@ export class PlaySession {
     this.mode = 'title';
     this.settlement = undefined;
     this.downFor = 0;
-    this.now = time;
     this.controls.forget();
     this.parts.control.place();
     world.set(world.create(), Game, { state: this.state, events: this.events });
