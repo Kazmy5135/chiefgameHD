@@ -98,7 +98,7 @@
       "components": {
         "Transform": {
           "position": [0, -0.05, -1.26],
-          "rotation": [0, 0.0, 0]
+          "rotation": [0, 0, 0]
         },
         "Model": {
           "generator": "box",
@@ -224,7 +224,7 @@
       "components": {
         "Transform": {
           "position": [0, -0.05, 1.26],
-          "rotation": [0, 0.0, 0]
+          "rotation": [0, 0, 0]
         },
         "Model": {
           "generator": "box",
@@ -465,7 +465,27 @@
         "Animator": {
           "clip": "sway"
         }
-      }
+      },
+      "children": [
+        {
+          "name": "tentacle_bead",
+          "components": {
+            "Attachment": {
+              "node": "joint_7"
+            },
+            "Model": {
+              "generator": "sphere",
+              "params": {
+                "radius": 0.05
+              },
+              "materials": {
+                "default": "materials/lamp_glass"
+              },
+              "castShadow": false
+            }
+          }
+        }
+      ]
     },
     {
       "name": "lamp",

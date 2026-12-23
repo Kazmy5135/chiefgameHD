@@ -4,7 +4,7 @@
 #include "engine/shaders/indirect.wgsl"
 #include "plugins/vfx/shaders/lib/particle.wgsl"
 #include "plugins/vfx/shaders/lib/emitter.wgsl"
-#include "plugins/vfx/shaders/lib/incident_light.wgsl"
+#include "engine/shaders/incident_light.wgsl"
 #include "plugins/vfx/shaders/lib/particle_light.wgsl"
 #include "plugins/vfx/shaders/lib/scattering.wgsl"
 #include "plugins/vfx/shaders/lib/sprite.wgsl"
@@ -50,7 +50,7 @@ fn prepareDraw(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_in
     atomicAdd(&drawArguments[5], 1u);
   }
   if (layers[particle.layer].kind == KIND_SMOKE) {
-    particleLights[slot] = gatherLight(particle, radius, clip);
+    particleLights[slot] = gatherLight(particle, radius);
   }
 }
 
@@ -70,7 +70,7 @@ fn depthKey(viewDepth: f32, isHaze: bool) -> u32 {
   return select(farFirst | KEY_VISIBLE, farFirst, isHaze);
 }
 
-fn gatherLight(particle: Particle, radius: f32, clip: vec4f) -> ParticleLight {
+fn gatherLight(particle: Particle, radius: f32) -> ParticleLight {
   let basis = cameraFacingBasis(particle.position, particle.rotation, (particle.seed & 2u) != 0u);
   let axes = array<vec3f, 6>(basis.right, -basis.right, basis.up, -basis.up, basis.front, -basis.front);
   let anisotropy = layers[particle.layer].look.y;
@@ -83,19 +83,18 @@ fn gatherLight(particle: Particle, radius: f32, clip: vec4f) -> ParticleLight {
 
   // 阴影在汽团的体积里取几个点平均，走进屋檐时是慢慢变暗的
   let noise = randomFor(particle.seed, SALT_LOOK).z;
-  let uv = clamp(uvFromClip(clip.xy / max(clip.w, frame.near)), vec2f(0.0), vec2f(1.0));
-  let viewDepth = max(clip.w, frame.near);
+  let cluster = clusterAt(particle.position);
   for (var i = 0u; i < VOLUME_SAMPLES; i++) {
     let disk = vogelDisk(i, VOLUME_SAMPLES, noise * 2.0 * PI);
     let height = fract(noise + f32(i) * 0.618034) - 0.5;
     let position = particle.position + (basis.right * disk.x + basis.up * disk.y + basis.front * height) * radius * 0.7;
 
-    let sun = incidentSun(position, viewDepth, noise);
+    let sun = shadowedSun(position, noise);
     let shade = steamOpticalDepth(position, sun.direction, radius * 0.6);
     addLight(&gathered, axes, sun, shade, anisotropy);
-    var cursor = beginLights(uv, viewDepth);
+    var cursor = beginLights(cluster);
     while (nextLight(&cursor)) {
-      addLight(&gathered, axes, incidentLocal(lights[cursor.light], position, radius, noise), 0.0, anisotropy);
+      addLight(&gathered, axes, shadowedLight(lights[cursor.light], position, radius, noise), 0.0, anisotropy);
     }
   }
 

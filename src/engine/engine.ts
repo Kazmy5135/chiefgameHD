@@ -66,6 +66,7 @@ export class Engine {
   private readonly factory: EntityFactory;
   private readonly models: ModelSpawner;
   private readonly materials: MaterialLibrary;
+  private readonly textures: TextureCache;
   private readonly materialModels = new MaterialModels();
   private readonly generators = new ModelGenerators();
   private currentWeather: Weather | undefined;
@@ -85,13 +86,14 @@ export class Engine {
     context.configure({ device, format: gpu.canvasFormat, usage: GPUTextureUsage.RENDER_ATTACHMENT });
     this.renderer = new Renderer(gpu, this.shaders, pipelines, context, tier);
 
+    this.textures = new TextureCache(device, pipelines, assetUrl);
     this.materials = new MaterialLibrary({
       device,
       content,
       pipelines,
       models: this.materialModels,
       shaders: this.shaders,
-      textures: new TextureCache(device, pipelines, assetUrl),
+      textures: this.textures,
     });
     this.models = new ModelSpawner({
       generators: this.generators,
@@ -119,10 +121,13 @@ export class Engine {
         world: this.world,
         systems: this.systems,
         random: this.random.fork(),
+        textures: this.textures,
         materialModels: this.materialModels,
         modelGenerators: this.generators,
         registerComponent: (component) => this.factory.registerComponent(component),
         addFeature: (feature) => this.renderer.addFeature(feature),
+        spawn: (config, parent) => this.factory.spawn({ components: {}, children: [], ...config }, parent),
+        despawn: (entity) => this.factory.despawn(entity),
         setShaderHook: (hook, path) => {
           this.shaders.globals[hook] = path;
         },
@@ -148,6 +153,8 @@ export class Engine {
     this.defaultShot = cameras.default;
     for (const entity of scene.entities) this.factory.spawn(entity);
     await this.models.loadAll(this.world);
+    // 第一个固定步就可能查地面和遮雨，位置要先算好
+    transformSystem.update(this.systemContext(0));
     this.selectShot(cameras.default);
   }
 
@@ -204,9 +211,12 @@ export class Engine {
   }
 
   private run(phase: SystemPhase, dt: number): void {
+    this.systems.run(phase, this.systemContext(dt));
+  }
+
+  private systemContext(dt: number): SystemContext {
     const { world, weather, clock } = this;
-    const context: SystemContext = { world, weather, dt, time: clock.time, alpha: clock.alpha };
-    this.systems.run(phase, context);
+    return { world, weather, dt, time: clock.time, alpha: clock.alpha };
   }
 
   private cameraState(): CameraState {
@@ -226,7 +236,7 @@ export class Engine {
     this.systems.add(snapshotSystem);
     this.systems.add(this.models.system);
     this.systems.add(animationSystem);
-    this.systems.add(transformSystem);
     this.systems.add(skeletonSystem);
+    this.systems.add(transformSystem);
   }
 }

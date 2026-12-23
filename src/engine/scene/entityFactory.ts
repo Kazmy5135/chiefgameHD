@@ -40,6 +40,12 @@ export class EntityFactory {
     return entity;
   }
 
+  /** 连同子实体一起销毁。 */
+  despawn(entity: Entity): void {
+    for (const [child, parent] of [...this.world.query(Parent)]) if (parent === entity) this.despawn(child);
+    this.world.destroy(entity);
+  }
+
   /** 预制体可以再引用预制体；外层写的字段优先。 */
   private resolvePrefab(config: EntityConfig): EntityConfig {
     if (config.prefab === undefined) return config;

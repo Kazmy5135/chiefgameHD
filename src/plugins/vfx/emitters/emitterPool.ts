@@ -1,8 +1,7 @@
-import { WorldMatrix, type Entity, type Weather, type WeatherState, type World } from '#engine';
+import { Emitter, WorldMatrix, type Entity, type Weather, type WeatherState, type World } from '#engine';
 import type { EffectLayer, EffectLibrary } from '../effects/effectLibrary.ts';
 import type { AppearanceKind } from '../effects/schema.ts';
 import { BLOCK_SIZE, BlockAllocator } from './blockAllocator.ts';
-import { Emitter } from './components.ts';
 import { EmissionClock, peakPopulation } from './emissionClock.ts';
 import { blockLayout, emitterLayout } from './emitterRecord.ts';
 import { positionOf } from './position.ts';

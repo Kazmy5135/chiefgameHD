@@ -7,9 +7,11 @@ const SHADING_CLOTH = 2u;
 // 材质能读到的几何信息
 struct SurfaceInput {
   worldPosition: vec3f,
-  // 物体空间，已含缩放前的原始坐标；程序化图案用它，物体移动时花纹不会游
+  // 物体空间，缩放之前；蒙皮网格是静止姿势的坐标。程序化图案用它，物体移动、骨骼动起来花纹都不会游
   localPosition: vec3f,
   localNormal: vec3f,
+  // 世界的正上方换到物体空间：斜放的东西也知道哪边积灰、哪边往下淌。蒙皮网格固定是 (0, 1, 0)
+  localUp: vec3f,
   // 世界空间，已按正反面翻好
   normal: vec3f,
   tangent: vec4f,
@@ -21,6 +23,10 @@ struct SurfaceInput {
   footprint: f32,
   // 每个实例一个 0–1 随机数
   seed: f32,
+  // 会移动或蒙皮的东西。在世界空间铺的花纹（积水、湿痕）要避开它们，否则会游
+  isMoving: bool,
+  // 实体上 InstanceParams 组件的值，没有就是 0；含义由材质模型定
+  instanceParams: vec4f,
 }
 
 struct Surface {

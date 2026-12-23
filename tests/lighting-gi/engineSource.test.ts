@@ -27,7 +27,7 @@ beforeEach(() => {
 
 function spawn(parent?: Entity, matrix = mat4.identity()): Entity {
   const entity = world.create();
-  world.set(entity, WorldMatrix, { current: matrix, previous: matrix });
+  world.set(entity, WorldMatrix, { current: matrix, previous: matrix, motion: 'still' });
   if (parent !== undefined) world.set(entity, Parent, parent);
   return entity;
 }

@@ -77,6 +77,7 @@ export class ModelSpawner {
       restPose: createRestPose(asset),
       globals,
       previousGlobals: globals.slice(),
+      motion: 'new',
       primitives: asset.nodes.flatMap((node, index) =>
         this.primitivesOf(asset, node, index, materials, model),
       ),

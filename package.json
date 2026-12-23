@@ -20,6 +20,7 @@
     "check:gpu": "node tools/checkGpu.ts",
     "check": "node tools/check.ts",
     "shot": "node tools/shot.ts",
+    "measure": "node tools/measure.ts",
     "compare": "node tools/compare.ts",
     "import-layout": "node tools/importLayout.ts"
   },

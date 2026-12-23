@@ -13,7 +13,7 @@ const POSITION_LAYOUT: GPUVertexBufferLayout = {
 /** 只写深度时只读位置。 */
 export const DEPTH_VERTEX_LAYOUT: readonly GPUVertexBufferLayout[] = [POSITION_LAYOUT];
 
-/** 与 mesh_vertex.wgsl 的 MeshAttributes 对应：位置、属性、上一帧位置。 */
+/** 与 mesh_vertex.wgsl 的 MeshAttributes 对应：位置、属性、上一帧位置、静止姿势的位置和法线。 */
 export const MESH_VERTEX_LAYOUT: readonly GPUVertexBufferLayout[] = [
   POSITION_LAYOUT,
   {
@@ -28,6 +28,14 @@ export const MESH_VERTEX_LAYOUT: readonly GPUVertexBufferLayout[] = [
   {
     arrayStride: POSITION_STRIDE,
     attributes: [{ shaderLocation: 5, offset: 0, format: 'float32x3' }],
+  },
+  {
+    arrayStride: POSITION_STRIDE,
+    attributes: [{ shaderLocation: 6, offset: 0, format: 'float32x3' }],
+  },
+  {
+    arrayStride: ATTRIBUTE_STRIDE,
+    attributes: [{ shaderLocation: 7, offset: 0, format: 'snorm16x4' }],
   },
 ];
 

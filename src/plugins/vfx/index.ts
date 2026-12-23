@@ -1,6 +1,6 @@
 import type { Plugin } from '#engine';
 import { EffectLibrary } from './effects/effectLibrary.ts';
-import { Emitter, FogBank } from './emitters/components.ts';
+import { FogBank } from './emitters/components.ts';
 import { atmosphereSchema } from './fog/atmosphere.ts';
 import { VFX_QUALITY } from './quality.ts';
 import { loadFlipbooks } from './textures/flipbook.ts';
@@ -13,7 +13,6 @@ const ATMOSPHERE = 'effects/atmosphere/scald_eaves';
 export const vfxPlugin: Plugin = {
   name: 'vfx',
   setup: async ({ device, tier, content, registerComponent, addFeature }) => {
-    registerComponent(Emitter);
     registerComponent(FogBank);
     const flipbooks = loadFlipbooks(content);
     addFeature(
