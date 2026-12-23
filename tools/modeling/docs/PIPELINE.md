@@ -57,7 +57,7 @@ Sculta 是 GPL-3.0，自己下载，不放进仓库。脚本里要用这些位�
    - `measure(geo)`：要核对的尺寸，返回 `名字 -> (量到的, 设计值, 误差)`。必须有。
    - `compare(k)`：和效果图同机位并排。有效果图就写。
    - `check_clip(k)`：这只怪特有的动作检查。
-   - `BUDGET_MB = 45`：单件体积上限，默认不够且说得出理由时才写。
+   - `BUDGET_MB = 48`：只有 Boss 写。上限说的是导入引擎后的整包，Boss 48 MB，其他 20 MB；检查里显示「待量」就用 `pnpm import-model` 导一次看大小。
 
 照抄哪一件：怪物抄 `kettle_crab.py`，建筑抄 `scald_dome.py`，小道具抄 `oil_lamp.py`。
 

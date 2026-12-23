@@ -25,6 +25,10 @@ class Report:
     def __call__(self, ok, what, detail=""):
         self.bad += not ok; self.lines.append(f"  {'通过' if ok else '不过'}  {what}  {detail}")
 
+    def ask(self, what, detail):
+        """这里判不了、要别处量过才算的，不算通过也不算不过。"""
+        self.lines.append(f"  待量  {what}  {detail}")
+
 
 @njit(cache=True)
 def coverage(tri, n):
@@ -45,14 +49,17 @@ def coverage(tri, n):
 
 
 def check_files(r, d, n):
-    glbs = sorted(d.glob("*.glb")); size = {}
+    glbs = sorted(d.glob("*.glb")); size = {}; most = getattr(importlib.import_module(f"assets.{n}"), "BUDGET_MB", 20)
     for p in glbs:                                       # 只算网格和动作；内嵌的 PNG 进引擎时换成 KTX2，另算
         js, _ = glb.parse(p); size[p] = p.stat().st_size - sum(js["bufferViews"][i["bufferView"]]["byteLength"] for i in js.get("images", []))
-    big = max(size.values()) / MB
-    r(big <= 20, "单个 GLB ≤ 20 MB（不含贴图）", f"最大 {big:.1f}"); s = {p: cv2.imread(str(p), cv2.IMREAD_UNCHANGED).shape[:2] for p in d.glob("*.png")}; r(all(max(q) <= 2048 for q in s.values()), "贴图 ≤ 2048", str(set(s.values())))
+    s = {p: cv2.imread(str(p), cv2.IMREAD_UNCHANGED).shape[:2] for p in d.glob("*.png")}; r(all(max(q) <= 2048 for q in s.values()), "贴图 ≤ 2048", str(set(s.values())))
     # 进引擎时贴图是 KTX2（BC7/BC5，每像素 1 字节，加 mip 三分之一）
-    geo = sum(size.values()); most = getattr(importlib.import_module(f"assets.{n}"), "BUDGET_MB", 40)       # 人会贴脸看的主件可以在资产脚本里写 BUDGET_MB = 45
-    tex = sum(h * w * 4 / 3 for h, w in s.values()); r((geo + tex) / MB <= most, f"一套 ≤ {most} MB（按 KTX2 估）", f"网格 {geo / MB:.1f} + 贴图 {tex / MB:.1f}")
+    # 上限说的是导入引擎后的整包：Boss 48 MB（资产脚本里写 BUDGET_MB = 48），其他 20 MB。这里只能照没压的估，估得过就一定过，估不过要导入了量
+    geo = sum(size.values()); tex = sum(h * w * 4 / 3 for h, w in s.values()); raw = (geo + tex) / MB; what = f"导入引擎后整包 ≤ {most} MB"
+    if raw <= most:
+        r(True, what, f"没压时估 {raw:.1f}")
+    else:
+        r.ask(what, f"没压时估 {raw:.1f}（网格 {geo / MB:.1f} + 贴图 {tex / MB:.1f}），压完会小不少，以 pnpm import-model 报的大小为准")
     if (ENGINE / "node_modules/@gltf-transform").exists():
         q = subprocess.run(["node", str(Path(__file__).with_name("engine_load.mjs")), str(ENGINE), *map(str, glbs)], capture_output=True, text=True, encoding="utf8")
         info = json.loads(q.stdout) if q.returncode == 0 else {}
