@@ -487,7 +487,7 @@
       "soften": "king_soften",
       "retreat": "king_retreat",
       "death": "king_death",
-      "dead_down": {
+      "dead": {
         "cue": "king_last_sucker",
         "after": 3.5
       }

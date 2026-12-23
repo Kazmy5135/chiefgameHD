@@ -148,7 +148,7 @@ const KING: readonly Beat[] = [
   [55.4, 'state', 'exposed'],
   [64, 'state', 'retreat'],
   [70, 'state', 'death'],
-  [78, 'state', 'dead_down'],
+  [78, 'state', 'dead'],
 ];
 
 let fight: Script = [];
