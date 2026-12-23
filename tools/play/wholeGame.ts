@@ -6,8 +6,8 @@ import { describeBlackout, describeWhiteout } from './brightness.ts';
 
 /** 每隔几秒停下来看一眼画面。 */
 const LOOK_EVERY = 5;
-/** 打不完也跑到这么久为止，秒。 */
-const LONGEST = 330;
+/** 打不完也跑到这么久为止，秒。旧王至少要拽两次，顺的话五六分钟到结账。 */
+const LONGEST = 480;
 /** 0–255。对比低于它说明画面全黑或糊成一片。 */
 const MIN_CONTRAST = 8;
 /** 再怎么不顺，也一定要走到的一段。打不到结账只在报告里说：输赢看运气，不算毛病。 */
