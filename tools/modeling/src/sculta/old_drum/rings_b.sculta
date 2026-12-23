@@ -1,0 +1,5 @@
+# 筒圈 3（中间）、4。
+_A3 = angs(0.43, 2.71)
+_A4 = angs(-0.10, 1.90)
+ring_3 = skin(_A3, 2.9) | cut(_bore) | mat("M2_copper")
+ring_4 = skin(_A4, 4.2) | cut(_bore) | mat("M2_copper")

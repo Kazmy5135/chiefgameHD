@@ -1,0 +1,10 @@
+# 盖在瓣缝上的压条，和压条两侧的铆钉
+# 宽压条：方截面，棱上有磕碰。宽 0.25，凸出板面 0.13
+def nick(i, s) = 0.010*(rand(i, s) - 0.5)
+dome_strap = sheet([[dp(1.44*i/30, -HA + ((k - 1)*0.125 + nick(i, k))/(R0*cos(1.44*i/30)), 0.080 + nick(i, k + 5)) for k in range(3)] for i in range(31)], t=0.150) | bevel(sharp, 0.022, segs=1 + HI*2) | mat("copper_aged")
+# 铆钉离压条中线 0.37，往顶上收到 0.24
+N = 12
+def rf(i) = 0.100 + 0.1165*i
+def ra(i) = HA - (0.37 - 0.13*i/(N - 1))/(R0*cos(rf(i)))
+def tilt(f) = 90 - atan2(R0*sin(f), H0*cos(f))*180/pi
+dome_rivet = inst(knob(0.096) | mat("copper_aged"), at=[dp(rf(i // 2), (2*(i % 2) - 1)*ra(i // 2), 0.030 + 0.03*sstep(0.55, 0.65, rf(i // 2))) for i in range(2*N)], rot=[(tilt(rf(i // 2)), 0, dg((2*(i % 2) - 1)*ra(i // 2))) for i in range(2*N)], name="dome_rivet")

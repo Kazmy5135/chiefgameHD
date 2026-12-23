@@ -1,0 +1,9 @@
+# 檐口，36 度一段：上沿翻边、一圈粗圆管、凹槽、下沿平唇；里侧还有一根粗铜管，从檐下看得见
+EA = pi/10
+def ring(r, z, n=8) = [(r*sin(-EA + 2*EA*j/n), -r*cos(-EA + 2*EA*j/n), z) for j in range(n + 1)]
+eave = sheet([ring(9.36, 4.945), ring(9.60, 4.935), ring(9.655, 4.920), ring(9.665, 4.890), ring(9.655, 4.815)] + [ring(9.655 + 0.150*sin(pi*(k + 0.5)/8), 4.795 - 0.150*(1 - cos(pi*(k + 0.5)/8))) for k in range(8)] + [ring(9.645, 4.475), ring(9.690, 4.455), ring(9.715, 4.435), ring(9.720, 4.335), ring(9.695, 4.310), ring(9.40, 4.300), ring(9.12, 4.315)], t=0.030) | subsurf(L-1) | mat("copper_aged")
+# 檐里的粗管
+eave_pipe = tube([wp(9.20, -EA*1.004 + 2.008*EA*j/8, 4.575) for j in range(9)], r=0.215, segs=14 + HI*26) | mat("copper_aged")
+# 大铆钉，全圈 40 颗，9 度一颗
+def ea(i) = (i - 1.5)*pi/20
+eave_rivet = inst(knob(0.135) | mat("copper_aged"), at=[wp(9.800, ea(i), 4.645) for i in range(4)], rot=[(90, 0, dg(ea(i))) for i in range(4)], name="eave_rivet")

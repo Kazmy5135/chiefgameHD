@@ -1,0 +1,8 @@
+.cache/
+__pycache__/
+/out/
+/review/
+tools/venv/
+tools/node/node_modules/
+tools/sculta/
+paths.local.json

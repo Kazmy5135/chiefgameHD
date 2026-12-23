@@ -1,0 +1,12 @@
+#! use pipe
+# 立式锅炉外面的管子。cu 是紫铜，br 是黄铜；怎么接在 src/assets/_boiler_pipes.py
+cu_run = pipe_run() | mat("copper_aged")
+cu_bend_75 = pipe_bend(75) | mat("copper_aged")
+cu_collar = pipe_collar() | mat("copper_aged")
+cu_boss = pipe_boss() | mat("copper_aged")
+br_run = pipe_run(2) | mat("brass_worn")
+br_bend_90 = pipe_bend(90) | mat("brass_worn")
+br_collar = pipe_collar() | mat("brass_worn")
+br_clamp = pipe_clamp() | mat("brass_worn")
+br_boss = pipe_boss() | mat("brass_worn")
+cu_plate = pipe_plate() | mat("copper_aged")

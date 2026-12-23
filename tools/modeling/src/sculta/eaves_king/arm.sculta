@@ -1,0 +1,16 @@
+# ===== 触腕（八条共用，摆放时各自缩放长短粗细）=====
+# 肉芯：背上扁圆，腹面平一点，两侧鼓出来托住吸盘
+def cs(r) = [(r*0.90*cos(2*pi*i/10) * (1 + 0.10*max(0, sin(2*pi*i/10))), r*(0.86*sin(2*pi*i/10) - 0.13*pow(max(0, sin(2*pi*i/10)), 3))) for i in range(10)]
+# 断口：支撑腕第 3、4 节之间分成两截，根这截缩进去，梢这截像袖口套在外面，外形是连着的；攻击腕不断，照样连着
+def ring(z, k) = (z, cs(armr(z/7.8)*k))
+_rc = armr(cutz/7.8)
+arm_core_near = loft([ring(7.8*pow(i/34, 0.93), 1) for i in range(10)] + [ring(cutz - _rc*0.62, 1), ring(cutz - _rc*0.32, 1), ring(cutz - _rc*0.26, 0.985), ring(cutz - _rc*0.20, 0.92), ring(cutz - _rc*0.06, 0.88)], exact=true) | subsurf(L) | mat("wet_flesh")
+arm_core_far = loft([ring(cutz - _rc*0.19, 0.97), ring(cutz - _rc*0.165, 1.0), ring(cutz + _rc*0.10, 1.0)] + [ring(7.8*pow(i/34, 0.93), 1) for i in range(12, 35)], exact=true) | subsurf(L) | mat("wet_flesh")
+# 断面，平时藏在里面。按断口处的半宽画，原点在关节：根上留的是圆鼓的肉桩，掉下来那截是平的截面
+def sc(k) = [(k*x, k*y) for (x, y) in cs(1)]
+stump_near = loft([(-0.24, sc(0.86)), (-0.16, sc(0.905)), (0.0, sc(0.91)), (0.20, sc(0.885)), (0.40, sc(0.815)), (0.56, sc(0.715)), (0.66, sc(0.60)), (0.695, sc(0.50)), (0.70, sc(0.25))], exact=true) | subsurf(L) | mat("wet_flesh")
+stump_far = loft([(-0.275, sc(0.30)), (-0.270, sc(0.80)), (-0.250, sc(0.93)), (-0.21, sc(0.955)), (-0.12, sc(0.955))], exact=true) | subsurf(L) | mat("wet_flesh")
+
+# 吸盘：按半径 1 画，+Z 朝外。厚唇、收颈、碗底中间一个深孔
+# 低模只留轮廓上要紧的几圈：range(HI) 在低模里是空的
+arm_sucker = revolve([(0, -0.3)] + [(0.7, -0.3) for i in range(HI)] + [(0.74, -0.05)] + [(0.7, 0.16) for i in range(HI)] + [(0.84, 0.3) for i in range(HI)] + [(0.99, 0.42)] + [(1.0, 0.56) for i in range(HI)] + [(0.88, 0.68)] + [(0.72, 0.66) for i in range(HI)] + [(0.62, 0.52) for i in range(HI)] + [(0.54, 0.34)] + [(0.36, 0.3) for i in range(HI)] + [(0.27, 0.24) for i in range(HI)] + [(0.2, -0.02) for i in range(HI)] + [(0, -0.02)], segs=10 + HI*54) | mat("wet_flesh")
