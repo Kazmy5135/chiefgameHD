@@ -7,6 +7,7 @@ import {
   type ModelInstanceData,
   type WorldMatrixData,
 } from '../scene/components.ts';
+import { activePrimitives } from './lod.ts';
 import type { RenderPrimitive } from './renderPrimitive.ts';
 import type { Sphere } from './view.ts';
 
@@ -51,7 +52,7 @@ export function extractInstances(world: World): InstanceList {
     const moving = isMoving(matrix, model);
     if (!moving) still.push(entity);
     const params = world.get(entity, InstanceParams)?.values ?? NO_PARAMS;
-    for (const primitive of model.primitives) {
+    for (const primitive of activePrimitives(model)) {
       const current = nodeMatrix(matrix.current, model.globals, primitive);
       const previous = nodeMatrix(matrix.previous, model.previousGlobals, primitive);
       const flags = (primitive.skinned ? FLAG_SKINNED : 0) | (moving ? FLAG_MOVING : 0);
@@ -89,7 +90,7 @@ function pack(instances: readonly Instance[]): Float32Array<ArrayBuffer> {
 /** 蒙皮的一律算会动。 */
 function isMoving(matrix: WorldMatrixData, model: ModelInstanceData): boolean {
   if (matrix.motion === 'moved' || model.motion === 'moved') return true;
-  return model.primitives.some(({ skinned }) => skinned !== undefined);
+  return model.palettes.length > 0;
 }
 
 /** 蒙皮结果已经在模型空间，不再乘节点矩阵。 */
