@@ -13,6 +13,8 @@ const hurtbox = z.strictObject({
   offset: triple.default([0, 0, 0]),
   radius: z.number().positive(),
   multiplier: z.number().min(0),
+  /** 整个都是硬壳：打上去溅火星，不出血；弱点露出来时照弱点算。 */
+  armored: z.boolean().default(false),
   /** 打它疼但不要命：伤害照算、能逼它松手，只是不扣总血。 */
   vital: z.boolean().default(true),
   /**
@@ -68,6 +70,8 @@ export interface HitOutcome {
   readonly damage: number;
   /** 打在甲上了：溅火星，不出血。 */
   readonly plated: boolean;
+  /** 打在露出来的弱点上。 */
+  readonly weak: boolean;
   readonly broken: boolean;
   readonly killed: boolean;
   /** 这一下让某条肢体松了手或断了。 */
@@ -117,20 +121,23 @@ export class Vitals {
 
   receive(hit: IncomingHit, pose: Pose, values: ArrayLike<number>): HitOutcome {
     const box = this.nearest(hit.position, pose);
-    const { part, exposed, channel, vital } = box;
-    const plated = isPlated(box, hit, pose);
-    const open = exposed && channel !== undefined && Math.abs(values[channel]) >= exposed.min;
-    const surface = plated ? box.plated!.multiplier : box.multiplier;
-    const damage = hit.damage * (open ? exposed.multiplier : surface);
+    const { part, vital } = box;
+    const weak = isOpen(box, values);
+    const covered = isPlated(box, hit, pose);
+    const surface = covered ? box.plated!.multiplier : box.multiplier;
+    const damage = hit.damage * (weak ? box.exposed!.multiplier : surface);
+    const plated = !weak && (covered || box.armored);
     const steady = this.poise > 0;
     this.poise -= hit.impact;
     const broken = steady && this.poise <= 0;
     if (broken) this.poise = this.config.poise;
     // 肢体有自己的血，砍腕不掉总血。
     if (this.limbs.has(part)) {
-      return { part, damage, plated, broken, killed: false, limb: this.limbs.hurt(part, damage) };
+      const limb = this.limbs.hurt(part, damage);
+      return { part, damage, plated, weak, broken, killed: false, limb };
     }
-    return { part, damage, plated, broken, killed: this.drain(vital ? damage : 0), limb: undefined };
+    const killed = this.drain(vital ? damage : 0);
+    return { part, damage, plated, weak, broken, killed, limb: undefined };
   }
 
   /** 各部位的球，世界坐标；瞄准和调试用。 */
@@ -149,6 +156,10 @@ export class Vitals {
     );
     return this.boxes[depths.indexOf(Math.min(...depths))];
   }
+}
+
+function isOpen({ exposed, channel }: Hurtbox, values: ArrayLike<number>): boolean {
+  return exposed !== undefined && channel !== undefined && Math.abs(values[channel]) >= exposed.min;
 }
 
 function centerOf({ index, offset }: Hurtbox, pose: Pose): Vec3 {

@@ -1,5 +1,6 @@
 {
   "initial": "idle",
+  "polite": true,
   "interrupts": [
     {
       "when": {
@@ -21,7 +22,11 @@
         "signal": "hit:cryo",
         "mode": "walk"
       },
-      "to": "stiff",
+      "to": [
+        {
+          "to": "stiff"
+        }
+      ],
       "except": ["dead", "broken"]
     },
     {
@@ -29,7 +34,31 @@
         "signal": "broken",
         "mode": "walk"
       },
-      "to": "stiff",
+      "to": [
+        {
+          "to": "stiff"
+        }
+      ],
+      "except": ["dead", "broken"]
+    },
+    {
+      "when": {
+        "signal": "hit:hook",
+        "mode": "walk"
+      },
+      "to": [
+        {
+          "to": "stiff"
+        }
+      ],
+      "except": ["dead", "broken"]
+    },
+    {
+      "when": {
+        "signal": "hit:hook",
+        "mode": "attached"
+      },
+      "to": "spat_out",
       "except": ["dead", "broken"]
     },
     {
@@ -144,7 +173,10 @@
               "max": 6.5
             },
             "time": 0.4,
-            "route": { "ahead": 0.9, "detour": 2 }
+            "route": {
+              "ahead": 0.9,
+              "detour": 2
+            }
           },
           "to": "peek"
         }
@@ -358,8 +390,18 @@
         },
         {
           "when": {
-            "lasting": { "seconds": 1.2, "when": { "not": { "route": {} } } },
-            "slot": { "kind": "pipe_mouth", "within": 14 }
+            "lasting": {
+              "seconds": 1.2,
+              "when": {
+                "not": {
+                  "route": {}
+                }
+              }
+            },
+            "slot": {
+              "kind": "pipe_mouth",
+              "within": 14
+            }
           },
           "to": "to_pipe"
         },
@@ -897,7 +939,10 @@
                 "incoming": 10
               }
             },
-            "route": { "ahead": 0.9, "detour": 2 }
+            "route": {
+              "ahead": 0.9,
+              "detour": 2
+            }
           },
           "to": "come_out"
         },
@@ -980,6 +1025,7 @@
       "posture": "pipe_run",
       "enter": "pipe_stiff",
       "tags": ["broken"],
+      "cooldown": [5, 7],
       "next": [
         {
           "when": {

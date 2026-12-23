@@ -51,6 +51,8 @@ const state = z.strictObject({
 
 export const behaviorSchema = z.strictObject({
   initial: z.string(),
+  /** 小怪出手要排队，一局里最多几只一起上见 `Pacing`；大怪不写。 */
+  polite: z.boolean().default(false),
   /** 场上不止一个人时盯谁。 */
   prey: preySchema.default(() => preySchema.parse({})),
   /** 在任何状态里都先看这些。except 列出不受影响的标记。 */

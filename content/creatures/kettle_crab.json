@@ -151,7 +151,13 @@
     "poise": 100,
     "poiseRecovery": 12,
     "hurtboxes": {
-      "shell": { "bone": "shell", "offset": [0, 0.2, 1.25], "radius": 1.2, "multiplier": 0.05 },
+      "shell": {
+        "armored": true,
+        "bone": "shell",
+        "offset": [0, 0.2, 1.25],
+        "radius": 1.2,
+        "multiplier": 0.05
+      },
       "fat": {
         "bone": "body",
         "offset": [0, 0.05, 0.9],

@@ -4,12 +4,14 @@ import type { Surroundings, Target } from '../creature/surroundings.ts';
 import { HunterDummy, hunterDummySchema } from '../target/hunterDummy.ts';
 import { Hunter, type HunterTrack, Track } from './components.ts';
 
-const targetId = (entity: Entity): string => `hunter_${entity}`;
+/** 怪物那边拿什么名字叫这个人；事件里的 target 就是它。 */
+export const targetId = (entity: Entity): string => `hunter_${entity}`;
 
 /** 把带 Hunter 的实体变成怪物眼里的目标；没人控制的靶子由这里带着走。 */
 export class HunterTargets {
   update(world: World, surroundings: Surroundings, simulation: CreatureSimulation, dt: number): Target[] {
-    return [...world.query(Hunter, Transform)].map(([entity, { radius, height, control }, { position }]) => {
+    return [...world.query(Hunter, Transform)].flatMap(([entity, hunter, { position }]): Target[] => {
+      const { radius, height, control, health, isEvading } = hunter;
       const track = world.get(entity, Track) ?? this.enter(world, entity);
       const { dummy, previous, velocity } = track;
       if (dummy) {
@@ -17,11 +19,13 @@ export class HunterTargets {
         const input = control === 'still' ? { x: 0, z: 0, run: false } : undefined;
         dummy.update(surroundings, input, held?.position, dt);
         position.set(dummy.position);
-        return dummy;
+        return [dummy];
       }
       for (let axis = 0; axis < 3; axis++) velocity[axis] = (position[axis] - previous[axis]) / dt;
       previous.set(position);
-      return { id: targetId(entity), position: [...position], velocity, radius, height };
+      if (health <= 0) return [];
+      const id = targetId(entity);
+      return [{ id, position: [...position], velocity, radius, height, healthFraction: health, isEvading }];
     });
   }
 
