@@ -25,6 +25,7 @@ import { Appendages } from './appendages.ts';
 import type { CreatureDefinition } from './definition.ts';
 import { FLAT_GROUND } from './ground.ts';
 import { type AuthoredMove, Mover } from './mover.ts';
+import { skirt } from './obstacles.ts';
 import type { SlotBoard } from './slots.ts';
 import { isSheltered, RAIN_THRESHOLD, type Surroundings, type Target } from './surroundings.ts';
 
@@ -61,6 +62,7 @@ export class Creature implements Actor {
   readonly vitals: Vitals;
   readonly meters: Meters;
   readonly radius: number;
+  readonly girth: number;
   readonly pose: Pose;
   /** 上一步的姿态，画面在两步之间插值。 */
   readonly previousPose: Pose;
@@ -109,6 +111,7 @@ export class Creature implements Actor {
     this.id = id;
     this.definition = definition;
     this.radius = config.radius;
+    this.girth = config.girth ?? 0;
     this.mover = new Mover(config.move, hangingDrop(definition));
     this.player = new MotionPlayer(rig, motions, random.fork());
     this.vitals = new Vitals(config.vitals, rig);
@@ -177,6 +180,7 @@ export class Creature implements Actor {
     if (this.player.playCount !== playCount) this.strikes.reset();
 
     this.mover.update(intent, this.authoredMove(), world.ground, dt);
+    if (this.girth > 0 && this.mover.mode === 'walk') skirt(this.mover, this.girth, world.solids ?? [], dt);
     this.animate(focus, dt);
     const footfalls = this.moveBody(world, focus, dt);
     this.updateEmitters();

@@ -170,6 +170,20 @@
         },
         {
           "when": {
+            "railEnd": true,
+            "distance": {
+              "max": 3
+            },
+            "above": {
+              "min": 3.75
+            },
+            "time": 2,
+            "rain": "dry"
+          },
+          "to": "pounce_down"
+        },
+        {
+          "when": {
             "lasting": {
               "seconds": 6,
               "when": {
