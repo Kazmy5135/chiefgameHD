@@ -41,8 +41,13 @@ interface RecordedPass extends PassAccess {
   readonly reads: Set<GraphResource>;
   readonly writes: Set<GraphResource>;
   hasSideEffect: boolean;
+  /** 让用到的管线在后台编好。 */
+  prepare(): Promise<unknown>;
   execute(encoder: GPUCommandEncoder): void;
 }
+
+/** 彩排时交给 draw 的编码器：什么命令都收，什么都不做。 */
+const IDLE_ENCODER = new Proxy({} as GPURenderPassEncoder, { get: () => () => undefined });
 
 /**
  * 一帧的渲染图。每帧新建一个，按顺序登记 pass，最后 `execute`。
@@ -66,6 +71,13 @@ export class RenderGraph {
     this.frameGroup = frameGroup;
     this.width = width;
     this.height = height;
+  }
+
+  /** 另开一张图，共享资源照抄。登记进去的 pass 只用 prepareAll 彩排，不执行。 */
+  fork(): RenderGraph {
+    const copy = new RenderGraph(this.services, this.frameGroup, this.width, this.height);
+    Object.assign(copy.shared, this.shared);
+    return copy;
   }
 
   /** 声明一张只在本帧有效的纹理。名字用于调试面板，同一帧内不能重复。 */
@@ -117,6 +129,7 @@ export class RenderGraph {
     if ('indirect' in pass.dispatch && pass.dispatch.indirect instanceof GraphBuffer) {
       record.reads.add(pass.dispatch.indirect);
     }
+    record.prepare = () => pipelines.prepareCompute(pass.shader);
     record.execute = (commands) => {
       const bound = pipelines.compute(pass.shader);
       const encoder = commands.beginComputePass({ label: pass.name, timestampWrites: timer.next(pass.name) });
@@ -144,8 +157,9 @@ export class RenderGraph {
 
   raster(pass: RasterPass): void {
     const { shaders, pipelines, timer } = this.services;
-    const values = this.collect(pass.name, shaders.program(pass.shader), pass.bindings);
-    const record = this.record(pass.name, shaders.program(pass.shader), values);
+    const program = shaders.program(pass.shader);
+    const values = this.collect(pass.name, program, pass.bindings);
+    const record = this.record(pass.name, program, values);
     const attachments: (ColorTarget | DepthTarget)[] = pass.depth
       ? [...pass.color, pass.depth]
       : [...pass.color];
@@ -154,6 +168,25 @@ export class RenderGraph {
       if (attachment.clear === undefined) record.reads.add(texture);
       if (!('readOnly' in attachment && attachment.readOnly)) record.writes.add(texture);
     }
+    const targets = {
+      color: pass.color.map(({ target }) => formatOf(target)),
+      depth: pass.depth && formatOf(pass.depth.target),
+    };
+    const key = [pass.name, program.key, ...targets.color, targets.depth].join('|');
+    record.prepare = () =>
+      pipelines.rehearse(key, () => {
+        const building: Promise<void>[] = [];
+        pass.draw({
+          encoder: IDLE_ENCODER,
+          isRehearsal: true,
+          targets,
+          setPipeline: (desc) => {
+            building.push(pipelines.prepareRaster(desc, targets));
+            return pipelines.program(desc.shader, false);
+          },
+        });
+        return Promise.all(building);
+      });
     record.execute = (commands) => {
       const encoder = commands.beginRenderPass({
         label: pass.name,
@@ -161,17 +194,15 @@ export class RenderGraph {
         depthStencilAttachment: pass.depth && depthAttachment(pass.depth),
         timestampWrites: timer.next(pass.name),
       });
-      const formats = {
-        color: pass.color.map(({ target }) => formatOf(target)),
-        depth: pass.depth && formatOf(pass.depth.target),
-      };
       encoder.setBindGroup(BindGroup.frame, pass.frameGroup ?? this.frameGroup);
       const groups = new Map<BoundPipeline<GPURenderPipeline>, GPUBindGroup | undefined>();
       let current: BoundPipeline<GPURenderPipeline> | undefined;
       pass.draw({
         encoder,
+        isRehearsal: false,
+        targets,
         setPipeline: (desc) => {
-          const bound = pipelines.raster(desc, formats);
+          const bound = pipelines.raster(desc, targets);
           if (bound === current) return bound;
           current = bound;
           if (!groups.has(bound)) groups.set(bound, this.createPassGroup(bound, values));
@@ -193,6 +224,7 @@ export class RenderGraph {
       reads: new Set([source]),
       writes: new Set([copy]),
       hasSideEffect: false,
+      prepare: () => Promise.resolve(),
       execute: (encoder) =>
         encoder.copyTextureToTexture({ texture: source.gpu! }, { texture: copy.gpu! }, [
           copy.width,
@@ -201,6 +233,16 @@ export class RenderGraph {
         ]),
     });
     return copy;
+  }
+
+  /** 彩排：不碰显卡地走一遍，把 execute 要用的管线都在后台编好。以前排过的 pass 跳过，所以每帧都能调。 */
+  async prepare(): Promise<void> {
+    await Promise.all(schedule(this.passes).passes.map((pass) => pass.prepare()));
+  }
+
+  /** 同 prepare，没人用的 pass 也算上。 */
+  async prepareAll(): Promise<void> {
+    await Promise.all(this.passes.map((pass) => pass.prepare()));
   }
 
   /** 剔除、分配、录制全部 pass。 */
@@ -241,6 +283,7 @@ export class RenderGraph {
       reads: new Set(),
       writes: new Set(),
       hasSideEffect: false,
+      prepare: () => Promise.resolve(),
       execute: () => undefined,
     };
     for (const binding of program.reflection.bindings) {

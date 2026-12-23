@@ -1,0 +1,408 @@
+{
+  "weather": "weather/scald_cycle",
+  "look": "looks/amber_and_ash",
+  "cameras": "cameras/creature_haunts",
+  "entities": [
+    {
+      "name": "stand",
+      "components": {
+        "Transform": {
+          "position": [0, 0, 0]
+        },
+        "CreatureExhibit": {
+          "creature": "roof_lamp",
+          "slot": "lamp_hook",
+          "show": "lamp_crawl",
+          "from": "stalk"
+        }
+      }
+    },
+    {
+      "name": "hunter",
+      "components": {
+        "Transform": {
+          "position": [0.5, 0, 3.2]
+        },
+        "Hunter": {
+          "control": "still"
+        }
+      }
+    },
+    {
+      "name": "ground",
+      "components": {
+        "Transform": {
+          "position": [0, -0.5, 0]
+        },
+        "Walkable": {
+          "size": [60, 1, 60]
+        }
+      }
+    },
+    {
+      "name": "beam",
+      "components": {
+        "Transform": {
+          "position": [0, 3.72, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [9.4, 0.24, 0.3]
+          },
+          "materials": {
+            "default": "materials/wood_post"
+          }
+        }
+      }
+    },
+    {
+      "name": "post_l",
+      "components": {
+        "Transform": {
+          "position": [4.55, 1.8, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [0.3, 3.6, 0.3]
+          },
+          "materials": {
+            "default": "materials/wood_post"
+          }
+        }
+      }
+    },
+    {
+      "name": "post_r",
+      "components": {
+        "Transform": {
+          "position": [-4.55, 1.8, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [0.3, 3.6, 0.3]
+          },
+          "materials": {
+            "default": "materials/wood_post"
+          }
+        }
+      }
+    },
+    {
+      "name": "hook",
+      "components": {
+        "Transform": {
+          "position": [0, 3.6, 0]
+        },
+        "Slot": {
+          "kind": "lamp_hook",
+          "facing": "down"
+        },
+        "SlotRail": {
+          "travel": 3
+        }
+      }
+    },
+    {
+      "name": "wall",
+      "components": {
+        "Transform": {
+          "position": [0, 1.9, -4.65]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [10, 3.8, 0.3]
+          },
+          "materials": {
+            "default": "materials/corrugated_iron"
+          }
+        }
+      }
+    },
+    {
+      "name": "flange_mid",
+      "components": {
+        "Transform": {
+          "position": [0, 1.0, -4.38],
+          "rotation": [90, 0, 0]
+        },
+        "Model": {
+          "generator": "cylinder",
+          "params": {
+            "radiusTop": 0.36,
+            "radiusBottom": 0.36,
+            "height": 0.24,
+            "open": true
+          },
+          "materials": {
+            "default": "materials/copper_aged"
+          }
+        }
+      }
+    },
+    {
+      "name": "collar_mid",
+      "components": {
+        "Transform": {
+          "position": [0, 1.0, -4.48],
+          "rotation": [90, 0, 0]
+        },
+        "Model": {
+          "generator": "cylinder",
+          "params": {
+            "radiusTop": 0.46,
+            "radiusBottom": 0.46,
+            "height": 0.06,
+            "open": false
+          },
+          "materials": {
+            "default": "materials/iron_cast"
+          }
+        }
+      }
+    },
+    {
+      "name": "bore_mid",
+      "components": {
+        "Transform": {
+          "position": [0, 1.0, -4.445],
+          "rotation": [90, 0, 0]
+        },
+        "Model": {
+          "generator": "cylinder",
+          "params": {
+            "radiusTop": 0.35,
+            "radiusBottom": 0.35,
+            "height": 0.02,
+            "open": false
+          },
+          "materials": {
+            "default": "materials/tar"
+          }
+        }
+      }
+    },
+    {
+      "name": "pipe_mid",
+      "components": {
+        "Transform": {
+          "position": [0, 1.0, -4.5],
+          "rotation": [90, 0, 0]
+        },
+        "Slot": {
+          "kind": "pipe_mouth"
+        }
+      }
+    },
+    {
+      "name": "flange_side",
+      "components": {
+        "Transform": {
+          "position": [2.4, 1.0, -4.38],
+          "rotation": [90, 0, 0]
+        },
+        "Model": {
+          "generator": "cylinder",
+          "params": {
+            "radiusTop": 0.36,
+            "radiusBottom": 0.36,
+            "height": 0.24,
+            "open": true
+          },
+          "materials": {
+            "default": "materials/copper_aged"
+          }
+        }
+      }
+    },
+    {
+      "name": "collar_side",
+      "components": {
+        "Transform": {
+          "position": [2.4, 1.0, -4.48],
+          "rotation": [90, 0, 0]
+        },
+        "Model": {
+          "generator": "cylinder",
+          "params": {
+            "radiusTop": 0.46,
+            "radiusBottom": 0.46,
+            "height": 0.06,
+            "open": false
+          },
+          "materials": {
+            "default": "materials/iron_cast"
+          }
+        }
+      }
+    },
+    {
+      "name": "bore_side",
+      "components": {
+        "Transform": {
+          "position": [2.4, 1.0, -4.445],
+          "rotation": [90, 0, 0]
+        },
+        "Model": {
+          "generator": "cylinder",
+          "params": {
+            "radiusTop": 0.35,
+            "radiusBottom": 0.35,
+            "height": 0.02,
+            "open": false
+          },
+          "materials": {
+            "default": "materials/tar"
+          }
+        }
+      }
+    },
+    {
+      "name": "pipe_side",
+      "components": {
+        "Transform": {
+          "position": [2.4, 1.0, -4.5],
+          "rotation": [90, 0, 0]
+        },
+        "Slot": {
+          "kind": "pipe_mouth"
+        }
+      }
+    },
+    {
+      "name": "rivet_0",
+      "components": {
+        "Transform": {
+          "position": [-3.1, 1.4, -4.545]
+        },
+        "Model": {
+          "generator": "sphere",
+          "params": {
+            "radius": 0.11,
+            "segments": 24
+          },
+          "materials": {
+            "default": "materials/iron_cast"
+          }
+        }
+      }
+    },
+    {
+      "name": "rivet_1",
+      "components": {
+        "Transform": {
+          "position": [-2.5, 1.4, -4.545]
+        },
+        "Model": {
+          "generator": "sphere",
+          "params": {
+            "radius": 0.11,
+            "segments": 24
+          },
+          "materials": {
+            "default": "materials/iron_cast"
+          }
+        }
+      }
+    },
+    {
+      "name": "rivet_2",
+      "components": {
+        "Transform": {
+          "position": [-1.3, 1.4, -4.545]
+        },
+        "Model": {
+          "generator": "sphere",
+          "params": {
+            "radius": 0.11,
+            "segments": 24
+          },
+          "materials": {
+            "default": "materials/iron_cast"
+          }
+        }
+      }
+    },
+    {
+      "name": "rivet_3",
+      "components": {
+        "Transform": {
+          "position": [-0.7, 1.4, -4.545]
+        },
+        "Model": {
+          "generator": "sphere",
+          "params": {
+            "radius": 0.11,
+            "segments": 24
+          },
+          "materials": {
+            "default": "materials/iron_cast"
+          }
+        }
+      }
+    },
+    {
+      "name": "rivet_seat",
+      "components": {
+        "Transform": {
+          "position": [-1.9, 1.4, -4.5],
+          "rotation": [90, 0, 0]
+        },
+        "Slot": {
+          "kind": "wall_rivet"
+        }
+      }
+    },
+    {
+      "name": "key",
+      "components": {
+        "Transform": {
+          "position": [9, 8, 12]
+        },
+        "Light": {
+          "kind": "point",
+          "color": "#ffc27a",
+          "intensity": 7000,
+          "range": 50,
+          "radius": 0.3,
+          "castShadow": true
+        }
+      }
+    },
+    {
+      "name": "fill",
+      "components": {
+        "Transform": {
+          "position": [-10, 6, 7]
+        },
+        "Light": {
+          "kind": "point",
+          "color": "#a9c4c8",
+          "intensity": 2600,
+          "range": 40,
+          "radius": 0.3,
+          "castShadow": true
+        }
+      }
+    },
+    {
+      "name": "rim",
+      "components": {
+        "Transform": {
+          "position": [7, 6.5, -3]
+        },
+        "Light": {
+          "kind": "point",
+          "color": "#ff9a4d",
+          "intensity": 900,
+          "range": 24,
+          "radius": 0.3,
+          "castShadow": true
+        }
+      }
+    }
+  ]
+}

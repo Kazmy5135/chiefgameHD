@@ -10,6 +10,8 @@ interface Playback {
   time: number;
   /** 上一步结束时的时间，用来判断这一步跨过了哪些时刻。 */
   previous: number;
+  /** 动作开始那一刻身体离站姿差多少，按通道；动作的开头从那里出发。 */
+  gap?: Float64Array;
 }
 
 /** 两头互换以后，用多久过渡到新的分工，秒。 */
@@ -74,14 +76,19 @@ export class MotionPlayer {
   /** 身体两头互换：每一头接着做它正在做的，动作里的名字从下一步起指另一头。 */
   permute(from: readonly number[]): void {
     this.target.set(from.map((source) => this.target[source]));
+    const gap = this.action?.gap;
+    gap?.set(from.map((source) => gap[source]));
     this.inertializer.permute(from, SWAP_BLEND);
   }
 
   /** 返回这一步经过的信号名。 */
   update(dt: number): string[] {
     const signals = [...this.advance(this.posture, dt), ...this.advance(this.action, dt)];
+    const before = this.action && !this.action.gap ? this.target.slice() : undefined;
     this.target.set(this.rig.rest);
     this.write(this.posture);
+    // 换站姿和起动作常常在同一步：要是从新站姿出发，会先往反方向冲一下。
+    if (this.action && before) this.action.gap = before.map((value, i) => value - this.target[i]);
     this.write(this.action);
     // 弹回站姿是动作曲线的一部分，播完时已经和站姿重合，不用再混合。
     if (this.action && this.action.time >= this.action.motion.config.duration + this.action.motion.tail)
@@ -151,7 +158,8 @@ export class MotionPlayer {
       const time = playback.time - this.rig.delays[channel];
       const { loop, duration } = playback.motion.config;
       const wrapped = loop && time < 0 ? time + duration : time;
-      this.target[channel] = track.sample(wrapped, this.target[channel]);
+      const base = this.target[channel];
+      this.target[channel] = track.sample(wrapped, base, base + (playback.gap?.[channel] ?? 0));
     }
   }
 }

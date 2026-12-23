@@ -48,6 +48,7 @@
       "target": [17.391, 2.55, -34.835],
       "fovY": 50,
       "weatherTime": 30,
+      "exposureOffset": 4,
       "concept": "03.jpg",
       "samples": [
         { "label": "铜壁，暗", "uv": [0.074, 0.131], "color": "#412417" },
@@ -80,7 +81,7 @@
       "position": [36, 71, 75],
       "target": [3, 0, -9],
       "fovY": 39.5,
-      "weatherTime": 40,
+      "weatherTime": 48,
       "concept": "05.jpg",
       "samples": []
     }

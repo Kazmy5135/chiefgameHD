@@ -1,0 +1,31 @@
+{
+  "bones": {
+    "root": {"at": [0, 0, 0]},
+    "body": {"parent": "root", "at": [0, 0.95, -0.42]},
+    "chest": {"parent": "body", "at": [0, 1.25, -0.28]},
+    "back_plate": {"parent": "chest", "at": [0, 1.95, -0.6]},
+    "maw": {"parent": "chest", "at": [0, 1.42, 0.72]},
+    "grate_up": {"parent": "chest", "at": [0, 1.56, 0.8]},
+    "grate_low": {"parent": "chest", "at": [0, 1.27, 0.73]},
+    "door": {"parent": "chest", "at": [-0.505, 1.33, 0.748]},
+    "latch": {"parent": "door", "at": [0.4, 1.317, 0.797]},
+    "eye_l": {"parent": "chest", "at": [0.29, 1.931, 0.844]},
+    "lid_l": {"parent": "chest", "at": [0.29, 2.026, 0.916]},
+    "stack_l": {"parent": "chest", "at": [0.5, 2.25, -0.2], "to": [0.5, 3.0, -0.2]},
+    "cap_l": {"parent": "stack_l", "at": [0.5, 3.015, -0.355]},
+    "shoulder_l": {"parent": "chest", "at": [1.06, 2.08, 0.21]},
+    "arm_l_upper": {"parent": "shoulder_l", "at": [1.06, 2.12, 0.22], "to": [1.31, 1.32, -0.02]},
+    "piston_l": {"parent": "arm_l_upper", "at": [1.53, 1.88, -0.21], "to": [1.55, 0.80, -0.20]},
+    "arm_l_fore": {"parent": "arm_l_upper", "at": [1.31, 1.32, -0.02], "to": [1.23, 0.38, 0.50]},
+    "arm_l_hand": {"parent": "arm_l_fore", "at": [1.23, 0.38, 0.50], "to": [1.25, 0, 0.5]},
+    "arm_l_foot": {"parent": "arm_l_hand", "at": [1.25, 0, 0.5]},
+    "knuckles": {"parent": "arm_l_hand", "at": [1.23, 0.42, 0.5]},
+    "fingers": {"parent": "knuckles", "at": [1.24, 0.2, 0.75]},
+    "arm_r_foot": {"parent": "arm_r_hand", "at": [-1.25, 0, 0.5]},
+    "blade_r": {"parent": "arm_r_hand", "at": [-1.23, 0.42, 0.5]},
+    "leg_l_thigh": {"parent": "body", "at": [0.42, 0.92, -0.45], "to": [0.45, 0.55, -0.2]},
+    "leg_l_shin": {"parent": "leg_l_thigh", "at": [0.45, 0.55, -0.2], "to": [0.48, 0.14, -0.5]},
+    "leg_l_boot": {"parent": "leg_l_shin", "at": [0.48, 0.14, -0.5], "to": [0.48, 0, -0.5]},
+    "leg_l_foot": {"parent": "leg_l_boot", "at": [0.48, 0, -0.5]}
+  }
+}

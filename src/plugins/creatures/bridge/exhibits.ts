@@ -1,6 +1,6 @@
 import { type CameraPose, type ContentLibrary, type Entity, Transform, type World } from '#engine';
 import { z } from 'zod';
-import { rotate, vec3, yawDirection } from '../math/vector.ts';
+import { rotate, type Vec3, vec3, yawDirection } from '../math/vector.ts';
 import { Body, CreatureExhibit, Exhibited, type ExhibitConfig } from './components.ts';
 
 const item = CreatureExhibit.schema;
@@ -9,6 +9,10 @@ const item = CreatureExhibit.schema;
 const showcaseList = z.strictObject({
   /** 看它的机位：盯着多高，离多远，米。 */
   view: z.strictObject({ height: z.number(), distance: z.number().positive() }),
+  /** 在哪个场景里看：要抓着拱、挂着梁的怪有自己的。 */
+  scene: z.string().default('creature_stage'),
+  /** 每条都一样的写在这里，条目里写了的以条目为准。 */
+  shared: z.record(z.string(), z.unknown()).default({}),
   items: z.array(z.record(z.string(), z.unknown()).and(z.object({ label: z.string() }))).min(1),
 });
 
@@ -21,6 +25,8 @@ export interface ExhibitedCreature {
   /** 目录名，如 `old_boiler`。 */
   readonly id: string;
   readonly name: string;
+  /** 看它的场景，在 `content/scenes/` 里。 */
+  readonly scene: string;
   readonly view: { readonly height: number; readonly distance: number };
   readonly items: readonly ExhibitItem[];
 }
@@ -30,13 +36,13 @@ export function listExhibits(content: ContentLibrary): ExhibitedCreature[] {
   return content.list('creatures/').flatMap((path) => {
     const [, id, file] = path.split('/');
     if (file !== 'showcase') return [];
-    const { view, items } = content.load(path, showcaseList);
+    const { view, scene, shared, items } = content.load(path, showcaseList);
     const { name } = content.load(`creatures/${id}`, z.looseObject({ name: z.string() }));
     const exhibits = items.map(({ label, ...rest }) => ({
       label,
-      exhibit: item.parse({ creature: id, ...rest }),
+      exhibit: item.parse({ creature: id, ...shared, ...rest }),
     }));
-    return [{ id, name, view, items: exhibits }];
+    return [{ id, name, scene, view, items: exhibits }];
   });
 }
 
@@ -49,18 +55,26 @@ export function showExhibit(world: World, exhibit: ExhibitConfig, stand = firstS
 /** 绕着台上那只看，它走到哪跟到哪，每帧调一次。yaw 0 是正对它出场时的脸，pitch 是俯角，都是度。 */
 export function viewExhibit(
   world: World,
-  { view: { height, distance } }: ExhibitedCreature,
+  { view }: ExhibitedCreature,
   { yaw = 35, pitch = 10, stand = firstStand(world) }: { yaw?: number; pitch?: number; stand?: Entity } = {},
 ): Pick<CameraPose, 'position' | 'target'> {
   const { position, rotation } = world.require(stand, Transform);
-  const exhibit = world.get(stand, Exhibited)?.entity;
-  const center = (exhibit !== undefined && world.get(exhibit, Body)?.rendered.originPosition) || position;
+  const own = world.get(stand, CreatureExhibit)?.view;
   const tilt = (pitch * Math.PI) / 180;
   const flat = vec3.scale(yawDirection((yaw * Math.PI) / 180), Math.cos(tilt));
   const outward = rotate(vec3.add(flat, [0, Math.sin(tilt), 0]), [...rotation]);
-  const target = vec3.add([...center], [0, height, 0]);
-  const [x, y, z] = vec3.addScaled(target, outward, distance);
+  const target = own?.at
+    ? vec3.add([...position], rotate(own.at, [...rotation]))
+    : vec3.add(standingAt(world, stand), [0, own?.height ?? view.height, 0]);
+  const [x, y, z] = vec3.addScaled(target, outward, view.distance / (own?.zoom ?? 1));
   return { position: [x, y, z], target: [target[0], target[1], target[2]] };
+}
+
+/** 台上那只此刻在哪；还没进场时是展台。 */
+function standingAt(world: World, stand: Entity): Vec3 {
+  const exhibit = world.get(stand, Exhibited)?.entity;
+  const body = exhibit === undefined ? undefined : world.get(exhibit, Body);
+  return [...(body?.rendered.originPosition ?? world.require(stand, Transform).position)];
 }
 
 function firstStand(world: World): Entity {

@@ -221,6 +221,22 @@
     "funnel.out": { "bone": "funnel_01", "move": [0, -0.866, 0.5], "range": [-0.35, 0.3], "spring": "small" },
     "sac.swell": { "bone": "sac", "scale": true, "range": [-0.25, 0.25], "spring": "small" }
   },
+  "shapes": {
+    "mouth.shut": {
+      "rest": 1,
+      "spring": "small",
+      "bones": {
+        "jaw_1": { "axis": [-1, 0, 0], "degrees": -50, "move": [-0.0, -0.2011, -0.1344] },
+        "jaw_2": { "axis": [-0.7071, 0.7054, 0.0493], "degrees": -50, "move": [-0.1485, -0.1397, -0.1301] },
+        "jaw_3": { "axis": [0, 0.9976, 0.0698], "degrees": -50, "move": [-0.21, 0.0084, -0.1197] },
+        "jaw_4": { "axis": [0.7071, 0.7054, 0.0493], "degrees": -50, "move": [-0.1485, 0.1565, -0.1094] },
+        "jaw_5": { "axis": [1, 0, 0], "degrees": -50, "move": [-0.0, 0.2179, -0.1051] },
+        "jaw_6": { "axis": [0.7071, -0.7054, -0.0493], "degrees": -50, "move": [0.1485, 0.1565, -0.1094] },
+        "jaw_7": { "axis": [0, -0.9976, -0.0698], "degrees": -50, "move": [0.21, 0.0084, -0.1197] },
+        "jaw_8": { "axis": [-0.7071, -0.7054, -0.0493], "degrees": -50, "move": [0.1485, -0.1397, -0.1301] }
+      }
+    }
+  },
   "params": {
     "eyes.focus": { "range": [0, 1], "rest": 1 },
     "crown.focus": { "range": [0, 1], "rest": 0.25 }
@@ -325,7 +341,7 @@
       "spring": "arm",
       "coil": 4,
       "wave": { "period": [6, 8], "count": 0.3 },
-      "grip": { "kind": "arch", "at": [6.6, 1.0, 0.4], "stride": 2.0 }
+      "grip": { "kind": "rim", "at": [7.4, 0.7, 2.0], "stride": 2.0 }
     },
     "arm_l4": {
       "bones": "arm_l4",

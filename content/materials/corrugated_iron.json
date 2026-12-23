@@ -2,38 +2,42 @@
   "model": "layered_metal",
   "doubleSided": true,
   "params": {
-    "baseColor": "#7A7064",
-    "roughness": 0.68,
-    "metallic": 0.6,
-    "toneRange": 1,
+    "baseColor": "#82888C",
+    "roughness": 0.5,
+    "metallic": 0.55,
+    "toneRange": 0.55,
     "roughnessRange": 0.4,
     "reliefTile": 1.1,
     "reliefStrength": 0.22,
     "cavityDepth": 0.3,
-    "grungeTile": 1.5,
+    "grungeTile": 3.6,
     "flowTile": 1.6,
     "paintColor": "#62625A",
     "paintRoughness": 0.66,
-    "paintAmount": 0.22,
-    "oxideCrust": "#38211A",
-    "oxideBloom": "#7A5238",
-    "oxideAmount": 0.46,
-    "oxideRunsAmount": 0.3,
+    "paintAmount": 0,
+    "oxideCrust": "#6A3524",
+    "oxideBloom": "#874A32",
+    "oxideAmount": 0.34,
+    "oxideRunsAmount": 0.12,
     "runsTint": "#C4BCB8",
     "runsAmount": 0.25,
     "wearColor": "#9A8E84",
     "wearRoughness": 0.45,
     "wearAmount": 0.35,
-    "grimeAmount": 0.55,
-    "dustAmount": 0.2,
-    "oxideCling": 0
+    "grimeAmount": 0.3,
+    "dustAmount": 0.05,
+    "oxideCling": 0,
+    "oxideEdge": 0.035,
+    "detailRoughness": 0.1,
+    "detailStrength": 0.08
   },
   "textures": {
     "reliefMap": "materials/sheet_metal.png",
     "grungeMap": "materials/grunge.png",
-    "flowMap": "materials/flow.png"
+    "flowMap": "materials/flow.png",
+    "detailMap": "materials/orange_peel.png"
   },
   "average": {
-    "albedo": "#5E4C40"
+    "albedo": "#6E5548"
   }
 }

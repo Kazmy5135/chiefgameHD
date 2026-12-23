@@ -633,5 +633,6 @@
       "look": "none",
       "tags": ["dead"]
     }
-  }
+  },
+  "entrance": { "state": "close_in", "speed": 1.8, "heading": "side" }
 }

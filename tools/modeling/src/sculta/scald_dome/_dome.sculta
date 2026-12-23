@@ -1,0 +1,16 @@
+# 赤铜大穹顶。尺寸照灰模 L.dome，细部照效果图 01.jpg 量。原点：穹顶轴线与水面的交点，中线朝 -Y（glTF 的 +Z）。
+# 压条是 12 条（灰模和效果图都是每 30 度一条），所以一瓣 30 度。
+R0 = 9.50
+H0 = 5.60
+Z0 = 4.60
+HA = pi/12
+FS = 0.60
+RW = 3.60
+# 椭球面上一点：f 仰角（弧度），a 离中线的角，o 沿真法线抬高
+def dp(f, a, o=0) = ((R0*cos(f) + o*H0*cos(f)/sqrt(H0*H0*cos(f)*cos(f) + R0*R0*sin(f)*sin(f))) * sin(a), -(R0*cos(f) + o*H0*cos(f)/sqrt(H0*H0*cos(f)*cos(f) + R0*R0*sin(f)*sin(f))) * cos(a), Z0 + H0*sin(f) + o*R0*sin(f)/sqrt(H0*H0*cos(f)*cos(f) + R0*R0*sin(f)*sin(f)))
+def wp(r, a, z) = (r*sin(a), -r*cos(a), z)
+def dg(x) = x*180/pi
+# 倒了角的钢板；ex 是高模多给的圆角段数
+def slab(x, y, z, b=0.010) = box(x, y, z) | bevel(all, b, segs=1 + HI*2)
+# 圆头铆钉：效果图里是饱满的半球扣，比公用的扁铆钉高
+def knob(r) = revolve([(0, r*0.74), (r*0.36, r*0.69), (r*0.68, r*0.50), (r*0.92, r*0.20), (r*1.0, -r*0.25)], segs=12 + HI*28)

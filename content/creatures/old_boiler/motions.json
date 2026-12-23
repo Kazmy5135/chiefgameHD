@@ -1831,7 +1831,13 @@
       },
       {
         "at": 1.32,
-        "pose": { "body.y": -0.86, "body.pitch": 8, "door_*.open": 60, "eye_*.press": -0.12 }
+        "pose": {
+          "body.y": -0.86,
+          "body.pitch": 8,
+          "door_l.open": 106,
+          "door_r.open": 92,
+          "eye_*.press": -0.12
+        }
       },
       { "at": 1.55, "ease": "in", "pose": { "body.y": -1.02, "body.pitch": 10 } },
       {
@@ -1847,7 +1853,8 @@
           "life": 1.4,
           "seams": 1,
           "eye_*.press": -0.1,
-          "door_*.open": 46,
+          "door_l.open": 98,
+          "door_r.open": 84,
           "voice": 1,
           "ring_1.pitch": 0,
           "ring_5.pitch": 0,
@@ -1886,7 +1893,8 @@
           "seams": 1,
           "eyes.focus": 1,
           "eye_*.press": -0.1,
-          "door_*.open": 46,
+          "door_l.open": 98,
+          "door_r.open": 84,
           "arm_r.slide": 2.6,
           "arm_r.pitch": 50,
           "arm_r.elbow": 20,

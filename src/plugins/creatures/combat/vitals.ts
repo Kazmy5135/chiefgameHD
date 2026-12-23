@@ -2,7 +2,7 @@ import { triple } from '#engine';
 import { z } from 'zod';
 import { limbSchema, Limbs, type LimbState } from './limbs.ts';
 import type { Rig } from '../rig/rig.ts';
-import { rotate, type Vec3, vec3 } from '../math/vector.ts';
+import { rotate, unrotate, type Vec3, vec3 } from '../math/vector.ts';
 import { withRightSide } from '../rig/mirror.ts';
 import type { Pose } from '../rig/pose.ts';
 
@@ -15,6 +15,17 @@ const hurtbox = z.strictObject({
   multiplier: z.number().min(0),
   /** 打它疼但不要命：伤害照算、能逼它松手，只是不扣总血。 */
   vital: z.boolean().default(true),
+  /**
+   * 一面披着甲：从 side 那一侧打进来（静止姿态的模型轴）改用这里的倍率。
+   * bones 是披甲的那几节，不写就整条都是；腕尖没有甲。
+   */
+  plated: z
+    .strictObject({
+      side: triple,
+      multiplier: z.number().min(0),
+      bones: z.array(z.string()).min(1).optional(),
+    })
+    .optional(),
   /** 弱点：某个通道的绝对值不小于 min 时露出来，改用这里的倍率。 */
   exposed: z.strictObject({ channel: z.string(), min: z.number(), multiplier: z.number() }).optional(),
 });
@@ -35,6 +46,8 @@ type Hurtbox = z.output<typeof hurtbox> & {
   readonly part: string;
   readonly index: number;
   readonly channel: number | undefined;
+  /** 甲朝哪，骨头自己的坐标；这一节没甲就没有。 */
+  readonly plate: Readonly<Vec3> | undefined;
 };
 
 /** 打到怪物身上的一下。 */
@@ -53,6 +66,8 @@ export interface IncomingHit {
 export interface HitOutcome {
   readonly part: string;
   readonly damage: number;
+  /** 打在甲上了：溅火星，不出血。 */
+  readonly plated: boolean;
   readonly broken: boolean;
   readonly killed: boolean;
   /** 这一下让某条肢体松了手或断了。 */
@@ -77,6 +92,7 @@ export class Vitals {
         part,
         index: rig.skeleton.indexOf(bone),
         channel: box.exposed && rig.channels.indexOf(box.exposed.channel),
+        plate: plateOf(box, bone, rig),
       })),
     );
     if (this.boxes.length === 0) throw new Error('至少要有一个能挨打的部位');
@@ -100,25 +116,28 @@ export class Vitals {
   }
 
   receive(hit: IncomingHit, pose: Pose, values: ArrayLike<number>): HitOutcome {
-    const { part, multiplier, exposed, channel, vital } = this.nearest(hit.position, pose);
+    const box = this.nearest(hit.position, pose);
+    const { part, exposed, channel, vital } = box;
+    const plated = isPlated(box, hit, pose);
     const open = exposed && channel !== undefined && Math.abs(values[channel]) >= exposed.min;
-    const damage = hit.damage * (open ? exposed.multiplier : multiplier);
+    const surface = plated ? box.plated!.multiplier : box.multiplier;
+    const damage = hit.damage * (open ? exposed.multiplier : surface);
     const steady = this.poise > 0;
     this.poise -= hit.impact;
     const broken = steady && this.poise <= 0;
     if (broken) this.poise = this.config.poise;
     // 肢体有自己的血，砍腕不掉总血。
     if (this.limbs.has(part)) {
-      return { part, damage, broken, killed: false, limb: this.limbs.hurt(part, damage) };
+      return { part, damage, plated, broken, killed: false, limb: this.limbs.hurt(part, damage) };
     }
-    return { part, damage, broken, killed: this.drain(vital ? damage : 0), limb: undefined };
+    return { part, damage, plated, broken, killed: this.drain(vital ? damage : 0), limb: undefined };
   }
 
   /** 各部位的球，世界坐标；瞄准和调试用。 */
   spheres(pose: Pose): { part: string; position: Vec3; radius: number }[] {
     return this.boxes.map((box) => ({
       part: box.part,
-      position: vec3.add(pose.worldPosition[box.index], rotate(box.offset, pose.worldRotation[box.index])),
+      position: centerOf(box, pose),
       radius: box.radius,
     }));
   }
@@ -130,4 +149,25 @@ export class Vitals {
     );
     return this.boxes[depths.indexOf(Math.min(...depths))];
   }
+}
+
+function centerOf({ index, offset }: Hurtbox, pose: Pose): Vec3 {
+  return vec3.add(pose.worldPosition[index], rotate(offset, pose.worldRotation[index]));
+}
+
+function plateOf({ plated }: z.output<typeof hurtbox>, bone: string, { skeleton }: Rig): Vec3 | undefined {
+  if (!plated) return undefined;
+  const covered = plated.bones?.some((pattern) => skeleton.match(pattern).includes(bone)) ?? true;
+  return covered ? unrotate(plated.side, skeleton.bindRotation[skeleton.indexOf(bone)]) : undefined;
+}
+
+/** 离球心近到这个比例以内，看不出打在哪一面，改看是从哪边打来的。 */
+const DEAD_CENTER = 0.15;
+
+function isPlated(box: Hurtbox, hit: IncomingHit, pose: Pose): boolean {
+  if (!box.plate) return false;
+  const facing = rotate(box.plate, pose.worldRotation[box.index]);
+  const offset = vec3.sub(hit.position as Vec3, centerOf(box, pose));
+  const centered = vec3.length(offset) < box.radius * DEAD_CENTER;
+  return vec3.dot(centered ? vec3.negate(hit.direction as Vec3) : offset, facing) > 0;
 }

@@ -1,4 +1,4 @@
-import { intoShelter, outOfShelter, type ShelterBox } from '../creature/surroundings.ts';
+import { intoBox, outOfBox, type ShelterBox } from '../creature/surroundings.ts';
 import { clamp, wrapAngle } from '../math/scalar.ts';
 import { horizontalDistance, type Vec3, vec3, yawDirection } from '../math/vector.ts';
 
@@ -17,7 +17,7 @@ export function nearestOpening(
 ): Vec3 | undefined {
   const covered = (point: Vec3): boolean =>
     shelters.some((box) => {
-      const local = intoShelter(box, point);
+      const local = intoBox(box, point);
       return ([0, 2] as const).every(
         (axis) => local[axis] > box.min[axis] - clearance && local[axis] < box.max[axis] + clearance,
       );
@@ -46,13 +46,13 @@ export function nearestShelter(
 ): Vec3 | undefined {
   const inside = shelters.map((box) => {
     const { min, max } = box;
-    const local = intoShelter(box, position);
+    const local = intoBox(box, position);
     const fit = (axis: 0 | 2): number => {
       const half = Math.max(0, (max[axis] - min[axis]) / 2 - radius);
       const center = (min[axis] + max[axis]) / 2;
       return clamp(local[axis], center - half, center + half) + scatter() * half * 0.3;
     };
-    return outOfShelter(box, [fit(0), min[1], fit(2)]);
+    return outOfBox(box, [fit(0), min[1], fit(2)]);
   });
   const distances = inside.map((point) => horizontalDistance(point, position));
   return inside[distances.indexOf(Math.min(...distances))];

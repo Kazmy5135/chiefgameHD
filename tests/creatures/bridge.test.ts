@@ -154,21 +154,63 @@ describe('接进引擎', () => {
   });
 });
 
+describe('场景标出来的位置', () => {
+  const enter = (name: string, slot: string, mark: EntityInput['components']): Entity => {
+    bench.spawn({ components: { Hunter: { control: 'still' }, Transform: { position: [0.5, 0, 2] } } });
+    bench.spawn({ components: mark });
+    const size = [60, 1, 60];
+    bench.spawn({ components: { Transform: { position: [0, -0.5, 0] }, Walkable: { size } } });
+    const definition = `creatures/${name}`;
+    const Model = { generator: 'creature_blockout', params: { config: `${definition}/blockout` } };
+    const entity = bench.spawn({ components: { Creature: { definition, slot }, Model } });
+    bench.refresh();
+    bench.run(0.5, 20);
+    return entity;
+  };
+
+  it('挂檐灯吊在梁底下，头朝天，能沿着梁挪', () => {
+    const lamp = enter('roof_lamp', 'lamp_hook', {
+      Transform: { position: [0, 3.6, 0], rotation: [0, 90, 0] },
+      Slot: { kind: 'lamp_hook', facing: 'down' },
+      SlotRail: { travel: 2 },
+    });
+    const { mover, pose } = bench.world.require(lamp, Body).creature;
+    expect(pose.worldPosition[pose.skeleton.indexOf('neck_tip')][1]).toBeCloseTo(3.6, 1);
+    expect(pose.worldPosition[pose.skeleton.indexOf('body')][1]).toBeLessThan(3.4);
+    expect(Math.abs(mover.rail![2])).toBeCloseTo(1);
+  });
+
+  it('管口往墙里能钻一整条过路管', () => {
+    const pipe = enter('pipe_worm', 'pipe_exit', {
+      Transform: { position: [0, 1, -2], rotation: [90, 0, 0] },
+      Slot: { kind: 'pipe_mouth' },
+    });
+    const { mover } = bench.world.require(pipe, Body).creature;
+    // 里头那一处离口 3.4 米，朝着口外。
+    expect(mover.position[2]).toBeCloseTo(-5.4);
+    expect(mover.rail![2]).toBeCloseTo(1);
+  });
+});
+
 describe('展台', () => {
   const exhibits = listExhibits(content);
-  const loadStage = (): void => {
-    for (const entity of content.load('scenes/creature_stage', sceneConfig).entities) bench.spawn(entity);
+  /** 只放和怪物有关的，水和石桥是别的插件的。 */
+  const loadStage = (scene = 'creature_stage'): void => {
+    const wanted = ['CreatureExhibit', 'Vault', 'Hunter', 'Walkable', 'Slot'];
+    for (const entity of content.load(`scenes/${scene}`, sceneConfig).entities) {
+      if (wanted.some((name) => name in entity.components)) bench.spawn(entity);
+    }
     bench.refresh();
   };
 
-  it('列出做完的六只', () => {
+  it('列出做完的九只', () => {
     expect(exhibits.map(({ name }) => name).sort()).toEqual(
-      ['伞背沸蟹', '假铆钉', '借檐的', '接雨的', '添煤的', '老汽包'].sort(),
+      ['伞背沸蟹', '假铆钉', '借檐的', '接雨的', '添煤的', '老汽包', '湿檐旧王', '挂檐灯', '过路管'].sort(),
     );
   });
 
-  it.each(exhibits)('$name 的每个动作都能演', ({ id, items }) => {
-    loadStage();
+  it.each(exhibits)('$name 的每个动作都能演', ({ id, scene, items }) => {
+    loadStage(scene);
     for (const { exhibit } of items) {
       showExhibit(bench.world, exhibit);
       bench.run(1.2, 20);
@@ -180,6 +222,23 @@ describe('展台', () => {
     }
   });
 
+  it('旧王吊在桥拱底下，四条后腕都抓着拱，不插进石头', () => {
+    loadStage('creature_arch');
+    bench.run(3, 20);
+    const [entity] = listCreatures(bench.world);
+    const { creature } = bench.world.require(entity, Body);
+    expect(creature.mover.position[1]).toBeCloseTo(3);
+    for (const id of ['arm_l3', 'arm_r3', 'arm_l4', 'arm_r4']) {
+      const { points } = creature.appendages.tentacles.get(id)!.strand;
+      // 拱从 5 米高开始弯，抓住了梢就在上头
+      expect(Math.max(...points.map(([, y]) => y))).toBeGreaterThan(5);
+      // 拱面是半宽 8、高 7 的半个椭圆；前面一对绕出拱口搭在拱圈上，出了拱就不算
+      const within = points.filter(([, y, z]) => y > 5 && z < 2.1);
+      const outward = within.map(([x, y]) => Math.hypot(x / 8, (y - 5) / 7));
+      expect(Math.max(...outward)).toBeLessThan(1);
+    }
+  });
+
   it('边演边走，走远了回到展台', () => {
     loadStage();
     const { items } = exhibits.find(({ id }) => id === 'kettle_crab')!;
@@ -188,6 +247,37 @@ describe('展台', () => {
     const [entity] = listCreatures(bench.world);
     const { position } = bench.world.require(entity, Transform);
     expect(Math.hypot(position[0], position[2])).toBeLessThan(10.5);
+  });
+
+  it('过路管从管口冒头、喷汽、缩回去连着演，机位守着管口', () => {
+    loadStage('creature_haunts');
+    const pipe = exhibits.find(({ id }) => id === 'pipe_worm')!;
+    const { exhibit } = pipe.items.find(({ label }) => label === '管口喷汽')!;
+    showExhibit(bench.world, exhibit);
+    const played: string[] = [];
+    const heads: number[] = [];
+    for (let i = 0; i < 90; i++) {
+      bench.run(0.1, 20 + i * 0.1);
+      const { creature } = bench.world.require(listCreatures(bench.world)[0], Body);
+      const { playing } = creature.player;
+      if (playing !== undefined && playing !== played.at(-1)) played.push(playing);
+      heads.push(creature.mover.position[2]);
+    }
+    expect(played.slice(0, 3)).toEqual(['pipe_peek', 'pipe_blast', 'pipe_withdraw']);
+    // 从墙里头出来到口上，再回去
+    expect(Math.max(...heads) - heads[0]).toBeGreaterThan(2.5);
+    expect(viewExhibit(bench.world, pipe).target[2]).toBeCloseTo(exhibit.view!.at![2]);
+  });
+
+  it('钻进管子的，歇下来就回到口上重来', () => {
+    loadStage('creature_haunts');
+    const { items } = exhibits.find(({ id }) => id === 'pipe_worm')!;
+    showExhibit(bench.world, items.find(({ label }) => label === '钻进管口')!.exhibit);
+    bench.run(0.2, 20);
+    const [first] = listCreatures(bench.world);
+    bench.run(4);
+    expect(listCreatures(bench.world)).toHaveLength(1);
+    expect(listCreatures(bench.world)[0]).not.toBe(first);
   });
 
   it('机位正对展台', () => {

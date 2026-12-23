@@ -1,0 +1,13 @@
+{
+  "components": {
+    "Creature": {
+      "definition": "creatures/roof_lamp"
+    },
+    "Model": {
+      "generator": "creature_blockout",
+      "params": {
+        "config": "creatures/roof_lamp/blockout"
+      }
+    }
+  }
+}

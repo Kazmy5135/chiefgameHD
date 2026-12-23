@@ -1,63 +1,69 @@
 /**
  * 真显卡检查：编译全部着色器变体，渲染测试场景和正式场景的每个机位，确认画面有内容、截图能重现、没有校验错误。
- * 运行：pnpm check:gpu
+ * 用到的文件一个都没变、本机已经通过的那几项直接认，不占显卡。
+ *   pnpm check:gpu
+ *   pnpm check:gpu --fresh   不认以前的结果，全部重跑
  */
-import sharp from 'sharp';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
 import type { Page } from 'playwright-core';
-import { captureShot, requireHardwareAdapter, requireNoErrors, withScenePage } from './lib/page.ts';
+import { applyModelSet } from '../src/app/modelSet.ts';
+import { ContentLibrary } from '../src/engine/content/contentLibrary.ts';
+import { SCENE_CHECKS, type SceneCheck } from './check/sceneChecks.ts';
+import { InputHasher, stampFiles } from './lib/checkInputs.ts';
+import { readContentFiles } from './lib/content.ts';
+import { openScene, serveSource, withBrowserPage } from './lib/page.ts';
+import { ROOT } from './lib/paths.ts';
+import { PassedChecks } from './lib/passedChecks.ts';
 
-const SIZE = { width: 960, height: 540 };
-const MEASURE_SIZE = { width: 1920, height: 1080 };
-const MEASURE_FRAMES = 60;
-/** 0–255。低于它说明画面全黑或糊成一片。 */
-const MIN_CONTRAST = 8;
+const { values } = parseArgs({ options: { fresh: { type: 'boolean', default: false } } });
+const passed = new PassedChecks();
 
-await withScenePage({ scene: 'test_bench', quality: 'high', seed: 1 }, async (page) => {
-  console.log(`显卡：${await requireHardwareAdapter(page)}`);
-  const variants = await page.evaluate(() => window.automation!.compileShaders());
-  await requireNoErrors(page);
-  console.log(`着色器：${variants} 个变体全部通过`);
-  await checkShots(page, 'test_bench');
-  await reportTimings(page);
-});
-await withScenePage({ scene: 'scald_eaves', quality: 'high', seed: 1 }, async (page) => {
-  await checkShots(page, 'scald_eaves');
-  await reportTimings(page);
-});
+const now = hasher();
+const remaining = values.fresh ? SCENE_CHECKS : SCENE_CHECKS.filter((check) => !isPassed(check));
+if (remaining.length > 0) await withBrowserPage(serveSource, runRemaining, { job: 'check' });
 
-async function checkShots(page: Page, scene: string): Promise<void> {
-  const shots = await page.evaluate(() => window.automation!.shots);
-  for (const shot of shots) await requireContent(shot, await captureShot(page, { shot, ...SIZE }));
-  await requireRepeatable(page, shots[0]);
-  await requireTextureBudget(page);
-  await requireNoErrors(page);
-  console.log(`画面：${scene} 的 ${shots.length} 个机位正常，截图可重现`);
+async function runRemaining(page: Page, url: string): Promise<void> {
+  for (const scene of new Set(remaining.map((check) => check.scene))) {
+    const checks = remaining.filter((check) => check.scene === scene);
+    await runScene(page, url, scene, checks);
+  }
 }
 
-async function reportTimings(page: Page): Promise<void> {
-  const [shot] = await page.evaluate(() => window.automation!.shots);
-  await captureShot(page, { shot, ...MEASURE_SIZE });
-  const timings = await page.evaluate((frames) => window.automation!.measure(frames), MEASURE_FRAMES);
-  const total = Object.values(timings).reduce((sum, ms) => sum + ms, 0);
-  console.log(`耗时：${shot}，1080p high 档合计 ${total.toFixed(1)} 毫秒（仅供参考，受别的程序影响）`);
+function isPassed({ id, name }: SceneCheck): boolean {
+  const pass = passed.find(id, now);
+  if (!pass) return false;
+  const time = new Date(pass.time).toLocaleTimeString('zh-CN');
+  const source = `用到的文件都没变，认 ${path.basename(pass.where)} 在 ${time} 的结果`;
+  console.log([`${name}：${source}`, ...pass.report].join('\n  '));
+  return true;
 }
 
-async function requireContent(shot: string, image: Buffer): Promise<void> {
-  const { channels } = await sharp(image).removeAlpha().stats();
-  const contrast = Math.max(...channels.map(({ stdev }) => stdev));
-  if (contrast < MIN_CONTRAST)
-    throw new Error(`机位 ${shot} 几乎没有画面，明暗差只有 ${contrast.toFixed(1)}`);
+/** 打开场景跑几项检查，通过的记下来：当时用到了什么、结果如何。 */
+async function runScene(page: Page, url: string, scene: string, checks: SceneCheck[]): Promise<void> {
+  const stamp = stampFiles();
+  const assets = new Set<string>();
+  const collect = (request: { url(): string }): void => {
+    const [, asset] = new URL(request.url()).pathname.split('/assets/');
+    if (asset) assets.add(decodeURIComponent(asset));
+  };
+  page.on('request', collect);
+  await openScene(page, url, { scene, quality: 'high', seed: 1 });
+  for (const { id, name, inputs = [], run } of checks) {
+    const report = await run(page);
+    console.log([`${name}：通过`, ...report].join('\n  '));
+    if (stampFiles() !== stamp) {
+      console.log('  检查期间有文件改过，这次的结果以后不认');
+      continue;
+    }
+    const used = await page.evaluate(() => window.automation!.usedFiles());
+    const hashes = hasher().hashAll(used, assets, inputs);
+    passed.add(id, { inputs: hashes, report, where: ROOT, time: Date.now() });
+  }
+  page.off('request', collect);
 }
 
-async function requireTextureBudget(page: Page): Promise<void> {
-  const { total, budget, records } = await page.evaluate(() => window.automation!.textures());
-  const summary = `贴图：${records.length} 张，${total.toFixed(0)} / ${budget} MB`;
-  if (total > budget) throw new Error(`${summary}，超出预算；pnpm measure 会列出最大的几张`);
-  console.log(summary);
-}
-
-async function requireRepeatable(page: Page, shot: string): Promise<void> {
-  const first = await captureShot(page, { shot, ...SIZE });
-  const second = await captureShot(page, { shot, ...SIZE });
-  if (!first.equals(second)) throw new Error(`机位 ${shot} 连截两张不一样，有东西没用固定种子或固定时刻`);
+/** 每次按现在磁盘上的内容重新算。 */
+function hasher(): InputHasher {
+  return new InputHasher(new ContentLibrary(applyModelSet(readContentFiles())));
 }

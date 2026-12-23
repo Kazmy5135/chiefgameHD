@@ -51,10 +51,10 @@
     "latch.lift": { "bone": "latch", "rotate": [0, 0, 1], "range": [0, 60], "spring": "small" },
     "eye_l.yaw": { "bone": "eye_l", "rotate": [0, 1, 0], "range": [-40, 40], "spring": "eye" },
     "eye_l.pitch": { "bone": "eye_l", "rotate": [1, 0, 0], "range": [-35, 35], "spring": "eye" },
-    "lid_l.open": { "bone": "lid_l", "rotate": [0, 0, 1], "range": [0, 180], "spring": "lid" },
+    "lid_l.open": { "bone": "lid_l", "rotate": [0, -0.259, 0.966], "range": [0, 180], "spring": "lid" },
     "stack_l.pitch": { "bone": "stack_l", "rotate": [1, 0, 0], "range": [-10, 10], "spring": "small" },
     "stack_l.roll": { "bone": "stack_l", "rotate": [0, 0, 1], "range": [-10, 10], "spring": "small" },
-    "cap_l.open": { "bone": "cap_l", "rotate": [-1, 0, 0], "range": [0, 60], "spring": "cap" },
+    "cap_l.open": { "bone": "cap_l", "rotate": [-1, 0, 0], "range": [0, 55], "spring": "cap" },
     "shoulder_l.shrug": {
       "bone": "shoulder_l",
       "move": [0, 1, 0],
@@ -69,7 +69,7 @@
       "spring": "chest",
       "delay": 0.05
     },
-    "piston_l.slide": { "bone": "piston_l", "move": [0, -0.95, -0.31], "range": [0, 0.35], "spring": "arm" },
+    "piston_l.slide": { "bone": "piston_l", "move": [0.02, -1, 0.01], "range": [0, 0.35], "spring": "arm" },
     "fingers.open": { "bone": "fingers", "rotate": [-1, 0, 0], "range": [0, 80], "spring": "small" },
     "blade_r.pitch": {
       "bone": "blade_r",

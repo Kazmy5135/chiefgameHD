@@ -1,0 +1,12 @@
+# 立式锅炉。局部坐标：炉子正中的水面，-Y 是炉口（glTF 的 +Z），+Z 上。尺寸照灰模 P.boiler：半径 2.8，烟囱顶 14.45
+RB = 2.8
+def bp(r, a, z) = (r*sin(a), -r*cos(a), z)
+def dg(a) = a*180/pi
+def slab(x, y, z, b=0.012) = box(x, y, z) | bevel(all, b, segs=1 + HI*2)
+def knob(r) = revolve([(0, r*0.86), (r*0.40, r*0.79), (r*0.74, r*0.55), (r*0.95, r*0.20), (r*1.0, -r*0.25)], segs=10 + HI*30)
+# 60 度一块的板：竖边、上下边的起伏归零，拼起来没有痕迹
+HA = pi/6
+NA = 6 + HI*14
+NZ = 3 + HI*17
+# 锤打的缓波加一处凹坑。u、v 是板上的位置，s 换一个数就是另一张
+def dent(u, v, s) = pow(1 - pow(2*u - 1, 4), 2)*pow(1 - pow(2*v - 1, 4), 2)*(0.012*sin(9*u + 2.1*sin(5*v + s) + s)*sin(8*v + 2*s) + 0.005*sin(23*u + 2*s)*sin(27*v + s) - 0.030/(1 + pow((u - 0.35 - 0.3*rand(1, s))/0.10, 4)*3 + pow((v - 0.3 - 0.4*rand(2, s))/0.07, 4)*3))

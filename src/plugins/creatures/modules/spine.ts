@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import type { Ground } from '../creature/ground.ts';
-import { follow, lerp, moveTowards, saturate } from '../math/scalar.ts';
+import { DEGREES, follow, lerp, moveTowards, saturate } from '../math/scalar.ts';
 import { orientation, quat, UP, type Vec3, vec3, yawDirection, yawOf, yawRotation } from '../math/vector.ts';
 import type { Pose } from '../rig/pose.ts';
 import type { Rig } from '../rig/rig.ts';
+import { easeCorners, placeAt } from './curve.ts';
 import type { RootMotion } from './gait.ts';
 import { placeBone } from './strand.ts';
 import { boneNames } from './tentacleSchema.ts';
@@ -18,6 +19,8 @@ export const spineSchema = z.strictObject({
   /** 走路时身体轴心离地多高，米。 */
   height: z.number().positive(),
   wave: z.strictObject({ length: z.number().positive(), amplitude: z.number().min(0) }),
+  /** 相邻两节最多拐多少度；头急转弯时后面的切着角过，不照着直角折。 */
+  maxBend: z.number().positive().default(35),
   /** 走多快时摆满，米/秒。 */
   fullSpeed: z.number().positive(),
   /** 通道：绷直几成、从中间断开多远、沿着路往前探多少米。 */
@@ -41,11 +44,25 @@ export interface Carrier extends RootMotion {
 /** 头抬到走路的高度有多快，米/秒；左右摆起来有多快，1/秒。 */
 const SETTLE_RATE = 1.2;
 const SWING_RATE = 5;
+/** 盘进圈里时，进口处的错位在后面多长一截里摊掉，米。 */
+const JOIN = 0.5;
+/** 掉头时路叠在一起，该落在哪会突然变；每一节最多比头快几成、再多挪几米/秒，超过的分几步走完。 */
+const CATCH_UP = 1.4;
+const CATCH_UP_BASE = 2;
+/** 差得比这还远就是被挪到别处了，不追，米。 */
+const MOVED = 2;
 /** 离走路的高度多远以内算踩得着，米。 */
 const LEG_REACH = 0.12;
 
+/** 盘在别人身上：sample 给出那一圈上离头多远处在哪，wound 是盘进去多长了。 */
+export interface Wound {
+  readonly wound: number;
+  sample(distance: number): Vec3;
+}
+
 export interface SpineMotion extends RootMotion {
   readonly mode: 'walk' | 'leap' | 'attached';
+  readonly winding?: Wound | undefined;
 }
 
 export class Spine {
@@ -62,12 +79,14 @@ export class Spine {
   private readonly half: number;
   private readonly middleLength: number;
   private travelled = 0;
+  /** 上一步各节点在哪，从带路的一头往后。 */
+  private laid: Vec3[] = [];
+  /** 盘上去那一刻身后的路。 */
+  private approach: Trail | undefined;
   /** 走路的样子摆出几成：离地高度、左右摆。跳起来、钻洞、掉头时慢慢收放，头不会跳一下。 */
   private height = 0;
   private swing = 0;
   private fresh = true;
-  /** 尾巴尖此刻在路上离头多远。 */
-  private end = 0;
 
   constructor(config: SpineConfig, rig: Rig) {
     const { skeleton, channels } = rig;
@@ -111,13 +130,14 @@ export class Spine {
     this.swing = 0;
     this.trail.reset(this.lead(root), back, this.length + 1);
     this.fresh = true;
-    this.end = this.length;
+    this.laid = [];
   }
 
   /** 两头互换：原来的尾巴尖成了带路的。返回新的头在哪、朝哪。 */
   reverse(): { position: Vec3; yaw: number } {
     this.flipped = !this.flipped;
-    this.trail.reverse(this.end);
+    this.laid.reverse();
+    this.trail.relayAlong(this.laid);
     this.swing = 0;
     const head = this.trail.sample(0);
     const direction = vec3.sub(head, this.trail.sample(0.3));
@@ -134,8 +154,8 @@ export class Spine {
   ): Readonly<Record<'front' | 'back', Vec3[]>> {
     this.travelled += vec3.length(root.velocity as Vec3) * dt;
     this.settle(root, dt);
-    this.trail.push(this.lead(root));
-    const joints = this.sampleJoints(values);
+    this.follow(root);
+    const joints = this.sampleJoints(values, vec3.length(root.velocity as Vec3), dt);
     const front = joints[this.half - 1];
     const back = joints[this.half];
     // 从中间断开时，中间那节跟着后半截。
@@ -173,6 +193,25 @@ export class Spine {
     return name.startsWith(back) ? front + name.slice(back.length) : name;
   }
 
+  /** 平时头往前走，路跟着长；盘在别人身上时圈会跟着宿主动，路每一步都重新铺。 */
+  private follow(root: SpineMotion): void {
+    const { winding } = root;
+    if (root.mode !== 'attached' || !winding) {
+      this.approach = undefined;
+      this.trail.push(this.lead(root));
+      return;
+    }
+    // 还没盘进来的一截顺着来时的路，只在进口处接上。
+    this.approach ??= this.trail.copy();
+    const { approach } = this;
+    const entry = vec3.sub(winding.sample(winding.wound), approach.sample(0));
+    this.trail.relay((distance) => {
+      const outside = distance - winding.wound;
+      if (outside <= 0) return winding.sample(distance);
+      return vec3.addScaled(approach.sample(outside), entry, Math.exp(-outside / JOIN));
+    });
+  }
+
   /** 带路的一头此刻该在的位置：走着时左右摆，波就留在走过的路上，自己从头传到尾。 */
   private lead(root: SpineMotion): Vec3 {
     const phase = (2 * Math.PI * this.travelled) / this.config.wave.length;
@@ -191,15 +230,16 @@ export class Spine {
   }
 
   /** 各节点的位置，按骨架从 front 梢到 back 梢排。 */
-  private sampleJoints(values: ArrayLike<number>): Vec3[] {
+  private sampleJoints(values: ArrayLike<number>, speed: number, dt: number): Vec3[] {
     const gap = Math.max(0, values[this.channels.gap]);
     // 从带路的一头往后摆；断开的那一节长出一段。
     const links = this.stations.slice(1).map((station, i) => station - this.stations[i]);
     if (this.flipped) links.reverse();
     const broken = this.flipped ? links.length - this.half : this.half - 1;
     links[broken] += gap;
-    const { points, end } = this.trail.follow(-values[this.channels.slide] - gap / 2, links);
-    this.end = end;
+    const points = this.trail.follow(-values[this.channels.slide] - gap / 2, links);
+    easeCorners(points, links, this.config.maxBend * DEGREES);
+    this.catchUp(points, links, (speed * CATCH_UP + CATCH_UP_BASE) * dt);
     if (this.flipped) points.reverse();
     const count = points.length;
     const stiff = saturate(values[this.channels.stiff]);
@@ -213,6 +253,18 @@ export class Spine {
     }
     for (const point of points) point[1] += values[this.channels.lift];
     return points;
+  }
+
+  /** 每个节点一步最多挪 most，长度从头往后重新量。 */
+  private catchUp(points: readonly Vec3[], links: readonly number[], most: number): void {
+    const { laid } = this;
+    points.forEach((point, i) => {
+      if (i === 0 || !laid[i]) return;
+      const away = vec3.distance(laid[i], point);
+      if (away > most && away < MOVED) vec3.lerp(laid[i], point, most / away, point);
+      placeAt(points[i - 1], point, links[i - 1]);
+    });
+    this.laid = points.map((point) => [...point]);
   }
 
   private directions(points: readonly Vec3[]): Vec3[] {

@@ -1,6 +1,9 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { captureShot, requireHardwareAdapter, requireNoErrors, withScenePage } from './page.ts';
+import type { Page } from 'playwright-core';
+import type { GpuJob } from './gpuLock.ts';
+import { captureShot, requireHardwareAdapter, requireNoErrors, withScenePageInTurns } from './page.ts';
+import { sceneShots } from './sceneShots.ts';
 
 export interface CaptureOptions {
   readonly scene: string;
@@ -15,6 +18,7 @@ export interface CaptureOptions {
   /** 宽x高，像素。 */
   readonly size: string;
   readonly out: string;
+  readonly job?: GpuJob;
 }
 
 /** 某个机位的截图存在哪；截图和对比两边都靠它找文件。 */
@@ -32,22 +36,22 @@ export function shotFile(
 }
 
 /** 截一个场景的若干机位，存成 PNG，返回文件路径。显卡报错就抛出。 */
-export function captureScene(options: CaptureOptions): Promise<string[]> {
-  const { scene, quality, seed, models, weatherTime, out } = options;
+export async function captureScene(options: CaptureOptions): Promise<string[]> {
+  const { scene, quality, seed, models, weatherTime, out, job = 'shot' } = options;
   const [width, height] = options.size.split('x').map(Number);
-  return withScenePage({ scene, quality, seed, models }, async (page) => {
-    console.log(`显卡：${await requireHardwareAdapter(page)}`);
-    const shots = options.shots ?? (await page.evaluate(() => window.automation!.shots));
-    await mkdir(out, { recursive: true });
-    const files: string[] = [];
-    for (const shot of shots) {
-      const image = await captureShot(page, { shot, weatherTime, width, height });
-      const file = shotFile(out, { scene, shot, quality, weatherTime });
-      await writeFile(file, image);
-      console.log(file);
-      files.push(file);
-    }
+  const shots = options.shots ?? Object.keys(sceneShots(scene));
+  await mkdir(out, { recursive: true });
+  const files: string[] = [];
+  const capture = async (page: Page, shot: string): Promise<void> => {
+    if (files.length === 0) console.log(`显卡：${await requireHardwareAdapter(page)}`);
+    const image = await captureShot(page, { shot, weatherTime, width, height });
+    const file = shotFile(out, { scene, shot, quality, weatherTime });
+    await writeFile(file, image);
     await requireNoErrors(page);
-    return files;
-  });
+    console.log(file);
+    files.push(file);
+  };
+  // capture 档一张要累积上百帧，几张连着占太久，中间让检查插进来
+  await withScenePageInTurns({ scene, quality, seed, models }, shots, capture, job);
+  return files;
 }

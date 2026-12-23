@@ -1,0 +1,15 @@
+# 总汽阀：∩ 形粗铜管、左腿两道黄铜法兰、正中黄铜阀体加手轮。照灰模 P.valve 和效果图 01；原点在左腿中心的水面，另一条腿在 +X 2.2 米
+RP = 0.30
+RE = 0.62
+YT = 2.10
+XR = 2.20
+# 左右各一根整管：腿、弯头、横管连着，两根在阀体里面碰头，外面看不见接缝
+def half(x, s, n=9) = tube([(x, 0, z) for z in [-0.90, 0.10, 0.90]] + [(x + s*RE*(1 - cos(pi/2*i/n)), 0, 1.48 + RE*sin(pi/2*i/n)) for i in range(n + 1)] + [(1.1 - s*0.02, 0, YT)], r=RP, segs=20 + HI*36) | mat("copper_aged")
+half_left = half(0, 1)
+half_right = half(XR, -1)
+# 弯头上缠的铁丝，斜着绕两圈
+def wrap(x, s, tilt, o) = torus(RP + 0.012, 0.019, segs=24 + HI*40, rings=6 + HI*8) | rot(0, tilt, 0) | move(x + s*(RE - (RE)*cos(pi/4)) + o*0.7, 0, 1.48 + RE*sin(pi/4) - s*o*0.7)
+wire = [wrap(0, 1, 45, -0.016), wrap(0, 1, 49, 0.016), wrap(XR, -1, -45, -0.016), wrap(XR, -1, -49, 0.016)] | mat("iron_cast")
+# 法兰：两片盘，中间一道缝，八颗六角螺栓上下都露头
+flange_plate = [revolve([(0.27, -0.056), (0.424, -0.056), (0.436, -0.046), (0.436, -0.014), (0.426, -0.005), (0.27, -0.005), (0.27, -0.056)], segs=32 + HI*48) | move(0, 0, z + q) for (z, q) in [(0.55, 0), (0.55, 0.061), (1.25, 0), (1.25, 0.061)]] | mat("copper_aged")
+flange_bolt = inst(hexbolt(0.030) | mat("brass_worn"), at=[(0.374*cos(pi/4*(i + 0.5)), 0.374*sin(pi/4*(i + 0.5)), (0.55 + 0.70*(i // 16)) + 0.056*(1 - 2*((i // 8) % 2))) for i in range(32)], rot=[(180*((i // 8) % 2), 0, 0) for i in range(32)], name="flange_bolt")

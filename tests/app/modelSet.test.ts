@@ -32,6 +32,11 @@ describe('applyModelSet', () => {
     expect(applyModelSet(files)).toEqual(files);
   });
 
+  it('本机的 _current.json 优先', () => {
+    const local = new Map(files).set('model_sets/_current', { use: 'fine' });
+    expect(applyModelSet(local).get('scenes/town')).toEqual(applyModelSet(files, 'fine').get('scenes/town'));
+  });
+
   it('一件换成几件，挂在原来的实体下，别的组件和子实体还在', () => {
     const replaced = applyModelSet(files, 'fine');
     expect(replaced.get('prefabs/dome')).toEqual({
@@ -77,7 +82,7 @@ const anything = z.unknown();
 const original = new Map(content.list('').map((file) => [file, content.load(file, anything)]));
 
 /** 本机试用的套装也在这里查。 */
-describe.each(content.list('model_sets/').filter((file) => file !== 'model_sets/current'))('%s', (file) => {
+describe.each(content.list('model_sets/').filter((file) => !file.endsWith('current')))('%s', (file) => {
   const { replace, add } = content.load(file, modelSet);
 
   it('要换的模型都有人用，换上的文件都在', () => {

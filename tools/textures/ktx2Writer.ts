@@ -1,7 +1,9 @@
+import { deflateSync } from 'node:zlib';
 import {
   KTX2_HEADER_BYTES,
   KTX2_IDENTIFIER,
   KTX2_LEVEL_BYTES,
+  KTX2_SUPERCOMPRESSION,
   VK_FORMATS,
   type CompressedFormat,
   type CompressedImage,
@@ -32,23 +34,35 @@ function describeFormat(format: CompressedFormat): number[] {
   return [...header, ...samples.flatMap((sample) => [sample, 0, 0, 0xffffffff])];
 }
 
+/** 每级 mip 各套一层 zlib。 */
 export function writeKtx2({ format, width, height, layers, levels }: CompressedImage): Uint8Array {
   const dataFormat = describeFormat(format);
   const indexEnd = KTX2_HEADER_BYTES + levels.length * KTX2_LEVEL_BYTES;
   const dataStart = Math.ceil((indexEnd + dataFormat.length * 4) / 16) * 16;
-  const total = levels.reduce((sum, level) => sum + level.byteLength, dataStart);
+  const packed = levels.map((level) => deflateSync(level, { level: 9 }));
+  const total = packed.reduce((sum, level) => sum + level.byteLength, dataStart);
   const file = new Uint8Array(total);
   const view = new DataView(file.buffer);
   file.set(KTX2_IDENTIFIER);
-  const header = [VK_FORMATS[format], 1, width, height, 0, layers, 1, levels.length, 0];
+  const header = [
+    VK_FORMATS[format],
+    1,
+    width,
+    height,
+    0,
+    layers,
+    1,
+    levels.length,
+    KTX2_SUPERCOMPRESSION.zlib,
+  ];
   [...header, indexEnd, dataFormat.length * 4].forEach((value, i) => view.setUint32(12 + i * 4, value, true));
   dataFormat.forEach((value, i) => view.setUint32(indexEnd + i * 4, value, true));
 
   // 规范要求小的 mip 排在前面，边下边看时先有模糊的
   let offset = dataStart;
   for (let level = levels.length - 1; level >= 0; level--) {
-    const data = levels[level];
-    [offset, data.byteLength, data.byteLength].forEach((value, i) =>
+    const data = packed[level];
+    [offset, data.byteLength, levels[level].byteLength].forEach((value, i) =>
       view.setBigUint64(KTX2_HEADER_BYTES + level * KTX2_LEVEL_BYTES + i * 8, BigInt(value), true),
     );
     file.set(data, offset);

@@ -17,6 +17,8 @@ export class Limb {
   readonly footBone: number;
   /** 静止时脚的位置，模型空间。 */
   readonly restFoot: Vec3;
+  /** 从根部伸直了有多长，米。 */
+  readonly length: number;
   private readonly hingeBones: readonly number[];
   private readonly parentBone: number;
   private readonly axis: Vec3;
@@ -74,6 +76,7 @@ export class Limb {
         max: max * DEGREES,
       };
     });
+    this.length = hinges.reduce((sum, { length }) => sum + length, 0);
     this.bindAngles = hinges.map(({ bindAngle }) => bindAngle);
     this.chain = new HingeChain(hinges, type.tipAngle * DEGREES);
   }

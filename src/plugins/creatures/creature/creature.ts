@@ -1,5 +1,6 @@
 import type { Random } from '#engine';
-import type { StateConfig } from '../behavior/behaviorSchema.ts';
+import type { BehaviorConfig, StateConfig } from '../behavior/behaviorSchema.ts';
+import { Ambush, type AmbushOptions } from '../behavior/ambush.ts';
 import { Brain, type Driver } from '../behavior/brain.ts';
 import { Showcase, type ShowcaseOptions } from '../behavior/showcase.ts';
 import type { Actor, Peer } from '../behavior/situation.ts';
@@ -9,6 +10,7 @@ import { SpringBank } from '../dynamics/springBank.ts';
 import { saturate } from '../math/scalar.ts';
 import { unrotate, vec3, type Vec3 } from '../math/vector.ts';
 import { BodySway, SWAY_CHANNELS } from '../modules/bodySway.ts';
+import { Bumpers } from '../modules/bumpers.ts';
 import { Drag } from '../modules/drag.ts';
 import { Gaze } from '../modules/gaze.ts';
 import type { Footfall } from '../modules/gait.ts';
@@ -42,6 +44,14 @@ const SEVER = 'sever:';
 /** 动作发这个信号时两头互换。 */
 const REVERSE = 'reverse';
 
+/** 谁来控制它：都不写就是平常的行为。 */
+export interface DriverOptions {
+  readonly showcase?: ShowcaseOptions;
+  readonly ambush?: AmbushOptions;
+  /** 还没被惊动时摆的站姿，换掉出场状态自己的那个。 */
+  readonly posture?: string;
+}
+
 /** 一只怪：行为 → 动作 → 叠加 → 弹簧 → 骨骼 → 腿和链条，每个固定步走一遍。 */
 export class Creature implements Actor {
   readonly id: number;
@@ -70,6 +80,7 @@ export class Creature implements Actor {
   private readonly drag: Drag;
   private readonly gaze: Gaze;
   private readonly sway: BodySway | undefined;
+  private readonly bumpers: Bumpers | undefined;
   private readonly swayChannels: readonly number[];
   private readonly strikes = new Strikes();
   private readonly channel: Readonly<
@@ -87,8 +98,14 @@ export class Creature implements Actor {
   private settled = false;
   private ground = FLAT_GROUND;
 
-  constructor(id: number, definition: CreatureDefinition, random: Random, showcase?: ShowcaseOptions) {
-    const { config, rig, motions, behavior } = definition;
+  constructor(
+    id: number,
+    definition: CreatureDefinition,
+    random: Random,
+    { showcase, ambush, posture }: DriverOptions = {},
+  ) {
+    const { config, rig, motions } = definition;
+    const behavior = posture ? posedAs(definition.behavior, posture) : definition.behavior;
     this.id = id;
     this.definition = definition;
     this.radius = config.radius;
@@ -105,6 +122,7 @@ export class Creature implements Actor {
     this.gaze = new Gaze(rig, random.fork());
     this.appendages = new Appendages(definition, random);
     this.legs = config.gait && new Legs(rig, config.gait, random.fork(), this.appendages.spine?.carriers);
+    this.bumpers = config.bumpers && new Bumpers(config.bumpers, rig.skeleton);
     this.sway = config.sway && new BodySway(config.sway);
     this.swayChannels = this.sway ? SWAY_CHANNELS.map((name) => rig.channels.indexOf(name)) : [];
     this.channel = {
@@ -119,9 +137,11 @@ export class Creature implements Actor {
     this.steady = Object.entries(config.emitters).flatMap(([name, { channel }]) =>
       channel === undefined ? [] : [[name, rig.channels.indexOf(channel)] as const],
     );
-    this.driver = showcase
-      ? new Showcase(behavior, this, showcase)
-      : new Brain(behavior, this, random.fork());
+    if (showcase) this.driver = new Showcase(behavior, this, showcase);
+    else {
+      const brain = new Brain(behavior, this, random.fork());
+      this.driver = ambush ? new Ambush(behavior, brain, this, ambush) : brain;
+    }
     this.meters = new Meters(config.meters, rig.channels, random.fork());
   }
 
@@ -306,6 +326,7 @@ export class Creature implements Actor {
     this.definition.rig.apply(values, this.turned, pose);
     appendages.placeBody(pose, mover, values, world, dt);
     pose.updateWorld();
+    if (mover.mode !== 'attached') this.bumpers?.apply(pose, world.ground);
     if (!this.settled) {
       legs?.reset(mover, values, world.ground);
       footfalls = stepLegs();
@@ -348,4 +369,9 @@ function hangingDrop({ config: { suspension }, rig }: CreatureDefinition): numbe
   const [first] = boneNames(rig.tentacles.get(suspension.tentacle)!);
   const socket = rig.skeleton.bindPosition[rig.skeleton.indexOf(first)][1];
   return socket + rig.max[rig.channels.indexOf(suspension.length)] * HOOKED;
+}
+
+function posedAs(behavior: BehaviorConfig, posture: string): BehaviorConfig {
+  const { initial, states } = behavior;
+  return { ...behavior, states: { ...states, [initial]: { ...states[initial], posture } } };
 }

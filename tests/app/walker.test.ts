@@ -3,13 +3,14 @@ import { directionOf, gazeBetween, turnGaze } from '../../src/app/view/gaze.ts';
 import type { MoveIntent } from '../../src/app/view/input.ts';
 import { Walker, type Terrain } from '../../src/app/view/walker.ts';
 
-const STILL: MoveIntent = { right: 0, up: 0, forward: 0, isFast: false, turn: [0, 0] };
+const STILL: MoveIntent = { right: 0, up: 0, forward: 0, isFast: false, turn: [0, 0], zoomBy: 1 };
 const FORWARD: MoveIntent = { ...STILL, forward: 1 };
 
 /** 一条沿 -Z 的栈道，宽 2.4，z = -10 处接一段低 0.62 的水下路，z = -20 处是墙。 */
 const TERRAIN: Terrain = {
   groundAt: ([x, , z]) => (Math.abs(x) > 1.2 || z > 2 || z < -30 ? undefined : z > -10 ? 0.5 : -0.12),
   isSolid: ([, , z]) => z < -20,
+  waterDepthAt: (y) => Math.max(-y, 0),
 };
 
 function walk(

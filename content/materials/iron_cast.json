@@ -2,42 +2,47 @@
   "model": "layered_metal",
   "doubleSided": true,
   "params": {
-    "baseColor": "#66686C",
-    "roughness": 0.42,
+    "baseColor": "#56504B",
+    "roughness": 0.36,
     "metallic": 0.95,
     "toneRange": 0.7,
-    "roughnessRange": 0.28,
+    "roughnessRange": 0.42,
     "reliefTile": 0.6,
     "reliefStrength": 0.13,
     "cavityDepth": 0.45,
     "grungeTile": 1.4,
-    "paintColor": "#3E4144",
-    "paintRoughness": 0.44,
-    "paintMetallic": 0.55,
+    "paintColor": "#33302D",
+    "paintRoughness": 0.36,
+    "paintMetallic": 0.65,
     "paintAmount": 0.8,
-    "oxideCrust": "#24150F",
-    "oxideBloom": "#4E2E1E",
-    "oxideAmount": 0.055,
-    "oxideRunsAmount": 0.03,
+    "oxideCrust": "#2E1A11",
+    "oxideBloom": "#6A3C24",
+    "oxideAmount": 0.06,
+    "oxideRunsAmount": 0.012,
     "runsTint": "#C6C4C0",
     "runsRoughness": -0.14,
     "runsAmount": 0.15,
     "wearColor": "#96928C",
     "wearRoughness": 0.3,
-    "wearAmount": 0.6,
+    "wearAmount": 0.72,
     "grimeColor": "#100D0B",
-    "grimeAmount": 0.6,
+    "grimeAmount": 0.48,
     "dustAmount": 0.05,
     "flowTile": 2.6,
     "paintEdge": 0.3,
-    "oxideCling": 0.95
+    "oxideCling": 0.95,
+    "oxideSeep": 0.24,
+    "detailRoughness": 0.2,
+    "detailStrength": 0.34,
+    "detailTile": 0.42
   },
   "textures": {
     "reliefMap": "materials/cast_iron.png",
     "grungeMap": "materials/grunge.png",
-    "flowMap": "materials/flow.png"
+    "flowMap": "materials/flow.png",
+    "detailMap": "materials/orange_peel.png"
   },
   "average": {
-    "albedo": "#434548"
+    "albedo": "#3B3531"
   }
 }

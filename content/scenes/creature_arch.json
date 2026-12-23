@@ -1,0 +1,115 @@
+{
+  "weather": "weather/scald_cycle",
+  "look": "looks/amber_and_ash",
+  "cameras": "cameras/creature_arch",
+  "entities": [
+    {
+      "name": "stand",
+      "components": {
+        "Transform": {
+          "position": [0, 0, 0]
+        },
+        "CreatureExhibit": {
+          "creature": "eaves_sovereign",
+          "slot": "throne",
+          "show": "king_idle"
+        }
+      }
+    },
+    {
+      "name": "vault",
+      "components": {
+        "Transform": {
+          "position": [0, 0, 0]
+        },
+        "Vault": {
+          "half": 8,
+          "spring": 5,
+          "rise": 7,
+          "depth": [-4.1, 2.1],
+          "rows": [-3.6, -2.3, -1, 0.4, 1.8],
+          "seat": {
+            "kind": "throne",
+            "height": 3,
+            "slide": 1.5
+          }
+        }
+      }
+    },
+    {
+      "name": "hunter",
+      "components": {
+        "Transform": {
+          "position": [0.6, 0, 5]
+        },
+        "Hunter": {
+          "control": "still"
+        }
+      }
+    },
+    {
+      "name": "bridge",
+      "prefab": "prefabs/scald/bridge",
+      "components": {
+        "Transform": {
+          "position": [20, 0, 61]
+        }
+      }
+    },
+    {
+      "name": "marsh",
+      "components": {
+        "Transform": {
+          "position": [0, 0, 20]
+        },
+        "WaterBody": {
+          "profile": "water/scald_marsh",
+          "lee": 60
+        }
+      }
+    },
+    {
+      "name": "shoal",
+      "components": {
+        "Transform": {
+          "position": [0, -0.22, 4]
+        },
+        "Walkable": {
+          "size": [40, 0.2, 40]
+        }
+      }
+    },
+    {
+      "name": "key",
+      "components": {
+        "Transform": {
+          "position": [14, 9, 20]
+        },
+        "Light": {
+          "kind": "point",
+          "color": "#ffc27a",
+          "intensity": 16000,
+          "range": 60,
+          "radius": 0.3,
+          "castShadow": true
+        }
+      }
+    },
+    {
+      "name": "fill",
+      "components": {
+        "Transform": {
+          "position": [-16, 7, 16]
+        },
+        "Light": {
+          "kind": "point",
+          "color": "#a9c4c8",
+          "intensity": 7000,
+          "range": 55,
+          "radius": 0.3,
+          "castShadow": true
+        }
+      }
+    }
+  ]
+}

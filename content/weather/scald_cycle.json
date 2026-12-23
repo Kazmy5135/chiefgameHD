@@ -8,15 +8,16 @@
     "extinction": 0.05,
     "drift": [-9, 4],
     "churn": 5,
-    "brightness": { "skylight": 2.4, "gap": 1.65, "haze": 0.53, "bounce": 0.17, "lighting": 1.6 }
+    "brightness": { "skylight": 2.4, "gap": 1.65, "haze": 0.53, "bounce": 0.17, "lighting": 5.6 }
   },
   "base": {
     "rain": 0,
     "wetness": 0.3,
+    "waterLevel": 0,
     "steam": 0.3,
-    "fogDensity": 0.016,
-    "fogHeight": 14,
-    "fogColor": "#7d8580",
+    "fogDensity": 0.015,
+    "fogHeight": 7,
+    "fogColor": "#3f4846",
     "wind": [-1.2, 0, 0.6],
     "sunDirection": [0.62, 0.5, -0.6],
     "sunColor": "#c3cabb",
@@ -35,11 +36,13 @@
         "rain": 0.25,
         "wetness": 1,
         "steam": 1,
-        "fogDensity": 0.035,
+        "fogDensity": 0.026,
         "sunIlluminance": 1.75,
-        "skyZenith": [0.19, 0.275, 0.335],
-        "skyHorizon": [0.33, 0.42, 0.43],
-        "exposure": 0.6
+        "skyZenith": [0.152, 0.22, 0.268],
+        "skyHorizon": [0.264, 0.336, 0.344],
+        "exposure": 0.6,
+        "fogColor": "#4b524f",
+        "sunColor": "#c3cabb"
       }
     },
     { "time": 1, "state": { "rain": 0 } },
@@ -47,7 +50,7 @@
       "time": 4,
       "state": {
         "steam": 0.9,
-        "fogDensity": 0.05,
+        "fogDensity": 0.036,
         "sunIlluminance": 3.5,
         "wind": [-1.2, 0, 0.6],
         "cloudCover": 0.76,
@@ -60,17 +63,37 @@
       "state": {
         "wetness": 0.8,
         "steam": 0.35,
-        "fogDensity": 0.016,
+        "fogDensity": 0.015,
         "sunIlluminance": 5,
         "skyZenith": [0.19, 0.3, 0.3],
         "skyHorizon": [1.15, 1.3, 1.13],
         "exposure": 1.5,
         "cloudCover": 0.8,
         "cloudBase": 330,
-        "cloudGap": 1
+        "cloudGap": 1,
+        "sunColor": "#c3cabb",
+        "fogColor": "#3f4846"
       }
     },
-    { "time": 45, "state": { "wetness": 0.3, "steam": 0.3 } },
+    {
+      "time": 22,
+      "state": {
+        "skyZenith": [0.19, 0.3, 0.3],
+        "skyHorizon": [1.15, 1.3, 1.13],
+        "sunColor": "#c3cabb",
+        "fogColor": "#3f4846"
+      }
+    },
+    {
+      "time": 36,
+      "state": {
+        "skyZenith": [0.19, 0.29, 0.33],
+        "skyHorizon": [1.06, 1.27, 1.27],
+        "sunColor": "#bec9c6",
+        "fogColor": "#3b4648"
+      }
+    },
+    { "time": 45, "state": { "wetness": 0.3, "steam": 0.3, "fogDensity": 0.005 } },
     { "time": 51, "state": { "wind": [-1.2, 0, 0.6] } },
     { "time": 52, "state": { "wind": [0, 0, 0] } },
     {
@@ -79,15 +102,17 @@
         "rain": 0,
         "wetness": 0.3,
         "steam": 0.3,
-        "fogDensity": 0.016,
+        "fogDensity": 0.006,
         "sunIlluminance": 5,
         "wind": [0, 0, 0],
-        "skyZenith": [0.19, 0.3, 0.3],
-        "skyHorizon": [1.15, 1.3, 1.13],
+        "skyZenith": [0.19, 0.29, 0.33],
+        "skyHorizon": [1.06, 1.27, 1.27],
         "exposure": 1.5,
         "cloudCover": 0.8,
         "cloudBase": 330,
-        "cloudGap": 1
+        "cloudGap": 1,
+        "sunColor": "#bec9c6",
+        "fogColor": "#3b4648"
       }
     },
     {
@@ -96,18 +121,20 @@
         "rain": 0.3,
         "wetness": 0.6,
         "steam": 0.6,
-        "fogDensity": 0.025,
+        "fogDensity": 0.019,
         "sunIlluminance": 2,
-        "skyZenith": [0.19, 0.275, 0.335],
-        "skyHorizon": [0.33, 0.42, 0.43],
+        "skyZenith": [0.152, 0.22, 0.268],
+        "skyHorizon": [0.264, 0.336, 0.344],
         "exposure": 0.6,
         "cloudCover": 0.76,
         "cloudBase": 240,
-        "cloudGap": 0
+        "cloudGap": 0,
+        "fogColor": "#4b524f",
+        "sunColor": "#c3cabb"
       }
     },
     { "time": 67, "state": { "wetness": 1, "steam": 1, "wind": [-2.6, 0, 1.3] } },
-    { "time": 68, "state": { "rain": 1, "fogDensity": 0.035, "sunIlluminance": 1.75 } },
+    { "time": 68, "state": { "rain": 1, "fogDensity": 0.026, "sunIlluminance": 1.75 } },
     { "time": 85, "state": { "rain": 1, "wind": [-2.6, 0, 1.3] } }
   ]
 }

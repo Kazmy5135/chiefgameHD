@@ -1,0 +1,9 @@
+# 添煤的公用件。凡是带「箱坐标」的部件：原点在炉箱正中，X 左、Y 上、Z 正前（摆放时乘 R("x", 90)，写的就是箱坐标）；箱子半宽 0.85、半高 0.725、半深 0.675。
+# 铆钉：原点在板面，+Z 朝外
+def rv(r) = revolve([(0, r*0.76), (r*(0.74 - HI*0.19), r*(0.46 + HI*0.16))] + [(r*0.92, r*0.26) for i in range(HI)] + [(r*1.0, -r*0.25)], segs=8 + HI*28)
+def bolt(r, h) = cyl(r, h, segs=6, z0=0) | bevel(top_rim, r*0.14)
+# 包边角铁：贴在右上棱上，w 边宽，t 厚，h 半长，沿 Z
+def ell(a, b, w, t, h) = extrude2d([(a - w, b + t), (a - w, b), (a, b), (a, b - w), (a + t, b - w), (a + t, b + t)], -h, h) | bevel(sharp, 0.006)
+# 圆筒：带一点铸造不圆
+def cir(r, z) = [((r + 0.003*sin(9*z + 2*cos(2*pi*i/36)))*cos(2*pi*i/36), (r + 0.003*sin(7*z + 3*sin(2*pi*i/36)))*sin(2*pi*i/36)) for i in range(36)]
+def tub(P) = loft([(z, cir(r, z)) for (z, r) in P], exact=true) | subsurf(L - 1)

@@ -3,6 +3,7 @@ import { FIXED_STEP, Random } from '#engine';
 import { Inertializer } from '../../src/plugins/creatures/dynamics/inertializer.ts';
 import { SpringBank } from '../../src/plugins/creatures/dynamics/springBank.ts';
 import { quat, vec3 } from '../../src/plugins/creatures/math/vector.ts';
+import { bounce, pushOut } from '../../src/plugins/creatures/modules/collide.ts';
 import { SpringChain } from '../../src/plugins/creatures/modules/springChain.ts';
 import { Pose } from '../../src/plugins/creatures/rig/pose.ts';
 import { Skeleton } from '../../src/plugins/creatures/rig/skeleton.ts';
@@ -128,5 +129,31 @@ describe('弹簧链', () => {
       checkLinks(pose, 30);
     }
     expect(vec3.distance(pose.worldPosition[LINKS], target)).toBeLessThan(0.05);
+  });
+});
+
+describe('撞墙', () => {
+  const box = { min: [-1, 0, -3], max: [1, 4, 3] };
+
+  it('从最近的一面推出来，留出自己的粗细', () => {
+    const point = [0.9, 2, 0];
+    expect(pushOut(point, 0.2, box)?.normal).toEqual([1, 0, 0]);
+    expect(point[0]).toBeCloseTo(1.2);
+    expect(pushOut([1.3, 2, 0], 0.2, box)).toBeUndefined();
+  });
+
+  it('转过角度的盒子，朝外的方向跟着转', () => {
+    const point = [0, 2, -0.9];
+    const bump = pushOut(point, 0.2, { ...box, yaw: Math.PI / 2 })!;
+    expect(bump.normal[2]).toBeCloseTo(-1);
+    expect(point[2]).toBeCloseTo(-1.2);
+  });
+
+  it('往墙里的速度弹回来一点，沿着墙的接着滑', () => {
+    const travel = [-0.1, -0.2, 0];
+    bounce(travel, { normal: [1, 0, 0], depth: 0 });
+    expect(travel[0]).toBeGreaterThan(0.02);
+    expect(travel[0]).toBeLessThan(0.05);
+    expect(travel[1]).toBeCloseTo(-0.194);
   });
 });

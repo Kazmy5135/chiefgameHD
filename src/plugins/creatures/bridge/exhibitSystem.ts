@@ -7,10 +7,7 @@ import {
   type World,
 } from '#engine';
 import { horizontalDistance } from '../math/vector.ts';
-import { Body, CreatureExhibit, Exhibited } from './components.ts';
-
-/** 边演边走，离开展台这么远就回到原位重来，米。 */
-const LEASH = 10;
+import { Body, CreatureExhibit, type Exhibit, Exhibited } from './components.ts';
 
 /** 展台：配置一变就换上新的那只。排在怪物模拟之前，当步就能动。 */
 export class ExhibitSystem implements System {
@@ -25,13 +22,14 @@ export class ExhibitSystem implements System {
   update({ world }: SystemContext): void {
     for (const [stand, config] of [...world.query(CreatureExhibit)]) {
       const current = world.get(stand, Exhibited);
-      if (current?.config === config && !hasStrayed(world, stand, current.entity)) continue;
+      if (current?.config === config && !hasStrayed(world, stand, current)) continue;
       if (current) this.context.despawn(current.entity);
-      const { creature, meters, ...showcase } = config;
+      const { creature, slot, meters, show, then, rest, from, walk } = config;
+      const showcase = { show, then, rest, from, walk };
       const entity = this.context.spawn({
         name: `exhibit_${creature}`,
         prefab: `prefabs/creatures/${creature}`,
-        components: { Creature: { meters, showcase } },
+        components: { Creature: { slot, meters, showcase } },
       });
       const { position, rotation } = world.require(stand, Transform);
       const placed = world.require(entity, Transform);
@@ -43,9 +41,9 @@ export class ExhibitSystem implements System {
 }
 
 /** 动作演到一半不打断。 */
-function hasStrayed(world: World, stand: Entity, exhibit: Entity): boolean {
+function hasStrayed(world: World, stand: Entity, { config, entity }: Exhibit): boolean {
   const { position } = world.require(stand, Transform);
-  const body = world.get(exhibit, Body);
+  const body = world.get(entity, Body);
   if (!body || body.creature.player.playing !== undefined) return false;
-  return horizontalDistance([...position], body.creature.mover.position) > LEASH;
+  return horizontalDistance([...position], body.creature.mover.position) > config.leash;
 }

@@ -1,4 +1,7 @@
+import type { MaterialModel } from '#engine';
 import {
+  DETAIL_DEFAULTS,
+  DETAIL_TEXTURE,
   defineModel,
   DUST_DEFAULTS,
   GRIME_DEFAULTS,
@@ -15,6 +18,7 @@ export const timber = defineModel(
   'timber',
   {
     ...SURFACE_DEFAULTS,
+    ...DETAIL_DEFAULTS,
     ...WEAR_DEFAULTS,
     ...DUST_DEFAULTS,
     baseColor: hex('#5A4030'),
@@ -41,6 +45,7 @@ export const mineral = defineModel(
   'mineral',
   {
     ...SURFACE_DEFAULTS,
+    ...DETAIL_DEFAULTS,
     ...RUNS_DEFAULTS,
     ...WEAR_DEFAULTS,
     ...GRIME_DEFAULTS,
@@ -52,11 +57,12 @@ export const mineral = defineModel(
     pieceRange: 0.6,
     glossRoughness: 0.3,
     glossAmount: 0,
+    seamDepth: 1,
     slimeColor: hex('#2A2A1C'),
     slimeRoughness: 0.35,
     slimeAmount: 0,
   },
-  SCULPTED_TEXTURES,
+  { ...SCULPTED_TEXTURES, ...DETAIL_TEXTURE },
 );
 
 /** 绳索。 */
@@ -80,3 +86,25 @@ export const fiber = defineModel(
   },
   LAYERED_TEXTURES,
 );
+
+/** 草叶、芦苇：单层面片，双面在材质配置里开。 */
+export const foliage: MaterialModel = {
+  ...defineModel(
+    'foliage',
+    {
+      rootColor: hex('#2C2A18'),
+      leafColor: hex('#6A7232'),
+      dryColor: hex('#A8965A'),
+      dryAmount: 0.3,
+      pieceRange: 0.6,
+      veinRange: 0.5,
+      roughness: 0.5,
+      translucency: 0.5,
+      grungeTile: 0.12,
+      swayReach: 0.05,
+      swayPeriod: 1.6,
+    },
+    { grungeMap: { fallback: 'black' } },
+  ),
+  displaces: true,
+};
