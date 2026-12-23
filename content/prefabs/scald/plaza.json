@@ -61,7 +61,11 @@
     },
     {
       "name": "floor",
-      "components": { "Transform": { "position": [30, 0.4, 16] }, "Walkable": { "size": [24, 0.2, 24] } }
+      "components": {
+        "Transform": { "position": [30, 0.4, 16] },
+        "Walkable": { "size": [24, 0.2, 24] },
+        "Footing": { "material": "metal" }
+      }
     },
     {
       "name": "west_post_0",
