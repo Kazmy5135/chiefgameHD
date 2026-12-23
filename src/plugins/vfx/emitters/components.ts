@@ -20,6 +20,10 @@ export const FogBank = defineComponent(
     ambient: z.number().min(0).max(1).default(1),
     /** 被噪声咬碎的程度，0 是光滑的一团。 */
     breakup: z.number().min(0).max(1).default(0.7),
+    /** 噪声的花纹多大，米。水面上一大片薄汽要几米，管口一小团用默认的。 */
+    grain: z.number().positive().default(0.625),
+    /** 撕成一缕一缕、中间露空的程度；0 是整团连着的。 */
+    wisps: z.number().min(0).max(1).default(0),
     /** 噪声往上滚的速度，米/秒。 */
     rise: z.number().default(0.3),
     /** 浓度跟着天气的蒸汽量走多少。 */

@@ -1,4 +1,4 @@
-import { findGround, Shelter, Slot, Solid, type World, WorldMatrix } from '#engine';
+import { findGround, type Levels, Shelter, Slot, Solid, type World, WorldMatrix } from '#engine';
 import { mat4 } from 'wgpu-matrix';
 import type { Ground } from '../creature/ground.ts';
 import type { Hold, Wall } from '../creature/holds.ts';
@@ -11,8 +11,6 @@ import { seatsOf } from './slotMarks.ts';
 
 /** 怪物比人高大，一步能跨上这么高，米。 */
 const STEP_HEIGHT = 1.2;
-/** 栈道外面是水，踩空了落在水底，米。 */
-const WATER_BED = -0.6;
 
 /** 场景里和怪物有关的东西：地面、屋檐、墙、能抓的点、能待的位置。都不动，载入时读一次；地面每次现查。 */
 export class ScenePerception {
@@ -22,11 +20,12 @@ export class ScenePerception {
   readonly holds: readonly Hold[];
   readonly walls: readonly Wall[];
 
-  constructor(world: World) {
+  /** 脚下没有台面的地方，算站在最低的地面 lowestGround 上。 */
+  constructor(world: World, { lowestGround }: Levels) {
     this.ground = {
       project: ([x, y, z]) => {
         const hit = findGround(world, [x, y, z], STEP_HEIGHT);
-        if (!hit) return { position: [x, WATER_BED, z], normal: UP };
+        if (!hit) return { position: [x, lowestGround, z], normal: UP };
         return { position: [x, hit.height, z], normal: [...hit.normal] };
       },
     };

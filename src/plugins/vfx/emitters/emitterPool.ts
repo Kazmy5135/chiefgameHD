@@ -1,4 +1,12 @@
-import { Emitter, WorldMatrix, type Entity, type Weather, type WeatherState, type World } from '#engine';
+import {
+  Emitter,
+  WorldMatrix,
+  type Entity,
+  type Levels,
+  type Weather,
+  type WeatherState,
+  type World,
+} from '#engine';
 import type { EffectLayer, EffectLibrary } from '../effects/effectLibrary.ts';
 import type { Emission } from '../effects/schema.ts';
 import type { AppearanceKind } from '../effects/appearanceSchema.ts';
@@ -51,6 +59,14 @@ export interface EmitterFrame {
   readonly emitterStride: number;
 }
 
+/** 这一帧发射器要看的外界；画面帧里都有。 */
+export interface Surroundings {
+  readonly world: World;
+  readonly weather: Weather;
+  readonly levels: Levels;
+  readonly dt: number;
+}
+
 /** 把世界里的 Emitter 组件变成显卡上的粒子槽和每步的发射指令。 */
 export class EmitterPool {
   private readonly library: EffectLibrary;
@@ -86,7 +102,7 @@ export class EmitterPool {
   }
 
   /** 跟上世界的变化，返回需要预先空跑多少秒：场景刚出现、或天气跳到别的时刻时才大于 0。 */
-  sync(world: World, weather: Weather, dt: number): number {
+  sync({ world, weather, levels, dt }: Surroundings): number {
     const isFresh = this.timeline?.weather !== weather || this.timeline.offset !== weather.offset;
     this.timeline = { weather, offset: weather.offset };
     const seen = new Set<string>();
@@ -94,9 +110,7 @@ export class EmitterPool {
       const { layers } = this.library.effect(emitter.effect);
       const { every = Infinity } = world.get(entity, Replay) ?? {};
       const needsFooting = emitter.active && layers.some(({ emission }) => emission.ground);
-      const footing = needsFooting
-        ? footingUnder(world, positionOf(matrix.current), weather.state.waterLevel)
-        : undefined;
+      const footing = needsFooting ? footingUnder(world, positionOf(matrix.current), levels) : undefined;
       for (const layer of layers) {
         const key = `${entity}/${layer.name}`;
         seen.add(key);
