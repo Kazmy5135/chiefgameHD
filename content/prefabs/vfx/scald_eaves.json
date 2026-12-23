@@ -342,11 +342,11 @@
         },
         "FogBank": {
           "size": [9.5, 9.5, 18],
-          "density": 0.08,
+          "density": 0.042,
           "breakup": 0.15,
           "rise": 0.12,
           "steam": 0.2,
-          "ambient": 0.12
+          "ambient": 0.06
         }
       }
     },
