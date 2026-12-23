@@ -180,8 +180,17 @@ export class PipelineCache {
   }
 }
 
-function rasterKey({ shader, ...state }: RasterPipelineDesc, { color, depth }: TargetFormats): string {
-  return `${shaderKey(shader)}|${JSON.stringify(state)}|${color.join()}|${depth}`;
+/** 每帧每次绘制都要查，拼字符串占的时间比画还多；同一个描述对象只拼一次。 */
+const descKeys = new WeakMap<RasterPipelineDesc, string>();
+
+function rasterKey(desc: RasterPipelineDesc, { color, depth }: TargetFormats): string {
+  let key = descKeys.get(desc);
+  if (key === undefined) {
+    const { shader, ...state } = desc;
+    key = `${shaderKey(shader)}|${JSON.stringify(state)}`;
+    descKeys.set(desc, key);
+  }
+  return `${key}|${color.join()}|${depth}`;
 }
 
 function prepare<T extends GPUComputePipeline | GPURenderPipeline>(
