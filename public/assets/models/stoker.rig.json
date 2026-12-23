@@ -1,0 +1,186 @@
+{
+ "bones": [
+  {
+   "name": "root",
+   "parent": null
+  },
+  {
+   "name": "body",
+   "parent": "root"
+  },
+  {
+   "name": "chest",
+   "parent": "body"
+  },
+  {
+   "name": "back_plate",
+   "parent": "chest"
+  },
+  {
+   "name": "maw",
+   "parent": "chest"
+  },
+  {
+   "name": "grate_up",
+   "parent": "chest"
+  },
+  {
+   "name": "grate_low",
+   "parent": "chest"
+  },
+  {
+   "name": "door",
+   "parent": "chest"
+  },
+  {
+   "name": "latch",
+   "parent": "door"
+  },
+  {
+   "name": "eye_l",
+   "parent": "chest"
+  },
+  {
+   "name": "eye_r",
+   "parent": "chest"
+  },
+  {
+   "name": "lid_l",
+   "parent": "chest"
+  },
+  {
+   "name": "lid_r",
+   "parent": "chest"
+  },
+  {
+   "name": "stack_l",
+   "parent": "chest"
+  },
+  {
+   "name": "stack_r",
+   "parent": "chest"
+  },
+  {
+   "name": "cap_l",
+   "parent": "stack_l"
+  },
+  {
+   "name": "cap_r",
+   "parent": "stack_r"
+  },
+  {
+   "name": "shoulder_l",
+   "parent": "chest"
+  },
+  {
+   "name": "shoulder_r",
+   "parent": "chest"
+  },
+  {
+   "name": "arm_l_upper",
+   "parent": "shoulder_l"
+  },
+  {
+   "name": "arm_r_upper",
+   "parent": "shoulder_r"
+  },
+  {
+   "name": "piston_l",
+   "parent": "arm_l_upper"
+  },
+  {
+   "name": "piston_r",
+   "parent": "arm_r_upper"
+  },
+  {
+   "name": "arm_l_fore",
+   "parent": "arm_l_upper"
+  },
+  {
+   "name": "arm_r_fore",
+   "parent": "arm_r_upper"
+  },
+  {
+   "name": "arm_l_hand",
+   "parent": "arm_l_fore"
+  },
+  {
+   "name": "arm_r_hand",
+   "parent": "arm_r_fore"
+  },
+  {
+   "name": "arm_l_foot",
+   "parent": "arm_l_hand"
+  },
+  {
+   "name": "knuckles",
+   "parent": "arm_l_hand"
+  },
+  {
+   "name": "fingers",
+   "parent": "knuckles"
+  },
+  {
+   "name": "arm_r_foot",
+   "parent": "arm_r_hand"
+  },
+  {
+   "name": "blade_r",
+   "parent": "arm_r_hand"
+  },
+  {
+   "name": "leg_l_thigh",
+   "parent": "body"
+  },
+  {
+   "name": "leg_r_thigh",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l_shin",
+   "parent": "leg_l_thigh"
+  },
+  {
+   "name": "leg_r_shin",
+   "parent": "leg_r_thigh"
+  },
+  {
+   "name": "leg_l_boot",
+   "parent": "leg_l_shin"
+  },
+  {
+   "name": "leg_r_boot",
+   "parent": "leg_r_shin"
+  },
+  {
+   "name": "leg_l_foot",
+   "parent": "leg_l_boot"
+  },
+  {
+   "name": "leg_r_foot",
+   "parent": "leg_r_boot"
+  }
+ ],
+ "sockets": {
+  "mouth": "chest",
+  "ash": "chest",
+  "spade_tip": "blade_r",
+  "fist": "knuckles",
+  "steam_stack_l": "stack_l",
+  "piston_l": "arm_l_upper",
+  "leg_l_ground": "leg_l_foot",
+  "arm_l_ground": "arm_l_foot",
+  "steam_stack_r": "stack_r",
+  "piston_r": "arm_r_upper",
+  "leg_r_ground": "leg_r_foot",
+  "arm_r_ground": "arm_r_foot"
+ },
+ "clips": {
+  "stoker_show": 6.0
+ },
+ "forward": "+Z",
+ "up": "+Y",
+ "units": "m",
+ "rest": "双手撑地、炉门关着、窥孔盖合着、烟囱盖合着",
+ "hot": "过热时发红的件全是 iron_hot：炉条、门内圈、炉膛壁、漏灰口、烟囱"
+}

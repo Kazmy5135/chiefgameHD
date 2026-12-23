@@ -1,0 +1,209 @@
+{
+ "bones": [
+  {
+   "name": "root",
+   "parent": null
+  },
+  {
+   "name": "body",
+   "parent": "root"
+  },
+  {
+   "name": "sheet_1",
+   "parent": "body"
+  },
+  {
+   "name": "sheet_2",
+   "parent": "body"
+  },
+  {
+   "name": "sheet_3",
+   "parent": "body"
+  },
+  {
+   "name": "sheet_4",
+   "parent": "body"
+  },
+  {
+   "name": "sheet_5",
+   "parent": "body"
+  },
+  {
+   "name": "palate_1",
+   "parent": "body"
+  },
+  {
+   "name": "palate_2",
+   "parent": "body"
+  },
+  {
+   "name": "palate_3",
+   "parent": "body"
+  },
+  {
+   "name": "palate_4",
+   "parent": "body"
+  },
+  {
+   "name": "teeth_front",
+   "parent": "body"
+  },
+  {
+   "name": "gutter_front",
+   "parent": "body"
+  },
+  {
+   "name": "teeth_back",
+   "parent": "body"
+  },
+  {
+   "name": "gutter_back",
+   "parent": "body"
+  },
+  {
+   "name": "tongue_1",
+   "parent": "body"
+  },
+  {
+   "name": "tongue_2",
+   "parent": "tongue_1"
+  },
+  {
+   "name": "tongue_3",
+   "parent": "tongue_2"
+  },
+  {
+   "name": "tongue_tip",
+   "parent": "tongue_3"
+  },
+  {
+   "name": "sign",
+   "parent": "tongue_tip"
+  },
+  {
+   "name": "cage",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l1_hip",
+   "parent": "body"
+  },
+  {
+   "name": "leg_r1_hip",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l1_thigh",
+   "parent": "leg_l1_hip"
+  },
+  {
+   "name": "leg_r1_thigh",
+   "parent": "leg_r1_hip"
+  },
+  {
+   "name": "leg_l1_shin",
+   "parent": "leg_l1_thigh"
+  },
+  {
+   "name": "leg_r1_shin",
+   "parent": "leg_r1_thigh"
+  },
+  {
+   "name": "leg_l1_boot",
+   "parent": "leg_l1_shin"
+  },
+  {
+   "name": "leg_r1_boot",
+   "parent": "leg_r1_shin"
+  },
+  {
+   "name": "leg_l1_foot",
+   "parent": "leg_l1_shin"
+  },
+  {
+   "name": "leg_r1_foot",
+   "parent": "leg_r1_shin"
+  },
+  {
+   "name": "leg_l2_hip",
+   "parent": "body"
+  },
+  {
+   "name": "leg_r2_hip",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l2_thigh",
+   "parent": "leg_l2_hip"
+  },
+  {
+   "name": "leg_r2_thigh",
+   "parent": "leg_r2_hip"
+  },
+  {
+   "name": "leg_l2_shin",
+   "parent": "leg_l2_thigh"
+  },
+  {
+   "name": "leg_r2_shin",
+   "parent": "leg_r2_thigh"
+  },
+  {
+   "name": "leg_l2_boot",
+   "parent": "leg_l2_shin"
+  },
+  {
+   "name": "leg_r2_boot",
+   "parent": "leg_r2_shin"
+  },
+  {
+   "name": "leg_l2_foot",
+   "parent": "leg_l2_shin"
+  },
+  {
+   "name": "leg_r2_foot",
+   "parent": "leg_r2_shin"
+  },
+  {
+   "name": "eye_l",
+   "parent": "leg_l1_thigh"
+  },
+  {
+   "name": "eye_r",
+   "parent": "leg_r1_thigh"
+  },
+  {
+   "name": "lid_l",
+   "parent": "leg_l1_thigh"
+  },
+  {
+   "name": "lid_r",
+   "parent": "leg_r1_thigh"
+  }
+ ],
+ "sockets": {
+  "mouth": "body",
+  "drip_1": "palate_1",
+  "drip_2": "palate_2",
+  "drip_3": "palate_4",
+  "drip_uvula": "tongue_tip",
+  "teeth_front": "teeth_front",
+  "teeth_back": "teeth_back",
+  "sign": "sign",
+  "eye_l": "eye_l",
+  "leg_l1_ground": "leg_l1_foot",
+  "leg_l2_ground": "leg_l2_foot",
+  "eye_r": "eye_r",
+  "leg_r1_ground": "leg_r1_foot",
+  "leg_r2_ground": "leg_r2_foot"
+ },
+ "clips": {
+  "eaves_show": 8.0
+ },
+ "forward": "+Z",
+ "up": "+Y",
+ "units": "m",
+ "rest": "蹲着装雨棚：牙横躺在檐板上头、眼皮合着像木节疤",
+ "teeth_drop": "绕自己的 X 轴翻 90 度，牙尖朝下",
+ "lid": "绕眼珠中心往上转 85 度睁开"
+}

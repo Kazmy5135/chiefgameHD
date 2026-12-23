@@ -1,0 +1,262 @@
+{
+ "bones": [
+  {
+   "name": "root",
+   "parent": null
+  },
+  {
+   "name": "body",
+   "parent": "root"
+  },
+  {
+   "name": "tank",
+   "parent": "body"
+  },
+  {
+   "name": "hoop_1",
+   "parent": "tank"
+  },
+  {
+   "name": "hoop_2",
+   "parent": "tank"
+  },
+  {
+   "name": "hoop_3",
+   "parent": "tank"
+  },
+  {
+   "name": "swell_front",
+   "parent": "tank"
+  },
+  {
+   "name": "swell_back",
+   "parent": "tank"
+  },
+  {
+   "name": "swell_l",
+   "parent": "tank"
+  },
+  {
+   "name": "swell_r",
+   "parent": "tank"
+  },
+  {
+   "name": "gauge",
+   "parent": "tank"
+  },
+  {
+   "name": "gauge_float",
+   "parent": "gauge"
+  },
+  {
+   "name": "wheel",
+   "parent": "tank"
+  },
+  {
+   "name": "neck_1",
+   "parent": "tank"
+  },
+  {
+   "name": "neck_2",
+   "parent": "neck_1"
+  },
+  {
+   "name": "neck_3",
+   "parent": "neck_2"
+  },
+  {
+   "name": "funnel",
+   "parent": "neck_3"
+  },
+  {
+   "name": "rim",
+   "parent": "funnel"
+  },
+  {
+   "name": "teeth",
+   "parent": "funnel"
+  },
+  {
+   "name": "gullet",
+   "parent": "funnel"
+  },
+  {
+   "name": "eye_l1",
+   "parent": "funnel"
+  },
+  {
+   "name": "eye_l2",
+   "parent": "funnel"
+  },
+  {
+   "name": "eye_l3",
+   "parent": "funnel"
+  },
+  {
+   "name": "eye_r1",
+   "parent": "funnel"
+  },
+  {
+   "name": "eye_r2",
+   "parent": "funnel"
+  },
+  {
+   "name": "eye_r3",
+   "parent": "funnel"
+  },
+  {
+   "name": "pipe_base",
+   "parent": "tank"
+  },
+  {
+   "name": "pipe_1",
+   "parent": "pipe_base"
+  },
+  {
+   "name": "pipe_2",
+   "parent": "pipe_1"
+  },
+  {
+   "name": "pipe_3",
+   "parent": "pipe_2"
+  },
+  {
+   "name": "pipe_4",
+   "parent": "pipe_3"
+  },
+  {
+   "name": "pipe_5",
+   "parent": "pipe_4"
+  },
+  {
+   "name": "nozzle",
+   "parent": "pipe_5"
+  },
+  {
+   "name": "arm_base",
+   "parent": "tank"
+  },
+  {
+   "name": "arm_upper",
+   "parent": "arm_base"
+  },
+  {
+   "name": "arm_fore",
+   "parent": "arm_upper"
+  },
+  {
+   "name": "arm_palm",
+   "parent": "arm_fore"
+  },
+  {
+   "name": "thumb",
+   "parent": "arm_palm"
+  },
+  {
+   "name": "thumb_tip",
+   "parent": "thumb"
+  },
+  {
+   "name": "digit_1",
+   "parent": "arm_palm"
+  },
+  {
+   "name": "digit_1_tip",
+   "parent": "digit_1"
+  },
+  {
+   "name": "digit_2",
+   "parent": "arm_palm"
+  },
+  {
+   "name": "digit_2_tip",
+   "parent": "digit_2"
+  },
+  {
+   "name": "digit_3",
+   "parent": "arm_palm"
+  },
+  {
+   "name": "digit_3_tip",
+   "parent": "digit_3"
+  },
+  {
+   "name": "digit_4",
+   "parent": "arm_palm"
+  },
+  {
+   "name": "digit_4_tip",
+   "parent": "digit_4"
+  },
+  {
+   "name": "leg_l_thigh",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l_shin",
+   "parent": "leg_l_thigh"
+  },
+  {
+   "name": "leg_l_sole",
+   "parent": "leg_l_shin"
+  },
+  {
+   "name": "leg_l_foot",
+   "parent": "leg_l_sole"
+  },
+  {
+   "name": "leg_r_thigh",
+   "parent": "body"
+  },
+  {
+   "name": "leg_r_shin",
+   "parent": "leg_r_thigh"
+  },
+  {
+   "name": "leg_r_sole",
+   "parent": "leg_r_shin"
+  },
+  {
+   "name": "leg_r_foot",
+   "parent": "leg_r_sole"
+  }
+ ],
+ "sockets": {
+  "nozzle": "nozzle",
+  "brim": "funnel",
+  "gauge_leak": "gauge",
+  "drain": "wheel"
+ },
+ "clips": {
+  "rain_ref_stand": 4.0
+ },
+ "ik_legs": {
+  "leg_l": [
+   "leg_l_thigh",
+   "leg_l_shin",
+   "leg_l_sole"
+  ],
+  "leg_r": [
+   "leg_r_thigh",
+   "leg_r_shin",
+   "leg_r_sole"
+  ]
+ },
+ "wheel_axis": [
+  -0.76,
+  0.0,
+  -0.65
+ ],
+ "eyes": {
+  "eye_l1": 6,
+  "eye_l2": 40,
+  "eye_l3": 74,
+  "eye_r1": -28,
+  "eye_r2": -62,
+  "eye_r3": -174
+ },
+ "gauge_level": [
+  0.0,
+  0.86
+ ]
+}
