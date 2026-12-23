@@ -167,7 +167,7 @@ describe('湿檐旧王', () => {
       const direction = vec3.scale(back, -toward);
       const hit = { position: surface, direction, damage: 10, impact: 0, kind: 'slash' };
       const { damage, plated } = king.receive(hit);
-      expect(plated, id).toBe(damage === 4 || damage === 1.5);
+      expect(plated, id).toBe(damage === 4 || damage === 3.5);
       return damage;
     };
     for (const id of ['arm_l3_06', 'arm_r4_10']) {
@@ -175,11 +175,11 @@ describe('湿檐旧王', () => {
       expect(strike(id, -1), `${id} 腹面`).toBeCloseTo(10);
     }
     for (const id of ['arm_l1_05', 'arm_r2_08']) {
-      expect(strike(id, 1), `${id} 背面`).toBeCloseTo(1.5);
-      expect(strike(id, -1), `${id} 腹面`).toBeCloseTo(3);
+      expect(strike(id, 1), `${id} 背面`).toBeCloseTo(3.5);
+      expect(strike(id, -1), `${id} 腹面`).toBeCloseTo(5);
     }
-    expect(strike('arm_l1_15', 1)).toBeCloseTo(3);
-    expect(strike('arm_r2_14', 1)).toBeCloseTo(3);
+    expect(strike('arm_l1_15', 1)).toBeCloseTo(5);
+    expect(strike('arm_r2_14', 1)).toBeCloseTo(5);
   });
 
   it('换手、松手时荡到石头跟前会提前拐，不冲进去', () => {
