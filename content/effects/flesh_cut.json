@@ -53,7 +53,7 @@
             "count": 28
           }
         ],
-        "life": [2.4, 4],
+        "life": [4.2, 5.6],
         "speed": [0.6, 2],
         "spread": 55,
         "prewarm": false
@@ -110,7 +110,7 @@
       "appearance": {
         "kind": "liquid",
         "size": [0.03, 0.055],
-        "color": "#520805",
+        "color": "#640d08",
         "roughness": 0.12,
         "streak": 0.08,
         "tear": 0.9,
@@ -131,10 +131,10 @@
         "bursts": [
           {
             "time": 0,
-            "count": 5
+            "count": 7
           }
         ],
-        "life": [3, 5],
+        "life": [5, 6.2],
         "speed": [0.2, 1.2],
         "spread": 60,
         "prewarm": false
@@ -143,13 +143,19 @@
       "appearance": {
         "kind": "liquid",
         "size": [0.018, 0.024],
-        "color": "#2c0b0a",
+        "color": "#3a0605",
         "roughness": 0.15,
         "streak": 0.04,
         "opacityOverLife": [
           [0, 1],
           [0.85, 1],
           [1, 0]
+        ],
+        "sizeOverLife": [
+          [0, 1],
+          [0.14, 1],
+          [0.22, 2.6],
+          [1, 2.8]
         ]
       }
     },
@@ -161,7 +167,7 @@
           "radius": 0.06
         },
         "rate": 60,
-        "life": [2.4, 4],
+        "life": [4.2, 5.6],
         "speed": [0, 0.35],
         "spread": 60,
         "duration": 0.45,
