@@ -122,7 +122,7 @@ export class CreatureSimulation {
   /** 同一只怪在同一个状态里反复算坏只说一次。 */
   private report({ id, definition, stateName }: Creature): void {
     const failure = `${definition.config.name}（${id} 号）在 ${stateName} 里`;
-    if (!this.failures.has(failure)) console.error(`[creatures] ${failure}算出了无穷大或非数，已退回上一步`);
+    if (!this.failures.has(failure)) console.error(`[creatures] ${failure}姿态算坏了，已退回上一步`);
     this.failures.add(failure);
   }
 
