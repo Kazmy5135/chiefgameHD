@@ -164,6 +164,11 @@ export class Renderer {
     return this.scene.prepareMaterial(material);
   }
 
+  /** 挡在人前面的东西要透掉时用的管线，在后台慢慢编好。 */
+  prepareSeeThrough(): Promise<void> {
+    return this.scene.prepareSeeThrough();
+  }
+
   /** 各功能平时不登记的 pass，头一回也把管线编好。 */
   private async rehearse({ graph, frame }: RecordedFrame): Promise<void> {
     if (this.hasRehearsed) return;
