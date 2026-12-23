@@ -1,0 +1,218 @@
+{
+  "name": "添煤的",
+  "rig": "creatures/stoker/rig",
+  "motions": "creatures/stoker/motions",
+  "behavior": "creatures/stoker/behavior",
+  "radius": 1.35,
+  "move": { "acceleration": 5, "braking": 6, "turnRate": 95, "turnAcceleration": 220 },
+  "gait": {
+    "topSpeed": 4.4,
+    "period": [1.5, 0.36],
+    "duty": [0.68, 0.48],
+    "lift": [0.14, 0.3],
+    "settle": 0.16,
+    "stretch": 0.6,
+    "anticipate": 0.18,
+    "jitter": { "time": 0.1, "place": 0.05 }
+  },
+  "sway": { "frequency": 1.7, "damping": 0.4, "footfall": 0.42, "shift": 0.3, "tilt": 5, "lean": 1.4 },
+  "life": [
+    { "kind": "breath", "channel": "body.x", "amplitude": 0.05, "period": 5.6 },
+    { "kind": "breath", "channel": "body.roll", "amplitude": 1.2, "period": 5.6, "delay": 0.12 },
+    { "kind": "breath", "channel": "chest.lift", "amplitude": 0.015, "period": 3.9 },
+    { "kind": "breath", "channel": "shoulder_*.shrug", "amplitude": 0.015, "period": 3.9, "delay": 0.1 },
+    { "kind": "breath", "channel": "chest.lift", "amplitude": 0.05, "period": 1.7, "by": "pant" },
+    {
+      "kind": "breath",
+      "channel": "chest.pitch",
+      "amplitude": -4,
+      "period": 1.7,
+      "delay": 0.08,
+      "by": "pant"
+    },
+    {
+      "kind": "breath",
+      "channel": "shoulder_l.shrug",
+      "amplitude": 0.08,
+      "period": 1.7,
+      "delay": 0.14,
+      "by": "pant"
+    },
+    {
+      "kind": "breath",
+      "channel": "shoulder_r.shrug",
+      "amplitude": 0.065,
+      "period": 1.7,
+      "delay": 0.2,
+      "by": "pant"
+    },
+    { "kind": "breath", "channel": "door.open", "amplitude": 7, "period": 1.7, "delay": 0.3, "by": "pant" },
+    { "kind": "breath", "channel": "cap_*.open", "amplitude": 9, "period": 1.7, "delay": 0.45, "by": "pant" },
+    { "kind": "drift", "channel": "chest.yaw", "amplitude": 3, "frequency": 0.35 },
+    { "kind": "drift", "channel": "grate_*.chew", "amplitude": 0.02, "frequency": 1.6 },
+    { "kind": "twitch", "channel": "cap_l.open", "amplitude": 14, "every": [2, 6], "decay": 0.2 },
+    { "kind": "twitch", "channel": "cap_r.open", "amplitude": 14, "every": [2.6, 7], "decay": 0.2 },
+    { "kind": "twitch", "channel": "fingers.open", "amplitude": 12, "every": [1.6, 5], "decay": 0.3 }
+  ],
+  "drag": [
+    { "channel": "plate.roll", "source": "body.roll", "amount": 0.8, "frequency": 1.6, "damping": 0.3 },
+    { "channel": "plate.pitch", "source": "body.pitch", "amount": -0.8, "frequency": 1.6, "damping": 0.3 },
+    { "channel": "stack_l.pitch", "source": "body.pitch", "amount": 0.7, "frequency": 2.6, "damping": 0.25 },
+    { "channel": "stack_r.pitch", "source": "body.pitch", "amount": 0.7, "frequency": 2.3, "damping": 0.25 },
+    { "channel": "stack_l.roll", "source": "body.roll", "amount": 0.7, "frequency": 2.6, "damping": 0.25 },
+    { "channel": "stack_r.roll", "source": "body.roll", "amount": 0.7, "frequency": 2.3, "damping": 0.25 },
+    { "channel": "cap_l.open", "source": "body.y", "amount": 130, "frequency": 3, "damping": 0.3 },
+    { "channel": "cap_r.open", "source": "body.y", "amount": 150, "frequency": 2.7, "damping": 0.3 },
+    { "channel": "door.open", "source": "body.y", "amount": 90, "frequency": 2, "damping": 0.35 },
+    { "channel": "chest.roll", "source": "body.roll", "amount": 0.6, "frequency": 1.5, "damping": 0.4 },
+    { "channel": "chest.yaw", "source": "body.yaw", "amount": 0.5, "frequency": 1.8, "damping": 0.45 }
+  ],
+  "recoil": [
+    { "channel": "door.open", "from": "any", "gain": 6, "frequency": 3.5, "damping": 0.2, "limit": 14 },
+    { "channel": "chest.pitch", "from": "front", "gain": 0.7, "frequency": 2.6, "damping": 0.35, "limit": 7 },
+    { "channel": "chest.roll", "from": "side", "gain": -0.7, "frequency": 2.6, "damping": 0.35, "limit": 7 },
+    { "channel": "body.y", "from": "any", "gain": -0.006, "frequency": 2.2, "damping": 0.5, "limit": 0.08 },
+    {
+      "channel": "shoulder_l.shrug",
+      "part": "shoulder_l",
+      "from": "any",
+      "gain": -0.09,
+      "frequency": 0.8,
+      "damping": 0.7,
+      "limit": 0.16
+    },
+    {
+      "channel": "shoulder_r.shrug",
+      "part": "shoulder_r",
+      "from": "any",
+      "gain": -0.09,
+      "frequency": 0.8,
+      "damping": 0.7,
+      "limit": 0.16
+    },
+    {
+      "channel": "chest.roll",
+      "part": "shoulder_l",
+      "from": "any",
+      "gain": -2,
+      "frequency": 0.9,
+      "damping": 0.7,
+      "limit": 9
+    },
+    {
+      "channel": "chest.roll",
+      "part": "shoulder_r",
+      "from": "any",
+      "gain": 2,
+      "frequency": 0.9,
+      "damping": 0.7,
+      "limit": 9
+    }
+  ],
+  "vitals": {
+    "health": 1600,
+    "poise": 320,
+    "poiseRecovery": 16,
+    "hurtboxes": {
+      "firebox": {
+        "bone": "chest",
+        "offset": [0, 0.5, 0.2],
+        "radius": 0.95,
+        "multiplier": 0.3,
+        "exposed": { "channel": "softness", "min": 0.5, "multiplier": 0.8 }
+      },
+      "maw": {
+        "bone": "maw",
+        "offset": [0, 0, 0.05],
+        "radius": 0.42,
+        "multiplier": 0.3,
+        "exposed": { "channel": "door.open", "min": 25, "multiplier": 2 }
+      },
+      "shoulder_l": { "bone": "shoulder_l", "radius": 0.36, "multiplier": 1.5 },
+      "arm_l": { "bone": "arm_l_fore", "offset": [0.05, -0.4, 0.35], "radius": 0.4, "multiplier": 0.3 },
+      "leg_l": { "bone": "leg_l_shin", "radius": 0.28, "multiplier": 0.8 }
+    }
+  },
+  "meters": {
+    "heat": {
+      "range": [0, 40],
+      "start": 20,
+      "flow": [
+        { "rate": 1, "when": { "not": { "rain": "falling" } } },
+        { "rate": 1, "when": { "rain": "falling", "sheltered": true } },
+        { "rate": -9, "when": { "rain": "falling", "sheltered": false } }
+      ],
+      "drive": [
+        {
+          "channel": "tempo",
+          "curve": [
+            [0, 0.2],
+            [8, 0.2],
+            [18, -0.15],
+            [36, -0.3]
+          ]
+        },
+        {
+          "channel": "pant",
+          "curve": [
+            [10, 0],
+            [22, 0.6],
+            [40, 1]
+          ]
+        },
+        {
+          "channel": "softness",
+          "curve": [
+            [12, 0],
+            [18, 1]
+          ]
+        }
+      ],
+      "emit": [
+        {
+          "emitter": "steam",
+          "curve": [
+            [4, 0.15],
+            [14, 0]
+          ]
+        },
+        {
+          "emitter": "glow",
+          "curve": [
+            [15, 0],
+            [40, 1]
+          ]
+        }
+      ]
+    },
+    "door_broken": {
+      "on": [{ "signal": "door_off", "to": 1 }],
+      "drive": [
+        {
+          "channel": "door.sag",
+          "curve": [
+            [0, 0],
+            [1, 34]
+          ]
+        },
+        {
+          "channel": "door.open",
+          "curve": [
+            [0, 0],
+            [1, 46]
+          ]
+        }
+      ]
+    }
+  },
+  "emitters": {
+    "steam": { "bone": "chest", "offset": [0, 0.9, 0.3], "effect": "effects/stoker_steam" },
+    "glow": { "bone": "maw", "effect": "effects/stoker_glow" },
+    "stack_l": { "bone": "cap_l", "effect": "effects/stoker_smoke" },
+    "stack_r": { "bone": "cap_r", "effect": "effects/stoker_smoke" },
+    "fire": { "bone": "maw", "offset": [0, 0, 0.3], "effect": "effects/stoker_fire" },
+    "blade_sparks": { "bone": "blade_r", "offset": [0, -0.35, 0.5], "effect": "effects/metal_sparks" },
+    "fist_dust": { "bone": "arm_l_foot", "effect": "effects/ground_hit" },
+    "crack_frost": { "bone": "maw", "effect": "effects/frost_crack" }
+  }
+}

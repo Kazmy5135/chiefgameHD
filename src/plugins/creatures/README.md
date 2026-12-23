@@ -19,7 +19,7 @@
 | 目录 | 管什么 |
 | :-- | :-- |
 | `rig/` | 骨架、通道、姿态 |
-| `ik/` `modules/` `dynamics/` | 多节腿 IK；步态、呼吸、受击、注视、拖尾、弹簧链；弹簧和惯性化 |
+| `ik/` `modules/` `dynamics/` | 多节腿 IK；步态、呼吸、受击、注视、拖尾、弹簧链、会涨会落的量；弹簧和惯性化 |
 | `motion/` | 关键姿态 → 曲线 → 播放 |
 | `behavior/` | 状态机、条件、活动、演示模式 |
 | `combat/` | 血、韧性、部位和弱点；攻击判定 |
@@ -66,6 +66,7 @@
 | `root.forward` `root.side` | 动作自带的移动，米/秒 |
 | `root.steer` `root.track` | 行为能不能让它走、让它转，0–1 |
 | `life` | 呼吸和小动作的强度，死了写 0 |
+| `tempo` | 动作播放和动作自带位移的快慢，1 是原速 |
 | `leg_*.grip` | 1 踩地，0 悬空；悬空时用 `out` `up` `along` 摆脚的位置 |
 
 **`behavior.json`**（`behavior/behaviorSchema.ts`）：状态机。每个状态有站姿、进来时播的动作、持续做的一件事、去往别处的条件；`interrupts` 在任何状态都先看。能用的条件和活动登记在 `behavior/conditions.ts`、`behavior/activities.ts`，加新的只在那里加一项。
@@ -74,7 +75,23 @@
 - **配合**：`tags` 是给同伴看的标记，条件 `peers` 数附近带某个标记的有几只。同时出手的上限、三颗一起钉鞋、睁眼一颗传一颗，都靠它。
 - **位置**：蟹在总表的 `slots` 里提供壳底的位置，铆钉用 `seekSlot`、`leapToSlot` 去占。墙上的钉眼、棚顶由场景用 `simulation.slots.add` 提供。
 - **弱点和破防**：部位的 `exposed` 写哪个通道张开到多少算露出来；韧性打光发 `broken` 信号。
-- **Boss 分阶段**：条件 `health` 加 `once`。
+- **Boss 分阶段**：条件 `health` 加 `once`，或者数破防次数的 `meter`。
+- **挨打**：除了 `hit`、`broken`，还有带种类和部位的 `hit:hook:shell`、`broken:leg_l1`。
+
+### 会涨会落的量
+
+水位、炉温、压力、阀门写在总表的 `meters` 里，不用写代码。按条件涨落，遇到信号加减，再驱动通道和特效；行为用条件 `meter` 读。
+
+```json
+"pressure": {
+  "range": [0, 100],
+  "flow": [{ "rate": 5, "when": { "rain": "falling" } }, { "rate": -0.6 }],
+  "on": [{ "signal": "burst", "to": 30 }],
+  "drive": [{ "channel": "strain", "curve": [[60, 0], [100, 1]] }]
+}
+```
+
+呼吸（`life`）和拖尾（`drag`）的每一项都能写 `by`，强度再乘一个通道的值：压力越高抖得越急，水越满晃得越厉害。
 
 配置写错会在载入时报出是哪个文件、哪个动作、哪个通道。
 
@@ -94,7 +111,7 @@ node tools/creatures/preview.ts --creature kettle_crab --hunter 0,0,5 --seconds 
 npx vitest run tests/creatures
 ```
 
-不需要显卡，连环图和动图在 `output/creatures/`。`tools/creatures/stage.ts` 是不带引擎的小舞台，写测试直接用。
+`--meter pressure=90` 把某个量定住再看。不需要显卡，连环图和动图在 `output/creatures/`。`tools/creatures/stage.ts` 是不带引擎的小舞台，写测试直接用。
 
 ## 接引擎
 

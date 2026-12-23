@@ -21,6 +21,8 @@ export interface SpawnOptions {
   /** 一出场就占着这一类位置里最近的一个，如嵌在墙上。 */
   readonly slot?: string;
   readonly showcase?: ShowcaseOptions;
+  /** 出场时各个量是多少，不写用配置里的。 */
+  readonly meters?: Readonly<Record<string, number>>;
 }
 
 /** 出场时找位置的范围，米。 */
@@ -41,6 +43,7 @@ export class CreatureSimulation {
     const id = this.nextId++;
     const creature = new Creature(id, definition, this.random.fork(), options.showcase);
     creature.mover.place(options.position, options.yaw);
+    for (const [name, value] of Object.entries(options.meters ?? {})) creature.meters.set(name, value);
     if (options.slot !== undefined) this.settleInSlot(creature, options.slot);
     this.creatures.set(id, creature);
     for (const [kind, ring] of Object.entries(definition.config.slots)) this.offerSlots(creature, kind, ring);

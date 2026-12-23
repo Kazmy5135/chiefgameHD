@@ -13,6 +13,7 @@ import { Gaze } from '../modules/gaze.ts';
 import type { Footfall } from '../modules/gait.ts';
 import { Legs } from '../modules/legs.ts';
 import { LifeSigns } from '../modules/life.ts';
+import { Meters } from '../modules/meters.ts';
 import { Recoil } from '../modules/recoil.ts';
 import { MotionPlayer } from '../motion/motionPlayer.ts';
 import { Pose } from '../rig/pose.ts';
@@ -47,6 +48,7 @@ export class Creature implements Actor {
   readonly mover: Mover;
   readonly player: MotionPlayer;
   readonly vitals: Vitals;
+  readonly meters: Meters;
   readonly radius: number;
   readonly pose: Pose;
   /** 上一步的姿态，画面在两步之间插值。 */
@@ -69,7 +71,9 @@ export class Creature implements Actor {
   private readonly sway: BodySway | undefined;
   private readonly swayChannels: readonly number[];
   private readonly strikes = new Strikes();
-  private readonly channel: Readonly<Record<'forward' | 'side' | 'steer' | 'track' | 'life', number>>;
+  private readonly channel: Readonly<
+    Record<'forward' | 'side' | 'steer' | 'track' | 'tempo' | 'life', number>
+  >;
   private readonly grips: readonly number[];
   private driver: Driver;
   private state: StateConfig | undefined;
@@ -105,12 +109,14 @@ export class Creature implements Actor {
       side: rig.channels.indexOf('root.side'),
       steer: rig.channels.indexOf('root.steer'),
       track: rig.channels.indexOf('root.track'),
+      tempo: rig.channels.indexOf('tempo'),
       life: rig.channels.indexOf('life'),
     };
     this.grips = [...rig.legs.keys()].map((leg) => rig.channels.indexOf(`${leg}.grip`));
     this.driver = showcase
       ? new Showcase(behavior, this, showcase)
       : new Brain(behavior, this, random.fork());
+    this.meters = new Meters(config.meters, rig.channels, random.fork());
   }
 
   /** 各通道此刻的值。 */
@@ -136,7 +142,7 @@ export class Creature implements Actor {
     const { playCount } = this.player;
     const { intent, focus, state } = this.driver.update(senses, dt);
     this.state = state;
-    const signals = this.player.update(dt);
+    const signals = this.player.update(dt * this.values[this.channel.tempo]);
     for (const signal of signals) {
       this.pending.add(signal);
       if (signal === REVERSE) this.reverse();
@@ -160,8 +166,8 @@ export class Creature implements Actor {
     const force = vec3.scale(vec3.normalize(hit.direction as Vec3), hit.impact);
     this.recoil.hit(unrotate(force, this.pose.originRotation), outcome.part);
     this.pendingDamage += outcome.damage;
-    this.pending.add('hit').add(`hit:${hit.kind}`);
-    if (outcome.broken) this.pending.add('broken');
+    this.pending.add('hit').add(`hit:${hit.kind}`).add(`hit:${hit.kind}:${outcome.part}`);
+    if (outcome.broken) this.pending.add('broken').add(`broken:${outcome.part}`);
     if (outcome.killed) this.pending.add('dead');
     if (outcome.limb) this.pending.add(outcome.limb).add(`${outcome.limb}:${outcome.part}`);
     if (outcome.limb === 'severed') this.sever(outcome.part);
@@ -241,9 +247,10 @@ export class Creature implements Actor {
 
   private authoredMove(): AuthoredMove {
     const { channel, values } = this;
+    const tempo = values[channel.tempo];
     return {
-      forward: values[channel.forward],
-      side: values[channel.side],
+      forward: values[channel.forward] * tempo,
+      side: values[channel.side] * tempo,
       steer: values[channel.steer],
       track: values[channel.track],
     };
@@ -254,6 +261,7 @@ export class Creature implements Actor {
     const { target } = this.player;
     const goal = this.appendages.redirect(target);
     this.appendages.adjust(goal, this.vitals.limbs, this.mover.mode === 'attached');
+    this.meters.add(goal);
     this.life.add(goal, target[this.channel.life], dt);
     this.recoil.add(goal, dt);
     this.drag.add(goal, this.values, dt);
@@ -301,6 +309,7 @@ export class Creature implements Actor {
     this.emitters.clear();
     const active = [
       ...Object.entries(this.state?.emit ?? {}),
+      ...this.meters.emissions(),
       ...this.player.activeEmitters().map(({ emitter, strength }) => [emitter, strength] as const),
     ];
     for (const [name, strength] of active) {

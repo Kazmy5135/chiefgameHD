@@ -46,6 +46,8 @@ export interface Foot {
   phase: number;
   readonly carrier: RootMotion | undefined;
   swing: Swing | undefined;
+  /** 准备抬起、重心正在挪开：0 还吃着劲，1 已经卸空。 */
+  unloading: number;
   /** 离地悬着，由动作控制，不归步态管。 */
   airborne: boolean;
 }
@@ -82,6 +84,7 @@ export class Gait {
       position: [...rest],
       carrier,
       swing: undefined,
+      unloading: 0,
       airborne: false,
     }));
   }
@@ -90,6 +93,7 @@ export class Gait {
   reset(root: RootMotion, spread: number, ground: Ground): void {
     for (const foot of this.feet) {
       foot.swing = undefined;
+      foot.unloading = 0;
       foot.airborne = false;
       vec3.copy(ground.project(this.restPoint(foot, root, spread, 0)).position, foot.position);
     }
@@ -121,7 +125,7 @@ export class Gait {
       this.phase = (this.phase + dt / period) % 1;
       this.startScheduled(root, spread, ground, period, duty);
     } else {
-      this.startSettling(root, spread, ground);
+      this.startSettling(root, spread, ground, dt);
     }
     const stance = moving ? period * duty : 0;
     return this.feet.flatMap((foot) =>
@@ -142,12 +146,13 @@ export class Gait {
       const progress = (this.phase + foot.phase + 1) % 1;
       const drag = this.drag(foot, root, spread, ground);
       const due = progress < swingShare * 0.5 && drag > this.config.settle * 0.5;
+      foot.unloading = saturate(1 - ((1 - progress) * period) / (this.config.anticipate || Infinity));
       const overstretched = drag > this.config.stretch * spread && this.canLift();
       if (due || overstretched) this.startSwing(foot, period * swingShare);
     }
   }
 
-  private startSettling(root: RootMotion, spread: number, ground: Ground): void {
+  private startSettling(root: RootMotion, spread: number, ground: Ground, dt: number): void {
     if (!this.canLift()) return;
     let worst: Foot | undefined;
     let worstDrag = this.config.settle;
@@ -158,7 +163,13 @@ export class Gait {
       worst = foot;
       worstDrag = drag;
     }
-    if (worst) this.startSwing(worst, this.config.period[0] * (1 - this.config.duty[0]) * SETTLE_PACE);
+    // 已经在卸重心的先迈完，不中途换腿。
+    const next = this.feet.find((foot) => foot.unloading > 0 && !foot.swing && !foot.airborne) ?? worst;
+    if (!next) return;
+    next.unloading += dt / (this.config.anticipate || dt);
+    if (next.unloading >= 1) {
+      this.startSwing(next, this.config.period[0] * (1 - this.config.duty[0]) * SETTLE_PACE);
+    }
   }
 
   /** 至少留一半的脚踩着地。 */
@@ -173,6 +184,7 @@ export class Gait {
 
   private startSwing(foot: Foot, duration: number): void {
     const { time, place } = this.config.jitter;
+    foot.unloading = 0;
     foot.swing = {
       elapsed: 0,
       duration: duration * (1 + this.random.range(-time, time)),

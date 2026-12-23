@@ -141,6 +141,26 @@ export const ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
     };
   }),
 
+  /** 走到没有遮挡的地方去，至少走 travel 米；挑近的、不用大转身的。 */
+  seekExposure: part(
+    z.strictObject({ speed, heading, travel: z.number().min(0), clearance: z.number().min(0) }),
+    (params) => {
+      let goal: Vec3 | undefined;
+      return {
+        enter: ({ actor, world, memory }) => {
+          memory.arrived = false;
+          goal = nearestOpening(world.shelters, actor.mover, params.travel, params.clearance);
+        },
+        update: (situation) => {
+          if (!goal) return STAY;
+          const { intent, remaining } = goTowards(situation, goal, params.speed, params.heading);
+          situation.memory.arrived ||= remaining === 0;
+          return intent;
+        },
+      };
+    },
+  ),
+
   /** 占一个空位并跑到它底下；位置没了就重新找。 */
   seekSlot: part(
     z.strictObject({
@@ -269,6 +289,40 @@ export const ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
     }),
   ),
 };
+
+/** 露天的候选点：四周这么多个方向，由近到远每隔一步找一个。 */
+const OPENING_DIRECTIONS = 16;
+const OPENING_STEP = 0.5;
+const OPENING_REACH = 20;
+/** 转身一弧度顶走多少米路。 */
+const OPENING_TURN_COST = 1.5;
+
+function nearestOpening(
+  shelters: readonly ShelterBox[],
+  { position, yaw }: { readonly position: Readonly<Vec3>; readonly yaw: number },
+  travel: number,
+  clearance: number,
+): Vec3 | undefined {
+  const covered = ([x, , z]: Vec3): boolean =>
+    shelters.some(
+      ({ min, max }) =>
+        x > min[0] - clearance && x < max[0] + clearance && z > min[2] - clearance && z < max[2] + clearance,
+    );
+  let best: Vec3 | undefined;
+  let bestCost = Infinity;
+  for (let i = 0; i < OPENING_DIRECTIONS; i++) {
+    const turn = wrapAngle((i / OPENING_DIRECTIONS) * 2 * Math.PI);
+    const direction = yawDirection(yaw + turn);
+    for (let distance = travel; distance <= OPENING_REACH; distance += OPENING_STEP) {
+      const point = vec3.addScaled(position as Vec3, direction, distance);
+      if (covered(point)) continue;
+      const cost = distance + Math.abs(turn) * OPENING_TURN_COST;
+      if (cost < bestCost) [best, bestCost] = [point, cost];
+      break;
+    }
+  }
+  return best;
+}
 
 function nearestShelter(
   shelters: readonly ShelterBox[],

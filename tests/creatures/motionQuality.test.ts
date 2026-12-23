@@ -5,7 +5,7 @@ import { quat, type Quat, type Vec3, vec3 } from '../../src/plugins/creatures/ma
 import { HOME, SCENES } from '../../tools/creatures/scenes.ts';
 import { Stage } from '../../tools/creatures/stage.ts';
 
-const WALKERS = ['kettle_crab', 'false_rivet'];
+const WALKERS = ['kettle_crab', 'false_rivet', 'stoker', 'false_eaves', 'rain_catcher'];
 const CREATURES = [...WALKERS, ...Object.keys(HOME)];
 /** 设计稿：滑步不超过 2 厘米。 */
 const SLIDE_LIMIT = 0.02;

@@ -47,7 +47,7 @@ export class Limb {
     const reach = vec3.sub(this.restFoot, pivot);
     this.outward = vec3.normalize(vec3.addScaled(reach, this.axis, -vec3.dot(reach, this.axis)));
     this.normal = vec3.cross(this.outward, this.axis);
-    // 摆动范围两侧同义：正值往前（虫）或往外（兽）。
+    // 摆动范围两侧同义：正值往前（虫）或往里收（兽）。
     this.side = this.outward[0] >= 0 ? -1 : 1;
     this.swivelRange = type.swivel;
 

@@ -1,0 +1,1290 @@
+{
+  "stoker_sleep": {
+    "duration": 5,
+    "loop": true,
+    "blend": 0.7,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "life": 0.5,
+          "body.y": -0.5,
+          "body.pitch": 9,
+          "body.roll": 3,
+          "chest.pitch": 9,
+          "chest.lift": -0.02,
+          "shoulder_*.shrug": -0.04,
+          "arm_*.grip": 0,
+          "arm_*.along": 0.35,
+          "arm_*.out": 0.05,
+          "eyes.focus": 0,
+          "lid_*.open": 0,
+          "cap_*.open": 0,
+          "door.open": 0
+        }
+      },
+      {
+        "at": 1.9,
+        "pose": {
+          "chest.lift": 0.06,
+          "body.pitch": 6,
+          "chest.pitch": 4,
+          "shoulder_*.shrug": 0.05,
+          "body.y": -0.46,
+          "door.open": 3
+        }
+      },
+      { "at": 2.3, "pose": { "cap_l.open": 0, "cap_r.open": 0 } },
+      { "at": 2.42, "ease": "snap", "pose": { "cap_l.open": 46 } },
+      { "at": 2.5, "ease": "snap", "pose": { "cap_r.open": 38 } },
+      { "at": 2.62, "ease": "in", "pose": { "cap_l.open": 0 } },
+      { "at": 2.68, "ease": "in", "pose": { "cap_r.open": 0 } },
+      {
+        "at": 3.6,
+        "pose": {
+          "chest.lift": -0.03,
+          "body.pitch": 9.5,
+          "chest.pitch": 10,
+          "shoulder_*.shrug": -0.05,
+          "body.y": -0.505,
+          "door.open": 9
+        }
+      },
+      { "at": 4.4, "pose": { "door.open": 1 } }
+    ],
+    "emit": [
+      { "from": 2.4, "to": 2.9, "emitter": "stack_l", "strength": 0.4 },
+      { "from": 2.48, "to": 2.9, "emitter": "stack_r", "strength": 0.3 }
+    ]
+  },
+  "stoker_wake": {
+    "duration": 1.7,
+    "blend": 0.3,
+    "keys": [
+      { "at": 0, "pose": { "root.steer": 0, "root.track": 0 } },
+      {
+        "at": 0.18,
+        "pose": { "body.y": -0.54, "chest.pitch": 14, "arm_*.grip": 0, "arm_*.along": 0.3, "lid_*.open": 0 }
+      },
+      { "at": 0.32, "ease": "snap", "pose": { "lid_l.open": 170 } },
+      { "at": 0.55, "ease": "hold", "pose": { "arm_l.grip": 1 } },
+      {
+        "at": 0.75,
+        "pose": {
+          "body.y": -0.3,
+          "body.roll": -9,
+          "body.x": 0.16,
+          "chest.roll": -7,
+          "body.pitch": 6,
+          "lid_r.open": 0
+        }
+      },
+      { "at": 0.85, "ease": "hold", "pose": { "arm_r.grip": 1 } },
+      { "at": 0.9, "ease": "snap", "pose": { "lid_r.open": 170 } },
+      {
+        "at": 1.2,
+        "pose": {
+          "body.y": 0.05,
+          "body.roll": 5,
+          "body.x": -0.08,
+          "chest.roll": 4,
+          "body.pitch": -6,
+          "chest.pitch": -10
+        }
+      },
+      {
+        "at": 1.45,
+        "pose": { "body.y": -0.08, "body.roll": -1, "chest.pitch": 3, "body.pitch": 2 }
+      }
+    ],
+    "emit": [
+      { "from": 0.5, "to": 1.2, "emitter": "stack_l", "strength": 0.6 },
+      { "from": 0.7, "to": 1.3, "emitter": "stack_r", "strength": 0.6 }
+    ]
+  },
+  "stoker_idle": {
+    "duration": 7.4,
+    "loop": true,
+    "blend": 0.5,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "lid_*.open": 165,
+          "body.y": -0.08,
+          "body.x": 0.1,
+          "body.roll": -2.5,
+          "chest.roll": -2,
+          "chest.yaw": 3,
+          "shoulder_l.shrug": -0.02,
+          "shoulder_r.shrug": 0.02,
+          "fingers.open": 0
+        }
+      },
+      {
+        "at": 3.1,
+        "pose": {
+          "body.x": -0.12,
+          "body.roll": 3,
+          "chest.roll": 2.5,
+          "chest.yaw": -5,
+          "body.y": -0.11,
+          "shoulder_l.shrug": 0.03,
+          "shoulder_r.shrug": -0.03,
+          "fingers.open": 18
+        }
+      },
+      { "at": 5.2, "pose": { "body.x": -0.05, "body.roll": 1, "chest.yaw": 6, "body.y": -0.07 } }
+    ]
+  },
+  "stoker_walk_cold": {
+    "duration": 4,
+    "loop": true,
+    "blend": 0.3,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "life": 1.1,
+          "lid_*.open": 175,
+          "body.y": -0.14,
+          "body.pitch": -2,
+          "chest.pitch": -4,
+          "chest.lift": 0.0,
+          "shoulder_*.shrug": 0.02,
+          "door.open": 0,
+          "blade_r.pitch": -6
+        }
+      }
+    ]
+  },
+  "stoker_walk_hot": {
+    "duration": 5.2,
+    "loop": true,
+    "blend": 0.6,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "life": 1.1,
+          "lid_*.open": 120,
+          "body.y": -0.2,
+          "body.pitch": 2,
+          "chest.pitch": 3,
+          "body.roll": -2,
+          "shoulder_*.shrug": -0.06,
+          "shoulder_*.reach": 0.06,
+          "door.open": 8
+        }
+      },
+      {
+        "at": 2.7,
+        "pose": { "body.y": -0.25, "body.pitch": 4, "chest.pitch": 5, "body.roll": 2.5, "lid_*.open": 95 }
+      }
+    ]
+  },
+  "stoker_overheat": {
+    "duration": 4.3,
+    "loop": true,
+    "blend": 0.8,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "life": 1.2,
+          "lid_*.open": 90,
+          "body.y": -0.2,
+          "body.z": -0.06,
+          "body.pitch": 4,
+          "body.roll": -5,
+          "chest.pitch": 3,
+          "chest.roll": -4,
+          "chest.yaw": 7,
+          "shoulder_l.shrug": -0.12,
+          "shoulder_r.shrug": -0.07,
+          "arm_*.grip": 0,
+          "arm_l.along": -0.5,
+          "arm_r.along": -0.12,
+          "arm_*.out": 0.08,
+          "latch.lift": 58,
+          "door.open": 52,
+          "maw.squeeze": 0
+        }
+      },
+      { "at": 1.1, "pose": { "maw.squeeze": 0.1, "door.open": 64 } },
+      {
+        "at": 2.0,
+        "pose": {
+          "body.y": -0.25,
+          "body.roll": 6,
+          "chest.roll": 5,
+          "chest.yaw": -8,
+          "chest.pitch": 7,
+          "arm_l.along": -0.1,
+          "arm_r.along": -0.55,
+          "maw.squeeze": 0.01,
+          "shoulder_l.shrug": -0.06,
+          "shoulder_r.shrug": -0.12
+        }
+      },
+      { "at": 3.0, "pose": { "maw.squeeze": 0.1, "door.open": 48 } }
+    ],
+    "emit": [
+      { "from": 0, "to": 4.3, "emitter": "stack_l", "strength": 0.5 },
+      { "from": 0, "to": 4.3, "emitter": "stack_r", "strength": 0.5 }
+    ]
+  },
+  "stoker_alert": {
+    "duration": 1.3,
+    "blend": 0.12,
+    "variation": 0.03,
+    "keys": [
+      { "at": 0, "pose": { "root.steer": 0 } },
+      { "at": 0.05, "ease": "out", "pose": { "life": 0 } },
+      {
+        "at": 0.16,
+        "pose": {
+          "lid_*.open": 20,
+          "body.y": -0.03,
+          "arm_r.grip": 1,
+          "arm_r.along": 0,
+          "arm_r.up": 0,
+          "life": 0,
+          "chest.yaw": 0
+        }
+      },
+      { "at": 0.3, "ease": "snap", "pose": { "lid_l.open": 180 } },
+      { "at": 0.4, "pose": { "body.y": 0.04, "chest.pitch": -8, "chest.yaw": 8, "lid_r.open": 20 } },
+      {
+        "at": 0.52,
+        "ease": "snap",
+        "pose": { "lid_r.open": 180, "grate_up.chew": 0, "grate_low.chew": 0 }
+      },
+      { "at": 0.6, "ease": "hold", "pose": { "arm_r.grip": 0 } },
+      {
+        "at": 0.66,
+        "ease": "in",
+        "pose": { "grate_up.chew": 0.08, "grate_low.chew": -0.08, "chest.pitch": -5 }
+      },
+      { "at": 0.72, "pose": { "arm_r.along": 0.4, "arm_r.up": 0.12, "body.x": 0.12 } },
+      { "at": 0.8, "ease": "in", "pose": { "grate_up.chew": -0.08, "grate_low.chew": 0.08 } },
+      { "at": 0.94, "ease": "in", "pose": { "grate_up.chew": 0.08, "grate_low.chew": -0.08 } },
+      {
+        "at": 1.02,
+        "ease": "in",
+        "pose": {
+          "arm_r.along": -0.45,
+          "arm_r.up": 0,
+          "body.y": -0.16,
+          "body.roll": -4,
+          "chest.yaw": -10,
+          "body.pitch": 6,
+          "life": 1.3
+        }
+      },
+      { "at": 1.12, "ease": "hold", "pose": { "arm_r.grip": 1 } }
+    ],
+    "emit": [{ "from": 0.78, "to": 1.06, "emitter": "blade_sparks" }]
+  },
+  "stoker_ram": {
+    "duration": 3.9,
+    "blend": 0.18,
+    "variation": 0.03,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 1,
+          "root.forward": 0,
+          "arm_*.grip": 1,
+          "arm_*.up": 0,
+          "arm_*.along": 0
+        }
+      },
+      {
+        "at": 0.14,
+        "pose": { "body.z": 0.12, "body.y": 0.02, "chest.pitch": -6, "lid_*.open": 180 }
+      },
+      { "at": 0.2, "ease": "hold", "pose": { "arm_r.grip": 0 } },
+      { "at": 0.36, "pose": { "arm_r.up": 0.42, "arm_r.along": 0.42 } },
+      {
+        "at": 0.5,
+        "ease": "in",
+        "pose": { "arm_r.up": 0, "arm_r.along": 0.3, "body.roll": -5, "chest.yaw": -10 }
+      },
+      { "at": 0.52, "ease": "hold", "pose": { "arm_l.grip": 0 } },
+      { "at": 0.66, "pose": { "arm_r.along": -0.5, "arm_l.up": 0.42, "arm_l.along": 0.42 } },
+      {
+        "at": 0.78,
+        "ease": "in",
+        "pose": { "arm_l.up": 0, "arm_l.along": 0.3, "body.roll": 5, "chest.yaw": 10 }
+      },
+      {
+        "at": 0.8,
+        "pose": {
+          "body.z": -0.38,
+          "body.y": -0.34,
+          "body.pitch": 12,
+          "chest.pitch": 14,
+          "cap_*.open": 58,
+          "shoulder_*.shrug": 0.12
+        }
+      },
+      { "at": 0.84, "ease": "out", "pose": { "root.track": 0 } },
+      {
+        "at": 0.96,
+        "pose": { "arm_l.along": -0.5, "body.z": -0.46, "body.y": -0.38, "root.forward": 0 }
+      },
+      { "at": 1.0, "ease": "hold", "pose": { "arm_*.grip": 1 } },
+      {
+        "at": 1.2,
+        "ease": "in",
+        "pose": {
+          "root.forward": 6.6,
+          "body.z": 0.34,
+          "body.y": -0.2,
+          "body.pitch": 15,
+          "chest.pitch": 12,
+          "chest.yaw": 20,
+          "body.roll": -4,
+          "shoulder_l.reach": 0.24
+        }
+      },
+      { "at": 1.6, "pose": { "body.roll": 5, "chest.yaw": 8, "body.y": -0.14, "body.pitch": 11 } },
+      {
+        "at": 1.95,
+        "pose": { "body.roll": -5, "chest.yaw": 20, "body.y": -0.22, "body.pitch": 16 }
+      },
+      {
+        "at": 2.3,
+        "pose": {
+          "body.roll": 4,
+          "chest.yaw": 10,
+          "body.z": 0.36,
+          "body.pitch": 12,
+          "root.forward": 6.6,
+          "arm_r.grip": 1,
+          "cap_*.open": 50
+        }
+      },
+      { "at": 2.34, "ease": "hold", "pose": { "arm_r.grip": 0 } },
+      {
+        "at": 2.48,
+        "pose": { "arm_r.up": 0.6, "arm_r.along": 0.75, "blade_r.pitch": -20, "root.forward": 6 }
+      },
+      {
+        "at": 2.62,
+        "ease": "in",
+        "pose": {
+          "arm_r.up": 0,
+          "arm_r.along": 0.95,
+          "blade_r.pitch": 38,
+          "chest.yaw": -14,
+          "body.yaw": 10
+        }
+      },
+      {
+        "at": 2.7,
+        "pose": { "body.pitch": -14, "body.z": -0.34, "chest.pitch": -10, "body.y": -0.3, "body.roll": 7 }
+      },
+      { "at": 3.1, "ease": "out", "pose": { "root.forward": 0 } },
+      {
+        "at": 3.12,
+        "pose": { "arm_r.along": 0.5, "body.pitch": -10, "body.z": -0.26, "blade_r.pitch": 30 }
+      },
+      {
+        "at": 3.28,
+        "ease": "in",
+        "pose": {
+          "body.pitch": 13,
+          "body.z": 0.24,
+          "chest.pitch": 12,
+          "body.y": -0.16,
+          "body.yaw": 4,
+          "body.roll": -2,
+          "chest.yaw": 0
+        }
+      },
+      { "at": 3.36, "ease": "snap", "pose": { "door.open": 42 } },
+      { "at": 3.42, "pose": { "arm_r.up": 0, "arm_r.along": 0.42, "blade_r.pitch": 26 } },
+      {
+        "at": 3.56,
+        "ease": "out",
+        "pose": {
+          "arm_r.up": 0.3,
+          "arm_r.along": 0.15,
+          "blade_r.pitch": -8,
+          "body.z": -0.08,
+          "body.pitch": -3,
+          "door.open": 0
+        }
+      },
+      { "at": 3.62, "ease": "hold", "pose": { "arm_r.grip": 1 } }
+    ],
+    "hits": [
+      {
+        "from": 1.06,
+        "to": 2.8,
+        "bone": "chest",
+        "offset": [0, 0.15, 0.7],
+        "radius": 1.25,
+        "damage": 35,
+        "push": 5,
+        "up": 1.6,
+        "kind": "ram"
+      }
+    ],
+    "warnings": [{ "from": 0.35, "to": 1.15, "offset": [0, 0, 2], "end": [0, 0, 10.5], "radius": 1.4 }],
+    "emit": [
+      { "from": 0.7, "to": 2.5, "emitter": "stack_l" },
+      { "from": 0.75, "to": 2.5, "emitter": "stack_r" },
+      { "from": 2.6, "to": 3.15, "emitter": "blade_sparks" }
+    ],
+    "signals": [
+      { "at": 1.0, "name": "launch" },
+      { "at": 2.62, "name": "impact" }
+    ]
+  },
+  "stoker_shovel": {
+    "duration": 2.3,
+    "blend": 0.16,
+    "variation": 0.04,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 1,
+          "root.forward": 0,
+          "arm_r.grip": 1,
+          "arm_r.up": 0,
+          "arm_r.out": 0,
+          "arm_r.along": 0
+        }
+      },
+      { "at": 0.12, "pose": { "body.yaw": 7, "body.x": -0.08, "chest.yaw": 6 } },
+      { "at": 0.16, "ease": "hold", "pose": { "arm_r.grip": 0 } },
+      {
+        "at": 0.42,
+        "pose": {
+          "body.x": 0.22,
+          "body.yaw": -20,
+          "body.y": -0.04,
+          "arm_r.up": 0.34,
+          "arm_r.out": 0.5,
+          "arm_r.along": -0.5
+        }
+      },
+      {
+        "at": 0.74,
+        "pose": {
+          "body.yaw": -36,
+          "chest.yaw": -30,
+          "chest.roll": 6,
+          "body.roll": 5,
+          "body.y": -0.12,
+          "body.x": 0.26,
+          "arm_r.up": 0.72,
+          "arm_r.out": 0.95,
+          "arm_r.along": -1.2,
+          "blade_r.yaw": -48,
+          "blade_r.roll": 24,
+          "shoulder_r.reach": -0.16,
+          "root.track": 0.5
+        }
+      },
+      {
+        "at": 0.88,
+        "pose": {
+          "body.yaw": -39,
+          "chest.yaw": -34,
+          "arm_r.up": 0.66,
+          "arm_r.out": 1.0,
+          "arm_r.along": -1.24,
+          "root.track": 0,
+          "root.forward": 0
+        }
+      },
+      {
+        "at": 1.0,
+        "ease": "in",
+        "pose": {
+          "body.yaw": -6,
+          "root.forward": 1.8,
+          "arm_r.up": 0.12,
+          "arm_r.out": 0.85,
+          "arm_r.along": -0.2,
+          "body.y": -0.24
+        }
+      },
+      { "at": 1.06, "ease": "in", "pose": { "chest.yaw": 8, "shoulder_r.reach": 0.24 } },
+      {
+        "at": 1.1,
+        "ease": "linear",
+        "pose": {
+          "arm_r.up": 0,
+          "arm_r.out": -0.4,
+          "arm_r.along": 1.25,
+          "blade_r.yaw": 10,
+          "blade_r.roll": 0
+        }
+      },
+      {
+        "at": 1.18,
+        "ease": "linear",
+        "pose": {
+          "body.yaw": 30,
+          "arm_r.up": 0.05,
+          "arm_r.out": -1.45,
+          "arm_r.along": 1.5,
+          "body.x": -0.16,
+          "body.roll": -7
+        }
+      },
+      {
+        "at": 1.26,
+        "ease": "out",
+        "pose": { "chest.yaw": 34, "blade_r.yaw": 62, "root.forward": 0 }
+      },
+      {
+        "at": 1.4,
+        "ease": "out",
+        "pose": {
+          "body.yaw": 46,
+          "chest.roll": -8,
+          "arm_r.up": 0.42,
+          "arm_r.out": -1.7,
+          "arm_r.along": 1.35,
+          "body.pitch": 7,
+          "body.y": -0.18
+        }
+      },
+      {
+        "at": 1.6,
+        "pose": { "body.yaw": 42, "chest.yaw": 30, "arm_r.up": 0.36, "arm_r.along": 1.3, "blade_r.yaw": 50 }
+      },
+      {
+        "at": 1.92,
+        "pose": {
+          "body.yaw": 10,
+          "chest.yaw": 4,
+          "arm_r.up": 0.36,
+          "arm_r.out": -0.2,
+          "arm_r.along": 0.35,
+          "blade_r.yaw": 4,
+          "body.x": 0.1,
+          "root.track": 0
+        }
+      },
+      { "at": 2.05, "ease": "hold", "pose": { "arm_r.grip": 1 } }
+    ],
+    "hits": [
+      {
+        "from": 0.96,
+        "to": 1.24,
+        "bone": "blade_r",
+        "offset": [0, -0.35, 0.4],
+        "radius": 0.8,
+        "damage": 30,
+        "push": 4,
+        "up": 1.2,
+        "kind": "shovel"
+      }
+    ],
+    "warnings": [{ "from": 0.3, "to": 1.05, "offset": [-0.3, 0, 1.4], "radius": 1.7 }],
+    "emit": [{ "from": 0.99, "to": 1.22, "emitter": "blade_sparks" }],
+    "signals": [{ "at": 1.06, "name": "impact" }]
+  },
+  "stoker_smash": {
+    "duration": 2.95,
+    "blend": 0.18,
+    "variation": 0.04,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 1,
+          "arm_*.grip": 1,
+          "arm_*.up": 0,
+          "arm_*.along": 0,
+          "arm_*.out": 0
+        }
+      },
+      {
+        "at": 0.2,
+        "pose": { "body.y": -0.26, "body.pitch": 10, "chest.pitch": 10, "body.z": 0.06 }
+      },
+      { "at": 0.3, "ease": "hold", "pose": { "arm_l.grip": 0 } },
+      { "at": 0.36, "ease": "hold", "pose": { "arm_r.grip": 0 } },
+      {
+        "at": 0.72,
+        "pose": {
+          "body.pitch": -34,
+          "body.y": -0.02,
+          "body.z": -0.16,
+          "chest.pitch": -14,
+          "arm_l.up": 1.0,
+          "arm_r.up": 0.8,
+          "arm_*.along": 0.2,
+          "door.open": 14,
+          "cap_*.open": 40
+        }
+      },
+      {
+        "at": 0.92,
+        "pose": {
+          "body.pitch": -41,
+          "body.roll": 5,
+          "body.y": -0.08,
+          "arm_l.up": 1.5,
+          "arm_r.up": 1.35,
+          "arm_*.out": -0.1,
+          "shoulder_*.shrug": 0.16,
+          "root.track": 0.4,
+          "body.z": -0.1
+        }
+      },
+      {
+        "at": 1.08,
+        "pose": {
+          "body.pitch": -44,
+          "body.roll": -3,
+          "body.z": -0.12,
+          "arm_l.up": 1.6,
+          "arm_r.up": 1.55,
+          "arm_*.along": 0.05,
+          "door.open": 24,
+          "root.track": 0,
+          "body.y": -0.1
+        }
+      },
+      {
+        "at": 1.24,
+        "ease": "in",
+        "pose": { "body.pitch": 11, "body.y": -0.4, "body.z": 0.36, "body.roll": 0 }
+      },
+      {
+        "at": 1.27,
+        "ease": "in",
+        "pose": {
+          "chest.pitch": 12,
+          "arm_l.up": 0,
+          "arm_*.along": 0.4,
+          "arm_*.out": -0.25,
+          "shoulder_*.shrug": -0.14,
+          "door.open": 0
+        }
+      },
+      { "at": 1.3, "ease": "in", "pose": { "arm_r.up": 0 } },
+      { "at": 1.36, "ease": "snap", "pose": { "door.open": 34, "cap_*.open": 60 } },
+      { "at": 1.5, "pose": { "body.y": -0.28, "body.pitch": 8, "body.z": 0.32 } },
+      {
+        "at": 1.8,
+        "pose": { "body.y": -0.33, "body.pitch": 9, "chest.pitch": 9, "door.open": 6, "cap_*.open": 6 }
+      },
+      { "at": 1.92, "ease": "hold", "pose": { "arm_l.grip": 1 } },
+      { "at": 2.16, "ease": "hold", "pose": { "arm_r.grip": 1 } },
+      {
+        "at": 2.3,
+        "pose": {
+          "body.y": -0.12,
+          "body.pitch": -3,
+          "body.z": -0.1,
+          "body.x": 0.1,
+          "chest.pitch": 6,
+          "body.roll": -4
+        }
+      },
+      {
+        "at": 2.6,
+        "pose": { "body.x": -0.04, "chest.pitch": -5, "body.roll": 2, "root.track": 0.2 }
+      }
+    ],
+    "hits": [
+      {
+        "from": 1.18,
+        "to": 1.36,
+        "bone": "root",
+        "offset": [0, 0.3, 1.25],
+        "radius": 1.9,
+        "damage": 40,
+        "push": 3,
+        "up": 2.5,
+        "kind": "smash"
+      }
+    ],
+    "warnings": [{ "from": 0.45, "to": 1.3, "offset": [0, 0, 1.25], "radius": 2.2 }],
+    "emit": [{ "from": 1.27, "to": 1.45, "emitter": "fist_dust" }],
+    "signals": [{ "at": 1.27, "name": "impact" }]
+  },
+  "stoker_breath": {
+    "duration": 4.9,
+    "blend": 0.2,
+    "variation": 0.04,
+    "keys": [
+      { "at": 0, "pose": { "root.steer": 0, "root.track": 1, "chest.yaw": 0 } },
+      { "at": 0.15, "pose": { "body.z": 0.1, "chest.pitch": 6, "chest.lift": -0.04 } },
+      { "at": 0.3, "ease": "snap", "pose": { "latch.lift": 60 } },
+      { "at": 0.6, "pose": { "door.open": 26, "life": 0.4 } },
+      {
+        "at": 0.95,
+        "pose": {
+          "body.z": -0.26,
+          "body.pitch": -5,
+          "chest.pitch": -15,
+          "chest.lift": 0.06,
+          "shoulder_l.shrug": 0.17,
+          "shoulder_r.shrug": 0.14,
+          "shoulder_*.reach": -0.16,
+          "body.y": -0.18,
+          "root.track": 0.5
+        }
+      },
+      {
+        "at": 1.2,
+        "pose": {
+          "body.z": -0.32,
+          "chest.pitch": -18,
+          "chest.lift": 0.08,
+          "maw.squeeze": 0.12,
+          "door.open": 40,
+          "life": 0,
+          "body.y": -0.2
+        }
+      },
+      {
+        "at": 1.36,
+        "ease": "in",
+        "pose": {
+          "body.z": 0.4,
+          "body.pitch": 4,
+          "chest.pitch": 8,
+          "chest.lift": -0.1,
+          "shoulder_*.shrug": -0.1,
+          "shoulder_*.reach": 0.2,
+          "body.y": -0.26,
+          "root.track": 0.14
+        }
+      },
+      {
+        "at": 1.42,
+        "ease": "snap",
+        "pose": { "door.open": 108, "cap_*.open": 60, "maw.squeeze": 0 }
+      },
+      { "at": 1.8, "pose": { "chest.yaw": -14, "body.z": 0.26, "body.pitch": 5, "body.roll": 3 } },
+      { "at": 2.15, "pose": { "body.z": 0.34, "chest.pitch": 5 } },
+      {
+        "at": 2.6,
+        "pose": { "chest.yaw": 15, "body.z": 0.24, "body.roll": -3, "door.open": 98, "maw.squeeze": 0.04 }
+      },
+      {
+        "at": 3.1,
+        "pose": { "chest.yaw": 2, "body.z": 0.3, "chest.pitch": 8, "maw.squeeze": 0.09, "root.track": 0.1 }
+      },
+      {
+        "at": 3.4,
+        "pose": {
+          "body.y": -0.28,
+          "chest.pitch": 13,
+          "body.pitch": 6,
+          "chest.lift": -0.12,
+          "cap_*.open": 20,
+          "door.open": 60,
+          "life": 1.6
+        }
+      },
+      { "at": 3.62, "ease": "in", "pose": { "chest.pitch": 6, "body.z": 0.08 } },
+      { "at": 3.74, "ease": "in", "pose": { "chest.pitch": 17, "body.z": 0.24, "body.y": -0.32 } },
+      { "at": 3.98, "pose": { "chest.pitch": 9, "body.z": 0.04, "body.roll": 3 } },
+      { "at": 4.1, "ease": "in", "pose": { "chest.pitch": 19, "body.z": 0.16, "body.roll": -2 } },
+      {
+        "at": 4.5,
+        "pose": {
+          "body.y": -0.12,
+          "chest.pitch": 2,
+          "body.z": -0.06,
+          "door.open": 24,
+          "latch.lift": 30,
+          "life": 1.6,
+          "root.track": 0.3
+        }
+      }
+    ],
+    "hits": [
+      {
+        "from": 1.42,
+        "to": 3.35,
+        "bone": "maw",
+        "offset": [0, -0.1, 0.8],
+        "radius": 0.55,
+        "damage": 3,
+        "push": 0.6,
+        "kind": "burn",
+        "repeat": 0.2
+      },
+      {
+        "from": 1.48,
+        "to": 3.35,
+        "bone": "maw",
+        "offset": [0, -0.3, 1.8],
+        "radius": 0.85,
+        "damage": 3,
+        "push": 0.6,
+        "kind": "burn",
+        "repeat": 0.2
+      },
+      {
+        "from": 1.56,
+        "to": 3.35,
+        "bone": "maw",
+        "offset": [0, -0.45, 2.9],
+        "radius": 1.15,
+        "damage": 3,
+        "push": 0.6,
+        "kind": "burn",
+        "repeat": 0.2
+      }
+    ],
+    "warnings": [{ "from": 0.5, "to": 1.5, "offset": [0, 0, 1.6], "end": [0, 0, 3.8], "radius": 1.1 }],
+    "emit": [
+      { "from": 1.38, "to": 3.35, "emitter": "fire" },
+      { "from": 1.4, "to": 4.2, "emitter": "stack_l", "strength": 0.8 },
+      { "from": 1.4, "to": 4.2, "emitter": "stack_r", "strength": 0.8 }
+    ]
+  },
+  "stoker_quench": {
+    "duration": 1.3,
+    "blend": 0.14,
+    "variation": 0.04,
+    "keys": [
+      { "at": 0, "pose": { "root.steer": 0 } },
+      {
+        "at": 0.1,
+        "ease": "snap",
+        "pose": {
+          "body.y": -0.22,
+          "shoulder_*.shrug": 0.1,
+          "chest.pitch": 5,
+          "life": 0,
+          "lid_*.open": 30,
+          "body.pitch": 0
+        }
+      },
+      { "at": 0.26, "pose": { "body.y": -0.24, "body.roll": 5, "chest.yaw": -8 } },
+      { "at": 0.36, "pose": { "body.roll": -6, "chest.yaw": 9 } },
+      { "at": 0.46, "pose": { "body.roll": 5, "chest.yaw": -7, "door.open": 30, "chest.pitch": 4 } },
+      {
+        "at": 0.72,
+        "ease": "out",
+        "pose": {
+          "body.y": 0.0,
+          "body.roll": 0,
+          "chest.yaw": 0,
+          "chest.pitch": -13,
+          "body.pitch": -6,
+          "chest.lift": 0.08,
+          "shoulder_*.reach": -0.14,
+          "cap_*.open": 58,
+          "lid_*.open": 180
+        }
+      },
+      { "at": 0.8, "ease": "in", "pose": { "door.open": 0, "latch.lift": 0 } },
+      {
+        "at": 1.0,
+        "pose": { "body.y": -0.02, "chest.pitch": -11, "chest.lift": 0.07, "cap_*.open": 6, "life": 1.3 }
+      }
+    ],
+    "emit": [{ "from": 0.04, "to": 1.3, "emitter": "steam" }],
+    "signals": [{ "at": 0.8, "name": "shut" }]
+  },
+  "stoker_drench": {
+    "duration": 3.1,
+    "loop": true,
+    "blend": 0.4,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "life": 1,
+          "lid_*.open": 140,
+          "body.y": -0.04,
+          "body.pitch": -5,
+          "chest.pitch": -10,
+          "chest.lift": 0.05,
+          "shoulder_*.reach": -0.12,
+          "door.open": 0
+        }
+      },
+      {
+        "at": 1.5,
+        "pose": { "body.roll": 3, "chest.yaw": 6, "chest.lift": 0.08, "chest.pitch": -13 }
+      }
+    ],
+    "emit": [{ "from": 0, "to": 3.1, "emitter": "steam", "strength": 0.8 }]
+  },
+  "stoker_stagger": {
+    "duration": 1.5,
+    "blend": 0.08,
+    "keys": [
+      { "at": 0, "pose": { "root.steer": 0, "root.track": 0, "root.forward": 0 } },
+      {
+        "at": 0.1,
+        "ease": "snap",
+        "pose": {
+          "body.z": -0.34,
+          "body.pitch": -13,
+          "chest.pitch": -12,
+          "body.y": -0.12,
+          "root.forward": -2.2,
+          "door.open": 48,
+          "life": 0
+        }
+      },
+      { "at": 0.42, "ease": "out", "pose": { "root.forward": 0, "body.z": -0.26, "body.roll": 6 } },
+      {
+        "at": 0.62,
+        "pose": {
+          "body.z": 0.14,
+          "body.pitch": 11,
+          "chest.pitch": 14,
+          "body.y": -0.26,
+          "body.roll": -5,
+          "door.open": 14
+        }
+      },
+      {
+        "at": 1.0,
+        "pose": {
+          "body.z": -0.05,
+          "body.pitch": -2,
+          "chest.pitch": 4,
+          "body.y": -0.1,
+          "chest.yaw": 9,
+          "life": 1.5
+        }
+      },
+      { "at": 1.24, "pose": { "chest.yaw": -6, "body.roll": 2 } }
+    ]
+  },
+  "stoker_dazed": {
+    "duration": 2.6,
+    "blend": 0.08,
+    "keys": [
+      { "at": 0, "pose": { "root.steer": 0, "root.track": 0, "root.forward": 0 } },
+      {
+        "at": 0.08,
+        "ease": "snap",
+        "pose": {
+          "body.z": -0.42,
+          "body.pitch": -16,
+          "chest.pitch": 20,
+          "body.y": -0.1,
+          "root.forward": -2.6,
+          "door.open": 90,
+          "cap_*.open": 60,
+          "lid_*.open": 60,
+          "life": 0
+        }
+      },
+      { "at": 0.45, "ease": "out", "pose": { "root.forward": 0 } },
+      {
+        "at": 0.6,
+        "pose": {
+          "body.z": 0.1,
+          "body.pitch": 6,
+          "body.y": -0.3,
+          "body.roll": 12,
+          "body.x": 0.22,
+          "chest.pitch": 8,
+          "chest.roll": 10,
+          "eyes.focus": 0
+        }
+      },
+      {
+        "at": 1.0,
+        "pose": { "body.z": 0.2, "body.roll": -4, "body.x": 0, "chest.roll": -8, "chest.yaw": 14 }
+      },
+      {
+        "at": 1.4,
+        "pose": {
+          "body.z": -0.06,
+          "body.roll": -11,
+          "body.x": -0.22,
+          "chest.roll": -9,
+          "chest.yaw": -4,
+          "door.open": 40
+        }
+      },
+      {
+        "at": 1.8,
+        "pose": {
+          "body.roll": 5,
+          "body.x": 0.1,
+          "chest.roll": 6,
+          "body.y": -0.22,
+          "chest.pitch": 14,
+          "life": 1.4,
+          "eyes.focus": 0
+        }
+      },
+      {
+        "at": 2.1,
+        "ease": "in",
+        "pose": { "chest.pitch": -6, "chest.yaw": -16, "lid_*.open": 180 }
+      },
+      { "at": 2.24, "pose": { "chest.yaw": 13, "eyes.focus": 1 } },
+      { "at": 2.38, "pose": { "chest.yaw": -6, "body.y": -0.04 } }
+    ],
+    "emit": [
+      { "from": 0.05, "to": 0.7, "emitter": "stack_l" },
+      { "from": 0.05, "to": 0.9, "emitter": "stack_r" }
+    ]
+  },
+  "stoker_crack": {
+    "duration": 5,
+    "blend": 0.06,
+    "variation": 0.02,
+    "keys": [
+      { "at": 0, "pose": { "tempo": 1.3, "root.steer": 0, "root.track": 0, "arm_*.grip": 1 } },
+      {
+        "at": 0.08,
+        "ease": "snap",
+        "pose": {
+          "body.pitch": -10,
+          "body.y": -0.04,
+          "body.z": -0.16,
+          "chest.pitch": -15,
+          "chest.lift": 0.05,
+          "shoulder_*.shrug": 0.17,
+          "life": 0,
+          "pant": 0,
+          "door.open": 6
+        }
+      },
+      {
+        "at": 0.62,
+        "pose": {
+          "body.pitch": -10,
+          "chest.pitch": -15,
+          "chest.lift": 0.05,
+          "shoulder_*.shrug": 0.17,
+          "body.roll": 0,
+          "life": 0,
+          "door.open": 6,
+          "body.y": -0.04
+        }
+      },
+      { "at": 0.7, "ease": "snap", "pose": { "door.open": 74, "latch.lift": 60, "chest.roll": 6 } },
+      {
+        "at": 1.15,
+        "pose": {
+          "chest.pitch": 17,
+          "chest.roll": -2,
+          "body.pitch": 2,
+          "shoulder_*.shrug": 0.02,
+          "door.open": 34,
+          "lid_*.open": 180
+        }
+      },
+      { "at": 1.5, "pose": { "chest.pitch": 16, "body.y": -0.02, "body.x": 0.06, "life": 0.4 } },
+      {
+        "at": 1.78,
+        "ease": "in",
+        "pose": {
+          "body.y": -0.46,
+          "body.roll": 11,
+          "body.pitch": 5,
+          "body.x": -0.12,
+          "chest.roll": -5,
+          "shoulder_*.shrug": 0.14,
+          "door.open": 60
+        }
+      },
+      { "at": 1.95, "pose": { "body.y": -0.4, "body.roll": 9 } },
+      { "at": 2.5, "pose": { "body.y": -0.45, "chest.pitch": 14, "chest.lift": 0.08, "life": 2 } },
+      {
+        "at": 3.0,
+        "pose": { "body.y": -0.41, "chest.pitch": 16, "chest.lift": -0.06, "body.x": 0 }
+      },
+      { "at": 3.35, "pose": { "body.y": -0.2, "body.roll": 4, "chest.pitch": 8 } },
+      { "at": 3.62, "ease": "in", "pose": { "body.y": -0.44, "body.roll": 10, "chest.pitch": 15 } },
+      { "at": 4.0, "pose": { "body.y": -0.4, "chest.pitch": 17, "life": 2 } },
+      {
+        "at": 4.5,
+        "pose": { "body.y": -0.06, "body.roll": -4, "body.pitch": -4, "chest.pitch": 0, "body.x": 0.08 }
+      }
+    ],
+    "emit": [{ "from": 0.02, "to": 1.6, "emitter": "crack_frost" }],
+    "signals": [
+      { "at": 0.7, "name": "door_off" },
+      { "at": 1.78, "name": "impact" }
+    ]
+  },
+  "stoker_death": {
+    "duration": 4.6,
+    "blend": 0.2,
+    "variation": 0,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "tempo": 1.3,
+          "root.steer": 0,
+          "root.track": 0,
+          "root.forward": 0,
+          "life": 1,
+          "arm_*.grip": 1,
+          "arm_*.out": 0,
+          "arm_*.along": 0,
+          "arm_*.up": 0
+        }
+      },
+      {
+        "at": 0.35,
+        "pose": {
+          "body.y": 0.02,
+          "body.pitch": -4,
+          "chest.pitch": -8,
+          "shoulder_*.shrug": 0.12,
+          "door.open": 20
+        }
+      },
+      { "at": 0.9, "pose": { "life": 0.5, "shoulder_l.shrug": 0.12 } },
+      {
+        "at": 1.05,
+        "ease": "in",
+        "pose": {
+          "shoulder_l.shrug": -0.16,
+          "chest.roll": -9,
+          "body.roll": -4,
+          "piston_l.slide": 0.35,
+          "lid_l.open": 60
+        }
+      },
+      { "at": 1.45, "pose": { "shoulder_r.shrug": 0.1, "body.y": 0.0 } },
+      {
+        "at": 1.6,
+        "ease": "in",
+        "pose": {
+          "shoulder_r.shrug": -0.16,
+          "chest.roll": 3,
+          "body.roll": 2,
+          "chest.pitch": 12,
+          "piston_r.slide": 0.35,
+          "lid_r.open": 70
+        }
+      },
+      { "at": 2.0, "pose": { "body.y": 0.02, "body.z": 0, "life": 0.2, "eyes.focus": 0 } },
+      {
+        "at": 2.1,
+        "ease": "snap",
+        "pose": { "body.z": 0.2, "body.pitch": 5, "chest.pitch": 12, "life": 0 }
+      },
+      {
+        "at": 3.05,
+        "pose": {
+          "body.z": 0.21,
+          "body.pitch": 5.5,
+          "body.y": -0.02,
+          "body.roll": 2.5,
+          "chest.pitch": 12.5,
+          "life": 0,
+          "door.open": 24,
+          "pant": 0
+        }
+      },
+      { "at": 3.3, "ease": "in", "pose": { "body.roll": 10, "body.y": -0.14, "body.x": -0.12 } },
+      { "at": 3.32, "ease": "hold", "pose": { "arm_r.grip": 0 } },
+      { "at": 3.4, "ease": "hold", "pose": { "arm_l.grip": 0 } },
+      {
+        "at": 3.56,
+        "ease": "in",
+        "pose": {
+          "body.y": -0.68,
+          "body.pitch": 13,
+          "body.z": 0.3,
+          "body.roll": 6,
+          "arm_*.out": 0.35,
+          "arm_r.along": 0.35,
+          "arm_l.along": 0.1
+        }
+      },
+      { "at": 3.62, "ease": "snap", "pose": { "door.open": 84, "cap_*.open": 60 } },
+      { "at": 3.7, "pose": { "body.y": -0.6, "body.roll": 9 } },
+      { "at": 3.86, "ease": "in", "pose": { "body.y": -0.68, "body.roll": 7, "cap_*.open": 10 } },
+      {
+        "at": 4.6,
+        "pose": {
+          "tempo": 1,
+          "root.steer": 0,
+          "root.track": 0,
+          "root.forward": 0,
+          "life": 0,
+          "pant": 0,
+          "eyes.focus": 0,
+          "lid_l.open": 60,
+          "lid_r.open": 70,
+          "body.x": -0.12,
+          "body.y": -0.68,
+          "body.z": 0.3,
+          "body.pitch": 13,
+          "body.roll": 7,
+          "chest.pitch": 14,
+          "chest.roll": 3,
+          "shoulder_*.shrug": -0.16,
+          "piston_*.slide": 0.35,
+          "door.open": 62,
+          "cap_*.open": 8,
+          "arm_*.grip": 0,
+          "arm_*.out": 0.35,
+          "arm_r.along": 0.35,
+          "arm_l.along": 0.1,
+          "arm_*.up": 0
+        }
+      }
+    ],
+    "emit": [
+      { "from": 1.0, "to": 1.5, "emitter": "stack_l", "strength": 0.6 },
+      { "from": 1.55, "to": 2.1, "emitter": "stack_r", "strength": 0.6 },
+      { "from": 3.56, "to": 3.9, "emitter": "fist_dust" }
+    ],
+    "signals": [{ "at": 3.56, "name": "impact" }]
+  },
+  "stoker_dead": {
+    "duration": 4,
+    "loop": true,
+    "blend": 0.3,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 0,
+          "pant": 0,
+          "eyes.focus": 0,
+          "lid_l.open": 60,
+          "lid_r.open": 70,
+          "body.x": -0.12,
+          "body.y": -0.68,
+          "body.z": 0.3,
+          "body.pitch": 13,
+          "body.roll": 7,
+          "chest.pitch": 14,
+          "chest.roll": 3,
+          "shoulder_*.shrug": -0.16,
+          "piston_*.slide": 0.35,
+          "door.open": 62,
+          "cap_*.open": 8,
+          "arm_*.grip": 0,
+          "arm_*.out": 0.35,
+          "arm_r.along": 0.35,
+          "arm_l.along": 0.1,
+          "arm_*.up": 0
+        }
+      }
+    ]
+  }
+}

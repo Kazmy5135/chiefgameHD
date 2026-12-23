@@ -24,7 +24,7 @@ export function expandChain(name: string, chain: BlockoutChain): [string, Blocko
       const thick = lerp(...radius, i / count);
       const thin = lerp(...radius, (i + 1) / count);
       const next = point(ends[i + 1] ?? 1);
-      shapes.push({ kind: 'limb', from: [0, 0, 0], to: next, radius: thick, tip: thin });
+      shapes.push({ kind: 'limb', from: [0, 0, 0], to: next, radius: thick, tip: thin, sides: 6 });
       if (belly) shapes.push(underside(next, perpendicular(belly, along), [thick, thin]));
     }
     return [bone, { parent: i === 0 ? parent : names[i - 1], at: point(share), shapes, material }];
@@ -39,6 +39,7 @@ function underside(next: Vec3, down: Vec3, [thick, thin]: readonly [number, numb
     from: shift,
     radius: thick * BELLY.radius,
     tip: thin * BELLY.radius,
+    sides: 6,
     material: 'pale',
   };
 }

@@ -3,6 +3,7 @@ import type { Mover, MoveIntent } from '../creature/mover.ts';
 import type { Slot, SlotBoard } from '../creature/slots.ts';
 import type { Surroundings, Target } from '../creature/surroundings.ts';
 import type { Vitals } from '../combat/vitals.ts';
+import type { Meters } from '../modules/meters.ts';
 import type { MotionPlayer } from '../motion/motionPlayer.ts';
 
 /** 行为能碰到的怪物部分。 */
@@ -13,6 +14,7 @@ export interface Actor {
   readonly vitals: Vitals;
   /** 雨里连着淋了多少秒。 */
   readonly soaked: number;
+  readonly meters: Meters;
   /** 占地半径，米。 */
   readonly radius: number;
 }

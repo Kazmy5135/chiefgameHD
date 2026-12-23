@@ -5,12 +5,14 @@
  *   node tools/creatures/preview.ts --creature kettle_crab --hunter 0,0,4 --seconds 12 --weather 50
  *
  * --show     状态名或动作名，循环演示；不写就跑真正的行为
+ * --walk     演示时一边往前走，米/秒
  * --view     相机方位角，度，0 在怪物正前方；默认 35
  * --hunter   占位猎手的位置，不写时演示放在 4 米外、行为没有猎手
  * --scene    布景：open、arch、beams、flanges；不写就用这种怪平常在的地方
  * --shot04   用效果图 04 的机位
  * --notify   到点告诉怪物一件事，如 dragged@12，可写几个，逗号隔开
  * --size     每格宽高，默认 420x300
+ * --meter    水位、炉温、压力这类量定在多少，可写几个：--meter pressure=90
  * --seconds  时长；--frames 连环图的格数；--from 从第几秒开始画
  * 结果在 output/creatures/。
  */
@@ -27,6 +29,7 @@ const { values } = parseArgs({
   options: {
     creature: { type: 'string', default: 'kettle_crab' },
     show: { type: 'string' },
+    walk: { type: 'string' },
     view: { type: 'string', default: '35' },
     distance: { type: 'string' },
     hunter: { type: 'string' },
@@ -40,6 +43,7 @@ const { values } = parseArgs({
     notify: { type: 'string' },
     size: { type: 'string', default: '420x300' },
     name: { type: 'string' },
+    meter: { type: 'string', multiple: true, default: [] },
   },
 });
 
@@ -60,8 +64,16 @@ const stage = new Stage({
   hunter: hunter as [number, number, number] | undefined,
   still: values.show !== undefined,
 });
-const showcase = values.show === undefined ? undefined : { show: values.show, rest: 1, from: home?.from };
-const creature = stage.spawn(values.creature, { showcase });
+const walk = values.walk === undefined ? undefined : Number(values.walk);
+const showcase =
+  values.show === undefined ? undefined : { show: values.show, rest: 1, walk, from: home?.from };
+const meters = Object.fromEntries(
+  values.meter.map((entry): [string, number] => {
+    const [meter, amount] = entry.split('=');
+    return [meter, Number(amount)];
+  }),
+);
+const creature = stage.spawn(values.creature, { showcase, meters });
 const shown =
   values.show === undefined ? undefined : stage.definition(values.creature).motions.get(values.show);
 const seconds = Number(values.seconds ?? (shown ? shown.config.duration + 0.5 : 4));

@@ -98,6 +98,7 @@ export class Brain implements Driver {
     this.memory.stateTime += dt;
     for (const [name, left] of this.memory.cooldowns) this.memory.cooldowns.set(name, left - dt);
     const situation = this.perceive(senses, dt);
+    this.actor.meters.update(situation);
     if (!this.started) {
       this.started = true;
       this.enter(this.memory.state, situation);
@@ -166,6 +167,7 @@ export class Brain implements Driver {
       transition.condition.enter?.(situation);
       for (const { condition } of transition.options) condition.enter?.(situation);
     }
+    actor.meters.enter(situation);
     activity?.enter?.(situation);
   }
 

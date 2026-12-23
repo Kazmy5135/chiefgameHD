@@ -16,6 +16,8 @@ export const gaitSchema = z.strictObject({
   settle: z.number().positive(),
   /** 走动时脚最多被拖后多远，米，超过就提前迈。 */
   stretch: z.number().positive(),
+  /** 抬脚前多少秒开始把重心挪开；几十吨的东西不挪开重心抬不起腿。 */
+  anticipate: z.number().min(0).default(0),
   /** 每一步的时间和落点随机多少：时间是比例，落点是米。没有这个，步子就像机器。 */
   jitter: z.strictObject({ time: z.number().min(0).max(0.5), place: z.number().min(0) }),
 });
@@ -33,6 +35,8 @@ export const swaySchema = z.strictObject({
   shift: z.number().min(0).max(1),
   /** 抬脚那侧往下塌的角度。 */
   tilt: z.number().min(0),
+  /** 抬脚前（见步态的 anticipate）身体先往对面歪的角度，和 tilt 同一种量法。 */
+  brace: z.number().min(0).default(0),
   /** 每 1 米/秒² 的加速度让身体往后仰多少度。 */
   lean: z.number().min(0),
 });

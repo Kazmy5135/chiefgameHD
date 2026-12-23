@@ -12,10 +12,17 @@ const shape = z.discriminatedUnion('kind', [
     to: triple,
     radius: z.number(),
     tip: z.number(),
+    sides: z.int().min(3).default(6),
     material,
   }),
-  /** center 相对骨头原点。 */
-  z.strictObject({ kind: z.literal('box'), center: triple.default([0, 0, 0]), size: triple, material }),
+  /** center 相对骨头原点；turn 是绕自己中心转的欧拉角，度。 */
+  z.strictObject({
+    kind: z.literal('box'),
+    center: triple.default([0, 0, 0]),
+    size: triple,
+    turn: triple.default([0, 0, 0]),
+    material,
+  }),
   /** 椭球，size 是三个方向的半径。 */
   z.strictObject({ kind: z.literal('ball'), center: triple.default([0, 0, 0]), size: triple, material }),
   /** 半个扁球，底面在 center。 */

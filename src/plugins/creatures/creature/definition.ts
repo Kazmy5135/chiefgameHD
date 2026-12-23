@@ -5,6 +5,7 @@ import { vitalsSchema } from '../combat/vitals.ts';
 import { dragSchema } from '../modules/drag.ts';
 import { gaitSchema, swaySchema } from '../modules/gaitSchema.ts';
 import { lifeSchema } from '../modules/life.ts';
+import { meterSchema } from '../modules/meters.ts';
 import { recoilSchema } from '../modules/recoil.ts';
 import { compileMotions, type Motion } from '../motion/motion.ts';
 import { motionsSchema } from '../motion/motionSchema.ts';
@@ -53,6 +54,7 @@ export const creatureSchema = z.strictObject({
   /** 身体是一条长管子，沿着走过的路。 */
   spine: spineSchema.optional(),
   vitals: vitalsSchema,
+  meters: z.record(z.string(), meterSchema).default({}),
   emitters: z.record(z.string(), emitter).default({}),
   slots: z.record(z.string(), slotRing).default({}),
 });
@@ -85,6 +87,13 @@ export function loadDefinition(
         throw new Error(`${config.behavior} 的状态 ${name} 用了不存在的动作 ${motion}`);
     }
     requireEmitters(config, Object.keys(emit), `${config.behavior} 的状态 ${name}`);
+  }
+  for (const [name, { emit }] of Object.entries(config.meters)) {
+    requireEmitters(
+      config,
+      emit.map(({ emitter }) => emitter),
+      `${path} 的 meter ${name}`,
+    );
   }
   for (const [name, { config: motion }] of motions) {
     requireEmitters(

@@ -4,7 +4,12 @@ import { SmoothNoise } from '../dynamics/noise.ts';
 import { lerp, smoothstep } from '../math/scalar.ts';
 import type { ChannelLayout } from '../rig/channels.ts';
 
-const base = { channel: z.string(), amplitude: z.number() };
+const base = {
+  channel: z.string(),
+  amplitude: z.number(),
+  /** 强度再乘哪个通道的值，如憋着的压力。 */
+  by: z.string().optional(),
+};
 
 /** 活着的小动静，叠在一切动作之上。通道 `life` 是总强度。 */
 export const lifeSchema = z.discriminatedUnion('kind', [
@@ -36,7 +41,11 @@ const BREATH_VARIATION = 0.18;
 type Sign = (dt: number, life: number) => number;
 
 export class LifeSigns {
-  private readonly signs: readonly { readonly channel: number; readonly advance: Sign }[];
+  private readonly signs: readonly {
+    readonly channel: number;
+    readonly by: number | undefined;
+    readonly advance: Sign;
+  }[];
   private readonly random: Random;
   /** 全身共用一个呼吸，各部位只是晚一点跟上。 */
   private readonly breaths = new Map<number, { phase: number; length: number }>();
@@ -44,13 +53,21 @@ export class LifeSigns {
   constructor(configs: readonly LifeConfig[], channels: ChannelLayout, random: Random) {
     this.random = random;
     this.signs = configs.flatMap((config) =>
-      channels.match(config.channel).map((channel) => ({ channel, advance: this.createSign(config) })),
+      channels.match(config.channel).map((channel) => ({
+        channel,
+        by: config.by === undefined ? undefined : channels.indexOf(config.by),
+        advance: this.createSign(config),
+      })),
     );
   }
 
-  add(target: Float64Array, life: number, dt: number): void {
+  add(target: Float64Array, strength: number, dt: number): void {
+    // 换动作时的惯性会把强度带到零以下一点。
+    const life = Math.max(0, strength);
     for (const breath of this.breaths.values()) this.advanceBreath(breath, dt, life);
-    for (const { channel, advance } of this.signs) target[channel] += advance(dt, life) * life;
+    for (const { channel, by, advance } of this.signs) {
+      target[channel] += advance(dt, life) * life * (by === undefined ? 1 : target[by]);
+    }
   }
 
   private createSign(config: LifeConfig): Sign {

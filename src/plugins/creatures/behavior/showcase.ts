@@ -1,3 +1,4 @@
+import { vec3, yawDirection } from '../math/vector.ts';
 import type { BehaviorConfig, StateConfig } from './behaviorSchema.ts';
 import type { Decision, Driver, Senses } from './brain.ts';
 import { type Actor, STAY } from './situation.ts';
@@ -9,9 +10,11 @@ export interface ShowcaseOptions {
   readonly rest: number;
   /** 歇的时候是哪个状态的站姿；不写就用出场状态的。平常藏着睡着的怪要另写一个。 */
   readonly from?: string;
+  /** 一边演一边往前走，米/秒；看步态用。 */
+  readonly walk?: number;
 }
 
-/** 演示模式：不想事情，原地反复做同一个动作，方便逐个看。 */
+/** 演示模式：不想事情，反复做同一个动作，方便逐个看。 */
 export class Showcase implements Driver {
   readonly current: string;
   private readonly actor: Actor;
@@ -40,7 +43,9 @@ export class Showcase implements Driver {
     if (motion === undefined) player.setPosture(this.state.posture);
     else if (player.isLoop(motion)) player.setPosture(motion);
     else this.repeat(motion, dt);
-    return { intent: STAY, focus: world.targets[0], state: this.state };
+    const { walk } = this.options;
+    const velocity = walk && vec3.scale(yawDirection(this.actor.mover.yaw), walk);
+    return { intent: velocity ? { velocity } : STAY, focus: world.targets[0], state: this.state };
   }
 
   /** 歇的时候回到平常站姿，动作开始才换成它该接的站姿，这样进出都看得到。 */

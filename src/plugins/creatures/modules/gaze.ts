@@ -1,5 +1,5 @@
 import type { Random } from '#engine';
-import { DEGREES, wrapAngle } from '../math/scalar.ts';
+import { clamp, DEGREES, wrapAngle } from '../math/scalar.ts';
 import { unrotate, type Vec3, vec3 } from '../math/vector.ts';
 import type { Pose } from '../rig/pose.ts';
 import type { Rig } from '../rig/rig.ts';
@@ -30,9 +30,11 @@ const SLOPPINESS = 0.35;
  */
 export class Gaze {
   private readonly aims: readonly Aim[];
+  private readonly rig: Rig;
   private readonly random: Random;
 
   constructor(rig: Rig, random: Random) {
+    this.rig = rig;
     this.random = random;
     this.aims = [...rig.aims.values()].map(({ bone, yaw, pitch, weight, deadZone, glance }) => {
       const index = rig.skeleton.indexOf(bone);
@@ -53,9 +55,14 @@ export class Gaze {
   add(target: Float64Array, pose: Pose, focus: Readonly<Vec3> | undefined, dt: number): void {
     for (const aim of this.aims) {
       this.update(aim, pose, focus, dt);
-      target[aim.yaw] += aim.current[0] * target[aim.weight];
-      target[aim.pitch] += aim.current[1] * target[aim.weight];
+      this.turn(target, aim.yaw, aim.current[0] * target[aim.weight]);
+      this.turn(target, aim.pitch, aim.current[1] * target[aim.weight]);
     }
+  }
+
+  /** 目标绕到背后时角度会从一头跳到另一头，不截住的话弹簧会一帧甩过去。 */
+  private turn(target: Float64Array, channel: number, angle: number): void {
+    target[channel] = clamp(target[channel] + angle, this.rig.min[channel], this.rig.max[channel]);
   }
 
   private update(aim: Aim, pose: Pose, focus: Readonly<Vec3> | undefined, dt: number): void {

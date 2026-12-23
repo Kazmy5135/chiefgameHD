@@ -34,6 +34,9 @@ function mirrorField(key: string, field: unknown): unknown {
     if (VECTORS.has(key)) return [-(field[0] as number), field[1], field[2]];
     return field.map((item: unknown) => mirrorField(key, item));
   }
+  if (typeof field === 'object' && field !== null) {
+    return Object.fromEntries(Object.entries(field).map(([name, value]) => [name, mirrorField(name, value)]));
+  }
   // 左右腿错开半个周期。
   if (key === 'phase' && typeof field === 'number') return (field + 0.5) % 1;
   if (key === 'grip' && typeof field === 'object' && field !== null) return mirrorObject(field);

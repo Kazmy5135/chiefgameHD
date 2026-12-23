@@ -1,6 +1,7 @@
 import type { MeshPrimitive, ModelAsset, ModelNode, Triple } from '#engine';
 import type { z } from 'zod';
-import { orientation, rotate, type Vec3, vec3 } from '../math/vector.ts';
+import { DEGREES } from '../math/scalar.ts';
+import { orientation, quat, rotate, type Vec3, vec3 } from '../math/vector.ts';
 import { isLeft, mirrorName } from '../rig/mirror.ts';
 import type { BlockoutBone, blockoutSchema, BlockoutShape } from './blockoutSchema.ts';
 import { expandChain } from './expandChain.ts';
@@ -46,17 +47,20 @@ function expand(entries: Blockout['bones']): Map<string, Bone> {
       ...bone,
       parent: bone.parent === undefined ? undefined : mirrorName(bone.parent),
       at: flip(bone.at),
-      shapes: bone.shapes.map((shape) =>
-        shape.kind === 'limb'
-          ? { ...shape, from: flip(shape.from), to: flip(shape.to) }
-          : { ...shape, center: flip(shape.center) },
-      ),
+      shapes: bone.shapes.map(flipShape),
     });
   }
   return result;
 }
 
 const flip = ([x, y, z]: Readonly<Triple>): Triple => [-x, y, z];
+
+function flipShape(shape: BlockoutShape): BlockoutShape {
+  if (shape.kind === 'limb') return { ...shape, from: flip(shape.from), to: flip(shape.to) };
+  if (shape.kind !== 'box') return { ...shape, center: flip(shape.center) };
+  const [x, y, z] = shape.turn;
+  return { ...shape, center: flip(shape.center), turn: [x, -y, -z] };
+}
 
 /** 同一种材质的合成一份网格。 */
 function buildPrimitives({ at, shapes, material: common }: Bone): MeshPrimitive[] {
@@ -70,7 +74,6 @@ function buildPrimitives({ at, shapes, material: common }: Bone): MeshPrimitive[
   return [...meshes].map(([material, mesh]) => mesh.build(material));
 }
 
-const LIMB_SIDES = 6;
 const DOME_SIDES = 16;
 const DOME_RINGS = 4;
 const BALL_RINGS = 8;
@@ -78,13 +81,15 @@ const BALL_RINGS = 8;
 function addShape(mesh: MeshBuilder, shape: BlockoutShape, at: Readonly<Vec3>): void {
   if (shape.kind === 'box') {
     const [x, y, z] = vec3.scale(shape.size, 0.5);
+    const [turnX, turnY, turnZ] = shape.turn.map((angle) => angle * DEGREES);
+    const turn = quat.fromEuler(turnX, turnY, turnZ, 'xyz');
     const ring = (height: number): Vec3[] =>
       [
         [x, height, z],
         [x, height, -z],
         [-x, height, -z],
         [-x, height, z],
-      ].map((point) => vec3.add(point, shape.center));
+      ].map((point) => vec3.add(rotate(point, turn), shape.center));
     mesh.addLoft([ring(-y), ring(y)]);
   } else if (shape.kind === 'dome') {
     const rings = Array.from({ length: DOME_RINGS }, (_, i) => {
@@ -107,7 +112,7 @@ function addShape(mesh: MeshBuilder, shape: BlockoutShape, at: Readonly<Vec3>): 
     const along = vec3.sub(vec3.sub(shape.to, at as Vec3), shape.from);
     const rotation = orientation(vec3.normalize(along), [0, 0, 1]);
     const ring = (radius: number, offset: Readonly<Vec3>): Vec3[] =>
-      circle(radius, LIMB_SIDES).map((point) => vec3.add(rotate(point, rotation), offset as Vec3));
+      circle(radius, shape.sides).map((point) => vec3.add(rotate(point, rotation), offset as Vec3));
     mesh.addLoft([ring(shape.radius, shape.from), ring(shape.tip, vec3.add(shape.from, along))]);
   }
 }
