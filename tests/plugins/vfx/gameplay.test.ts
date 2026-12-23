@@ -164,11 +164,6 @@ it('淋得越久汽越浓，躲进屋檐慢慢散', () => {
   expect(playing()).toEqual({});
 });
 
-  addModel(['root', 'socket_drip_front']);
-  run(0.1);
-  expect(playing()).toEqual({ carried_drip: 1 });
-});
-
 it('玩法会放的特效都有，放一次的都有尽头', () => {
   const bursts = ['iron', 'horn', 'flesh'].flatMap((name) => [`hit_${name}`, `hit_${name}_heavy`]);
   const others = ['hit_wood', 'hit_stone', 'hammer_slam', 'hammer_tap', 'chain_shake', 'step_splash'];
