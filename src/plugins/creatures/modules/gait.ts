@@ -1,5 +1,7 @@
 import type { Random } from '#engine';
 import type { Ground } from '../creature/ground.ts';
+import { keepOut } from '../creature/obstacles.ts';
+import type { Surroundings } from '../creature/surroundings.ts';
 import { clamp, lerp, saturate } from '../math/scalar.ts';
 import { horizontalDistance, quat, type Quat, rotate, type Vec3, vec3, yawRotation } from '../math/vector.ts';
 import type { GaitConfig } from './gaitSchema.ts';
@@ -92,8 +94,13 @@ const DANGLING = 0.25;
 const SQUAT = 0.25;
 /** 落地时离落点还有这么远，说明腿不够长，米。 */
 const MISSED = 0.1;
+/** 脚离柱子和墙至少这么远，米。 */
+export const FOOT = 0.1;
 const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
 const mean = (values: readonly number[]): number => sum(values) / values.length;
+
+/** 落脚的地方：地面，和踩不进去的柱子、墙。 */
+export type Terrain = Required<Pick<Surroundings, 'ground' | 'solids'>>;
 
 /** 脚底下的情形。 */
 export interface Footing {
@@ -111,7 +118,8 @@ export class Gait {
   readonly feet: readonly Foot[];
   private readonly config: GaitConfig;
   private readonly random: Random;
-  private readonly radius: number;
+  /** 最远的脚站在离中心多远，米。 */
+  readonly radius: number;
   private phase: number;
   /** 脚平均踩得多高。 */
   private support = 0;
@@ -198,7 +206,8 @@ export class Gait {
   }
 
   /** locked 时不再起脚，已经在迈的照常落下。 */
-  update(root: RootMotion, spread: number, ground: Ground, dt: number, locked = false): Footfall[] {
+  update(root: RootMotion, spread: number, terrain: Terrain, dt: number, locked = false): Footfall[] {
+    const { ground } = terrain;
     const speed = Math.hypot(root.velocity[0], root.velocity[2]) + Math.abs(root.yawRate) * this.radius;
     const effort = saturate(speed / this.config.topSpeed);
     const { stride = Infinity } = this.config;
@@ -214,7 +223,7 @@ export class Gait {
     }
     const stance = moving ? period * duty : 0;
     return this.feet.flatMap((foot) =>
-      foot.swing ? this.advance(foot, foot.swing, { root, spread, ground, stance, effort, dt }) : [],
+      foot.swing ? this.advance(foot, foot.swing, { root, spread, ...terrain, stance, effort, dt }) : [],
     );
   }
 
@@ -286,19 +295,21 @@ export class Gait {
   private advance(
     foot: Foot,
     swing: Swing,
-    step: { root: RootMotion; spread: number; ground: Ground; stance: number; effort: number; dt: number },
+    step: Terrain & { root: RootMotion; spread: number; stance: number; effort: number; dt: number },
   ): Footfall[] {
     // 落点取着地期的正中：脚先伸到身前，身体从上面走过去，再留在身后。
     const foothold = (): Vec3 => {
       const lead = swing.duration - swing.elapsed + step.stance / 2;
       const target = vec3.add(this.restPoint(foot, step.root, step.spread, lead), swing.scatter);
+      keepOut(target, FOOT, step.solids);
       return step.ground.project(target).position;
     };
     if (swing.elapsed === 0) {
       const body = foot.carrier ?? step.root;
       const { top } = surveySwing(swing.from, foothold(), step.ground);
       swing.duration *= 1 + CLIMB_TIME * (top - Math.min(swing.from[1], foothold()[1]));
-      vec3.add(swing.scatter, besideLedge(foothold(), body.position, step.ground), swing.scatter);
+      const aside = besideLedge(foothold(), body.position, step.ground, this.config.ledge);
+      vec3.add(swing.scatter, aside, swing.scatter);
       vec3.copy(foothold(), swing.to);
       swing.crossing = surveySwing(swing.from, swing.to, step.ground);
     } else if (swing.elapsed < COMMIT * swing.duration) {
@@ -308,9 +319,11 @@ export class Gait {
     }
     const lift = lerp(...this.config.lift, step.effort) * swing.lift;
     const point = this.proceed(foot, swing, lift, step.ground, step.dt);
+    keepOut(point, FOOT, step.solids);
     if (swing.elapsed >= swing.duration) {
       // 腿伸不到那么远，就踩在伸得到的地方。
       const missed = horizontalDistance(foot.position, swing.to) > MISSED;
+      if (missed) keepOut(foot.position, FOOT, step.solids);
       vec3.copy(missed ? step.ground.project(foot.position).position : swing.to, foot.position);
       foot.swing = undefined;
       const strength = clamp(0.35 + 0.65 * step.effort, 0, 1) * swing.lift;
