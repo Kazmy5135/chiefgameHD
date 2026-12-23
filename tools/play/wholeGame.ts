@@ -14,6 +14,7 @@ const MIN_CONTRAST = 8;
 const MUST_REACH = 'king';
 /** 一帧超过它就看得出卡，毫秒。 */
 const HITCH_MS = 50;
+const PACE_OPTIONS = { seconds: LOOK_EVERY, hitchMs: HITCH_MS, settleFrames: 5 };
 
 interface Pace {
   readonly frames: number;
@@ -39,7 +40,7 @@ export async function playWholeGame(
   let slice: Slice;
   let played = 0;
   do {
-    slice = await page.evaluate(watchPace, { seconds: LOOK_EVERY, hitchMs: HITCH_MS });
+    slice = await page.evaluate(watchPace, PACE_OPTIONS);
     played += LOOK_EVERY;
     paces.set(slice.stage, join(paces.get(slice.stage), slice));
     const seen = await lookAt(page, images, `${String(played).padStart(3, '0')}_${slice.stage}`);
@@ -80,9 +81,10 @@ function join(before: Pace | undefined, { frames, seconds, worst, hitches }: Pac
   };
 }
 
-/** 在页面里数几秒的帧。截图会卡一下，所以截图的时候不数。 */
-async function watchPace({ seconds, hitchMs }: { seconds: number; hitchMs: number }): Promise<Slice> {
+/** 在页面里数几秒的帧。截图会卡住页面，截图时和刚截完的几帧不数，免得算成游戏卡。 */
+async function watchPace({ seconds, hitchMs, settleFrames }: typeof PACE_OPTIONS): Promise<Slice> {
   const nextFrame = (): Promise<number> => new Promise(requestAnimationFrame);
+  for (let i = 0; i < settleFrames; i++) await nextFrame();
   const started = await nextFrame();
   const hitches: string[] = [];
   let [previous, worst, frames] = [started, 0, 0];
