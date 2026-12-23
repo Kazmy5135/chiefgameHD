@@ -3,7 +3,8 @@ import { FIXED_STEP } from '#engine';
 import type { Ground } from '../../src/plugins/creatures/creature/ground.ts';
 import type { SlotPose } from '../../src/plugins/creatures/creature/slots.ts';
 import type { Box } from '../../src/plugins/creatures/creature/surroundings.ts';
-import { keepLevel, keepOut, reachable } from '../../src/plugins/creatures/creature/obstacles.ts';
+import { hopAhead, keepLevel } from '../../src/plugins/creatures/creature/ledges.ts';
+import { keepOut, reachable } from '../../src/plugins/creatures/creature/obstacles.ts';
 import { horizontalDistance, UP, type Vec3 } from '../../src/plugins/creatures/math/vector.ts';
 import type { Scene } from '../../tools/creatures/scenes.ts';
 import { Stage } from '../../tools/creatures/stage.ts';
@@ -58,19 +59,35 @@ describe('台沿', () => {
   const ground: Ground = {
     project: ([x, , z]) => ({ position: [x, x < 0 ? 1.1 : 0, z], normal: UP }),
   };
-  const stride = (goal?: number): Vec3 => {
-    const position = [-0.7, 1.1, 0.1];
-    keepLevel({ from: [-0.8, 1.1, 0], position, goal }, { girth: GIRTH, ledge: 0.5 }, ground);
-    return position;
-  };
-
-  it('人在同一层或没有人，贴着台沿走，不掉下去', () => {
-    expect(stride()).toEqual([-0.8, 1.1, 0.1]);
-    expect(stride(1.1)).toEqual([-0.8, 1.1, 0.1]);
+  const reach = { girth: GIRTH, ledge: 0.3 };
+  const stride = (goal?: number): Parameters<typeof hopAhead>[0] => ({
+    from: [-0.7, 1.1, 0],
+    position: [-0.6, 1.1, 0],
+    goal,
   });
 
-  it('人在下面，照样下去', () => {
-    expect(stride(0)[0]).toBeCloseTo(-0.7);
+  it('贴着台沿走，不伸出去', () => {
+    const position = [-0.7, 1.1, 0.1];
+    expect(keepLevel({ from: [-0.8, 1.1, 0], position }, reach, ground)).toBe(true);
+    expect(position[0]).toBeLessThanOrEqual(-GIRTH * 1.5);
+    expect(position[2]).toBeGreaterThan(0.05);
+  });
+
+  it('人在下面才跳下去，落在台沿外面', () => {
+    expect(hopAhead(stride(), reach, ground)).toBeUndefined();
+    expect(hopAhead(stride(1.1), reach, ground)).toBeUndefined();
+    const { landing } = hopAhead(stride(0), reach, ground)!;
+    expect(landing[0]).toBeGreaterThan(0.2);
+    expect(landing[1]).toBe(0);
+  });
+
+  it('人站在台子边上，铆钉从下面扑上来落在台子上', () => {
+    const stage = new Stage({ ground, hunter: [-0.15, 1.1, 0], still: true });
+    const rivet = stage.spawn('false_rivet', { position: [1.8, 0, 0], slot: undefined });
+    let struck = false;
+    stage.run(12, (events) => (struck ||= events.some(({ type }) => type === 'strike')));
+    expect(struck).toBe(true);
+    expect(rivet.mover.position[1]).toBeGreaterThan(1);
   });
 
   it.each(['roof_lamp', 'pipe_worm', 'false_rivet'])('%s 在台子边上跟人打，不会踩下去', (name) => {
