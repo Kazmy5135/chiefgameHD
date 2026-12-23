@@ -1,0 +1,10 @@
+{
+  "gravity": 1,
+  "drag": 0.15,
+  "spin": [200, 900],
+  "collision": {
+    "mode": "bounce",
+    "restitution": 0.3,
+    "friction": 0.35
+  }
+}

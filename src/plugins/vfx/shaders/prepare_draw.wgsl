@@ -55,7 +55,8 @@ fn prepareDraw(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_in
   } else {
     atomicAdd(&drawArguments[5], 1u);
   }
-  if (layers[particle.layer].kind == KIND_SMOKE) {
+  let kind = layers[particle.layer].kind;
+  if (kind == KIND_SMOKE || kind == KIND_MOTE) {
     particleLights[slot] = gatherLight(particle, radius, clip);
   }
 }
@@ -82,8 +83,10 @@ fn gatherLight(particle: Particle, radius: f32, clip: vec4f) -> ParticleLight {
   let anisotropy = layers[particle.layer].look.y;
   var gathered: array<vec3f, 6>;
 
-  // 环境光：六个方向各三分之一。汽团自己平均挡掉一半，合起来正好等于四周的亮度
-  for (var i = 0u; i < 6u; i++) {
+  // 环境光：六个方向各三分之一。汽团自己平均挡掉一半，合起来正好等于四周的亮度。
+  // 浮尘不收：它太小，只有被光直射的那一下才看得见
+  let takesAmbient = layers[particle.layer].kind == KIND_SMOKE;
+  for (var i = 0u; i < 6u && takesAmbient; i++) {
     gathered[i] = sampleIrradiance(particle.position, axes[i]) / 3.0;
   }
 

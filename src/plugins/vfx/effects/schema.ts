@@ -35,9 +35,11 @@ export const emissionSchema = z.strictObject({
   /** 连续发射持续多少秒；不写就一直发。 */
   duration: z.number().positive().optional(),
   life: range,
-  /** 沿发射器 +Y 的初速，米/秒。 */
+  /** 朝哪喷：axis 沿发射器 +Y；outward 从中心朝出生点，圆盘就是贴着平面往四周推开。 */
+  aim: z.enum(['axis', 'outward']).default('axis'),
+  /** 初速，米/秒。 */
   speed: range.default([0, 0]),
-  /** 偏离 +Y 的最大角度，度；180 是四面八方。 */
+  /** 偏离上面那个方向的最大角度，度；180 是四面八方。 */
   spread: z.number().min(0).max(180).default(0),
   /** 带上发射器自身速度的比例。 */
   inheritVelocity: z.number().default(0),
@@ -152,6 +154,35 @@ export const appearanceSchema = z.discriminatedUnion('kind', [
     /** 高和宽的比。 */
     aspect: z.number().positive().default(2.2),
     flicker: z.number().min(0).max(1).default(0.2),
+  }),
+  /** 不透明的碎块：煤、锈渣。有温度就从裂缝里透出红光。 */
+  z.strictObject({
+    kind: z.literal('chunk'),
+    ...shared,
+    color,
+    roughness: z.number().min(0.02).max(1),
+    /** 刚飞出来的温度，开尔文；不写就是冷的。 */
+    temperature: z.number().positive().default(300),
+    temperatureOverLife: curve.default([[0, 1]]),
+    /** 最热时裂缝的亮度，尼特。 */
+    luminance: z.number().min(0).default(0),
+  }),
+  /** 浮在水面、边缘伸出细须慢慢化开的一片：墨、血。发射器放在水面高度。 */
+  z.strictObject({
+    kind: z.literal('slick'),
+    ...shared,
+    color,
+    /** 边缘的细须伸多长，相对半径。 */
+    tendrils: z.number().min(0).max(1).default(0.5),
+  }),
+  /** 浮尘：只在被主光或灯直接照到时发亮的小点，用来衬托光柱。 */
+  z.strictObject({
+    kind: z.literal('mote'),
+    ...shared,
+    color: color.default([1, 1, 1]),
+    /** 反光比白纸强多少倍；迎着光看亮晶晶的，所以大于 1。 */
+    glint: z.number().positive(),
+    anisotropy: z.number().min(0).max(0.95).default(0.6),
   }),
   /** 热气：只扭曲身后的画面，自己没有颜色。 */
   z.strictObject({

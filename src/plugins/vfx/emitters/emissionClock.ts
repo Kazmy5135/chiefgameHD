@@ -30,6 +30,11 @@ export class EmissionClock {
     this.remainder = 0;
   }
 
+  /** 从头播到现在多少秒。 */
+  get time(): number {
+    return this.elapsed;
+  }
+
   step(dt: number, rate: number, weather: WeatherState): Spawn {
     const { emission } = this;
     const start = this.elapsed;

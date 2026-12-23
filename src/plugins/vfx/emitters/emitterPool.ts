@@ -169,7 +169,7 @@ export class EmitterPool {
 
 function update(
   instance: Instance,
-  { rate, active }: { rate: number; active: boolean },
+  { rate, active, repeat = Infinity }: { rate: number; active: boolean; repeat?: number },
   matrix: ArrayLike<number>,
   origin: readonly number[],
   dt: number,
@@ -178,7 +178,7 @@ function update(
   instance.velocity = positionOf(matrix).map((end, i) => (dt > 0 ? (end - origin[i]) / dt : 0));
   instance.matrix = matrix;
   instance.rate = rate;
-  if (active && !instance.isActive) instance.clock.restart();
+  if (active && (!instance.isActive || instance.clock.time >= repeat)) instance.clock.restart();
   instance.isActive = active;
 }
 

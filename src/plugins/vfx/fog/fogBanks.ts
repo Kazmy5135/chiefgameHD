@@ -31,7 +31,7 @@ export function collectFogBanks(world: World, camera: ArrayLike<number>, steam: 
     const row = (r: number): number[] => [toLocal[r], toLocal[4 + r], toLocal[8 + r], toLocal[12 + r]];
     const density = bank.density * (1 + bank.steam * (steam - 1));
     items.set(
-      [...row(0), ...row(1), ...row(2), ...bank.color, density, bank.breakup, bank.rise],
+      [...row(0), ...row(1), ...row(2), ...bank.color, density, bank.breakup, bank.rise, bank.ambient],
       i * FLOATS_PER_BANK,
     );
   });

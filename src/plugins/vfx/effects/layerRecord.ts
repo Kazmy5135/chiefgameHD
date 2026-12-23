@@ -17,8 +17,13 @@ export const APPEARANCE_KINDS: Readonly<Record<AppearanceKind, number>> = {
   liquid: 2,
   flame: 3,
   haze: 4,
+  mote: 5,
+  chunk: 6,
+  slick: 7,
 };
 const SHAPES = { sphere: 0, disc: 1, box: 2, dome: 3 } as const;
+const FLAG_SUSTAINED = 1;
+const FLAG_OUTWARD = 2;
 const COLLISIONS = { none: 0, slide: 1, bounce: 2, stick: 3 } as const;
 
 /** 对应 WGSL 的 `struct Layer`。 */
@@ -31,7 +36,7 @@ export const layerLayout = new RecordLayout('Layer', {
   spin: 'vec2f',
   spreadCosine: 'f32',
   inheritVelocity: 'f32',
-  isSustained: 'u32',
+  flags: 'u32',
   gravity: 'f32',
   buoyancy: 'f32',
   cooling: 'f32',
@@ -67,7 +72,7 @@ export function writeLayer(
     spin: motion.spin.map((degrees) => degrees * RADIANS),
     spreadCosine: Math.cos(emission.spread * RADIANS),
     inheritVelocity: emission.inheritVelocity,
-    isSustained: emission.sustain > 0 ? 1 : 0,
+    flags: (emission.sustain > 0 ? FLAG_SUSTAINED : 0) | (emission.aim === 'outward' ? FLAG_OUTWARD : 0),
     gravity: motion.gravity,
     buoyancy: motion.buoyancy,
     cooling: motion.cooling,
@@ -84,7 +89,7 @@ export function writeLayer(
     curves: bakeCurves([
       appearance.sizeOverLife,
       appearance.opacityOverLife,
-      appearance.kind === 'spark' ? appearance.temperatureOverLife : [[0, 1]],
+      'temperatureOverLife' in appearance ? appearance.temperatureOverLife : [[0, 1]],
     ]),
   });
 }
@@ -133,6 +138,16 @@ function lookFields(look: Appearance): { strength: number; look: number[]; color
         look: [look.temperature, look.aspect, look.flicker, 0],
         color: white,
       };
+    case 'chunk':
+      return {
+        strength: look.luminance,
+        look: [look.temperature, look.roughness, 0, 0],
+        color: look.color,
+      };
+    case 'slick':
+      return { strength: 1, look: [look.tendrils, 0, 0, 0], color: look.color };
+    case 'mote':
+      return { strength: look.glint, look: [0, look.anisotropy, 0, 0], color: look.color };
     case 'haze':
       return { strength: look.strength, look: [0, 0, 0, 0], color: white };
   }

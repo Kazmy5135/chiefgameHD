@@ -320,6 +320,36 @@
       }
     },
     {
+      "name": "belly_air",
+      "components": {
+        "Transform": {
+          "position": [15.8, 2.6, -28],
+          "rotation": [0, -17.189, 0]
+        },
+        "FogBank": {
+          "size": [9.5, 9.5, 18],
+          "density": 0.08,
+          "breakup": 0.15,
+          "rise": 0.12,
+          "steam": 0.2,
+          "ambient": 0.12
+        }
+      }
+    },
+    {
+      "name": "belly_dust",
+      "components": {
+        "Transform": {
+          "position": [15.8, 2.8, -28],
+          "rotation": [0, -17.189, 0],
+          "scale": [6, 5, 13]
+        },
+        "Emitter": {
+          "effect": "effects/dust_motes"
+        }
+      }
+    },
+    {
       "name": "arch_bank",
       "components": {
         "Transform": {

@@ -31,6 +31,7 @@ struct FogBank {
   density: f32,
   breakup: f32,
   rise: f32,
+  ambient: f32,
 }
 
 struct FogBanks {
@@ -50,6 +51,8 @@ struct Air {
 // 单位都是 1/米。水汽几乎不吸收光，散射就等于消光乘颜色
 struct Medium {
   scattering: vec3f,
+  // 其中能被四周漫射光照亮的部分
+  ambientScattering: vec3f,
   extinction: f32,
 }
 
@@ -71,7 +74,8 @@ fn mediumAt(position: vec3f) -> Medium {
   density += atmosphere.mistDensity * frame.steam * exp(-lift) * torn * 2.0 * smoothstep(clear.x * 0.5, clear.y * 0.5, away);
 
   let steam = sampleSteam(position) * atmosphere.steamCoupling;
-  var medium = Medium(frame.fogColor * atmosphere.tint * density + steam.y, density + steam.x);
+  let scattering = frame.fogColor * atmosphere.tint * density + steam.y;
+  var medium = Medium(scattering, scattering, density + steam.x);
   addFogBanks(position, &medium);
   return medium;
 }
@@ -93,7 +97,9 @@ fn addFogBanks(position: vec3f, medium: ptr<function, Medium>) {
     let noise = sampleShapeNoise((position - flow) * 1.6);
     let bite = fogBanks.items[i].breakup * (1.3 - noise.g * 1.2 - noise.a * 0.4);
     let density = fogBanks.items[i].density * smoothstep(0.0, 0.6, inside - bite);
-    (*medium).scattering += fogBanks.items[i].color * density;
+    let scattering = fogBanks.items[i].color * density;
+    (*medium).scattering += scattering;
+    (*medium).ambientScattering += scattering * fogBanks.items[i].ambient;
     (*medium).extinction += density;
   }
 }

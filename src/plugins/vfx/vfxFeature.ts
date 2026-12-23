@@ -5,6 +5,8 @@ import { planSteps } from './emitters/simulationPlan.ts';
 import { AirTravel } from './fog/airTravel.ts';
 import type { Atmosphere } from './fog/atmosphere.ts';
 import { addFogPasses } from './fog/fogPasses.ts';
+import { LensTimeline } from './lens/lensEffect.ts';
+import { addLensPass } from './lens/lensPass.ts';
 import { ParticleBuffers } from './particles/particleBuffers.ts';
 import { addDrawPasses, addSimulationPasses } from './particles/particlePasses.ts';
 import { SteamGrid } from './particles/steamGrid.ts';
@@ -23,7 +25,7 @@ export interface VfxResources {
 
 /**
  * volumetrics：推进粒子 → 汽的浓度网格 → 体素雾
- * transparent：粒子受光、排序、绘制
+ * transparent：粒子受光、排序、绘制，最后是糊在镜头上的东西
  * 模拟不放在 simulate 阶段，是因为碰撞要读这一帧的深度和法线。
  */
 export function createVfxFeature(device: GPUDevice, resources: VfxResources): RenderFeature {
@@ -35,6 +37,7 @@ export function createVfxFeature(device: GPUDevice, resources: VfxResources): Re
   const noise = new NoiseVolumes(device);
   const table = flipbookTable(flipbooks);
   const air = new AirTravel();
+  const lens = new LensTimeline();
   let emitters: EmitterFrame | undefined;
 
   const volumetrics = (graph: RenderGraph, frame: FrameContext): void => {
@@ -58,11 +61,13 @@ export function createVfxFeature(device: GPUDevice, resources: VfxResources): Re
       lampScattering: atmosphere.lampScattering,
       hasHaze: pool.has('haze'),
     });
+    addLensPass(graph, frame, lens.advance(frame.world, frame.dt));
   };
   const reset = (): void => {
     pool.reset();
     buffers.clear();
     air.reset();
+    lens.reset();
     emitters = undefined;
   };
   return { name: 'vfx', stages: { volumetrics, transparent }, reset };

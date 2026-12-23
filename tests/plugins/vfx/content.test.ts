@@ -2,6 +2,7 @@ import { globSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { ContentLibrary } from '../../../src/engine/index.ts';
 import { EffectLibrary } from '../../../src/plugins/vfx/effects/effectLibrary.ts';
+import type { AppearanceKind } from '../../../src/plugins/vfx/effects/schema.ts';
 import { peakPopulation } from '../../../src/plugins/vfx/emitters/emissionClock.ts';
 import { atmosphereSchema } from '../../../src/plugins/vfx/fog/atmosphere.ts';
 import { loadFlipbooks } from '../../../src/plugins/vfx/textures/flipbook.ts';
@@ -20,9 +21,12 @@ it('全部特效配置都能读，引用都找得到', () => {
   }
 });
 
-it('单层的粒子数不过分：汽怕重叠绘制，限得更紧', () => {
+/** 汽怕重叠绘制，限得最紧；浮尘只有一两个像素大。 */
+const POPULATION_LIMITS: Partial<Record<AppearanceKind, number>> = { smoke: 512, mote: 4096 };
+
+it('单层的粒子数不过分', () => {
   for (const { name, emission, appearance } of new EffectLibrary(content).layers) {
-    const limit = appearance.kind === 'smoke' ? 512 : 1024;
+    const limit = POPULATION_LIMITS[appearance.kind] ?? 1024;
     expect(peakPopulation(emission, 1), name).toBeLessThanOrEqual(limit);
   }
 });

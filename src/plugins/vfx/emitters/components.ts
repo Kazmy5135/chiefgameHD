@@ -9,6 +9,8 @@ export const Emitter = defineComponent(
     /** 发射量的倍数。 */
     rate: z.number().min(0).default(1),
     active: z.boolean().default(true),
+    /** 每隔多少秒从头再播一次；不写就只播一次。隔一会儿喷一口的管子用它。 */
+    repeat: z.number().positive().optional(),
   }),
 );
 
@@ -24,6 +26,8 @@ export const FogBank = defineComponent(
     /** 正中间的消光系数，1/米。 */
     density: z.number().min(0),
     color: color.default([1, 1, 1]),
+    /** 四周漫射来的光算多少；屋里想让光柱从黑里跳出来就调低。 */
+    ambient: z.number().min(0).max(1).default(1),
     /** 被噪声咬碎的程度，0 是光滑的一团。 */
     breakup: z.number().min(0).max(1).default(0.7),
     /** 噪声往上滚的速度，米/秒。 */
