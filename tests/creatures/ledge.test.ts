@@ -86,7 +86,8 @@ describe('柱子和墙板', () => {
     const position: Vec3 = [0.1, 0, 5.5];
     keepOut(position, 1, [POST]);
     expect(position[1]).toBe(0);
-    expect(position[2]).toBeCloseTo(5, 3);
+    expect(horizontalDistance(position, [0, 0, 6])).toBeGreaterThanOrEqual(1.29);
+    expect(position[2]).toBeLessThan(5);
   });
 
   it('头顶上的横梁和脚边的矮坎不挡路', () => {

@@ -50,7 +50,9 @@ export class BodyPlans {
     const reference = buildBlockout(this.content.load(`${path}/blockout`, blockoutSchema));
     const { rig } = loadDefinition(this.content, path, reference);
     const maps = this.mapsFor(path, models);
-    const nodes = new Map(models.map((model) => [model, mapModel(rig, model, maps.get(model.name))] as const));
+    const nodes = new Map(
+      models.map((model) => [model, mapModel(rig, model, maps.get(model.name))] as const),
+    );
     const fitted = fitSkeleton(reference, rig, [...nodes.values()].flat());
     const plan = { definition: loadDefinition(this.content, path, fitted), nodes };
     this.plans.set(key, plan);
@@ -59,7 +61,9 @@ export class BodyPlans {
 
   /** 各件模型的对照表。写了表、却一张都对不上身上的正式模型，多半是路径写错了：不报错骨头会悄悄对歪。 */
   private mapsFor(path: string, models: readonly ModelAsset[]): Map<string, ModelMap> {
-    const written = this.content.list(`${path}/models/`).map((file) => this.content.load(file, modelMapSchema));
+    const written = this.content
+      .list(`${path}/models/`)
+      .map((file) => this.content.load(file, modelMapSchema));
     const formal = models.map(({ name }) => name).filter((name) => name.endsWith('.glb'));
     const maps = new Map(written.filter(({ gltf }) => formal.includes(gltf)).map((map) => [map.gltf, map]));
     if (written.length > 0 && formal.length > 0 && maps.size === 0) {

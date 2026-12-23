@@ -44,7 +44,7 @@
   },
   "emitters": {
     "rust_dust": { "bone": "pin", "effect": "effects/rust_dust" },
-    "drill_sparks": { "bone": "drill_point", "effect": "effects/rust_sparks" },
+    "drill_sparks": { "bone": "drill_point", "effect": "effects/rust_sparks_small" },
     "death_gas": { "bone": "body", "effect": "effects/death_gas_small" }
   }
 }
