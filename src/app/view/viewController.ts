@@ -1,5 +1,5 @@
 import { findGround, isSolid, WorldMatrix, type Engine } from '#engine';
-import { PlayerStart } from '../../plugins/world/index.ts';
+import { adaptExposure, exposureOffsetAt, PlayerStart } from '../../plugins/world/index.ts';
 import { directionOf, gazeBetween, turnGaze, type Gaze } from './gaze.ts';
 import { isIdle, type MoveIntent, type ViewInput } from './input.ts';
 import { Walker, type Terrain } from './walker.ts';
@@ -75,14 +75,14 @@ export class ViewController {
 
   update(elapsed: number): void {
     const intent = this.input.take();
-    if (isIdle(intent) && this.currentMode !== 'walk') return;
+    if (isIdle(intent) && this.currentMode === 'shot') return;
     if (this.currentMode === 'shot') this.currentMode = 'fly';
     this.gaze = turnGaze(this.gaze, intent.turn);
     if (this.walker) {
       this.walker.update(elapsed, this.gaze.yaw, intent);
-      this.place(this.walker.eye, WALK_FOV);
+      this.place(this.walker.eye, WALK_FOV, elapsed);
     } else {
-      this.place(this.flown(elapsed, intent), this.engine.camera.fovY);
+      this.place(this.flown(elapsed, intent), this.engine.camera.fovY, elapsed);
     }
   }
 
@@ -98,15 +98,17 @@ export class ViewController {
     ];
   }
 
-  private place(position: Point, fovY: number): void {
+  private place(position: Point, fovY: number, elapsed: number): void {
     const direction = directionOf(this.gaze);
     const target: Point = [
       position[0] + direction[0],
       position[1] + direction[1],
       position[2] + direction[2],
     ];
-    // 机位的曝光补偿只对那张图有意义，离开就归零
-    this.engine.camera = { position, target, fovY, exposureOffset: 0 };
+    const { world, camera } = this.engine;
+    const wanted = exposureOffsetAt(world, position);
+    const exposureOffset = adaptExposure(camera.exposureOffset, wanted, elapsed);
+    this.engine.camera = { position, target, fovY, exposureOffset };
   }
 
   private leaveWalk(): void {

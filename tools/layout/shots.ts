@@ -2,11 +2,14 @@ import * as THREE from 'three';
 import { round } from './entities.ts';
 import type { Layout, LayoutCamera } from './source.ts';
 
-/** 每张场景效果图用哪个机位、画的是一轮天气的第几秒。灰模脚本里没有天气时刻，照 DESIGN 3.1 定。 */
+/**
+ * 每张场景效果图用哪个机位、画的是一轮天气的第几秒。灰模脚本里没有天气时刻，照 DESIGN 3.1 定。
+ * 炉筒里比外面暗得多，曝光抬 4.5 档，和 prefabs/scald/belly 的 ExposureZone 一致。
+ */
 const CONCEPTS = [
   { shot: '01_dry', concept: '01.jpg', camera: '1', weatherTime: 18 },
   { shot: '02_rain', concept: '02.jpg', camera: '1', weatherTime: 76 },
-  { shot: '03_belly', concept: '03.jpg', camera: '3', weatherTime: 30 },
+  { shot: '03_belly', concept: '03.jpg', camera: '3', weatherTime: 30, exposureOffset: 4.5 },
   { shot: '04_bridge', concept: '04.jpg', camera: '4', weatherTime: 40 },
   { shot: '05_aerial', concept: '05.jpg', camera: '5', weatherTime: 40 },
 ] as const;
@@ -21,13 +24,13 @@ interface ColorSample {
 
 /** 机位配置：相机来自 layout.js，颜色取样点来自 notes.md。 */
 export function buildCameras({ cameras, table }: Layout, notes: string): object {
-  const shots = CONCEPTS.map(({ shot, concept, camera, weatherTime }) => {
+  const shots = CONCEPTS.map(({ shot, concept, camera, ...moment }) => {
     const { pos, look, fov, local } = cameras[camera];
     const toWorld = localToWorld(table, local);
     const point = (value: LayoutCamera['pos']): number[] =>
       new THREE.Vector3(...value).applyMatrix4(toWorld).toArray().map(round);
     const samples = parseSamples(notes, concept.slice(0, 2));
-    return [shot, { position: point(pos), target: point(look), fovY: fov, weatherTime, concept, samples }];
+    return [shot, { position: point(pos), target: point(look), fovY: fov, ...moment, concept, samples }];
   });
   return { default: CONCEPTS[0].shot, shots: Object.fromEntries(shots) };
 }

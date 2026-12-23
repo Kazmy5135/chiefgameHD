@@ -11,6 +11,13 @@
   },
   "children": [
     {
+      "name": "dark",
+      "components": {
+        "Transform": { "position": [0, 2.6, 0] },
+        "ExposureZone": { "size": [8, 8, 14], "offset": 4.5 }
+      }
+    },
+    {
       "name": "pipe_steam_low",
       "components": {
         "Transform": { "position": [-3.35, 1, 6.1], "rotation": [90, 0, 0] },

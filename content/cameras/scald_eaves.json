@@ -47,6 +47,7 @@
       "position": [15.005, 1.75, -22.384],
       "target": [17.391, 2.55, -34.835],
       "fovY": 50,
+      "exposureOffset": 4.5,
       "weatherTime": 30,
       "concept": "03.jpg",
       "samples": [
