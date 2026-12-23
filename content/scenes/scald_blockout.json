@@ -4,18 +4,6 @@
   "cameras": "cameras/scald_eaves",
   "entities": [
     {
-      "name": "water_placeholder",
-      "components": {
-        "Model": {
-          "generator": "plane",
-          "params": { "size": [300, 300] },
-          "materials": { "default": "materials/puddle" },
-          "castShadow": false
-        }
-      },
-      "children": []
-    },
-    {
       "name": "dome",
       "components": {
         "Transform": { "position": [-8, 0, -16] },
