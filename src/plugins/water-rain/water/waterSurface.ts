@@ -145,11 +145,13 @@ export class WaterSurfacePass {
       },
     };
     const { hdr, motion, depth } = frame.targets;
+    const background = graph.copy('water.background', hdr);
+    if (!mirror) drawGlass(graph, frame, background);
     graph.raster({
       name: 'water.surface',
       shader,
       bindings: {
-        background: graph.copy('water.background', hdr),
+        background,
         sceneDepth: graph.copy('water.sceneDepth', depth),
         look: {
           ...lookUniforms(water),
@@ -174,6 +176,17 @@ export class WaterSurfacePass {
 
 function isStorm({ weather }: FrameContext): boolean {
   return weather.state.rain > STORM;
+}
+
+/** 屏幕空间反射只看得见背景里有的东西，而炉门、灯罩的玻璃要到水面之后才画，所以先画进背景。 */
+function drawGlass(graph: RenderGraph, frame: FrameContext, background: GraphTexture): void {
+  graph.raster({
+    name: 'water.background',
+    shader: frame.scene.shaderFor('forward'),
+    color: [{ target: background }],
+    depth: { target: frame.targets.depth, readOnly: true },
+    draw: (context) => frame.scene.draw(context, { pass: 'forward', view: frame.view, set: 'transparent' }),
+  });
 }
 
 interface Mirror {
