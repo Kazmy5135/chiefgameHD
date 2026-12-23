@@ -302,6 +302,32 @@ describe('湿檐旧王', () => {
     expect(king.vitals.fraction).toBe(1);
   });
 
+  it('从侧面拽下来，落地时脸朝着人；露冠撑起来，底下站得进人；十八秒后才走', () => {
+    const stage = new Stage({ scene: SCENES.arch, hunter: [6, 0, 14], still: true, weather: 45 });
+    const king = stage.spawn(KING);
+    stage.run(9, () => king.stateName === 'asleep' && king.notify('hit'));
+    for (const id of ['arm_l3', 'arm_r3']) cut(king, id);
+    stage.run(3);
+    king.notify('dragged');
+    let exposed = 0;
+    const at = (bone: string): Vec3 => king.pose.worldPosition[king.pose.skeleton.indexOf(bone)];
+    stage.run(36, (events) => {
+      if (events.some((event) => event.type === 'state' && event.to === 'grounded')) {
+        const aim = vec3.sub(stage.hunter!.position as Vec3, king.mover.position);
+        expect(Math.abs(Math.atan2(aim[0], aim[2]) - king.mover.yaw)).toBeLessThan(0.3);
+      }
+      if (king.stateName !== 'exposed') return;
+      exposed += FIXED_STEP;
+      if (exposed < 2) return;
+      const [, height] = at('nerve');
+      expect(height).toBeGreaterThan(1.5);
+      expect(height).toBeLessThan(2.3);
+      expect(at('crown')[1]).toBeGreaterThan(2.3);
+    });
+    expect(exposed).toBeCloseTo(18, 0);
+    expect(king.stateName).toMatch(/retreat|hang_2|hide/);
+  });
+
   it('被钢缆绷着就不出招，松了再打；趴着被打死，最后停在死透', () => {
     const stage = new Stage({ scene: SCENES.arch, hunter: [0, 0, 6], still: true, weather: 0 });
     const king = stage.spawn(KING);
