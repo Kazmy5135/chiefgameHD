@@ -1,7 +1,13 @@
 import type { Hold, Wall } from '../../src/plugins/creatures/creature/holds.ts';
 import type { SlotPose } from '../../src/plugins/creatures/creature/slots.ts';
 import type { Box, ShelterBox } from '../../src/plugins/creatures/creature/surroundings.ts';
-import { vaultHolds, vaultPoint, vaultSeat, vaultWall } from '../../src/plugins/creatures/creature/vault.ts';
+import {
+  vaultHolds,
+  vaultPoint,
+  vaultRimHolds,
+  vaultSeat,
+  vaultWall,
+} from '../../src/plugins/creatures/creature/vault.ts';
 
 /** 简图里的布景：只画线框，不参与模拟。 */
 export type Outline = readonly (readonly number[])[];
@@ -31,6 +37,8 @@ export interface Framing {
 /** 旧王的桥拱：净宽 16，起拱 5，拱顶 12，进深 7。原点在旧王脚下的水面，拱朝 +Z。 */
 const ARCH = { half: 8, spring: 5, rise: 7 };
 const ARCH_DEPTH = { back: -4.5, front: 2.5 };
+/** 石头连同凸出来的拱圈，后面和前面。 */
+const ARCH_FACES = [-4.65, 2.65] as const;
 
 function archOutline(z: number): Outline {
   const curve = Array.from({ length: 25 }, (_, i) => vaultPoint(ARCH, ((i - 12) / 12) * (Math.PI / 2), z));
@@ -70,8 +78,8 @@ export const SCENES = {
     slot: 'throne',
     // 旧王的根在站姿的地面上，挂起来离水面 3 米。
     slots: [{ kind: 'throne', pose: vaultSeat(3, 1.5) }],
-    holds: vaultHolds(ARCH, [-3.6, -2.3, -1, 0.4, 1.8]),
-    walls: [vaultWall(ARCH, [-4.1, 2.1])],
+    holds: [...vaultHolds(ARCH, [-3.6, -2.3, -1, 0.4, 1.8]), ...vaultRimHolds(ARCH, ARCH_FACES[1])],
+    walls: [vaultWall(ARCH, ARCH_FACES)],
     shelters: [{ min: [-8, -1, ARCH_DEPTH.back], max: [8, 12, ARCH_DEPTH.front] }],
     // 桥墩宽 4，墩面就是拱的两条边。
     solids: [-1, 1].map((side) => ({

@@ -40,12 +40,22 @@ export const CreatureExhibit = defineComponent(
     /** 占着展台附近哪类位置演；null 站在台上，不管预制体里怎么写。 */
     slot,
     meters,
+    /** 歇着的时候离展台这么远就回到出场的样子重来，米。钻进管子出不来的写小一点。 */
+    leash: z.number().positive().default(10),
+    /** 这个动作和清单里的机位不一样的地方：盯着多高，近几倍；at 是不跟着它走，一直盯着展台坐标里的这一点。 */
+    view: z
+      .strictObject({
+        height: z.number().optional(),
+        zoom: z.number().positive().default(1),
+        at: z.tuple([z.number(), z.number(), z.number()]).optional(),
+      })
+      .optional(),
   }),
 );
 
 /**
  * 拱肚：大触腕怪能挂在底下。实体放在拱正中的水面，+Z 朝拱口。
- * 一次给出两样东西：拱面上的抓点，和正中一个能左右挪的位置。
+ * 一次给出两样东西：拱肚和拱口正面的抓点，和正中一个能左右挪的位置。
  */
 export const Vault = defineComponent(
   'Vault',
@@ -56,6 +66,8 @@ export const Vault = defineComponent(
     rise: z.number().positive(),
     /** 石头从哪到哪，沿进深：后、前。触腕不会插进去。 */
     depth: z.tuple([z.number(), z.number()]),
+    /** 拱圈凸出墙面多少，米；腕从拱口绕出来搭在它外面。 */
+    lip: z.number().min(0).default(0.55),
     /** 沿进深哪几处有一排抓点。 */
     rows: z.array(z.number()).min(1),
     /** 正中的位置：kind 和怪物配置里的 slot.kind 对应，离水面多高，往左右各能挪多远。 */
@@ -98,10 +110,12 @@ export const Body = defineRuntimeComponent<CreatureBody>('Creature.Body');
 export type ExhibitConfig = z.output<typeof CreatureExhibit.schema>;
 
 /** 展台上现在放着哪只，照哪份配置放的。 */
-export const Exhibited = defineRuntimeComponent<{
+export interface Exhibit {
   readonly config: ExhibitConfig;
   readonly entity: Entity;
-}>('CreatureExhibit.Current');
+}
+
+export const Exhibited = defineRuntimeComponent<Exhibit>('CreatureExhibit.Current');
 
 export interface HunterTrack {
   readonly previous: Float32Array;

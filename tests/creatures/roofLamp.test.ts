@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Creature } from '../../src/plugins/creatures/creature/creature.ts';
-import { type Vec3, vec3 } from '../../src/plugins/creatures/math/vector.ts';
+import { rotate, type Vec3, vec3 } from '../../src/plugins/creatures/math/vector.ts';
 import { SCENES } from '../../tools/creatures/scenes.ts';
 import { Stage } from '../../tools/creatures/stage.ts';
 
@@ -127,5 +127,45 @@ describe('挂檐灯', () => {
       expect(Math.hypot(foot[0] - center[0], foot[2] - center[2])).toBeLessThan(0.1);
     }
     expect(lamp.emitters.get('glow')).toBeLessThan(0.1);
+  });
+
+  it.each(['lamp_whip', 'lamp_slip', 'lamp_pour'])('%s：灯囊歪得有限，水越满越稳', (show) => {
+    const [stage, lamp] = perform(show);
+    const { skeleton } = lamp.pose;
+    let worst = 0;
+    stage.run(4, () => {
+      const upright = rotate([0, 1, 0], lamp.pose.rotation[skeleton.indexOf('sac')])[1];
+      worst = Math.max(worst, Math.acos(Math.min(1, upright)));
+    });
+    expect((worst * 180) / Math.PI).toBeLessThanOrEqual(25.01);
+  });
+
+  it.each(['lamp_stun', 'lamp_crouch', 'lamp_death_ground', 'lamp_spider'])(
+    '%s：帽檐和灯囊不插进地里',
+    (show) => {
+      const stage = new Stage({ hunter: [0, 0, 1.4], still: true });
+      const lamp = stage.spawn(LAMP, { showcase: { show, rest: 1, from: 'spider' } });
+      let sac = Infinity;
+      let rim = Infinity;
+      stage.run(4, () => {
+        const { pose } = lamp;
+        const tilt = rotate([0, 1, 0], pose.worldRotation[pose.skeleton.indexOf('body')])[1];
+        rim = Math.min(rim, bone(lamp, 'body')[1] - 0.2 * tilt - 0.3 * Math.sqrt(Math.max(0, 1 - tilt ** 2)));
+        sac = Math.min(sac, bone(lamp, 'sac')[1]);
+      });
+      expect(rim).toBeGreaterThan(-0.02);
+      // 囊半径 0.17，软的能压扁一点
+      expect(sac).toBeGreaterThan(0.1);
+    },
+  );
+
+  it('倒地死亡朝倒下的那边去，不先往反方向猛甩', () => {
+    const stage = new Stage({ hunter: [0, 0, 1.4], still: true });
+    const lamp = stage.spawn(LAMP, { showcase: { show: 'lamp_death_ground', rest: 1, from: 'spider' } });
+    const roll = lamp.definition.rig.channels.indexOf('body.roll');
+    const rolls: number[] = [];
+    stage.run(2.6, () => rolls.push(lamp.values[roll]));
+    expect(Math.max(...rolls)).toBeGreaterThan(70);
+    expect(Math.min(...rolls)).toBeGreaterThan(-15);
   });
 });

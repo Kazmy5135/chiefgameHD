@@ -1,6 +1,7 @@
 // 不透明物写 GBuffer。布局见 docs/ARCHITECTURE.md 第 6 节。
 // check: SURFACE_MODEL=engine/render/materials/shaders/standard.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=true
 // check: SURFACE_MODEL=engine/render/materials/shaders/standard.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=false
+// check: SURFACE_MODEL=plugins/materials/shaders/foliage.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=false DISPLACED=true
 #include "engine/render/shaders/mesh_vertex.wgsl"
 #include "engine/shaders/octahedral.wgsl"
 #include SURFACE_MODEL

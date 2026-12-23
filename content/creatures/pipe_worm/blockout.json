@@ -63,15 +63,6 @@
           "tip": 0.13,
           "sides": 10,
           "material": "brass"
-        },
-        {
-          "kind": "limb",
-          "from": [0, 0, -0.026],
-          "to": [0, 0.21, 0.159],
-          "radius": 0.112,
-          "tip": 0.112,
-          "sides": 10,
-          "material": "seam"
         }
       ]
     },
@@ -105,15 +96,6 @@
           "tip": 0.13,
           "sides": 10,
           "material": "brass"
-        },
-        {
-          "kind": "limb",
-          "from": [0, 0, -0.026],
-          "to": [0, 0.21, 0.429],
-          "radius": 0.112,
-          "tip": 0.112,
-          "sides": 10,
-          "material": "seam"
         }
       ]
     },
@@ -147,15 +129,6 @@
           "tip": 0.13,
           "sides": 10,
           "material": "brass"
-        },
-        {
-          "kind": "limb",
-          "from": [0, 0, -0.026],
-          "to": [0, 0.21, 0.699],
-          "radius": 0.112,
-          "tip": 0.112,
-          "sides": 10,
-          "material": "seam"
         }
       ]
     },
@@ -189,15 +162,6 @@
           "tip": 0.13,
           "sides": 10,
           "material": "brass"
-        },
-        {
-          "kind": "limb",
-          "from": [0, 0, -0.026],
-          "to": [0, 0.21, 0.969],
-          "radius": 0.112,
-          "tip": 0.112,
-          "sides": 10,
-          "material": "seam"
         }
       ]
     },
@@ -231,15 +195,6 @@
           "tip": 0.13,
           "sides": 10,
           "material": "brass"
-        },
-        {
-          "kind": "limb",
-          "from": [0, 0, -0.026],
-          "to": [0, 0.21, 1.239],
-          "radius": 0.112,
-          "tip": 0.112,
-          "sides": 10,
-          "material": "seam"
         }
       ]
     },
@@ -367,15 +322,6 @@
           "tip": 0.13,
           "sides": 10,
           "material": "brass"
-        },
-        {
-          "kind": "limb",
-          "from": [0, 0, 0.026],
-          "to": [0, 0.21, -0.159],
-          "radius": 0.112,
-          "tip": 0.112,
-          "sides": 10,
-          "material": "seam"
         }
       ]
     },
@@ -409,15 +355,6 @@
           "tip": 0.13,
           "sides": 10,
           "material": "brass"
-        },
-        {
-          "kind": "limb",
-          "from": [0, 0, 0.026],
-          "to": [0, 0.21, -0.429],
-          "radius": 0.112,
-          "tip": 0.112,
-          "sides": 10,
-          "material": "seam"
         }
       ]
     },
@@ -451,15 +388,6 @@
           "tip": 0.13,
           "sides": 10,
           "material": "brass"
-        },
-        {
-          "kind": "limb",
-          "from": [0, 0, 0.026],
-          "to": [0, 0.21, -0.699],
-          "radius": 0.112,
-          "tip": 0.112,
-          "sides": 10,
-          "material": "seam"
         }
       ]
     },
@@ -493,15 +421,6 @@
           "tip": 0.13,
           "sides": 10,
           "material": "brass"
-        },
-        {
-          "kind": "limb",
-          "from": [0, 0, 0.026],
-          "to": [0, 0.21, -0.969],
-          "radius": 0.112,
-          "tip": 0.112,
-          "sides": 10,
-          "material": "seam"
         }
       ]
     },
@@ -535,15 +454,6 @@
           "tip": 0.13,
           "sides": 10,
           "material": "brass"
-        },
-        {
-          "kind": "limb",
-          "from": [0, 0, 0.026],
-          "to": [0, 0.21, -1.239],
-          "radius": 0.112,
-          "tip": 0.112,
-          "sides": 10,
-          "material": "seam"
         }
       ]
     },
@@ -638,6 +548,156 @@
           "radius": 0.05,
           "tip": 0.006,
           "sides": 4
+        }
+      ]
+    },
+    "gum_01": {
+      "parent": "back_05",
+      "at": [0, 0.21, -1.215],
+      "material": "seam",
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, 0, -0.026],
+          "to": [0, 0.21, -1.189],
+          "radius": 0.112,
+          "tip": 0.112,
+          "sides": 10
+        }
+      ]
+    },
+    "gum_02": {
+      "parent": "back_04",
+      "at": [0, 0.21, -0.945],
+      "material": "seam",
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, 0, -0.026],
+          "to": [0, 0.21, -0.919],
+          "radius": 0.112,
+          "tip": 0.112,
+          "sides": 10
+        }
+      ]
+    },
+    "gum_03": {
+      "parent": "back_03",
+      "at": [0, 0.21, -0.675],
+      "material": "seam",
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, 0, -0.026],
+          "to": [0, 0.21, -0.649],
+          "radius": 0.112,
+          "tip": 0.112,
+          "sides": 10
+        }
+      ]
+    },
+    "gum_04": {
+      "parent": "back_02",
+      "at": [0, 0.21, -0.405],
+      "material": "seam",
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, 0, -0.026],
+          "to": [0, 0.21, -0.379],
+          "radius": 0.112,
+          "tip": 0.112,
+          "sides": 10
+        }
+      ]
+    },
+    "gum_05": {
+      "parent": "back_01",
+      "at": [0, 0.21, -0.135],
+      "material": "seam",
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, 0, -0.026],
+          "to": [0, 0.21, -0.109],
+          "radius": 0.112,
+          "tip": 0.112,
+          "sides": 10
+        }
+      ]
+    },
+    "gum_06": {
+      "parent": "middle",
+      "at": [0, 0.21, 0.135],
+      "material": "seam",
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, 0, -0.026],
+          "to": [0, 0.21, 0.161],
+          "radius": 0.112,
+          "tip": 0.112,
+          "sides": 10
+        }
+      ]
+    },
+    "gum_07": {
+      "parent": "front_01",
+      "at": [0, 0.21, 0.405],
+      "material": "seam",
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, 0, -0.026],
+          "to": [0, 0.21, 0.431],
+          "radius": 0.112,
+          "tip": 0.112,
+          "sides": 10
+        }
+      ]
+    },
+    "gum_08": {
+      "parent": "front_02",
+      "at": [0, 0.21, 0.675],
+      "material": "seam",
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, 0, -0.026],
+          "to": [0, 0.21, 0.701],
+          "radius": 0.112,
+          "tip": 0.112,
+          "sides": 10
+        }
+      ]
+    },
+    "gum_09": {
+      "parent": "front_03",
+      "at": [0, 0.21, 0.945],
+      "material": "seam",
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, 0, -0.026],
+          "to": [0, 0.21, 0.971],
+          "radius": 0.112,
+          "tip": 0.112,
+          "sides": 10
+        }
+      ]
+    },
+    "gum_10": {
+      "parent": "front_04",
+      "at": [0, 0.21, 1.215],
+      "material": "seam",
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, 0, -0.026],
+          "to": [0, 0.21, 1.241],
+          "radius": 0.112,
+          "tip": 0.112,
+          "sides": 10
         }
       ]
     },

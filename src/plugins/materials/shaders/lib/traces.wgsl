@@ -52,7 +52,8 @@ fn tracesFrom(
   let fray = (fine.g - 0.5) * FRAY;
   return Traces(
     grunge.r, saturate(grunge.g + fray), fine.b, saturate(grunge.a + fray), fine.g,
-    saturate(downhill.r + fray), downhill.g,
+    // 流痕细，碎边给足了会断成一截截虚线。
+    saturate(downhill.r + 0.25 * fray), downhill.g,
     along.b * (0.4 + fine.r), along.a,
   );
 }

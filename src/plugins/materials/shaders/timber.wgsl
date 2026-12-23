@@ -3,6 +3,7 @@
 // check: BAKED=true
 #include "plugins/materials/shaders/layers/wear.wgsl"
 #include "plugins/materials/shaders/layers/grime.wgsl"
+#include "plugins/materials/shaders/lib/detail.wgsl"
 
 struct MaterialParams {
   baseColor: vec3f,
@@ -36,6 +37,10 @@ struct MaterialParams {
   tarAmount: f32,
   dustColor: vec3f,
   dustAmount: f32,
+  // 近看的木纤维：同一张木纹缩小了再铺一遍，见 lib/detail.wgsl。
+  detailTile: f32,
+  detailStrength: f32,
+  detailRoughness: f32,
 }
 @group(2) @binding(0) var<uniform> material: MaterialParams;
 @group(2) @binding(1) var reliefMap: texture_2d<f32>;
@@ -75,6 +80,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 
   var finish = bareFinish(albedo, m.roughness + mottleRoughness(traces, m.roughnessRange), 0.0);
   finish = applyRelief(finish, relief, m.reliefStrength, m.cavityDepth);
+  finish = applyDetail(finish, site, traces, reliefMap, Detail(m.detailTile, m.detailStrength, m.detailRoughness));
   finish = applyChar(finish, site, traces, height);
   finish = applyRuns(finish, site, traces, Runs(m.runsTint, -0.05, m.runsAmount, m.flowTile));
   finish = applyWear(finish, site, traces, height, Wear(m.wearColor, m.wearRoughness, 0.0, m.wearAmount));
