@@ -1,6 +1,6 @@
 import type { Hold, Wall } from '../../src/plugins/creatures/creature/holds.ts';
 import type { SlotPose } from '../../src/plugins/creatures/creature/slots.ts';
-import type { ShelterBox } from '../../src/plugins/creatures/creature/surroundings.ts';
+import type { Box, ShelterBox } from '../../src/plugins/creatures/creature/surroundings.ts';
 import { vaultHolds, vaultPoint, vaultSeat, vaultWall } from '../../src/plugins/creatures/creature/vault.ts';
 
 /** 简图里的布景：只画线框，不参与模拟。 */
@@ -12,6 +12,8 @@ export interface Scene {
   readonly holds?: readonly Hold[];
   readonly walls?: readonly Wall[];
   readonly shelters?: readonly ShelterBox[];
+  /** 走不进去的：桥墩。 */
+  readonly solids?: readonly Box[];
   readonly outlines: readonly Outline[];
   /** 怪物出场占哪类位置。 */
   readonly slot?: string;
@@ -38,7 +40,7 @@ function archOutline(z: number): Outline {
 /** 两根横梁，离地 3.6，灯吊在底下沿着梁挪。 */
 function beam(z: number, y: number, half: number): { kind: string; pose: SlotPose } {
   return {
-    kind: 'beam',
+    kind: 'lamp_hook',
     pose: { position: [0, y, z], up: [0, 1, 0], forward: [0, 0, 1], rail: [half, 0, 0] },
   };
 }
@@ -71,11 +73,16 @@ export const SCENES = {
     holds: vaultHolds(ARCH, [-3.6, -2.3, -1, 0.4, 1.8]),
     walls: [vaultWall(ARCH, [-4.1, 2.1])],
     shelters: [{ min: [-8, -1, ARCH_DEPTH.back], max: [8, 12, ARCH_DEPTH.front] }],
+    // 桥墩宽 4，墩面就是拱的两条边。
+    solids: [-1, 1].map((side) => ({
+      min: [side * (ARCH.half + 2) - 2, -2, ARCH_DEPTH.back],
+      max: [side * (ARCH.half + 2) + 2, 12, ARCH_DEPTH.front],
+    })),
     outlines: [archOutline(ARCH_DEPTH.back), archOutline(ARCH_DEPTH.front)],
     shot: { eye: [9, 5, 22], target: [0, 5.6, 0], fov: 0.72 },
   },
   beams: {
-    slot: 'beam',
+    slot: 'lamp_hook',
     slots: [beam(0, 3.6, 4), beam(-4, 3.6, 4)],
     shelters: [{ min: [-4.5, 0, -5], max: [4.5, 3.7, 0.8] }],
     outlines: [0, -4].map((z) => [

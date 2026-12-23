@@ -41,11 +41,20 @@ export interface Carrier extends RootMotion {
 /** 头抬到走路的高度有多快，米/秒；左右摆起来有多快，1/秒。 */
 const SETTLE_RATE = 1.2;
 const SWING_RATE = 5;
+/** 盘进圈里时，进口处的错位在后面多长一截里摊掉，米。 */
+const JOIN = 0.5;
 /** 离走路的高度多远以内算踩得着，米。 */
 const LEG_REACH = 0.12;
 
+/** 盘在别人身上：sample 给出那一圈上离头多远处在哪，wound 是盘进去多长了。 */
+export interface Wound {
+  readonly wound: number;
+  sample(distance: number): Vec3;
+}
+
 export interface SpineMotion extends RootMotion {
   readonly mode: 'walk' | 'leap' | 'attached';
+  readonly winding?: Wound | undefined;
 }
 
 export class Spine {
@@ -62,6 +71,8 @@ export class Spine {
   private readonly half: number;
   private readonly middleLength: number;
   private travelled = 0;
+  /** 盘上去那一刻身后的路。 */
+  private approach: Trail | undefined;
   /** 走路的样子摆出几成：离地高度、左右摆。跳起来、钻洞、掉头时慢慢收放，头不会跳一下。 */
   private height = 0;
   private swing = 0;
@@ -134,7 +145,7 @@ export class Spine {
   ): Readonly<Record<'front' | 'back', Vec3[]>> {
     this.travelled += vec3.length(root.velocity as Vec3) * dt;
     this.settle(root, dt);
-    this.trail.push(this.lead(root));
+    this.follow(root);
     const joints = this.sampleJoints(values);
     const front = joints[this.half - 1];
     const back = joints[this.half];
@@ -171,6 +182,25 @@ export class Spine {
     const { front, back } = this.config;
     if (name.startsWith(front)) return back + name.slice(front.length);
     return name.startsWith(back) ? front + name.slice(back.length) : name;
+  }
+
+  /** 平时头往前走，路跟着长；盘在别人身上时圈会跟着宿主动，路每一步都重新铺。 */
+  private follow(root: SpineMotion): void {
+    const { winding } = root;
+    if (root.mode !== 'attached' || !winding) {
+      this.approach = undefined;
+      this.trail.push(this.lead(root));
+      return;
+    }
+    // 还没盘进来的一截顺着来时的路，只在进口处接上。
+    this.approach ??= this.trail.copy();
+    const { approach } = this;
+    const entry = vec3.sub(winding.sample(winding.wound), approach.sample(0));
+    this.trail.relay((distance) => {
+      const outside = distance - winding.wound;
+      if (outside <= 0) return winding.sample(distance);
+      return vec3.addScaled(approach.sample(outside), entry, Math.exp(-outside / JOIN));
+    });
   }
 
   /** 带路的一头此刻该在的位置：走着时左右摆，波就留在走过的路上，自己从头传到尾。 */

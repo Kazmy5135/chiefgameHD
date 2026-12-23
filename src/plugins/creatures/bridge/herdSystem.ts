@@ -46,9 +46,9 @@ export class HerdSystem implements System {
     const herd = [...world.query(Herd)][0]?.[1] ?? this.gather(world);
     this.syncMembers(world, herd);
     holdMeters(world);
-    const { ground, shelters, holds, walls } = herd.perception;
+    const { ground, shelters, holds, solids, walls } = herd.perception;
     const rain = this.forecast(weather).read(time);
-    const surroundings: Surroundings = { ...rain, ground, shelters, holds, walls, targets: [] };
+    const surroundings: Surroundings = { ...rain, ground, shelters, holds, solids, walls, targets: [] };
     const targets: Target[] = this.hunters.update(world, surroundings, herd.simulation, dt);
     const events = herd.simulation.step({ ...surroundings, targets }, dt);
     this.hunters.receive(world, events);

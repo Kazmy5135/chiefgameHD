@@ -154,6 +154,44 @@ describe('接进引擎', () => {
   });
 });
 
+describe('场景标出来的位置', () => {
+  const enter = (name: string, slot: string, mark: EntityInput['components']): Entity => {
+    bench.spawn({ components: { Hunter: { control: 'still' }, Transform: { position: [0.5, 0, 2] } } });
+    bench.spawn({ components: mark });
+    const size = [60, 1, 60];
+    bench.spawn({ components: { Transform: { position: [0, -0.5, 0] }, Walkable: { size } } });
+    const definition = `creatures/${name}`;
+    const Model = { generator: 'creature_blockout', params: { config: `${definition}/blockout` } };
+    const entity = bench.spawn({ components: { Creature: { definition, slot }, Model } });
+    bench.refresh();
+    bench.run(0.5, 20);
+    return entity;
+  };
+
+  it('挂檐灯吊在梁底下，头朝天，能沿着梁挪', () => {
+    const lamp = enter('roof_lamp', 'lamp_hook', {
+      Transform: { position: [0, 3.6, 0], rotation: [0, 90, 0] },
+      Slot: { kind: 'lamp_hook', facing: 'down' },
+      SlotRail: { travel: 2 },
+    });
+    const { mover, pose } = bench.world.require(lamp, Body).creature;
+    expect(pose.worldPosition[pose.skeleton.indexOf('neck_tip')][1]).toBeCloseTo(3.6, 1);
+    expect(pose.worldPosition[pose.skeleton.indexOf('body')][1]).toBeLessThan(3.4);
+    expect(Math.abs(mover.rail![2])).toBeCloseTo(1);
+  });
+
+  it('管口往墙里能钻一整条过路管', () => {
+    const pipe = enter('pipe_worm', 'pipe_exit', {
+      Transform: { position: [0, 1, -2], rotation: [90, 0, 0] },
+      Slot: { kind: 'pipe_mouth' },
+    });
+    const { mover } = bench.world.require(pipe, Body).creature;
+    // 里头那一处离口 3.4 米，朝着口外。
+    expect(mover.position[2]).toBeCloseTo(-5.4);
+    expect(mover.rail![2]).toBeCloseTo(1);
+  });
+});
+
 describe('展台', () => {
   const exhibits = listExhibits(content);
   /** 只放和怪物有关的，水和石桥是别的插件的。 */

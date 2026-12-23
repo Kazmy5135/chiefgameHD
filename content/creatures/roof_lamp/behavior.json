@@ -429,7 +429,7 @@
           "when": {
             "time": [5, 8],
             "slot": {
-              "kind": "beam",
+              "kind": "lamp_hook",
               "within": 6
             }
           },
@@ -439,7 +439,7 @@
           "when": {
             "rain": "incoming",
             "slot": {
-              "kind": "beam",
+              "kind": "lamp_hook",
               "within": 6
             }
           },
@@ -449,7 +449,7 @@
           "when": {
             "rain": "falling",
             "slot": {
-              "kind": "beam",
+              "kind": "lamp_hook",
               "within": 6
             }
           },
@@ -503,7 +503,7 @@
           "when": {
             "time": 4,
             "slot": {
-              "kind": "beam",
+              "kind": "lamp_hook",
               "within": 6
             }
           },
@@ -513,7 +513,7 @@
           "when": {
             "rain": "falling",
             "slot": {
-              "kind": "beam",
+              "kind": "lamp_hook",
               "within": 6
             }
           },
@@ -646,7 +646,7 @@
         "leapToSlot": {
           "time": 0.5,
           "height": 0.35,
-          "kind": "beam",
+          "kind": "lamp_hook",
           "within": 7
         }
       },

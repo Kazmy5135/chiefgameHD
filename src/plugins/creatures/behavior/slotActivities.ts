@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Slot } from '../creature/slots.ts';
+import { DEGREES } from '../math/scalar.ts';
 import { type Vec3, UP, vec3, yawDirection } from '../math/vector.ts';
 import { part, type PartType } from './registry.ts';
 import { type Activity, STAY } from './situation.ts';
@@ -101,6 +102,24 @@ export const SLOT_ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
       return { velocity: vec3.scale(rail, pace), facing };
     },
   })),
+
+  /**
+   * 盘在别人身上时顺着圈绕，直到头转到目标那一侧；差 within 度以内算到了。
+   * 头要拐出去才对着人，所以停在目标那一侧再过去 past 度。
+   */
+  windToTarget: part(
+    z.strictObject({ speed, within: z.number().positive(), past: z.number().default(0) }),
+    (params) => ({
+      update: ({ actor, target, memory }) => {
+        const { winding } = actor.mover;
+        if (!winding || !target) return STAY;
+        const gap = winding.toward(target.position, params.past * DEGREES);
+        memory.arrived = Math.abs(gap) <= params.within * DEGREES;
+        const pace = memory.arrived ? 0 : Math.sign(gap) * params.speed;
+        return { velocity: vec3.scale(winding.tangent, pace) };
+      },
+    }),
+  ),
 
   /** 从另一个同类位置冒出来：管子从别的法兰钻出来。优先挑没人占的、离目标近的。 */
   emerge: part(z.strictObject({ kind: z.string(), within: z.number().positive() }), (params) => ({

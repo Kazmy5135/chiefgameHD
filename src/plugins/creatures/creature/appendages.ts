@@ -1,7 +1,7 @@
 import type { Random } from '#engine';
 import { z } from 'zod';
 import type { Limbs } from '../combat/limbs.ts';
-import { quat, type Vec3, vec3 } from '../math/vector.ts';
+import { horizontalDistance, quat, type Vec3, vec3 } from '../math/vector.ts';
 import { Grasp } from '../modules/grasp.ts';
 import { nearestHold } from '../modules/hand.ts';
 import { Spine } from '../modules/spine.ts';
@@ -153,7 +153,7 @@ export class Appendages {
     }
     for (const [id, tentacle] of this.tentacles) this.updateTentacle(id, tentacle, step, mover, dt);
     this.spine?.carry((id) => this.tentacles.get(id)!.strand.points, step.world.ground, dt);
-    for (const limb of this.severed.values()) limb.update(pose, step.world.ground, dt);
+    for (const limb of this.severed.values()) limb.update(pose, step.world, dt);
     this.settled = true;
     pose.updateWorld();
     for (const grasp of this.grasps) grasp.solve(pose, values);
@@ -221,14 +221,17 @@ export class Appendages {
   }
 
   private targetOf(
-    { config }: Tentacle,
+    { config, strand }: Tentacle,
     pose: Pose,
     { targets }: Surroundings,
     focus: Target | undefined,
   ): Target | undefined {
     if (config.target === 'focus' || !focus) return focus;
-    const distances = targets.map(({ position }) => vec3.distance(position as Vec3, pose.originPosition));
-    return targets[distances.indexOf(Math.max(...distances))];
+    // 伸直了也碰不着的不算，不然整条腕会绷着指向远处。
+    const length = strand.lengths.reduce((sum, value) => sum + value, 0);
+    const distance = ({ position }: Target): number => horizontalDistance(position, pose.originPosition);
+    const near = targets.filter((target) => distance(target) <= length);
+    return [...near].sort((a, b) => distance(b) - distance(a))[0] ?? focus;
   }
 
   private updateHands({ pose, values, world, limbs }: AppendageStep, dt: number): void {

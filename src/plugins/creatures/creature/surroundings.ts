@@ -12,12 +12,15 @@ export interface Target {
   readonly height: number;
 }
 
-/** 能躲雨的盒子。min、max 是没转的时候的范围，yaw 再绕盒子中心的竖轴转，弧度。 */
-export interface ShelterBox {
+/** 一个盒子。min、max 是没转的时候的范围，yaw 再绕盒子中心的竖轴转，弧度。 */
+export interface Box {
   readonly min: Readonly<Vec3>;
   readonly max: Readonly<Vec3>;
   readonly yaw?: number;
 }
+
+/** 能躲雨的盒子。 */
+export type ShelterBox = Box;
 
 /** 每一步从引擎或测试环境读进来的外部情况。怪物模拟只认这个，不直接碰引擎。 */
 export interface Surroundings {
@@ -30,6 +33,8 @@ export interface Surroundings {
   readonly targets: readonly Target[];
   /** 触腕能抓的地方；场景里没有吊着的怪就不用给。 */
   readonly holds?: readonly Hold[];
+  /** 走不进去的盒子：桥墩、墙。断下来的肢体会撞在上面。 */
+  readonly solids?: readonly Box[];
   /** 触腕不能插进去的面。 */
   readonly walls?: readonly Wall[];
 }
@@ -38,22 +43,22 @@ export interface Surroundings {
 export const RAIN_THRESHOLD = 0.15;
 
 /** 世界里的一点，换到盒子没转的时候在哪。 */
-export function intoShelter(box: ShelterBox, point: Readonly<Vec3>): Vec3 {
+export function intoBox(box: Box, point: Readonly<Vec3>): Vec3 {
   return spin(box, point, -(box.yaw ?? 0));
 }
 
-export function outOfShelter(box: ShelterBox, point: Readonly<Vec3>): Vec3 {
+export function outOfBox(box: Box, point: Readonly<Vec3>): Vec3 {
   return spin(box, point, box.yaw ?? 0);
 }
 
-function spin({ min, max }: ShelterBox, point: Readonly<Vec3>, yaw: number): Vec3 {
+function spin({ min, max }: Box, point: Readonly<Vec3>, yaw: number): Vec3 {
   const center = vec3.lerp(min as Vec3, max as Vec3, 0.5);
   return vec3.add(center, rotate(vec3.sub(point as Vec3, center), yawRotation(yaw)));
 }
 
 export function isSheltered(shelters: readonly ShelterBox[], point: Readonly<Vec3>): boolean {
   return shelters.some((box) => {
-    const local = intoShelter(box, point);
+    const local = intoBox(box, point);
     return local.every((value, axis) => value >= box.min[axis] && value <= box.max[axis]);
   });
 }
