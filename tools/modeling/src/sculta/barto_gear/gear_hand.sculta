@@ -2,7 +2,7 @@
 # 巴尔托的左手和露背露指皮手套。按手骨的坐标画：腕在原点，手指往 +Z，-Y 是手背，+X 是拇指那侧。右手镜像。
 # 尺寸照 _barto_rig.py 的 KNUCKLE、FINGER、THUMB：四指一起弯，关节在 0.105 / 0.155 / 0.187
 _v = 0.0015
-_hd = 0.085 + 0.915*HI
+_hd = 0.078 + 0.922*HI
 def el(x, y, z, a, b, c) = sphere(1, segs=24, rings=16) | scale(a, b, c) | move(x, y, z)
 def rod(r, pts, k) = sweep([(r*cos(2*pi*i/16), r*sin(2*pi*i/16)) for i in range(16)], bezier(pts, segs=10), scale_end=k)
 # 一根直的手指：掌指关节在 z0，三节长 a b c，半径 r；指节略鼓，指肚圆

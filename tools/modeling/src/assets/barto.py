@@ -53,9 +53,10 @@ def trousers(P):
 
 def under_vest(p, n):
     """背心盖住的衬衫不要，袖窿和领口边上多留 3 厘米。"""
-    hole = (vest_edges(p)[0] < 0.045) | (p[:, 1] > 1.56); neck = (p[:, 2] > 0) & (p[:, 1] > 1.325 + np.abs(p[:, 0]) * 1.75) | (p[:, 1] > 1.60)
+    hole = vest_edges(p)[0] < 0.045; neck = (p[:, 2] > 0) & (p[:, 1] > 1.325 + np.abs(p[:, 0]) * 1.75) | (p[:, 1] > 1.60)
     out = p[:, 0] * n[:, 0] + (p[:, 2] + 0.0) * n[:, 2] + 0.10 * n[:, 1] > 0
-    return out & ((hole & (np.abs(p[:, 0]) > 0.14)) | neck)
+    slit = neck & (p[:, 2] > -0.004) & (np.abs(p[:, 0]) < 0.13)          # 领口的切面朝里，也要留，不然从领圈里能看穿
+    return out & ((hole & (np.abs(p[:, 0]) > 0.14)) | neck) | slit
 
 
 def compare(k):
@@ -85,12 +86,12 @@ def make():
     pl = []; add = lambda part, M, bone="chest", **k: pl.append(Place(part, M, bone, **k)); I = np.eye(4)
     add("vest", I, skin=trunk, group="vest", tex=1.25, mask=masks.vest, keep=vest_skin)
     add("strap", I, skin=trunk, group="strap", mask=masks.strap, lod_max=2)
-    add("buckle", T(0.030, 1.135, -0.1735) @ R("x", -3), "spine_1", group="strap", lod_max=1, touch=0.6)
+    add("buckle", T(0.030, 1.135, -0.1735) @ R("x", -3), skin=trunk, group="strap", lod_max=1, touch=0.6)
     for y, z in ((1.345, 0.2080), (1.242, 0.1895), (1.140, 0.1725)):
-        add("button", T(0.006, y, z) @ R("x", 90 - (6 if y > 1.2 else 3)), "spine_2" if y > 1.17 else "spine_1", group="strap", lod_max=1, touch=0.1, fastener=False)
+        add("button", T(0.006, y, z) @ R("x", 90 - (6 if y > 1.2 else 3)), skin=trunk, group="strap", lod_max=1, touch=0.1, fastener=False)
     add("shirt", I, skin=trunk, group="body", keep=under_vest, mask=masks.shirt)
     add("collar", I, skin=trunk, group="collar", mask=masks.collar)
-    add("chest_skin", I, skin=nape, group="body", keep=lambda p, n: (p[:, 2] > 0.02) & (np.abs(p[:, 0]) < 0.13) & (p[:, 1] > 1.44) & (p[:, 1] < 1.622), mask=masks.skin)
+    add("chest_skin", I, skin=nape, group="body", keep=lambda p, n: ((p[:, 2] > 0.02) & (np.abs(p[:, 0]) < 0.13) & (p[:, 1] > 1.44) | (p[:, 1] > 1.545)) & (p[:, 1] < 1.622), mask=masks.skin)
     for s, x in SIDES.items():
         M = ARM[s] @ S(x, 1, 1); v = 0 if s == "l" else 1
         add("sleeve", M, skin=sleeve(s), group="sleeve", variant=v, mask=masks.sleeve); add("cuff", M, skin=sleeve(s), group="sleeve", variant=v, tex=1.1, mask=masks.cuff)
@@ -108,7 +109,7 @@ def make():
             prepare(parts); gear.carve(parts); hprep(parts)
     grip = rig.pose(rig.gripped())
     return Asset("barto_body" if body else "barto", bones, pl, extra=extra, prepare=prep, sockets=rig.sockets(), rig_notes=rig.notes(), clips={"barto_grip": (1.0, 1, lambda t: grip)},
-                 cage=0.012 if body else 0.010, micro=0.008 if body else 0.004, lods=(0.45, 0.18, 0.06), lod_err=(0.003, 0.009, 0.025))
+                 cage=0.012 if body else 0.010, micro=0.008 if body else 0.004, lods=(0.5, 0.25, 0.12), lod_err=(0.002, 0.005, 0.012))
 
 
 def measure(geo):
