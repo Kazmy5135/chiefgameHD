@@ -63,51 +63,82 @@ fn waterlineBand(height: f32, noise: f32) -> vec2f {
   return vec2f(1.0 - smoothstep(top * 0.8, top * 1.25, height), exp(-deposit * deposit));
 }
 
-/** 挂在金属上的水珠：返回切面内的坡度。position 是切面坐标，米。 */
-fn beadSlope(position: vec2f, amount: f32) -> vec2f {
-  const cell = 0.011;
-  let scaled = position / cell;
-  let index = vec2i(floor(scaled));
-  let chance = random4(bitcast<u32>(index.x), bitcast<u32>(index.y));
-  let size = 0.42 * chance.z * step(chance.w, amount);
-  let offset = fract(scaled) - 0.5 - (chance.xy - 0.5) * (1.0 - 2.0 * size) * 0.9;
-  let q = length(offset) / max(size, 1e-3);
-  return select(vec2f(0.0), offset / max(size, 1e-3) * (1.0 - q * q) * 1.8, q < 1.0);
-}
-
-struct Tangents {
-  across: vec3f,
-  down: vec3f,
-}
-
-fn slopeTangents(normal: vec3f) -> Tangents {
-  let across = normalize(cross(vec3f(0.0, 1.0, 0.0), normal) + vec3f(1e-4, 0.0, 0.0));
-  return Tangents(across, cross(normal, across));
-}
-
-/** 花纹铺在哪个空间：静物用世界坐标，拼在一起的木板花纹是连着的；会动的用物体坐标，花纹跟着它走。 */
+/**
+ * 花纹铺在哪个空间：静物用世界坐标，拼在一起的木板花纹是连着的；会动的用物体坐标，花纹跟着它走。
+ * 花纹只能是 position 的函数，不能投影到随法线转的切线上：弯面上相邻像素会跳开好几格，成了杂点。
+ */
 struct Pattern {
   position: vec3f,
-  tangents: Tangents,
+  normal: vec3f,
+  /** 屏幕上挪一个像素，花纹坐标和世界坐标各走多少。 */
+  positionStep: mat2x3f,
+  worldStep: mat2x3f,
 }
 
 fn patternFor(input: SurfaceInput, normal: vec3f) -> Pattern {
-  if (input.isMoving) {
-    return Pattern(input.localPosition, slopeTangents(normalize(input.localNormal)));
+  let position = select(input.worldPosition, input.localPosition, input.isMoving);
+  return Pattern(
+    position,
+    select(normal, normalize(input.localNormal), input.isMoving),
+    mat2x3f(dpdx(position), dpdy(position)),
+    mat2x3f(dpdx(input.worldPosition), dpdy(input.worldPosition)),
+  );
+}
+
+/** 把花纹空间里贴着表面的方向换到世界空间，长度不变。两边走的是同样的像素，对着解就行，蒙皮的也对。 */
+fn worldDirection(pattern: Pattern, direction: vec3f) -> vec3f {
+  let steps = pattern.positionStep;
+  let metric = transpose(steps) * steps;
+  let area = determinant(metric);
+  if (area <= 1e-20) {
+    return vec3f(0.0);
   }
-  return Pattern(input.worldPosition, slopeTangents(normal));
+  let along = direction * steps;
+  let pixels = vec2f(
+    metric[1][1] * along.x - metric[1][0] * along.y,
+    metric[0][0] * along.y - metric[0][1] * along.x,
+  ) / area;
+  let world = pattern.worldStep * pixels;
+  return world * (length(direction) / max(length(world), 1e-9));
+}
+
+/** 竖直面上的花纹：从侧面两个方向铺，按朝向混。 */
+fn sampleSides(pattern: Pattern, level: f32) -> vec4f {
+  let facing = pow(abs(pattern.normal.xz) + 1e-3, vec2f(6.0));
+  let uv = pattern.position / WET_DETAIL_TILE;
+  let alongZ = textureSampleLevel(wetDetail, linearRepeat, uv.zy, level);
+  let alongX = textureSampleLevel(wetDetail, linearRepeat, uv.xy, level);
+  return mix(alongZ, alongX, facing.y / (facing.x + facing.y));
+}
+
+/**
+ * 挂在金属上的水珠：空间里每格藏一颗小球，表面切过它的地方就是一颗。
+ * 返回花纹空间里法线该往哪边歪，贴着表面。
+ */
+fn beadTilt(pattern: Pattern, amount: f32) -> vec3f {
+  const cell = 0.011;
+  let scaled = pattern.position / cell;
+  let index = bitcast<vec3u>(vec3i(floor(scaled)));
+  let chance = random4(hash2u(index.xy).x, index.z);
+  let place = random2(hash2u(index.yz).y, index.x);
+  let size = 0.45 * chance.z * step(chance.w, amount);
+  let offset = fract(scaled) - 0.5 - (vec3f(chance.xy, place.x) - 0.5) * (1.0 - 2.0 * size) * 0.9;
+  let above = dot(offset, pattern.normal);
+  let radius = sqrt(max(size * size - above * above, 0.0));
+  let away = (offset - pattern.normal * above) / max(radius, 1e-3);
+  let q = length(away);
+  return select(vec3f(0.0), away * (1.0 - q * q) * 1.8, q < 1.0);
 }
 
 fn applyWeather(dry: Surface, input: SurfaceInput) -> Surface {
   let normal = normalize(input.normal);
   let pattern = patternFor(input, normal);
   let position = pattern.position;
-  let footprint = Footprint(dpdx(position.xz), dpdy(position.xz));
-  let pixel = max(length(dpdx(position)), length(dpdy(position)));
+  let footprint = Footprint(pattern.positionStep[0].xz, pattern.positionStep[1].xz);
+  let pixel = max(length(pattern.positionStep[0]), length(pattern.positionStep[1]));
   let level = log2(max(pixel * f32(textureDimensions(wetDetail).x) / WET_DETAIL_TILE, 1.0));
   let ground = textureSampleLevel(wetDetail, linearRepeat, position.xz / WET_DETAIL_TILE, level);
-  let side = textureSampleLevel(
-    wetDetail, linearRepeat, vec2f(dot(position, pattern.tangents.across), position.y) / WET_DETAIL_TILE, level);
+  let side = sampleSides(pattern, level);
 
   var place: WetPlace;
   place.position = input.worldPosition;
@@ -146,10 +177,8 @@ fn wetten(
     let slope = rings.slope * (wetness.film * 0.25 + wetness.puddle * 0.75);
     normal = normalize(normal - vec3f(slope.x, 0.0, slope.y));
   } else if (pixel < 0.004 && dry.metallic > 0.5) {
-    let onSurface = vec2f(dot(pattern.position, pattern.tangents.across), dot(pattern.position, pattern.tangents.down));
-    let slope = beadSlope(onSurface, wetness.film * 0.6) * (1.0 - smoothstep(0.002, 0.004, pixel));
-    let tangents = slopeTangents(place.normal);
-    normal = normalize(normal + tangents.across * slope.x + tangents.down * slope.y);
+    let tilt = beadTilt(pattern, wetness.film) * (1.0 - smoothstep(0.002, 0.004, pixel));
+    normal = normalize(normal + worldDirection(pattern, tilt));
   }
   surface.normal = normal;
 

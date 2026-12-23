@@ -197,6 +197,37 @@
       "components": { "Transform": { "position": [32, 0, -50], "rotation": [0, -22.918, 0] } }
     },
     { "name": "bridge", "prefab": "prefabs/scald/bridge" },
+    { "name": "vault_seeps", "prefab": "prefabs/scald/vault_seeps" },
+    {
+      "name": "sovereign_seeps",
+      "components": {},
+      "children": [
+        {
+          "name": "arm_seep_0",
+          "components": { "Transform": { "position": [-22.08, 1.5, -61] }, "Seep": { "flow": 0.8 } }
+        },
+        {
+          "name": "arm_seep_1",
+          "components": { "Transform": { "position": [-20.45, 0.45, -61] }, "Seep": { "flow": 0.6 } }
+        },
+        {
+          "name": "arm_seep_2",
+          "components": { "Transform": { "position": [-18.3, 0.5, -61] }, "Seep": { "flow": 0.45 } }
+        },
+        {
+          "name": "arm_seep_3",
+          "components": { "Transform": { "position": [-16.28, 2.5, -61] }, "Seep": { "flow": 0.8 } }
+        },
+        {
+          "name": "arm_seep_4",
+          "components": { "Transform": { "position": [-24.05, 7.7, -61] }, "Seep": { "flow": 0.4 } }
+        },
+        {
+          "name": "arm_seep_5",
+          "components": { "Transform": { "position": [-15.75, 7.8, -61] }, "Seep": { "flow": 0.35 } }
+        }
+      ]
+    },
     {
       "name": "valve",
       "prefab": "prefabs/scald/valve",

@@ -72,6 +72,7 @@ export class WaterSurfacePass {
           gain: water.caustics.gain,
           refractiveIndex: water.medium.refractiveIndex,
           reach: BOUNCE_REACH,
+          sunReach: water.caustics.sunReach,
           gleamCount: gleams.length,
           gleams: gleams.flat(),
         },

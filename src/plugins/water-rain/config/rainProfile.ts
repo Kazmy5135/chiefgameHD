@@ -67,6 +67,13 @@ export const rainProfileSchema = z.strictObject({
     /** 一股水左右最多散开多少，米。 */
     streamWidth: z.number().positive(),
   }),
+  /** 手摆的渗水点（Seep）和檐口不一样的地方，单位同 drips。 */
+  seeps: z.strictObject({
+    width: z.number().positive(),
+    rate: z.number().positive(),
+    brightness: z.number().positive(),
+    streamWidth: z.number().positive(),
+  }),
   wet: z.strictObject({
     /** 低处的积水。 */
     puddles: response,

@@ -75,6 +75,8 @@ export const waterProfileSchema = z.strictObject({
     focus: span,
     /** 光纹亮度相对物理值的倍数。 */
     gain: z.number().min(0),
+    /** 太阳的反光最高照到水面以上几米；灯的不受它限制。 */
+    sunReach: z.number().positive(),
   }),
 });
 

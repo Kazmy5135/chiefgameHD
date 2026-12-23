@@ -4,7 +4,9 @@ import type { RainProfile } from './config/rainProfile.ts';
 import type { WaterProfile } from './config/waterProfile.ts';
 import type { WaterRainQuality } from './quality.ts';
 import { DripField } from './rain/dripField.ts';
+import { drawDrips } from './rain/dripSprites.ts';
 import { Precipitation } from './rain/precipitation.ts';
+import { SeepField } from './rain/seepField.ts';
 import { ShelterMap } from './rain/shelterMap.ts';
 import { rainFrontAt } from './state/rainFront.ts';
 import { WetDetail } from './state/wetDetail.ts';
@@ -33,6 +35,7 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
   const scene = new WaterScene(options.world, options.content);
   const wake = new Wake(quality);
   const drips = new DripField(device, rain, quality);
+  const seeps = new SeepField(device, rain);
   const shelter = new ShelterMap(device, rain.fallSpeed, quality);
   const surface = new WaterSurfacePass(device, quality);
   const precipitation = new Precipitation(rain, quality);
@@ -42,13 +45,10 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
     const { ambient, restless } = water.boil;
     const omen = wetState.omenAt(frame.weather, frame.time);
     const eye = frame.view.position;
-    wake.register(
-      graph,
-      frame,
-      water.wake,
-      scene.pushes(eye, frame.weather.state.waterLevel, frame.dt),
+    wake.register(graph, frame, water.wake, scene.pushes(eye, frame.weather.state.waterLevel, frame.dt), [
       drips,
-    );
+      seeps,
+    ]);
     const tiles = patches.tiles(water);
     const spots = scene.boilSpots(eye);
     graph.shared.waterSurface = {
@@ -74,8 +74,8 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
     },
     rehearse: (graph, frame) => {
       drips.update(1); // 下一帧开头会按天气重设
-      if (scene.body) wake.rehearse(graph, drips);
-      drips.draw(graph, frame, PREMULTIPLIED);
+      if (scene.body) wake.rehearse(graph, [drips, seeps]);
+      drawDrips(drips, graph, frame, PREMULTIPLIED);
       precipitation.draw(graph, frame);
     },
     stages: {
@@ -86,6 +86,7 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
         const levels = wetState.at(frame.weather, frame.time);
         wetDetail.register(graph);
         drips.update(levels.runoff);
+        seeps.update(options.world);
         patches.register(graph, water, frame.time, frame.weather.state.rain, levels.agitation);
         graph.shared.wetSurface = {
           puddles: Math.max(levels.puddles, rain.wet.standing),
@@ -101,7 +102,8 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
         if (water) surface.register(graph, frame, water, scene.gleams(frame.view.position));
       },
       transparent: (graph, frame) => {
-        drips.draw(graph, frame, PREMULTIPLIED);
+        drawDrips(drips, graph, frame, PREMULTIPLIED);
+        seeps.draw(graph, frame);
         precipitation.register(graph, frame);
       },
     },

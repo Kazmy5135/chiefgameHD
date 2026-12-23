@@ -2,7 +2,7 @@ import type { FrameContext, GraphTexture, RenderGraph } from '#engine';
 import { ADDITIVE } from '../blend.ts';
 import type { WaterProfile } from '../config/waterProfile.ts';
 import type { WaterRainQuality } from '../quality.ts';
-import type { DripField } from '../rain/dripField.ts';
+import type { DripEmitter, DripPass } from '../rain/dripSprites.ts';
 import { placeWakeWindow, wakeSteps, type WakeWindow } from './wakeWindow.ts';
 import type { WaterPush } from './waterScene.ts';
 
@@ -35,7 +35,7 @@ export class Wake {
     frame: FrameContext,
     profile: WaterProfile['wake'],
     pushes: readonly WaterPush[],
-    drips: DripField,
+    drips: readonly DripEmitter[],
   ): void {
     const { view, dt } = frame;
     // 观察矩阵第三行是相机背后的方向。
@@ -79,7 +79,7 @@ export class Wake {
   }
 
   /** 只为提前编管线：照有滴水时的样子登记受力。 */
-  rehearse(graph: RenderGraph, drips: DripField): void {
+  rehearse(graph: RenderGraph, drips: readonly DripEmitter[]): void {
     this.drawForce(graph, this.previousWindow ?? { origin: [0, 0] }, [], drips);
   }
 
@@ -91,7 +91,7 @@ export class Wake {
     graph: RenderGraph,
     window: WakeWindow,
     pushes: readonly WaterPush[],
-    drips: DripField,
+    drips: readonly DripEmitter[],
   ): GraphTexture {
     const force = graph.texture('water.wakeForce', { format: 'r16float', size: [this.size, this.size] });
     const wake = this.windowUniforms(window);
@@ -106,13 +106,14 @@ export class Wake {
         if (pushes.length > 0) encoder.draw(4, pushes.length);
       },
     });
-    drips.drawSprites(graph, {
+    const landing: DripPass = {
       name: 'water.wakeForce',
       shader: 'simulate/wake_drips.wgsl',
       blend: ADDITIVE,
       color: { target: force },
       bindings: { wake, dripForce: { size: this.size, impact: DRIP_IMPACT } },
-    });
+    };
+    for (const emitter of drips) emitter.drawSprites(graph, landing);
     return force;
   }
 }

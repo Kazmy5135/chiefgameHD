@@ -24,6 +24,8 @@ struct Bounce {
   refractiveIndex: f32,
   /** 离水面再高就不算了，米。 */
   reach: f32,
+  /** 太阳的反光最高照到水面以上几米。 */
+  sunReach: f32,
   gleamCount: u32,
   /** 各亮斑的 [x, z, 半径, 强度]、[散开, 最远, 0, 0]。 */
   gleams: array<vec4f, GLEAM_ITEMS>,
@@ -100,9 +102,10 @@ fn fragmentMain(in: FullscreenVertex) -> @location(0) vec4f {
   var color = vec3f(0.0);
 
   let sun = incidentSun();
-  if (dot(point.normal, mirroredDirection(sun.direction)) > 0.0) {
+  if (height < bounce.sunReach && dot(point.normal, mirroredDirection(sun.direction)) > 0.0) {
     let path = bouncePath(point.position, sun.direction);
-    color += reflectPath(point, path, sun.irradiance * sunShadowAt(path.hit, noise));
+    color += reflectPath(point, path, sun.irradiance * sunShadowAt(path.hit, noise))
+      * (1.0 - smoothstep(bounce.sunReach * 0.5, bounce.sunReach, height));
   }
 
   for (var i = 0u; i < bounce.gleamCount; i++) {

@@ -64,10 +64,14 @@ fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32, noise
 fn sunGlint(normal: vec3f, view: vec3f, variance: f32) -> vec3f {
   let sun = incidentSun();
   let halfway = normalize(sun.direction + view);
-  let alpha = sqrt(variance + 1e-5);
+  // 水波的坡度服从高斯分布；换成 GGX 尾巴太长，从高处看半边水面都是一片白。
+  let slopeVariance = variance + 1e-5;
+  let alpha = sqrt(slopeVariance);
   let nDotL = saturate(dot(normal, sun.direction));
-  let shape = distributionGgx(saturate(dot(normal, halfway)), alpha)
-    * visibilitySmith(max(dot(normal, view), 1e-3), max(nDotL, 1e-3), alpha);
+  let nDotH = max(dot(normal, halfway), 1e-3);
+  let cosine2 = nDotH * nDotH;
+  let facets = exp((cosine2 - 1.0) / (cosine2 * slopeVariance)) / (PI * slopeVariance * cosine2 * cosine2);
+  let shape = facets * visibilitySmith(max(dot(normal, view), 1e-3), max(nDotL, 1e-3), alpha);
   return sun.irradiance * frame.exposure * shape * nDotL;
 }
 
