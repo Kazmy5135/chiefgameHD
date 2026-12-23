@@ -56,7 +56,8 @@ export class WavePatches {
     return patchTiles(water?.swell.tile ?? DEFAULT_SWELL_TILE);
   }
 
-  register(graph: RenderGraph, { water, rings, rain, agitation }: PatchLook, time: number): void {
+  register(graph: RenderGraph, look: PatchLook, time: number): void {
+    const { water, agitation } = look;
     const patches = graph.texture('water.patches', {
       format: 'rgba16float',
       size: [this.size, this.size],
@@ -65,13 +66,13 @@ export class WavePatches {
     });
     const layer = (index: number): GraphTextureView => patches.view({ mip: 0, layer: index });
     const groups: [number, number, number] = [this.size / 8, this.size / 8, 1];
-    const ringLook = ringParams(rings, this.tiles(water).rings, time, rain);
-    const dropCount = ringLook.cells ** 2 * ringLook.layers;
+    const rings = ringParams(look.rings, this.tiles(water).rings, time, look.rain);
+    const dropCount = rings.cells ** 2 * rings.layers;
     const drops = graph.buffer('water.ringDrops', dropCount * RING_DROP_BYTES);
     graph.compute({
       name: 'water.rings',
       shader: { path: 'plugins/water-rain/shaders/simulate/ring_drops.wgsl' },
-      bindings: { rings: ringLook, drops },
+      bindings: { rings, drops },
       dispatch: { groups: [Math.ceil(dropCount / 64), 1, 1] },
     });
     graph.compute({
