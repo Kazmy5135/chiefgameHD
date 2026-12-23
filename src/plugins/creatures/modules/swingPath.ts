@@ -51,16 +51,21 @@ export function surveySwing(from: Readonly<Vec3>, to: Readonly<Vec3>, ground: Gr
 }
 
 /** 台沿边上的落点该挪多少：身体已经在台上就踩到台上来，还在台下就离台沿远一点。 */
-export function besideLedge(point: Readonly<Vec3>, body: Readonly<Vec3>, ground: Ground): Vec3 {
-  return ontoLedge(point, body, ground) ?? clearOfLedge(point, ground);
+export function besideLedge(point: Readonly<Vec3>, body: Readonly<Vec3>, ground: Ground, deep = DEEP): Vec3 {
+  return ontoLedge(point, body, ground, deep) ?? clearOfLedge(point, ground);
 }
 
 /** 落点在身体下面太深，腿伸不到：往身体那边找一处够得着的。 */
-function ontoLedge(point: Readonly<Vec3>, body: Readonly<Vec3>, ground: Ground): Vec3 | undefined {
+function ontoLedge(
+  point: Readonly<Vec3>,
+  body: Readonly<Vec3>,
+  ground: Ground,
+  deep: number,
+): Vec3 | undefined {
   const reachable = (share: number): Vec3 | undefined => {
     const [x, , z] = vec3.lerp(point as Vec3, body as Vec3, share);
     const { position } = ground.project([x, body[1], z]);
-    return body[1] - position[1] < DEEP ? position : undefined;
+    return body[1] - position[1] < deep ? position : undefined;
   };
   if (reachable(0)) return undefined;
   const share = INWARD.find((value) => reachable(value) !== undefined);

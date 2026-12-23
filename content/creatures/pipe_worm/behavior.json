@@ -143,7 +143,8 @@
             "distance": {
               "max": 6.5
             },
-            "time": 0.4
+            "time": 0.4,
+            "route": { "ahead": 0.9, "detour": 2 }
           },
           "to": "peek"
         }
@@ -253,7 +254,8 @@
       "do": {
         "approach": {
           "speed": 4.3,
-          "stop": 0.4
+          "stop": 0.4,
+          "detour": true
         }
       },
       "next": [
@@ -345,13 +347,21 @@
             "bearing": {
               "min": 115,
               "abs": true
-            }
+            },
+            "emerging": false
           },
           "to": [
             {
               "to": "turn"
             }
           ]
+        },
+        {
+          "when": {
+            "lasting": { "seconds": 1.2, "when": { "not": { "route": {} } } },
+            "slot": { "kind": "pipe_mouth", "within": 14 }
+          },
+          "to": "to_pipe"
         },
         {
           "when": {
@@ -601,7 +611,8 @@
           "within": 16,
           "speed": 4.4,
           "stop": 0.9,
-          "heading": "front"
+          "heading": "front",
+          "detour": true
         }
       },
       "cooldown": [9, 14],
@@ -885,7 +896,8 @@
               "rain": {
                 "incoming": 10
               }
-            }
+            },
+            "route": { "ahead": 0.9, "detour": 2 }
           },
           "to": "come_out"
         },
