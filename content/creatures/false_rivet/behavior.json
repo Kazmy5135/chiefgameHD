@@ -276,5 +276,6 @@
         { "when": { "mode": "walk" }, "to": "scurry" }
       ]
     }
-  }
+  },
+  "entrance": { "state": "dash", "speed": 3.2 }
 }

@@ -83,9 +83,10 @@ export const Vault = defineComponent(
 
 /**
  * 和 Slot 放在同一个实体上：待在那儿能挪多远，米。
- * 挂灯的梁写往一边能挪多远，沿实体的 X；管口写往里能钻多深，要装得下整条过路管。
+ * 挂灯的梁写往一边能挪多远，沿实体的 X；管口写往里能钻多深，要装得下整条过路管；
+ * 写 0 是背后没地方藏，过路管不用它。
  */
-export const SlotRail = defineComponent('SlotRail', z.strictObject({ travel: z.number().positive() }));
+export const SlotRail = defineComponent('SlotRail', z.strictObject({ travel: z.number().min(0) }));
 
 /** 怪物眼里的猎手。玩家和占位靶子都挂它，脚底在实体原点。 */
 export const Hunter = defineComponent(

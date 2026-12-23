@@ -180,6 +180,11 @@ describe('场景标出来的位置', () => {
     expect(Math.abs(mover.rail![2])).toBeCloseTo(1);
   });
 
+  it('背后没地方藏的管口，过路管不用', () => {
+    const mark = { Transform: { position: [0, 1, -2], rotation: [90, 0, 0] }, Slot: { kind: 'pipe_mouth' } };
+    expect(() => enter('pipe_worm', 'pipe_exit', { ...mark, SlotRail: { travel: 0 } })).toThrow('没有空的');
+  });
+
   it('管口往墙里能钻一整条过路管', () => {
     const pipe = enter('pipe_worm', 'pipe_exit', {
       Transform: { position: [0, 1, -2], rotation: [90, 0, 0] },
@@ -209,17 +214,22 @@ describe('展台', () => {
     );
   });
 
-  it.each(exhibits)('$name 的每个动作都能演', ({ id, scene, items }) => {
+  // 一个动作一条：旧王二十几个动作连着演，机器忙时会超时
+  const acts = exhibits.flatMap(({ id, name, scene, items }) =>
+    items.map(({ label, exhibit }) => ({ id, name, scene, label, exhibit })),
+  );
+  it.each(acts)('$name 能演「$label」', ({ id, scene, exhibit }) => {
     loadStage(scene);
-    for (const { exhibit } of items) {
-      showExhibit(bench.world, exhibit);
-      bench.run(1.2, 20);
-      const [entity, ...others] = listCreatures(bench.world);
-      expect(others).toEqual([]);
-      const { creature } = bench.world.require(entity, Body);
-      expect(creature.definition.path).toBe(`creatures/${id}`);
-      expect(creature.stateName).toBe(exhibit.show);
-    }
+    bench.run(0.1, 20);
+    const [before] = listCreatures(bench.world);
+    showExhibit(bench.world, exhibit);
+    bench.run(1.2);
+    const [entity, ...others] = listCreatures(bench.world);
+    expect(others).toEqual([]);
+    expect(entity).not.toBe(before);
+    const { creature } = bench.world.require(entity, Body);
+    expect(creature.definition.path).toBe(`creatures/${id}`);
+    expect(creature.stateName).toBe(exhibit.show);
   });
 
   it('旧王吊在桥拱底下，四条后腕都抓着拱，不插进石头', () => {
