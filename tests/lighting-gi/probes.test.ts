@@ -78,6 +78,16 @@ describe('探针调度', () => {
     expect(seen.size).toBe(TOTAL_PROBES);
   });
 
+  test('刚开始先补罩住全场的最外层，远处的东西不会黑很久', () => {
+    const scheduler = new ProbeScheduler(COLD);
+    const outermost = (CASCADES - 1) * PROBES_PER_CASCADE;
+    const seen = new Set<number>();
+    for (let frame = 0; frame < Math.ceil(PROBES_PER_CASCADE / COLD); frame++) {
+      for (const index of scheduler.plan(HOME, GROUND, STEADY).updates) seen.add(index);
+    }
+    expect([...seen].filter((index) => index >= outermost)).toHaveLength(PROBES_PER_CASCADE);
+  });
+
   test('平时不超预算、同一帧不重复，轮一圈每个探针都轮到', () => {
     const scheduler = settled();
     const seen = new Set<number>();

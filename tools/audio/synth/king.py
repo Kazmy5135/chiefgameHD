@@ -71,6 +71,15 @@ def king_breath(rng: Rng, i: int) -> np.ndarray:
     return arch(rng, x * env([(0, 0), (seconds * 0.35, 1), (seconds * 0.7, 0.4), (seconds, 0)], seconds))
 
 
+@looped("king", "king_asleep", 11.4, 1.0)
+def king_asleep(rng: Rng, seconds: float) -> np.ndarray:
+    """睡着：很久才喘一口，从桥拱深处滚出来，吸盘偶尔松一只又吸住。走近了才觉出是活的。"""
+    out = [(suckers(rng, seconds, 0.9), -12)]
+    for i, at in enumerate((0.6, 6.0)):
+        out.append((king_breath(rng, i), 0, at))
+    return fit(mix(*out), seconds)
+
+
 @shot("king", "king_wake", 1, fade_in=0.2)
 def king_wake(rng: Rng, i: int) -> np.ndarray:
     """醒：先是眼皮一只只湿着翻开，然后喉咙从最底下起来，四条腕垂下来滴水。"""

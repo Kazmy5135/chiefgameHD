@@ -55,7 +55,7 @@ function roam(world: World, [x, z]: readonly [number, number]): Set<string> {
   return reached;
 }
 
-it('从闸门棚出发，沸雨檐城要去的地方都走得到，也走得回来', { timeout: 60_000 }, () => {
+it('从闸门棚出发，沸雨檐城要去的地方都走得到，也走得回来', () => {
   const reached = roam(spawnScene(readContent(), 'scald_eaves'), [5.6, 21.8]);
   const places: Record<string, [number, number]> = {
     大穹顶: [-2.6, -13],

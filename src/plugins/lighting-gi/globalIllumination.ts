@@ -21,7 +21,7 @@ export class GlobalIllumination implements RenderFeature {
   private readonly gather: DiffuseGather | undefined;
   private readonly reflections: Reflections;
   private framesSinceCut = 0;
-  private previousExposure = 0;
+  private previousExposure = 1;
 
   constructor(device: GPUDevice, quality: LightingGiQuality, source: TraceSource) {
     this.device = device;
@@ -68,10 +68,9 @@ export class GlobalIllumination implements RenderFeature {
     return economies[Math.min(frame.economy, economies.length - 1)];
   }
 
-  /** EV100 每高一档亮度减半；镜头自己的曝光偏移前后两帧相同，抵消掉了。 */
-  private exposureChange({ weather }: FrameContext): number {
-    const { exposure } = weather.state;
-    const change = this.framesSinceCut === 0 ? 1 : 2 ** (this.previousExposure - exposure);
+  /** 天气在变，玩家进出暗处时镜头也在适应，历史里乘过曝光的颜色要跟着换算。 */
+  private exposureChange({ exposure }: FrameContext): number {
+    const change = this.framesSinceCut === 0 ? 1 : exposure / this.previousExposure;
     this.previousExposure = exposure;
     return change;
   }

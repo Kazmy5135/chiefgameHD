@@ -26,8 +26,8 @@
         },
         "rate": 90,
         "life": [1.4, 3],
-        "speed": [0.5, 1.4],
-        "spread": 35,
+        "speed": [0.1, 0.5],
+        "spread": 180,
         "throttle": 0.4,
         "gust": {
           "amount": 0.5,

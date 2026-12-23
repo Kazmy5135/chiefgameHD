@@ -28,8 +28,23 @@ export interface SpawnOptions extends CreatureOptions {
 /** 出场时找位置的范围，米。 */
 const SPAWN_REACH = 30;
 
-/** 远处的怪几步里走一步。 */
-const FAR_EVERY = 4;
+/** 隔几个固定步走一次，一次顶几步的时间。 */
+interface Pace {
+  readonly every: number;
+  readonly stretch: number;
+}
+
+/** 一局里平常也只走一半的次数，每秒三十次；画面在两次之间插值，看不出来。 */
+const PLAY_PACE: Pace = { every: 2, stretch: 2 };
+/** 离人 attention 以外还在忙的：不能一大步跨过去，脚会滑；远到看不清，就让它慢慢走。 */
+const FAR_PACE: Pace = { every: 4, stretch: 1 };
+/** 闲着的怪离人这么远以外，就几步并成一步走，看不出来，米。 */
+const CALM_PACES = [
+  { beyond: 25, every: 8, stretch: 8 },
+  { beyond: 12, every: 4, stretch: 4 },
+] as const;
+
+const FULL_PACE: Pace = { every: 1, stretch: 1 };
 
 /** 场上全部的怪。不依赖引擎，测试和离线导出直接用它。 */
 export class CreatureSimulation {
@@ -74,12 +89,18 @@ export class CreatureSimulation {
     this.tick++;
     for (const creature of order) {
       const { id } = creature;
-      if (this.isResting(creature, world.targets)) {
-        creature.rest();
+      const { every, stretch } = this.paceOf(creature, world.targets);
+      // 各只错开，不会挤在同一步里；待在别的怪身上的和它同一步，才贴得住
+      if ((this.tick + (creature.mover.host ?? id)) % every !== 0) {
+        creature.waited++;
         continue;
       }
+      creature.pace = every;
       const from = creature.stateName;
-      const { footfalls, strikes, signals } = creature.step({ world, slots, peers: order, pacing }, dt);
+      const { footfalls, strikes, signals } = creature.step(
+        { world, slots, peers: order, pacing },
+        dt * stretch,
+      );
       const to = creature.stateName;
       if (to !== from) events.push({ type: 'state', creature: id, from, to });
       for (const footfall of footfalls) events.push({ type: 'footfall', creature: id, ...footfall });
@@ -90,12 +111,14 @@ export class CreatureSimulation {
     return events;
   }
 
-  /** 远处的轮着来，每只隔 FAR_EVERY 步走一步；跳在半空的不停。 */
-  private isResting({ id, mover }: Creature, targets: readonly Target[]): boolean {
+  private paceOf({ mover, isCalm }: Creature, targets: readonly Target[]): Pace {
     const { attention } = this;
-    if (attention === undefined || targets.length === 0 || mover.mode === 'leap') return false;
-    if ((this.tick + id) % FAR_EVERY === 0) return false;
-    return targets.every(({ position }) => horizontalDistance(position, mover.position) > attention);
+    if (attention === undefined) return FULL_PACE;
+    if (targets.length === 0 || mover.mode === 'leap') return PLAY_PACE;
+    const distance = Math.min(...targets.map(({ position }) => horizontalDistance(position, mover.position)));
+    const calm = isCalm ? CALM_PACES.find(({ beyond }) => distance > beyond) : undefined;
+    if (calm) return calm;
+    return distance > attention ? FAR_PACE : PLAY_PACE;
   }
 
   private settleInSlot(creature: Creature, kind: string): void {
