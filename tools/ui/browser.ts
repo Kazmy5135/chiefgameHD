@@ -1,5 +1,5 @@
 import { chromium, type Page } from 'playwright-core';
-import type { GameState } from '#game';
+import type { GameControls, GameEvent, GameState } from '#game';
 import { serveSource } from '../lib/page.ts';
 
 /** 打开界面预览页。不用显卡，所以不排显卡的队。 */
@@ -17,7 +17,12 @@ export async function withPreview(work: (page: Page, url: string) => Promise<voi
 declare global {
   interface Window {
     /** 假玩法，见 preview.ts。 */
-    game: { readonly log: string[]; readonly state: GameState; show(name: string): void };
+    game: Pick<GameControls, 'pause'> & {
+      readonly log: string[];
+      state: GameState;
+      events: readonly GameEvent[];
+      show(name: string): void;
+    };
     /** 界面每帧花了多久，毫秒。 */
     costs: number[];
   }
