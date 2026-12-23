@@ -8,6 +8,8 @@ import type { Foe } from './scene/creatures.ts';
 const FIGHT_RANGE = 1.5;
 const TURN_RATE = 9;
 
+type Route = readonly (readonly [number, number])[];
+
 /**
  * 自动试玩：只用人也有的输入（方向键、鼠标、左右键、E、空格），从推门打到结账。
  * 无显卡的测试和浏览器里的试玩都用它；怎么打不求漂亮，求走得通。
@@ -17,7 +19,6 @@ export class Pilot {
   private readonly king: PilotKing;
   /** 走到路线的第几段；不知道就从最近的找起。 */
   private leg: number | undefined;
-  private wasLaden = false;
   private clock = 0;
   private stuckAt = 0;
   private last: ReadonlyVec3 = [0, 0, 0];
@@ -123,13 +124,19 @@ export class Pilot {
       this.leg = undefined;
       return;
     }
-    const isLaden = hunter.carrying !== undefined;
-    // 换了方向、倒地回来、躲完雨，从最近的一段接着走
-    if (isLaden !== this.wasLaden || hunter.health <= 0) this.leg = undefined;
-    this.wasLaden = isLaden;
-    this.leg ??= this.nearestLeg(route);
-    const [x, z] = route[this.leg];
-    if (this.goTo(x, z, dt)) this.leg = clamp(this.leg + (isLaden ? -1 : 1), 0, route.length - 1);
+    if (hunter.health <= 0) this.leg = undefined;
+    this.leg ??= nearestLeg(route, hunter.position);
+    const { goal, last } = this.destination(route);
+    const [x, , z] = this.leg === goal && last ? last : [route[this.leg][0], 0, route[this.leg][1]];
+    if (this.goTo(x, z, dt)) this.leg += Math.sign(goal - this.leg);
+  }
+
+  /** 这会儿该去路线上的哪一段；肉掉在路边时，到了那段再直接走过去。 */
+  private destination(route: Route): { goal: number; last?: ReadonlyVec3 } {
+    const { hunter, objective, waypoint } = this.state;
+    if (hunter.carrying) return { goal: 0 };
+    if (objective !== 'pick_up' || !waypoint) return { goal: route.length - 1 };
+    return { goal: nearestLeg(route, waypoint), last: waypoint };
   }
 
   /** 往最近的屋檐跑。 */
@@ -137,12 +144,6 @@ export class Pilot {
     const eaves = this.session.level.checkpoints.map(({ position }) => position);
     const [x, , z] = nearestTo(eaves, this.state.hunter.position);
     this.goTo(x, z, dt);
-  }
-
-  private nearestLeg(route: readonly (readonly [number, number])[]): number {
-    const [x, , z] = this.state.hunter.position;
-    const gaps = route.map((point) => Math.hypot(point[0] - x, point[1] - z));
-    return gaps.indexOf(Math.min(...gaps));
   }
 
   private watchStuck(): void {
@@ -156,4 +157,9 @@ export class Pilot {
       this.stuckAt = this.clock;
     }
   }
+}
+
+function nearestLeg(route: Route, [x, , z]: ReadonlyVec3): number {
+  const gaps = route.map((point) => Math.hypot(point[0] - x, point[1] - z));
+  return gaps.indexOf(Math.min(...gaps));
 }

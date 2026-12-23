@@ -96,6 +96,7 @@ await withBrowserPage(
 
     await page.evaluate(() => document.exitPointerLock());
     await until(page, 'paused');
+    // 会丢掉这一趟的按钮要按两下
     await page.click('button:has-text("重来")');
     await page.click('button:has-text("重来")');
     await page.waitForFunction(
@@ -109,6 +110,7 @@ await withBrowserPage(
 
     await page.evaluate(() => document.exitPointerLock());
     await until(page, 'paused');
+    await page.click('button:has-text("回标题")');
     await page.click('button:has-text("回标题")');
     await until(page, 'title', RESTART_TIMEOUT_MS);
     await page.waitForTimeout(1500);
