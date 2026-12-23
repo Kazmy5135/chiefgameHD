@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { mat4, vec3 } from 'wgpu-matrix';
 import {
   ContentLibrary,
   Emitter,
@@ -6,12 +7,15 @@ import {
   Parent,
   Transform,
   World,
+  WorldMatrix,
   type Entity,
   type ModelInstanceData,
   type PluginContext,
   type SystemContext,
 } from '../../../src/engine/index.ts';
 import { Game, GameEventLog, type GameEvent, type GameState } from '../../../src/game/index.ts';
+import { chainGenerator } from '../../../src/plugins/vfx/gameplay/chainModel.ts';
+import { chainCurve } from '../../../src/plugins/vfx/gameplay/chainCurve.ts';
 import { EffectLibrary } from '../../../src/plugins/vfx/effects/effectLibrary.ts';
 import { createGameplaySystem } from '../../../src/plugins/vfx/gameplay/gameplaySystem.ts';
 import { PartMaterials } from '../../../src/plugins/vfx/gameplay/partMaterials.ts';
@@ -42,6 +46,7 @@ function stage(): Stage {
   const create = (parent?: Entity): Entity => {
     const entity = world.create();
     world.set(entity, Transform, Transform.schema.parse({}));
+    world.set(entity, WorldMatrix, { current: mat4.identity(), previous: mat4.identity(), motion: 'new' });
     if (parent !== undefined) world.set(entity, Parent, parent);
     return entity;
   };
@@ -60,7 +65,7 @@ function stage(): Stage {
     content,
     spawn: ({ components }: { components: Record<string, unknown> }, parent?: Entity) => {
       const entity = create(parent);
-      world.set(entity, Emitter, Emitter.schema.parse(components.Emitter));
+      if (components.Emitter) world.set(entity, Emitter, Emitter.schema.parse(components.Emitter));
       return entity;
     },
     despawn: (entity: Entity) => world.destroy(entity),
@@ -90,6 +95,8 @@ const HIT = {
   position: [0, 1, 0],
   direction: [0, 0, 1],
   damage: 52,
+  power: 0,
+  limb: undefined,
   isWeakSpot: false,
   isKill: false,
   hitStop: 0,
@@ -152,4 +159,35 @@ it('玩法会放的特效都有，放一次的都有尽头', () => {
   const others = ['hit_wood', 'hit_stone', 'hammer_slam', 'hammer_tap', 'chain_shake', 'step_splash'];
   for (const name of [...bursts, ...others, 'roll_splash', 'plunge', 'limb_cut'])
     expect(library.playTime(`effects/${name}`), name).toBeLessThan(15);
+});
+
+describe('钩链', () => {
+  const [hook, hand] = [[0, 1, 0] as const, [3, 1.4, 9] as const];
+  const gaps = (points: readonly (readonly number[])[]): number[] =>
+    points.slice(1).map((point, i) => vec3.distance([...point], [...points[i]]));
+
+  it('每一截一样长，松着的比绷直的长，都够到手', () => {
+    const taut = chainCurve(hook, hand, 0.224, { sag: 0, wave: 0, phase: 0 });
+    const loose = chainCurve(hook, hand, 0.224, { sag: 0.1, wave: 0.2, phase: 1 });
+    for (const gap of [...gaps(taut), ...gaps(loose)]) expect(gap).toBeCloseTo(0.224);
+    expect(loose.length).toBeGreaterThan(taut.length);
+    for (const points of [taut, loose])
+      expect(vec3.distance([...points.at(-1)!], [...hand])).toBeLessThan(0.224);
+  });
+
+  it('钩和手重在一起也不出错', () => {
+    const points = chainCurve(hook, hook, 0.224, { sag: 0.1, wave: 0.2, phase: 1 });
+    expect(points).toEqual([hook]);
+  });
+
+  it('一截的法线朝外，长短正好是几环', () => {
+    const shape = { links: 4, pitch: 0.056, wire: 0.0078, width: 0.05 };
+    const [{ positions, normals }] = chainGenerator.build(shape).nodes[0].primitives;
+    for (let i = 0; i < normals.length; i += 3) {
+      expect(Math.hypot(...normals.subarray(i, i + 3))).toBeCloseTo(1);
+    }
+    const heights = [...positions].filter((_, i) => i % 3 === 1);
+    expect(Math.max(...heights)).toBeCloseTo(4 * 0.056 + 2 * 0.0078);
+    expect(Math.min(...heights)).toBeCloseTo(-2 * 0.0078);
+  });
 });

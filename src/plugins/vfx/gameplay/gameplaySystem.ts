@@ -9,6 +9,7 @@ import { HunterBody } from './hunterBody.ts';
 import { Nozzles } from './nozzles.ts';
 import { PartMaterials } from './partMaterials.ts';
 import type { Reaction } from './reaction.ts';
+import { SoftCrown } from './softCrown.ts';
 import { ThrownHook } from './thrownHook.ts';
 
 /** 读玩法的状态和事件，放对应的特效。不在玩的时候什么都不做。排在算变换之前，打中当帧就出来。 */
@@ -22,6 +23,7 @@ export function createGameplaySystem(context: PluginContext, library: EffectLibr
     new HunterBody(),
     new Butchery(),
     new Drips(),
+    new SoftCrown(),
   ];
   return {
     name: 'vfx.gameplay',

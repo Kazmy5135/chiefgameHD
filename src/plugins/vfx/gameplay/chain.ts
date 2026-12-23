@@ -19,6 +19,8 @@ export class Chain implements Reaction {
       if (isLatched || (event.type === 'action' && event.name === 'hook_pull'))
         nozzles.burst('chain_shake', along(handOf(world, hunter), hunter.hook.tip));
     }
+    for (const event of events)
+      if (event.type === 'taut') nozzles.burst('chain_shake', { position: event.position, scale: [1, 3, 1] });
     const { phase, target } = hunter.hook;
     if (phase !== 'latched' || target === undefined) {
       nozzles.stream('drag', 'drag_scrape', 0, { position: hunter.position });

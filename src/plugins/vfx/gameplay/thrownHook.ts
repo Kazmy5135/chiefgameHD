@@ -5,8 +5,8 @@ import { chainCurve, type Slack } from './chainCurve.ts';
 import { handOf } from './hand.ts';
 import { approach, type Moment, type Reaction } from './reaction.ts';
 
-/** 和手里拿的那条链一样粗；一截四环。 */
-const CHAIN = { links: 4, pitch: 0.056, wire: 0.0078, width: 0.05 } as const;
+/** 一截四环。比手里拿的那条粗三分之一：甩出去十来米远，照实画就看不清了。 */
+const CHAIN = { links: 4, pitch: 0.075, wire: 0.0105, width: 0.067 } as const;
 const SPACING = CHAIN.links * CHAIN.pitch;
 /** 钩子够得着 12 米，松着会长一些。 */
 const LONGEST = 15;

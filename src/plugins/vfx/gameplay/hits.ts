@@ -36,9 +36,11 @@ export class Hits implements Reaction {
           ...facingStriker(event),
           scale: event.weapon === 'hook' ? HOOK_SCALE : 1,
         });
+        if (event.limb === 'severed') nozzles.burst('limb_cut', { position: event.position });
       } else if (event.type === 'clang') {
         // 蓄力砸地是绕着落点的一圈，贴着地面；别的从打中的那一面崩回来
-        if (event.isHeavy) nozzles.burst('hammer_slam', { position: event.position });
+        const { position, power } = event;
+        if (power > 0) nozzles.burst('hammer_slam', { position, scale: 0.6 + 0.5 * power });
         else nozzles.burst(SCENERY[event.surface], facingStriker(event));
       }
     }
