@@ -225,8 +225,8 @@
       }
     },
     "limbs": {
-      "arm_l3": { "health": 130, "loosen": { "damage": 65, "seconds": 4 }, "tear": 0.8, "cut": 3 },
-      "arm_l4": { "health": 130, "loosen": { "damage": 65, "seconds": 4 }, "tear": 0.8, "cut": 3 }
+      "arm_l3": { "health": 190, "loosen": { "damage": 95, "seconds": 4 }, "tear": 0.8, "cut": 3 },
+      "arm_l4": { "health": 190, "loosen": { "damage": 95, "seconds": 4 }, "tear": 0.8, "cut": 3 }
     }
   },
   "meters": {

@@ -120,7 +120,7 @@ describe('湿檐旧王', () => {
   it('砍够一半腕松开垂下来，4 秒后又抓回去；砍断就再也抓不住，断下的一截落到水里', () => {
     const [stage, king] = perform('king_idle');
     stage.run(2);
-    cut(king, 'arm_l3', 70);
+    cut(king, 'arm_l3', 100);
     stage.run(1.5);
     expect(king.vitals.limbs.state('arm_l3')).toBe('loose');
     expect(arm(king, 'arm_l3').hand.strength).toBe(0);

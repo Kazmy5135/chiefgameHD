@@ -107,9 +107,9 @@ describe('旧王单人战', () => {
       for (const event of events) if (event.type === 'signal') at.set(event.name, stage.time);
       if (at.has('stuck') || !events.some((event) => event.type === 'signal' && event.name === 'impact'))
         return;
-      cut(king, 'arm_l1', 45);
+      cut(king, 'arm_l1', 60);
       expect(king.vitals.limbs.state('arm_l3')).toBe('loose');
-      cut(king, 'arm_l1', 45);
+      cut(king, 'arm_l1', 60);
       expect(king.vitals.limbs.state('arm_l3')).toBe('tearing');
     });
     expect(at.get('unstick')! - at.get('stuck')!).toBeCloseTo(3.2, 1);
