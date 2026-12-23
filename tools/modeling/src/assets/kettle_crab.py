@@ -98,10 +98,10 @@ def trim_face(parts):
 
 
 # 高模雕刻：部件 -> (再加密几次, 雕法)。背壳几块用同一套坐标和种子，磕痕跨过接缝是连着的
-SHELL, CLAW_IRON = cast.iron(11, 0.020, 0.0090, 0.0034), cast.iron(23, 0.0100, 0.0055, 0.0026, 0.55)
+SHELL, CLAW_IRON = cast.iron(11, 0.020, 0.0090, 0.0034), cast.lumps(23)
 CARVE = {**{f"shell_plate_{k}": (1, SHELL) for k in ("front", "left", "back", "right")}, "shell_crown": (2, SHELL), "shell_rim": (1, cast.iron(17, 0.006, 0.005, 0.0022, 0.6)), "handle_bar": (0, cast.iron(31, 0.0, 0.0025, 0.0015, 0.5)),
          "claw_palm": (2, CLAW_IRON), "claw_finger": (2, CLAW_IRON), "claw_fore": (2, CLAW_IRON), "leg_tip": (1, cast.iron(41, 0.003, 0.0022, 0.0014, 0.4)),
-         "claw_upper": (1, cast.horn(51, 1.3)), "leg_femur": (1, cast.horn(53, 1.5)), "leg_tibia": (1, cast.horn(57, 1.5)), "body_bowl": (2, cast.horn(61, 1.5, 0)), "face_half": (1, cast.horn(61, 1.5, 0)), "eye_stalk": (0, cast.horn(67, 0.8, 0)),
+         "claw_upper": (2, cast.fibre(51)), "leg_coxa": (2, cast.fibre(55)), "leg_femur": (2, cast.fibre(53)), "leg_tibia": (2, cast.fibre(57)), "body_bowl": (2, cast.horn(61, 1.5, 0)), "face_half": (1, cast.horn(61, 1.5, 0)), "eye_stalk": (0, cast.horn(67, 0.8, 0)),
          "mouth_brow": (1, cast.cracked(71, [[(0.075, 0.112), (0.058, 0.060), (0.078, 0.010), (0.062, -0.050), (0.070, -0.100)], [(0.058, 0.060), (-0.010, 0.035), (-0.055, 0.045)]])),
          "mouth_door": (1, cast.cracked(73, [[(0.125, -0.066), (0.136, -0.140), (0.118, -0.215), (0.134, -0.330)], [(0.118, -0.215), (0.060, -0.235)], [(-0.055, -0.030), (-0.030, -0.110), (-0.040, -0.185), (0.015, -0.290)]])),
          "mouth_chin": (1, cast.cracked(79, [[(0.085, -0.358), (0.100, -0.400), (0.082, -0.436)]], 0.007, 0.003)),

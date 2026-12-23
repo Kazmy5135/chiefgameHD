@@ -1,8 +1,8 @@
 {
   "scene": "creature_haunts",
   "view": {
-    "height": -1.0,
-    "distance": 5.2
+    "height": -0.1,
+    "distance": 3.2
   },
   "shared": {
     "slot": "lamp_hook",
@@ -11,11 +11,19 @@
   "items": [
     {
       "label": "待机",
-      "show": "lamp_loom"
+      "show": "lamp_loom",
+      "view": {
+        "at": [0, 2.4, 0],
+        "zoom": 1
+      }
     },
     {
       "label": "装灯",
-      "show": "lamp_disguise"
+      "show": "lamp_disguise",
+      "view": {
+        "at": [0, 2.4, 0],
+        "zoom": 1
+      }
     },
     {
       "label": "沿梁挪",
@@ -24,27 +32,52 @@
     },
     {
       "label": "警觉",
-      "show": "lamp_alert"
+      "show": "lamp_alert",
+      "view": {
+        "at": [0, 2.4, 0],
+        "zoom": 1
+      }
     },
     {
       "label": "倒油",
-      "show": "lamp_pour"
+      "show": "lamp_pour",
+      "view": {
+        "at": [0, 2.4, 0],
+        "zoom": 0.75
+      }
     },
     {
       "label": "甩链",
-      "show": "lamp_whip"
+      "show": "lamp_whip",
+      "view": {
+        "at": [0, 2.4, 0],
+        "zoom": 0.68,
+        "yaw": 30
+      }
     },
     {
       "label": "躲雨",
-      "show": "lamp_rain"
+      "show": "lamp_rain",
+      "view": {
+        "at": [0, 2.4, 0],
+        "zoom": 1
+      }
     },
     {
       "label": "挨打",
-      "show": "lamp_hit"
+      "show": "lamp_hit",
+      "view": {
+        "at": [0, 2.4, 0],
+        "zoom": 1
+      }
     },
     {
       "label": "滑脱",
-      "show": "lamp_slip"
+      "show": "lamp_slip",
+      "view": {
+        "at": [0, 2.4, 0],
+        "zoom": 1
+      }
     },
     {
       "label": "落地",
@@ -52,7 +85,8 @@
       "slot": null,
       "from": "spider",
       "view": {
-        "height": 0.6
+        "height": 0.45,
+        "zoom": 1.1
       }
     },
     {
@@ -61,7 +95,8 @@
       "slot": null,
       "from": "spider",
       "view": {
-        "height": 0.6
+        "height": 0.45,
+        "zoom": 1.1
       },
       "walk": 2.4
     },
@@ -71,7 +106,8 @@
       "slot": null,
       "from": "spider",
       "view": {
-        "height": 0.6
+        "height": 0.45,
+        "zoom": 1.1
       }
     },
     {
@@ -80,7 +116,8 @@
       "slot": null,
       "from": "spider",
       "view": {
-        "height": 0.6
+        "height": 0.45,
+        "zoom": 1.1
       }
     },
     {
@@ -89,9 +126,11 @@
       "slot": null,
       "from": "spider",
       "view": {
-        "height": 0.6
+        "at": [0.1, 1.0, 1],
+        "zoom": 0.66,
+        "yaw": 30
       },
-      "then": ["lamp_hood", "lamp_recover"]
+      "then": ["hood", "hooded", "hood_off", "recover"]
     },
     {
       "label": "蹲下起跳",
@@ -99,13 +138,18 @@
       "slot": null,
       "from": "spider",
       "view": {
-        "height": 0.6
+        "height": 0.45,
+        "zoom": 1.1
       }
     },
     {
       "label": "死亡",
       "show": "lamp_death",
-      "rest": 2
+      "view": {
+        "at": [0, 2.4, 0],
+        "zoom": 1
+      },
+      "rest": 1.2
     },
     {
       "label": "倒地死亡",
@@ -113,9 +157,10 @@
       "slot": null,
       "from": "spider",
       "view": {
-        "height": 0.6
+        "height": 0.45,
+        "zoom": 1.1
       },
-      "rest": 2
+      "rest": 1.2
     }
   ]
 }

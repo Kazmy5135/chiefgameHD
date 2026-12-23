@@ -6,7 +6,6 @@
 #include "engine/shaders/shading.wgsl"
 #include "engine/shaders/indirect.wgsl"
 #include "engine/shaders/fog.wgsl"
-#include "engine/shaders/sky.wgsl"
 #include SURFACE_MODEL
 #include SURFACE_WEATHER
 
@@ -21,10 +20,10 @@ fn fragmentMain(in: MeshVarying, @builtin(front_facing) isFront: bool) -> @locat
   let surface = applyWeather(evaluateSurface(input), input);
   let point = shadingPoint(in, input, surface);
 
-  let diffuse = sampleIrradiance(point.position, point.normal) * diffuseColor(point);
+  let diffuse = sampleSurfaceIrradiance(point.position, point.normal, point.normal) * diffuseColor(point);
   let reflected = reflect(-point.view, point.normal);
   let brdf = environmentBrdf(point.roughness, saturate(dot(point.normal, point.view)));
-  let environment = mix(sampleIrradiance(point.position, reflected), skyGradient(reflected) * frame.exposure, 0.5);
+  let environment = sampleSurfaceIrradiance(point.position, point.normal, reflected);
   let specular = environment * (specularF0(point) * brdf.x + brdf.y);
   let color = shadeDirect(point) + (diffuse + specular) * point.occlusion + surface.emissive * frame.exposure;
   // 预乘透明度：高光不随透明度变淡，玻璃才有亮边

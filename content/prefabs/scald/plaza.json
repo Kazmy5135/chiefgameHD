@@ -10,9 +10,9 @@
     }
   },
   "children": [
-    { "prefab": "prefabs/lamp_red", "components": { "Transform": { "position": [21, 2.55, 22] } } },
-    { "prefab": "prefabs/lamp_red", "components": { "Transform": { "position": [31, 2.55, 25.5] } } },
-    { "prefab": "prefabs/lamp_red", "components": { "Transform": { "position": [40, 2.55, 14] } } },
+    { "prefab": "prefabs/lamp_stall", "components": { "Transform": { "position": [21, 2.55, 22] } } },
+    { "prefab": "prefabs/lamp_stall", "components": { "Transform": { "position": [31, 2.55, 25.5] } } },
+    { "prefab": "prefabs/lamp_stall", "components": { "Transform": { "position": [40, 2.55, 14] } } },
     {
       "name": "west_hut",
       "components": { "Transform": { "position": [21, 1.95, 22] }, "Shelter": { "size": [4, 2.9, 2.4] } }

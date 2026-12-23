@@ -21,12 +21,94 @@
       "name": "hunter",
       "components": {
         "Transform": {
-          "position": [0.5, 0, 3.2]
+          "position": [0.25, 0, 1.7]
         },
         "Hunter": {
           "control": "still"
         }
-      }
+      },
+      "children": [
+        {
+          "name": "leg_l",
+          "components": {
+            "Transform": {
+              "position": [0.11, 0.42, 0]
+            },
+            "Model": {
+              "generator": "cylinder",
+              "params": {
+                "radiusTop": 0.085,
+                "radiusBottom": 0.065,
+                "height": 0.84,
+                "open": false
+              },
+              "materials": {
+                "default": "materials/wood_plank"
+              }
+            }
+          }
+        },
+        {
+          "name": "leg_r",
+          "components": {
+            "Transform": {
+              "position": [-0.11, 0.42, 0]
+            },
+            "Model": {
+              "generator": "cylinder",
+              "params": {
+                "radiusTop": 0.085,
+                "radiusBottom": 0.065,
+                "height": 0.84,
+                "open": false
+              },
+              "materials": {
+                "default": "materials/wood_plank"
+              }
+            }
+          }
+        },
+        {
+          "name": "torso",
+          "components": {
+            "Transform": {
+              "position": [0, 1.12, 0]
+            },
+            "Model": {
+              "generator": "cylinder",
+              "params": {
+                "radiusTop": 0.2,
+                "radiusBottom": 0.16,
+                "height": 0.56,
+                "open": false
+              },
+              "materials": {
+                "default": "materials/rope"
+              }
+            }
+          }
+        },
+        {
+          "name": "head",
+          "components": {
+            "Transform": {
+              "position": [0, 1.6, 0]
+            },
+            "Model": {
+              "generator": "cylinder",
+              "params": {
+                "radiusTop": 0.1,
+                "radiusBottom": 0.12,
+                "height": 0.26,
+                "open": false
+              },
+              "materials": {
+                "default": "materials/wood_plank"
+              }
+            }
+          }
+        }
+      ]
     },
     {
       "name": "ground",
@@ -132,9 +214,9 @@
         "Model": {
           "generator": "cylinder",
           "params": {
-            "radiusTop": 0.36,
-            "radiusBottom": 0.36,
-            "height": 0.24,
+            "radiusTop": 0.27,
+            "radiusBottom": 0.27,
+            "height": 0.2,
             "open": true
           },
           "materials": {
@@ -153,8 +235,8 @@
         "Model": {
           "generator": "cylinder",
           "params": {
-            "radiusTop": 0.46,
-            "radiusBottom": 0.46,
+            "radiusTop": 0.36,
+            "radiusBottom": 0.36,
             "height": 0.06,
             "open": false
           },
@@ -174,8 +256,8 @@
         "Model": {
           "generator": "cylinder",
           "params": {
-            "radiusTop": 0.35,
-            "radiusBottom": 0.35,
+            "radiusTop": 0.265,
+            "radiusBottom": 0.265,
             "height": 0.02,
             "open": false
           },
@@ -207,9 +289,9 @@
         "Model": {
           "generator": "cylinder",
           "params": {
-            "radiusTop": 0.36,
-            "radiusBottom": 0.36,
-            "height": 0.24,
+            "radiusTop": 0.27,
+            "radiusBottom": 0.27,
+            "height": 0.2,
             "open": true
           },
           "materials": {
@@ -228,8 +310,8 @@
         "Model": {
           "generator": "cylinder",
           "params": {
-            "radiusTop": 0.46,
-            "radiusBottom": 0.46,
+            "radiusTop": 0.36,
+            "radiusBottom": 0.36,
             "height": 0.06,
             "open": false
           },
@@ -249,8 +331,8 @@
         "Model": {
           "generator": "cylinder",
           "params": {
-            "radiusTop": 0.35,
-            "radiusBottom": 0.35,
+            "radiusTop": 0.265,
+            "radiusBottom": 0.265,
             "height": 0.02,
             "open": false
           },
@@ -353,6 +435,142 @@
         },
         "Slot": {
           "kind": "wall_rivet"
+        }
+      }
+    },
+    {
+      "name": "deck_0",
+      "components": {
+        "Transform": {
+          "position": [0, -0.103, -6]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [24, 0.2, 1.98]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_1",
+      "components": {
+        "Transform": {
+          "position": [0, -0.1, -4]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [24, 0.2, 1.98]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_2",
+      "components": {
+        "Transform": {
+          "position": [0, -0.103, -2]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [24, 0.2, 1.98]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_3",
+      "components": {
+        "Transform": {
+          "position": [0, -0.1, 0]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [24, 0.2, 1.98]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_4",
+      "components": {
+        "Transform": {
+          "position": [0, -0.103, 2]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [24, 0.2, 1.98]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_5",
+      "components": {
+        "Transform": {
+          "position": [0, -0.1, 4]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [24, 0.2, 1.98]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_6",
+      "components": {
+        "Transform": {
+          "position": [0, -0.103, 6]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [24, 0.2, 1.98]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
+        }
+      }
+    },
+    {
+      "name": "deck_7",
+      "components": {
+        "Transform": {
+          "position": [0, -0.1, 8]
+        },
+        "Model": {
+          "generator": "box",
+          "params": {
+            "size": [24, 0.2, 1.98]
+          },
+          "materials": {
+            "default": "materials/wood_plank"
+          }
         }
       }
     },

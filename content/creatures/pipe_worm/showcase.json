@@ -1,8 +1,8 @@
 {
   "scene": "creature_haunts",
   "view": {
-    "height": 0.35,
-    "distance": 5
+    "height": 0.25,
+    "distance": 4.6
   },
   "items": [
     {
@@ -32,7 +32,14 @@
     },
     {
       "label": "缠腿",
-      "show": "pipe_wrap"
+      "show": "pipe_wrap",
+      "then": ["pipe_cinch", "drag", "pipe_let_go"],
+      "view": {
+        "at": [0.1, 0.45, 0.9],
+        "zoom": 1.2,
+        "yaw": 15,
+        "pitch": 12
+      }
     },
     {
       "label": "绷直",
@@ -47,8 +54,9 @@
       "show": "pipe_enter",
       "slot": "pipe_mouth",
       "view": {
-        "at": [0, 1.0, -3.8],
-        "zoom": 1.1
+        "at": [0, 1.0, -3.9],
+        "zoom": 1.6,
+        "yaw": 20
       },
       "leash": 6
     },
@@ -58,15 +66,16 @@
       "slot": "pipe_exit",
       "from": "inside",
       "view": {
-        "at": [0, 1.0, -3.8],
-        "zoom": 1.1
+        "at": [0, 1.0, -3.9],
+        "zoom": 1.6,
+        "yaw": 20
       },
       "then": ["pipe_blast", "pipe_withdraw"]
     },
     {
       "label": "死亡",
       "show": "pipe_death",
-      "rest": 2
+      "rest": 1.2
     }
   ]
 }

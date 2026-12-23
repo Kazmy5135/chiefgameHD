@@ -1,0 +1,13 @@
+{
+  "lights": [
+    {
+      "color": [1, 0.62, 0.28],
+      "intensity": 26,
+      "range": 6,
+      "radius": 0.18,
+      "flicker": 0.12,
+      "rise": 0.08,
+      "fall": 0.15
+    }
+  ]
+}

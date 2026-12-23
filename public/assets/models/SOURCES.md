@@ -1,0 +1,28 @@
+# 来源
+
+模型、贴图、骨骼和参考动作全部由 [tools/modeling](../../../tools/modeling/docs/PIPELINE.md) 的脚本生成，没有外来素材。
+每件的脚本是 `tools/modeling/src/assets/<文件名>.py`，形体源文件在 `tools/modeling/src/sculta/<文件名>/`；用到的软件和许可证见 [tools/modeling/SOURCES.md](../../../tools/modeling/SOURCES.md)。
+
+重出一件：先在 `tools/modeling` 里 `python build.py <文件名>`，再回仓库根目录 `pnpm import-model tools/modeling/out/<文件名> --final`。
+LFS 历史删不掉，没定稿的先导到 `_local/`（不加 `--final`）。
+
+| 文件 | 是什么 |
+| :-- | :-- |
+| `stoker` | 怪：添煤的 |
+| `rain_catcher` | 怪：接雨的 |
+| `false_eaves` | 怪：借檐的 |
+| `kettle_crab` | 怪：伞背沸蟹 |
+| `false_rivet`、`hanging_lamp`、`passing_pipe` | 怪：假铆钉、挂檐灯、过路管 |
+| `old_drum` | Boss：老汽包 |
+| `eaves_king` | Boss：湿檐旧王 |
+| `scald_dome`、`round_deck` | 赤铜大穹顶和它底下的圆木台 |
+| `cauldron_lid`、`crab_husk` | 倒扣铁釜棚、空蟹壳 |
+| `boiler_belly` | 躺倒的大炉筒 |
+| `standing_boiler`、`boiler_pipes_a`、`boiler_pipes_b`、`boiler_pipes_c` | 立式锅炉的炉身和三式管子 |
+| `steam_main`、`steam_valve` | 架空粗汽管、总汽阀 |
+| `stone_bridge`、`bridge_hut`、`gate_hut`、`tin_shed` | 石桥、桥边小棚、闸门棚、腌肉棚 |
+| `boardwalk`、`lamp_post`、`oil_lamp`、`oil_lamp_red` | 栈道、灯杆、两种油灯 |
+| `plaza_deck`、`plaza_huts`、`plaza_scrap` | 废锅炉广场：铁板台面、三间棚、破烂 |
+| `fords`、`mud_bed`、`shore_reeds` | 浅水路、泥底、岸边水草 |
+| `barrel`、`meat_hook` | 木桶、吊钩 |
+| `test_crate`、`test_tentacle`、`blockout/` | 引擎测试件和灰模，由 `tools/` 里的脚本生成 |

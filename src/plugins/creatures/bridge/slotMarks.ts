@@ -36,8 +36,9 @@ function hangFrom({ kind, position, turn }: Spot, travel = 0): Seat[] {
   return [{ kind, pose: { position, up: UP, forward: rotate([0, 0, 1], turn as Vec3), rail } }];
 }
 
-/** 管口给两处：从外面钻进去的口上，和里头等着、能顺着管子挪出来的地方。 */
+/** 管口给两处：从外面钻进去的口上，和里头等着、能顺着管子挪出来的地方。背后没地方藏的不给。 */
 function boreInto({ kind, position, outward }: Spot, travel = PIPE_DEPTH): Seat[] {
+  if (travel === 0) return [];
   const out = vec3.scale(outward, travel);
   const inside = vec3.sub(position, out);
   return [

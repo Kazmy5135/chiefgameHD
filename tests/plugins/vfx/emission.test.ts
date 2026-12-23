@@ -45,6 +45,11 @@ describe('发射时钟', () => {
     expect(total(run(new EmissionClock(emission(rate), 1, 1), 2))).toBeCloseTo(100, -0.5);
   });
 
+  it('反着跟天气走：湿了就少', () => {
+    const rate = { rate: 100, weather: { channel: 'steam', influence: -0.8 } };
+    expect(total(run(new EmissionClock(emission(rate), 1, 1), 2))).toBeCloseTo(120, -0.5);
+  });
+
   it('同样的种子结果一样，不同的种子不一样', () => {
     const settings = emission({ rate: 50, gust: { amount: 1, period: 0.2 } });
     const counts = (seed: number): number[] => run(new EmissionClock(settings, seed, 1), 2);
