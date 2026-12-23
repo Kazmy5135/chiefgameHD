@@ -149,6 +149,7 @@ export class SceneRenderer implements SceneDrawer {
     const state = new DrawState(encoder);
     for (const batch of batches) {
       const { mesh, material, skinned } = batch.primitive;
+      const { positions, attributes, indices } = mesh.buffers;
       if (isRehearsal) {
         setPipeline(this.pipelineFor(material, pass));
         continue;
@@ -157,16 +158,16 @@ export class SceneRenderer implements SceneDrawer {
       if (range.count === 0) continue;
       const { groupLayouts } = setPipeline(this.pipelineFor(material, pass));
       state.setGroup(BindGroup.draw, this.drawGroup(groupLayouts[BindGroup.draw]));
-      state.setVertices(0, skinned ? skinned.positions[skinned.current] : mesh.positions);
+      state.setVertices(0, skinned ? skinned.positions[skinned.current] : positions);
       if (pass !== 'depth' || material.shapesDepth) {
         state.setGroup(BindGroup.material, material.bindGroup);
-        state.setVertices(1, skinned?.attributes ?? mesh.attributes);
-        state.setVertices(2, skinned ? skinned.positions[1 - skinned.current] : mesh.positions);
-        state.setVertices(3, mesh.positions);
-        state.setVertices(4, mesh.attributes);
+        state.setVertices(1, skinned?.attributes ?? attributes);
+        state.setVertices(2, skinned ? skinned.positions[1 - skinned.current] : positions);
+        state.setVertices(3, positions);
+        state.setVertices(4, attributes);
       }
-      state.setIndices(mesh.indices);
-      encoder.drawIndexed(mesh.indexCount, range.count, 0, 0, range.first);
+      state.setIndices(indices);
+      encoder.drawIndexed(mesh.indexCount, range.count, mesh.firstIndex, mesh.baseVertex, range.first);
     }
   }
 
