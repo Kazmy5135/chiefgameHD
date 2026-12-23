@@ -1,0 +1,347 @@
+{
+  "name": "rain_catcher_blockout",
+  "bones": {
+    "root": { "at": [0, 0, 0] },
+    "stream": { "parent": "root", "at": [0, 1.1, 0] },
+    "body": {
+      "parent": "root",
+      "at": [0, 1.5, 0],
+      "shapes": [{ "kind": "box", "center": [0, 0.02, 0], "size": [0.5, 0.26, 0.36] }],
+      "material": "flesh"
+    },
+    "tank": {
+      "parent": "body",
+      "at": [0, 1.65, 0],
+      "shapes": [
+        { "kind": "limb", "to": [0, 2.82, 0], "radius": 0.44, "tip": 0.42, "sides": 10 },
+        { "kind": "box", "center": [0, 0.55, 0.44], "size": [0.2, 1.02, 0.05] }
+      ],
+      "material": "copper"
+    },
+    "hoop_1": {
+      "parent": "tank",
+      "at": [0, 1.86, 0],
+      "shapes": [{ "kind": "limb", "to": [0, 1.93, 0], "radius": 0.475, "tip": 0.475, "sides": 10 }],
+      "material": "iron"
+    },
+    "hoop_2": {
+      "parent": "tank",
+      "at": [0, 2.24, 0],
+      "shapes": [{ "kind": "limb", "to": [0, 2.31, 0], "radius": 0.475, "tip": 0.475, "sides": 10 }],
+      "material": "iron"
+    },
+    "hoop_3": {
+      "parent": "tank",
+      "at": [0, 2.62, 0],
+      "shapes": [{ "kind": "limb", "to": [0, 2.69, 0], "radius": 0.475, "tip": 0.475, "sides": 10 }],
+      "material": "iron"
+    },
+    "swell_front": {
+      "parent": "tank",
+      "at": [0, 2.24, 0.2],
+      "shapes": [
+        { "kind": "box", "center": [-0.2, 0, 0.2], "size": [0.17, 0.8, 0.1] },
+        { "kind": "box", "center": [0.2, 0, 0.2], "size": [0.17, 0.8, 0.1] }
+      ],
+      "material": "copper"
+    },
+    "swell_back": {
+      "parent": "tank",
+      "at": [0, 2.24, -0.2],
+      "shapes": [{ "kind": "box", "center": [0, 0, -0.2], "size": [0.5, 0.8, 0.1] }],
+      "material": "copper"
+    },
+    "swell_l": {
+      "parent": "tank",
+      "at": [0.2, 2.24, 0],
+      "shapes": [{ "kind": "box", "center": [0.2, 0, 0], "size": [0.1, 0.8, 0.5] }],
+      "material": "copper"
+    },
+    "gauge": {
+      "parent": "tank",
+      "at": [0, 1.75, 0.53],
+      "shapes": [
+        { "kind": "limb", "to": [0, 2.65, 0.53], "radius": 0.03, "tip": 0.03, "sides": 6 },
+        { "kind": "box", "center": [-0.075, 0.45, 0], "size": [0.02, 0.95, 0.05] },
+        { "kind": "box", "center": [0.075, 0.45, 0], "size": [0.02, 0.95, 0.05] }
+      ],
+      "material": "brass"
+    },
+    "gauge_float": {
+      "parent": "gauge",
+      "at": [0, 1.78, 0.55],
+      "shapes": [{ "kind": "box", "center": [0, 0, 0.02], "size": [0.12, 0.1, 0.1] }],
+      "material": "glow"
+    },
+    "wheel": {
+      "parent": "tank",
+      "at": [0, 1.85, -0.5],
+      "shapes": [
+        { "kind": "box", "center": [0, 0, -0.06], "size": [0.36, 0.06, 0.05] },
+        { "kind": "box", "center": [0, 0, -0.06], "size": [0.06, 0.36, 0.05] }
+      ],
+      "material": "brass"
+    },
+    "neck_1": {
+      "parent": "tank",
+      "at": [0, 2.82, 0],
+      "shapes": [{ "kind": "limb", "to": [0, 2.96, 0], "radius": 0.15, "tip": 0.15, "sides": 8 }],
+      "material": "brass"
+    },
+    "neck_2": {
+      "parent": "neck_1",
+      "at": [0, 2.96, 0],
+      "shapes": [{ "kind": "limb", "to": [0, 3.1, 0], "radius": 0.165, "tip": 0.165, "sides": 8 }],
+      "material": "brass"
+    },
+    "neck_3": {
+      "parent": "neck_2",
+      "at": [0, 3.1, 0],
+      "shapes": [{ "kind": "limb", "to": [0, 3.24, 0], "radius": 0.15, "tip": 0.15, "sides": 8 }],
+      "material": "brass"
+    },
+    "funnel": {
+      "parent": "neck_3",
+      "at": [0, 3.24, 0],
+      "shapes": [
+        { "kind": "limb", "to": [0, 3.98, 0], "radius": 0.15, "tip": 0.68, "sides": 12 },
+        { "kind": "limb", "to": [0, 3.3, 0], "radius": 0.2, "tip": 0.2, "sides": 8 },
+        { "kind": "box", "center": [0, 0.76, 0.7], "size": [0.5, 0.06, 0.12] }
+      ]
+    },
+    "rim": {
+      "parent": "funnel",
+      "at": [0, 3.98, 0],
+      "shapes": [{ "kind": "limb", "to": [0, 4.08, 0], "radius": 0.7, "tip": 0.75, "sides": 12 }],
+      "material": "copper"
+    },
+    "teeth": {
+      "parent": "funnel",
+      "at": [0, 4.0, 0],
+      "shapes": [
+        { "kind": "box", "center": [0.6, 0.14, 0.0], "size": [0.07, 0.14, 0.07] },
+        { "kind": "box", "center": [0.52, 0.14, 0.3], "size": [0.07, 0.14, 0.07] },
+        { "kind": "box", "center": [0.3, 0.14, 0.52], "size": [0.07, 0.14, 0.07] },
+        { "kind": "box", "center": [0.0, 0.14, 0.6], "size": [0.07, 0.14, 0.07] },
+        { "kind": "box", "center": [-0.3, 0.14, 0.52], "size": [0.07, 0.14, 0.07] },
+        { "kind": "box", "center": [-0.52, 0.14, 0.3], "size": [0.07, 0.14, 0.07] },
+        { "kind": "box", "center": [-0.6, 0.14, 0.0], "size": [0.07, 0.14, 0.07] },
+        { "kind": "box", "center": [-0.52, 0.14, -0.3], "size": [0.07, 0.14, 0.07] },
+        { "kind": "box", "center": [-0.3, 0.14, -0.52], "size": [0.07, 0.14, 0.07] },
+        { "kind": "box", "center": [-0.0, 0.14, -0.6], "size": [0.07, 0.14, 0.07] },
+        { "kind": "box", "center": [0.3, 0.14, -0.52], "size": [0.07, 0.14, 0.07] },
+        { "kind": "box", "center": [0.52, 0.14, -0.3], "size": [0.07, 0.14, 0.07] }
+      ],
+      "material": "horn"
+    },
+    "gullet": {
+      "parent": "funnel",
+      "at": [0, 3.94, 0],
+      "shapes": [{ "kind": "limb", "to": [0, 4.09, 0], "radius": 0.4, "tip": 0.55, "sides": 10 }],
+      "material": "flesh"
+    },
+    "eye_l1": {
+      "parent": "funnel",
+      "at": [0.361, 3.95, 0.68],
+      "shapes": [
+        { "kind": "ball", "size": [0.07, 0.07, 0.07] },
+        {
+          "kind": "box",
+          "center": [0.014, 0.052, 0.026],
+          "size": [0.045, 0.06, 0.045],
+          "material": "iron"
+        }
+      ],
+      "material": "glow"
+    },
+    "eye_l2": {
+      "parent": "funnel",
+      "at": [0.77, 3.95, 0.027],
+      "shapes": [
+        { "kind": "ball", "size": [0.07, 0.07, 0.07] },
+        {
+          "kind": "box",
+          "center": [0.03, 0.052, 0.001],
+          "size": [0.045, 0.06, 0.045],
+          "material": "iron"
+        }
+      ],
+      "material": "glow"
+    },
+    "eye_l3": {
+      "parent": "funnel",
+      "at": [0.385, 3.95, -0.667],
+      "shapes": [
+        { "kind": "ball", "size": [0.07, 0.07, 0.07] },
+        {
+          "kind": "box",
+          "center": [0.015, 0.052, -0.026],
+          "size": [0.045, 0.06, 0.045],
+          "material": "iron"
+        }
+      ],
+      "material": "glow"
+    },
+    "pipe_base": {
+      "parent": "tank",
+      "at": [-0.5, 2.62, 0.05],
+      "shapes": [{ "kind": "box", "center": [0.03, 0, 0], "size": [0.2, 0.2, 0.2] }],
+      "material": "brass"
+    },
+    "pipe_1": {
+      "parent": "pipe_base",
+      "at": [-0.56, 2.62, 0.05],
+      "shapes": [
+        { "kind": "limb", "to": [-0.56, 2.34, 0.05], "radius": 0.075, "tip": 0.07, "sides": 7 },
+        { "kind": "limb", "to": [-0.56, 2.58, 0.05], "radius": 0.095, "tip": 0.095, "sides": 7 }
+      ],
+      "material": "copper"
+    },
+    "pipe_2": {
+      "parent": "pipe_1",
+      "at": [-0.56, 2.32, 0.05],
+      "shapes": [
+        { "kind": "limb", "to": [-0.56, 2.04, 0.05], "radius": 0.075, "tip": 0.07, "sides": 7 },
+        { "kind": "limb", "to": [-0.56, 2.28, 0.05], "radius": 0.095, "tip": 0.095, "sides": 7 }
+      ],
+      "material": "brass"
+    },
+    "pipe_3": {
+      "parent": "pipe_2",
+      "at": [-0.56, 2.02, 0.05],
+      "shapes": [
+        { "kind": "limb", "to": [-0.56, 1.74, 0.05], "radius": 0.075, "tip": 0.07, "sides": 7 },
+        { "kind": "limb", "to": [-0.56, 1.98, 0.05], "radius": 0.095, "tip": 0.095, "sides": 7 }
+      ],
+      "material": "copper"
+    },
+    "pipe_4": {
+      "parent": "pipe_3",
+      "at": [-0.56, 1.72, 0.05],
+      "shapes": [
+        { "kind": "limb", "to": [-0.56, 1.44, 0.05], "radius": 0.075, "tip": 0.07, "sides": 7 },
+        { "kind": "limb", "to": [-0.56, 1.68, 0.05], "radius": 0.095, "tip": 0.095, "sides": 7 }
+      ],
+      "material": "brass"
+    },
+    "pipe_5": {
+      "parent": "pipe_4",
+      "at": [-0.56, 1.42, 0.05],
+      "shapes": [
+        { "kind": "limb", "to": [-0.56, 1.14, 0.05], "radius": 0.075, "tip": 0.07, "sides": 7 },
+        { "kind": "limb", "to": [-0.56, 1.38, 0.05], "radius": 0.095, "tip": 0.095, "sides": 7 }
+      ],
+      "material": "copper"
+    },
+    "nozzle": {
+      "parent": "pipe_5",
+      "at": [-0.56, 1.12, 0.05],
+      "shapes": [{ "kind": "box", "center": [0, -0.05, 0], "size": [0.26, 0.14, 0.07] }],
+      "material": "brass"
+    },
+    "arm_base": {
+      "parent": "tank",
+      "at": [0.5, 2.62, 0.05],
+      "shapes": [{ "kind": "box", "center": [-0.03, 0, 0], "size": [0.18, 0.18, 0.18] }],
+      "material": "flesh"
+    },
+    "arm_upper": {
+      "parent": "arm_base",
+      "at": [0.56, 2.62, 0.05],
+      "shapes": [{ "kind": "limb", "to": [0.56, 1.92, 0.05], "radius": 0.085, "tip": 0.065, "sides": 6 }],
+      "material": "flesh"
+    },
+    "arm_fore": {
+      "parent": "arm_upper",
+      "at": [0.56, 1.92, 0.05],
+      "shapes": [{ "kind": "limb", "to": [0.56, 1.12, 0.05], "radius": 0.07, "tip": 0.045, "sides": 6 }],
+      "material": "flesh"
+    },
+    "arm_palm": {
+      "parent": "arm_fore",
+      "at": [0.56, 1.12, 0.05],
+      "shapes": [{ "kind": "box", "center": [0, -0.1, 0], "size": [0.06, 0.2, 0.17] }],
+      "material": "flesh"
+    },
+    "digit_1": {
+      "parent": "arm_palm",
+      "at": [0.56, 0.92, 0.12],
+      "shapes": [{ "kind": "limb", "to": [0.56, 0.81, 0.12], "radius": 0.02, "tip": 0.018, "sides": 5 }],
+      "material": "flesh"
+    },
+    "digit_1_tip": {
+      "parent": "digit_1",
+      "at": [0.56, 0.81, 0.12],
+      "shapes": [{ "kind": "limb", "to": [0.56, 0.69, 0.12], "radius": 0.018, "tip": 0.01, "sides": 5 }],
+      "material": "flesh"
+    },
+    "digit_2": {
+      "parent": "arm_palm",
+      "at": [0.56, 0.92, 0.075],
+      "shapes": [{ "kind": "limb", "to": [0.56, 0.81, 0.075], "radius": 0.02, "tip": 0.018, "sides": 5 }],
+      "material": "flesh"
+    },
+    "digit_2_tip": {
+      "parent": "digit_2",
+      "at": [0.56, 0.81, 0.075],
+      "shapes": [{ "kind": "limb", "to": [0.56, 0.69, 0.075], "radius": 0.018, "tip": 0.01, "sides": 5 }],
+      "material": "flesh"
+    },
+    "digit_3": {
+      "parent": "arm_palm",
+      "at": [0.56, 0.92, 0.025],
+      "shapes": [{ "kind": "limb", "to": [0.56, 0.81, 0.025], "radius": 0.02, "tip": 0.018, "sides": 5 }],
+      "material": "flesh"
+    },
+    "digit_3_tip": {
+      "parent": "digit_3",
+      "at": [0.56, 0.81, 0.025],
+      "shapes": [{ "kind": "limb", "to": [0.56, 0.69, 0.025], "radius": 0.018, "tip": 0.01, "sides": 5 }],
+      "material": "flesh"
+    },
+    "digit_4": {
+      "parent": "arm_palm",
+      "at": [0.56, 0.92, -0.02],
+      "shapes": [{ "kind": "limb", "to": [0.56, 0.81, -0.02], "radius": 0.02, "tip": 0.018, "sides": 5 }],
+      "material": "flesh"
+    },
+    "digit_4_tip": {
+      "parent": "digit_4",
+      "at": [0.56, 0.81, -0.02],
+      "shapes": [{ "kind": "limb", "to": [0.56, 0.69, -0.02], "radius": 0.018, "tip": 0.01, "sides": 5 }],
+      "material": "flesh"
+    },
+    "leg_l_thigh": {
+      "parent": "body",
+      "at": [0.2, 1.45, 0],
+      "shapes": [{ "kind": "limb", "to": [0.22, 0.79, 0.356], "radius": 0.1, "tip": 0.075, "sides": 6 }],
+      "material": "flesh"
+    },
+    "leg_l_shin": {
+      "parent": "leg_l_thigh",
+      "at": [0.22, 0.79, 0.356],
+      "shapes": [
+        { "kind": "limb", "to": [0.24, 0.1, -0.05], "radius": 0.07, "tip": 0.045, "sides": 6 },
+        {
+          "kind": "box",
+          "center": [0.05, -0.3, -0.18],
+          "size": [0.02, 0.62, 0.04],
+          "turn": [30.5, 0, 0]
+        }
+      ],
+      "material": "flesh"
+    },
+    "leg_l_sole": {
+      "parent": "leg_l_shin",
+      "at": [0.24, 0.1, -0.05],
+      "shapes": [{ "kind": "limb", "to": [0.25, 0.03, 0.17], "radius": 0.05, "tip": 0.05, "sides": 5 }],
+      "material": "flesh"
+    },
+    "leg_l_foot": {
+      "parent": "leg_l_sole",
+      "at": [0.25, 0, 0.17],
+      "shapes": [{ "kind": "box", "center": [0, 0.03, 0.05], "size": [0.13, 0.05, 0.14] }],
+      "material": "flesh"
+    }
+  }
+}

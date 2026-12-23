@@ -1,0 +1,368 @@
+{
+  "springs": {
+    "default": { "frequency": 3, "damping": 0.8 },
+    "body": { "frequency": 0.9, "damping": 0.5, "response": 0.2 },
+    "crown": { "frequency": 1.1, "damping": 0.32 },
+    "arm": { "frequency": 2.6, "damping": 0.85, "response": 0.6 },
+    "eye": { "frequency": 5, "damping": 0.8, "response": 1 },
+    "small": { "frequency": 5, "damping": 0.55, "response": 0.6 }
+  },
+  "dofs": {
+    "body.x": { "bone": "body", "move": [1, 0, 0], "range": [-4.5, 4.5], "spring": "body" },
+    "body.y": { "bone": "body", "move": [0, 1, 0], "range": [-3.6, 1.2], "spring": "body" },
+    "body.z": { "bone": "body", "move": [0, 0, 1], "range": [-3, 3], "spring": "body" },
+    "body.yaw": { "bone": "body", "rotate": [0, 1, 0], "range": [-60, 60], "spring": "body" },
+    "body.pitch": { "bone": "body", "rotate": [1, 0, 0], "range": [-60, 100], "spring": "body" },
+    "body.roll": { "bone": "body", "rotate": [0, 0, 1], "range": [-75, 75], "spring": "body" },
+    "crown.pitch": { "bone": "crown", "rotate": [1, 0, 0], "range": [-25, 25], "spring": "crown" },
+    "crown.roll": { "bone": "crown", "rotate": [0, 0, 1], "range": [-25, 25], "spring": "crown" },
+    "crown.yaw": { "bone": "crown", "rotate": [0, 1, 0], "range": [-20, 20], "spring": "crown" },
+    "crown_rim_1.open": {
+      "bone": "crown_rim_1",
+      "rotate": [0.866, 0, -0.5],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_rim_2.open": {
+      "bone": "crown_rim_2",
+      "rotate": [0.0, 0, -1.0],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_rim_3.open": {
+      "bone": "crown_rim_3",
+      "rotate": [-0.866, 0, -0.5],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_rim_4.open": {
+      "bone": "crown_rim_4",
+      "rotate": [-0.866, 0, 0.5],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_rim_5.open": {
+      "bone": "crown_rim_5",
+      "rotate": [0.0, 0, 1.0],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_rim_6.open": {
+      "bone": "crown_rim_6",
+      "rotate": [0.866, 0, 0.5],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_low_1.open": {
+      "bone": "crown_low_1",
+      "rotate": [0.866, 0, -0.5],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_low_2.open": {
+      "bone": "crown_low_2",
+      "rotate": [0.0, 0, -1.0],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_low_3.open": {
+      "bone": "crown_low_3",
+      "rotate": [-0.866, 0, -0.5],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_low_4.open": {
+      "bone": "crown_low_4",
+      "rotate": [-0.866, 0, 0.5],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_low_5.open": {
+      "bone": "crown_low_5",
+      "rotate": [0.0, 0, 1.0],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_low_6.open": {
+      "bone": "crown_low_6",
+      "rotate": [0.866, 0, 0.5],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_mid_1.open": {
+      "bone": "crown_mid_1",
+      "rotate": [0.866, 0, -0.5],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_mid_2.open": {
+      "bone": "crown_mid_2",
+      "rotate": [0.0, 0, -1.0],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_mid_3.open": {
+      "bone": "crown_mid_3",
+      "rotate": [-0.866, 0, -0.5],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_mid_4.open": {
+      "bone": "crown_mid_4",
+      "rotate": [-0.866, 0, 0.5],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_mid_5.open": {
+      "bone": "crown_mid_5",
+      "rotate": [0.0, 0, 1.0],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "crown_mid_6.open": {
+      "bone": "crown_mid_6",
+      "rotate": [0.866, 0, 0.5],
+      "range": [-3, 40],
+      "spring": "small"
+    },
+    "brow_m.open": { "bone": "brow_m", "rotate": [-1, 0, 0], "range": [0, 70], "spring": "small" },
+    "brow_l.open": { "bone": "brow_l", "rotate": [0, 1, 0], "range": [0, 70], "spring": "small" },
+    "nerve.swell": { "bone": "nerve", "scale": true, "range": [-0.4, 0.4], "spring": "small" },
+    "eye_l1.yaw": { "bone": "eye_l1", "rotate": [0, 1, 0], "range": [-35, 35], "spring": "eye" },
+    "eye_l1.pitch": { "bone": "eye_l1", "rotate": [1, 0, 0], "range": [-35, 35], "spring": "eye" },
+    "eye_l1.lid_up": { "bone": "eye_l1_lid_up", "rotate": [1, 0, 0], "range": [-45, 35], "spring": "small" },
+    "eye_l1.lid_low": {
+      "bone": "eye_l1_lid_low",
+      "rotate": [-1, 0, 0],
+      "range": [-35, 50],
+      "spring": "small"
+    },
+    "eye_l2.yaw": { "bone": "eye_l2", "rotate": [0, 1, 0], "range": [-35, 35], "spring": "eye" },
+    "eye_l2.pitch": { "bone": "eye_l2", "rotate": [1, 0, 0], "range": [-35, 35], "spring": "eye" },
+    "eye_l2.lid_up": { "bone": "eye_l2_lid_up", "rotate": [1, 0, 0], "range": [-45, 35], "spring": "small" },
+    "eye_l2.lid_low": {
+      "bone": "eye_l2_lid_low",
+      "rotate": [-1, 0, 0],
+      "range": [-35, 50],
+      "spring": "small"
+    },
+    "eye_l3.yaw": { "bone": "eye_l3", "rotate": [0, 1, 0], "range": [-35, 35], "spring": "eye" },
+    "eye_l3.pitch": { "bone": "eye_l3", "rotate": [1, 0, 0], "range": [-35, 35], "spring": "eye" },
+    "eye_l3.lid_up": { "bone": "eye_l3_lid_up", "rotate": [1, 0, 0], "range": [-45, 35], "spring": "small" },
+    "eye_l3.lid_low": {
+      "bone": "eye_l3_lid_low",
+      "rotate": [-1, 0, 0],
+      "range": [-35, 50],
+      "spring": "small"
+    },
+    "eye_l4.yaw": { "bone": "eye_l4", "rotate": [0, 1, 0], "range": [-35, 35], "spring": "eye" },
+    "eye_l4.pitch": { "bone": "eye_l4", "rotate": [1, 0, 0], "range": [-35, 35], "spring": "eye" },
+    "eye_l4.lid_up": { "bone": "eye_l4_lid_up", "rotate": [1, 0, 0], "range": [-45, 35], "spring": "small" },
+    "eye_l4.lid_low": {
+      "bone": "eye_l4_lid_low",
+      "rotate": [-1, 0, 0],
+      "range": [-35, 50],
+      "spring": "small"
+    },
+    "eye_l5.yaw": { "bone": "eye_l5", "rotate": [0, 1, 0], "range": [-35, 35], "spring": "eye" },
+    "eye_l5.pitch": { "bone": "eye_l5", "rotate": [1, 0, 0], "range": [-35, 35], "spring": "eye" },
+    "eye_l5.lid_up": { "bone": "eye_l5_lid_up", "rotate": [1, 0, 0], "range": [-45, 35], "spring": "small" },
+    "eye_l5.lid_low": {
+      "bone": "eye_l5_lid_low",
+      "rotate": [-1, 0, 0],
+      "range": [-35, 50],
+      "spring": "small"
+    },
+    "eye_l6.yaw": { "bone": "eye_l6", "rotate": [0, 1, 0], "range": [-35, 35], "spring": "eye" },
+    "eye_l6.pitch": { "bone": "eye_l6", "rotate": [1, 0, 0], "range": [-35, 35], "spring": "eye" },
+    "eye_l6.lid_up": { "bone": "eye_l6_lid_up", "rotate": [1, 0, 0], "range": [-45, 35], "spring": "small" },
+    "eye_l6.lid_low": {
+      "bone": "eye_l6_lid_low",
+      "rotate": [-1, 0, 0],
+      "range": [-35, 50],
+      "spring": "small"
+    },
+    "jaw_1.open": { "bone": "jaw_1", "move": [0.0, 0.9975, 0.07], "range": [-0.05, 0.25], "spring": "small" },
+    "jaw_2.open": {
+      "bone": "jaw_2",
+      "move": [0.7071, 0.7054, 0.0493],
+      "range": [-0.05, 0.25],
+      "spring": "small"
+    },
+    "jaw_3.open": { "bone": "jaw_3", "move": [1.0, 0.0, 0.0], "range": [-0.05, 0.25], "spring": "small" },
+    "jaw_4.open": {
+      "bone": "jaw_4",
+      "move": [0.7071, -0.7054, -0.049],
+      "range": [-0.05, 0.25],
+      "spring": "small"
+    },
+    "jaw_5.open": {
+      "bone": "jaw_5",
+      "move": [0.0, -0.9976, -0.0697],
+      "range": [-0.05, 0.25],
+      "spring": "small"
+    },
+    "jaw_6.open": {
+      "bone": "jaw_6",
+      "move": [-0.7071, -0.7054, -0.049],
+      "range": [-0.05, 0.25],
+      "spring": "small"
+    },
+    "jaw_7.open": { "bone": "jaw_7", "move": [-1.0, 0.0, 0.0], "range": [-0.05, 0.25], "spring": "small" },
+    "jaw_8.open": {
+      "bone": "jaw_8",
+      "move": [-0.7071, 0.7054, 0.0493],
+      "range": [-0.05, 0.25],
+      "spring": "small"
+    },
+    "funnel.yaw": { "bone": "funnel_01", "rotate": [0, 1, 0], "range": [-50, 50], "spring": "default" },
+    "funnel_01.pitch": { "bone": "funnel_01", "rotate": [1, 0, 0], "range": [-40, 30], "spring": "default" },
+    "funnel_02.pitch": { "bone": "funnel_02", "rotate": [1, 0, 0], "range": [-40, 30], "spring": "default" },
+    "funnel.out": { "bone": "funnel_01", "move": [0, -0.866, 0.5], "range": [-0.35, 0.3], "spring": "small" },
+    "sac.swell": { "bone": "sac", "scale": true, "range": [-0.25, 0.25], "spring": "small" }
+  },
+  "params": {
+    "eyes.focus": { "range": [0, 1], "rest": 1 },
+    "crown.focus": { "range": [0, 1], "rest": 0.25 }
+  },
+  "aims": {
+    "eye_l1": {
+      "bone": "eye_l1",
+      "yaw": "eye_l1.yaw",
+      "pitch": "eye_l1.pitch",
+      "weight": "eyes.focus",
+      "deadZone": 2,
+      "glance": [14, 8]
+    },
+    "eye_l2": {
+      "bone": "eye_l2",
+      "yaw": "eye_l2.yaw",
+      "pitch": "eye_l2.pitch",
+      "weight": "eyes.focus",
+      "deadZone": 2,
+      "glance": [14, 8]
+    },
+    "eye_l3": {
+      "bone": "eye_l3",
+      "yaw": "eye_l3.yaw",
+      "pitch": "eye_l3.pitch",
+      "weight": "eyes.focus",
+      "deadZone": 2,
+      "glance": [14, 8]
+    },
+    "eye_l4": {
+      "bone": "eye_l4",
+      "yaw": "eye_l4.yaw",
+      "pitch": "eye_l4.pitch",
+      "weight": "eyes.focus",
+      "deadZone": 2,
+      "glance": [14, 8]
+    },
+    "eye_l5": {
+      "bone": "eye_l5",
+      "yaw": "eye_l5.yaw",
+      "pitch": "eye_l5.pitch",
+      "weight": "eyes.focus",
+      "deadZone": 2,
+      "glance": [14, 8]
+    },
+    "eye_l6": {
+      "bone": "eye_l6",
+      "yaw": "eye_l6.yaw",
+      "pitch": "eye_l6.pitch",
+      "weight": "eyes.focus",
+      "deadZone": 2,
+      "glance": [14, 8]
+    },
+    "crown": {
+      "bone": "crown",
+      "yaw": "crown.yaw",
+      "pitch": "crown.pitch",
+      "weight": "crown.focus",
+      "deadZone": 6
+    }
+  },
+  "tentacles": {
+    "arm_l1": {
+      "bones": "arm_l1",
+      "count": 16,
+      "lag": 0.044,
+      "stiffness": [2.6, 1.5],
+      "damping": 0.42,
+      "drag": 0.7,
+      "maxBend": [25, 40],
+      "maxTwist": 8,
+      "radius": [0.36, 0.06],
+      "spring": "arm",
+      "coil": 7,
+      "wave": { "period": [4.4, 8.0], "count": 0.35 }
+    },
+    "arm_l2": {
+      "bones": "arm_l2",
+      "count": 16,
+      "lag": 0.044,
+      "stiffness": [2.6, 1.5],
+      "damping": 0.42,
+      "drag": 0.7,
+      "maxBend": [25, 40],
+      "maxTwist": 8,
+      "radius": [0.36, 0.06],
+      "spring": "arm",
+      "coil": 7,
+      "wave": { "period": [4.8, 9.2], "count": 0.35 },
+      "grip": { "kind": "arch", "at": [4.0, 3.6, 1.6], "stride": 2.2 }
+    },
+    "arm_l3": {
+      "bones": "arm_l3",
+      "count": 14,
+      "lag": 0.035,
+      "stiffness": [2.4, 1.6],
+      "damping": 0.5,
+      "drag": 0.8,
+      "maxBend": [25, 39],
+      "maxTwist": 8,
+      "radius": [0.36, 0.06],
+      "spring": "arm",
+      "coil": 4,
+      "wave": { "period": [6, 8], "count": 0.3 },
+      "grip": { "kind": "arch", "at": [6.6, 1.0, 0.4], "stride": 2.0 }
+    },
+    "arm_l4": {
+      "bones": "arm_l4",
+      "count": 14,
+      "lag": 0.035,
+      "stiffness": [2.4, 1.6],
+      "damping": 0.5,
+      "drag": 0.8,
+      "maxBend": [25, 39],
+      "maxTwist": 8,
+      "radius": [0.36, 0.06],
+      "spring": "arm",
+      "coil": 4,
+      "wave": { "period": [6, 9], "count": 0.3 },
+      "grip": { "kind": "arch", "at": [5.4, 2.8, -2.3], "stride": 2.0 }
+    },
+    "feeler_l1": {
+      "bones": "feeler_l1",
+      "count": 6,
+      "lag": 0.05,
+      "stiffness": [2.4, 1.3],
+      "damping": 0.35,
+      "maxBend": [30, 40],
+      "radius": [0.08, 0.02],
+      "spring": "small",
+      "wave": { "period": [2.2, 3.6], "count": 0.8 }
+    },
+    "feeler_l2": {
+      "bones": "feeler_l2",
+      "count": 6,
+      "lag": 0.05,
+      "stiffness": [2.4, 1.3],
+      "damping": 0.35,
+      "maxBend": [30, 40],
+      "radius": [0.08, 0.02],
+      "spring": "small",
+      "wave": { "period": [2.2, 3.6], "count": 0.8 }
+    }
+  }
+}

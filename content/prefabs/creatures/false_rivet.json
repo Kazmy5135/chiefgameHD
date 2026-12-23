@@ -1,0 +1,13 @@
+{
+  "components": {
+    "Creature": {
+      "definition": "creatures/false_rivet"
+    },
+    "Model": {
+      "generator": "creature_blockout",
+      "params": {
+        "config": "creatures/false_rivet/blockout"
+      }
+    }
+  }
+}

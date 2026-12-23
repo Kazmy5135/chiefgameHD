@@ -45,6 +45,19 @@ describe('applyModelSet', () => {
     expect(replaced.get('prefabs/lamp')).toEqual(files.get('prefabs/lamp'));
   });
 
+  it('生成器做的模型按它读的配置换', () => {
+    const Model = { generator: 'creature_blockout', params: { config: 'creatures/crab/blockout' } };
+    const set = { note: '', replace: { 'creatures/crab/blockout': [{ gltf: 'fine/crab.glb' }] } };
+    const all = new Map<string, unknown>([
+      ['model_sets/fine', set],
+      ['prefabs/crab', { components: { Creature: {}, Model } }],
+    ]);
+    expect(applyModelSet(all, 'fine').get('prefabs/crab')).toEqual({
+      components: { Creature: {} },
+      children: [{ components: { Transform: {}, Model: { gltf: 'fine/crab.glb' } } }],
+    });
+  });
+
   it('几件合成一件：原来的拿掉，合好的加进场景', () => {
     expect(applyModelSet(files, 'fine').get('scenes/town')).toEqual({
       entities: [

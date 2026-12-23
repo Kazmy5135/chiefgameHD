@@ -1,0 +1,1381 @@
+{
+  "funnel_idle": {
+    "duration": 4.6,
+    "loop": true,
+    "blend": 0.5,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "life": 1,
+          "aim.focus": 0.3,
+          "stance.spread": 1,
+          "body.pitch": 8,
+          "tank.pitch": 17,
+          "neck_*.pitch": 29,
+          "funnel.pitch": 22,
+          "body.y": -0.06,
+          "arm.raise": 12,
+          "arm.spread": 8,
+          "arm.yaw": 0,
+          "elbow.bend": 14,
+          "palm.raise": 4,
+          "digit_*.curl": -12,
+          "pipe_1.raise": -6,
+          "pipe_2.raise": 8,
+          "pipe_3.raise": 16,
+          "pipe_4.raise": 22,
+          "pipe_5.raise": 20,
+          "body.x": 0.05,
+          "digit_*_tip.curl": -10
+        }
+      },
+      { "at": 0.5, "pose": { "digit_1.curl": -58, "digit_1_tip.curl": -58 } },
+      { "at": 0.72, "pose": { "digit_2.curl": -58, "digit_2_tip.curl": -58 } },
+      { "at": 0.94, "pose": { "digit_3.curl": -58, "digit_3_tip.curl": -58 } },
+      { "at": 1.16, "pose": { "digit_4.curl": -58, "digit_4_tip.curl": -58 } },
+      { "at": 1.5, "pose": { "body.x": 0.05, "funnel.pitch": 26 } },
+      { "at": 1.7, "pose": { "digit_1.curl": -10, "digit_1_tip.curl": -10 } },
+      { "at": 1.87, "pose": { "digit_2.curl": -10, "digit_2_tip.curl": -10 } },
+      { "at": 2.04, "pose": { "digit_3.curl": -10, "digit_3_tip.curl": -10 } },
+      { "at": 2.2, "pose": { "body.x": -0.07, "tank.pitch": 20 } },
+      { "at": 2.21, "pose": { "digit_4.curl": -10, "digit_4_tip.curl": -10 } },
+      { "at": 3.4, "pose": { "body.x": -0.05, "funnel.pitch": 18 } },
+      { "at": 3.9, "pose": { "gullet.sink": 0 } },
+      { "at": 4.1, "pose": { "gullet.sink": 0.12 } },
+      { "at": 4.4, "pose": { "gullet.sink": 0 } }
+    ]
+  },
+  "funnel_walk": {
+    "duration": 4.1,
+    "loop": true,
+    "blend": 0.45,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "life": 1,
+          "aim.focus": 0.6,
+          "stance.spread": 0.7,
+          "body.pitch": 9,
+          "tank.pitch": 14,
+          "neck_*.pitch": 27,
+          "funnel.pitch": 14,
+          "body.y": -0.03,
+          "body.z": 0.14,
+          "arm.raise": 16,
+          "arm.spread": 9,
+          "elbow.bend": 20,
+          "palm.raise": 6,
+          "digit_*.curl": -14,
+          "pipe_1.raise": -6,
+          "pipe_2.raise": 8,
+          "pipe_3.raise": 16,
+          "pipe_4.raise": 22,
+          "pipe_5.raise": 20
+        }
+      },
+      { "at": 2, "pose": { "funnel.pitch": 20, "arm.raise": 6, "elbow.bend": 28 } }
+    ]
+  },
+  "funnel_walk_full": {
+    "duration": 4.4,
+    "loop": true,
+    "blend": 0.5,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "life": 1.2,
+          "aim.focus": 0.5,
+          "stance.spread": 0.95,
+          "body.pitch": 1,
+          "tank.pitch": 8,
+          "neck_*.pitch": 26,
+          "funnel.pitch": 10,
+          "body.y": -0.03,
+          "body.z": 0.16,
+          "arm.raise": 30,
+          "arm.spread": 4,
+          "arm.yaw": -38,
+          "elbow.bend": 86,
+          "palm.raise": 20,
+          "digit_*.curl": -24,
+          "pipe.yaw": 42,
+          "pipe_1.raise": 4,
+          "pipe_2.raise": 24,
+          "pipe_3.raise": 34,
+          "pipe_4.raise": 32,
+          "pipe_5.raise": 20
+        }
+      },
+      { "at": 2.2, "pose": { "tank.pitch": 12, "body.y": -0.07, "funnel.pitch": 16 } }
+    ]
+  },
+  "funnel_ready": {
+    "duration": 3.7,
+    "loop": true,
+    "blend": 0.4,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "life": 1,
+          "aim.focus": 1,
+          "stance.spread": 1,
+          "body.pitch": 5,
+          "tank.pitch": 12,
+          "neck_*.pitch": 26,
+          "funnel.pitch": 6,
+          "body.y": -0.08,
+          "arm.raise": 12,
+          "arm.spread": 8,
+          "arm.yaw": 0,
+          "elbow.bend": 14,
+          "palm.raise": 4,
+          "digit_*.curl": -12,
+          "pipe_1.raise": -6,
+          "pipe_2.raise": 8,
+          "pipe_3.raise": 16,
+          "pipe_4.raise": 22,
+          "pipe_5.raise": 20
+        }
+      },
+      { "at": 1.9, "pose": { "body.x": -0.05, "funnel.pitch": 10, "arm.raise": 18 } }
+    ]
+  },
+  "funnel_alert": {
+    "duration": 1.3,
+    "blend": 0.2,
+    "keys": [
+      {
+        "at": 0,
+        "pose": { "root.steer": 0, "aim.focus": 0.2, "eyes.focus": 1, "eye_*.squint": 0, "gullet.sink": 0 }
+      },
+      {
+        "at": 0.24,
+        "pose": { "neck_*.pitch": 35, "funnel.pitch": 36, "body.y": -0.12, "tank.pitch": 22 }
+      },
+      {
+        "at": 0.62,
+        "pose": {
+          "neck_*.pitch": 20,
+          "funnel.pitch": -6,
+          "body.y": -0.02,
+          "tank.pitch": 4,
+          "aim.focus": 1,
+          "arm.raise": 26,
+          "eye_*.squint": 0
+        }
+      },
+      { "at": 0.74, "ease": "snap", "pose": { "eye_*.squint": 0.07 } },
+      { "at": 0.8, "pose": { "gullet.sink": 0 } },
+      {
+        "at": 0.9,
+        "pose": { "neck_*.pitch": 26, "funnel.pitch": 6, "gullet.sink": 0.3, "tank.pitch": 9 }
+      },
+      { "at": 1.05, "pose": { "gullet.sink": -0.04, "eye_*.squint": 0.04 } }
+    ],
+    "signals": [{ "at": 0.85, "name": "gurgle" }]
+  },
+  "funnel_drink": {
+    "duration": 3.6,
+    "loop": true,
+    "blend": 0.6,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 0.8,
+          "aim.focus": 0,
+          "stance.spread": 1.5,
+          "body.pitch": 3,
+          "tank.pitch": -6,
+          "neck_*.pitch": -2,
+          "funnel.pitch": 0,
+          "body.y": -0.06,
+          "arm.raise": -6,
+          "arm.spread": 16,
+          "elbow.bend": 8,
+          "palm.raise": -20,
+          "digit_*.curl": 8,
+          "pipe_*.raise": 2,
+          "pipe.yaw": 0
+        }
+      },
+      { "at": 0.16, "pose": { "gullet.sink": -0.03 } },
+      { "at": 0.3, "pose": { "gullet.sink": 0.3, "tank.pitch": -3, "neck_3.pitch": 5 } },
+      {
+        "at": 0.48,
+        "pose": { "gullet.sink": 0.1, "neck_3.pitch": -3, "neck_2.pitch": 5, "hoop_3.strain": 0.04 }
+      },
+      {
+        "at": 0.62,
+        "pose": {
+          "gullet.sink": 0,
+          "neck_2.pitch": -3,
+          "neck_1.pitch": 4,
+          "hoop_3.strain": 0,
+          "hoop_2.strain": 0.04,
+          "body.y": -0.09
+        }
+      },
+      {
+        "at": 0.76,
+        "pose": {
+          "neck_1.pitch": -2,
+          "hoop_2.strain": 0,
+          "hoop_1.strain": -0.04,
+          "body.y": -0.055,
+          "tank.pitch": -6
+        }
+      },
+      { "at": 0.9, "pose": { "hoop_1.strain": 0 } },
+      { "at": 1.06, "pose": { "gullet.sink": -0.03 } },
+      { "at": 1.2, "pose": { "gullet.sink": 0.36, "tank.pitch": -3, "neck_3.pitch": 5 } },
+      {
+        "at": 1.38,
+        "pose": { "gullet.sink": 0.1, "neck_3.pitch": -3, "neck_2.pitch": 5, "hoop_3.strain": 0.04 }
+      },
+      {
+        "at": 1.52,
+        "pose": {
+          "gullet.sink": 0,
+          "neck_2.pitch": -3,
+          "neck_1.pitch": 4,
+          "hoop_3.strain": 0,
+          "hoop_2.strain": 0.04,
+          "body.y": -0.09
+        }
+      },
+      {
+        "at": 1.66,
+        "pose": {
+          "neck_1.pitch": -2,
+          "hoop_2.strain": 0,
+          "hoop_1.strain": -0.04,
+          "body.y": -0.055,
+          "tank.pitch": -6
+        }
+      },
+      { "at": 1.8, "pose": { "hoop_1.strain": 0 } },
+      { "at": 1.98, "pose": { "gullet.sink": -0.03 } },
+      { "at": 2.12, "pose": { "gullet.sink": 0.28, "tank.pitch": -3, "neck_3.pitch": 5 } },
+      {
+        "at": 2.3,
+        "pose": { "gullet.sink": 0.1, "neck_3.pitch": -3, "neck_2.pitch": 5, "hoop_3.strain": 0.04 }
+      },
+      {
+        "at": 2.44,
+        "pose": {
+          "gullet.sink": 0,
+          "neck_2.pitch": -3,
+          "neck_1.pitch": 4,
+          "hoop_3.strain": 0,
+          "hoop_2.strain": 0.04,
+          "body.y": -0.09
+        }
+      },
+      {
+        "at": 2.58,
+        "pose": {
+          "neck_1.pitch": -2,
+          "hoop_2.strain": 0,
+          "hoop_1.strain": -0.04,
+          "body.y": -0.055,
+          "tank.pitch": -6
+        }
+      },
+      { "at": 2.72, "pose": { "hoop_1.strain": 0 } },
+      { "at": 2.86, "pose": { "gullet.sink": -0.03 } },
+      { "at": 3.0, "pose": { "gullet.sink": 0.34, "tank.pitch": -3, "neck_3.pitch": 5 } },
+      {
+        "at": 3.18,
+        "pose": { "gullet.sink": 0.1, "neck_3.pitch": -3, "neck_2.pitch": 5, "hoop_3.strain": 0.04 }
+      },
+      {
+        "at": 3.32,
+        "pose": {
+          "gullet.sink": 0,
+          "neck_2.pitch": -3,
+          "neck_1.pitch": 4,
+          "hoop_3.strain": 0,
+          "hoop_2.strain": 0.04,
+          "body.y": -0.09
+        }
+      },
+      {
+        "at": 3.46,
+        "pose": {
+          "neck_1.pitch": -2,
+          "hoop_2.strain": 0,
+          "hoop_1.strain": -0.04,
+          "body.y": -0.055,
+          "tank.pitch": -6
+        }
+      },
+      { "at": 3.6, "pose": { "hoop_1.strain": 0 } }
+    ]
+  },
+  "funnel_open": {
+    "duration": 2.6,
+    "blend": 0.3,
+    "keys": [
+      { "at": 0, "pose": { "root.steer": 0, "root.track": 0, "aim.focus": 0, "stance.spread": 1 } },
+      {
+        "at": 0.35,
+        "pose": {
+          "body.y": -0.16,
+          "tank.pitch": 22,
+          "funnel.pitch": 26,
+          "stance.spread": 1.5,
+          "body.x": 0.08
+        }
+      },
+      { "at": 0.75, "pose": { "body.x": -0.08 } },
+      { "at": 1.0, "pose": { "neck_1.pitch": 6, "tank.pitch": 6, "body.y": -0.04, "body.x": 0 } },
+      { "at": 1.35, "pose": { "neck_2.pitch": 4, "neck_1.pitch": -6, "tank.pitch": -6 } },
+      {
+        "at": 1.65,
+        "pose": { "neck_3.pitch": -2, "neck_2.pitch": -8, "tank.pitch": -12, "arm.spread": 26, "body.y": 0 }
+      },
+      { "at": 2.0, "pose": { "funnel.pitch": -14, "neck_*.pitch": -8, "body.y": 0.02 } },
+      {
+        "at": 2.35,
+        "pose": { "funnel.pitch": 3, "neck_*.pitch": 0, "tank.pitch": -5, "body.y": -0.08 }
+      }
+    ]
+  },
+  "funnel_spray": {
+    "duration": 3.8,
+    "blend": 0.2,
+    "variation": 0.03,
+    "keys": [
+      {
+        "at": 0,
+        "pose": { "root.steer": 0, "root.track": 0, "aim.focus": 1, "stream.yaw": 0, "stance.spread": 1 }
+      },
+      { "at": 0.05, "pose": { "root.track": 1 } },
+      {
+        "at": 0.4,
+        "pose": {
+          "pipe_1.raise": -24,
+          "pipe_2.raise": -10,
+          "pipe_3.raise": 20,
+          "pipe_4.raise": 34,
+          "pipe_5.raise": 34,
+          "body.pitch": 2,
+          "tank.pitch": 16,
+          "tank.yaw": -16,
+          "body.y": -0.12,
+          "pipe.yaw": -10
+        }
+      },
+      { "at": 0.55, "pose": { "pipe_1.raise": 30, "arm.raise": 10, "elbow.bend": 60 } },
+      { "at": 0.68, "pose": { "pipe_2.raise": 30, "nozzle.raise": 0 } },
+      { "at": 0.8, "pose": { "pipe_3.raise": 26 } },
+      {
+        "at": 0.92,
+        "pose": { "pipe_4.raise": 14, "stream.yaw": 20, "pipe.yaw": 20, "tank.yaw": 0, "root.track": 0.4 }
+      },
+      {
+        "at": 1.0,
+        "pose": {
+          "arm.raise": 22,
+          "arm.yaw": -46,
+          "elbow.bend": 92,
+          "palm.raise": 10,
+          "body.pitch": 10,
+          "tank.pitch": 8,
+          "body.z": 0.12
+        }
+      },
+      { "at": 1.04, "pose": { "pipe_5.raise": 6 } },
+      {
+        "at": 1.16,
+        "pose": { "root.forward": 0, "root.track": 0, "stream.yaw": 20, "pipe.yaw": 22, "pipe_1.raise": 33 }
+      },
+      {
+        "at": 1.26,
+        "ease": "snap",
+        "pose": {
+          "arm.raise": 34,
+          "elbow.bend": 78,
+          "body.pitch": -9,
+          "body.z": -0.16,
+          "tank.pitch": 17,
+          "nozzle.raise": 14,
+          "root.forward": -0.62,
+          "body.y": -0.2,
+          "swell_*.out": -0.03
+        }
+      },
+      {
+        "at": 1.5,
+        "pose": {
+          "body.pitch": -3,
+          "body.z": -0.08,
+          "nozzle.raise": 2,
+          "tank.pitch": 12,
+          "root.forward": -0.36
+        }
+      },
+      { "at": 2.0, "pose": { "pipe.yaw": 2, "stream.yaw": 0, "body.x": -0.05, "body.y": -0.16 } },
+      {
+        "at": 2.7,
+        "pose": {
+          "pipe.yaw": -19,
+          "stream.yaw": -20,
+          "pipe_1.raise": 33,
+          "pipe_2.raise": 30,
+          "pipe_3.raise": 26,
+          "pipe_4.raise": 14,
+          "pipe_5.raise": 6,
+          "root.forward": -0.3,
+          "tank.yaw": -3,
+          "arm.raise": 36,
+          "elbow.bend": 80,
+          "body.x": 0.05
+        }
+      },
+      {
+        "at": 2.86,
+        "pose": {
+          "body.pitch": 12,
+          "root.forward": 0,
+          "pipe_2.raise": 22,
+          "pipe_1.raise": 20,
+          "nozzle.raise": -12,
+          "body.z": 0.06,
+          "swell_*.out": 0
+        }
+      },
+      {
+        "at": 3.2,
+        "pose": {
+          "pipe_1.raise": 0,
+          "pipe_3.raise": 8,
+          "pipe_4.raise": 30,
+          "pipe_5.raise": 30,
+          "body.pitch": 4,
+          "pipe.yaw": 0,
+          "arm.raise": 20,
+          "elbow.bend": 40
+        }
+      }
+    ],
+    "hits": [
+      {
+        "from": 1.2,
+        "to": 2.8,
+        "bone": "stream",
+        "offset": [-0.2, 0, 1.2],
+        "radius": 0.8,
+        "damage": 6,
+        "push": 1,
+        "kind": "spray",
+        "repeat": 0.5
+      },
+      {
+        "from": 1.22,
+        "to": 2.8,
+        "bone": "stream",
+        "offset": [-0.2, 0, 2.9],
+        "radius": 0.9,
+        "damage": 6,
+        "push": 1,
+        "kind": "spray",
+        "repeat": 0.5
+      },
+      {
+        "from": 1.24,
+        "to": 2.8,
+        "bone": "stream",
+        "offset": [-0.2, 0, 4.8],
+        "radius": 1,
+        "damage": 6,
+        "push": 1,
+        "kind": "spray",
+        "repeat": 0.5
+      },
+      {
+        "from": 1.26,
+        "to": 2.8,
+        "bone": "stream",
+        "offset": [-0.2, 0, 6.8],
+        "radius": 1,
+        "damage": 6,
+        "push": 1,
+        "kind": "spray",
+        "repeat": 0.5
+      },
+      {
+        "from": 1.28,
+        "to": 2.8,
+        "bone": "stream",
+        "offset": [-0.2, 0, 8.8],
+        "radius": 1.1,
+        "damage": 6,
+        "push": 1,
+        "kind": "spray",
+        "repeat": 0.5
+      }
+    ],
+    "warnings": [
+      { "from": 0.4, "to": 1.25, "offset": [0.408, 0, 1], "end": [3.4, 0, 9.2], "radius": 0.7 },
+      { "from": 0.4, "to": 1.25, "offset": [0.0, 0, 1], "end": [0, 0, 9.8], "radius": 0.7 },
+      { "from": 0.4, "to": 1.25, "offset": [-0.408, 0, 1], "end": [-3.4, 0, 9.2], "radius": 0.7 }
+    ],
+    "emit": [{ "from": 1.2, "to": 2.8, "emitter": "jet" }],
+    "signals": [
+      { "at": 1.35, "name": "spurt" },
+      { "at": 1.75, "name": "spurt" },
+      { "at": 2.15, "name": "spurt" },
+      { "at": 2.55, "name": "spurt" }
+    ]
+  },
+  "funnel_dump": {
+    "duration": 4.0,
+    "blend": 0.2,
+    "variation": 0.03,
+    "keys": [
+      { "at": 0, "pose": { "root.steer": 0, "root.track": 0, "aim.focus": 0.6, "leg_r.grip": 1 } },
+      { "at": 0.08, "pose": { "root.track": 1 } },
+      {
+        "at": 0.3,
+        "pose": { "body.y": -0.18, "tank.pitch": 26, "body.pitch": 12, "neck_*.pitch": 30 }
+      },
+      {
+        "at": 1.0,
+        "pose": {
+          "body.y": -0.12,
+          "body.pitch": -14,
+          "tank.pitch": -26,
+          "neck_*.pitch": 0,
+          "funnel.pitch": 0,
+          "body.z": 0.16,
+          "arm.raise": 60,
+          "arm.spread": 40,
+          "elbow.bend": 30,
+          "pipe_*.raise": 14,
+          "root.track": 0.5
+        }
+      },
+      {
+        "at": 1.4,
+        "pose": {
+          "body.pitch": -20,
+          "tank.pitch": -38,
+          "neck_*.pitch": -10,
+          "funnel.pitch": -14,
+          "body.z": 0.24,
+          "body.y": -0.1,
+          "arm.raise": 80,
+          "arm.spread": 56,
+          "root.track": 0
+        }
+      },
+      {
+        "at": 1.58,
+        "pose": { "body.pitch": -21, "tank.pitch": -39, "body.y": -0.13, "root.forward": 0 }
+      },
+      { "at": 1.6, "ease": "hold", "pose": { "leg_r.grip": 0, "leg_r.along": 0, "leg_r.up": 0 } },
+      { "at": 1.7, "pose": { "root.forward": 1.8, "body.y": -0.1 } },
+      { "at": 1.8, "pose": { "leg_r.along": -0.55, "leg_r.up": 0.1 } },
+      {
+        "at": 1.86,
+        "ease": "in",
+        "pose": {
+          "body.pitch": 30,
+          "tank.pitch": 38,
+          "body.z": 0.2,
+          "body.y": -0.5,
+          "arm.raise": -30,
+          "arm.spread": 30,
+          "elbow.bend": 10,
+          "neck_*.pitch": 22
+        }
+      },
+      {
+        "at": 1.96,
+        "ease": "in",
+        "pose": {
+          "neck_*.pitch": 33,
+          "funnel.pitch": 30,
+          "body.y": -0.66,
+          "leg_r.up": 0.02,
+          "leg_r.along": -0.8
+        }
+      },
+      { "at": 2.0, "pose": { "root.forward": 0.9, "pipe_*.raise": 30 } },
+      {
+        "at": 2.15,
+        "pose": {
+          "tank.pitch": 46,
+          "body.pitch": 34,
+          "body.y": -0.7,
+          "root.forward": 0,
+          "swell_*.out": -0.04
+        }
+      },
+      {
+        "at": 2.4,
+        "pose": { "tank.pitch": 40, "body.pitch": 30, "arm.raise": 24, "pipe_*.raise": 4 }
+      },
+      {
+        "at": 2.75,
+        "pose": {
+          "tank.pitch": 43,
+          "body.pitch": 31,
+          "body.y": -0.7,
+          "neck_*.pitch": 30,
+          "leg_r.along": -0.8,
+          "leg_r.up": 0.02
+        }
+      },
+      {
+        "at": 3.2,
+        "pose": { "body.y": -0.36, "body.pitch": 20, "leg_r.along": -0.3, "leg_r.up": 0.16 }
+      },
+      { "at": 3.42, "ease": "in", "pose": { "leg_r.along": 0, "leg_r.up": 0, "body.x": 0.08 } },
+      { "at": 3.44, "ease": "hold", "pose": { "leg_r.grip": 1 } },
+      { "at": 3.6, "pose": { "body.y": -0.02, "tank.pitch": 8, "body.pitch": 0 } }
+    ],
+    "hits": [
+      {
+        "from": 1.86,
+        "to": 2.4,
+        "bone": "root",
+        "offset": [0, 0.7, 2.6],
+        "radius": 1.8,
+        "damage": 45,
+        "push": 3,
+        "kind": "dump"
+      }
+    ],
+    "warnings": [{ "from": 0.3, "to": 1.95, "offset": [0, 0, 3.2], "radius": 1.8 }],
+    "emit": [
+      { "from": 1.84, "to": 2.5, "emitter": "dump" },
+      { "from": 2.5, "to": 3.3, "emitter": "drip", "strength": 0.5 }
+    ],
+    "signals": [{ "at": 1.9, "name": "gush" }]
+  },
+  "funnel_shove": {
+    "duration": 1.6,
+    "blend": 0.12,
+    "variation": 0.04,
+    "keys": [
+      { "at": 0, "pose": { "root.steer": 0, "root.track": 1, "aim.focus": 1 } },
+      {
+        "at": 0.32,
+        "pose": {
+          "tank.yaw": 30,
+          "body.yaw": 12,
+          "arm.raise": -16,
+          "arm.spread": 26,
+          "elbow.bend": 84,
+          "palm.raise": 20,
+          "digit_*.curl": -50,
+          "body.z": -0.14,
+          "body.y": -0.13
+        }
+      },
+      { "at": 0.42, "pose": { "root.track": 0, "arm.raise": -8, "elbow.bend": 86 } },
+      { "at": 0.52, "ease": "in", "pose": { "tank.yaw": -26, "body.yaw": -14, "body.z": 0.2 } },
+      {
+        "at": 0.6,
+        "ease": "in",
+        "pose": {
+          "arm.raise": 92,
+          "arm.spread": 4,
+          "arm.yaw": -16,
+          "elbow.bend": 12,
+          "palm.raise": 20,
+          "root.forward": 0.8
+        }
+      },
+      {
+        "at": 0.66,
+        "ease": "snap",
+        "pose": { "palm.raise": 66, "digit_*.curl": 16, "digit_*_tip.curl": 12 }
+      },
+      {
+        "at": 0.72,
+        "pose": {
+          "tank.yaw": -32,
+          "root.forward": 0,
+          "elbow.bend": 2,
+          "body.z": 0.26,
+          "body.pitch": 14,
+          "tank.pitch": 20
+        }
+      },
+      { "at": 0.95, "pose": { "arm.raise": 88, "elbow.bend": 8, "body.z": 0.18, "tank.yaw": -26 } },
+      {
+        "at": 1.24,
+        "pose": {
+          "arm.raise": 84,
+          "elbow.bend": 14,
+          "palm.raise": 54,
+          "digit_*.curl": 8,
+          "tank.yaw": -18,
+          "body.z": 0.08
+        }
+      },
+      { "at": 1.36, "pose": { "digit_*.curl": -30, "palm.raise": 20 } }
+    ],
+    "hits": [
+      {
+        "from": 0.53,
+        "to": 0.74,
+        "bone": "arm_palm",
+        "offset": [0, -0.05, 0],
+        "radius": 0.6,
+        "damage": 10,
+        "push": 6,
+        "up": 0.6,
+        "kind": "shove"
+      }
+    ],
+    "warnings": [{ "from": 0.15, "to": 0.6, "offset": [0, 0, 1.2], "radius": 0.7 }]
+  },
+  "funnel_stagger": {
+    "duration": 1.7,
+    "blend": 0.06,
+    "keys": [
+      { "at": 0, "pose": { "root.steer": 0, "root.track": 0 } },
+      {
+        "at": 0.07,
+        "ease": "snap",
+        "pose": {
+          "body.z": -0.3,
+          "body.pitch": -12,
+          "tank.pitch": -8,
+          "funnel.pitch": -20,
+          "arm.spread": 50,
+          "arm.raise": 40,
+          "eye_*.squint": 0.08
+        }
+      },
+      {
+        "at": 0.4,
+        "pose": { "body.z": -0.1, "body.x": 0.26, "tank.roll": -16, "tank.pitch": 22, "body.y": -0.22 }
+      },
+      {
+        "at": 0.8,
+        "pose": { "body.x": -0.24, "tank.roll": 15, "body.z": 0.04, "arm.spread": 60, "arm.raise": 10 }
+      },
+      { "at": 1.2, "pose": { "body.x": 0.1, "tank.roll": -7, "body.y": -0.12 } }
+    ],
+    "emit": [{ "from": 0.1, "to": 0.5, "emitter": "drip" }]
+  },
+  "funnel_frozen": {
+    "duration": 2.3,
+    "blend": 0.05,
+    "keys": [
+      { "at": 0, "pose": { "root.steer": 0, "root.track": 0, "aim.focus": 0, "eyes.focus": 1 } },
+      {
+        "at": 0.1,
+        "ease": "snap",
+        "pose": {
+          "eyes.focus": 0,
+          "life": 0,
+          "body.y": -0.1,
+          "tank.pitch": 2,
+          "neck_*.pitch": 16,
+          "funnel.pitch": -4,
+          "arm.spread": 34,
+          "elbow.bend": 50,
+          "pipe_*.raise": 10,
+          "digit_*.curl": 10,
+          "eye_*.squint": 0.08
+        }
+      },
+      { "at": 1.0, "pose": { "tank.roll": 0, "body.y": -0.1, "neck_*.pitch": 16, "eyes.focus": 0 } },
+      { "at": 1.05, "ease": "snap", "pose": { "eyes.focus": 1 } },
+      { "at": 1.1, "pose": { "tank.roll": 3 } },
+      { "at": 1.2, "pose": { "tank.roll": -3 } },
+      { "at": 1.3, "pose": { "tank.roll": 2, "body.y": -0.1 } },
+      { "at": 1.55, "pose": { "tank.roll": -5, "body.y": -0.18, "tank.pitch": 8 } },
+      { "at": 1.62, "pose": { "tank.roll": 6 } },
+      { "at": 1.7, "pose": { "tank.roll": -7 } },
+      { "at": 1.78, "pose": { "tank.roll": 6, "body.y": -0.18 } },
+      {
+        "at": 1.9,
+        "ease": "snap",
+        "pose": {
+          "tank.pitch": 26,
+          "tank.roll": 0,
+          "arm.spread": 8,
+          "body.y": -0.2,
+          "life": 1.6,
+          "neck_*.pitch": 32
+        }
+      }
+    ],
+    "emit": [{ "from": 0, "to": 1.9, "emitter": "frost", "strength": 0.5 }]
+  },
+  "funnel_leak": {
+    "duration": 6.6,
+    "blend": 0.1,
+    "variation": 0.02,
+    "keys": [
+      { "at": 0, "pose": { "root.steer": 0, "root.track": 0, "aim.focus": 0, "leg_*.grip": 1 } },
+      {
+        "at": 0.08,
+        "ease": "snap",
+        "pose": { "tank.pitch": -6, "body.z": -0.18, "eye_*.squint": 0.08 }
+      },
+      {
+        "at": 0.35,
+        "pose": {
+          "arm.raise": 44,
+          "arm.spread": 2,
+          "arm.yaw": -62,
+          "elbow.bend": 104,
+          "palm.raise": 30,
+          "digit_*.curl": -20,
+          "tank.pitch": 26,
+          "neck_*.pitch": 33,
+          "funnel.pitch": 30,
+          "body.z": -0.02
+        }
+      },
+      { "at": 0.7, "pose": { "arm.raise": 48, "body.x": 0.1 } },
+      {
+        "at": 1.0,
+        "pose": {
+          "pipe_1.raise": 20,
+          "pipe_2.raise": 34,
+          "pipe_3.raise": 34,
+          "pipe_4.raise": 30,
+          "pipe.yaw": 46,
+          "tank.pitch": 20,
+          "body.y": -0.02
+        }
+      },
+      { "at": 1.3, "pose": { "arm.raise": 36, "arm.yaw": -50, "body.x": -0.12, "tank.roll": 8 } },
+      { "at": 1.55, "pose": { "arm.raise": 46, "arm.yaw": -62, "tank.pitch": 28 } },
+      {
+        "at": 2.2,
+        "pose": { "body.x": 0.16, "body.y": 0.04, "tank.roll": -10, "tank.pitch": 16, "life": 1.6 }
+      },
+      { "at": 2.9, "pose": { "body.x": -0.16, "body.y": 0.05, "tank.roll": 9, "arm.raise": 40 } },
+      {
+        "at": 3.5,
+        "pose": {
+          "body.x": 0.05,
+          "body.z": -0.1,
+          "tank.roll": -3,
+          "body.y": -0.02,
+          "pipe_*.raise": 10,
+          "pipe.yaw": 20
+        }
+      },
+      {
+        "at": 4.05,
+        "pose": { "body.y": -0.55, "body.z": -0.35, "body.pitch": 6, "tank.pitch": 30 }
+      },
+      {
+        "at": 4.3,
+        "ease": "in",
+        "pose": {
+          "body.y": -0.98,
+          "body.z": -0.35,
+          "body.pitch": -16,
+          "tank.pitch": 36,
+          "neck_*.pitch": 30,
+          "funnel.pitch": 26,
+          "body.x": 0
+        }
+      },
+      { "at": 4.42, "pose": { "body.y": -0.93, "funnel.pitch": 38 } },
+      {
+        "at": 4.6,
+        "pose": {
+          "body.y": -0.98,
+          "arm.raise": 20,
+          "arm.yaw": -20,
+          "elbow.bend": 40,
+          "life": 0.7,
+          "funnel.pitch": 30
+        }
+      },
+      {
+        "at": 5.4,
+        "pose": {
+          "body.y": -0.98,
+          "body.z": -0.35,
+          "body.pitch": -16,
+          "tank.pitch": 36,
+          "neck_*.pitch": 30,
+          "funnel.pitch": 26,
+          "eye_*.squint": 0.05,
+          "arm.raise": 16
+        }
+      },
+      { "at": 5.75, "pose": { "tank.pitch": 44, "body.pitch": 12, "body.z": -0.1 } },
+      {
+        "at": 6.2,
+        "pose": { "body.y": -0.3, "body.pitch": 16, "tank.pitch": 24, "body.z": 0.05, "arm.raise": 30 }
+      }
+    ],
+    "emit": [
+      { "from": 0, "to": 1.6, "emitter": "leak" },
+      { "from": 1.6, "to": 4.2, "emitter": "leak", "strength": 0.5 }
+    ],
+    "signals": [
+      { "at": 0, "name": "shattered" },
+      { "at": 0.6, "name": "spill" },
+      { "at": 1.4, "name": "spill" },
+      { "at": 2.3, "name": "spill" },
+      { "at": 3.4, "name": "spill" }
+    ]
+  },
+  "funnel_topple": {
+    "duration": 1.5,
+    "blend": 0.08,
+    "variation": 0.02,
+    "keys": [
+      { "at": 0, "pose": { "root.steer": 0, "root.track": 0, "aim.focus": 0, "leg_*.grip": 1 } },
+      {
+        "at": 0.1,
+        "ease": "snap",
+        "pose": { "body.x": 0.22, "tank.roll": -18, "arm.spread": 60, "eye_*.squint": 0 }
+      },
+      {
+        "at": 0.42,
+        "pose": {
+          "body.x": 0.36,
+          "tank.roll": -30,
+          "body.roll": -14,
+          "body.y": -0.12,
+          "arm.spread": 90,
+          "pipe_*.raise": 25,
+          "neck_*.roll": -14
+        }
+      },
+      { "at": 0.46, "ease": "hold", "pose": { "leg_r.grip": 0 } },
+      {
+        "at": 0.7,
+        "pose": { "leg_r.up": 0.35, "leg_r.along": 0.2, "body.roll": -32, "body.x": 0.5, "body.y": -0.3 }
+      },
+      { "at": 0.72, "ease": "hold", "pose": { "leg_l.grip": 0 } },
+      {
+        "at": 1.04,
+        "ease": "in",
+        "pose": { "body.roll": -88, "body.y": -1.26, "tank.roll": -4, "body.x": 0.6 }
+      },
+      { "at": 1.16, "pose": { "body.roll": -80, "body.y": -1.14, "neck_*.roll": 16 } },
+      {
+        "at": 1.5,
+        "pose": {
+          "body.x": 0.55,
+          "body.y": -1.2,
+          "body.z": 0.1,
+          "body.pitch": 10,
+          "body.roll": -84,
+          "tank.roll": -6,
+          "tank.pitch": 22,
+          "leg_*.grip": 0,
+          "leg_l.along": 0.2,
+          "leg_l.up": 0.45,
+          "leg_l.out": 0.1,
+          "leg_r.along": 0.5,
+          "leg_r.up": 0.55,
+          "leg_r.out": 0,
+          "arm.raise": 60,
+          "arm.spread": 20,
+          "elbow.bend": 60,
+          "neck_*.pitch": 12,
+          "funnel.pitch": 10,
+          "neck_*.roll": -8,
+          "pipe_*.raise": 12,
+          "pipe.yaw": 0,
+          "stance.spread": 1,
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 1.2,
+          "aim.focus": 0
+        }
+      }
+    ],
+    "emit": [{ "from": 1.02, "to": 1.5, "emitter": "dump", "strength": 0.6 }],
+    "signals": [{ "at": 1.04, "name": "impact" }]
+  },
+  "funnel_down": {
+    "duration": 2.6,
+    "loop": true,
+    "blend": 0.2,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "body.x": 0.55,
+          "body.y": -1.2,
+          "body.z": 0.1,
+          "body.pitch": 10,
+          "body.roll": -84,
+          "tank.roll": -6,
+          "tank.pitch": 22,
+          "leg_*.grip": 0,
+          "leg_l.along": 0.2,
+          "leg_l.up": 0.45,
+          "leg_l.out": 0.1,
+          "leg_r.along": 0.5,
+          "leg_r.up": 0.55,
+          "leg_r.out": 0,
+          "arm.raise": 60,
+          "arm.spread": 20,
+          "elbow.bend": 60,
+          "neck_*.pitch": 12,
+          "funnel.pitch": 10,
+          "neck_*.roll": -8,
+          "pipe_*.raise": 12,
+          "pipe.yaw": 0,
+          "stance.spread": 1,
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 1.2,
+          "aim.focus": 0,
+          "gullet.sink": 0,
+          "leg_*.flail": 0.04
+        }
+      },
+      {
+        "at": 0.35,
+        "pose": { "neck_*.pitch": 24, "tank.pitch": 34, "gullet.sink": 0.32, "leg_l.along": 0.45 }
+      },
+      {
+        "at": 0.5,
+        "ease": "snap",
+        "pose": {
+          "neck_*.pitch": -8,
+          "tank.pitch": 8,
+          "gullet.sink": -0.06,
+          "leg_l.along": 0.1,
+          "leg_r.along": 0.25,
+          "funnel.pitch": -16
+        }
+      },
+      { "at": 0.9, "pose": { "neck_*.pitch": 8, "gullet.sink": 0.1, "funnel.pitch": 8 } },
+      {
+        "at": 1.3,
+        "pose": {
+          "neck_*.pitch": 22,
+          "tank.pitch": 32,
+          "gullet.sink": 0.34,
+          "arm.raise": 80,
+          "elbow.bend": 30
+        }
+      },
+      {
+        "at": 1.44,
+        "ease": "snap",
+        "pose": { "neck_*.pitch": -6, "tank.pitch": 10, "gullet.sink": -0.06, "leg_r.along": 0.7 }
+      },
+      { "at": 2.0, "pose": { "arm.raise": 50, "elbow.bend": 70, "neck_*.pitch": 14 } }
+    ],
+    "emit": [
+      { "from": 0.45, "to": 0.8, "emitter": "drip" },
+      { "from": 1.4, "to": 1.8, "emitter": "drip" }
+    ]
+  },
+  "funnel_getup": {
+    "duration": 2.6,
+    "blend": 0.25,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "body.x": 0.55,
+          "body.y": -1.2,
+          "body.z": 0.1,
+          "body.pitch": 10,
+          "body.roll": -84,
+          "tank.roll": -6,
+          "tank.pitch": 22,
+          "leg_*.grip": 0,
+          "leg_l.along": 0.2,
+          "leg_l.up": 0.45,
+          "leg_l.out": 0.1,
+          "leg_r.along": 0.5,
+          "leg_r.up": 0.55,
+          "leg_r.out": 0,
+          "arm.raise": 60,
+          "arm.spread": 20,
+          "elbow.bend": 60,
+          "neck_*.pitch": 12,
+          "funnel.pitch": 10,
+          "neck_*.roll": -8,
+          "pipe_*.raise": 12,
+          "pipe.yaw": 0,
+          "stance.spread": 1,
+          "root.steer": 0,
+          "root.track": 0,
+          "aim.focus": 0
+        }
+      },
+      {
+        "at": 0.45,
+        "pose": {
+          "body.roll": -76,
+          "body.pitch": 22,
+          "tank.pitch": 36,
+          "arm.raise": 20,
+          "arm.spread": 10,
+          "elbow.bend": 90,
+          "leg_l.along": 0.3,
+          "leg_r.along": 0.1,
+          "leg_*.up": 0.3
+        }
+      },
+      {
+        "at": 1.0,
+        "pose": {
+          "body.roll": -40,
+          "body.pitch": 34,
+          "body.y": -0.92,
+          "body.x": 0.3,
+          "arm.spread": 50,
+          "elbow.bend": 20,
+          "leg_*.up": 0.1,
+          "leg_r.along": 0,
+          "leg_l.along": 0.1
+        }
+      },
+      {
+        "at": 1.3,
+        "pose": {
+          "body.roll": -20,
+          "body.y": -0.8,
+          "leg_*.up": 0,
+          "leg_l.along": 0,
+          "leg_r.along": 0,
+          "body.x": 0.12
+        }
+      },
+      { "at": 1.34, "ease": "hold", "pose": { "leg_r.grip": 1 } },
+      { "at": 1.4, "ease": "hold", "pose": { "leg_l.grip": 1 } },
+      { "at": 1.6, "pose": { "body.roll": -6, "body.y": -0.7, "body.pitch": 30, "tank.pitch": 42 } },
+      {
+        "at": 2.2,
+        "pose": {
+          "body.y": -0.12,
+          "body.pitch": 14,
+          "tank.pitch": 26,
+          "body.x": -0.1,
+          "neck_*.pitch": 34,
+          "funnel.pitch": 34
+        }
+      }
+    ]
+  },
+  "funnel_death": {
+    "duration": 4.6,
+    "blend": 0.2,
+    "variation": 0,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0,
+          "root.track": 0,
+          "aim.focus": 0,
+          "life": 1,
+          "leg_*.grip": 1,
+          "leg_*.along": 0,
+          "leg_*.up": 0,
+          "leg_*.out": 0,
+          "swell_*.out": 0,
+          "funnel.spin": 0
+        }
+      },
+      { "at": 0.3, "pose": { "body.y": -0.2, "tank.pitch": 26, "body.x": 0.1, "neck_*.pitch": 32 } },
+      { "at": 0.5, "ease": "hold", "pose": { "leg_r.grip": 0 } },
+      { "at": 0.62, "ease": "hold", "pose": { "leg_l.grip": 0 } },
+      {
+        "at": 1.0,
+        "ease": "in",
+        "pose": {
+          "body.y": -0.7,
+          "body.pitch": 2,
+          "leg_*.grip": 0,
+          "leg_*.along": -0.82,
+          "leg_*.up": 0.03,
+          "leg_*.out": 0,
+          "body.x": 0
+        }
+      },
+      { "at": 1.1, "pose": { "body.y": -0.66, "tank.pitch": 34 } },
+      {
+        "at": 1.4,
+        "pose": {
+          "arm.raise": 118,
+          "arm.spread": 2,
+          "arm.yaw": -26,
+          "elbow.bend": 96,
+          "palm.raise": 20,
+          "digit_*.curl": -40,
+          "pipe_1.raise": 35,
+          "pipe_2.raise": 35,
+          "pipe_3.raise": 35,
+          "pipe_4.raise": 30,
+          "pipe_5.raise": 20,
+          "pipe.yaw": 20,
+          "body.y": -0.7
+        }
+      },
+      { "at": 1.75, "pose": { "neck_*.pitch": 20, "tank.pitch": 16, "gullet.sink": 0.3 } },
+      {
+        "at": 1.95,
+        "ease": "snap",
+        "pose": { "neck_*.pitch": 37, "funnel.pitch": 36, "tank.pitch": 44, "gullet.sink": -0.06 }
+      },
+      { "at": 2.25, "pose": { "neck_*.pitch": 26, "tank.pitch": 26, "gullet.sink": 0.3 } },
+      {
+        "at": 2.45,
+        "ease": "snap",
+        "pose": {
+          "neck_*.pitch": 37,
+          "funnel.pitch": 38,
+          "tank.pitch": 48,
+          "gullet.sink": -0.06,
+          "swell_*.out": -0.03
+        }
+      },
+      {
+        "at": 3.1,
+        "pose": {
+          "body.y": -0.72,
+          "body.pitch": 10,
+          "tank.pitch": 46,
+          "swell_*.out": -0.12,
+          "leg_*.grip": 0,
+          "leg_*.along": -0.82,
+          "leg_*.up": 0.03,
+          "leg_*.out": 0,
+          "life": 0.3,
+          "body.z": 0.05
+        }
+      },
+      { "at": 3.35, "pose": { "body.pitch": 18, "arm.raise": 124, "funnel.spin": 0 } },
+      {
+        "at": 3.72,
+        "ease": "in",
+        "pose": {
+          "body.pitch": 84,
+          "body.y": -1.1,
+          "body.z": 0.45,
+          "tank.pitch": 8,
+          "neck_*.pitch": 14,
+          "funnel.pitch": 10,
+          "arm.raise": 150,
+          "leg_*.along": 0.1,
+          "leg_*.up": 0.3
+        }
+      },
+      { "at": 3.82, "pose": { "body.y": -1.03, "body.pitch": 78, "funnel.spin": 30 } },
+      {
+        "at": 4.6,
+        "ease": "out",
+        "pose": {
+          "eyes.focus": 0,
+          "body.y": -1.06,
+          "body.z": 0.45,
+          "body.x": 0,
+          "body.pitch": 82,
+          "body.roll": -6,
+          "tank.pitch": 6,
+          "tank.roll": 0,
+          "tank.yaw": 0,
+          "neck_*.pitch": 12,
+          "neck_*.roll": 0,
+          "funnel.pitch": 8,
+          "funnel.spin": 150,
+          "funnel.roll": 12,
+          "leg_*.grip": 0,
+          "leg_l.along": 0.24,
+          "leg_l.up": 0.12,
+          "leg_r.along": 0.2,
+          "leg_r.up": 0.5,
+          "leg_*.out": 0.15,
+          "arm.raise": 150,
+          "arm.spread": 30,
+          "arm.yaw": 0,
+          "elbow.bend": 20,
+          "palm.raise": 0,
+          "digit_*.curl": -20,
+          "pipe_*.raise": 28,
+          "pipe.yaw": 0,
+          "gullet.sink": 0.25,
+          "eye_*.squint": 0.08,
+          "swell_*.out": -0.12,
+          "stance.spread": 1,
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 0,
+          "aim.focus": 0
+        }
+      }
+    ],
+    "emit": [{ "from": 1.9, "to": 3.4, "emitter": "drip" }],
+    "signals": [
+      { "at": 2.0, "name": "spill" },
+      { "at": 2.4, "name": "spill" },
+      { "at": 2.8, "name": "spill" },
+      { "at": 3.2, "name": "spill" },
+      { "at": 3.72, "name": "impact" }
+    ]
+  },
+  "funnel_dead": {
+    "duration": 4,
+    "loop": true,
+    "blend": 0.3,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "eyes.focus": 0,
+          "body.y": -1.06,
+          "body.z": 0.45,
+          "body.x": 0,
+          "body.pitch": 82,
+          "body.roll": -6,
+          "tank.pitch": 6,
+          "tank.roll": 0,
+          "tank.yaw": 0,
+          "neck_*.pitch": 12,
+          "neck_*.roll": 0,
+          "funnel.pitch": 8,
+          "funnel.spin": 150,
+          "funnel.roll": 12,
+          "leg_*.grip": 0,
+          "leg_l.along": 0.24,
+          "leg_l.up": 0.12,
+          "leg_r.along": 0.2,
+          "leg_r.up": 0.5,
+          "leg_*.out": 0.15,
+          "arm.raise": 150,
+          "arm.spread": 30,
+          "arm.yaw": 0,
+          "elbow.bend": 20,
+          "palm.raise": 0,
+          "digit_*.curl": -20,
+          "pipe_*.raise": 28,
+          "pipe.yaw": 0,
+          "gullet.sink": 0.25,
+          "eye_*.squint": 0.08,
+          "swell_*.out": -0.12,
+          "stance.spread": 1,
+          "root.steer": 0,
+          "root.track": 0,
+          "life": 0,
+          "aim.focus": 0
+        }
+      }
+    ]
+  }
+}
