@@ -492,18 +492,18 @@
       "components": { "Transform": { "position": [-8.0, 1.0, -19.6] }, "Creature": { "slot": "pipe_mouth" } }
     },
     {
-      "name": "worm_belly_low",
+      "name": "worm_shed_back",
       "prefab": "prefabs/creatures/pipe_worm",
       "components": {
-        "Transform": { "position": [10.83, 1.0, -23.26] },
+        "Transform": { "position": [17.7, 0.95, -8.2] },
         "Creature": { "slot": "pipe_mouth" }
       }
     },
     {
-      "name": "worm_belly_high",
+      "name": "worm_plaza_west",
       "prefab": "prefabs/creatures/pipe_worm",
       "components": {
-        "Transform": { "position": [11.18, 1.65, -25.24] },
+        "Transform": { "position": [21, 0.95, 23.2] },
         "Creature": { "slot": "pipe_mouth" }
       }
     },
