@@ -8,6 +8,8 @@ export type PerTier<T> = Readonly<Record<QualityTier, T>>;
 export interface EngineQuality {
   /** 渲染分辨率相对输出分辨率的比例。 */
   readonly renderScale: number;
+  /** 模型换粗一级时，偏差最多几个像素。越大越早换粗。 */
+  readonly lodPixelError: number;
   readonly sunShadowSize: number;
   /** 每个采样点做几次阴影比较。 */
   readonly shadowSamples: number;
@@ -29,6 +31,7 @@ export interface EngineQuality {
 export const ENGINE_QUALITY: PerTier<EngineQuality> = {
   low: {
     renderScale: 0.67,
+    lodPixelError: 2,
     sunShadowSize: 1024,
     shadowSamples: 4,
     localShadowSize: 256,
@@ -41,6 +44,7 @@ export const ENGINE_QUALITY: PerTier<EngineQuality> = {
   },
   medium: {
     renderScale: 0.8,
+    lodPixelError: 1.5,
     sunShadowSize: 1536,
     shadowSamples: 8,
     localShadowSize: 512,
@@ -53,6 +57,7 @@ export const ENGINE_QUALITY: PerTier<EngineQuality> = {
   },
   high: {
     renderScale: 1,
+    lodPixelError: 1,
     sunShadowSize: 1792,
     shadowSamples: 12,
     localShadowSize: 512,
@@ -65,6 +70,7 @@ export const ENGINE_QUALITY: PerTier<EngineQuality> = {
   },
   capture: {
     renderScale: 1,
+    lodPixelError: 0.5,
     sunShadowSize: 3072,
     shadowSamples: 32,
     localShadowSize: 1024,

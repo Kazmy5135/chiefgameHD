@@ -4,7 +4,8 @@ import type { ModelAsset } from '../assets/model.ts';
 import { color, rotation, triple } from '../content/values.ts';
 import { defineComponent, defineRuntimeComponent, type Entity } from '../ecs/world.ts';
 import type { Pose } from '../animation/pose.ts';
-import type { RenderPrimitive } from '../render/renderPrimitive.ts';
+import type { LodGroup } from '../render/lod.ts';
+import type { RenderPrimitive, SkinPalette } from '../render/renderPrimitive.ts';
 import type { Motion } from './motion.ts';
 
 /** 相对父实体的位置、旋转、缩放。 */
@@ -182,7 +183,12 @@ export interface ModelInstanceData {
   readonly previousGlobals: Float32Array;
   /** 节点动没动过，不含实体自己的移动。 */
   motion: Motion;
+  /** 最细一级的全部图元，按节点、图元的顺序排，和 asset 里的一一对应。 */
   readonly primitives: readonly RenderPrimitive[];
+  /** 每个带网格的节点一组；这一帧画哪级由渲染器选。 */
+  readonly lodGroups: readonly LodGroup[];
+  /** 和 asset.skins 一一对应。 */
+  readonly palettes: readonly SkinPalette[];
   /** 0–1，每个实例不同，材质用它错开花纹。 */
   readonly seed: number;
 }

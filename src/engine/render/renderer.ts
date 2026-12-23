@@ -17,6 +17,7 @@ import {
 import type { Weather } from '../weather/weather.ts';
 import { RENDER_STAGES, type FrameContext, type RenderFeature } from './feature.ts';
 import { FrameUniforms, type FrameState } from './frameUniforms.ts';
+import { selectLods } from './lod.ts';
 import { lookConfig, type Look } from './look.ts';
 import { addDebugView, type DebugViewOptions } from './passes/debugView.ts';
 import { addDepthPyramid } from './passes/depthPyramid.ts';
@@ -151,6 +152,12 @@ export class Renderer {
       clusterLights: (target, other) => this.localLights.cluster(target, other),
     };
 
+    selectLods(input.world, {
+      camera: input.camera,
+      height,
+      maxPixelError: this.quality.lodPixelError,
+      isCut: this.previousViewProjection === undefined,
+    });
     this.scene.prepare(input.world);
     this.neutral.share(graph, input.weather.state);
     graph.shared.previousHdr = history.previous;
@@ -175,7 +182,7 @@ export class Renderer {
     return {
       simulate: (graph, frame) => {
         this.sky.addPasses(graph, frame);
-        addSkinning(graph, frame.device, this.scene.primitives);
+        addSkinning(graph, frame, this.scene.primitives);
       },
       shadows: (graph, frame) => {
         addSunShadows(graph, frame, quality.sunShadowSize);
