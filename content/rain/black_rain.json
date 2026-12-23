@@ -29,7 +29,7 @@
     "metal": 0.1,
     "wood": 0.11,
     "water": 0.14,
-    "brightness": 7.5
+    "brightness": 11
   },
   "drips": {
     "minimumDrop": 0.8,

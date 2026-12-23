@@ -26,6 +26,8 @@ const hurtbox = z.strictObject({
       bones: z.array(z.string()).min(1).optional(),
     })
     .optional(),
+  /** 打它等于扯着这几条肢体，伤害算在头一条还没断的上；都断了才算打在自己身上。 */
+  strains: z.array(z.string()).default([]),
   /** 弱点：某个通道的绝对值不小于 min 时露出来，改用这里的倍率。 */
   exposed: z.strictObject({ channel: z.string(), min: z.number(), multiplier: z.number() }).optional(),
 });
@@ -72,6 +74,8 @@ export interface HitOutcome {
   readonly killed: boolean;
   /** 这一下让某条肢体松了手或断了。 */
   readonly limb: LimbState | undefined;
+  /** 是哪条肢体；常常就是 part，也可能是它扯着的那条。 */
+  readonly limbName: string | undefined;
 }
 
 export class Vitals {
@@ -117,7 +121,7 @@ export class Vitals {
 
   receive(hit: IncomingHit, pose: Pose, values: ArrayLike<number>): HitOutcome {
     const box = this.nearest(hit.position, pose);
-    const { part, exposed, channel, vital } = box;
+    const { part, exposed, channel, vital, strains } = box;
     const plated = isPlated(box, hit, pose);
     const open = exposed && channel !== undefined && Math.abs(values[channel]) >= exposed.min;
     const surface = plated ? box.plated!.multiplier : box.multiplier;
@@ -127,10 +131,15 @@ export class Vitals {
     const broken = steady && this.poise <= 0;
     if (broken) this.poise = this.config.poise;
     // 肢体有自己的血，砍腕不掉总血。
-    if (this.limbs.has(part)) {
-      return { part, damage, plated, broken, killed: false, limb: this.limbs.hurt(part, damage) };
+    const limbName = this.limbs.has(part)
+      ? part
+      : strains.find((name) => this.limbs.state(name) !== 'severed');
+    if (limbName !== undefined) {
+      const limb = this.limbs.hurt(limbName, damage);
+      return { part, damage, plated, broken, killed: false, limb, limbName };
     }
-    return { part, damage, plated, broken, killed: this.drain(vital ? damage : 0), limb: undefined };
+    const killed = this.drain(vital ? damage : 0);
+    return { part, damage, plated, broken, killed, limb: undefined, limbName };
   }
 
   /** 各部位的球，世界坐标；瞄准和调试用。 */
