@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import type { BossState } from '../../src/game/index.ts';
 import { Weather, weatherCycleSchema } from '../../src/engine/weather/weather.ts';
 import { loadAudioConfig } from '../../src/plugins/audio/config.ts';
 import { sampleTrack, SILENT } from '../../src/plugins/audio/mix/decibels.ts';
@@ -23,6 +24,17 @@ describe('声音的配置', () => {
     const events = ['creature_died', 'eaves_sovereign', 'false_eaves'];
     expect(cues.length).toBeGreaterThan(25);
     for (const name of cues) if (!events.includes(name)) expect(config.cues.has(name), name).toBe(true);
+  });
+
+  it('cues.json 里每一条都有人用', () => {
+    const users = [
+      'content/audio/soundscape.json',
+      'content/audio/creatures.json',
+      'src/plugins/audio/scene/hunterSounds.ts',
+    ].map((file) => readFileSync(file, 'utf8'));
+    const isUsed = (name: string): boolean =>
+      users.some((text) => text.includes(`"${name}"`) || text.includes(`'${name}'`));
+    expect([...config.cues.keys()].filter((name) => !isUsed(name))).toEqual([]);
   });
 
   it('素材都在，总量不超过 15 MB', () => {
@@ -51,5 +63,20 @@ describe('声音的配置', () => {
     const { start, seconds } = soundscape.wall;
     expect(weather.sample(start).rain).toBeCloseTo(wall.threshold);
     expect(weather.sample(start + seconds).rain).toBe(1);
+  });
+
+  it.each(Object.entries(config.creatures))('%s 的状态和信号，它自己真的会有', (name, voice) => {
+    const read = (file: string): string => readFileSync(`content/creatures/${name}/${file}.json`, 'utf8');
+    const { states } = JSON.parse(read('behavior')) as { states: Record<string, unknown> };
+    for (const state of [...Object.keys(voice.states), ...Object.keys(voice.loops)])
+      expect(Object.keys(states)).toContain(state);
+    const motions = read('motions');
+    for (const signal of Object.keys(voice.signals)) expect(motions).toContain(`"${signal}"`);
+  });
+
+  it('旧王战每一段，几层音乐都写了多响', () => {
+    const { sounds, levels } = config.music.king!;
+    const stages: readonly BossState['stage'][] = ['legs', 'drag', 'hard', 'soft', 'dying'];
+    for (const stage of stages) expect(levels[stage], stage).toHaveLength(sounds.length);
   });
 });

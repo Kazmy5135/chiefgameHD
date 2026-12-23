@@ -66,6 +66,8 @@ export interface FrameContext {
   readonly view: View;
   readonly time: number;
   readonly dt: number;
+  /** 亮度乘它得到写进 HDR 的数值，和着色器里的 frame.exposure 相同。 */
+  readonly exposure: number;
   readonly frameIndex: number;
   /** 截图累积：从 0 数起的第几帧；没在累积时为 undefined。此时场景静止，时域滤波应改成求平均。 */
   readonly accumulation: number | undefined;

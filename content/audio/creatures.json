@@ -1,1 +1,511 @@
-{}
+{
+  "kettle_crab": {
+    "height": 0.8,
+    "footfall": "crab_step",
+    "hurt": "crab_hurt",
+    "states": {
+      "alert": "crab_alert",
+      "charge_l": [
+        "crab_windup",
+        {
+          "cue": "crab_charge",
+          "after": 0.95
+        }
+      ],
+      "charge_r": [
+        "crab_windup",
+        {
+          "cue": "crab_charge",
+          "after": 0.95
+        }
+      ],
+      "slam": {
+        "cue": "crab_windup",
+        "gain": -5
+      },
+      "grab": [
+        "crab_alert",
+        {
+          "cue": "crab_snap",
+          "after": 0.4
+        }
+      ],
+      "throw": {
+        "cue": "crab_windup",
+        "gain": -6
+      },
+      "climb": {
+        "cue": "crab_alert",
+        "gain": -4
+      },
+      "untuck": {
+        "cue": "crab_vent",
+        "after": 0.4,
+        "gain": -6
+      },
+      "vent": "crab_vent",
+      "stagger": {
+        "cue": "crab_hurt",
+        "gain": 2
+      },
+      "flip": {
+        "cue": "crab_flip",
+        "after": 0.72
+      },
+      "death": "crab_death"
+    },
+    "signals": {
+      "impact": "crab_slam",
+      "release": "crab_snap",
+      "shut": "crab_shut"
+    }
+  },
+  "roof_lamp": {
+    "height": 0.4,
+    "hurt": "lamp_hurt",
+    "states": {
+      "alert": "lamp_alert",
+      "pour": "lamp_fill",
+      "whip": [
+        "lamp_alert",
+        {
+          "cue": "lamp_whip",
+          "after": 0.32
+        }
+      ],
+      "flinch": "lamp_hurt",
+      "slip": "lamp_hurt",
+      "stunned": "lamp_fall",
+      "hood_ready": {
+        "cue": "lamp_fill",
+        "gain": -3
+      },
+      "hood": "lamp_leap",
+      "jump": {
+        "cue": "lamp_leap",
+        "gain": -4
+      },
+      "grab": {
+        "cue": "lamp_whip",
+        "gain": -6
+      },
+      "death": "lamp_death",
+      "death_fall": "lamp_hurt",
+      "death_ground": "lamp_death"
+    },
+    "signals": {
+      "poured": "lamp_pour"
+    }
+  },
+  "false_rivet": {
+    "height": 0.15,
+    "footfall": "rivet_step",
+    "hurt": "rivet_stick",
+    "states": {
+      "alert": {
+        "cue": "rivet_windup",
+        "gain": -6
+      },
+      "popout": "rivet_popout",
+      "leap_ready": "rivet_windup",
+      "pin_ready": "rivet_windup",
+      "leap": "rivet_leap",
+      "pin": "rivet_leap",
+      "tumble": "rivet_step",
+      "board_jump": {
+        "cue": "rivet_leap",
+        "gain": -6
+      },
+      "climb_roof": {
+        "cue": "rivet_leap",
+        "gain": -6
+      },
+      "death": "rivet_death"
+    },
+    "loops": {
+      "gnaw": "rivet_gnaw",
+      "pinning": "rivet_gnaw"
+    },
+    "signals": {
+      "impact": "rivet_stick"
+    }
+  },
+  "pipe_worm": {
+    "height": 0.5,
+    "footfall": "pipe_step",
+    "hurt": "pipe_hurt",
+    "states": {
+      "alert": "pipe_alert",
+      "sniff": "pipe_alert",
+      "peek": "pipe_alert",
+      "turn": {
+        "cue": "pipe_coil",
+        "gain": -7
+      },
+      "wrap": "pipe_coil",
+      "cinch": [
+        "pipe_coil",
+        {
+          "cue": "pipe_coil",
+          "after": 0.95
+        }
+      ],
+      "snap": {
+        "cue": "pipe_snap",
+        "after": 0.25
+      },
+      "blast": [
+        "pipe_windup",
+        {
+          "cue": "pipe_blast",
+          "after": 1.7
+        }
+      ],
+      "ride_blast": [
+        "pipe_windup",
+        {
+          "cue": "pipe_blast",
+          "after": 1.7
+        }
+      ],
+      "withdraw": "pipe_clunk",
+      "let_go": {
+        "cue": "pipe_coil",
+        "gain": -5
+      },
+      "stiff": "pipe_hurt",
+      "flinch": "pipe_hurt",
+      "death": "pipe_death"
+    },
+    "signals": {
+      "clunk": "pipe_clunk"
+    }
+  },
+  "false_eaves": {
+    "height": 2.2,
+    "footfall": "roof_step",
+    "hurt": "roof_hurt",
+    "states": {
+      "alert": "roof_creak",
+      "lurk": {
+        "cue": "roof_creak",
+        "after": 1.5,
+        "gain": -8
+      },
+      "lured": {
+        "cue": "roof_creak",
+        "after": 0.4,
+        "gain": -4
+      },
+      "rise": [
+        "roof_creak",
+        {
+          "cue": "roof_hurt",
+          "after": 0.6
+        }
+      ],
+      "stomp_l1": {
+        "cue": "roof_windup",
+        "gain": -3
+      },
+      "stomp_r1": {
+        "cue": "roof_windup",
+        "gain": -3
+      },
+      "stomp_l2": {
+        "cue": "roof_windup",
+        "gain": -3
+      },
+      "stomp_r2": {
+        "cue": "roof_windup",
+        "gain": -3
+      },
+      "bite": "roof_windup",
+      "carry": "roof_creak",
+      "drop": "roof_creak",
+      "settle": "roof_creak",
+      "ruffle": "roof_hurt",
+      "kneel_l": "roof_creak",
+      "kneel_r": "roof_creak",
+      "struggle": [
+        "roof_windup",
+        {
+          "cue": "roof_creak",
+          "after": 2.2
+        }
+      ],
+      "death": "roof_death"
+    },
+    "signals": {
+      "impact": "roof_slam",
+      "curtain": "roof_curtain",
+      "release": "roof_curtain",
+      "sigh": "roof_creak"
+    }
+  },
+  "rain_catcher": {
+    "height": 1.6,
+    "footfall": "funnel_step",
+    "hurt": "funnel_hurt",
+    "states": {
+      "alert": "funnel_alert",
+      "spray": "funnel_windup",
+      "dump": "funnel_windup",
+      "shove": {
+        "cue": "funnel_shove",
+        "after": 0.25
+      },
+      "stagger": "funnel_hurt",
+      "frozen": "funnel_alert",
+      "leak": {
+        "cue": "funnel_hurt",
+        "gain": -3
+      },
+      "getup": {
+        "cue": "funnel_alert",
+        "gain": -3
+      },
+      "death": "funnel_death"
+    },
+    "loops": {
+      "drink": "funnel_drink"
+    },
+    "signals": {
+      "spurt": "funnel_spray",
+      "gush": "funnel_dump",
+      "shattered": "funnel_shatter",
+      "impact": "funnel_fall"
+    }
+  },
+  "stoker": {
+    "height": 1.4,
+    "footfall": "stoker_step",
+    "hurt": "stoker_hurt",
+    "states": {
+      "wake": "stoker_alert",
+      "alert": "stoker_alert",
+      "overheat": "stoker_windup",
+      "quench": "stoker_quench",
+      "ram": "stoker_windup",
+      "shovel": [
+        {
+          "cue": "stoker_windup",
+          "gain": -3
+        },
+        {
+          "cue": "stoker_shovel",
+          "after": 0.8
+        }
+      ],
+      "smash": "stoker_windup",
+      "breath": [
+        "stoker_inhale",
+        {
+          "cue": "stoker_breath",
+          "after": 1.95
+        }
+      ],
+      "stagger": {
+        "cue": "stoker_hurt",
+        "gain": 2
+      },
+      "dazed": "stoker_door",
+      "crack": "stoker_hurt",
+      "death": "stoker_death"
+    },
+    "loops": {
+      "sleep": "stoker_sleep"
+    },
+    "signals": {
+      "shut": "stoker_door",
+      "launch": "stoker_ram",
+      "impact": "stoker_slam",
+      "door_off": "stoker_door"
+    }
+  },
+  "old_boiler": {
+    "height": 2,
+    "footfall": "drum_step",
+    "hurt": "drum_hurt",
+    "states": {
+      "disguise": {
+        "cue": "drum_creak",
+        "after": 2
+      },
+      "felt": "drum_creak",
+      "wake": "drum_groan",
+      "rooted": "drum_creak",
+      "drink": {
+        "cue": "drum_groan",
+        "gain": -4
+      },
+      "grope_l": "drum_groan",
+      "grope_r": "drum_groan",
+      "chew_l": "drum_creak",
+      "chew_r": "drum_creak",
+      "pry_l": "drum_creak",
+      "pry_r": "drum_creak",
+      "stomp_l1": "drum_groan",
+      "stomp_l2": "drum_groan",
+      "stomp_r1": "drum_groan",
+      "stomp_r2": "drum_groan",
+      "flinch": "drum_hurt",
+      "charge": ["drum_groan", "drum_vent"],
+      "sit": "drum_groan",
+      "ash": "drum_creak",
+      "vent": [
+        "drum_creak",
+        {
+          "cue": "drum_vent",
+          "after": 0.9
+        }
+      ],
+      "reseal": "drum_groan",
+      "death": "drum_death"
+    },
+    "signals": {
+      "impact": "drum_slam",
+      "burst": "drum_burst",
+      "clang": "drum_hurt",
+      "door": "drum_hurt",
+      "strain": "drum_creak",
+      "pried_l": "drum_hurt",
+      "cap": {
+        "cue": "drum_hurt",
+        "gain": -6
+      },
+      "pin": {
+        "cue": "drum_hurt",
+        "gain": -6
+      },
+      "drum_lands": "drum_slam"
+    }
+  },
+  "eaves_sovereign": {
+    "height": 1.5,
+    "hurt": "king_hurt",
+    "states": {
+      "asleep": {
+        "cue": "king_breath",
+        "gain": -3
+      },
+      "wake": "king_wake",
+      "hang": {
+        "cue": "king_breath",
+        "after": 0.6
+      },
+      "hang_2": {
+        "cue": "king_breath",
+        "after": 0.6
+      },
+      "shift": {
+        "cue": "king_breath",
+        "after": 0.6
+      },
+      "shift_2": {
+        "cue": "king_breath",
+        "after": 0.6
+      },
+      "sweep": [
+        {
+          "cue": "king_sweep_windup",
+          "after": 0.15
+        },
+        {
+          "cue": "king_sweep",
+          "after": 1.3
+        }
+      ],
+      "sweep_2": [
+        {
+          "cue": "king_sweep_windup",
+          "after": 0.15
+        },
+        {
+          "cue": "king_sweep",
+          "after": 1.3
+        }
+      ],
+      "pound": {
+        "cue": "king_pound_windup",
+        "after": 0.3
+      },
+      "pound_2": {
+        "cue": "king_pound_windup",
+        "after": 0.3
+      },
+      "grab_l": [
+        {
+          "cue": "king_sweep_windup",
+          "gain": -3
+        },
+        {
+          "cue": "king_grab",
+          "after": 1.0
+        }
+      ],
+      "grab_r": [
+        {
+          "cue": "king_sweep_windup",
+          "gain": -3
+        },
+        {
+          "cue": "king_grab",
+          "after": 1.0
+        }
+      ],
+      "throw_l": {
+        "cue": "king_throw",
+        "after": 1.3
+      },
+      "throw_r": {
+        "cue": "king_throw",
+        "after": 1.3
+      },
+      "ink": [
+        {
+          "cue": "king_ink_windup",
+          "after": 0.1
+        },
+        {
+          "cue": "king_ink",
+          "after": 1.8
+        }
+      ],
+      "quake": "king_quake_windup",
+      "hide": {
+        "cue": "king_breath",
+        "after": 0.3,
+        "gain": -3
+      },
+      "severed": "king_sever",
+      "drag": "king_drag",
+      "crash": "king_roar",
+      "grounded": {
+        "cue": "king_breath",
+        "after": 0.8
+      },
+      "soften": "king_soften",
+      "retreat": "king_retreat",
+      "death": "king_death",
+      "dead": {
+        "cue": "king_last_sucker",
+        "after": 3.5
+      },
+      "landed": "king_crash",
+      "tearing": "king_tearing",
+      "death_down": "king_death"
+    },
+    "loops": {
+      "exposed": "king_exposed",
+      "tethered": "king_tethered"
+    },
+    "signals": {
+      "unstick": "king_unstick",
+      "quake": "king_quake",
+      "slip": "king_slip",
+      "keystone": "king_keystone",
+      "impact": "king_pound"
+    }
+  }
+}

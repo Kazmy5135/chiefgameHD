@@ -14,6 +14,8 @@ export interface Strike {
   readonly push: Vec3;
   /** 抓住不放时是抓着它的骨头。 */
   readonly hold: string | undefined;
+  /** 碰到了，但他正滚着，没打着。 */
+  readonly evaded: boolean;
 }
 
 /** 攻击判定：命中球从上一步扫到这一步，出手再快也不会从人身上穿过去。同一次动作对同一个人只算一次。 */
@@ -54,7 +56,8 @@ export class Strikes {
         push[1] = window.up;
         const { damage, kind } = window;
         const hold = window.hold ? window.bone : undefined;
-        return [{ target: target.id, damage, kind, position: center, push, hold }];
+        const evaded = target.isEvading ?? false;
+        return [{ target: target.id, damage, kind, position: center, push, hold, evaded }];
       });
     });
   }

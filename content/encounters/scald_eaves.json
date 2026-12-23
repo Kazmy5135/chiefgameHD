@@ -1,0 +1,244 @@
+{
+  "pacing": {
+    "strikers": 2,
+    "weak": {
+      "health": 0.25,
+      "strikers": 1,
+      "rest": 4
+    },
+    "scalded": {
+      "strikers": 0
+    },
+    "reserved": [
+      {
+        "min": [-28, -66],
+        "max": [-8, -46]
+      }
+    ]
+  },
+  "scaldFactor": 2.5,
+  "creatures": [
+    {
+      "name": "crab_first",
+      "creature": "kettle_crab",
+      "position": [-5, -0.8, 13],
+      "yaw": 90,
+      "ambush": {
+        "path": [[1, 0, 8]],
+        "rouse": 9
+      }
+    },
+    {
+      "name": "crab_fork",
+      "creature": "kettle_crab",
+      "position": [8, -0.8, -14],
+      "yaw": -90,
+      "ambush": {
+        "path": [[2.5, 0, -10]],
+        "rouse": 7
+      }
+    },
+    {
+      "name": "lamp_shed",
+      "creature": "roof_lamp",
+      "position": [14.46, 4.04, -8.59],
+      "slot": "lamp_hook"
+    },
+    {
+      "name": "lamp_dome",
+      "creature": "roof_lamp",
+      "position": [-3, 5.3, -12],
+      "slot": "lamp_hook"
+    },
+    {
+      "name": "lamp_dome_back",
+      "creature": "roof_lamp",
+      "position": [-11.26, 5.3, -21.51],
+      "slot": "lamp_hook"
+    },
+    {
+      "name": "rivet_dome_0",
+      "creature": "false_rivet",
+      "position": [-4.4, 1.3, -16.4],
+      "slot": "wall_rivet"
+    },
+    {
+      "name": "rivet_dome_1",
+      "creature": "false_rivet",
+      "position": [-4.5, 1.3, -17.2],
+      "slot": "wall_rivet"
+    },
+    {
+      "name": "rivet_dome_2",
+      "creature": "false_rivet",
+      "position": [-4.9, 1.3, -18],
+      "slot": "wall_rivet"
+    },
+    {
+      "name": "rivet_dome_3",
+      "creature": "false_rivet",
+      "position": [-5.6, 1.3, -18.7],
+      "slot": "wall_rivet"
+    },
+    {
+      "name": "rivet_dome_4",
+      "creature": "false_rivet",
+      "position": [-4.5, 1.3, -15.2],
+      "slot": "wall_rivet"
+    },
+    {
+      "name": "worm_dome",
+      "creature": "pipe_worm",
+      "position": [-8, 1, -16.2],
+      "slot": "pipe_exit"
+    },
+    {
+      "name": "false_eaves_walkway",
+      "creature": "false_eaves",
+      "position": [-21, 0.5, -37.3],
+      "yaw": -57.4
+    },
+    {
+      "name": "crab_hut",
+      "creature": "kettle_crab",
+      "position": [-31, -0.8, -37],
+      "yaw": 90,
+      "ambush": {
+        "path": [[-29, 0, -45]],
+        "rouse": 8
+      }
+    },
+    {
+      "name": "sovereign",
+      "creature": "eaves_sovereign",
+      "position": [-20, 0, -61],
+      "slot": "throne",
+      "posture": "king_shot04"
+    },
+    {
+      "name": "crab_lid",
+      "creature": "kettle_crab",
+      "position": [19, -0.8, -15],
+      "yaw": -90,
+      "ambush": {
+        "path": [[14, 0, -14.5]],
+        "rouse": 8
+      }
+    },
+    {
+      "name": "worm_belly",
+      "creature": "pipe_worm",
+      "position": [11.71, 1, -26.12],
+      "slot": "pipe_exit"
+    },
+    {
+      "name": "lamp_belly",
+      "creature": "roof_lamp",
+      "position": [15.8, 6.4, -28],
+      "slot": "lamp_hook"
+    },
+    {
+      "name": "rivet_belly_0",
+      "creature": "false_rivet",
+      "position": [11.57, 3.45, -27],
+      "slot": "wall_rivet"
+    },
+    {
+      "name": "rivet_belly_1",
+      "creature": "false_rivet",
+      "position": [11.84, 4.27, -26.92],
+      "slot": "wall_rivet"
+    },
+    {
+      "name": "rivet_belly_2",
+      "creature": "false_rivet",
+      "position": [12.28, 4.99, -26.79],
+      "slot": "wall_rivet"
+    },
+    {
+      "name": "rain_catcher_walkway",
+      "creature": "rain_catcher",
+      "position": [15, -0.8, -38],
+      "ambush": {
+        "path": [[8.2, 0.5, -39]]
+      }
+    },
+    {
+      "name": "rivet_boiler_0",
+      "creature": "false_rivet",
+      "position": [3.6, 2.2, -50.4],
+      "slot": "wall_rivet"
+    },
+    {
+      "name": "rivet_boiler_1",
+      "creature": "false_rivet",
+      "position": [3.6, 2.2, -51.2],
+      "slot": "wall_rivet"
+    },
+    {
+      "name": "rivet_boiler_2",
+      "creature": "false_rivet",
+      "position": [3.9, 2.2, -52],
+      "slot": "wall_rivet"
+    },
+    {
+      "name": "crab_husk",
+      "creature": "kettle_crab",
+      "position": [9, -0.8, -70],
+      "yaw": 90,
+      "ambush": {
+        "path": [
+          [-1, 0, -59],
+          [-1, 0, -52]
+        ]
+      }
+    },
+    {
+      "name": "lamp_plaza",
+      "creature": "roof_lamp",
+      "position": [21, 3.3, 22],
+      "slot": "lamp_hook"
+    },
+    {
+      "name": "crab_plaza",
+      "creature": "kettle_crab",
+      "position": [35, -0.8, 36],
+      "yaw": 45,
+      "ambush": {
+        "path": [
+          [36, 0.5, 27],
+          [36, 0.5, 8],
+          [24, 0.5, 11]
+        ]
+      }
+    },
+    {
+      "name": "rain_catcher_plaza",
+      "creature": "rain_catcher",
+      "position": [27, -0.8, 39],
+      "yaw": 149,
+      "ambush": {
+        "path": [[24, 0.5, 26]]
+      }
+    },
+    {
+      "name": "stoker_plaza",
+      "creature": "stoker",
+      "position": [27, 0.5, 11.5],
+      "yaw": -135,
+      "ambush": {
+        "path": [
+          [36, 0.5, 13],
+          [38, 0.5, 24]
+        ]
+      }
+    },
+    {
+      "name": "old_boiler",
+      "creature": "old_boiler",
+      "position": [30, 0.5, 16],
+      "yaw": -90,
+      "isDormant": true
+    }
+  ]
+}

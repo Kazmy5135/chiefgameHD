@@ -11,6 +11,7 @@ import {
   ResourcePool,
   usageFor,
   type GraphServices,
+  PassGroups,
   type GraphTexture,
   type HistoryTextures,
 } from '../graph/index.ts';
@@ -74,6 +75,7 @@ export class Renderer {
   private readonly tier: QualityTier;
   private readonly quality: EngineQuality;
   private readonly services: GraphServices;
+  private readonly uniforms: UniformArena;
   private readonly frames: FrameUniforms;
   private readonly scene: SceneRenderer;
   private readonly neutral: NeutralInputs;
@@ -98,6 +100,7 @@ export class Renderer {
     this.tier = tier;
     this.quality = ENGINE_QUALITY[tier];
     this.timer = new GpuTimer(device);
+    this.uniforms = new UniformArena(device);
     this.services = {
       device,
       shaders,
@@ -105,9 +108,9 @@ export class Renderer {
       timer: this.timer,
       pool: new ResourcePool(device),
       history: new HistoryStore(device, ({ format, dimension }) => usageFor(format, dimension)),
-      uniforms: new UniformArena(device),
+      groups: new PassGroups(device, this.uniforms),
     };
-    this.frames = new FrameUniforms(device, shaders, pipelines, this.services.uniforms);
+    this.frames = new FrameUniforms(device, shaders, pipelines, this.uniforms);
     this.scene = new SceneRenderer(device, this.quality.shadowSamples);
     this.neutral = new NeutralInputs(device);
     this.sky = new CloudSky(device, this.quality.skyMapSize);
@@ -195,6 +198,7 @@ export class Renderer {
       economy: this.thrift.economy,
       time: input.time,
       dt: input.dt,
+      exposure: state.exposure,
       frameIndex: this.frameIndex,
       accumulation: input.accumulation,
       // lighting 之前 hdr 是上一帧的内容
@@ -254,14 +258,15 @@ export class Renderer {
 
   private submit({ graph }: RecordedFrame): void {
     const { device } = this.gpu;
-    const { uniforms, pool, history } = this.services;
+    const { groups, pool, history } = this.services;
     const encoder = device.createCommandEncoder({ label: 'frame' });
     graph.execute(encoder);
     const collectTimings = this.timer.resolve(encoder);
     this.scene.flush();
-    uniforms.flush();
+    this.uniforms.flush();
     device.queue.submit([encoder.finish()]);
     collectTimings();
+    groups.endFrame();
     pool.endFrame();
     history.endFrame();
   }

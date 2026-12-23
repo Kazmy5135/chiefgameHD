@@ -1,0 +1,17 @@
+{
+  "components": {
+    "Transform": {}
+  },
+  "children": [
+    {
+      "components": {
+        "Transform": {
+          "position": [0, 0.2, 0]
+        },
+        "Model": {
+          "gltf": "models/king_arm_meat.glb"
+        }
+      }
+    }
+  ]
+}

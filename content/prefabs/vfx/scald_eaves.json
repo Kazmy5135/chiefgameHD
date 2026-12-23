@@ -63,8 +63,7 @@
           "position": [-8, 11.3, -16]
         },
         "Emitter": {
-          "effect": "effects/chimney_steam",
-          "rate": 1.3
+          "effect": "effects/dome_steam"
         }
       }
     },
@@ -257,13 +256,14 @@
           "rotation": [0, 25, 0]
         },
         "FogBank": {
-          "size": [25.5, 5, 19.8],
-          "density": 0.053,
+          "size": [25.5, 4, 19.8],
+          "density": 0.0212,
           "breakup": 0.5,
-          "grain": 4.2,
+          "grain": 3.4,
           "rise": 0.15,
           "steam": 0.3,
-          "wisps": 1
+          "wisps": 1,
+          "color": "#b4cbe0"
         }
       }
     },
@@ -275,13 +275,14 @@
           "rotation": [0, -30, 0]
         },
         "FogBank": {
-          "size": [28.4, 5, 22.7],
-          "density": 0.058,
+          "size": [28.4, 4, 22.7],
+          "density": 0.0232,
           "breakup": 0.5,
-          "grain": 4.2,
+          "grain": 3.4,
           "rise": 0.15,
           "steam": 0.3,
-          "wisps": 1
+          "wisps": 1,
+          "color": "#b4cbe0"
         }
       }
     },
@@ -293,13 +294,14 @@
           "rotation": [0, 10, 0]
         },
         "FogBank": {
-          "size": [22.7, 5, 11.3],
-          "density": 0.03,
+          "size": [22.7, 4, 11.3],
+          "density": 0.012,
           "breakup": 0.5,
-          "grain": 4.2,
+          "grain": 3.4,
           "rise": 0.15,
           "steam": 0.3,
-          "wisps": 1
+          "wisps": 1,
+          "color": "#b4cbe0"
         }
       }
     },
@@ -311,13 +313,14 @@
           "rotation": [0, 80, 0]
         },
         "FogBank": {
-          "size": [11.3, 5, 22.7],
-          "density": 0.035,
+          "size": [11.3, 4, 22.7],
+          "density": 0.014,
           "breakup": 0.5,
-          "grain": 4.2,
+          "grain": 3.4,
           "rise": 0.15,
           "steam": 0.3,
-          "wisps": 1
+          "wisps": 1,
+          "color": "#b4cbe0"
         }
       }
     },
@@ -329,13 +332,14 @@
           "rotation": [0, -15, 0]
         },
         "FogBank": {
-          "size": [19.8, 5, 14.2],
-          "density": 0.035,
+          "size": [19.8, 4, 14.2],
+          "density": 0.014,
           "breakup": 0.5,
-          "grain": 4.2,
+          "grain": 3.4,
           "rise": 0.15,
           "steam": 0.3,
-          "wisps": 1
+          "wisps": 1,
+          "color": "#b4cbe0"
         }
       }
     },
@@ -347,13 +351,14 @@
           "rotation": [0, 20, 0]
         },
         "FogBank": {
-          "size": [17.0, 5, 11.3],
-          "density": 0.026,
+          "size": [17.0, 4, 11.3],
+          "density": 0.0104,
           "breakup": 0.5,
-          "grain": 4.2,
+          "grain": 3.4,
           "rise": 0.15,
           "steam": 0.3,
-          "wisps": 1
+          "wisps": 1,
+          "color": "#b4cbe0"
         }
       }
     },
@@ -365,13 +370,14 @@
           "rotation": [0, 35, 0]
         },
         "FogBank": {
-          "size": [19.8, 5, 17.0],
-          "density": 0.035,
+          "size": [19.8, 4, 17.0],
+          "density": 0.014,
           "breakup": 0.5,
-          "grain": 4.2,
+          "grain": 3.4,
           "rise": 0.15,
           "steam": 0.3,
-          "wisps": 1
+          "wisps": 1,
+          "color": "#b4cbe0"
         }
       }
     },
@@ -383,13 +389,14 @@
           "rotation": [0, -10, 0]
         },
         "FogBank": {
-          "size": [19.8, 5, 8.5],
-          "density": 0.03,
+          "size": [19.8, 4, 8.5],
+          "density": 0.012,
           "breakup": 0.5,
-          "grain": 4.2,
+          "grain": 3.4,
           "rise": 0.15,
           "steam": 0.3,
-          "wisps": 1
+          "wisps": 1,
+          "color": "#b4cbe0"
         }
       }
     },
@@ -401,13 +408,14 @@
           "rotation": [0, 15, 0]
         },
         "FogBank": {
-          "size": [17.0, 5, 11.3],
-          "density": 0.03,
+          "size": [17.0, 4, 11.3],
+          "density": 0.012,
           "breakup": 0.5,
-          "grain": 4.2,
+          "grain": 3.4,
           "rise": 0.15,
           "steam": 0.3,
-          "wisps": 1
+          "wisps": 1,
+          "color": "#b4cbe0"
         }
       }
     },
@@ -504,7 +512,7 @@
         },
         "FogBank": {
           "size": [9.5, 9.5, 18],
-          "density": 0.022,
+          "density": 0.028,
           "breakup": 0.15,
           "rise": 0.12,
           "steam": 0.2,
@@ -547,7 +555,7 @@
         "FogBank": {
           "size": [130, 16, 30],
           "density": 0.1,
-          "color": "#56757f",
+          "color": "#5f7376",
           "breakup": 0.35,
           "steam": 0.2
         }

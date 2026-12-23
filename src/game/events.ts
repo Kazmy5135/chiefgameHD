@@ -53,8 +53,8 @@ export type GameEvent =
       readonly surface: 'shell' | 'flesh';
       /** 蓄力几成，0–1；平常一锤和钩子是 0。 */
       readonly power: number;
-      /** 这一下让某条肢体松了手、断了。 */
-      readonly limb: 'loose' | 'severed' | undefined;
+      /** 这一下让某条肢体松了手、开始绷断、断了。 */
+      readonly limb: 'loose' | 'tearing' | 'severed' | undefined;
       /** 打在露出来的弱点上。 */
       readonly isWeakSpot: boolean;
       readonly isKill: boolean;

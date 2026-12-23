@@ -1,0 +1,314 @@
+{
+  "components": {
+    "Transform": {},
+    "HunterBody": { "definition": "hunters/barto/body" },
+    "Model": { "generator": "hunter_skeleton", "params": { "config": "hunters/barto/blockout" } }
+  },
+  "children": [
+    { "name": "skin", "components": { "Model": { "gltf": "models/barto.glb" } } },
+    {
+      "name": "hammer",
+      "components": {
+        "Attachment": { "node": "hammer" },
+        "Transform": { "rotation": [90.0, -45.0, 0.0] },
+        "Model": { "gltf": "models/barto_hammer.glb" }
+      }
+    },
+    {
+      "name": "hook",
+      "components": {
+        "Attachment": { "node": "hook" },
+        "Transform": { "rotation": [90.0, 45.0, 0.0] },
+        "Model": { "gltf": "models/barto_hook.glb" }
+      }
+    },
+    {
+      "name": "link_01",
+      "components": {
+        "Attachment": { "node": "chain_01" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_02",
+      "components": {
+        "Attachment": { "node": "chain_01" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_03",
+      "components": {
+        "Attachment": { "node": "chain_02" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_04",
+      "components": {
+        "Attachment": { "node": "chain_02" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_05",
+      "components": {
+        "Attachment": { "node": "chain_03" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_06",
+      "components": {
+        "Attachment": { "node": "chain_03" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_07",
+      "components": {
+        "Attachment": { "node": "chain_04" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_08",
+      "components": {
+        "Attachment": { "node": "chain_04" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_09",
+      "components": {
+        "Attachment": { "node": "chain_05" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_10",
+      "components": {
+        "Attachment": { "node": "chain_05" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_11",
+      "components": {
+        "Attachment": { "node": "chain_06" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_12",
+      "components": {
+        "Attachment": { "node": "chain_06" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_13",
+      "components": {
+        "Attachment": { "node": "chain_07" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_14",
+      "components": {
+        "Attachment": { "node": "chain_07" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_15",
+      "components": {
+        "Attachment": { "node": "chain_08" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_16",
+      "components": {
+        "Attachment": { "node": "chain_08" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_17",
+      "components": {
+        "Attachment": { "node": "chain_09" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_18",
+      "components": {
+        "Attachment": { "node": "chain_09" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_19",
+      "components": {
+        "Attachment": { "node": "chain_10" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_20",
+      "components": {
+        "Attachment": { "node": "chain_10" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_21",
+      "components": {
+        "Attachment": { "node": "chain_11" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_22",
+      "components": {
+        "Attachment": { "node": "chain_11" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_23",
+      "components": {
+        "Attachment": { "node": "chain_12" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_24",
+      "components": {
+        "Attachment": { "node": "chain_12" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_25",
+      "components": {
+        "Attachment": { "node": "chain_13" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_26",
+      "components": {
+        "Attachment": { "node": "chain_13" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_27",
+      "components": {
+        "Attachment": { "node": "chain_14" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_28",
+      "components": {
+        "Attachment": { "node": "chain_14" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_29",
+      "components": {
+        "Attachment": { "node": "chain_15" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_30",
+      "components": {
+        "Attachment": { "node": "chain_15" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_31",
+      "components": {
+        "Attachment": { "node": "chain_16" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_32",
+      "components": {
+        "Attachment": { "node": "chain_16" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_33",
+      "components": {
+        "Attachment": { "node": "chain_17" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_34",
+      "components": {
+        "Attachment": { "node": "chain_17" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_35",
+      "components": {
+        "Attachment": { "node": "chain_18" },
+        "Transform": { "position": [0, -0.054, 0], "rotation": [0, 0, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    },
+    {
+      "name": "link_36",
+      "components": {
+        "Attachment": { "node": "chain_18" },
+        "Transform": { "position": [0, -0.11, 0], "rotation": [0, 90, 0] },
+        "Model": { "gltf": "models/barto_chain.glb" }
+      }
+    }
+  ]
+}

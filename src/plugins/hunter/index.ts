@@ -1,16 +1,16 @@
-import { defineComponent, type Plugin } from '#engine';
-import { z } from 'zod';
+import type { Plugin } from '#engine';
+import { BodySystem } from './bridge/bodySystem.ts';
+import { skeletonGenerator } from './bridge/skeletonModel.ts';
+import { HunterBody } from './bridge/components.ts';
 
-/**
- * 主角的身体，挂在带 Model 的实体上，父实体是玩法里的人（HunterState.entity，脚底在原点、正前方 +Z）。
- * 这个插件每帧在 procedural 阶段照 `gameState(world)?.hunter` 摆姿势；位置和朝向归玩法，不要改。
- */
-export const HunterBody = defineComponent('HunterBody', z.strictObject({}));
+export { HunterBody } from './bridge/components.ts';
 
-/** 主角的动作。 */
+/** 主角的动作：读玩法的人物状态，摆骨架。不改移动，不算伤害。 */
 export const hunterPlugin: Plugin = {
   name: 'hunter',
   setup: (context) => {
     context.registerComponent(HunterBody);
+    context.modelGenerators.register('hunter_skeleton', skeletonGenerator(context.content));
+    for (const system of new BodySystem(context).systems) context.systems.add(system);
   },
 };

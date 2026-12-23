@@ -1,0 +1,129 @@
+{
+  "variantOf": {
+    "effect": "effects/ground_hit",
+    "scale": 1.4,
+    "amount": 0.7
+  },
+  "layers": [
+    {
+      "name": "ring_water",
+      "emission": {
+        "ground": ["wood", "metal", "stone", "mud", "water"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.55,
+          "inner": 0.4
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 150
+          }
+        ],
+        "life": [0.6, 1.1],
+        "speed": [1.8, 6.2],
+        "spread": 24,
+        "aim": "outward",
+        "weather": {
+          "channel": "wetness",
+          "influence": 0.6
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.012, 0.05],
+        "color": [0.13, 0.15, 0.16],
+        "roughness": 0.05,
+        "streak": 0.04,
+        "clarity": 0.78,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "ring_sheet",
+      "emission": {
+        "ground": ["wood", "metal", "stone", "mud", "water"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.55,
+          "inner": 0.4
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 28
+          }
+        ],
+        "life": [0.25, 0.5],
+        "speed": [2.6, 5.4],
+        "spread": 18,
+        "aim": "outward",
+        "weather": {
+          "channel": "wetness",
+          "influence": 0.6
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": "effects/appearances/water_sheet"
+    },
+    {
+      "name": "ring_splinters",
+      "emission": {
+        "ground": ["wood"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.6,
+          "inner": 0.35
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 60
+          }
+        ],
+        "life": [2.4, 4],
+        "speed": [2.2, 4.8],
+        "spread": 26,
+        "aim": "outward",
+        "prewarm": false
+      },
+      "motion": "effects/motions/debris",
+      "appearance": "effects/appearances/splinter"
+    },
+    {
+      "name": "ring_mist",
+      "emission": {
+        "ground": ["wood", "metal", "stone", "mud", "water"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.55,
+          "inner": 0.4
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 16
+          }
+        ],
+        "life": [0.5, 1.1],
+        "speed": [2.4, 4.4],
+        "spread": 10,
+        "aim": "outward",
+        "weather": {
+          "channel": "wetness",
+          "influence": 0.6
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/dust_puff",
+      "appearance": "effects/appearances/spray"
+    }
+  ]
+}

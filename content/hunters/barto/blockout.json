@@ -1,0 +1,234 @@
+{
+  "name": "barto_blockout",
+  "bones": {
+    "root": { "at": [0, 0, 0] },
+    "pelvis": {
+      "parent": "root",
+      "at": [0.0, 0.98, 0.0],
+      "shapes": [{ "kind": "box", "center": [0, 0, 0], "size": [0.4, 0.2, 0.28] }],
+      "material": "horn"
+    },
+    "vest_front_l": {
+      "parent": "pelvis",
+      "at": [0.09, 1.07, 0.15],
+      "shapes": [{ "kind": "box", "center": [0, -0.06, 0.01], "size": [0.17, 0.14, 0.02] }],
+      "material": "iron"
+    },
+    "vest_front_l_tip": { "parent": "vest_front_l", "at": [0.09, 0.92, 0.18] },
+    "vest_side_l": {
+      "parent": "pelvis",
+      "at": [0.215, 1.07, 0.0],
+      "shapes": [{ "kind": "box", "center": [0.01, -0.06, 0], "size": [0.02, 0.14, 0.24] }],
+      "material": "iron"
+    },
+    "vest_side_l_tip": { "parent": "vest_side_l", "at": [0.225, 0.92, 0] },
+    "vest_back": {
+      "parent": "pelvis",
+      "at": [0.0, 1.07, -0.15],
+      "shapes": [{ "kind": "box", "center": [0, -0.07, -0.01], "size": [0.36, 0.16, 0.02] }],
+      "material": "iron"
+    },
+    "vest_back_tip": { "parent": "vest_back", "at": [0, 0.9, -0.18] },
+    "pouch_l": {
+      "parent": "pelvis",
+      "at": [0.225, 1.02, 0.07],
+      "shapes": [{ "kind": "box", "center": [0.03, -0.06, 0], "size": [0.08, 0.13, 0.12] }],
+      "material": "wood"
+    },
+    "pouch_l_tip": { "parent": "pouch_l", "at": [0.26, 0.87, 0.09] },
+    "spine_1": {
+      "parent": "pelvis",
+      "at": [0.0, 1.1, -0.005],
+      "shapes": [{ "kind": "box", "center": [0, 0.06, 0], "size": [0.42, 0.18, 0.3] }],
+      "material": "iron"
+    },
+    "spine_2": {
+      "parent": "spine_1",
+      "at": [0.0, 1.24, -0.01],
+      "shapes": [{ "kind": "box", "center": [0, 0.07, 0.01], "size": [0.48, 0.18, 0.33] }],
+      "material": "iron"
+    },
+    "chest": {
+      "parent": "spine_2",
+      "at": [0.0, 1.38, -0.02],
+      "shapes": [
+        { "kind": "box", "center": [0, 0.09, 0.02], "size": [0.54, 0.26, 0.38] },
+        { "kind": "box", "center": [0, 0.13, 0.215], "size": [0.12, 0.16, 0.02], "material": "pale" }
+      ],
+      "material": "iron"
+    },
+    "neck": {
+      "parent": "chest",
+      "at": [0.0, 1.6, -0.02],
+      "shapes": [{ "kind": "limb", "to": [0, 1.72, 0.015], "radius": 0.09, "tip": 0.085, "sides": 8 }],
+      "material": "flesh"
+    },
+    "head": {
+      "parent": "neck",
+      "at": [0.0, 1.7, 0.005],
+      "shapes": [
+        { "kind": "box", "center": [0, 0.08, 0.02], "size": [0.17, 0.19, 0.21], "material": "flesh" },
+        { "kind": "box", "center": [0, 0.075, 0.145], "size": [0.04, 0.05, 0.05], "material": "flesh" },
+        { "kind": "dome", "center": [0, 0.13, 0.005], "radius": 0.125, "height": 0.12, "material": "rust" }
+      ]
+    },
+    "head_tip": { "parent": "head", "at": [0, 1.95, 0.015] },
+    "clavicle_l": {
+      "parent": "chest",
+      "at": [0.06, 1.55, 0.02],
+      "shapes": [{ "kind": "limb", "to": [0.24, 1.55, -0.01], "radius": 0.09, "tip": 0.11, "sides": 6 }],
+      "material": "pale"
+    },
+    "arm_l_upper": {
+      "parent": "clavicle_l",
+      "at": [0.25, 1.525, -0.015],
+      "shapes": [{ "kind": "limb", "to": [0.478, 1.297, -0.03], "radius": 0.11, "tip": 0.09, "sides": 8 }],
+      "material": "pale"
+    },
+    "arm_l_fore": {
+      "parent": "arm_l_upper",
+      "at": [0.478, 1.297, -0.03],
+      "shapes": [{ "kind": "limb", "to": [0.675, 1.1, 0.0], "radius": 0.085, "tip": 0.06, "sides": 8 }],
+      "material": "flesh"
+    },
+    "arm_l_twist": { "parent": "arm_l_fore", "at": [0.5765, 1.1985, -0.015] },
+    "arm_l_hand": {
+      "parent": "arm_l_fore",
+      "at": [0.675, 1.1, 0.0],
+      "shapes": [
+        { "kind": "box", "center": [0.035, -0.035, 0.005], "size": [0.05, 0.12, 0.12], "turn": [0, 0, 45] }
+      ],
+      "material": "wood"
+    },
+    "fingers_l_1": {
+      "parent": "arm_l_hand",
+      "at": [0.7492, 1.0258, 0.0],
+      "shapes": [
+        { "kind": "box", "center": [0.016, -0.016, 0], "size": [0.035, 0.05, 0.11], "turn": [0, 0, 45] }
+      ],
+      "material": "wood"
+    },
+    "fingers_l_2": {
+      "parent": "fingers_l_1",
+      "at": [0.7846, 0.9904, 0.0],
+      "shapes": [
+        { "kind": "box", "center": [0.018, -0.018, 0], "size": [0.03, 0.05, 0.1], "turn": [0, 0, 45] }
+      ],
+      "material": "flesh"
+    },
+    "fingers_l_3": { "parent": "fingers_l_2", "at": [0.8072, 0.9678, 0.0] },
+    "thumb_l_1": {
+      "parent": "arm_l_hand",
+      "at": [0.6863, 1.0689, 0.036],
+      "shapes": [{ "kind": "limb", "to": [0.7019, 1.0335, 0.072], "radius": 0.022, "tip": 0.02 }],
+      "material": "wood"
+    },
+    "thumb_l_2": {
+      "parent": "thumb_l_1",
+      "at": [0.7019, 1.0335, 0.072],
+      "shapes": [{ "kind": "limb", "to": [0.745, 1.02, 0.12], "radius": 0.02, "tip": 0.016 }],
+      "material": "flesh"
+    },
+    "thumb_l_3": { "parent": "thumb_l_2", "at": [0.7231, 1.001, 0.09] },
+    "hook": {
+      "parent": "arm_l_hand",
+      "at": [0.6962, 1.0109, 0.0],
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, 0, -0.13],
+          "to": [0.6962, 1.0109, 0.08],
+          "radius": 0.022,
+          "tip": 0.022,
+          "sides": 6
+        },
+        {
+          "kind": "limb",
+          "from": [0, 0, 0.1],
+          "to": [0.7562, 0.9509, 0.18],
+          "radius": 0.02,
+          "tip": 0.02,
+          "sides": 5
+        },
+        {
+          "kind": "limb",
+          "from": [0.06, -0.06, 0.2],
+          "to": [0.8412, 0.8659, 0.15],
+          "radius": 0.02,
+          "tip": 0.016,
+          "sides": 5
+        },
+        {
+          "kind": "limb",
+          "from": [0.145, -0.145, 0.17],
+          "to": [0.8512, 0.8559, 0.06],
+          "radius": 0.016,
+          "tip": 0.004,
+          "sides": 5
+        }
+      ]
+    },
+    "hook_ring": { "parent": "hook", "at": [0.6962, 1.0109, -0.15] },
+    "socket_hook": { "parent": "arm_l_hand", "at": [0.6962, 1.0109, 0.0] },
+    "hammer": {
+      "parent": "arm_r_hand",
+      "at": [-0.6962, 1.0109, 0.0],
+      "shapes": [
+        {
+          "kind": "limb",
+          "from": [0, 0, -0.24],
+          "to": [-0.6962, 1.0109, 0.54],
+          "radius": 0.022,
+          "tip": 0.024,
+          "sides": 6,
+          "material": "wood"
+        },
+        {
+          "kind": "box",
+          "center": [0, 0, 0.6],
+          "size": [0.13, 0.24, 0.13],
+          "turn": [0, 0, -45],
+          "material": "brass"
+        }
+      ]
+    },
+    "hammer_head": { "parent": "hammer", "at": [-0.6962, 1.0109, 0.6] },
+    "socket_hammer": { "parent": "arm_r_hand", "at": [-0.6962, 1.0109, 0.0] },
+    "carry": { "parent": "chest", "at": [-0.185, 1.665, -0.02] },
+    "socket_shoulder": { "parent": "chest", "at": [-0.185, 1.665, -0.02] },
+    "stow_hook": { "parent": "pelvis", "at": [0.225, 0.985, -0.1] },
+    "stow_hammer": { "parent": "chest", "at": [0.02, 1.36, -0.235] },
+    "leg_l_thigh": {
+      "parent": "pelvis",
+      "at": [0.115, 0.93, 0.0],
+      "shapes": [{ "kind": "limb", "to": [0.125, 0.52, 0.015], "radius": 0.12, "tip": 0.09, "sides": 8 }],
+      "material": "horn"
+    },
+    "leg_l_shin": {
+      "parent": "leg_l_thigh",
+      "at": [0.125, 0.52, 0.015],
+      "shapes": [{ "kind": "limb", "to": [0.13, 0.12, -0.035], "radius": 0.095, "tip": 0.075, "sides": 8 }],
+      "material": "horn"
+    },
+    "leg_l_boot": {
+      "parent": "leg_l_shin",
+      "at": [0.13, 0.12, -0.035],
+      "shapes": [{ "kind": "box", "center": [0.005, -0.06, 0.035], "size": [0.13, 0.12, 0.25] }],
+      "material": "wood"
+    },
+    "leg_l_toe": {
+      "parent": "leg_l_boot",
+      "at": [0.138, 0.035, 0.115],
+      "shapes": [{ "kind": "box", "center": [0, 0.01, 0.05], "size": [0.13, 0.09, 0.1] }],
+      "material": "wood"
+    },
+    "chain": {
+      "parent": "hook_ring",
+      "at": [0.6962, 1.0109, -0.15],
+      "to": [0.6962, -1.0051, -0.15],
+      "count": 18,
+      "radius": [0.016, 0.016],
+      "material": "iron"
+    }
+  }
+}
