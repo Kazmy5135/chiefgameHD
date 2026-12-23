@@ -2,11 +2,10 @@ import { BindGroup } from '../gpu/bindLayout.ts';
 import type { GpuTimer } from '../gpu/gpuTimer.ts';
 import type { BoundPipeline, PipelineCache, RasterPipelineDesc } from '../gpu/pipelineCache.ts';
 import type { Program, ShaderLibrary } from '../gpu/shaderLibrary.ts';
-import type { UniformArena } from '../gpu/uniformArena.ts';
 import { allocate, release } from './allocation.ts';
 import { asView, colorAttachment, depthAttachment, formatOf } from './attachments.ts';
-import { toBindingResource } from './bindingResolver.ts';
 import type { HistoryTextures, HistoryStore } from './historyStore.ts';
+import type { PassGroups } from './passGroups.ts';
 import type {
   Bindings,
   BindingValue,
@@ -36,7 +35,7 @@ export interface GraphServices {
   readonly pipelines: PipelineCache;
   readonly pool: ResourcePool;
   readonly history: HistoryStore;
-  readonly uniforms: UniformArena;
+  readonly groups: PassGroups;
   readonly timer: GpuTimer;
 }
 
@@ -134,7 +133,7 @@ export class RenderGraph {
   }
 
   compute(pass: ComputePass): void {
-    const { shaders, pipelines, timer } = this.services;
+    const { shaders, pipelines, timer, groups } = this.services;
     const program = shaders.program(pass.shader);
     const values = this.collect(pass.name, program, pass.bindings);
     const record = this.record(pass.name, program, values);
@@ -147,7 +146,7 @@ export class RenderGraph {
       const encoder = commands.beginComputePass({ label: pass.name, timestampWrites: timer.next(pass.name) });
       encoder.setPipeline(bound.pipeline);
       encoder.setBindGroup(BindGroup.frame, pass.frameGroup ?? this.frameGroup);
-      const group = this.createPassGroup(bound, values);
+      const group = groups.acquire(bound, values);
       if (group) encoder.setBindGroup(BindGroup.pass, group);
       dispatch(encoder, program, pass.dispatch);
       encoder.end();
@@ -155,7 +154,7 @@ export class RenderGraph {
   }
 
   computeBatch(pass: ComputeBatch): void {
-    const { shaders, pipelines, timer } = this.services;
+    const { shaders, pipelines, timer, groups } = this.services;
     const record = this.record(pass.name, shaders.program(pass.shader), {});
     record.prepare = () => pipelines.prepareCompute(pass.shader);
     record.execute = (commands) => {
@@ -166,7 +165,7 @@ export class RenderGraph {
       pass.dispatch({
         encoder,
         layout: bound.groupLayouts[BindGroup.pass],
-        createGroup: (bindings) => this.createPassGroup(bound, bindings)!,
+        createGroup: (bindings) => groups.acquire(bound, bindings)!,
       });
       encoder.end();
     };
@@ -186,7 +185,7 @@ export class RenderGraph {
   }
 
   raster(pass: RasterPass): void {
-    const { shaders, pipelines, timer } = this.services;
+    const { shaders, pipelines, timer, groups } = this.services;
     const program = shaders.program(pass.shader);
     const values = this.collect(pass.name, program, pass.bindings);
     const record = this.record(pass.name, program, values);
@@ -226,7 +225,7 @@ export class RenderGraph {
       });
       encoder.setBindGroup(BindGroup.frame, pass.frameGroup ?? this.frameGroup);
       const known = new Map<RasterPipelineDesc, BoundPipeline<GPURenderPipeline>>();
-      const groups = new Map<BoundPipeline<GPURenderPipeline>, GPUBindGroup | undefined>();
+      const bySetup = new Map<BoundPipeline<GPURenderPipeline>, GPUBindGroup | undefined>();
       let current: BoundPipeline<GPURenderPipeline> | undefined;
       pass.draw({
         encoder,
@@ -237,8 +236,8 @@ export class RenderGraph {
           if (bound === current) return bound;
           known.set(desc, bound);
           current = bound;
-          if (!groups.has(bound)) groups.set(bound, this.createPassGroup(bound, values));
-          const group = groups.get(bound);
+          if (!bySetup.has(bound)) bySetup.set(bound, groups.acquire(bound, values));
+          const group = bySetup.get(bound);
           encoder.setPipeline(bound.pipeline);
           if (group) encoder.setBindGroup(BindGroup.pass, group);
           return bound;
@@ -338,26 +337,6 @@ export class RenderGraph {
     }
     this.passes.push(record);
     return record;
-  }
-
-  private createPassGroup(
-    { program, groupLayouts }: BoundPipeline<GPUComputePipeline | GPURenderPipeline>,
-    values: Bindings,
-  ): GPUBindGroup | undefined {
-    const layout = groupLayouts[BindGroup.pass];
-    if (!layout) return undefined;
-    const entries = program.reflection.bindings
-      .filter((binding) => binding.group === BindGroup.pass)
-      .map((binding) => {
-        const value = values[binding.name];
-        if (value === undefined)
-          throw new Error(`${program.key} 用到的 ${binding.name} 不在这个 pass 的声明里`);
-        return {
-          binding: binding.binding,
-          resource: toBindingResource(binding, value, program, this.services.uniforms),
-        };
-      });
-    return this.services.device.createBindGroup({ layout, entries });
   }
 }
 

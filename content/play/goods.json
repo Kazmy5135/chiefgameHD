@@ -1,0 +1,39 @@
+{
+  "spoiling": [
+    [0, 1],
+    [6, 0.7],
+    [12, 0]
+  ],
+  "goods": {
+    "king_arm": {
+      "price": 1200,
+      "isHeavy": true,
+      "prefab": "prefabs/goods/king_arm",
+      "carriedPrefab": "prefabs/goods/king_arm_carried"
+    },
+    "king_scrap": {
+      "price": 150
+    },
+    "crab_fat": {
+      "price": 90
+    },
+    "rivet_bite": {
+      "price": 8
+    },
+    "worm_ring": {
+      "price": 60
+    },
+    "eaves_slice": {
+      "price": 130
+    },
+    "lamp_oil": {
+      "price": 45
+    },
+    "catcher_skirt": {
+      "price": 110
+    },
+    "stoker_shoulder": {
+      "price": 160
+    }
+  }
+}

@@ -1,0 +1,29 @@
+# 门扇：铰链轴在 x = 1.30, z = 0.37；厚铁壳，里面一块塞进门洞的保温塞，周圈胶条
+door_leaf = extrude2d(rnd(-1.31, 0.05, 1.25, 2.56, 0.17), 0.262, 0.44) | bevel(sharp, 0.014) | mat("iron_cast")
+door_rim = extrude2d(rnd(-1.302, 0.058, 1.242, 2.552, 0.165), 0.43, 0.487, holes=[rnd(-1.165, 0.195, 1.105, 2.415, 0.085)]) | bevel(sharp, 0.011) | mat("iron_cast")
+door_rivet = inst(rv(0.025) | mat("iron_cast"), at=[(-1.234 + 2.408*(i % 2), 0.36 + 0.27*(i // 2), 0.487) for i in range(16)] + [(-0.99 + 0.24*(i // 2), 0.127 + 2.356*(i % 2), 0.487) for i in range(18)], name="door_rivet")
+# 铰链带：两条厚扁铁横过门面，左头收成矛尖
+def strap(y) = extrude2d([(1.30, y - 0.085), (1.30, y + 0.085), (-0.62, y + 0.062), (-0.74, y + 0.085), (-0.92, y), (-0.74, y - 0.085), (-0.62, y - 0.062)], 0.432, 0.512) | bevel(sharp, 0.010) | add(cyl(0.080, 0.20, segs=16 + HI*20, axis="y", at=(1.30, y, 0.37)))
+door_strap = strap(0.55) | add(strap(2.06)) | mat("iron_cast")
+strap_bolt = inst(bolt(0.034, 0.032) | mat("iron_cast"), at=[(0.95 - 0.42*(i % 4), 0.55 + 1.51*(i // 4), 0.510) for i in range(8)], rot=[(0, 0, 17*i) for i in range(8)], name="strap_bolt")
+# 锁：正中一只圆座，三根锁杆往上、往下、往左，各穿一只导座
+door_boss = revolve([(0, 0.145), (0.075, 0.145), (0.085, 0.135), (0.090, 0.075), (0.185, 0.062), (0.215, 0.050), (0.235, 0.030), (0.240, 0.0), (0, 0.0)], segs=20 + HI*28) | move(-0.30, 1.15, 0.435) | mat("iron_cast")
+boss_bolt = inst(bolt(0.022, 0.024) | mat("iron_cast"), at=[(-0.30 + 0.150*cos(pi*(i + 0.5)/3), 1.15 + 0.150*sin(pi*(i + 0.5)/3), 0.500) for i in range(6)], name="boss_bolt")
+door_rod = cyl(0.030, 1.86, segs=10 + HI*14, axis="y", at=(-0.30, 1.15, 0.475)) | add(cyl(0.030, 0.86, segs=10 + HI*14, axis="x", at=(-0.73, 1.15, 0.475))) | mat("iron_cast")
+def guide(x, y, w, h) = box(w, h, 0.10, at=(x, y, 0.482)) | bevel(sharp, 0.010)
+door_guide = guide(-0.30, 0.76, 0.15, 0.085) | add(guide(-0.30, 1.56, 0.15, 0.085)) | add(guide(-0.86, 1.15, 0.085, 0.15)) | add(guide(-1.06, 1.15, 0.085, 0.15)) | mat("iron_cast")
+# 温度表
+door_gauge = revolve([(0, -0.02), (0.128, -0.02), (0.135, 0.0), (0.135, 0.050), (0.126, 0.060), (0.112, 0.060), (0.106, 0.045), (0, 0.045)], segs=20 + HI*28) | move(0.52, 1.50, 0.445) | mat("brass_worn")
+gauge_face = cyl(0.107, 0.006, segs=20 + HI*28, at=(0.52, 1.50, 0.494)) | mat("dial_white")
+gauge_mark = [box(0.006, 0.022, 0.004) | move(0, 0.086, 0) | rot(0, 0, -30*i) | move(0.52, 1.50, 0.498) for i in range(-4, 5)] + [extrude2d([(-0.007, -0.02), (0.007, -0.02), (0.002, 0.082), (-0.002, 0.082)], 0, 0.004) | rot(0, 0, 112) | move(0.52, 1.50, 0.501), cyl(0.013, 0.012, segs=8, at=(0.52, 1.50, 0.503))] | mat("enamel_black")
+# 背面：保温塞外面包一层铁皮、周圈胶条、底下一条拖地的胶皮
+door_plug = extrude2d(rnd(-1.13, 0.075, 1.13, 2.39, 0.10), 0.095, 0.27) | bevel(sharp, 0.018) | mat("iron_plate")
+door_seal = extrude2d(rnd(-1.275, 0.070, 1.215, 2.525, 0.14), 0.232, 0.266, holes=[rnd(-1.14, 0.085, 1.14, 2.40, 0.105)]) | bevel(sharp, 0.010) | add(box(2.36, 0.055, 0.030, at=(-0.03, 0.048, 0.300)) | bevel(sharp, 0.006)) | mat("cracked_rubber")
+# 手轮：原点直接写在成品坐标，轴心 (-0.30, 1.15)
+_sp = loft([(0.045, sec(0.034, 0.018, 8, cy=0.020)), (0.14, sec(0.024, 0.014, 8, cy=0.026)), (0.27, sec(0.022, 0.013, 8, cy=0.010)), (0.352, sec(0.030, 0.018, 8, cy=0))], exact=true) | rot(90, 0, 0)
+wheel_rim = torus(0.360, 0.031, segs=28 + HI*44, rings=8 + HI*8) | move(-0.30, 1.15, 0.660) | mat("iron_cast")
+wheel_spoke = [_sp | rot(0, 0, 72*i + 18) | move(-0.30, 1.15, 0.660) for i in range(5)] | mat("iron_cast")
+wheel_hub = cyl(0.074, 0.085, segs=16 + HI*16, at=(-0.30, 1.15, 0.655)) | bevel(sharp, 0.010) | add(cyl(0.040, 0.16, segs=12 + HI*12, at=(-0.30, 1.15, 0.600))) | add(cyl(0.040, 0.050, segs=6, at=(-0.30, 1.15, 0.710)) | bevel(sharp, 0.005)) | mat("iron_cast")
+# 背面三道压筋和一只应急推把
+plug_rib = [box(2.02, 0.085, 0.030, at=(0, y, 0.090)) | bevel(sharp, 0.010) for y in [0.42, 1.24, 2.06]] | mat("iron_plate")
+plug_bar = sweep(ngon(0.019, 8 + HI*8), [(-0.98, 0.98, 0.09), (-0.98, 0.98, 0.03), (-0.98, 1.02, 0.005), (-0.98, 1.46, 0.005), (-0.98, 1.50, 0.03), (-0.98, 1.50, 0.09)]) | mat("iron_cast")

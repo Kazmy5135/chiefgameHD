@@ -17,6 +17,7 @@
       "to": "tethered",
       "except": ["dead", "dragged", "busy", "asleep"]
     },
+    { "when": { "signal": "tearing" }, "to": "tearing", "except": ["dead", "dragged", "busy"] },
     { "when": { "signal": "severed" }, "to": "severed", "except": ["dead", "dragged", "busy"] }
   ],
   "states": {
@@ -368,6 +369,7 @@
       "tags": ["hiding"],
       "cooldown": [0, 0],
       "next": [
+        { "when": { "rain": "dry", "limbs": { "state": "severed", "min": 2 } }, "to": "hang_2" },
         { "when": { "rain": "dry" }, "to": "hang" },
         {
           "when": {
@@ -382,17 +384,18 @@
         }
       ]
     },
+    "tearing": {
+      "posture": "king_idle",
+      "enter": "king_tearing",
+      "next": [{ "when": { "motionDone": true }, "to": "hang" }]
+    },
     "severed": {
       "posture": "king_idle",
       "enter": "king_severed",
       "tags": ["busy"],
       "next": [
-        {
-          "when": {
-            "motionDone": true
-          },
-          "to": "hang"
-        }
+        { "when": { "motionDone": true, "limbs": { "state": "severed", "min": 2 } }, "to": "hang_2" },
+        { "when": { "motionDone": true }, "to": "hang" }
       ]
     },
     "tethered": {
@@ -416,22 +419,9 @@
     "crash": {
       "posture": "king_ground",
       "enter": "king_fall",
-      "do": {
-        "dropDown": {
-          "time": 0.95,
-          "height": 0.75,
-          "ahead": 8
-        }
-      },
+      "do": { "dropDown": { "time": 0.95, "height": 0.75, "ahead": 8, "face": true } },
       "tags": ["leaping", "busy", "dragged"],
-      "next": [
-        {
-          "when": {
-            "mode": "walk"
-          },
-          "to": "landed"
-        }
-      ]
+      "next": [{ "when": { "mode": "walk" }, "to": "landed" }]
     },
     "landed": {
       "posture": "king_ground",
@@ -458,35 +448,20 @@
     },
     "exposed": {
       "posture": "king_exposed",
+      "enter": "king_prop",
       "tags": ["dragged", "exposed"],
       "scald": 15,
       "emit": { "nerve_steam": 1 },
-      "next": [
-        {
-          "when": { "any": [{ "time": 18 }, { "lasting": { "seconds": 3, "when": { "rain": "dry" } } }] },
-          "to": "retreat"
-        }
-      ]
+      "next": [{ "when": { "time": 18 }, "to": "retreat" }]
     },
     "retreat": {
       "posture": "king_idle2",
       "enter": "king_retreat",
-      "do": {
-        "leapToSlot": {
-          "kind": "throne",
-          "time": 4.4,
-          "height": 0,
-          "within": 30
-        }
-      },
+      "do": { "leapToSlot": { "kind": "throne", "time": 4.4, "height": 0, "within": 30 } },
       "tags": ["leaping", "busy"],
       "next": [
-        {
-          "when": {
-            "motionDone": true
-          },
-          "to": "hang"
-        }
+        { "when": { "motionDone": true, "limbs": { "state": "severed", "min": 2 } }, "to": "hang_2" },
+        { "when": { "motionDone": true }, "to": "hang" }
       ]
     },
     "death": {

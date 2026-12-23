@@ -13,6 +13,8 @@ const hurtbox = z.strictObject({
   offset: triple.default([0, 0, 0]),
   radius: z.number().positive(),
   multiplier: z.number().min(0),
+  /** 整个都是硬壳：打上去溅火星，不出血；弱点露出来时照弱点算。 */
+  armored: z.boolean().default(false),
   /** 打它疼但不要命：伤害照算、能逼它松手，只是不扣总血。 */
   vital: z.boolean().default(true),
   /**
@@ -70,9 +72,11 @@ export interface HitOutcome {
   readonly damage: number;
   /** 打在甲上了：溅火星，不出血。 */
   readonly plated: boolean;
+  /** 打在露出来的弱点上。 */
+  readonly weak: boolean;
   readonly broken: boolean;
   readonly killed: boolean;
-  /** 这一下让某条肢体松了手或断了。 */
+  /** 这一下让某条肢体松了手、快要断了，或当场断了。 */
   readonly limb: LimbState | undefined;
   /** 是哪条肢体；常常就是 part，也可能是它扯着的那条。 */
   readonly limbName: string | undefined;
@@ -121,11 +125,12 @@ export class Vitals {
 
   receive(hit: IncomingHit, pose: Pose, values: ArrayLike<number>): HitOutcome {
     const box = this.nearest(hit.position, pose);
-    const { part, exposed, channel, vital, strains } = box;
-    const plated = isPlated(box, hit, pose);
-    const open = exposed && channel !== undefined && Math.abs(values[channel]) >= exposed.min;
-    const surface = plated ? box.plated!.multiplier : box.multiplier;
-    const damage = hit.damage * (open ? exposed.multiplier : surface);
+    const { part, vital, strains } = box;
+    const weak = isOpen(box, values);
+    const covered = isPlated(box, hit, pose);
+    const surface = covered ? box.plated!.multiplier : box.multiplier;
+    const damage = hit.damage * (weak ? box.exposed!.multiplier : surface);
+    const plated = !weak && (covered || box.armored);
     const steady = this.poise > 0;
     this.poise -= hit.impact;
     const broken = steady && this.poise <= 0;
@@ -133,13 +138,13 @@ export class Vitals {
     // 肢体有自己的血，砍腕不掉总血。
     const limbName = this.limbs.has(part)
       ? part
-      : strains.find((name) => this.limbs.state(name) !== 'severed');
+      : strains.find((name) => !['tearing', 'severed'].includes(this.limbs.state(name)));
     if (limbName !== undefined) {
       const limb = this.limbs.hurt(limbName, damage);
-      return { part, damage, plated, broken, killed: false, limb, limbName };
+      return { part, damage, plated, weak, broken, killed: false, limb, limbName };
     }
     const killed = this.drain(vital ? damage : 0);
-    return { part, damage, plated, broken, killed, limb: undefined, limbName };
+    return { part, damage, plated, weak, broken, killed, limb: undefined, limbName };
   }
 
   /** 各部位的球，世界坐标；瞄准和调试用。 */
@@ -158,6 +163,10 @@ export class Vitals {
     );
     return this.boxes[depths.indexOf(Math.min(...depths))];
   }
+}
+
+function isOpen({ exposed, channel }: Hurtbox, values: ArrayLike<number>): boolean {
+  return exposed !== undefined && channel !== undefined && Math.abs(values[channel]) >= exposed.min;
 }
 
 function centerOf({ index, offset }: Hurtbox, pose: Pose): Vec3 {

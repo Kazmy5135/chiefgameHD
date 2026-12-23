@@ -1,0 +1,32 @@
+# 霜：只做有厚度的几处。门缝和墙角一条薄冰、冷媒管上的霜套、门楣底下的冰柱，都是半透的 rime_ice，厚薄写在遮罩 A 里（rift_gate.py 的 ice）。
+# 从门缝往外渐薄的那层霜花不在这里，引擎里用特效 gate_rime 盖
+def fr(x) = abs(sin(x*12.9898)*43758.5) % 1
+# 霜套：沿 +Z 长 h，半径 r0 到 r0 + r1，k 换样子
+def rime(h, n, r0, r1, k) = loft([(h*j/n, [((r0 + r1*(0.5 + 0.24*sin(1.1*j + k) + 0.20*sin(2.7*j + 2.3*k) + 0.22*sin(2.1*i + 1.7*j + k)))*(1 - 0.35*pow(abs(2*j/n - 1), 14))*cos(2*pi*i/7), 0.86*(r0 + r1*(0.5 + 0.24*sin(1.1*j + k) + 0.20*sin(2.7*j + 2.3*k) + 0.22*sin(2.1*i + 1.7*j + k)))*(1 - 0.35*pow(abs(2*j/n - 1), 14))*sin(2*pi*i/7)) for i in range(7)]) for j in range(n + 1)], exact=true) | subsurf(L - 1)
+frost_pipe_a = rime(1.75, 18, 0.046, 0.014, 3.3) | rot(-90, 0, 0) | move(1.70, 0.62, 0.10) | mat("rime_ice")
+frost_pipe_b = rime(1.45, 15, 0.046, 0.012, 0.9) | rot(-90, 0, 0) | move(1.70, 1.05, -0.10) | mat("rime_ice")
+# 每点 (u, e, i)：u 沿缝 0 到 1，e 是这里多宽多厚，参差不齐
+def ext(n, k) = [(i/n, (0.42 + 0.16*sin(9.1*i/n + k) + 0.12*sin(23.3*i/n + 2.3*k) + 0.52*(fr(i*1.7 + k) - 0.35))*(1 - 0.75*pow(abs(2*i/n - 1), 12)), i + 100*k) for i in range(n + 1)]
+# 截面：q 离缝多远，s 多高。贴着缝最厚，往外一路薄下去
+QS = [(1.0, 0), (0.6, 0.30), (0.28, 0.72), (0.08, 1.0), (0, 0.4)]
+# 沿 +Z 长 h 的一条，往 +X 爬开 w，往 +Y 鼓起 t
+def ridge(h, n, k, w, t) = loft([(h*u, [(w*max(e, 0.12)*q, (t + 0.003)*(0.35 + 0.65*e)*s*(1 + 0.20*sin(i*2.7 + q*11)) - 0.003) for (q, s) in QS] + [(w*max(e, 0.12)*0.5, -0.012)]) for (u, e, i) in ext(n, k)], exact=true)
+# 门框正面：左、右、上
+frost_out_l = ridge(2.66, 64, 0.4, 0.075, 0.016) | rot(90, 0, 0) | rot(0, 0, 180) | move(-1.362, 0.02, 0.192) | mat("rime_ice")
+frost_out_r = ridge(2.66, 64, 2.9, 0.075, 0.016) | rot(90, 0, 0) | move(1.362, 2.68, 0.192) | mat("rime_ice")
+frost_out_t = ridge(2.74, 70, 5.1, 0.1, 0.02) | rot(90, 0, 0) | rot(0, 0, 90) | move(-1.37, 2.622, 0.192) | mat("rime_ice")
+# 门洞侧壁和顶：从前沿往里
+frost_in_l = ridge(2.4, 50, 1.7, 0.13, 0.012) | rot(90, 0, 0) | rot(0, 90, 0) | move(-1.2, 2.43, 0.2) | mat("rime_ice")
+frost_in_r = ridge(2.4, 50, 4.2, 0.13, 0.012) | rot(90, 0, 0) | rot(0, 0, 180) | rot(0, -90, 0) | move(1.2, 0.03, 0.2) | mat("rime_ice")
+frost_in_t = ridge(2.34, 50, 6.6, 0.13, 0.012) | rot(90, 0, 0) | rot(0, 0, -90) | rot(90, 0, 0) | move(1.17, 2.448, 0.2) | mat("rime_ice")
+# 两边铁板：贴着门框的墙角
+frost_side_l = ridge(2.7, 54, 7.7, 0.09, 0.022) | rot(90, 0, 0) | rot(0, 0, 180) | move(-1.585, 0.02, -0.158) | mat("rime_ice")
+frost_side_r = ridge(2.7, 54, 3.6, 0.09, 0.022) | rot(90, 0, 0) | move(1.585, 2.72, -0.158) | mat("rime_ice")
+# 门扇：下沿一溜，和背面保温塞周边一圈
+frost_sill = ridge(2.42, 60, 8.8, 0.06, 0.012) | rot(90, 0, 0) | rot(0, 0, 90) | move(-1.24, 0.055, 0.489) | mat("rime_ice")
+frost_plug_l = ridge(2.27, 48, 9.9, 0.055, 0.010) | rot(90, 0, 0) | rot(0, 0, 180) | rot(0, 180, 0) | move(-1.125, 0.1, 0.093) | mat("rime_ice")
+frost_plug_r = ridge(2.27, 48, 11.3, 0.055, 0.010) | rot(90, 0, 0) | rot(0, 180, 0) | move(1.125, 2.37, 0.093) | mat("rime_ice")
+frost_plug_t = ridge(2.2, 48, 12.4, 0.055, 0.010) | rot(90, 0, 0) | rot(0, 0, -90) | rot(0, 180, 0) | move(-1.1, 2.383, 0.092) | mat("rime_ice")
+# 冰柱：细，长短不齐，三三两两挤在一起，个别长的快垂到门上沿
+def ice(r, h) = loft([(0, ngon(r, 5)), (h*0.12, ngon(r*0.66, 5)), (h*0.55, ngon(r*0.42, 5)), (h, ngon(r*0.06, 5))], exact=true) | subsurf(L - 1) | rot(90, 0, 0)
+frost_ice = [ice(0.0045 + 0.0055*fr(i*1.3 + 0.2), 0.025 + 0.19*pow(fr(i*2.1 + 0.7), 2.2)) | move(-1.36 + 0.34*(i//4) + 0.03 + 0.24*fr(i*1.9 + 4.4), 2.857, 0.188 + 0.022*fr(i + 0.5)) for i in range(34)] | mat("rime_ice")

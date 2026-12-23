@@ -1,0 +1,8 @@
+{
+  "components": {
+    "Transform": {},
+    "Model": {
+      "gltf": "models/king_cable.glb"
+    }
+  }
+}

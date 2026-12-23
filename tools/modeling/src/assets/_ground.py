@@ -1,6 +1,9 @@
 """泥底的高低：泥底、铺石、碎石堆共用一套高度。世界坐标 X、Z，返回世界 Y；水面是 0，深处 -0.8。
 哪里高哪里低照效果图 05 的机位反推，水下路底下照场景里的 Walkable。"""
+import functools
+
 import numpy as np
+from scipy import ndimage
 
 from . import _soft as soft
 
@@ -61,12 +64,31 @@ def pits(x, z):
     g, t = cells(x, z, 1.15, 9.0); return -0.055 * step(0.55, 0.75, t) * step(0.15, 0.5, g)
 
 
-def bank(x, z):
-    """泥岸：岸线外先有一大片浅滩，上岸后很平，坑洼里还积着水；正中一条拖出来的沟。"""
+def shoal(x, z):
+    """岸线外的浅滩和岸的大致走向。0 的等高线就是泥岸的外轮廓，只拿它定轮廓；上岸后的高低在 bank 里。"""
     d = z - np.interp(x, SHORE[:, 0], SHORE[:, 1]) + 2.2 * waves(x, z, 11, 5); on = step(-3, 2, d)
-    y = DEEP + 0.70 * step(-8.5, 0.5, d) + 0.36 * step(-1, 8, d) + on * (0.15 * waves(x, z, 6.5, 6) + 0.30 * rough(x, z, 2.4, 7, 2) + 0.05 * dry(x, z))
-    (ax, az), (bx, bz) = RUT; ux, uz = (np.array(RUT[1]) - RUT[0]) / np.hypot(bx - ax, bz - az); side = (x - ax) * uz - (z - az) * ux + 0.5 * waves(x, z, 8, 11)
+    y = DEEP + 0.70 * step(-8.5, 0.5, d) + 0.36 * step(-1, 8, d) + on * (0.15 * waves(x, z, 6.5, 6) + 0.30 * rough(x, z, 2.4, 7, 2) + 0.05 * dry(x, z)); side = rut(x, z)
     return y - on * 0.21 * (np.exp(-((np.abs(side) - 0.55) / 0.30) ** 2) - 0.45 * np.exp(-((np.abs(side) - 1.25) / 0.35) ** 2))
+
+
+def rut(x, z):
+    """离拖沟中线多远，带正负。"""
+    (ax, az), (bx, bz) = RUT; ux, uz = (np.array(RUT[1]) - RUT[0]) / np.hypot(bx - ax, bz - az); return (x - ax) * uz - (z - az) * ux + 0.5 * waves(x, z, 8, 11)
+
+
+@functools.cache
+def inland():
+    """离岸线多远的格子，岸里为正，米。岸里的水洼填平，岸外的小岛不要。"""
+    x, z = np.arange(-60, 64, 0.1), np.arange(20, 70, 0.1); X, Z = np.meshgrid(x, z); wet = shoal(X, Z) <= 0
+    biggest = lambda m: (lambda L: L == 1 + np.argmax(np.bincount(L.ravel())[1:]))(ndimage.label(m)[0])
+    land = ~biggest(~biggest(~wet)); d = ndimage.distance_transform_edt(land) - ndimage.distance_transform_edt(~land); return ndimage.gaussian_filter(0.1 * d, 1.5)
+
+
+def bank(x, z):
+    """泥岸：连成一片的平泥地，比水面高 8 到 15 厘米，两三米一个缓包，外圈缓缓入水；正中一条拖出来的浅沟。"""
+    x, z = np.asarray(x, float), np.asarray(z, float); d = ndimage.map_coordinates(inland(), [(z - 20) / 0.1, (x + 60) / 0.1], order=1, mode="nearest"); side = np.abs(rut(x, z))
+    top = 0.115 + 0.040 * waves(x, z, 5.5, 6, 2) - 0.045 * np.exp(-((side - 0.55) / 0.30) ** 2) + 0.025 * np.exp(-((side - 1.25) / 0.35) ** 2)
+    return np.where(d > 0, top * (1 - np.exp(-np.maximum(d, 0) / 0.9)), np.minimum(shoal(x, z), 0.12 * np.clip(d, -2, 0)))
 
 
 def height(x, z):

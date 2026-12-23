@@ -2,7 +2,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { applyModelSet } from '../../src/app/modelSet.ts';
-import { ContentLibrary, Engine, type Gpu, type QualityTier } from '../../src/engine/index.ts';
+import { ContentLibrary, Engine, type Gpu, type Plugin, type QualityTier } from '../../src/engine/index.ts';
 import { PLUGINS } from '../../src/plugins/index.ts';
 import { readContentFiles } from '../lib/content.ts';
 import { MachineLock } from '../lib/machineLock.ts';
@@ -18,6 +18,8 @@ export interface SoftwareOptions {
   readonly models?: string;
   readonly width: number;
   readonly height: number;
+  /** 除了场景的插件还装什么，比如玩法。 */
+  readonly plugins?: readonly Plugin[];
   /** 只编译、不渲染：几秒就完，不占多少内存，不用排队。 */
   readonly isCompileOnly?: boolean;
 }
@@ -40,7 +42,7 @@ export interface SoftwareEngine {
 
 /** 在 Node 里用软件适配器跑整个引擎，插件、场景、着色器都和网页里一样。 */
 export async function createSoftwareEngine(options: SoftwareOptions): Promise<SoftwareEngine> {
-  const { tier, seed, models, width, height, isCompileOnly = false } = options;
+  const { tier, seed, models, width, height, plugins = [], isCompileOnly = false } = options;
   if (!isCompileOnly) await takeTurn();
   const gpu = await createSoftwareGpu();
   const target = createTarget(gpu, width, height);
@@ -54,7 +56,7 @@ export async function createSoftwareEngine(options: SoftwareOptions): Promise<So
     tier,
     seed,
   });
-  await engine.install(PLUGINS);
+  await engine.install([...PLUGINS, ...plugins]);
   return { engine, readImage: () => encodePng(gpu.device, target) };
 }
 

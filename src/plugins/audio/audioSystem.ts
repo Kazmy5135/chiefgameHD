@@ -1,9 +1,8 @@
 import { type ContentLibrary, Random, type System, type SystemContext } from '#engine';
-import { GameEventReader, gameState } from '#game';
+import { GameEventReader, gameState, playerSettings } from '#game';
 import { AudioScene } from './audioScene.ts';
 import { type AudioConfig, loadAudioConfig } from './config.ts';
 import { loadTapes } from './mix/bank.ts';
-import { volumes, volumesVersion } from './volumes.ts';
 
 const SAMPLE_RATE = 48000;
 /** 声音的随机另起一个，不和怪物抢随机数，画面才和没声音时一样。 */
@@ -23,7 +22,6 @@ export class AudioSystem implements System {
   private readonly events = new GameEventReader();
   private context: AudioContext | undefined;
   private scene: AudioScene | undefined;
-  private volumesSeen = -1;
   private previous = 0;
   private isPlaying = false;
 
@@ -41,10 +39,6 @@ export class AudioSystem implements System {
     }
     this.context ??= this.open();
     if (!this.scene || this.context.state !== 'running') return;
-    if (this.volumesSeen !== volumesVersion()) {
-      this.scene.setVolumes(volumes());
-      this.volumesSeen = volumesVersion();
-    }
     this.isPlaying = true;
     const now = this.context.currentTime;
     const elapsed = Math.min(now - this.previous, MAX_ELAPSED);
@@ -72,6 +66,10 @@ export class AudioSystem implements System {
 
   private async load(context: AudioContext, config: AudioConfig): Promise<void> {
     const tapes = await loadTapes(context, config.bank, `${import.meta.env.BASE_URL}assets/`);
-    this.scene = new AudioScene(context, config, tapes, new Random(SEED));
+    const scene = new AudioScene(context, config, tapes, new Random(SEED));
+    playerSettings().subscribe(({ volume, music, effects }) =>
+      scene.setVolumes({ master: volume, music, effects }),
+    );
+    this.scene = scene;
   }
 }

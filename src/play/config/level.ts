@@ -1,0 +1,157 @@
+import { z } from 'zod';
+
+const point = z.tuple([z.number(), z.number(), z.number()]);
+const spot = z.tuple([z.number(), z.number()]);
+
+/** 一片地方，俯看：一个圈，或者一个正着放的方框。 */
+const zone = z.union([
+  z.strictObject({ center: spot, radius: z.number().positive() }),
+  z.strictObject({ min: spot, max: spot }),
+]);
+export type Zone = z.output<typeof zone>;
+
+/** 过场的镜头。 */
+const cutscene = z.strictObject({ position: point, target: point, fovY: z.number().positive() });
+export type CutsceneConfig = z.output<typeof cutscene>;
+
+const bossStage = z.enum(['legs', 'drag', 'hard', 'soft', 'dying']);
+
+/** 写了的都要成立。 */
+const condition = z.strictObject({
+  /** 正在哪片地方里；去过哪片地方。 */
+  inside: z.string().optional(),
+  visited: z.string().optional(),
+  /** 肩上扛着哪样；哪样掉在地上。 */
+  carrying: z.string().optional(),
+  dropped: z.string().optional(),
+  boss: z.array(bossStage).optional(),
+  sky: z.array(z.enum(['clear', 'warning', 'rain'])).optional(),
+  isSheltered: z.boolean().optional(),
+  /** 离得近的有哪种怪，几米以内。 */
+  near: z.strictObject({ creature: z.string(), distance: z.number() }).optional(),
+  /** 旁边有能割的。 */
+  canCarve: z.boolean().optional(),
+  timeLeftBelow: z.number().optional(),
+  elapsedAbove: z.number().optional(),
+});
+export type Condition = z.output<typeof condition>;
+
+export const levelSchema = z.strictObject({
+  scene: z.string(),
+  /** 这一局的怪；场景里摆的那些只给参观看。 */
+  encounter: z.string(),
+  hunter: z.string(),
+  /** 标题画面用哪个机位、停在一轮天气的第几秒。 */
+  title: z.strictObject({ shot: z.string(), weather: z.number() }),
+  /** 推门进来时一轮天气的第几秒。 */
+  weatherAtStart: z.number(),
+  start: z.strictObject({ position: point, facing: z.number() }),
+  /** 进来的门：哪个实体放哪段动画，放到第几秒停；几秒后人开始走，走到哪交给玩家。 */
+  gate: z.strictObject({
+    entity: z.string(),
+    clip: z.string(),
+    seconds: z.number().positive(),
+    /** 门扇的碰撞是单独的实体，开了就拿掉。 */
+    leaf: z.string(),
+    walkAt: z.number().min(0),
+    walkTo: point,
+    view: cutscene,
+  }),
+  /** 过秤：肉挂在 socket，按 hang 摆好，几秒后结账。 */
+  scale: z.strictObject({
+    entity: z.string(),
+    clip: z.string(),
+    seconds: z.number().positive(),
+    socket: z.string(),
+    hang: z.strictObject({ position: point, rotation: point }),
+    view: cutscene,
+  }),
+  /** 场景文件之外，开局另外放的东西。 */
+  extras: z.array(z.strictObject({ prefab: z.string(), position: point.default([0, 0, 0]) })).default([]),
+  /** 裂隙几秒塌；倒一次扣几秒。 */
+  collapse: z.strictObject({ seconds: z.number().positive(), perDeath: z.number().min(0) }),
+  zones: z.record(z.string(), zone),
+  /** 走到 radius 米内就记住，倒地回到这里；facing 是度，0 朝 +Z。 */
+  checkpoints: z.array(
+    z.strictObject({ id: z.string(), position: point, facing: z.number(), radius: z.number().positive() }),
+  ),
+  /** 从上往下，第一条成立的决定现在是第几段、该干什么、往哪走。 */
+  objectives: z.array(
+    z.strictObject({
+      stage: z.string(),
+      objective: z.string(),
+      waypoint: point.optional(),
+      when: condition.default({}),
+    }),
+  ),
+  /** 说一次、教一次的话。 */
+  cues: z.array(z.strictObject({ line: z.string().optional(), tip: z.string().optional(), when: condition })),
+  rain: z.strictObject({
+    /** 雨强到多少开始烫人，和天气里雨墙到的那一刻对上。 */
+    threshold: z.number(),
+    /** 刚淋上第一秒掉多少，之后每秒多少。 */
+    first: z.number(),
+    perSecond: z.number(),
+    /** 雨停后几秒内，蹚水还烫，每秒多少。 */
+    hotWater: z.strictObject({ seconds: z.number(), perSecond: z.number() }),
+  }),
+  deepWater: z.strictObject({ perSecond: z.number(), seconds: z.number() }),
+  /** 每种怪：打它的伤害乘几（单人血少，就乘大）；钩子对它怎样；死了能割什么。 */
+  creatures: z.record(
+    z.string(),
+    z.strictObject({
+      damageFactor: z.number().positive().default(1),
+      /** pull 拽过来，heavy 只钩得住。 */
+      hook: z.enum(['pull', 'heavy']).default('heavy'),
+      /** 拽的时候每秒几米、最多几秒；不写用钩子自己的。 */
+      pull: z.strictObject({ speed: z.number().positive(), seconds: z.number().positive() }).optional(),
+      /** 人走不进它身子多近，0 是能从底下钻。 */
+      block: z.number().min(0).default(0),
+      carve: z.array(z.strictObject({ good: z.string(), seconds: z.number().positive() })).default([]),
+    }),
+  ),
+  boss: z.strictObject({
+    creature: z.string(),
+    limbsNeeded: z.number().int().positive(),
+    /** 钢缆一圈画什么；每往上一圈抬多高、转多少度。 */
+    loop: z.strictObject({ prefab: z.string(), rise: z.number(), turn: z.number() }),
+    /** 锚点是场景里哪个实体，钢缆绕在哪个实体上。站在旁边多近、按住几秒一圈、几圈。 */
+    anchors: z.array(z.strictObject({ entity: z.string(), post: z.string() })).min(1),
+    anchorReach: z.number().positive(),
+    turns: z.number().int().positive(),
+    secondsPerTurn: z.number().positive(),
+    softSeconds: z.number().positive(),
+    /** 软的那一处叫什么。 */
+    crown: z.string(),
+    /** 软着的时候它撑起来，底下淋不到雨：听到哪个信号算撑稳了，身前多远，多大一圈。 */
+    canopy: z.strictObject({
+      signal: z.string(),
+      ahead: z.number(),
+      radius: z.number().positive(),
+    }),
+  }),
+  /** 交货的地方。 */
+  settleAt: z.string(),
+  /** 自动试玩走的路，一段一段的折线。 */
+  routes: z.record(z.string(), z.array(spot)).default({}),
+});
+export type LevelConfig = z.output<typeof levelSchema>;
+
+const good = z.strictObject({
+  price: z.number().positive(),
+  isHeavy: z.boolean().default(false),
+  /** 大件掉在地上时画什么，扛着、挂在秤上时画什么。 */
+  prefab: z.string().optional(),
+  carriedPrefab: z.string().optional(),
+});
+/** 货单。成色按淋了几秒雨算：[秒, 成色] 的折线。 */
+export const goodsSchema = z.strictObject({
+  spoiling: z.array(z.tuple([z.number(), z.number()])).min(2),
+  goods: z.record(z.string(), good),
+});
+export type GoodsConfig = z.output<typeof goodsSchema>;
+
+export function isInZone(zone: Zone, x: number, z: number): boolean {
+  if ('center' in zone) return Math.hypot(x - zone.center[0], z - zone.center[1]) <= zone.radius;
+  return x >= zone.min[0] && x <= zone.max[0] && z >= zone.min[1] && z <= zone.max[1];
+}

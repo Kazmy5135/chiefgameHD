@@ -1,0 +1,136 @@
+import type { Position } from '#game';
+import { type Condition, isInZone, type LevelConfig } from '../config/level.ts';
+import type { Wounds } from '../hunter/wounds.ts';
+import { planar } from '../math.ts';
+import type { Run } from '../run.ts';
+import type { Sky } from '../scene/sky.ts';
+import type { BossFight } from './bossFight.ts';
+import type { Cargo } from './cargo.ts';
+import type { Interactions } from './interactions.ts';
+
+type Objective = LevelConfig['objectives'][number];
+
+export interface DirectorParts {
+  readonly boss: BossFight;
+  readonly cargo: Cargo;
+  readonly wounds: Wounds;
+  readonly sky: Sky;
+  readonly interactions: Interactions;
+}
+
+/** 走到第几段、该干什么、说什么话、倒地回哪。全照关卡配置里的条件，不认识具体的地图。 */
+export class Director {
+  timeLeft: number;
+  elapsed = 0;
+  deaths = 0;
+  checkpoint: LevelConfig['checkpoints'][number];
+  private readonly run: Run;
+  private readonly parts: DirectorParts;
+  private readonly visited = new Set<string>();
+  private readonly said = new Set<number>();
+  private objective: Objective;
+
+  constructor(run: Run, parts: DirectorParts) {
+    this.run = run;
+    this.parts = parts;
+    this.timeLeft = run.level.collapse.seconds;
+    [this.checkpoint] = run.level.checkpoints;
+    this.objective = run.level.objectives[run.level.objectives.length - 1];
+  }
+
+  get stage(): string {
+    return this.objective.stage;
+  }
+
+  get current(): string {
+    return this.objective.objective;
+  }
+
+  get waypoint(): Position | undefined {
+    const { waypoint, when } = this.objective;
+    if (waypoint) return waypoint;
+    // 肉掉在哪，就指哪
+    const item = this.parts.cargo.dropped.find(({ meat }) => meat.kind === when.dropped);
+    return item?.position ?? (this.objective.when.boss ? this.run.foes.boss?.position : undefined);
+  }
+
+  update(dt: number): void {
+    const { level, body, emit } = this.run;
+    this.elapsed += dt;
+    this.timeLeft = Math.max(0, this.timeLeft - dt);
+    const [x, , z] = body.position;
+    for (const [name, zone] of Object.entries(level.zones)) if (isInZone(zone, x, z)) this.visited.add(name);
+    this.remember();
+    const objective = level.objectives.find(({ when }) => this.holds(when));
+    if (!objective) throw new Error('关卡配置的 objectives 最后一条要什么条件都不写，兜底用');
+    if (objective.stage !== this.objective.stage)
+      emit({ type: 'stage', from: this.objective.stage, to: objective.stage });
+    this.objective = objective;
+    level.cues.forEach(({ line, tip, when }, i) => {
+      if (this.said.has(i) || !this.holds(when)) return;
+      this.said.add(i);
+      if (line !== undefined) emit({ type: 'line', id: line });
+      if (tip !== undefined) emit({ type: 'tip', id: tip });
+    });
+  }
+
+  /** 倒一次：扣时间，记一笔。 */
+  countDeath(): void {
+    this.deaths++;
+    this.timeLeft = Math.max(0, this.timeLeft - this.run.level.collapse.perDeath);
+  }
+
+  private remember(): void {
+    const { level, body, emit } = this.run;
+    const reached = level.checkpoints.find(
+      ({ position, radius }) => planar(position, body.position) < radius && body.isGrounded,
+    );
+    if (!reached || reached === this.checkpoint) return;
+    this.checkpoint = reached;
+    emit({ type: 'checkpoint', name: reached.id, position: reached.position });
+  }
+
+  private holds(when: Condition): boolean {
+    return this.holdsForPlace(when) && this.holdsForThings(when);
+  }
+
+  private holdsForPlace({
+    inside,
+    visited,
+    sky,
+    isSheltered,
+    timeLeftBelow,
+    elapsedAbove,
+  }: Condition): boolean {
+    const { level, body } = this.run;
+    const { parts } = this;
+    return (
+      (inside === undefined || isInZone(level.zones[inside], body.position[0], body.position[2])) &&
+      (visited === undefined || this.visited.has(visited)) &&
+      (sky === undefined || sky.includes(parts.sky.stage)) &&
+      (isSheltered === undefined || parts.wounds.isSheltered === isSheltered) &&
+      (timeLeftBelow === undefined || this.timeLeft < timeLeftBelow) &&
+      (elapsedAbove === undefined || this.elapsed > elapsedAbove)
+    );
+  }
+
+  private isNear({ creature, distance }: NonNullable<Condition['near']>): boolean {
+    const { foes, body } = this.run;
+    return foes.all.some(
+      ({ kind, position }) => kind === creature && planar(position, body.position) < distance,
+    );
+  }
+
+  private holdsForThings({ carrying, dropped, boss, near, canCarve }: Condition): boolean {
+    const { parts } = this;
+    const { cargo } = parts;
+    const stage = parts.boss.current;
+    return (
+      (carrying === undefined || cargo.carried?.kind === carrying) &&
+      (dropped === undefined || cargo.dropped.some(({ meat }) => meat.kind === dropped)) &&
+      (boss === undefined || (stage !== undefined && boss.includes(stage))) &&
+      (near === undefined || this.isNear(near)) &&
+      (canCarve === undefined || parts.interactions.canCarve() === canCarve)
+    );
+  }
+}

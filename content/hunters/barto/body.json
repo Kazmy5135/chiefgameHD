@@ -1,0 +1,106 @@
+{
+  "name": "巴尔托",
+  "blockout": "hunters/barto/blockout",
+  "rig": "hunters/barto/rig",
+  "motions": "hunters/barto/motions",
+  "actions": "hunters/barto/actions",
+  "postures": {
+    "free": { "stand": "stand", "walk": "walk", "run": "run" },
+    "carry": { "stand": "carry_stand", "walk": "carry_walk" },
+    "carve": { "stand": "carve" },
+    "valve": { "stand": "valve" },
+    "cable": { "stand": "cable", "walk": "cable_walk" },
+    "held": { "stand": "held" }
+  },
+  "walkSpeed": 2.4,
+  "runSpeed": 4.6,
+  "overlays": [
+    { "motion": "weary", "by": "tired" },
+    { "motion": "rain_guard", "by": "wet" }
+  ],
+  "tiredBreath": 1.6,
+  "stride": {
+    "paces": [
+      { "speed": 0.4, "period": 1.35, "duty": 0.68, "lift": 0.05, "strike": 8, "push": 22, "kick": 25 },
+      { "speed": 1.5, "period": 1.05, "duty": 0.62, "lift": 0.07, "strike": 16, "push": 34, "kick": 38 },
+      { "speed": 3, "period": 0.8, "duty": 0.5, "lift": 0.1, "strike": 18, "push": 46, "kick": 55 },
+      { "speed": 4.8, "period": 0.64, "duty": 0.38, "lift": 0.16, "strike": 10, "push": 52, "kick": 88 }
+    ],
+    "idleSpeed": 0.2,
+    "settle": { "distance": 0.13, "angle": 28, "time": 0.32, "lift": 0.06 },
+    "toeOut": 9,
+    "narrow": 0.3,
+    "stretch": 0.72,
+    "clearance": 0.06
+  },
+  "foot": { "heel": 0.225, "tip": 0.1, "rise": 42 },
+  "weight": {
+    "lean": 0.75,
+    "pace": 0.7,
+    "bank": 0.7,
+    "footfall": 0.42,
+    "frequency": 2.4,
+    "damping": 0.62,
+    "shift": 0.3,
+    "hips": 42
+  },
+  "turn": { "rate": 13, "lead": 0.5 },
+  "life": [
+    { "kind": "breath", "channel": "chest.pitch", "amplitude": -1.3, "period": 3.6 },
+    { "kind": "breath", "channel": "clavicle_*.raise", "amplitude": 1.6, "period": 3.6, "delay": 0.08 },
+    { "kind": "breath", "channel": "body.y", "amplitude": 0.004, "period": 3.6 },
+    { "kind": "drift", "channel": "body.x", "amplitude": 0.014, "frequency": 0.35 },
+    { "kind": "drift", "channel": "body.roll", "amplitude": 0.8, "frequency": 0.35 },
+    { "kind": "drift", "channel": "hand_r.tilt", "amplitude": 2.5, "frequency": 0.5 }
+  ],
+  "drag": [
+    { "channel": "upper.yaw", "source": "body.yaw", "amount": 0.3, "frequency": 3, "damping": 0.45 },
+    { "channel": "upper.pitch", "source": "body.pitch", "amount": 0.3, "frequency": 3, "damping": 0.45 },
+    { "channel": "upper.roll", "source": "body.roll", "amount": 0.4, "frequency": 3, "damping": 0.45 }
+  ],
+  "recoil": [
+    { "channel": "chest.pitch", "from": "front", "gain": 9, "frequency": 3.2, "damping": 0.4, "limit": 16 },
+    { "channel": "chest.roll", "from": "side", "gain": -9, "frequency": 3.2, "damping": 0.4, "limit": 14 },
+    { "channel": "head.pitch", "from": "front", "gain": -10, "frequency": 3.8, "damping": 0.4, "limit": 18 },
+    { "channel": "body.y", "from": "any", "gain": -0.03, "frequency": 3, "damping": 0.6, "limit": 0.06 }
+  ],
+  "twists": [
+    { "bone": "arm_l_twist", "channel": "arm_l.roll", "axis": [0.7071, -0.7071, 0], "share": 0.5 },
+    { "bone": "arm_r_twist", "channel": "arm_r.roll", "axis": [-0.7071, -0.7071, 0], "share": -0.5 }
+  ],
+  "chain": { "bones": "chain", "count": 18, "radius": 0.018, "maxBend": 75, "drag": 1.2 },
+  "stow": [{ "bone": "hammer", "at": "stow_hammer", "by": "hammer.stow", "turn": [-90.0, -45.0, -135.0] }],
+  "thrown": "hook",
+  "reach": {
+    "weight": "reach",
+    "arms": {
+      "l": {
+        "bones": ["arm_l_upper", "arm_l_fore", "arm_l_hand"],
+        "elbow": [0.7, -0.7, -0.1],
+        "grip": "hook"
+      },
+      "r": {
+        "bones": ["arm_r_upper", "arm_r_fore", "arm_r_hand"],
+        "elbow": [-0.7, -0.7, -0.1],
+        "grip": "hammer"
+      }
+    }
+  },
+  "bumpers": {
+    "body": "pelvis",
+    "parts": [
+      { "bone": "pelvis", "radius": 0.15, "offset": [0, 0, 0] },
+      { "bone": "spine_2", "radius": 0.16, "offset": [0, 0.06, 0] },
+      { "bone": "chest", "radius": 0.19, "offset": [0.12, 0.1, 0.02] },
+      { "bone": "chest", "radius": 0.19, "offset": [-0.12, 0.1, 0.02] },
+      { "bone": "head", "radius": 0.135, "offset": [0, 0.1, 0.01] },
+      { "bone": "arm_l_upper", "radius": 0.11 },
+      { "bone": "arm_r_upper", "radius": 0.11 }
+    ]
+  },
+  "support": { "arm": "l", "on": "hammer", "at": [0, 0, -0.13], "by": "hammer.support" },
+  "neck": [
+    { "from": "head.yaw", "to": "neck.yaw", "share": 0.5 },
+    { "from": "head.pitch", "to": "neck.pitch", "share": 0.4 }
+  ]
+}

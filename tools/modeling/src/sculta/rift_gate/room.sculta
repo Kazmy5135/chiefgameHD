@@ -1,0 +1,6 @@
+# 门后那截黑：一个 1.2 米深的铁箱，里面看不见底
+room_shell = extrude2d(cut4(-1.46, -0.10, 1.46, 2.72, 0.04), -1.42, -0.20, holes=[cut4(-1.32, 0.0, 1.32, 2.58, 0.02)]) | mat("void_black")
+# 里面全是 void_black：不反光、没有花纹，棚里的灯照进去还是黑的
+room_back = box(2.90, 2.80, 0.05, at=(0, 1.31, -1.43)) | mat("void_black")
+def band(z) = extrude2d(cut4(-1.51, -0.15, 1.51, 2.77, 0.05), z - 0.045, z + 0.045, holes=[cut4(-1.45, -0.09, 1.45, 2.71, 0.04)]) | bevel(sharp, 0.008)
+room_band = band(-0.62) | add(band(-1.30)) | mat("iron_cast")

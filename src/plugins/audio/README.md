@@ -17,6 +17,7 @@
 | `scene/weatherSounds.ts` | 一直垫着的几层、零星冒出来的、到点响一次的、待在一处的 |
 | `scene/hunterSounds.ts` `creatureSounds.ts` `music.ts` | 人、怪、音乐 |
 | `mix/voices.ts` | 一次性的声音：随机变化、距离、同时几个、不够时掐谁 |
+| `mix/strips.ts` | 一声走的通道：雾、音量、位置。用完收回再用，不每次现建 |
 | `mix/desk.ts` | 几条总线、屋檐下发闷、两种混响、要紧的一声响时环境声让开、暂停压低 |
 
 耳朵在镜头和人之间，偏向人；朝向是镜头的。
@@ -35,12 +36,9 @@
 
 `soundscape.json` 按一轮天气的第几秒写；`tests/audio/config.test.ts` 拿它和 `weather/scald_cycle` 对，天气改了时刻它会报。带 `follows` 的几层跟着雨墙走，桥那边先响，闸门最后响。
 
-## 给界面
+音量不在这里：订阅 `#game` 的 `playerSettings()`，总音量、音乐、音效三条，界面一拖马上生效。
 
-```ts
-import { setVolume, volumes } from '../plugins/audio/index.ts'; // 只有 src/app/ 能引
-setVolume('music', 0.5); // master 总音量，music 音乐，effects 其余，0–1，马上生效
-```
+觉得音乐不像，把 `music.json` 改成 `{}` 就只剩环境声。
 
 ## 做声音、查声音
 
@@ -50,7 +48,7 @@ setVolume('music', 0.5); // master 总音量，music 音乐，effects 其余，0
 python tools/audio/build.py                      # 合成全部，压成 public/assets/audio/*.ogg；没改过的用缓存
 python tools/audio/inspect_bank.py               # 逐段量响度、峰值、直流、接缝、几个变化像不像
 python tools/audio/inspect_bank.py --draw hit_   # 频谱图，output/audio/sheets/hit_.png
-node tools/audio/mixdown.ts weather              # 用游戏里的混音代码离线混一段，顺便量主线程耗时；不占显卡
+node tools/audio/mixdown.ts weather              # 用游戏里的混音代码离线混一段，顺便量主线程耗时；不占显卡。不写名字就全混
 python tools/audio/inspect_mix.py weather        # 每秒多响多亮，和一张长频谱图
 ```
 

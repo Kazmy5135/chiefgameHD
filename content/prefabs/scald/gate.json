@@ -10,7 +10,7 @@
     }
   },
   "children": [
-    { "prefab": "prefabs/lamp_red", "components": { "Transform": { "position": [5.6, 3.15, 22] } } },
+    { "prefab": "prefabs/lamp_gate", "components": { "Transform": { "position": [5.6, 3.15, 22] } } },
     {
       "name": "shelter",
       "components": { "Transform": { "position": [5.6, 2.1, 22] }, "Shelter": { "size": [6, 3.2, 5] } }

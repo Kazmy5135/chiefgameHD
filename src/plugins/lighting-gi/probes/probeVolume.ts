@@ -1,15 +1,7 @@
 import type { Bindings, FrameContext, GraphTexture, RenderGraph } from '#engine';
-import type { LightingGiQuality } from '../quality.ts';
-import {
-  CASCADES,
-  IRRADIANCE_TILE,
-  TOTAL_PROBES,
-  VISIBILITY_TILE,
-  VOLUME_COUNTS,
-  VOXEL_SIZE,
-  atlasSize,
-  volumeOrigin,
-} from './probeLayout.ts';
+import type { EconomySettings, LightingGiQuality } from '../quality.ts';
+import { IrradianceVolume } from './irradianceVolume.ts';
+import { CASCADES, IRRADIANCE_TILE, TOTAL_PROBES, VISIBILITY_TILE, atlasSize } from './probeLayout.ts';
 import { ProbeScheduler, type ProbePlan } from './probeScheduler.ts';
 
 const SHADERS = 'plugins/lighting-gi/shaders/probes';
@@ -27,26 +19,26 @@ export class ProbeVolume {
   private readonly visibility: GPUTexture;
   private readonly states: GPUBuffer;
   private readonly updates: GPUBuffer;
+  private readonly volume: IrradianceVolume;
 
   constructor(device: GPUDevice, quality: LightingGiQuality) {
     this.device = device;
     this.quality = quality;
-    this.scheduler = new ProbeScheduler({
-      steady: quality.probesPerFrame,
-      cold: quality.coldProbesPerFrame,
-    });
+    this.scheduler = new ProbeScheduler(quality.coldProbesPerFrame);
     this.irradiance = createAtlas(device, 'gi.probeIrradiance', 'rgba16float', IRRADIANCE_TILE);
     this.visibility = createAtlas(device, 'gi.probeVisibility', 'rg16float', VISIBILITY_TILE);
     const usage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST;
     this.states = device.createBuffer({ label: 'gi.probeStates', size: TOTAL_PROBES * STATE_BYTES, usage });
     const capacity = Math.max(quality.probesPerFrame, quality.coldProbesPerFrame);
     this.updates = device.createBuffer({ label: 'gi.probeUpdates', size: capacity * 4, usage });
+    this.volume = new IrradianceVolume(device);
   }
 
-  /** 登记本帧的探针更新。之后的 pass 都能按名字取到探针。 */
-  update(graph: RenderGraph, frame: FrameContext, isCut: boolean): void {
+  /** 登记本帧的探针更新和辐照度体。之后的 pass 都能按名字取到。 */
+  update(graph: RenderGraph, frame: FrameContext, isCut: boolean, economy: EconomySettings): void {
     if (isCut) this.scheduler.reset();
-    const plan = this.scheduler.plan(frame.view.position, frame.levels.lowestGround);
+    const steady = Math.round(this.quality.probesPerFrame * economy.probeShare);
+    const plan = this.scheduler.plan(frame.view.position, frame.levels.lowestGround, steady);
     this.upload(plan);
     Object.assign(graph.shared, {
       probeIrradiance: graph.external('gi.probeIrradiance', this.irradiance),
@@ -54,7 +46,9 @@ export class ProbeVolume {
       probeStates: this.states,
       probeGrid: { cascades: plan.cascades },
     } satisfies Bindings);
-    this.addUpdatePasses(graph, plan.updates.length, this.scheduler.blendWeights(frame.dt));
+    this.addUpdatePasses(graph, plan.updates.length, this.scheduler.blendWeights(frame.dt, steady));
+    // 还有新探针在补时变化快
+    this.volume.addPasses(graph, frame, plan.updates.length > steady);
   }
 
   /** 漫反射间接光：每个像素查一次探针。 */
@@ -67,27 +61,6 @@ export class ProbeVolume {
       dispatch: { over: output },
     });
     return output;
-  }
-
-  /** 全场辐照度体，写进共享资源 irradiance*。 */
-  resolveVolume(graph: RenderGraph, { view, levels }: FrameContext): void {
-    const origin = volumeOrigin(view.position, levels.lowestGround);
-    const [width, height, layers] = VOLUME_COUNTS;
-    const channel = (name: string): GraphTexture =>
-      graph.texture(name, { format: 'rgba16float', size: [width, height], layers, dimension: '3d' });
-    const [outputR, outputG, outputB] = ['gi.irradianceR', 'gi.irradianceG', 'gi.irradianceB'].map(channel);
-    graph.compute({
-      name: 'gi.volume',
-      shader: { path: `${SHADERS}/volume.wgsl` },
-      bindings: { params: { origin, voxelSize: VOXEL_SIZE }, outputR, outputG, outputB },
-      dispatch: { over: outputR },
-    });
-    Object.assign(graph.shared, {
-      irradianceR: outputR,
-      irradianceG: outputG,
-      irradianceB: outputB,
-      irradianceVolume: { origin, size: VOLUME_COUNTS.map((count) => count * VOXEL_SIZE) },
-    } satisfies Bindings);
   }
 
   private upload({ updates, invalidated }: ProbePlan): void {
