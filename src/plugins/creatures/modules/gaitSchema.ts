@@ -24,7 +24,10 @@ export const gaitSchema = z.strictObject({
   jitter: z.strictObject({ time: z.number().min(0).max(0.5), place: z.number().min(0) }),
 });
 
-export type GaitConfig = z.output<typeof gaitSchema>;
+export type GaitConfig = z.output<typeof gaitSchema> & {
+  /** 高低差过了这么多就不走过去的怪，脚也不踩到那么低的地方，米；不写就只看腿够不够长。 */
+  readonly ledge?: number | undefined;
+};
 
 /** 身体被脚步带出来的晃动。角度用度，距离用米。 */
 export const swaySchema = z.strictObject({
