@@ -33,6 +33,29 @@ const MATERIALS: Readonly<Record<string, string>> = {
   lamp: 'materials/lamp_glass',
 };
 
+/** 灰模里没有的水：铺满全场的泥沼；锅炉肚子里漏下来的光在水面上的亮斑。 */
+const WATER: readonly EntityConfig[] = [
+  {
+    name: 'marsh',
+    components: {
+      Transform: { position: [0, 0, -20] },
+      WaterBody: { profile: 'water/scald_marsh', lee: 60 },
+    },
+    children: [],
+  },
+  {
+    name: 'belly_gleam',
+    components: {
+      Transform: { position: [15.6, 0, -27] },
+      SunGleam: { radius: 6, spread: 8, reach: 10, strength: 25 },
+    },
+    children: [],
+  },
+];
+
+/** 灰模为了看得见，把水下路画在水面上；照 DESIGN 沉到 y = -0.12。 */
+const SUNKEN: Readonly<Record<string, number>> = { fords: -0.15 };
+
 interface ConvertedPart {
   readonly part: LayoutPart;
   readonly origin: THREE.Matrix4;
@@ -57,7 +80,7 @@ await writeJson('content/scenes/scald_blockout.json', {
   weather: 'weather/scald_cycle',
   look: 'looks/amber_and_ash',
   cameras: 'cameras/scald_eaves',
-  entities: [waterPlaceholder(), ...parts.map(toEntity)],
+  entities: [...WATER, ...parts.map(toEntity)],
 });
 console.log(`${parts.length} 个部件，${models.size} 个模型`);
 
@@ -80,9 +103,10 @@ function toEntity(converted: ConvertedPart): EntityConfig {
   const names = mesh.map(({ material }) => material.name).filter((name) => name in MATERIALS);
   const materials = Object.fromEntries(names.map((name) => [name, MATERIALS[name]]));
   const Model = { gltf: `${MODELS}/${modelName(converted)}.glb`, materials };
+  const placed = new THREE.Matrix4().makeTranslation(0, SUNKEN[part.name] ?? 0, 0).multiply(origin);
   return {
     name: part.name,
-    components: { Transform: transformOf(origin), ...(mesh.length > 0 && { Model }) },
+    components: { Transform: transformOf(placed), ...(mesh.length > 0 && { Model }) },
     children: extractLights(part.objects, origin),
   };
 }
@@ -99,17 +123,6 @@ function lampModels(): Map<string, MergedMesh> {
     );
   });
   return lamps;
-}
-
-/** 水面插件接手前先放一块暗的镜面。 */
-function waterPlaceholder(): EntityConfig {
-  const Model = {
-    generator: 'plane',
-    params: { size: [300, 300] },
-    materials: { default: 'materials/puddle' },
-    castShadow: false,
-  };
-  return { name: 'water_placeholder', components: { Model }, children: [] };
 }
 
 async function writeJson(file: string, value: object): Promise<void> {
