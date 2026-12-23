@@ -31,7 +31,6 @@ export type GameEvent =
   | {
       readonly type: 'action';
       readonly name: ActionName;
-      readonly variant: number;
       readonly position: Position;
     }
   /** 锤子抡下来带风的那一刻，打没打中都有。 */
@@ -52,6 +51,10 @@ export type GameEvent =
       readonly damage: number;
       /** shell 打在甲上溅火星，flesh 见血。 */
       readonly surface: 'shell' | 'flesh';
+      /** 蓄力几成，0–1；平常一锤和钩子是 0。 */
+      readonly power: number;
+      /** 这一下让某条肢体松了手、断了。 */
+      readonly limb: 'loose' | 'severed' | undefined;
       /** 打在露出来的弱点上。 */
       readonly isWeakSpot: boolean;
       readonly isKill: boolean;
@@ -64,7 +67,8 @@ export type GameEvent =
       readonly position: Position;
       readonly direction: Position;
       readonly surface: Surface;
-      readonly isHeavy: boolean;
+      /** 蓄力几成，0–1；平常一锤是 0。 */
+      readonly power: number;
     }
   /** 钩子：脱手、钩住（target 没有就是钩在铁锚上）、够不着、收回手里。 */
   | {
@@ -96,12 +100,28 @@ export type GameEvent =
       readonly creature: string;
       readonly position: Position;
     }
+  /** 怪自己的动静，从 creatureReports 转来：换状态、动作信号、落脚。打中人看 hurt。 */
+  | {
+      readonly type: 'creature';
+      readonly entity: Entity;
+      /** 哪种怪，同 hit 里的写法。 */
+      readonly creature: string;
+      readonly event: 'state' | 'signal' | 'footfall';
+      /** 换到的状态名、信号名，或者哪只脚。 */
+      readonly name: string;
+      /** 落脚点；其余是怪的位置。 */
+      readonly position: Position;
+      /** 落脚的轻重 0–1；其余是 1。 */
+      readonly strength: number;
+    }
   /** 割一刀、割下来；小件直接到手。 */
   | { readonly type: 'cut'; readonly position: Position; readonly isDone: boolean }
   | { readonly type: 'gained'; readonly good: Good; readonly position: Position }
   | { readonly type: 'lifted' | 'dropped'; readonly good: Good; readonly position: Position }
   /** 扛着的肉淋掉了一档成色。 */
   | { readonly type: 'spoiled'; readonly good: Good; readonly position: Position }
+  /** 钢缆绷直了，开始往外拽。 */
+  | { readonly type: 'taut'; readonly position: Position }
   /** 钢缆绕上一圈；turn 等于 turns 就拽动了。 */
   | { readonly type: 'cable'; readonly turn: number; readonly turns: number; readonly position: Position }
   | { readonly type: 'valve'; readonly name: string; readonly position: Position }
