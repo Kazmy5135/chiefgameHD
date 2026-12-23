@@ -503,6 +503,7 @@
         }
       },
       "children": []
-    }
+    },
+    { "name": "rain", "components": { "Rain": { "profile": "rain/black_rain" } } }
   ]
 }

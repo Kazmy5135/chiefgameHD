@@ -26,16 +26,24 @@ export function patchTiles(swell: number): PatchTiles {
 /** 没有水面时，积水上的雨圈仍要画，用这个大小。 */
 const DEFAULT_SWELL_TILE = 9.6;
 
+/** 这一刻的波纹长什么样。 */
+export interface PatchLook {
+  readonly water: WaterProfile | undefined;
+  readonly rings: RainProfile['rings'];
+  /** 雨多大，0–1。 */
+  readonly rain: number;
+  /** 水面的骚动，0–1。 */
+  readonly agitation: number;
+}
+
 /** 每帧重画的可平铺波纹图案。 */
 export class WavePatches {
   private readonly size: number;
-  private readonly rings: RainProfile['rings'];
   private readonly random: Random;
   private waves: { readonly profile: WaterProfile; readonly list: readonly Wave[] } | undefined;
 
-  constructor(size: number, rings: RainProfile['rings'], random: Random) {
+  constructor(size: number, random: Random) {
     this.size = size;
-    this.rings = rings;
     this.random = random;
   }
 
@@ -48,14 +56,7 @@ export class WavePatches {
     return patchTiles(water?.swell.tile ?? DEFAULT_SWELL_TILE);
   }
 
-  /** agitation 是水面的骚动，0–1。 */
-  register(
-    graph: RenderGraph,
-    water: WaterProfile | undefined,
-    time: number,
-    rain: number,
-    agitation: number,
-  ): void {
+  register(graph: RenderGraph, { water, rings, rain, agitation }: PatchLook, time: number): void {
     const patches = graph.texture('water.patches', {
       format: 'rgba16float',
       size: [this.size, this.size],
@@ -64,13 +65,13 @@ export class WavePatches {
     });
     const layer = (index: number): GraphTextureView => patches.view({ mip: 0, layer: index });
     const groups: [number, number, number] = [this.size / 8, this.size / 8, 1];
-    const rings = ringParams(this.rings, this.tiles(water).rings, time, rain);
-    const dropCount = rings.cells ** 2 * rings.layers;
+    const ringLook = ringParams(rings, this.tiles(water).rings, time, rain);
+    const dropCount = ringLook.cells ** 2 * ringLook.layers;
     const drops = graph.buffer('water.ringDrops', dropCount * RING_DROP_BYTES);
     graph.compute({
       name: 'water.rings',
       shader: { path: 'plugins/water-rain/shaders/simulate/ring_drops.wgsl' },
-      bindings: { rings, drops },
+      bindings: { rings: ringLook, drops },
       dispatch: { groups: [Math.ceil(dropCount / 64), 1, 1] },
     });
     graph.compute({

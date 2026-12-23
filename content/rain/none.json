@@ -1,0 +1,71 @@
+{
+  "fallSpeed": 11,
+  "streaks": {
+    "color": "#8b9088",
+    "width": 0.002,
+    "shutter": 0.032,
+    "opacity": 0,
+    "radius": 9,
+    "sheets": [11, 24, 52],
+    "brightness": 3
+  },
+  "wall": {
+    "threshold": 0.3,
+    "heading": 90,
+    "start": -75,
+    "end": 35,
+    "thickness": 14
+  },
+  "omen": 13,
+  "rings": {
+    "density": 170,
+    "speed": 0.27,
+    "lifetime": 0.62,
+    "amplitude": 0,
+    "wavelength": 0.034
+  },
+  "splashes": {
+    "radius": 18,
+    "metal": 0.1,
+    "wood": 0.11,
+    "water": 0.15,
+    "brightness": 3
+  },
+  "drips": {
+    "minimumDrop": 0.8,
+    "width": 0.017,
+    "rate": 2.6,
+    "brightness": 3.2,
+    "falls": {
+      "spacing": 1.15,
+      "width": 0.42
+    },
+    "streamWidth": 0.08
+  },
+  "seeps": {
+    "width": 0.02,
+    "rate": 1.2,
+    "brightness": 4.2,
+    "streamWidth": 0.06
+  },
+  "wet": {
+    "puddles": {
+      "rise": 5,
+      "fall": 9
+    },
+    "standing": 0,
+    "runoff": {
+      "rise": 2.2,
+      "fall": 7
+    },
+    "agitation": {
+      "rise": 1.2,
+      "fall": 6
+    },
+    "stains": {
+      "rise": 4,
+      "fall": 38
+    },
+    "waterline": 0
+  }
+}

@@ -58,7 +58,7 @@ fn wetnessAt(place: WetPlace) -> Wetness {
 
 /** 水线附近一直被水拍湿，上沿参差，留着一道沉积。x 是湿的程度，y 是沉积。 */
 fn waterlineBand(height: f32, noise: f32) -> vec2f {
-  let top = wetSurface.waterline * (0.55 + 0.9 * noise);
+  let top = max(wetSurface.waterline * (0.55 + 0.9 * noise), 1e-4);
   let deposit = (height - top) / (0.25 * wetSurface.waterline + 1e-3);
   return vec2f(1.0 - smoothstep(top * 0.8, top * 1.25, height), exp(-deposit * deposit));
 }

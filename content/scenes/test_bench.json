@@ -561,6 +561,7 @@
           "size": [1.2, 0.5]
         }
       }
-    }
+    },
+    { "name": "rain", "components": { "Rain": { "profile": "rain/black_rain" } } }
   ]
 }

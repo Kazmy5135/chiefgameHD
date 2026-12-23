@@ -19,18 +19,17 @@ const TEXELS_PER_GROUP = 16;
 
 /** 檐口滴水。滴水点在显卡上从挡雨深度图里找出来，深度图没重画就沿用上次的。 */
 export class DripField implements DripEmitter {
-  private readonly profile: RainProfile;
   private readonly capacity: number;
   private readonly sites: GPUBuffer;
   private readonly drawArguments: GPUBuffer;
   /** 挡雨深度图横竖各分成多少组来找檐口。 */
   private readonly groups: number;
+  private rain: RainProfile | undefined;
   private runoff = 0;
   /** 缓冲里有没有这个场景的滴水点；换场景后第一帧还没有。 */
   private isCollected = false;
 
-  constructor(device: GPUDevice, profile: RainProfile, quality: WaterRainQuality) {
-    this.profile = profile;
+  constructor(device: GPUDevice, quality: WaterRainQuality) {
     this.capacity = quality.dripSites;
     this.groups = Math.ceil(quality.shelterSize / TEXELS_PER_GROUP);
     this.sites = device.createBuffer({
@@ -49,13 +48,14 @@ export class DripField implements DripEmitter {
     this.isCollected = false;
   }
 
-  /** 每帧开头设好檐口此刻的水量，0–1。 */
-  update(runoff: number): void {
+  /** 每帧开头设好雨的长相和檐口此刻的水量，0–1。 */
+  update(rain: RainProfile, runoff: number): void {
+    this.rain = rain;
     this.runoff = runoff;
   }
 
   /** 挡雨深度图重画之后调用。 */
-  collect(graph: RenderGraph): void {
+  collect(graph: RenderGraph, { drips }: RainProfile): void {
     const { groups, sites, drawArguments } = this;
     this.isCollected = true;
     const counts = graph.buffer('rain.dripCounts', groups * groups * 4);
@@ -64,7 +64,7 @@ export class DripField implements DripEmitter {
       capacity: this.capacity,
       groups,
       dropsPerSite: DROPS_PER_SITE,
-      minimumDrop: this.profile.drips.minimumDrop,
+      minimumDrop: drips.minimumDrop,
     };
     const step = (shader: string, bindings: Bindings, size: readonly [number, number, number]): void =>
       graph.compute({
@@ -79,10 +79,10 @@ export class DripField implements DripEmitter {
   }
 
   drawSprites(graph: RenderGraph, pass: DripPass): void {
-    if (this.runoff < DRY || !this.isCollected) return;
-    const { sites, runoff, drawArguments, profile } = this;
+    const { sites, runoff, drawArguments, rain } = this;
+    if (!rain || runoff < DRY || !this.isCollected) return;
     const draw = (encoder: GPURenderPassEncoder, perSite: boolean): void =>
       encoder.drawIndirect(drawArguments, perSite ? PER_SITE_OFFSET : 0);
-    drawDripSprites(graph, profile, { sites, runoff, draw }, pass);
+    drawDripSprites(graph, rain, { sites, runoff, draw }, pass);
   }
 }

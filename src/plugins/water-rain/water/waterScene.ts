@@ -1,5 +1,6 @@
 import { WorldMatrix, type ContentLibrary, type Entity, type World } from '#engine';
-import { BoilSpot, SunGleam, WaterBody, WaterDisturber } from '../components.ts';
+import { BoilSpot, Rain, SunGleam, WaterBody, WaterDisturber } from '../components.ts';
+import { rainProfileSchema, type RainProfile } from '../config/rainProfile.ts';
 import { waterProfileSchema, type WaterProfile } from '../config/waterProfile.ts';
 
 /** 与 lib/water_surface.wgsl 的 MAX_BOIL_SPOTS、simulate/wake_bodies.wgsl 的数组长度一致。 */
@@ -10,6 +11,9 @@ const MAX_GLEAMS = 8;
 /** 推力相对物体速度的比例，1/秒。 */
 const PUSH = 14;
 const PLUNGE = 8;
+
+/** 场景没有选雨时用它：什么都不下。 */
+const NO_RAIN = 'rain/none';
 
 type Point = readonly [x: number, y: number, z: number];
 
@@ -22,16 +26,17 @@ export interface WaterBodyState {
   readonly lee: readonly [x: number, z: number, radius: number];
 }
 
-/** 从 ECS 里读出水面需要知道的一切。 */
+/** 从 ECS 里读出水和雨需要知道的一切。 */
 export class WaterScene {
   private readonly world: World;
-  private readonly content: ContentLibrary;
-  private readonly profiles = new Map<string, WaterProfile>();
+  private readonly loadWater: (path: string) => WaterProfile;
+  private readonly loadRain: (path: string) => RainProfile;
   private lastPositions = new Map<Entity, Point>();
 
   constructor(world: World, content: ContentLibrary) {
     this.world = world;
-    this.content = content;
+    this.loadWater = remember((path) => content.load(path, waterProfileSchema));
+    this.loadRain = remember((path) => content.load(path, rainProfileSchema));
   }
 
   /** 换场景后没有「上一帧在哪」。 */
@@ -41,12 +46,15 @@ export class WaterScene {
 
   /** 场景里没有 WaterBody 就没有水面。 */
   get body(): WaterBodyState | undefined {
-    const bodies = [...this.world.query(WaterBody)];
-    if (bodies.length > 1) throw new Error('一个场景只能有一个 WaterBody');
-    if (bodies.length === 0) return undefined;
-    const [[entity, { profile, lee }]] = bodies;
+    const found = only('WaterBody', this.world.query(WaterBody));
+    if (!found) return undefined;
+    const [entity, { profile, lee }] = found;
     const [x, , z] = this.positionOf(entity);
-    return { profile: this.load(profile), lee: [x, z, lee] };
+    return { profile: this.loadWater(profile), lee: [x, z, lee] };
+  }
+
+  get rain(): RainProfile {
+    return this.loadRain(only('Rain', this.world.query(Rain))?.[1].profile ?? NO_RAIN);
   }
 
   /** 离相机最近的冒泡点，每个 [x, z, 半径, 强度]。 */
@@ -85,14 +93,22 @@ export class WaterScene {
     const { current } = this.world.require(entity, WorldMatrix);
     return [current[12], current[13], current[14]];
   }
+}
 
-  private load(path: string): WaterProfile {
-    const known = this.profiles.get(path);
-    if (known) return known;
-    const profile = this.content.load(path, waterProfileSchema);
-    this.profiles.set(path, profile);
-    return profile;
-  }
+/** 一个场景最多一个的东西。 */
+function only<T>(name: string, items: Iterable<T>): T | undefined {
+  const found = [...items];
+  if (found.length > 1) throw new Error(`一个场景只能有一个 ${name}`);
+  return found[0];
+}
+
+/** 每帧都要问的配置，只读一次。 */
+function remember<T>(load: (path: string) => T): (path: string) => T {
+  const known = new Map<string, T>();
+  return (path) => {
+    if (!known.has(path)) known.set(path, load(path));
+    return known.get(path)!;
+  };
 }
 
 /** 瞬移（换场景、跳时刻）不该掀起巨浪。 */

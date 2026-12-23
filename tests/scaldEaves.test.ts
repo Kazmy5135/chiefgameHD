@@ -10,7 +10,7 @@ import { Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
 import { Creature, SlotRail, Vault } from '../src/plugins/creatures/index.ts';
 import { FogBank } from '../src/plugins/vfx/emitters/components.ts';
 import { Footing } from '../src/plugins/vfx/emitters/footing.ts';
-import { BoilSpot, Seep, SunGleam, WaterBody } from '../src/plugins/water-rain/components.ts';
+import { BoilSpot, Rain, Seep, SunGleam, WaterBody } from '../src/plugins/water-rain/components.ts';
 import { ExposureZone, PlayerStart } from '../src/plugins/world/components.ts';
 import { exposureOffsetAt } from '../src/plugins/world/exposure.ts';
 import { readContent } from '../tools/lib/content.ts';
@@ -30,6 +30,7 @@ function spawnScene(name: string): World {
     PlayerStart,
     ExposureZone,
     WaterBody,
+    Rain,
     SunGleam,
     BoilSpot,
     Seep,

@@ -6,12 +6,14 @@
 
 ```jsonc
 { "name": "marsh", "components": { "WaterBody": { "profile": "water/scald_marsh" } } }
+{ "name": "rain", "components": { "Rain": { "profile": "rain/black_rain" } } }
 { "name": "vent", "components": { "Transform": { "position": [-1.5, 0, 5] }, "BoilSpot": { "radius": 1.6 } } }
 ```
 
 | 组件 | 作用 |
 | :-- | :-- |
-| `WaterBody` | 有它才画水面，一个场景一个。水面高度听天气的 `waterLevel`，平时是 y = 0，暴雨时涨。`lee` 是背风的半径，圈里没有风纹，倒影保持完整 |
+| `WaterBody` | 有它才画水面，一个场景一个。水面高度是场景的 `levels.water` 加上天气涨的 `waterLevel`。`lee` 是背风的半径，圈里没有风纹，倒影保持完整 |
+| `Rain` | 这个世界下什么样的雨，一个场景一个；没有就是 `rain/none`，不下雨、不积水。天气会下雨的场景必须放，单元测试会查 |
 | `BoilSpot` | 这一片在翻滚冒泡。`radius` 米，`strength` 0–1。离相机最近的 16 个有效 |
 | `WaterDisturber` | 会推开水的东西，挂在贴近水面的骨骼实体上（蟹腿尖、脚、触腕尖）。`radius` 粗细，`reach` 原点高出水面多少米以内算碰到水。最近的 32 个有效 |
 | `SunGleam` | 从小孔漏进来的光在水面上的亮斑，把光纹反到周围墙上（锅炉肚子）。最近的 8 个有效 |
@@ -22,7 +24,7 @@
 ## 配置
 
 - `content/water/*.json`：水的长相，格式和每个字段的说明在 `config/waterProfile.ts`。
-- `content/rain/black_rain.json`：雨的长相，格式在 `config/rainProfile.ts`。
+- `content/rain/*.json`：雨的长相，格式在 `config/rainProfile.ts`。`none` 是不下雨的世界，渗水点仍照它的 `seeps` 画。
 - 画质参数在 `quality.ts`。雨什么时候下、多大，只听天气（`content/weather/`）。
 
 ## 每个阶段做什么
