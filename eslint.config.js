@@ -1,7 +1,10 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
-/** 分层规则：engine 不认识插件，插件只能用引擎的公共入口，插件之间互不引用。 */
+/**
+ * 分层规则：engine 不认识插件，插件只能用引擎的公共入口，插件之间互不引用。
+ * 只有一处例外：骨架、通道、动作这套东西由 creatures 写、猎手也用，只从 `creatures/kit.ts` 引。
+ */
 const pluginNames = [
   'lighting-gi',
   'water-rain',
@@ -12,6 +15,7 @@ const pluginNames = [
   'hunter',
   'audio',
 ];
+const allowed = { hunter: ['!**/creatures/kit.ts'] };
 const pluginBoundaries = pluginNames.map((name) => ({
   files: [`src/plugins/${name}/**/*.ts`],
   rules: {
@@ -25,7 +29,10 @@ const pluginBoundaries = pluginNames.map((name) => ({
             message: '插件不认识玩法的实现和界面，从 #game 读状态和事件。',
           },
           {
-            group: pluginNames.filter((other) => other !== name).map((other) => `**/${other}/**`),
+            group: [
+              ...pluginNames.filter((other) => other !== name).map((other) => `**/${other}/**`),
+              ...(allowed[name] ?? []),
+            ],
             message: '插件之间不能互相引用，经过引擎交换数据。',
           },
         ],
