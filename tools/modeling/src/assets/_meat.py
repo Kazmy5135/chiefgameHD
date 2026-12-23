@@ -6,7 +6,7 @@ from pipeline import glb, sculta
 from pipeline.assemble import Asset, Place
 from pipeline.xf import T
 
-from ._soft import fbm, folds, ridge, sstep, worley
+from ._soft import fbm, folds, ridge, sculpt_cached, sstep, worley
 
 LIGHT = dict(sun=(-0.5, 0.75, 0.45), sun_col=(2.3, 2.2, 2.0), env=1.3, wet=0.4, exposure=1.35, bg=((0.27, 0.27, 0.25), (0.33, 0.33, 0.31)))
 VIEW = dict(at=(0, 0.12, 0), dist=1.5, h=0.5, fov=26, r=0.4)
@@ -48,6 +48,34 @@ def char(P, C):
     w = fbm(P * 4.0, 3, 15); C = C.copy(); C[:, 3] = sstep(0.74, 0.93, shape_r(P) + 0.14 * w); C[:, 2] = 0.30; return C
 
 
+def flesh_cut(asset, parts):
+    """给用了 meat_cut 的部件 cut 雕上断面。"""
+    sculpted(asset, parts, cut=(0.030, sculpt_cut))
+
+
+def sculpted(asset, parts, **rules):
+    """部件 = (高模边长 米, 雕刻函数)。"""
+    for n, (h, fn) in rules.items():
+        parts[n]["hi"][2][:] = sculpt_cached(asset, n, parts[n]["hi"][2], h, fn)
+
+
+def thin(b):
+    """薄膜：遮罩 B（透光）整件至少 b。"""
+    def fn(P, C):
+        C = C.copy(); C[:, 2] = np.maximum(C[:, 2], b); return C
+    return fn
+
+
+def settle(parts, *names, soft=0.012):
+    """软东西搁在地上：低于地面的压平，越贴地越往外摊。只给直接按摆好的样子画的部件用。"""
+    for n in names:
+        for q in ("lo", "hi"):
+            out = []
+            for m, V, F, uv in parts[n][q][2]:
+                y = V[:, 1]; flat = soft * np.logaddexp(0, y / soft); push = 1 + 1.2 * np.clip(flat - y, 0, 0.03); out.append((m, np.c_[V[:, 0] * push, flat, V[:, 2] * push], F, uv))
+            parts[n][q][2][:] = out
+
+
 def item(name, places, hold, **k):
     """一件小肉：静态，一套 512 的图。hold 是掌心离地多高。"""
     return Asset(name, [], places, layout={"meat": [np.eye(4)]}, sockets={"hold": (None, T(0, hold, 0))}, **(dict(res=512, cage=0.012, micro=0.012, lods=(0.45, 0.2, 0.1), lod_err=(0.003, 0.008, 0.02)) | k))
@@ -55,3 +83,15 @@ def item(name, places, hold, **k):
 
 def put(part, M=None, **k):
     return Place(part, np.eye(4) if M is None else M, "meat", **(dict(group="meat") | k))
+
+
+def shot(k, name, ref=None, box=None):
+    """前后两个角度；有立绘就并排。"""
+    m = k.model(name); v = k.Viewer(700, 560); v.set(**LIGHT); g = [(m, m.geometry(0), np.eye(4))]
+    row = [v.render(g, np.array(e, float), np.array([0, 0.09, 0.0]), fov=24, shadow_r=0.6, shadow_at=(0, 0.1, 0)) for e in ((0.75, 0.75, 1.15), (-1.05, 0.55, -0.75))]
+    if ref and (k.PORTRAITS / ref).exists():
+        r = k.ref(ref, box, 700); row.insert(0, r if r.shape[0] >= 560 else np.pad(r, ((0, 560 - r.shape[0]), (0, 0), (0, 0))))
+    out = row[0]
+    for r in row[1:]:
+        out = k.side(out, r)
+    k.save(k.ROOT / f"review/{name}_vs_ref.jpg", out)
