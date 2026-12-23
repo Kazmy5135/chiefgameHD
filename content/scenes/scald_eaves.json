@@ -319,50 +319,50 @@
         {
           "name": "pile_a",
           "components": {
-            "Transform": { "position": [-26.34, 0.05, -46.62] },
-            "Solid": { "size": [0.34, 2, 0.34] }
+            "Transform": { "position": [-26.34, 0.4, -46.62] },
+            "Solid": { "size": [0.34, 2.7, 0.34] }
           }
         },
         {
           "name": "pile_b",
           "components": {
-            "Transform": { "position": [-27.18, 0.05, -50.53] },
-            "Solid": { "size": [0.34, 2, 0.34] }
+            "Transform": { "position": [-27.18, 0.4, -50.53] },
+            "Solid": { "size": [0.34, 2.7, 0.34] }
           }
         },
         {
           "name": "pile_c",
           "components": {
-            "Transform": { "position": [-25.44, 0.05, -54.98] },
-            "Solid": { "size": [0.34, 2, 0.34] }
+            "Transform": { "position": [-25.44, 0.4, -54.98] },
+            "Solid": { "size": [0.34, 2.7, 0.34] }
           }
         },
         {
           "name": "pile_d",
           "components": {
-            "Transform": { "position": [-24.59, 0.05, -51.08] },
-            "Solid": { "size": [0.34, 2, 0.34] }
+            "Transform": { "position": [-24.59, 0.4, -51.08] },
+            "Solid": { "size": [0.34, 2.7, 0.34] }
           }
         },
         {
           "name": "pile_e",
           "components": {
-            "Transform": { "position": [-23.76, 0.05, -47.17] },
-            "Solid": { "size": [0.34, 2, 0.34] }
+            "Transform": { "position": [-23.76, 0.4, -47.17] },
+            "Solid": { "size": [0.34, 2.7, 0.34] }
           }
         },
         {
           "name": "pile_f",
           "components": {
-            "Transform": { "position": [-28.02, 0.05, -54.43] },
-            "Solid": { "size": [0.34, 2, 0.34] }
+            "Transform": { "position": [-28.02, 0.4, -54.43] },
+            "Solid": { "size": [0.34, 2.7, 0.34] }
           }
         },
         {
           "name": "pile_g",
           "components": {
-            "Transform": { "position": [11.04, 0.05, -22.65] },
-            "Solid": { "size": [0.34, 2, 0.34] }
+            "Transform": { "position": [11.04, 0.4, -22.65] },
+            "Solid": { "size": [0.34, 2.7, 0.34] }
           }
         }
       ]
