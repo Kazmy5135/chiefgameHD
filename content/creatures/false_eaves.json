@@ -37,8 +37,8 @@
     { "kind": "breath", "channel": "palate_4.sink", "amplitude": 0.025, "period": 4.7, "delay": 0.36 },
     { "kind": "twitch", "channel": "sheet_2.lift", "amplitude": 3, "every": [2, 6], "decay": 0.2 },
     { "kind": "twitch", "channel": "sheet_4.lift", "amplitude": 3, "every": [2.6, 7], "decay": 0.2 },
-    { "kind": "twitch", "channel": "lid_l.open", "amplitude": -30, "every": [1.6, 5], "decay": 0.1 },
-    { "kind": "twitch", "channel": "lid_r.open", "amplitude": -30, "every": [2, 6], "decay": 0.1 }
+    { "kind": "twitch", "channel": "lid_l.open", "amplitude": -46, "every": [1.6, 5], "decay": 0.1 },
+    { "kind": "twitch", "channel": "lid_r.open", "amplitude": -46, "every": [2, 6], "decay": 0.1 }
   ],
   "drag": [
     { "channel": "sheet_1.lift", "source": "body.y", "amount": 70, "frequency": 3.6, "damping": 0.16 },

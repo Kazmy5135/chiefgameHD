@@ -167,6 +167,20 @@
       "radius": 0.98,
       "up": [0, -1, 0],
       "whenTag": "canopy"
+    },
+    "between_legs": {
+      "bone": "body",
+      "count": 1,
+      "center": [0, 0, 0],
+      "radius": 0,
+      "up": [0, 1, 0],
+      "unlessTags": ["down", "dead"],
+      "loop": {
+        "radius": [1.05, 1.5],
+        "height": [-0.4, 0.14],
+        "over": { "bones": "leg_*_tibia", "height": 0.5, "spread": 16 },
+        "lowered": { "channel": "body.y", "full": -0.7 }
+      }
     }
   }
 }

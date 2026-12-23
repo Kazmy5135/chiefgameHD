@@ -79,7 +79,9 @@
 - **天气**：条件 `rain` 分 `dry`、`incoming`、`falling`，也可以写提前多少秒。
 - **配合**：`tags` 是给同伴看的标记，条件 `peers` 数附近带某个标记的有几只。同时出手的上限、睁眼一颗传一颗，都靠它。活动 `surround` 让带同一标记的围成一圈，间隔自己拉匀；三颗一起钉鞋是一颗先围，附近的来凑满三颗，再等人站住（`targetSpeed`）。
 - **位置**：蟹在总表的 `slots` 里提供壳底的位置，铆钉用 `seekSlot`、`leapToSlot` 去占。墙上的钉眼、横梁、管口、棚顶由场景用 `simulation.slots.add` 提供；带 `rail` 的位置能沿着挪（`followRail`）。
-- **弱点和破防**：部位的 `exposed` 写哪个通道张开到多少算露出来；`vital: false` 的部位伤害照算、能逼它松手，但不扣总血；韧性打光发 `broken` 信号。
+- **盘在别的怪身上**：位置带 `loop` 就是一圈，给长条的怪用。蟹的 `between_legs` 站着时在肚子底下，缩壳时摊到外面从腿上搭过去。头用 `root.forward` 往里绕，活动 `windToTarget` 绕到人那一侧；总是往宿主左边绕，所以动作里 `side_*` 写负数就是往外拐。
+- **几个人里盯谁**：文件开头的 `prey`，不写是最近的。`farthest` 只在 `within` 米内挑最远的；带 `attack` 标记的状态里不换人。
+- **弱点和破防**：部位的 `exposed` 写哪个通道张开到多少算露出来；`vital: false` 的部位伤害照算、能逼它松手，但不扣总血；韧性打光发 `broken` 信号。部位的 `plated` 写哪一面披甲、哪几节披甲，从那一面打用另一个倍率，结果里 `plated` 为真。
 - **Boss 分阶段**：条件 `health` 加 `once`，或者数破防次数的 `meter`。
 - **挨打**：除了 `hit`、`broken`，还有带种类和部位的 `hit:hook:shell`、`broken:leg_l1`。
 
@@ -106,8 +108,8 @@
 | `wrap` `grip` | 缠住目标几成；去抓场景里的抓点 |
 
 - **摆姿势不用猜角度**：`tools/creatures/fitTentacle.ts` 把空间里的一条曲线换成通道值。
-- **抓点**由场景放进 `Surroundings.holds`，触腕自己挑近的、不够长了自己换。总表的 `support` 写少一条支撑，身体往哪边坠多少。
-- **能砍断**：总表 `vitals.limbs` 写每条多少血、砍多少会先松手、从第几节断。动作里的信号 `sever:<名字>` 也能断。
+- **抓点**由场景放进 `Surroundings.holds`，触腕自己挑近的、不够长了自己换：先松开、垂下，再荡过去搭住；`Surroundings.walls` 是它插不进去的面。总表的 `support` 写少一条支撑，身体往哪边坠多少。
+- **能砍断**：总表 `vitals.limbs` 写每条多少血、砍多少会先松手、从第几节断。动作里的信号 `sever:<名字>` 也能断。断下的一截会撞上 `Surroundings.solids` 里的盒子，弹开、滑落。
 
 ### 吊着的和长条的
 
@@ -164,18 +166,46 @@ npx vitest run tests/creatures
 
 | 组件 | 写什么 |
 | :-- | :-- |
-| `Creature` | `definition` 总表；`slot` 出场就占着的位置，如 `lamp_hook`；`meters` 出场时各个量；`showcase` 见「展台」 |
+| `Creature` | `definition` 总表；`slot` 出场就占着的位置，如 `throne`，不写或 `null` 是站在地上；`meters` 出场时各个量；`ambush` 见「埋伏」；`posture` 没被惊动时摆的站姿，要和效果图一样时用；`showcase` 见「展台」 |
 | `Hunter` | 怪物眼里的人，脚底在实体原点。`control`：`player` 位置由别处写，`still` 站着当靶子，`roam` 自己绕圈躲雨 |
+| `SlotRail` | 和 `Slot` 放在一起：挂灯的梁往一边能挪几米，管口往里有多深。梁不写就挪不了，管口不写按 3.4 |
+| `Vault` | 旧王吊着的桥拱，见下 |
 | `CreatureExhibit` | 展台，见下 |
 
-怪物从引擎读这些，不用另外登记：`Walkable` 是地面，`Shelter` 是屋檐，world 的 `Slot` 是能待的位置，天气的 `rain` 决定躲不躲、喝不喝。
+怪物从引擎读这些，不用另外登记：`Walkable` 是地面，`Shelter` 是屋檐，`Slot` 是能待的位置，天气的 `rain` 决定躲不躲、喝不喝。
 
 要知道的几条：
 
-- `Shelter` 和 `Slot` 只在载入时读一次；`Walkable` 每次现查。
-- 怪物不认墙（`Solid`），围栏里的活动范围靠行为里的距离管。
+- `Shelter`、`Solid`、`Slot` 和 `Vault` 只在载入时读一次；`Walkable` 每次现查。
+- 走路不认墙：`Solid` 只挡断下来的触腕，围栏里的活动范围靠行为里的距离管。
+- `lamp_hook` 标在梁底、`facing` 朝下，灯沿实体的 X 挪；`pipe_mouth` 的朝向是管口外面，墙里头等着的那一处（`pipe_exit`）自动配好。
 - 踩出栈道就落到水底。
 - 模型载完它才进场，因为身子长短要照模型来。
+
+### 埋伏
+
+`ambush` 让它先在起点等着，被惊动了再走到该去的地方，之后照平常那样过：
+
+```json
+"Creature": { "ambush": { "path": [[16, 0, -1], [8, 0, 0]], "rouse": 12 } }
+```
+
+- 等着的时候一步不挪，也看不见人；下雨照样在原地缩壳、喝水。
+- 猎手离它或离 `path` 上任何一处不到 `rouse` 米、它挨了打、别处发 `signalCreature(world, entity, 'rouse')`，都会惊动。缩着壳的等雨停了再动身。
+- `path` 依次走过去，中间几处当拐弯用。它不认墙，直线过不去就多写一处。路上猎手贴到 3 米内或它再挨打，就地动手。
+- 高低差 1.2 米以内的台面能自己爬上去。
+- 哪种怪能埋伏，看行为里有没有写 `entrance`：借哪个状态的步态、多快、哪边朝前。
+
+### 桥拱
+
+旧王要有地方抓。把 `Vault` 挂在拱正中的水面上，+Z 朝拱口，尺寸照石桥写，一次给出拱面上的抓点、正中能左右挪的位置，和触腕插不进去的石头。现成的例子是 `scenes/creature_arch`：
+
+```json
+"Vault": { "half": 8, "spring": 5, "rise": 7, "depth": [-4.1, 2.1], "rows": [-3.6, -2.3, -1, 0.4, 1.8],
+           "seat": { "kind": "throne", "height": 3, "slide": 1.5 } }
+```
+
+拱下另要 `Shelter`（它下雨时往里缩）和水下的 `Walkable`（被拽下来时落在上面）。
 
 ### 玩法怎么碰它
 
@@ -206,7 +236,7 @@ showExhibit(world, creatures[0].items[2].exhibit);    // 换怪、换动作都�
 engine.camera = { ...engine.camera, ...viewExhibit(world, creatures[0], { yaw: 35, pitch: 10 }) };
 ```
 
-场景里要先有一个带 `CreatureExhibit` 的实体，现成的是 `scenes/creature_stage`。边演边走的，走出 10 米会回到展台。换怪要等新模型载完，中间台上是空的。
+场景里要先有一个带 `CreatureExhibit` 的实体，用哪个场景清单里写着：`scene`，不写是 `scenes/creature_stage`，旧王是 `scenes/creature_arch`。每条都一样的写在 `shared` 里。边演边走的，走出 10 米会回到展台。换怪要等新模型载完，中间台上是空的。
 
 ## 换正式模型
 

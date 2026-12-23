@@ -66,21 +66,19 @@ export class Trail {
    * 所以拐弯时节点仍然正好落在路上。返回各节点和最后一个节点离头多远。
    */
   follow(start: number, lengths: readonly number[]): { points: Vec3[]; end: number } {
-    let end = start;
-    const points = [this.sample(end)];
-    for (const length of lengths) {
-      const from = points.at(-1)!;
-      end += length;
-      let point = this.sample(end);
-      for (let round = 0; round < CHORD_ROUNDS; round++) {
-        const short = length - vec3.distance(from, point);
-        if (short < CHORD_TOLERANCE) break;
-        end += short;
-        point = this.sample(end);
-      }
-      points.push(point);
-    }
-    return { points, end };
+    return walkChords((distance) => this.sample(distance), start, lengths);
+  }
+
+  copy(): Trail {
+    const copied = new Trail();
+    copied.length = this.length;
+    copied.points = this.points.map((point) => [...point]);
+    return copied;
+  }
+
+  /** 换一条路：sample 给出离头多远处在哪。 */
+  relay(sample: (distance: number) => Vec3): void {
+    this.points = this.points.map((_, i) => sample(i * SPACING));
   }
 
   /** 掉头：离头 length 米处成了新的头。 */
@@ -91,6 +89,29 @@ export class Trail {
     this.points = along;
     this.points.push(tail);
   }
+}
+
+/** 沿一条路一节节往后摆，每节量直线距离；sample 给出离头多远处在哪。 */
+export function walkChords(
+  sample: (distance: number) => Vec3,
+  start: number,
+  lengths: readonly number[],
+): { points: Vec3[]; end: number } {
+  let end = start;
+  const points = [sample(end)];
+  for (const length of lengths) {
+    const from = points.at(-1)!;
+    end += length;
+    let point = sample(end);
+    for (let round = 0; round < CHORD_ROUNDS; round++) {
+      const short = length - vec3.distance(from, point);
+      if (short < CHORD_TOLERANCE) break;
+      end += short;
+      point = sample(end);
+    }
+    points.push(point);
+  }
+  return { points, end };
 }
 
 /** 从 from 点起，沿 behind → from 的方向再走 distance。 */
