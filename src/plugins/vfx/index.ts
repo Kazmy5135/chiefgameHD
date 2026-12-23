@@ -3,6 +3,7 @@ import { EffectLibrary } from './effects/effectLibrary.ts';
 import { FogBank, Replay } from './emitters/components.ts';
 import { Footing } from './emitters/footing.ts';
 import { atmosphereSchema } from './fog/atmosphere.ts';
+import { createGameplaySystem } from './gameplay/gameplaySystem.ts';
 import { LensEffect } from './lens/lensEffect.ts';
 import { createDyingLightSystem, DyingLight } from './lights/dyingLight.ts';
 import { createEffectLightSystem } from './lights/effectLights.ts';
@@ -16,7 +17,8 @@ const ATMOSPHERE = 'effects/atmosphere/scald_eaves';
 /** 粒子、蒸汽、体积雾和光柱，以及糊在镜头上的东西、光怎么灭。 */
 export const vfxPlugin: Plugin = {
   name: 'vfx',
-  setup: async ({ device, tier, content, systems, textures, spawn, registerComponent, addFeature }) => {
+  setup: async (context) => {
+    const { device, tier, content, systems, textures, spawn, registerComponent, addFeature } = context;
     registerComponent(Replay);
     registerComponent(FogBank);
     registerComponent(Footing);
@@ -24,6 +26,8 @@ export const vfxPlugin: Plugin = {
     registerComponent(DyingLight);
     const library = new EffectLibrary(content);
     systems.add(createDyingLightSystem());
+    // 先放出玩法要的喷口，它们自带的灯当帧就亮
+    systems.add(createGameplaySystem(context, library));
     systems.add(createEffectLightSystem(library, spawn));
     const flipbooks = loadFlipbooks(content);
     addFeature(

@@ -1,0 +1,7 @@
+{
+  "variantOf": {
+    "effect": "effects/stump_bleed",
+    "scale": 0.75,
+    "amount": 0.8
+  }
+}

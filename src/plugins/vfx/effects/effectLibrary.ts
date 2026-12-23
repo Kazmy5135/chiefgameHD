@@ -21,6 +21,11 @@ export interface Effect extends ResolvedEffect {
   readonly layers: readonly EffectLayer[];
 }
 
+/** 灯按指数暗下去，过几个 fall 就看不见了。 */
+const FADED = 4;
+/** 多留一两帧，最后一批才来得及喷，秒。 */
+const SETTLING = 0.1;
+
 /** content/effects/ 下的全部特效。启动时一次读完并校验，写错了马上知道，不用等它出场。 */
 export class EffectLibrary {
   readonly layers: readonly EffectLayer[];
@@ -42,6 +47,19 @@ export class EffectLibrary {
     if (!effect)
       throw new Error(`没有特效 content/${path}.json，现有：${[...this.effects.keys()].join('、')}`);
     return effect;
+  }
+
+  /** 放一次要多少秒：最后一个粒子喷出来、灯灭了为止。一直喷的没有尽头。 */
+  playTime(path: string): number {
+    const { layers, lights } = this.effect(path);
+    const ends = [
+      ...layers.flatMap(({ emission: { rate, duration = Infinity, bursts } }) => [
+        rate > 0 ? duration : 0,
+        ...bursts.map(({ time }) => time),
+      ]),
+      ...lights.map(({ duration = Infinity, fall }) => duration + fall * FADED),
+    ];
+    return Math.max(0, ...ends) + SETTLING;
   }
 
   /** 全部层的参数，运行中不变。 */

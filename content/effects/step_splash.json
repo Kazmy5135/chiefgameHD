@@ -1,0 +1,90 @@
+{
+  "layers": [
+    {
+      "name": "film",
+      "emission": {
+        "ground": ["wood", "metal", "stone", "mud"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.13,
+          "inner": 0.05
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 26
+          }
+        ],
+        "life": [0.3, 0.6],
+        "speed": [0.7, 1.9],
+        "spread": 62,
+        "weather": {
+          "channel": "wetness",
+          "influence": 1,
+          "threshold": 0.2
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.007, 0.022],
+        "color": [0.13, 0.15, 0.16],
+        "roughness": 0.05,
+        "streak": 0.025,
+        "clarity": 0.8,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "crown",
+      "emission": {
+        "ground": ["water"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.16,
+          "inner": 0.1
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 60
+          }
+        ],
+        "life": [0.45, 0.9],
+        "speed": [1, 2.4],
+        "spread": 38,
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": "effects/appearances/water_drop"
+    },
+    {
+      "name": "sheet",
+      "emission": {
+        "ground": ["water"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.16,
+          "inner": 0.1
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 10
+          }
+        ],
+        "life": [0.25, 0.5],
+        "speed": [0.9, 1.8],
+        "spread": 30,
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": "effects/appearances/water_sheet"
+    }
+  ]
+}
