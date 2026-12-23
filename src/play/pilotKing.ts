@@ -1,4 +1,5 @@
 import { chestOf } from './combat/aim.ts';
+import { PITCH_RANGE } from './hunter/intent.ts';
 import { clamp, distance, nearestTo, planar, type ReadonlyVec3, turnBetween, yawTo } from './math.ts';
 import type { Pilot } from './pilot.ts';
 import type { PlaySession } from './session.ts';
@@ -129,7 +130,7 @@ export class PilotKing {
     const { intent } = this.session.controls;
     const chest = chestOf(this.session);
     intent.yaw += clamp(turnBetween(intent.yaw, yawTo(this.position, goal)), -9 * dt, 9 * dt);
-    intent.pitch = Math.atan2(goal[1] - chest[1], planar(goal, chest));
+    intent.pitch = clamp(Math.atan2(goal[1] - chest[1], planar(goal, chest)), ...PITCH_RANGE);
   }
 
   /** 垂到够得着的高度、离人最近的一处。 */

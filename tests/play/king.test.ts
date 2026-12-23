@@ -19,16 +19,13 @@ describe('打旧王', () => {
     const pilot = new Pilot(play.session);
     /** 镜头离开人去看它时，它在哪几个阶段。 */
     const watched = new Set<string | undefined>();
-    const isCarrying = play.run(
-      200,
-      () => play.state.hunter.carrying !== undefined,
-      () => {
-        // 只看打得通打不通，不让倒地打断
-        play.session.control['parts'].wounds.health = 150;
-        pilot.update(FIXED_STEP);
-        if (play.session.view) watched.add(play.state.boss?.stage);
-      },
-    );
+    // 只看打得通打不通，不让倒地打断
+    const keepPlaying = (): void => {
+      play.session.control['parts'].wounds.health = 150;
+      pilot.update(FIXED_STEP);
+      if (play.session.view) watched.add(play.state.boss?.stage);
+    };
+    const isCarrying = play.run(200, () => play.state.hunter.carrying !== undefined, keepPlaying);
     // 一出场就睡着的也要说一声，声音靠它放低喘
     expect(play.events('creature')[0]).toMatchObject({ event: 'state', name: 'asleep' });
     const phases = play.events('boss').map(({ phase }) => phase);
@@ -40,5 +37,8 @@ describe('打旧王', () => {
     expect(play.events('cable').length).toBe(2 * play.events('taut').length + 1);
     expect([...watched]).toEqual(['drag', 'hard', 'dying']);
     expect(play.state.hunter.carrying?.kind).toBe('king_arm');
+    // 它的尸体挡人，但挡不住扛肉回去的路
+    const isAway = play.run(25, () => play.state.hunter.position[2] > -38, keepPlaying);
+    expect(isAway).toBe(true);
   });
 });

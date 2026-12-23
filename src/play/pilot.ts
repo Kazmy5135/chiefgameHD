@@ -1,6 +1,7 @@
 import type { GameState } from '#game';
 import { clamp, nearestTo, planar, type ReadonlyVec3, turnBetween, yawTo } from './math.ts';
 import { PilotKing } from './pilotKing.ts';
+import { PITCH_RANGE } from './hunter/intent.ts';
 import type { PlaySession } from './session.ts';
 import type { Foe } from './scene/creatures.ts';
 
@@ -69,7 +70,7 @@ export class Pilot {
   private look(yaw: number, pitch: number, dt: number): void {
     const { intent } = this.session.controls;
     intent.yaw += clamp(turnBetween(intent.yaw, yaw), -TURN_RATE * dt, TURN_RATE * dt);
-    intent.pitch = pitch;
+    intent.pitch = clamp(pitch, ...PITCH_RANGE);
   }
 
   /** 提示里能做的就做。放下、空手收工不算；绕缆要掐着下雨，归打旧王那一段管。 */

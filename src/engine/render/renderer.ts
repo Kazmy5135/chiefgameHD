@@ -112,7 +112,7 @@ export class Renderer {
       groups: new PassGroups(device, this.uniforms),
     };
     this.frames = new FrameUniforms(device, shaders, pipelines, this.uniforms);
-    this.scene = new SceneRenderer(device, this.quality.shadowSamples);
+    this.scene = new SceneRenderer(device, pipelines, this.quality.shadowSamples);
     this.neutral = new NeutralInputs(device);
     this.sky = new CloudSky(device, this.quality.skyMapSize);
     this.sunShadows = new SunShadows(device, this.quality.sunShadowSize);
@@ -161,7 +161,7 @@ export class Renderer {
 
   /** 新材质的管线都在后台编好再返回，第一次出现就能直接画。 */
   prepareMaterial(material: Material): Promise<unknown> {
-    return this.scene.prepareMaterial(material, this.services.pipelines);
+    return this.scene.prepareMaterial(material);
   }
 
   /** 各功能平时不登记的 pass，头一回也把管线编好。 */

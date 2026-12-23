@@ -8,6 +8,14 @@ export interface CameraState {
   readonly projection: Mat4;
   /** 只管离它这么远以内的，米；省略时一直看到天边。 */
   readonly reach?: number;
+  /** 镜头跟着的人，挡在中间的东西透掉。 */
+  readonly focus?: Focus;
+}
+
+export interface Focus {
+  readonly position: readonly [number, number, number];
+  /** 他四周多宽一圈要看得见，米。 */
+  readonly radius: number;
 }
 
 /** 目标的像素尺寸。 */
@@ -67,6 +75,24 @@ export class Frustum {
     }
     return true;
   }
+}
+
+/** 包围球 bounds[start…] 有没有碰到镜头和人之间的那条道。 */
+export function isInTheWay({ position, focus }: CameraState, bounds: Float32Array, start: number): boolean {
+  if (!focus) return false;
+  let [along, length] = [0, 0];
+  for (let axis = 0; axis < 3; axis++) {
+    const sight = focus.position[axis] - position[axis];
+    along += (bounds[start + axis] - position[axis]) * sight;
+    length += sight * sight;
+  }
+  const share = length > 0 ? Math.min(1, Math.max(0, along / length)) : 0;
+  let gap = 0;
+  for (let axis = 0; axis < 3; axis++) {
+    const nearest = position[axis] + (focus.position[axis] - position[axis]) * share;
+    gap += (bounds[start + axis] - nearest) ** 2;
+  }
+  return gap < (bounds[start + 3] + focus.radius) ** 2;
 }
 
 export function lookAt(position: ArrayLike<number>, target: ArrayLike<number>): Mat4 {
