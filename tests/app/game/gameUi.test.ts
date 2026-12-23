@@ -108,11 +108,19 @@ it('连着三锤打在垂着的腕上才提醒，一趟一次', () => {
 });
 
 it('关卡和货单里用到的编号都有中文', () => {
-  const tables = { objective: text.objectives, line: text.lines, tip: text.tips, good: text.meats };
+  const tables = {
+    objective: text.objectives,
+    line: text.lines,
+    nudge: text.lines,
+    tip: text.tips,
+    good: text.meats,
+  };
   const used = content
     .list('play/')
     .flatMap((file) => [
-      ...JSON.stringify(content.load(file, z.unknown())).matchAll(/"(objective|line|tip|good)":"(\w+)"/g),
+      ...JSON.stringify(content.load(file, z.unknown())).matchAll(
+        /"(objective|line|nudge|tip|good)":"(\w+)"/g,
+      ),
     ]);
   const missing = used.filter(([, kind, id]) => !(id in tables[kind as keyof typeof tables]));
   expect(missing.map(([, kind, id]) => `${kind} ${id}`)).toEqual([]);

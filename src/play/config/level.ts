@@ -27,6 +27,8 @@ const condition = z.strictObject({
   /** 和 dropped 一起写：那件是扛过又掉的，还是刚割下来没扛过。 */
   wasLifted: z.boolean().optional(),
   boss: z.array(bossStage).optional(),
+  /** 钩着 Boss。 */
+  hooked: z.boolean().optional(),
   sky: z.array(z.enum(['clear', 'warning', 'rain'])).optional(),
   isSheltered: z.boolean().optional(),
   /** 离得近的有哪种怪，几米以内。 */
@@ -86,9 +88,13 @@ export const levelSchema = z.strictObject({
       objective: z.string(),
       /** 写 anchor 就指离人最近的铁座。 */
       waypoint: z.union([point, z.literal('anchor')]).optional(),
+      /** 很久没进展时说哪句话；不写就不说。 */
+      nudge: z.string().optional(),
       when: condition.default({}),
     }),
   ),
+  /** 几秒没进展算卡住；离该去的地方近了 closer 米就算有进展。 */
+  nudge: z.strictObject({ seconds: z.number().positive(), closer: z.number().positive() }),
   /** 说一次、教一次的话。 */
   cues: z.array(z.strictObject({ line: z.string().optional(), tip: z.string().optional(), when: condition })),
   rain: z.strictObject({

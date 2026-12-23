@@ -308,7 +308,7 @@ export class PlaySession {
     const [hammer, hook, cargo] = [new Hammer(run), new Hook(run), new Cargo(run)];
     const boss = new BossFight(run, hook);
     const interactions = new Interactions(run, cargo, boss, () => this.deliver());
-    const director = new Director(run, { boss, cargo, wounds, sky, interactions });
+    const director = new Director(run, { boss, hook, cargo, wounds, sky, interactions });
     const control = new HunterControl(run, { hammer, hook, wounds, cargo, interactions });
     const cutscenes = new Cutscenes(run);
     return { run, sky, wounds, hammer, hook, cargo, boss, interactions, director, control, cutscenes };
