@@ -16,6 +16,8 @@ struct SurfaceInput {
   normal: vec3f,
   tangent: vec4f,
   uv: vec2f,
+  // 第二套 UV，读模型自带的烘焙贴图用；模型没有时是 0
+  atlasUv: vec2f,
   color: vec4f,
   // 从表面指向相机
   viewDirection: vec3f,
@@ -48,9 +50,10 @@ fn defaultSurface(input: SurfaceInput) -> Surface {
   return Surface(vec3f(0.5), 0.6, input.normal, 0.0, vec3f(0.0), 1.0, SHADING_STANDARD, 0.0, 1.0);
 }
 
-// 切线空间法线贴图，strength 1 为原样
+// 切线空间法线贴图，strength 1 为原样。z 由 xy 推出来：BC5 压缩的法线没有第三个分量
 fn applyNormalMap(input: SurfaceInput, sampled: vec3f, strength: f32) -> vec3f {
-  let local = vec3f((sampled.xy * 2.0 - 1.0) * strength, sampled.z * 2.0 - 1.0);
+  let slope = sampled.xy * 2.0 - 1.0;
+  let local = vec3f(slope * strength, sqrt(saturate(1.0 - dot(slope, slope))));
   let tangent = normalize(input.tangent.xyz);
   let bitangent = cross(input.normal, tangent) * input.tangent.w;
   return normalize(tangent * local.x + bitangent * local.y + input.normal * local.z);

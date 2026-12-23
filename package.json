@@ -25,6 +25,7 @@
     "measure": "node tools/measure.ts",
     "compare": "node tools/compare.ts",
     "review": "node tools/review.ts",
+    "textures": "node tools/textures.ts",
     "import-layout": "node tools/importLayout.ts"
   },
   "dependencies": {

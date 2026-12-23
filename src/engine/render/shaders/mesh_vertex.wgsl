@@ -27,6 +27,7 @@ struct MeshAttributes {
   // 蒙皮之前的，动画怎么摆都不变
   @location(6) restPosition: vec3f,
   @location(7) restNormal: vec4f,
+  @location(8) atlasUv: vec2f,
 }
 
 struct MeshVarying {
@@ -45,6 +46,7 @@ struct MeshVarying {
   @location(10) @interpolate(flat) isMoving: u32,
   @location(11) @interpolate(flat) instanceParams: vec4f,
   @location(12) @interpolate(flat) localUp: vec3f,
+  @location(13) atlasUv: vec2f,
 }
 
 // 法线用余子式变换，非等比缩放和镜像也正确
@@ -68,6 +70,7 @@ fn transformMesh(vertex: MeshAttributes) -> MeshVarying {
   out.worldNormal = transformNormal(instance.world, vertex.normal.xyz);
   out.worldTangent = vec4f((instance.world * vec4f(vertex.tangent.xyz, 0.0)).xyz, vertex.tangent.w);
   out.uv = vertex.uv;
+  out.atlasUv = vertex.atlasUv;
   out.color = vertex.color;
   out.currentClip = (frame.stableViewProjection * world).xyw;
   out.previousClip = (frame.previousViewProjection * previousWorld).xyw;
@@ -92,6 +95,7 @@ fn surfaceInput(in: MeshVarying, isFront: bool) -> SurfaceInput {
     normalize(in.worldNormal) * facing,
     in.worldTangent,
     in.uv,
+    in.atlasUv,
     in.color,
     normalize(toCamera),
     footprint,

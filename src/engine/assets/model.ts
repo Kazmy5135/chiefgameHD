@@ -8,6 +8,16 @@ export interface ModelAsset {
   readonly clips: ReadonlyMap<string, AnimationClip>;
   /** 模型文件自带的材质；程序化模型为空。 */
   readonly materials: ReadonlyMap<string, MaterialConfig>;
+  /** 材质名 → 随模型烘好的贴图，和材质库的配置合起来用。 */
+  readonly baked?: ReadonlyMap<string, BakedMaps>;
+}
+
+/** 按 atlasUvs 铺的两张图，见 docs/ARCHITECTURE.md「烘焙贴图」。 */
+export interface BakedMaps {
+  /** 切线空间法线，只有大形起伏。 */
+  readonly normal: Blob;
+  /** 四个遮罩，含义和顶点色相同。 */
+  readonly masks: Blob;
 }
 
 export interface ModelNode {
@@ -30,6 +40,8 @@ export interface MeshPrimitive {
   /** xyz 是切线，w 是副切线方向（±1）。 */
   readonly tangents: Float32Array;
   readonly uvs: Float32Array;
+  /** 第二套 UV：不重叠、在 0–1 内，烘焙贴图用。 */
+  readonly atlasUvs?: Float32Array;
   /** 线性 RGBA，0–1；含义由材质模型决定（磨损、积灰等遮罩）。 */
   readonly colors?: Float32Array;
   readonly indices: Uint32Array<ArrayBuffer>;

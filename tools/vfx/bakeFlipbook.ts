@@ -17,9 +17,9 @@ import {
   type FlipbookImage,
 } from '../../src/plugins/vfx/textures/flipbook.ts';
 import { BlockAtlas } from './atlas.ts';
-import { writeKtx2 } from './ktx2Writer.ts';
-import { RenderPool } from './renderPool.ts';
-import type { RenderResult } from './renderWorker.ts';
+import { WorkerPool } from '../lib/workerPool.ts';
+import { writeKtx2 } from '../textures/ktx2Writer.ts';
+import type { RenderJob, RenderResult, RenderSettings } from './renderWorker.ts';
 import { SmokeSimulation, visibleRadius, type SmokeFrame } from './smokeSimulation.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -33,7 +33,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     draft: { type: 'boolean', default: false },
-    out: { type: 'string', default: path.join(ROOT, 'public') },
+    out: { type: 'string', default: path.join(ROOT, 'public/assets') },
   },
 });
 const [name] = positionals;
@@ -62,7 +62,9 @@ async function bake(book: Flipbook, output: string): Promise<void> {
   const first = fluid.snapshot();
   const densityScale = simulation.opticalDepth / thickestColumn(first);
   const mips = flipbookMips(cellSize);
-  const pool = new RenderPool({ book, densityScale, frameDuration, motionCell, mips }, WORKERS);
+  const settings: RenderSettings = { book, densityScale, frameDuration, motionCell, mips };
+  const script = new URL('./renderWorker.ts', import.meta.url);
+  const pool = new WorkerPool<RenderJob, RenderResult>(script, WORKERS, settings);
 
   const light = new BlockAtlas(columns, rows, cellSize, 2, mips);
   const motion = new BlockAtlas(columns, rows, motionCell, 1, 1);
@@ -82,7 +84,7 @@ async function bake(book: Flipbook, output: string): Promise<void> {
     await pool.submit({ index, frame, framing: { extent, nextExtent } }, place);
     [frame, extent] = [next, nextExtent];
   }
-  await pool.finish();
+  await pool.close();
   if (fastest > motionScale)
     console.warn(`运动矢量超出范围：最大 ${fastest.toFixed(3)}，motionScale 是 ${motionScale}`);
 

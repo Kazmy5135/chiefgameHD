@@ -1,4 +1,4 @@
-import type { Engine } from '#engine';
+import type { Engine, TextureRecord } from '#engine';
 import { shaderSources } from './bundle.ts';
 import { listShaderVariants } from './shaderVariants.ts';
 
@@ -10,6 +10,8 @@ export interface Automation {
   capture(request: CaptureRequest): Promise<string>;
   /** 正常播放 frames 帧，返回逐 pass 毫秒数。 */
   measure(frames: number): Promise<Record<string, number>>;
+  /** 常驻贴图占的显存，从大到小。 */
+  textures(): { readonly budget: number; readonly total: number; readonly records: readonly TextureRecord[] };
   /** 编译全部 WGSL 文件的全部变体，返回变体数；错误从 errors 取。 */
   compileShaders(): number;
   /** 校验错误和着色器编译错误，应当为空。 */
@@ -61,6 +63,10 @@ export function createAutomation(engine: Engine, canvas: HTMLCanvasElement, scen
         inFlight = [inFlight[1], queue.onSubmittedWorkDone()];
       }
       return Object.fromEntries(engine.renderer.timer.milliseconds);
+    },
+    textures() {
+      const { budget, total, records } = engine.textures.usage;
+      return { budget, total, records };
     },
     compileShaders() {
       const variants = listShaderVariants(shaderSources);

@@ -12,14 +12,14 @@ const ATMOSPHERE = 'effects/atmosphere/scald_eaves';
 /** 粒子、蒸汽、体积雾和光柱。 */
 export const vfxPlugin: Plugin = {
   name: 'vfx',
-  setup: async ({ device, tier, content, registerComponent, addFeature }) => {
+  setup: async ({ device, tier, content, textures, registerComponent, addFeature }) => {
     registerComponent(FogBank);
     const flipbooks = loadFlipbooks(content);
     addFeature(
       createVfxFeature(device, {
         library: new EffectLibrary(content),
         flipbooks,
-        flipbookTextures: await loadFlipbookTextures(device, flipbooks),
+        flipbookTextures: await loadFlipbookTextures(textures, flipbooks),
         atmosphere: content.load(ATMOSPHERE, atmosphereSchema),
         quality: VFX_QUALITY[tier],
       }),

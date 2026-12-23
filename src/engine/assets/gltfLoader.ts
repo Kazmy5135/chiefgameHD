@@ -5,16 +5,28 @@ import {
   type Document,
   type Material,
   type Node,
+  type Texture,
+  type TextureInfo,
 } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, type EmissiveStrength } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
 import type { MaterialConfig } from '../render/materials/materialConfig.ts';
 import { computeNormals, computeTangents } from './geometry.ts';
-import type { AnimationChannel, AnimationClip, MeshPrimitive, ModelAsset, ModelNode, Skin } from './model.ts';
+import type {
+  AnimationChannel,
+  AnimationClip,
+  BakedMaps,
+  MeshPrimitive,
+  ModelAsset,
+  ModelNode,
+  Skin,
+} from './model.ts';
 
 /** glTF 的自发光没有绝对单位，强度 1 当作这么多尼特。 */
 const EMISSIVE_NITS = 100;
 const TRIANGLES = 4;
+/** 用第二套 UV 的贴图是随模型烘的。 */
+const ATLAS_TEXCOORD = 1;
 
 /** 解析 GLB。支持多材质、蒙皮、动画、meshopt 压缩和量化；不支持形变目标。 */
 export async function parseGlb(bytes: Uint8Array, name: string): Promise<ModelAsset> {
@@ -40,6 +52,11 @@ function convertDocument(document: Document, name: string): ModelAsset {
 
   const materialNames = new Map(root.listMaterials().map((m, i) => [m, m.getName() || `material_${i}`]));
   const skins = root.listSkins();
+  const images = new ImageStore();
+  const baked = [...materialNames].flatMap(([material, key]): [string, BakedMaps][] => {
+    const maps = convertBakedMaps(material, images, `模型 ${name} 的材质 ${key}`);
+    return maps ? [[key, maps]] : [];
+  });
   const nodes = order.map(({ node, parent }): ModelNode => {
     const skin = node.getSkin();
     return {
@@ -60,7 +77,8 @@ function convertDocument(document: Document, name: string): ModelAsset {
       inverseBindMatrices: floats(skin.getInverseBindMatrices()!),
     })),
     clips: new Map(root.listAnimations().map((clip) => [clip.getName(), convertClip(clip, indexOf)])),
-    materials: new Map([...materialNames].map(([material, key]) => [key, convertMaterial(material)])),
+    materials: new Map([...materialNames].map(([material, key]) => [key, convertMaterial(material, images)])),
+    baked: new Map(baked),
   };
 }
 
@@ -84,6 +102,7 @@ function convertPrimitives(node: Node, names: ReadonlyMap<Material, string>, mod
       positions,
       normals,
       uvs,
+      atlasUvs: read(`TEXCOORD_${ATLAS_TEXCOORD}`),
       indices: triangles,
       tangents: read('TANGENT') ?? computeTangents(positions, normals, uvs, triangles),
       colors: withAlpha(read('COLOR_0'), count),
@@ -127,14 +146,41 @@ function convertClip(animation: Animation, indexOf: ReadonlyMap<Node, number>): 
   return { name: animation.getName(), duration, channels };
 }
 
-function convertMaterial(material: Material): MaterialConfig {
+/** 同一张图只包一次：几个材质共用一张图集时，显存里也只有一份。 */
+class ImageStore {
+  private readonly blobs = new Map<Texture, Blob>();
+
+  get(texture: Texture | null): Blob | undefined {
+    const image = texture?.getImage();
+    if (!texture || !image) return undefined;
+    let blob = this.blobs.get(texture);
+    if (!blob) {
+      blob = new Blob([new Uint8Array(image)], { type: texture.getMimeType() });
+      this.blobs.set(texture, blob);
+    }
+    return blob;
+  }
+}
+
+/** 法线放在 normalTexture，遮罩放在 occlusionTexture，都用第二套 UV。 */
+function convertBakedMaps(material: Material, images: ImageStore, label: string): BakedMaps | undefined {
+  const onAtlas = (info: TextureInfo | null): boolean => info?.getTexCoord() === ATLAS_TEXCOORD;
+  const normal = onAtlas(material.getNormalTextureInfo()) && images.get(material.getNormalTexture());
+  const masks = onAtlas(material.getOcclusionTextureInfo()) && images.get(material.getOcclusionTexture());
+  if (normal && masks) return { normal, masks };
+  if (normal || masks) throw new Error(`${label} 的烘焙贴图不全：法线和遮罩要一起给`);
+  return undefined;
+}
+
+function convertMaterial(material: Material, images: ImageStore): MaterialConfig {
   const [r, g, b, opacity] = material.getBaseColorFactor();
   const strength =
     material.getExtension<EmissiveStrength>('KHR_materials_emissive_strength')?.getEmissiveStrength() ?? 1;
   const [er, eg, eb] = material.getEmissiveFactor().map((value) => value * strength * EMISSIVE_NITS);
   const textures = {
     baseColorMap: material.getBaseColorTexture(),
-    normalMap: material.getNormalTexture(),
+    normalMap:
+      material.getNormalTextureInfo()?.getTexCoord() === ATLAS_TEXCOORD ? null : material.getNormalTexture(),
     ormMap: material.getMetallicRoughnessTexture(),
     emissiveMap: material.getEmissiveTexture(),
   };
@@ -150,8 +196,8 @@ function convertMaterial(material: Material): MaterialConfig {
     },
     textures: Object.fromEntries(
       Object.entries(textures).flatMap(([slot, texture]) => {
-        const image = texture?.getImage();
-        return image ? [[slot, new Blob([new Uint8Array(image)], { type: texture!.getMimeType() })]] : [];
+        const image = images.get(texture);
+        return image ? [[slot, image]] : [];
       }),
     ),
     defines: {},

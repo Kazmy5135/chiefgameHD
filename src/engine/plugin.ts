@@ -29,8 +29,8 @@ export interface PluginContext {
   readonly content: ContentLibrary;
   readonly systems: SystemScheduler;
   readonly random: Random;
-  /** 读 public/assets/ 下的图片，同一张只读一次。材质的贴图写在材质配置里，不用自己读。 */
-  readonly textures: Pick<TextureCache, 'load'>;
+  /** 读 public/assets/ 下的图片（PNG、WebP、KTX2）。材质的贴图写在材质配置里，不用自己读。 */
+  readonly textures: Pick<TextureCache, 'load' | 'loadArray'>;
   /** 材质模型：一段算表面属性的 WGSL 加它的默认参数。 */
   readonly materialModels: MaterialModels;
   /** 程序化模型：给定参数生成网格，场景配置里用 `generator` 引用。 */

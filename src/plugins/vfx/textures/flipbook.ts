@@ -62,7 +62,8 @@ export function loadFlipbooks(content: ContentLibrary): Flipbook[] {
  */
 export type FlipbookImage = 'light' | 'motion';
 
-export const FLIPBOOK_DIRECTORY = 'assets/vfx';
+/** public/assets/ 下的目录。 */
+export const FLIPBOOK_DIRECTORY = 'vfx';
 
 export function flipbookImagePath(path: string, image: FlipbookImage): string {
   return `${FLIPBOOK_DIRECTORY}/${path.split('/').at(-1)}_${image}.ktx2`;

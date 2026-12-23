@@ -56,6 +56,7 @@ export class Engine {
   readonly renderer: Renderer;
   readonly world = new World();
   readonly clock = new Clock();
+  readonly textures: TextureCache;
   /** 场景配置里的机位。 */
   shots: Readonly<Record<string, CameraShot>> = {};
   defaultShot = '';
@@ -66,7 +67,6 @@ export class Engine {
   private readonly factory: EntityFactory;
   private readonly models: ModelSpawner;
   private readonly materials: MaterialLibrary;
-  private readonly textures: TextureCache;
   private readonly materialModels = new MaterialModels();
   private readonly generators = new ModelGenerators();
   private currentWeather: Weather | undefined;
@@ -86,7 +86,7 @@ export class Engine {
     context.configure({ device, format: gpu.canvasFormat, usage: GPUTextureUsage.RENDER_ATTACHMENT });
     this.renderer = new Renderer(gpu, this.shaders, pipelines, context, tier);
 
-    this.textures = new TextureCache(device, pipelines, assetUrl);
+    this.textures = new TextureCache(device, pipelines, assetUrl, ENGINE_QUALITY[tier]);
     this.materials = new MaterialLibrary({
       device,
       content,
