@@ -36,9 +36,10 @@ import type { Run } from './run.ts';
 import { Foes } from './scene/creatures.ts';
 import { Sky } from './scene/sky.ts';
 import { Terrain } from './scene/terrain.ts';
+import { liveState } from './liveState.ts';
 
 /** 一局里的全部部件，重来时整份换掉。 */
-interface Parts {
+export interface Parts {
   readonly run: Run;
   readonly sky: Sky;
   readonly wounds: Wounds;
@@ -316,61 +317,4 @@ export class PlaySession {
     () => this.current,
     () => this.settlement,
   );
-}
-
-function liveState(
-  session: Pick<PlaySession, 'mode' | 'camera' | 'timeScale'>,
-  parts: () => Parts,
-  settlement: () => Settlement | undefined,
-): GameState {
-  return {
-    get mode() {
-      return session.mode;
-    },
-    get stage() {
-      return parts().director.stage;
-    },
-    get objective() {
-      return parts().director.current;
-    },
-    get waypoint() {
-      return parts().director.waypoint;
-    },
-    get timeLeft() {
-      return parts().director.timeLeft;
-    },
-    get elapsed() {
-      return parts().director.elapsed;
-    },
-    get deaths() {
-      return parts().director.deaths;
-    },
-    get goods() {
-      return parts().cargo.goods;
-    },
-    get money() {
-      return parts().cargo.money;
-    },
-    get hunter() {
-      return parts().control;
-    },
-    get boss() {
-      return parts().boss.state;
-    },
-    get sky() {
-      return parts().sky;
-    },
-    get prompt() {
-      return parts().interactions.prompt;
-    },
-    get settlement() {
-      return settlement();
-    },
-    get camera() {
-      return session.camera;
-    },
-    get timeScale() {
-      return session.timeScale;
-    },
-  };
 }
