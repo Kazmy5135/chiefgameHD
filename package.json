@@ -13,15 +13,18 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "start": "vite build && vite preview --open",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/",
     "format": "prettier --write . --log-level warn",
     "test": "vitest run",
     "check:gpu": "node tools/checkGpu.ts",
+    "check:ui": "node tools/checkUi.ts",
     "check": "node tools/check.ts",
     "shot": "node tools/shot.ts",
     "measure": "node tools/measure.ts",
     "compare": "node tools/compare.ts",
+    "review": "node tools/review.ts",
     "textures": "node tools/textures.ts",
     "import-layout": "node tools/importLayout.ts"
   },

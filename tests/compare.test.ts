@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   averageLab,
+  blockAverages,
   colorDifference,
   linearToLab,
   sampleLab,
@@ -8,6 +9,7 @@ import {
   toLab,
 } from '../tools/compare/metrics.ts';
 import { parseSamples } from '../tools/layout/shots.ts';
+import { judge } from '../tools/review/verdict.ts';
 
 const WIDTH = 32;
 
@@ -37,6 +39,30 @@ describe('图像对比', () => {
     const image = split(0, 255);
     expect(sampleLab(image, WIDTH, [0, 0])[0]).toBeCloseTo(0);
     expect(sampleLab(image, WIDTH, [1, 1])[0]).toBeCloseTo(100, 1);
+  });
+});
+
+it('大块平均抹掉细纹理，只留明暗', () => {
+  const stripes = Uint8Array.from({ length: WIDTH * WIDTH * 3 }, (_, i) =>
+    Math.floor(i / 3) % 2 === 0 ? 0 : 255,
+  );
+  const blocks = blockAverages(toLab({ data: stripes, width: WIDTH, height: WIDTH }), WIDTH, 16);
+  expect(blocks).toHaveLength(4 * 3);
+  for (let i = 0; i < blocks.length; i += 3) expect(blocks[i]).toBeCloseTo(50, 0);
+});
+
+describe('和上次记录比', () => {
+  const before = { colorDifference: 12, blockDifference: 9, similarity: 0.5 };
+
+  it('色差变小是好，相似度变小是坏，差一点点算没变', () => {
+    const after = { colorDifference: 10, blockDifference: 9.1, similarity: 0.4 };
+    expect(judge(after, before).map(({ trend }) => trend)).toEqual(['better', 'same', 'worse']);
+  });
+
+  it('没有记录时只给分数，不说好坏', () => {
+    expect(judge(before, undefined).every(({ change, trend }) => change === '' && trend === 'same')).toBe(
+      true,
+    );
   });
 });
 
