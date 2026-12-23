@@ -1,0 +1,67 @@
+{
+  "lights": [
+    {
+      "offset": [0, 0.1, 0.55],
+      "color": [1, 0.36, 0.08],
+      "intensity": 130,
+      "range": 6,
+      "radius": 0.3,
+      "flicker": 0.3,
+      "rise": 0.3,
+      "fall": 0.6
+    }
+  ],
+  "layers": [
+    {
+      "name": "heat",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0.3 },
+        "rate": 12,
+        "life": [0.5, 1],
+        "speed": [0.4, 1.2],
+        "spread": 30,
+        "prewarm": false
+      },
+      "motion": "effects/motions/heat",
+      "appearance": "effects/appearances/heat"
+    },
+    {
+      "name": "licks",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0.22 },
+        "rate": 20,
+        "throttle": 0.5,
+        "life": [0.18, 0.42],
+        "speed": [0.5, 1.4],
+        "spread": 25,
+        "prewarm": false
+      },
+      "motion": { "buoyancy": 4, "drag": 2, "turbulence": { "strength": 0.8, "scale": 0.3 } },
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.2, 0.42],
+        "flipbook": "effects/flipbooks/steam_wisp",
+        "color": "#15100d",
+        "density": 1.2,
+        "sizeOverLife": [
+          [0, 0.4],
+          [0.5, 1],
+          [1, 0.9]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.2, 1],
+          [1, 0]
+        ],
+        "temperature": 1750,
+        "luminance": 110,
+        "temperatureOverLife": [
+          [0, 1],
+          [1, 0.7]
+        ],
+        "erosion": 0.8,
+        "anisotropy": 0.2
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "gravity": 0.3,
+  "drag": 1.4,
+  "wind": 0.5,
+  "turbulence": { "strength": 0.35, "scale": 0.7, "growth": 0.5 },
+  "spin": [5, 30],
+  "collision": { "mode": "slide" }
+}

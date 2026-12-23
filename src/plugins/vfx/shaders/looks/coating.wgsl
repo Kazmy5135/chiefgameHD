@@ -100,7 +100,7 @@ fn frost(point: CoatPoint, amount: f32) -> Coat {
   let crystals = saturate(needles * 0.65 + feathers * 0.35);
   let cover = smoothstep(0.0, 0.5, front + (crystals - 0.6) * 0.7) * smoothstep(0.0, 0.08, amount);
   let sparkle = gradientNoiseWithSlope(point.position * 90.0);
-  return Coat(cover * (0.45 + 0.55 * crystals), 0.0, sparkle.yzw * 0.5);
+  return Coat(cover * (0.25 + 0.75 * smoothstep(0.35, 0.85, crystals)), 0.0, sparkle.yzw * 0.5);
 }
 
 // 绕着轴的一圈缝：缝里最亮，两边的铁皮跟着烤红一点，一段亮一段暗

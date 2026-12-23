@@ -1,84 +1,99 @@
 {
+  "lights": [
+    {
+      "offset": [0, 1.1, 0],
+      "color": [1, 0.4, 0.1],
+      "intensity": 900,
+      "range": 11,
+      "radius": 0.4,
+      "flicker": 0.35,
+      "rise": 0.06,
+      "fall": 0.2
+    }
+  ],
   "layers": [
     {
       "name": "fire",
       "emission": {
-        "shape": {
-          "type": "disc",
-          "radius": 0.16
-        },
-        "rate": 120,
-        "duration": 0.9,
-        "life": [0.1, 0.26],
-        "speed": [2.5, 5],
-        "spread": 16,
-        "gust": {
-          "amount": 0.7,
-          "period": 0.12
-        },
+        "shape": { "type": "disc", "radius": 0.16 },
+        "rate": 130,
+        "life": [0.5, 1.1],
+        "speed": [9, 13.5],
+        "spread": 6,
+        "gust": { "amount": 0.35, "period": 0.14 },
         "prewarm": false
       },
-      "motion": {
-        "buoyancy": 3,
-        "drag": 2.5,
-        "turbulence": {
-          "strength": 1.5,
-          "scale": 0.4
-        }
+      "motion": "effects/motions/fire_jet",
+      "appearance": "effects/appearances/fire"
+    },
+    {
+      "name": "tongues",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0.14 },
+        "rate": 90,
+        "life": [0.22, 0.5],
+        "speed": [7, 12],
+        "spread": 8,
+        "gust": { "amount": 0.5, "period": 0.09 },
+        "prewarm": false
       },
+      "motion": "effects/motions/fire_jet",
       "appearance": {
-        "kind": "flame",
-        "size": [0.2, 0.45],
-        "temperature": 1650,
-        "luminance": 70,
-        "aspect": 1.9,
-        "flicker": 0.9,
+        "kind": "smoke",
+        "size": [0.35, 0.7],
+        "flipbook": "effects/flipbooks/steam_wisp",
+        "color": "#15100d",
+        "density": 2.2,
+        "temperature": 2050,
+        "luminance": 320,
+        "streak": 0.06,
+        "temperatureOverLife": [
+          [0, 1],
+          [0.5, 0.9],
+          [1, 0.6]
+        ],
         "sizeOverLife": [
-          [0, 0.4],
-          [0.4, 1],
-          [1, 0.7]
+          [0, 0.3],
+          [0.4, 0.9],
+          [1, 1.2]
         ],
         "opacityOverLife": [
-          [0, 0],
-          [0.15, 1],
+          [0, 0.4],
+          [0.1, 1],
+          [0.6, 0.8],
           [1, 0]
-        ]
+        ],
+        "erosion": 0.8
       }
     },
     {
       "name": "smoke",
       "emission": {
-        "shape": {
-          "type": "disc",
-          "radius": 0.18
-        },
-        "rate": 80,
-        "duration": 1.1,
-        "life": [1.2, 2.8],
-        "speed": [2, 5],
-        "spread": 20,
-        "gust": {
-          "amount": 0.7,
-          "period": 0.15
-        },
+        "shape": { "type": "disc", "radius": 0.2 },
+        "rate": 46,
+        "life": [1.6, 3.2],
+        "speed": [5, 8.5],
+        "spread": 9,
+        "gust": { "amount": 0.5, "period": 0.2 },
         "prewarm": false
       },
       "motion": "effects/motions/steam_jet",
       "appearance": {
         "kind": "smoke",
-        "size": [0.8, 1.7],
+        "size": [0.9, 1.7],
         "flipbook": "effects/flipbooks/steam_puff",
         "color": "#1b1715",
         "density": 0.8,
         "sizeOverLife": [
           [0, 0.3],
           [0.3, 0.8],
-          [1, 1.5]
+          [1, 1.7]
         ],
         "opacityOverLife": [
           [0, 0],
-          [0.08, 0.9],
-          [0.4, 0.6],
+          [0.14, 0],
+          [0.3, 0.9],
+          [0.55, 0.5],
           [1, 0]
         ],
         "erosion": 0.6,
@@ -88,12 +103,8 @@
     {
       "name": "coals",
       "emission": {
-        "shape": {
-          "type": "disc",
-          "radius": 0.15
-        },
+        "shape": { "type": "disc", "radius": 0.15 },
         "rate": 44,
-        "duration": 0.9,
         "life": [3.4, 4.6],
         "speed": [3, 6.5],
         "spread": 17,
@@ -103,11 +114,7 @@
         "gravity": 1,
         "drag": 0.15,
         "spin": [120, 500],
-        "collision": {
-          "mode": "bounce",
-          "restitution": 0.3,
-          "friction": 0.35
-        }
+        "collision": { "mode": "bounce", "restitution": 0.3, "friction": 0.35 }
       },
       "appearance": {
         "kind": "chunk",
@@ -131,12 +138,8 @@
     {
       "name": "embers",
       "emission": {
-        "shape": {
-          "type": "disc",
-          "radius": 0.15
-        },
+        "shape": { "type": "disc", "radius": 0.15 },
         "rate": 120,
-        "duration": 0.9,
         "life": [0.5, 1.6],
         "speed": [3, 8],
         "spread": 24,

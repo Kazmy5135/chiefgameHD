@@ -1,0 +1,30 @@
+{
+  "layers": [
+    {
+      "name": "drops",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0.05 },
+        "rate": 5,
+        "life": [2, 3.2],
+        "speed": [0, 0.1],
+        "spread": 20,
+        "gust": { "amount": 0.9, "period": 0.6 },
+        "prewarm": false
+      },
+      "motion": "effects/motions/oil",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.022, 0.034],
+        "color": "#5e3408",
+        "roughness": 0.08,
+        "streak": 0.04,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ],
+        "clarity": 0.2
+      }
+    }
+  ]
+}

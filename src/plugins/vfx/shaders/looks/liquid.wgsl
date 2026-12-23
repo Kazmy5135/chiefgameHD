@@ -21,8 +21,17 @@ fn liquidHeight(local: vec2f, particle: Particle, slenderness: f32) -> f32 {
   return 0.9 - dot(p, p) + bumps - holes;
 }
 
+// 粘着的只画在面上：面到头了，流痕也到头，不会悬在外面
+fn exposedLiquid(sprite: Sprite, isStuck: bool) -> f32 {
+  let viewDepth = viewDepthOf(sprite.worldPosition);
+  let gap = sceneDepthAt(sprite.position.xy) - viewDepth;
+  let isOnSurface = 1.0 - smoothstep(0.04, 0.09, gap);
+  return exposedThin(sprite.position.xy, viewDepth) * select(1.0, isOnSurface, isStuck);
+}
+
 fn shadeLiquid(sprite: Sprite, particle: Particle, footprint: Footprint) -> vec4f {
   let layer = particle.layer;
+  let isStuck = particle.contact == CONTACT_STUCK;
   let slenderness = sprite.extent.y / sprite.extent.x;
   let height = liquidHeight(sprite.local, particle, slenderness);
   let e = 0.06;
@@ -34,7 +43,7 @@ fn shadeLiquid(sprite: Sprite, particle: Particle, footprint: Footprint) -> vec4
   let coverage = saturate(height / max(heightPerPixel, 1e-3)) * saturate(sprite.curves.y);
   let right = cross(sprite.axisUp, sprite.axisFront);
   // 粘在面上的更扁
-  let bulge = select(0.8, 0.45, particle.contact == CONTACT_STUCK) / sqrt(max(height, 0.05));
+  let bulge = select(0.8, 0.45, isStuck) / sqrt(max(height, 0.05));
   let slope = vec2f(gradient.x, gradient.y / slenderness) * bulge;
 
   let normal = normalize(sprite.axisFront - right * slope.x - sprite.axisUp * slope.y);
@@ -42,6 +51,6 @@ fn shadeLiquid(sprite: Sprite, particle: Particle, footprint: Footprint) -> vec4
   let rim = pow5(1.0 - saturate(dot(normal, sprite.axisFront)));
   let opacity = 1.0 - layers[layer].look.x * (1.0 - rim);
   let radiance = shadeLitSurface(sprite, normal, layers[layer].color * opacity, layers[layer].roughness);
-  let shown = coverage * exposedThin(sprite.position.xy, viewDepthOf(sprite.worldPosition));
+  let shown = coverage * exposedLiquid(sprite, isStuck);
   return vec4f(radiance, opacity) * shown;
 }

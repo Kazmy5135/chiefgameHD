@@ -1,0 +1,39 @@
+{
+  "lights": [
+    {
+      "offset": [0, 1, 0],
+      "color": [1, 0.36, 0.08],
+      "intensity": 18,
+      "range": 4,
+      "flicker": 0.5,
+      "rise": 0.03,
+      "fall": 0.3
+    }
+  ],
+  "layers": [
+    {
+      "name": "embers",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0.18 },
+        "rate": 60,
+        "life": [1, 2],
+        "speed": [0.1, 0.8],
+        "spread": 35,
+        "prewarm": false
+      },
+      "motion": "effects/motions/ember",
+      "appearance": {
+        "kind": "spark",
+        "size": [0.008, 0.022],
+        "temperature": 1500,
+        "luminance": 5000,
+        "streak": 0.02,
+        "temperatureOverLife": [
+          [0, 1],
+          [0.5, 0.88],
+          [1, 0.6]
+        ]
+      }
+    }
+  ]
+}

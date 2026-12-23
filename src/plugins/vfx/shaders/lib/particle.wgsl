@@ -56,6 +56,17 @@ fn contactFraction(particle: Particle) -> f32 {
   return saturate(timeSinceContact(particle) / max(particle.life - particle.spin, 1e-3));
 }
 
+// 粘在竖直面上淌了多远，按每秒淌 1 米算：每一滴快慢不同，越淌越慢
+fn creepDistance(particle: Particle) -> f32 {
+  let age = timeSinceContact(particle);
+  let remaining = max(particle.life - particle.spin, 1e-3);
+  return creepPace(particle) * age * (1.0 - 0.5 * age / remaining);
+}
+
+fn creepPace(particle: Particle) -> f32 {
+  return mix(0.15, 1.0, pow(randomFor(particle.seed, SALT_LOOK).x, 2.0));
+}
+
 // 当前直径，米
 fn particleSize(particle: Particle, curves: vec4f) -> f32 {
   let bounds = layers[particle.layer].size;

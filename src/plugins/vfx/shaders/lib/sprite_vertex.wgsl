@@ -161,11 +161,15 @@ fn placeStreak(particle: Particle, radius: f32, seconds: f32) -> Placement {
   return Placement(SpriteBasis(right, up, front), particle.position - heading * apparent * 0.5, extent, radius / halfWidth);
 }
 
-// 贴在面上的流痕：粘住越久、流得越远，拖得越长
+// 一滴拍在面上，边缘最多比原来多摊出去多少，米
+const LARGEST_SPLAT = 0.05;
+
+// 贴在面上的流痕：头是往下淌的那一滴，尾巴正好拖到它粘上的地方
 fn placeSmear(particle: Particle, dropRadius: f32) -> Placement {
+  let age = timeSinceContact(particle);
   // 拍在面上摊开，各滴摊得多少不一
-  let splash = 0.8 + 1.8 * randomFor(particle.seed, SALT_LOOK).y;
-  let radius = dropRadius * (1.0 + splash * saturate(timeSinceContact(particle) * 8.0));
+  let splat = min(dropRadius * (0.8 + 1.8 * randomFor(particle.seed, SALT_LOOK).y), LARGEST_SPLAT);
+  let radius = dropRadius + splat * saturate(age * 8.0);
   let normal = particle.normal;
   let down = vec3f(0.0, -1.0, 0.0);
   let slope = down - normal * dot(down, normal);
@@ -174,7 +178,9 @@ fn placeSmear(particle: Particle, dropRadius: f32) -> Placement {
   let along = select(sideways, slope / max(steepness, 1e-4), steepness > 0.05);
   let up = -along;
   let right = normalize(cross(up, normal));
-  let stretch = 1.0 + steepness * min(timeSinceContact(particle) * layers[particle.layer].collision.x * 12.0, 4.0);
-  let center = particle.position + up * radius * (stretch - 1.0) + normal * 0.008;
-  return Placement(SpriteBasis(right, up, normal), center, vec2f(radius, radius * stretch), 1.0);
+  let trail = 0.5 * steepness * layers[particle.layer].collision.x * creepDistance(particle);
+  // 淌得越长，头越小：漆黑的一条是从那一滴里匀出来的
+  let thinned = radius / sqrt(1.0 + trail / radius);
+  let center = particle.position + up * trail + normal * 0.008;
+  return Placement(SpriteBasis(right, up, normal), center, vec2f(thinned, thinned + trail), 1.0);
 }

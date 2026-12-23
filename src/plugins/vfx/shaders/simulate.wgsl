@@ -185,6 +185,10 @@ fn collide(moved: Particle) -> Particle {
     return particle;
   }
   let into = min(dot(particle.velocity, contact.normal), 0.0);
+  // 正往外飞的不算碰上：从地面上崩起来的，一出生就贴着地
+  if (into == 0.0 && mode != COLLISION_SLIDE) {
+    return particle;
+  }
   switch mode {
     case COLLISION_SLIDE: {
       particle.velocity -= contact.normal * into;
@@ -269,9 +273,8 @@ fn creep(stuck: Particle, dt: f32) -> Particle {
   var particle = stuck;
   let down = vec3f(0.0, -1.0, 0.0);
   let slope = down - particle.normal * dot(down, particle.normal);
-  let pace = mix(0.15, 1.0, pow(randomFor(particle.seed, SALT_LOOK).x, 2.0));
-  let slowing = 1.0 - lifeFraction(particle);
-  particle.velocity = slope * layers[particle.layer].collision.x * pace * slowing;
+  let slowing = 1.0 - contactFraction(particle);
+  particle.velocity = slope * layers[particle.layer].collision.x * creepPace(particle) * slowing;
   particle.position += particle.velocity * dt;
 
   let contact = findContact(particle.position, 0.03);

@@ -1,0 +1,74 @@
+{
+  "layers": [
+    {
+      "name": "veil",
+      "emission": {
+        "shape": { "type": "box", "size": [3, 0.2, 3] },
+        "rate": 95,
+        "life": [1.2, 2.4],
+        "speed": [0.5, 1.6],
+        "spread": 25,
+        "gust": { "amount": 0.7, "period": 0.25 },
+        "prewarm": false
+      },
+      "motion": "effects/motions/dust_fall",
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.6, 1.3],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": "#85735e",
+        "density": 0.42,
+        "sizeOverLife": [
+          [0, 0.4],
+          [0.4, 0.9],
+          [1, 1.5]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.12, 1],
+          [0.5, 0.5],
+          [1, 0]
+        ],
+        "erosion": 0.6,
+        "anisotropy": 0.4
+      }
+    },
+    {
+      "name": "trickle",
+      "emission": {
+        "shape": { "type": "box", "size": [3, 0.1, 3] },
+        "rate": 400,
+        "life": [0.7, 1.3],
+        "speed": [0.2, 1],
+        "spread": 20,
+        "gust": { "amount": 0.9, "period": 0.15 },
+        "prewarm": false
+      },
+      "motion": { "gravity": 0.8, "drag": 0.7, "wind": 0.3 },
+      "appearance": {
+        "kind": "chunk",
+        "size": [0.007, 0.022],
+        "color": "#94826a",
+        "roughness": 0.95,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "splinters",
+      "emission": {
+        "shape": { "type": "box", "size": [3, 0.1, 3] },
+        "rate": 26,
+        "life": [2.4, 4],
+        "speed": [0, 0.8],
+        "spread": 40,
+        "prewarm": false
+      },
+      "motion": "effects/motions/debris",
+      "appearance": "effects/appearances/splinter"
+    }
+  ]
+}

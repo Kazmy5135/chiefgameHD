@@ -48,6 +48,7 @@ it('空气配置能读', () => {
 /** 一场混战里同时在播的。 */
 const BATTLE = [
   ...['pressure_burst', 'ink_burst', 'severed_limb', 'scald_person', 'creature_deflate_large'],
+  ...['ink_jet', 'body_splash', 'stump_bleed', 'hot_ash', 'ground_hit_large', 'crab_shell_steam', 'water_jet'],
   ...['steam_attack', 'coal_spit', 'creature_deflate', 'rust_sparks'].flatMap((name) => [name, name, name]),
 ].map((name) => ({ effect: `effects/${name}`, rate: 1 }));
 
