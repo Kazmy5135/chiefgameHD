@@ -2,7 +2,7 @@
 skin_a = plate(0.3, 1.9, 0.7) | mat("copper_aged")
 skin_b = plate(2.4, 0.4, 2.6) | mat("copper_aged")
 strap = sheet([[cp(RS + 0.040 - 0.006*pow(abs(j - 2)/2, 4), (j - 2)*0.0225, (HB - 0.02)*(i/3 - 1)) for j in range(5)] for i in range(7)], t=0.026) | subsurf(L-1) | mat("copper_aged")
-# 缝两边的小铆钉，里六对、外六对
+# 缝两边的小铆钉，里六对、外六对。角小的那边板子翘着，钉子跟着往里挪
 _r = dot(0.050) | mat("copper_aged")
-seam_rivet = inst(stud(0.062) | mat("copper_aged"), at=[cp(RS - TS/2 + 0.004, (2*(i % 2) - 1)*0.0345, -0.80 + 0.32*(i // 2)) for i in range(12)], rot=[inw((2*(i % 2) - 1)*0.0345) for i in range(12)], name="seam_rivet")
+seam_rivet = inst(stud(0.062) | mat("copper_aged"), at=[cp(RS - TS/2 + 0.004 - 0.72*LAP*(1 - i % 2), (2*(i % 2) - 1)*0.0345, -0.80 + 0.32*(i // 2)) for i in range(12)], rot=[inw((2*(i % 2) - 1)*0.0345) for i in range(12)], name="seam_rivet")
 strap_rivet = inst(_r, at=[cp(RS + 0.050, (2*(i % 2) - 1)*0.0300, -0.80 + 0.32*(i // 2)) for i in range(12)], rot=[out((2*(i % 2) - 1)*0.0300) for i in range(12)], name="strap_rivet")
