@@ -38,7 +38,7 @@ export class GameHost {
     const { session } = this.plugin;
     const weather = new WeatherControl(engine);
     const input = this.options.isPiloted
-      ? this.handOver()
+      ? undefined
       : new GameInput(canvas, session.controls, () => playerSettings().sensitivity);
     session.feel = {
       jolt: (hitStop, kick) => {
@@ -46,8 +46,10 @@ export class GameHost {
         this.camera.kick(kick);
       },
     };
+    if (this.options.isPiloted) session.pilot = new Pilot(session);
+    window.playSession = session;
     this.showTitle(weather);
-    let pending: Promise<void> | undefined;
+    let pending: { readonly isStarting: boolean; done(): void } | undefined;
     const reload = async (isStarting: boolean): Promise<void> => {
       // 画质要重开页面才换得了，等到重来的时候一起换
       if (playerSettings().quality !== this.options.quality) return reopen({ quality: undefined });
@@ -55,14 +57,18 @@ export class GameHost {
       this.showTitle(weather);
       if (isStarting) this.start(weather);
     };
-    const queue = (isStarting: boolean): Promise<void> => (pending ??= reload(isStarting));
+    // 按钮随时会点，等手上这一帧画完、下一帧开头再清场景
+    const queue = (isStarting: boolean): Promise<void> =>
+      new Promise((done) => (pending ??= { isStarting, done }));
     const ui = createGameUi(document.body, this.controlsFor(session, weather, queue));
     return {
       shortcuts: {},
       prepare: async () => {
         if (!pending) return;
-        await pending;
+        const { isStarting, done } = pending;
+        await reload(isStarting);
         pending = undefined;
+        done();
       },
       update: (elapsed) => {
         this.camera.elapsed = elapsed;
@@ -72,13 +78,6 @@ export class GameHost {
       pace: (elapsed) => this.pace(elapsed),
       refresh: () => ui.refresh(this.camera.elapsed),
     };
-  }
-
-  /** 交给自动试玩，人的按键不管；状态挂在 window 上给工具读。 */
-  private handOver(): undefined {
-    const { session } = this.plugin;
-    this.plugin.pilot = new Pilot(session);
-    window.playSession = session;
   }
 
   private controlsFor(
@@ -132,7 +131,7 @@ export class GameHost {
 
 declare global {
   interface Window {
-    /** 自动试玩（网址带 pilot）时才有。 */
+    /** 给试玩脚本读的。 */
     playSession?: PlaySession;
   }
 }

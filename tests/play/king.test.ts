@@ -18,6 +18,8 @@ describe('打旧王', () => {
         pilot.update(FIXED_STEP);
       },
     );
+    // 一出场就睡着的也要说一声，声音靠它放低喘
+    expect(play.events('creature')[0]).toMatchObject({ event: 'state', name: 'asleep' });
     const phases = play.events('boss').map(({ phase }) => phase);
     expect(isCarrying, phases.join('、')).toBe(true);
     // 晴天拽下来它会爬回去，要再拽一次

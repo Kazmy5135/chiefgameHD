@@ -19,7 +19,7 @@ describe('Clock', () => {
   });
 
   it('长时间卡顿后不会疯狂补步', () => {
-    expect(new Clock().advance(10)).toBe(5);
+    expect(new Clock().advance(10)).toBe(2);
   });
 
   it('推进一个固定步时画面正好落在这一步上', () => {

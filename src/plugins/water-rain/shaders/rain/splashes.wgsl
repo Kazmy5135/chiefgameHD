@@ -72,6 +72,9 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   // 浓淡和大小各随各的，差出好几倍，才不像一地碎纸片；远处一朵朵隐去，只剩雾。
   let weight = random2(seed, 1002u).x;
   let far = 1.0 - smoothstep(0.6, 1.0, away / splashes.radius);
-  let brightness = splashes.brightness * gathered * mix(0.2, 1.0, weight) * far;
+  // 镜头贴着水面时，远处的水花全挤在一条线上，叠起来是一道白边；越平着看越淡。
+  let slant = abs(frame.cameraPosition.y - center.y) / away;
+  let crowded = mix(0.15, 1.0, smoothstep(0.01, 0.12, slant));
+  let brightness = splashes.brightness * gathered * mix(0.2, 1.0, weight) * far * crowded;
   return splashVertex(vertex, SplashEvent(center, size, life, form, seed, brightness));
 }

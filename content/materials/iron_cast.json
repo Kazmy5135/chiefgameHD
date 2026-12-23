@@ -3,16 +3,16 @@
   "doubleSided": true,
   "params": {
     "baseColor": "#56504B",
-    "roughness": 0.36,
+    "roughness": 0.5,
     "metallic": 0.95,
     "toneRange": 0.7,
-    "roughnessRange": 0.42,
+    "roughnessRange": 0.35,
     "reliefTile": 0.6,
     "reliefStrength": 0.13,
     "cavityDepth": 0.45,
     "grungeTile": 1.4,
     "paintColor": "#33302D",
-    "paintRoughness": 0.36,
+    "paintRoughness": 0.52,
     "paintMetallic": 0.65,
     "paintAmount": 0.8,
     "oxideCrust": "#2E1A11",
@@ -22,12 +22,12 @@
     "runsTint": "#C6C4C0",
     "runsRoughness": -0.14,
     "runsAmount": 0.15,
-    "wearColor": "#96928C",
-    "wearRoughness": 0.3,
-    "wearAmount": 0.72,
+    "wearColor": "#837F79",
+    "wearRoughness": 0.4,
+    "wearAmount": 0.6,
     "grimeColor": "#100D0B",
     "grimeAmount": 0.48,
-    "dustAmount": 0.05,
+    "dustAmount": 0,
     "flowTile": 2.6,
     "paintEdge": 0.3,
     "oxideCling": 0.95,
@@ -43,6 +43,6 @@
     "detailMap": "materials/orange_peel.png"
   },
   "average": {
-    "albedo": "#3B3531"
+    "albedo": "#38322F"
   }
 }

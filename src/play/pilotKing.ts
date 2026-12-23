@@ -11,6 +11,8 @@ const REACH = 1.7;
 const ARENA = 18;
 /** 它起手以后过这么久滚开，秒。 */
 const DODGE_AT = 0.75;
+/** 离下雨还剩这么多秒开始绕。 */
+const WIND_BEFORE_RAIN = 14;
 /** 等它出招时站在它跟前多远。 */
 const STANDOFF = 5;
 
@@ -65,7 +67,8 @@ export class PilotKing {
     const { hook } = state.hunter;
     if (hook.phase === 'latched') {
       const [x, , z] = nearestTo(this.session.anchors, this.position);
-      if (state.prompt?.verb === 'wind') controls.intent.isUseHeld = true;
+      // 晴天拽下来它淋不软，又爬回去；掐着快下雨再绕
+      if (state.prompt?.verb === 'wind') controls.intent.isUseHeld = state.sky.rainIn < WIND_BEFORE_RAIN;
       else this.pilot.goTo(x, z, dt);
       return;
     }

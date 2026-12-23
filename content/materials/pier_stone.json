@@ -1,9 +1,9 @@
 {
   "model": "mineral",
   "params": {
-    "baseColor": "#424443",
+    "baseColor": "#606361",
     "roughness": 0.74,
-    "patchColor": "#3E3A35",
+    "patchColor": "#59554E",
     "patchAmount": 0.35,
     "pieceRange": 0.28,
     "glossAmount": 0.08,
@@ -18,7 +18,7 @@
     "runsTint": "#C4C0BA",
     "runsRoughness": -0.1,
     "runsAmount": 0.08,
-    "wearColor": "#575A58",
+    "wearColor": "#777B78",
     "wearRoughness": 0.75,
     "wearAmount": 0.35,
     "slimeAmount": 0.9,
@@ -37,6 +37,6 @@
     "detailMap": "materials/grit.png"
   },
   "average": {
-    "albedo": "#403F3C"
+    "albedo": "#5C5B57"
   }
 }

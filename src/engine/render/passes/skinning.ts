@@ -65,8 +65,8 @@ function groupOf({ mesh, skinned, target }: SkinningJob, context: ComputeBatchCo
     knownGroups.set(skinned, known);
   }
   return (known.groups[target] ??= context.createGroup({
-    sourcePositions: mesh.positions,
-    sourceAttributes: mesh.attributes,
+    sourcePositions: mesh.buffers.positions,
+    sourceAttributes: mesh.buffers.attributes,
     skinVertices: mesh.skin!,
     palette: skinned.palette.buffer,
     positions: skinned.positions[target],
