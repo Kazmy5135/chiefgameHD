@@ -183,4 +183,18 @@ describe('地面和遮雨', () => {
     expect(isSolid(scene.world, [5.6, 0.9, 0])).toBe(false);
     expect(isSheltered(scene.world, [5, 0, 0])).toBe(false);
   });
+
+  it('查过以后再挪动或添上的盒子，下次更新位置后就能查到', () => {
+    const { world, spawn, late } = createScene();
+    const box = (x: number): Entity =>
+      spawn({ components: { Transform: { position: [x, 0, 0] }, Walkable: { size: [1, 1, 1] } } });
+    const moved = box(0);
+    late();
+    expect(findGround(world, [0, 1, 0])?.entity).toBe(moved);
+
+    world.get(moved, Transform)!.position[0] = 5;
+    const added = box(9);
+    late();
+    expect([0, 5, 9].map((x) => findGround(world, [x, 1, 0])?.entity)).toEqual([undefined, moved, added]);
+  });
 });

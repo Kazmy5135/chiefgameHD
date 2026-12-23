@@ -26,12 +26,16 @@ struct LocalShadow {
 @group(1) @binding(114) var localShadowMap: texture_depth_2d_array;
 @group(1) @binding(115) var<storage, read> localShadows: array<LocalShadow>;
 
+// 这个观察深度落在第几级；等于 SUN_CASCADES 时太远，没有阴影
+fn sunCascadeAt(viewDepth: f32) -> u32 {
+  let beyond = vec4f(viewDepth) > sunShadow.splits;
+  return u32(beyond.x) + u32(beyond.y) + u32(beyond.z) + u32(beyond.w);
+}
+
 // noise 是 0–1 的随机数，用来旋转采样圆盘
 fn sunVisibility(position: vec3f, normal: vec3f, viewDepth: f32, noise: f32) -> f32 {
   // 级联交界处用噪声错开，看不出接缝
-  let dithered = viewDepth * (1.0 + 0.08 * noise);
-  let beyond = vec4f(dithered) > sunShadow.splits;
-  let cascade = u32(beyond.x) + u32(beyond.y) + u32(beyond.z) + u32(beyond.w);
+  let cascade = sunCascadeAt(viewDepth * (1.0 + 0.08 * noise));
   if (cascade >= u32(SUN_CASCADES)) {
     return 1.0;
   }

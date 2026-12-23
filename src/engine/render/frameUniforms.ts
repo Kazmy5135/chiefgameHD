@@ -66,7 +66,9 @@ export class FrameUniforms {
       layout: this.pipelines.frameLayout,
       entries: resources.map((resource, binding) => ({ binding, resource })),
     });
-    return { ...camera, viewProjection: stable, frustum: new Frustum(stable), frameGroup };
+    const { position, reach } = camera;
+    const within = reach === undefined ? undefined : [position[0], position[1], position[2], reach];
+    return { ...camera, viewProjection: stable, frustum: new Frustum(stable, within), frameGroup };
   }
 }
 

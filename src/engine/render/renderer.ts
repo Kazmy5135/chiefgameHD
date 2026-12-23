@@ -127,6 +127,7 @@ export class Renderer {
   /** 换场景：各模块的跨帧状态也回到初始。 */
   resetScene(): void {
     this.scene.reset();
+    this.localLights.reset();
     for (const feature of this.features) feature.reset?.();
     this.resetHistory();
   }

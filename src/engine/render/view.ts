@@ -6,6 +6,8 @@ export interface CameraState {
   /** 世界到观察空间；观察空间右手系，看向 -Z。 */
   readonly view: Mat4;
   readonly projection: Mat4;
+  /** 只管离它这么远以内的，米；省略时一直看到天边。 */
+  readonly reach?: number;
 }
 
 /** 目标的像素尺寸。 */
@@ -25,11 +27,13 @@ export interface View extends CameraState {
 /** 包围球 [x, y, z, 半径]。 */
 export type Sphere = ArrayLike<number>;
 
-/** 五个或六个朝内的平面 [nx, ny, nz, d]；无穷远投影没有远平面。 */
+/** 五个或六个朝内的平面 [nx, ny, nz, d]；无穷远投影没有远平面，可以另给一个球限定范围。 */
 export class Frustum {
   private readonly planes: Float32Array[] = [];
+  private readonly within: Sphere | undefined;
 
-  constructor(viewProjection: Mat4) {
+  constructor(viewProjection: Mat4, within?: Sphere) {
+    this.within = within;
     const m = mat4.transpose(viewProjection);
     const row = (i: number): Float32Array => m.subarray(i * 4, i * 4 + 4) as Float32Array;
     const [x, y, z, w] = [row(0), row(1), row(2), row(3)];
@@ -42,9 +46,16 @@ export class Frustum {
   }
 
   intersects(sphere: Sphere): boolean {
-    const [x, y, z, radius] = [sphere[0], sphere[1], sphere[2], sphere[3]];
-    return this.planes.every(([a, b, c, d]) => a * x + b * y + c * z + d >= -radius);
+    if (this.within && !overlaps(this.within, sphere)) return false;
+    // 一帧要算上万次，不解构：解构 Float32Array 会走迭代器
+    return this.planes.every(
+      (plane) => plane[0] * sphere[0] + plane[1] * sphere[1] + plane[2] * sphere[2] + plane[3] >= -sphere[3],
+    );
   }
+}
+
+function overlaps(a: Sphere, b: Sphere): boolean {
+  return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 <= (a[3] + b[3]) ** 2;
 }
 
 export function lookAt(position: ArrayLike<number>, target: ArrayLike<number>): Mat4 {
