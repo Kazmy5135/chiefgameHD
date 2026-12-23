@@ -15,6 +15,8 @@ export interface FrameState {
   readonly dt: number;
   readonly frameIndex: number;
   readonly exposure: number;
+  /** 是上一帧的几倍。 */
+  readonly exposureChange: number;
   readonly weather: WeatherState;
   readonly levels: Levels;
 }
@@ -66,6 +68,7 @@ export class FrameUniforms {
       waterLevel: state.levels.water,
       lowestGround: state.levels.lowestGround,
       jitter: [jitterX, jitterY],
+      exposureChange: state.exposureChange,
     });
     const frameGroup = this.groupFor(this.arena.push(data.bytes));
     const { position, reach } = camera;

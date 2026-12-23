@@ -87,6 +87,11 @@ const STAIRS: Ground = {
   },
 };
 
+/** 栈道边沿：一步跨上 0.62 米，走两米再下来。 */
+const LEDGE: Ground = {
+  project: ([x, , z]) => ({ position: [x, z > 2 && z < 4 ? 0.62 : 0, z], normal: [0, 1, 0] }),
+};
+
 describe.each(HUNTERS)('%s', (name) => {
   const path = `hunters/${name}/body`;
   const model = hunterBlockout(content, path);
@@ -117,6 +122,14 @@ describe.each(HUNTERS)('%s', (name) => {
     expect(worst.slide).toBeLessThan(SLIDE_LIMIT);
     expect(worst.jump, worst.jumped).toBeLessThan(JUMP_LIMIT);
     expect(track.body.pose.originPosition[1]).toBeGreaterThan(1);
+  });
+
+  it.each([2.2, 3, 4.8])('每秒 %s 米跨上、跨下栈道，腿不翻面，脚跟得上', (speed) => {
+    const track = new Track(definition, [{ at: 0.1, walk: [0, speed] }], LEDGE);
+    const { slide, jump, jumped } = measure(track, 6 / speed, shape, LEDGE);
+    expect(jump, jumped).toBeLessThan(75);
+    // 人一下就上去了，后脚跟过来之前难免差一点
+    expect(slide).toBeLessThan(0.25);
   });
 
   /** 出招以后某一刻，那根骨头相对人的位置和速度。 */

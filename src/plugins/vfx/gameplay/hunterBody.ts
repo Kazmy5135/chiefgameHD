@@ -14,7 +14,7 @@ const FULL_WADE = 4.8;
 /** 锤头顶上的泄汽钮，蓄满力时喷一口。 */
 const HAMMER_VENT = 'socket_steam';
 
-/** 人身上的：淋雨冒汽、蹚水、脚步、翻滚、落水。 */
+/** 人身上的：淋雨冒汽、蹚水、干地和湿地上的脚步、翻滚。扎进水里溅起来的归 water-rain。 */
 export class HunterBody implements Reaction {
   /** 身上多烫，0–1。 */
   private heat = 0;
@@ -33,17 +33,15 @@ export class HunterBody implements Reaction {
 
   private react({ world, events, nozzles, game: { hunter } }: Moment): void {
     for (const event of events) {
-      if (event.type === 'footstep') {
+      if (event.type === 'footstep' && event.surface !== 'water') {
         const scale = event.isRunning || event.isLaden ? 1.3 : 1;
         nozzles.burst('step_splash', { position: event.position, scale });
-      } else if (event.type === 'action' && event.name === 'roll') {
+      } else if (event.type === 'action' && event.name === 'roll' && !hunter.locomotion.isWading) {
         nozzles.burst('roll_splash', { position: [0, 0, 0], parent: hunter.entity });
       } else if (event.type === 'charged') {
         const vent = socketOn(world, hunter.entity, HAMMER_VENT);
         if (vent)
           nozzles.burst('hammer_vent', { position: [0, 0, 0], parent: vent.entity, node: HAMMER_VENT });
-      } else if (event.type === 'fell_in') {
-        nozzles.burst('plunge', { position: event.position });
       } else if (event.type === 'down') {
         nozzles.burst('hammer_tap', { position: event.position });
       }

@@ -155,6 +155,10 @@ describe('按画面上的偏差选级', () => {
     expect([6.5, 6.3, 6.5, 5.5, 5.2].map((distance) => look(distance))).toEqual([1, 1, 1, 1, 0]);
   });
 
+  it('矩阵坏了也挑得出一级，不会让整局停住', () => {
+    expect(setup().look(NaN)).toBe(0);
+  });
+
   it('切镜头后只看现在的距离', () => {
     const { look } = setup();
     look(6.5);

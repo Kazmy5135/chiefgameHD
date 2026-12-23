@@ -14,8 +14,8 @@
     "body.yaw": { "bone": "body", "rotate": [0, 1, 0], "range": [-60, 60], "spring": "body" },
     "body.pitch": { "bone": "body", "rotate": [1, 0, 0], "range": [-60, 100], "spring": "body" },
     "body.roll": { "bone": "body", "rotate": [0, 0, 1], "range": [-75, 75], "spring": "body" },
-    "crown.pitch": { "bone": "crown", "rotate": [1, 0, 0], "range": [-25, 25], "spring": "crown" },
-    "crown.roll": { "bone": "crown", "rotate": [0, 0, 1], "range": [-25, 25], "spring": "crown" },
+    "crown.pitch": { "bone": "crown", "rotate": [1, 0, 0], "range": [-4, 4], "spring": "crown" },
+    "crown.roll": { "bone": "crown", "rotate": [0, 0, 1], "range": [-4, 4], "spring": "crown" },
     "crown.yaw": { "bone": "crown", "rotate": [0, 1, 0], "range": [-20, 20], "spring": "crown" },
     "crown_rim_1.open": {
       "bone": "crown_rim_1",
