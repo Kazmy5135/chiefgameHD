@@ -100,11 +100,11 @@
         "bursts": [
           {
             "time": 0.05,
-            "count": 40
+            "count": 26
           },
           {
             "time": 0.25,
-            "count": 30
+            "count": 18
           }
         ],
         "life": [1.6, 3.2],

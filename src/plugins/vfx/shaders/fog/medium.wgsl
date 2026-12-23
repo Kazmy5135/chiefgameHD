@@ -7,6 +7,8 @@
 const MAX_FOG_BANKS = 24;
 // 高过厚度这么多倍，贴水的汽薄得看不见了，不用算
 const THIN_MIST = 5.0;
+// 汽加浓的那份雾，离镜头多近以内完全让开、多远以外照旧，米
+const STEAM_CLEAR = vec2f(2.5, 7.0);
 
 struct FogBank {
   // 世界坐标到单位球的三行变换
@@ -56,7 +58,8 @@ fn mediumAt(position: vec3f) -> Medium {
   let mist = surfaceMist(position, height, patches.r);
   density += mist * smoothstep(clear.x * 0.5, clear.y * 0.5, away);
 
-  let steam = sampleSteam(position) * atmosphere.steamCoupling;
+  // 汽浓的地方雾也浓；人就站在汽里时，镜头和人之间的这一段要让开
+  let steam = sampleSteam(position) * atmosphere.steamCoupling * smoothstep(STEAM_CLEAR.x, STEAM_CLEAR.y, away);
   let scattering = frame.fogColor * atmosphere.tint * density + steam.y;
   var medium = Medium(scattering, scattering, density + steam.x);
   addFogBanks(position, &medium);
