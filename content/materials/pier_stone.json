@@ -1,11 +1,11 @@
 {
   "model": "mineral",
   "params": {
-    "baseColor": "#4C5150",
-    "roughness": 0.82,
-    "patchColor": "#454A49",
-    "patchAmount": 0.25,
-    "pieceRange": 0.4,
+    "baseColor": "#424443",
+    "roughness": 0.74,
+    "patchColor": "#3E3A35",
+    "patchAmount": 0.35,
+    "pieceRange": 0.28,
     "glossAmount": 0.08,
     "glossRoughness": 0.4,
     "reliefTile": 3.1,
@@ -13,25 +13,30 @@
     "cavityDepth": 0.2,
     "grungeTile": 2.2,
     "flowTile": 2.6,
-    "toneRange": 0.28,
-    "roughnessRange": 0.25,
+    "toneRange": 0.2,
+    "roughnessRange": 0.3,
     "runsTint": "#C4C0BA",
     "runsRoughness": -0.1,
-    "runsAmount": 0.22,
-    "wearColor": "#646A6A",
+    "runsAmount": 0.08,
+    "wearColor": "#575A58",
     "wearRoughness": 0.75,
     "wearAmount": 0.35,
     "slimeAmount": 0.9,
     "grimeColor": "#2A2C2B",
-    "grimeAmount": 0.14,
-    "dustAmount": 0.1
+    "grimeAmount": 0.05,
+    "dustAmount": 0.1,
+    "detailRoughness": 0.3,
+    "detailStrength": 0.42,
+    "detailTile": 0.45,
+    "seamDepth": 0.45
   },
   "textures": {
     "reliefMap": "materials/stone.png",
     "grungeMap": "materials/grunge.png",
-    "flowMap": "materials/flow.png"
+    "flowMap": "materials/flow.png",
+    "detailMap": "materials/grit.png"
   },
   "average": {
-    "albedo": "#474C4B"
+    "albedo": "#403F3C"
   }
 }

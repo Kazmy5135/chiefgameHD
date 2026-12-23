@@ -24,12 +24,15 @@
     "oxideBloom": "#6A3C22",
     "oxideCling": 0.95,
     "paintMetallic": 0.35,
-    "paintEdge": 0.12
+    "paintEdge": 0.12,
+    "detailRoughness": 0.05,
+    "detailStrength": 0.05
   },
   "textures": {
     "reliefMap": "materials/sheet_metal.png",
     "grungeMap": "materials/grunge.png",
-    "flowMap": "materials/flow.png"
+    "flowMap": "materials/flow.png",
+    "detailMap": "materials/orange_peel.png"
   },
   "average": {
     "albedo": "#302F30"

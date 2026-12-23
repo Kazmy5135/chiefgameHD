@@ -385,6 +385,23 @@
           }
         },
         {
+          "name": "keratin_plum_ball",
+          "components": {
+            "Transform": {
+              "position": [-2.7, 0, 0.62]
+            },
+            "Model": {
+              "generator": "material_sample",
+              "params": {
+                "shape": "ball"
+              },
+              "materials": {
+                "default": "materials/keratin_plum"
+              }
+            }
+          }
+        },
+        {
           "name": "wet_flesh_block",
           "components": {
             "Transform": {

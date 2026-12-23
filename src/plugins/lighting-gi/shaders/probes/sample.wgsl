@@ -17,8 +17,16 @@ const CASCADE_FADE_CELLS = 2.0;
 // 一个探针都看不见时仍保留的最低权重，只决定没有别的选择时取谁
 const FALLBACK_WEIGHT = 1e-3;
 
+// 同一点朝两个方向各收到多少光。遮挡只查一遍，比分开查便宜
+struct ProbeLight {
+  // 朝表面法线
+  facing: vec3f,
+  // 朝另外指定的方向
+  toward: vec3f,
+}
+
 struct CascadeSample {
-  color: vec3f,
+  light: ProbeLight,
   // 周围有多少探针真的看得见这一点，0–1
   confidence: f32,
   // 周围的探针都还没有内容
@@ -27,13 +35,13 @@ struct CascadeSample {
 
 // 贴在表面上的一点，按它自己的法线查
 fn sampleProbes(position: vec3f, normal: vec3f) -> vec3f {
-  return sampleProbesToward(position, normal, normal);
+  return sampleProbesToward(position, normal, normal).facing;
 }
 
 // 贴在表面上的一点，查从 direction 那边来的光。normal 必须是真正的法线：取样点靠它推离表面，
 // 换成别的方向，薄铁皮背面的探针就会漏过来
-fn sampleProbesToward(position: vec3f, normal: vec3f, direction: vec3f) -> vec3f {
-  var sum = vec3f(0.0);
+fn sampleProbesToward(position: vec3f, normal: vec3f, direction: vec3f) -> ProbeLight {
+  var sum = ProbeLight();
   var total = 0.0;
   var remaining = 1.0;
   for (var cascade = 0u; cascade < u32(PROBE_CASCADES); cascade++) {
@@ -46,7 +54,8 @@ fn sampleProbesToward(position: vec3f, normal: vec3f, direction: vec3f) -> vec3f
       continue;
     }
     let weight = remaining * coverage * max(found.confidence, FALLBACK_WEIGHT);
-    sum += found.color * weight;
+    sum.facing += found.light.facing * weight;
+    sum.toward += found.light.toward * weight;
     total += weight;
     remaining *= 1.0 - coverage * found.confidence;
     if (remaining < 0.02) {
@@ -54,9 +63,9 @@ fn sampleProbesToward(position: vec3f, normal: vec3f, direction: vec3f) -> vec3f
     }
   }
   if (total <= 0.0) {
-    return withoutProbes(position, direction);
+    return ProbeLight(withoutProbes(position, normal), withoutProbes(position, direction));
   }
-  return sum / total;
+  return ProbeLight(sum.facing / total, sum.toward / total);
 }
 
 // 查不到探针时的光。网格外面是开阔地，用天空；网格里面是探针还没算到，先当作没有光，
@@ -74,7 +83,7 @@ fn cascadeCoverage(cascade: u32, position: vec3f) -> f32 {
 
 fn sampleCascade(cascade: u32, position: vec3f, normal: vec3f, direction: vec3f) -> CascadeSample {
   let biased = position + normal * PROBE_NORMAL_BIAS * probeSpacing(cascade);
-  var color = vec3f(0.0);
+  var light = ProbeLight();
   var total = 0.0;
   for (var i = 0u; i < 8u; i++) {
     let corner = probeCorner(cascade, biased, i);
@@ -84,13 +93,15 @@ fn sampleCascade(cascade: u32, position: vec3f, normal: vec3f, direction: vec3f)
     // 背对着的探针少算一些，但不能归零：墙角处可能只剩它
     let facing = dot(normalize(corner.position - position), normal) * 0.5 + 0.5;
     let weight = cornerWeight(corner, facing * facing + 0.1);
-    color += probeColor(cascade, corner.slot, direction) * weight;
+    light.facing += probeColor(cascade, corner.slot, normal) * weight;
+    light.toward += probeColor(cascade, corner.slot, direction) * weight;
     total += weight;
   }
   if (total <= 0.0) {
-    return CascadeSample(vec3f(0.0), 0.0, true);
+    return CascadeSample(light, 0.0, true);
   }
-  return CascadeSample(color / total, smoothstep(0.0, 0.12, total), false);
+  light = ProbeLight(light.facing / total, light.toward / total);
+  return CascadeSample(light, smoothstep(0.0, 0.12, total), false);
 }
 
 // 取样点周围八个探针之一

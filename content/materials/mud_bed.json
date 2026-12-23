@@ -16,12 +16,15 @@
     "toneRange": 0.7,
     "roughnessRange": 0.35,
     "grimeColor": "#1E1910",
-    "grimeAmount": 0.4
+    "grimeAmount": 0.4,
+    "detailRoughness": 0.15,
+    "detailStrength": 0.2
   },
   "textures": {
     "reliefMap": "materials/sludge.png",
     "grungeMap": "materials/grunge.png",
-    "flowMap": "materials/flow.png"
+    "flowMap": "materials/flow.png",
+    "detailMap": "materials/grit.png"
   },
   "average": {
     "albedo": "#3F3628"

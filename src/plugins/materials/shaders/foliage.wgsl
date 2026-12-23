@@ -1,5 +1,6 @@
 // 草叶、芦苇：根部暗、叶身黄绿、尖上干枯发黄，薄叶透光。
 // 顶点色的 B 是从根 0 到尖 1，A 是每片叶子一个随机数，共用层里的含义不同，取出来以后不再传下去。
+#include "engine/shaders/wind.wgsl"
 #include "plugins/materials/shaders/lib/finish.wgsl"
 
 struct MaterialParams {
@@ -16,12 +17,20 @@ struct MaterialParams {
   roughness: f32,
   translucency: f32,
   grungeTile: f32,
+  // 平时的风里叶尖摆多远，米；摆一个来回几秒。
+  swayReach: f32,
+  swayPeriod: f32,
 }
 @group(2) @binding(0) var<uniform> material: MaterialParams;
 @group(2) @binding(1) var grungeMap: texture_2d<f32>;
 
 // 叶脉顺着叶子拉长几倍。
 const VEIN_STRETCH = 14.0;
+
+// 根部不动，每片叶子错开着摆。
+fn displace(input: DisplaceInput) -> vec3f {
+  return windSway(input, input.color.b, input.color.a, material.swayReach, material.swayPeriod);
+}
 
 fn evaluateSurface(input: SurfaceInput) -> Surface {
   let m = material;
