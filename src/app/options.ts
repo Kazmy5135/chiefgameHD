@@ -15,6 +15,8 @@ export interface AppOptions {
   readonly models: string | undefined;
   /** 展台上先看哪只怪；省略时看清单里第一只。 */
   readonly creature: string | undefined;
+  /** 只看不玩：带了 view，或者点名要看哪个场景、机位、时刻、哪只怪。 */
+  readonly isViewing: boolean;
   /** 由工具控制：不自动播放、不显示界面，画布用固定尺寸。 */
   readonly isAutomated: boolean;
 }
@@ -34,6 +36,7 @@ export function readOptions(search: string, startScene: string): AppOptions {
     weatherTime: weather === null ? undefined : Number(weather),
     models: params.get('models') ?? undefined,
     creature: params.get('creature') ?? undefined,
+    isViewing: ['view', 'scene', 'shot', 'weather', 'creature'].some((name) => params.has(name)),
     isAutomated: params.has('automated'),
   };
 }

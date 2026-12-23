@@ -7,6 +7,7 @@ export const createGameUi: CreateGameUi = (host, controls) => {
     'position:absolute;left:24px;bottom:24px;padding:12px;white-space:pre;text-align:left';
   panel.addEventListener('click', () => {
     const { mode } = controls.state;
+    if (mode !== 'settled') void document.querySelector('canvas')?.requestPointerLock();
     if (mode === 'title') controls.start();
     else if (mode === 'paused') controls.resume();
     else if (mode === 'settled') void controls.restart();

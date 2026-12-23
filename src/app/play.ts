@@ -1,6 +1,8 @@
 import { type ContentLibrary, DebugPanel, type Engine } from '#engine';
+import type { GameHost } from './game.ts';
 import { hasGallery, openGallery } from './gallery.ts';
 import type { AppOptions } from './options.ts';
+import type { Session } from './session.ts';
 import { bindShortcuts } from './shortcuts.ts';
 import { openTour } from './tour.ts';
 import { ViewInput } from './view/input.ts';
@@ -16,13 +18,11 @@ export async function play(
   content: ContentLibrary,
   canvas: HTMLCanvasElement,
   options: AppOptions,
+  game: GameHost | undefined,
   onFailure: (error: unknown) => void,
 ): Promise<void> {
   fitCanvas(canvas);
-  const input = new ViewInput(canvas);
-  const session = hasGallery(engine)
-    ? openGallery(engine, content, input, options)
-    : openTour(engine, canvas, input, options);
+  const session = game ? game.open(engine, canvas) : openView(engine, content, canvas, options);
   bindShortcuts(session.shortcuts);
   new DebugPanel(engine);
   // 给开发用的，平时不露面；按 ` 键打开
@@ -30,16 +30,30 @@ export async function play(
 
   let previous = performance.now();
   const step = async (): Promise<void> => {
+    await session.prepare?.();
     const now = await nextFrame();
     const elapsed = Math.min((now - previous) / 1000, MAX_ELAPSED);
     previous = now;
     session.update(elapsed);
-    await engine.frameWhenReady(elapsed);
+    await engine.frameWhenReady(session.pace?.(elapsed) ?? elapsed);
     session.refresh();
   };
   for (let i = 0; i < WARMUP_FRAMES; i++) await step();
   await engine.gpu.device.queue.onSubmittedWorkDone();
   repeat(step).catch(onFailure);
+}
+
+/** 不玩，只看：逛场景，或者在展台上看怪。 */
+function openView(
+  engine: Engine,
+  content: ContentLibrary,
+  canvas: HTMLCanvasElement,
+  options: AppOptions,
+): Session {
+  const input = new ViewInput(canvas);
+  return hasGallery(engine)
+    ? openGallery(engine, content, input, options)
+    : openTour(engine, canvas, input, options);
 }
 
 async function repeat(step: () => Promise<void>): Promise<never> {
