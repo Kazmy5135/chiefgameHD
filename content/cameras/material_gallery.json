@@ -90,6 +90,18 @@
       "target": [2.45, 0.22, -48],
       "fovY": 36,
       "weatherTime": 20
+    },
+    "human": {
+      "position": [0, 1.5, -50.2],
+      "target": [0, 0.2, -60],
+      "fovY": 30,
+      "weatherTime": 20
+    },
+    "human_close": {
+      "position": [0.15, 1.7, -55.4],
+      "target": [0.15, 0.1, -60.6],
+      "fovY": 30,
+      "weatherTime": 20
     }
   }
 }

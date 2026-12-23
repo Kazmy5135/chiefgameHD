@@ -1,13 +1,13 @@
 {
   "model": "flesh",
   "params": {
-    "baseColor": "#662426",
+    "baseColor": "#6C302C",
     "roughness": 0.13,
     "deepColor": "#260A0E",
     "deepAmount": 0.65,
-    "raisedColor": "#96645A",
+    "raisedColor": "#AC786A",
     "raisedLevel": 0.7,
-    "raisedAmount": 0.22,
+    "raisedAmount": 0.36,
     "raisedRoughness": 0.2,
     "flushColor": "#6A2222",
     "flushAmount": 0.4,
@@ -31,6 +31,6 @@
     "vesselMap": "materials/vessels.png"
   },
   "average": {
-    "albedo": "#6E2826"
+    "albedo": "#743A34"
   }
 }

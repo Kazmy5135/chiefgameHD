@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { behaviorSchema, type BehaviorConfig } from '../behavior/behaviorSchema.ts';
 import { vitalsSchema } from '../combat/vitals.ts';
 import { bumpersSchema } from '../modules/bumpers.ts';
+import { layDownSchema } from '../modules/layDown.ts';
 import { dragSchema } from '../modules/drag.ts';
 import { gaitSchema, swaySchema } from '../modules/gaitSchema.ts';
 import { lifeSchema } from '../modules/life.ts';
@@ -69,6 +70,8 @@ export const creatureSchema = z.strictObject({
   recoil: z.array(recoilSchema).default([]),
   /** 身上哪几处不能插进地里。 */
   bumpers: bumpersSchema.optional(),
+  /** 会搭到地上的手臂、钳子。 */
+  layDown: z.array(layDownSchema).default([]),
   /** 身体吊在一条链子下面荡。 */
   suspension: suspensionSchema.optional(),
   /** 身体靠几条抓着东西的触腕吊着。 */
