@@ -7,6 +7,7 @@ import { Ledger } from './ledger.ts';
 import { bindMenuKeys, openMenu, type Screen } from './menu.ts';
 import { MouseGrip } from './mouseGrip.ts';
 import { PauseMenu } from './pauseMenu.ts';
+import { Rehearsal } from './rehearsal.ts';
 import type { UiText } from './text.ts';
 import { TitleScreen } from './titleScreen.ts';
 
@@ -34,6 +35,7 @@ export class GameScreens implements GameUi {
   private readonly ledger: Ledger;
   private readonly screens: Readonly<Record<Exclude<GameMode, 'playing'>, Screen>>;
   private readonly regrip: HTMLElement;
+  private readonly rehearsal: Rehearsal;
   private mode: GameMode | undefined;
   /** 正在等浏览器锁鼠标、等玩法从头来，这会儿再按什么都不算。 */
   private isBusy = false;
@@ -64,6 +66,8 @@ export class GameScreens implements GameUi {
       this.regrip,
     ]);
     host.append(root);
+    const shown = [this.battle.root, this.down.root, this.pause.root, this.ledger.root];
+    this.rehearsal = new Rehearsal(root, shown, text.tips);
     screens.forEach(bindMenuKeys);
     window.addEventListener('keydown', (event) => this.onKey(event));
     window.addEventListener('pointerdown', () => this.onPress());
@@ -72,6 +76,7 @@ export class GameScreens implements GameUi {
 
   /** 每帧画完调一次；停着、在标题时也调。 */
   refresh(elapsed: number): void {
+    this.rehearsal.step();
     const { state } = this.controls;
     if (state.mode !== this.mode) this.show(state);
     const events = this.controls.takeEvents();

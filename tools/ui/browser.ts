@@ -14,6 +14,11 @@ export async function withPreview(work: (page: Page, url: string) => Promise<voi
   }
 }
 
+/** 等揭幕前摆的那一遍撤掉，见 src/app/ui/game/rehearsal.ts；它和真的长得一样，会被一起选中。 */
+export async function untilRehearsed(page: Page): Promise<void> {
+  await page.waitForSelector('.rehearsal', { state: 'detached' });
+}
+
 declare global {
   interface Window {
     /** 假玩法，见 preview.ts。 */

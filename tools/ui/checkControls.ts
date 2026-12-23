@@ -7,7 +7,7 @@ import path from 'node:path';
 import type { Page } from 'playwright-core';
 import { TEXTS } from '../../src/app/ui/game/texts.ts';
 import { ROOT } from '../lib/paths.ts';
-import { withPreview } from './browser.ts';
+import { untilRehearsed, withPreview } from './browser.ts';
 
 /** 界面每帧最多花这么久，毫秒。 */
 const FRAME_BUDGET = 0.5;
@@ -17,6 +17,7 @@ await withPreview(async (page, url) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(`${url}?show=title`);
+  await untilRehearsed(page);
   await focusOn(page, '推门进去');
 
   await page.keyboard.press('ArrowDown');
@@ -107,6 +108,7 @@ async function learnTip(page: Page): Promise<void> {
   await page.waitForSelector('.tip.shown');
   await page.evaluate(() => localStorage.setItem('chiefgame.learned', '["carve"]'));
   await page.reload();
+  await untilRehearsed(page);
   await page.evaluate(() => window.game.show('carve'));
   await expectThat(page, () => !document.querySelector('.tip.shown'), '学会了的提示不再出');
 }
