@@ -62,7 +62,7 @@
       "appearance": {
         "kind": "liquid",
         "size": [0.035, 0.065],
-        "color": "#520805",
+        "color": "#640d08",
         "roughness": 0.12,
         "streak": 0.07,
         "tear": 0.9,
