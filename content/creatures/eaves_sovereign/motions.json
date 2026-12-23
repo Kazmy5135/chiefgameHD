@@ -2271,6 +2271,48 @@
           "feeler_*2.side_c": 10
         }
       }
+    ],
+    "hits": [
+      {
+        "from": 0.5,
+        "to": 1.7,
+        "bone": "arm_l3_11",
+        "radius": 1.2,
+        "damage": 30,
+        "push": 4,
+        "up": 2,
+        "kind": "crush"
+      },
+      {
+        "from": 0.5,
+        "to": 1.7,
+        "bone": "arm_r3_11",
+        "radius": 1.2,
+        "damage": 30,
+        "push": 4,
+        "up": 2,
+        "kind": "crush"
+      },
+      {
+        "from": 0.5,
+        "to": 1.7,
+        "bone": "arm_l4_11",
+        "radius": 1.2,
+        "damage": 30,
+        "push": 4,
+        "up": 2,
+        "kind": "crush"
+      },
+      {
+        "from": 0.5,
+        "to": 1.7,
+        "bone": "arm_r4_11",
+        "radius": 1.2,
+        "damage": 30,
+        "push": 4,
+        "up": 2,
+        "kind": "crush"
+      }
     ]
   },
   "king_tearing": {
@@ -3027,8 +3069,7 @@
         }
       },
       { "at": 5.6, "ease": "out", "pose": { "brow_m.open": 66, "nerve.swell": 0.25 } }
-    ],
-    "emit": [{ "from": 0, "to": 6, "emitter": "crown_steam" }]
+    ]
   },
   "king_prop": {
     "duration": 1.5,

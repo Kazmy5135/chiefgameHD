@@ -323,7 +323,6 @@
   "emitters": {
     "ink_jet": { "bone": "funnel_tip", "direction": [0, -0.866, 0.5], "effect": "effects/ink_jet" },
     "nerve_steam": { "bone": "nerve", "effect": "effects/nerve_steam" },
-    "crown_steam": { "bone": "crown", "offset": [0, 4.0, 0], "effect": "effects/creature_scald" },
     "stump_l3": { "bone": "arm_l3_03", "offset": [0.844, 0.096, -0.341], "effect": "effects/stump_bleed" },
     "stump_r3": { "bone": "arm_r3_03", "offset": [-0.844, 0.096, -0.341], "effect": "effects/stump_bleed" },
     "stump_l4": { "bone": "arm_l4_03", "offset": [0.378, 0.142, -0.712], "effect": "effects/stump_bleed" },
