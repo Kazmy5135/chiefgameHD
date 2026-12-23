@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { Slot } from '../creature/slots.ts';
 import { clamp, DEGREES } from '../math/scalar.ts';
-import { horizontalDistance, type Vec3, UP, vec3, yawDirection } from '../math/vector.ts';
+import { horizontalDistance, type Vec3, UP, vec3, yawDirection, yawOf } from '../math/vector.ts';
 import { part, type PartType } from './registry.ts';
 import { type Activity, STAY } from './situation.ts';
 import { footingAt, offWall, passBy, standBefore, Wayfinder } from './wayfinding.ts';
@@ -163,9 +163,11 @@ export const SLOT_ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
       height: z.number().min(0),
       scatter: pair.default([0, 0]),
       ahead: z.number().min(0).optional(),
+      /** 半空里转过来，落地时脸朝目标；不写就朝着往哪边落。 */
+      face: z.boolean().default(false),
     }),
     (params) => ({
-      enter: ({ actor, memory, random, slots, world }) => {
+      enter: ({ actor, memory, random, slots, world, target }) => {
         slots.release(actor.id);
         memory.slot = undefined;
         const { yaw, position } = actor.mover;
@@ -182,7 +184,8 @@ export const SLOT_ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
         const longer = params.height > 0 ? Math.sqrt(height / params.height) : 1;
         // 往前蹦出来的，落得久就飞得远
         const landing = landAt(params.ahead === undefined ? distance : distance * longer);
-        actor.mover.startLeap(landing, params.time * longer, height);
+        const facing = params.face && target ? yawOf(vec3.sub(target.position as Vec3, landing)) : undefined;
+        actor.mover.startLeap(landing, params.time * longer, height, facing);
       },
       update: () => STAY,
     }),

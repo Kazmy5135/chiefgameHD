@@ -161,8 +161,8 @@ export class Mover implements RootMotion {
     this.followSlot(slot);
   }
 
-  /** 掉下来或被扯下来，从当前位置落到地面。 */
-  startLeap(goal: Slot | Readonly<Vec3>, duration: number, height: number): void {
+  /** 掉下来或被扯下来，从当前位置落到地面。facing 是落地时朝哪，不写就朝着落点那边。 */
+  startLeap(goal: Slot | Readonly<Vec3>, duration: number, height: number, facing?: number): void {
     const slot = 'read' in goal ? goal : undefined;
     if (this.hanging) {
       vec3.copy(this.hanging.position, this.position);
@@ -172,7 +172,8 @@ export class Mover implements RootMotion {
     const to = [...((this.winding?.sample(0) ?? slot?.read().position ?? goal) as Vec3)];
     if (slot && !slot.perch) to[1] -= this.drop;
     const heading = vec3.sub(to, this.position);
-    if (Math.hypot(heading[0], heading[2]) > 0.05) this.yaw = yawOf(heading);
+    if (facing !== undefined) this.yaw = facing;
+    else if (Math.hypot(heading[0], heading[2]) > 0.05) this.yaw = yawOf(heading);
     this.leap = {
       from: [...this.position],
       fromRotation: [...this.rotation],
