@@ -18,7 +18,7 @@ struct Params {
 
 @compute @workgroup_size(8, 8)
 fn main(@builtin(global_invocation_id) id: vec3u) {
-  let pixel = representative(id.xy);
+  let pixel = tileCenter(id.xy);
   if (textureLoad(gDepth, pixel, 0) == 0.0) {
     textureStore(output, id.xy, vec4f(0.0));
     textureStore(guideOutput, id.xy, vec4f(0.0));

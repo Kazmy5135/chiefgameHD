@@ -22,7 +22,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   }
   let packed = queue.tiles[id.x];
   let tile = vec2u(packed & 0xffffu, packed >> 16u);
-  let pixel = representative(tile);
+  let pixel = tileSample(tile);
   let point = loadShadingPoint(pixel);
   let direction = textureLoad(rayDirection, tile, 0).xyz;
   let ray = TraceRay(leaveSurface(point.position, point.normal), normalize(direction), 0.0, PATH_DISTANCE);

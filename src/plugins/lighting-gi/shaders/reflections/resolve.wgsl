@@ -56,7 +56,7 @@ fn gatherRays(point: ShadingPoint, alpha: f32) -> vec4f {
       if (ray.w <= 0.0) {
         continue;
       }
-      let source = representative(vec2u(tile));
+      let source = tileSample(vec2u(tile));
       let planeDistance = abs(viewDepthFromDepth(textureLoad(gDepth, source, 0)) - point.viewDepth) * max(dot(point.normal, point.view), 0.05);
       if (planeDistance > 0.02 * point.viewDepth + 0.02) {
         continue;

@@ -27,7 +27,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   if (any(id.xy >= textureDimensions(rayColor))) {
     return;
   }
-  let pixel = representative(id.xy);
+  let pixel = tileSample(id.xy);
   textureStore(rayColor, id.xy, vec4f(0.0));
   textureStore(rayDirection, id.xy, vec4f(0.0));
   if (textureLoad(gDepth, pixel, 0) == 0.0) {

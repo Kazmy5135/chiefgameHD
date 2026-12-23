@@ -36,7 +36,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
     return;
   }
   let sampled = textureLoad(current, id.xy, 0);
-  let point = loadShadingPoint(representative(id.xy));
+  let point = loadShadingPoint(tileCenter(id.xy));
   var past = reproject(point);
   if (past.length <= 0.0) {
     let cached = sampleProbes(point.position, point.normal) * frame.exposure;
