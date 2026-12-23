@@ -42,6 +42,9 @@ struct MaterialParams {
 @group(2) @binding(2) var grungeMap: texture_2d<f32>;
 @group(2) @binding(3) var flowMap: texture_2d<f32>;
 
+// 斑驳顺木纹拉长几倍。
+const GRAIN_STRETCH = 4.0;
+
 // 炭面龟裂成一块块，块面反一点光，裂缝全黑。
 fn applyChar(finish: Finish, site: Site, traces: Traces, height: f32) -> Finish {
   let share = min(0.95, material.charAmount * (1.0 + 1.6 * site.convex));
@@ -57,7 +60,10 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
   // 木头的 B 通道是每块料的随机数，不是「手常摸」，共用层不该看到它。
   let piece = site.piece;
   site.part = 0.0;
-  let traces = readTraces(site, grungeMap, flowMap, m.grungeTile, m.flowTile);
+  // 每块料各取一段花纹，斑驳顺着自己的木纹拉长，不会连成一片横穿几块板。
+  site.shift += fract(piece * vec2f(17.3, 41.9));
+  let grunge = sampleAlongGrain(grungeMap, site, m.grungeTile, GRAIN_STRETCH);
+  let traces = tracesFrom(site, grunge, grungeMap, flowMap, m.grungeTile, m.flowTile);
   let relief = sampleRelief(reliefMap, site, m.reliefTile);
   let height = relief.height;
 

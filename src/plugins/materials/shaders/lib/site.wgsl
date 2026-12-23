@@ -8,7 +8,7 @@ struct Site {
   position: vec3f,
   positionDx: vec3f,
   positionDy: vec3f,
-  // 模型的大面朝哪，物体空间；不含法线贴图。
+  // 模型的大面朝哪，物体空间，已含烘焙的法线：低模是硬边，不含的话花纹会沿面片接缝切断。
   normal: vec3f,
   up: vec3f,
   // 1 单位 = 1 米，U 顺着木纹、管子、生长的方向。
@@ -39,7 +39,6 @@ fn siteOf(input: SurfaceInput) -> Site {
   site.position = input.localPosition;
   site.positionDx = dpdx(input.localPosition);
   site.positionDy = dpdy(input.localPosition);
-  site.normal = normalize(input.localNormal);
   site.uv = input.uv;
   site.uvDx = dpdx(input.uv);
   site.uvDy = dpdy(input.uv);
@@ -58,6 +57,7 @@ fn siteOf(input: SurfaceInput) -> Site {
     site.alongU * bake.tilt.x + bitangent * (input.tangent.w * bake.tilt.y)
       + input.normal * sqrt(max(0.01, 1.0 - dot(bake.tilt, bake.tilt))),
   );
+  site.normal = localForm(input, site, bake.tilt);
   site.convex = saturate(bake.masks.r * 2.0 - 1.0);
   site.concave = saturate(1.0 - bake.masks.r * 2.0);
   site.openness = bake.masks.g;
@@ -66,6 +66,21 @@ fn siteOf(input: SurfaceInput) -> Site {
   site.piece = bake.piece;
   site.waterline = bake.waterline;
   return site;
+}
+
+// 把烘焙法线的倾斜加到物体空间的面法线上。切线在物体空间里朝哪，由位置和 UV 的导数反推。
+fn localForm(input: SurfaceInput, site: Site, tilt: vec2f) -> vec3f {
+  let face = normalize(input.localNormal);
+  let area = site.uvDx.x * site.uvDy.y - site.uvDx.y * site.uvDy.x;
+  let towardU = (site.positionDx * site.uvDy.y - site.positionDy * site.uvDx.y) * sign(area);
+  let flatU = towardU - face * dot(towardU, face);
+  let size = length(flatU);
+  if (size < 1e-12) {
+    return face;
+  }
+  let along = flatU / size;
+  let across = cross(face, along) * input.tangent.w;
+  return normalize(along * tilt.x + across * tilt.y + face * sqrt(max(0.01, 1.0 - dot(tilt, tilt))));
 }
 
 // 沿 UV 的坡度（高度每米涨多少米）换成世界空间里法线要让开的方向。

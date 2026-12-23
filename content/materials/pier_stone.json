@@ -1,29 +1,29 @@
 {
   "model": "mineral",
   "params": {
-    "baseColor": "#5E5C52",
+    "baseColor": "#787F78",
     "roughness": 0.82,
-    "patchColor": "#4C4A42",
+    "patchColor": "#626A64",
     "patchAmount": 0.35,
     "pieceRange": 0.7,
     "glossAmount": 0.08,
     "glossRoughness": 0.4,
-    "reliefTile": 1.4,
-    "reliefStrength": 0.42,
+    "reliefTile": 3.1,
+    "reliefStrength": 0.32,
     "cavityDepth": 0.5,
     "grungeTile": 2.2,
     "flowTile": 2.6,
-    "toneRange": 0.7,
+    "toneRange": 0.5,
     "roughnessRange": 0.25,
-    "runsTint": "#8A8074",
+    "runsTint": "#C4C0BA",
     "runsRoughness": -0.1,
     "runsAmount": 0.22,
-    "wearColor": "#7C776B",
+    "wearColor": "#8E9188",
     "wearRoughness": 0.75,
     "wearAmount": 0.6,
     "slimeAmount": 0.9,
     "grimeColor": "#1C1914",
-    "grimeAmount": 0.65,
+    "grimeAmount": 0.5,
     "dustAmount": 0.1
   },
   "textures": {
@@ -32,6 +32,6 @@
     "flowMap": "materials/flow.png"
   },
   "average": {
-    "albedo": "#49473F"
+    "albedo": "#6C726C"
   }
 }

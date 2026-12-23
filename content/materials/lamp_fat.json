@@ -20,12 +20,15 @@
     "flowTile": 0.8,
     "translucency": 1,
     "twitchStrength": 0.01,
-    "twitchPeriod": 6
+    "twitchPeriod": 6,
+    "vesselColor": "#8A4A22",
+    "vesselAmount": 0.3
   },
   "textures": {
     "reliefMap": "materials/flesh.png",
     "grungeMap": "materials/grunge.png",
-    "flowMap": "materials/flow.png"
+    "flowMap": "materials/flow.png",
+    "vesselMap": "materials/vessels.png"
   },
   "average": {
     "albedo": "#B0823F"

@@ -1,0 +1,42 @@
+{
+  "model": "flesh",
+  "params": {
+    "baseColor": "#4E1620",
+    "roughness": 0.12,
+    "deepColor": "#1C060C",
+    "deepAmount": 0.2,
+    "raisedColor": "#7A3038",
+    "raisedLevel": 0.7,
+    "raisedAmount": 0.1,
+    "raisedRoughness": 0.3,
+    "flushColor": "#6A1C24",
+    "flushAmount": 0.35,
+    "toneRange": 0.4,
+    "roughnessRange": 0.18,
+    "reliefTile": 1.2,
+    "reliefStrength": 0.1,
+    "cavityDepth": 0.4,
+    "grungeTile": 1.8,
+    "flowTile": 2.0,
+    "translucency": 1,
+    "twitchStrength": 0.015,
+    "twitchPeriod": 4,
+    "glowLuminance": 0.35,
+    "glowColor": "#B02A24",
+    "glowRimColor": "#4A0C10",
+    "glowFocus": 0.6,
+    "vesselColor": "#22060C",
+    "vesselAmount": 0.8,
+    "vesselTile": 2.2
+  },
+  "textures": {
+    "reliefMap": "materials/flesh.png",
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png",
+    "vesselMap": "materials/vessels.png"
+  },
+  "average": {
+    "albedo": "#4A161E",
+    "emissive": [0.08, 0.01, 0.008]
+  }
+}

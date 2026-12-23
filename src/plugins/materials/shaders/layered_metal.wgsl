@@ -7,6 +7,7 @@
 #include "plugins/materials/shaders/layers/paint.wgsl"
 #include "plugins/materials/shaders/layers/grime.wgsl"
 #include "plugins/materials/shaders/layers/heat.wgsl"
+#include "plugins/materials/shaders/lib/state.wgsl"
 
 struct MaterialParams {
   baseColor: vec3f,
@@ -29,6 +30,7 @@ struct MaterialParams {
   oxideBloom: vec3f,
   oxideAmount: f32,
   oxideRunsAmount: f32,
+  oxideCling: f32,
   runsTint: vec3f,
   runsRoughness: f32,
   runsAmount: f32,
@@ -68,12 +70,12 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
   );
   finish = applyOxide(
     finish, site, traces, height,
-    Oxide(m.oxideCrust, m.oxideBloom, m.oxideAmount, m.oxideRunsAmount, m.grungeTile),
+    Oxide(m.oxideCrust, m.oxideBloom, m.oxideAmount, m.oxideRunsAmount, m.oxideCling, m.grungeTile),
   );
   finish = applyRuns(finish, site, traces, Runs(m.runsTint, m.runsRoughness, m.runsAmount, m.flowTile));
   finish = applyWear(finish, site, traces, height, Wear(m.wearColor, m.wearRoughness, 1.0, m.wearAmount));
   finish = applyGrime(finish, site, traces, height, Grime(m.grimeColor, m.grimeRoughness, m.grimeAmount));
   finish = applyDust(finish, site, traces, m.dustColor, m.dustAmount);
-  finish = applyHeat(finish, site, traces, height, Heat(m.heatColor, m.heatLuminance, m.heatAmount));
+  finish = applyHeat(finish, site, traces, height, Heat(m.heatColor, m.heatLuminance, heatState(input, m.heatAmount)));
   return finishSurface(input, site, finish);
 }
