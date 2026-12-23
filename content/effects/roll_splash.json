@@ -38,66 +38,6 @@
       "appearance": "effects/appearances/water_drop"
     },
     {
-      "name": "water",
-      "emission": {
-        "ground": ["water"],
-        "shape": {
-          "type": "disc",
-          "radius": 0.45,
-          "inner": 0.2
-        },
-        "bursts": [
-          {
-            "time": 0,
-            "count": 100
-          },
-          {
-            "time": 0.12,
-            "count": 90
-          },
-          {
-            "time": 0.24,
-            "count": 60
-          }
-        ],
-        "life": [0.6, 1.2],
-        "speed": [1.6, 4],
-        "spread": 42,
-        "inheritVelocity": 0.4,
-        "prewarm": false
-      },
-      "motion": "effects/motions/water",
-      "appearance": "effects/appearances/water_drop"
-    },
-    {
-      "name": "sheet",
-      "emission": {
-        "ground": ["water"],
-        "shape": {
-          "type": "disc",
-          "radius": 0.45,
-          "inner": 0.25
-        },
-        "bursts": [
-          {
-            "time": 0,
-            "count": 20
-          },
-          {
-            "time": 0.14,
-            "count": 16
-          }
-        ],
-        "life": [0.3, 0.6],
-        "speed": [1.4, 3],
-        "spread": 34,
-        "inheritVelocity": 0.4,
-        "prewarm": false
-      },
-      "motion": "effects/motions/water",
-      "appearance": "effects/appearances/water_sheet"
-    },
-    {
       "name": "dust",
       "emission": {
         "ground": ["wood", "stone", "metal"],
