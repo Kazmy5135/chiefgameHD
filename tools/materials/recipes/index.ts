@@ -1,5 +1,6 @@
 import type { PackedTexture } from '../packing.ts';
 import { grit, orangePeel } from './detail.ts';
+import { knit, leather, weave } from './fabric.ts';
 import { flow, grunge } from './masks.ts';
 import { castIron, sheetMetal } from './metal.ts';
 import { flesh, horn, vessels, wrinkledSkin } from './organic.ts';
@@ -21,4 +22,7 @@ export const TEXTURE_RECIPES: Readonly<Record<string, () => PackedTexture>> = {
   rope,
   orange_peel: orangePeel,
   grit,
+  leather,
+  weave,
+  knit,
 };

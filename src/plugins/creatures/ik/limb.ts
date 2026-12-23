@@ -100,6 +100,11 @@ export class Limb {
     this.chain.forward();
   }
 
+  /** 会转的骨头，从根到梢；髋的摆动和第一个铰链常是同一根。 */
+  get joints(): readonly number[] {
+    return [...new Set([this.swivelBone, ...this.hingeBones])];
+  }
+
   beginStep(): void {
     this.swivelBefore = this.swivel;
     this.chain.beginStep();
