@@ -397,38 +397,10 @@
           }
         },
         {
-          "name": "ford_shoal",
+          "name": "ford_king_arena",
           "components": {
-            "Transform": { "position": [-18.2, -0.22, -51.25] },
-            "Walkable": { "size": [22, 0.2, 13.5] }
-          }
-        },
-        {
-          "name": "ford_pier_front",
-          "components": {
-            "Transform": { "position": [-5, -0.22, -55.9] },
-            "Walkable": { "size": [8, 0.2, 3.6] }
-          }
-        },
-        {
-          "name": "ford_anchor_west",
-          "components": {
-            "Transform": { "position": [-31.1, -0.22, -51.25] },
-            "Walkable": { "size": [4.4, 0.2, 5.9] }
-          }
-        },
-        {
-          "name": "ford_anchor_east",
-          "components": {
-            "Transform": { "position": [-6.3, -0.22, -49.3] },
-            "Walkable": { "size": [2, 0.2, 5.6] }
-          }
-        },
-        {
-          "name": "ford_sovereign_arch",
-          "components": {
-            "Transform": { "position": [-20, -0.22, -62] },
-            "Walkable": { "size": [15.2, 0.2, 8] }
+            "Transform": { "position": [-23, -0.22, -60.5] },
+            "Walkable": { "size": [54, 0.2, 39] }
           }
         },
         {

@@ -114,3 +114,17 @@ it('每个铁座跟前都有半径 2 米的空地，站在正中就绕得到缆'
   });
   expect(crowded.map(({ entity }) => entity)).toEqual([]);
 });
+
+/** 打旧王时人会到的范围，再往外留出一次扫飞的距离：[最小 x, 最小 z, 最大 x, 最大 z]，米。 */
+const KING_ARENA = [-44, -75, 0, -43] as const;
+
+it('旧王场地底下连成一片，被扫飞也不会落进深水缝里', () => {
+  const world = spawnScene(readContent(), 'scald_eaves');
+  const [minX, minZ, maxX, maxZ] = KING_ARENA;
+  const gaps: string[] = [];
+  for (let x = minX; x <= maxX; x += CELL) {
+    for (let z = minZ; z <= maxZ; z += CELL)
+      if (!findGround(world, [x, 0, z], STEP)) gaps.push(`${x.toFixed(1)}, ${z.toFixed(1)}`);
+  }
+  expect(gaps).toEqual([]);
+});
