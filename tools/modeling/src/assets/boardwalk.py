@@ -15,6 +15,7 @@ from ._wear import wood, worn
 
 BAY, WIDTH, PITCH = 2.0, 2.4, 4.0                              # 板段长、栈道宽、木桩间隔（灰模）
 BAYS, PILES = "abcde", "abcde"
+NO_PILE = ((6.96, 20.95), (6.15, 18.44), (18.38, 17.27), (12.43, -6.71))        # 正好立在人走的地方，不立桩：闸门棚口、栈道起头、广场入口、腌肉棚里
 VIEW = dict(at=(3, 0.3, 4), dist=30, h=20, fov=36, r=20)
 FRAMES = {"全": (1240, 940, 2720, 1530), "近": (1780, 1120, 2440, 1530), "岔口": (1500, 960, 2100, 1240)}
 
@@ -57,6 +58,8 @@ def make():
     rng = random.Random(7); layout = {p.bone: [] for p in pl}; L = blockout()["L"]
     for i, (a, b) in enumerate([*L["walks"], L["plaza"]["walk"]]):
         for piece, M in span(a, b, rng, drop=(0, 0.024, 0.048, 0.070, 0, 0.024, 0.024)[i]):
+            if piece[:4] in ("pile", "band") and any(np.hypot(M[0, 3] - x, M[2, 3] - z) < 0.05 for x, z in NO_PILE):
+                continue
             layout[piece].append(M)
     wear = {f"bay_{v}": (0.020, wood("x", 10 * i, ends=1.2)) for i, v in enumerate(BAYS)} | {f"pile_{v}": (0.014, wood("y", 60 + 10 * i, ends=1.1)) for i, v in enumerate(PILES)}
     return Asset("boardwalk", [], pl, prepare=worn(wear), layout=layout, cage=0.025, micro=0.03, lods=(0.5, 0.25, 0.12), lod_err=(0.008, 0.02, 0.05))

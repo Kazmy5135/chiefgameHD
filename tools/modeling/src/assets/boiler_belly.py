@@ -34,6 +34,19 @@ radial = lambda c, n: (n[:, 0] * c[:, 0] + n[:, 1] * (c[:, 1] - CY)) / np.hypot(
 hidden_back = {"rib_flat": lambda c, n: radial(c, n) < 0.7, "rib_leg": lambda c, n: radial(c, n) < 0.7, "hoop": lambda c, n: radial(c, n) > -0.3}      # 贴着筒壁的背面不要
 
 
+def occlusion(where, value):
+    """where(点) 挑出的地方，遮蔽直接填 value。板缝里头填 0：缝比烘焙罩宽不了多少，烘不准，掠着看会发白。"""
+    def mask(p, m):
+        m = m.copy(); m[where(p), 1] = value; return m
+    return mask
+
+
+ALL = lambda p: np.full(len(p), True)
+CORE, CORE_FAR = occlusion(ALL, 0.0), occlusion(ALL, 0.85)      # 夹层：近处只在缝里露一线；远处减面后会从板里露出来，得和板一样亮
+END_WALL = occlusion(lambda p: (p[:, 2] < -6.905) & (p[:, 2] > -6.940), 0.0)         # 端板的侧壁：板厚 -6.89 到 -6.95
+END_BACK = occlusion(lambda p: p[:, 2] > -6.949, 0.0)                                # 背面盖板朝筒里的那面
+
+
 def shell(P):
     for i, (z, row) in enumerate(zip(BAY, SKINS)):
         piece = f"shell_{i // 2}"
@@ -41,7 +54,7 @@ def shell(P):
             P(piece, (skin,), T(0, 0, z) @ (np.eye(4) if skin.startswith("hole") else R("z", deg)), kind="skin")
             if skin in SEAM_AT:
                 at = T(0, 0, z) @ R("z", deg + SEAM_AT[skin])
-                P(piece, ("strap",), at, kind="ribs", lod_max=2); P(piece, ("seam_rivet", "strap_rivet"), at, tex=1.3, lod_max=0)
+                P(piece, ("strap",), at, kind="ribs", lod_max=2); P(piece, ("seam_rivet",), at, tex=1.3, lod_max=1); P(piece, ("strap_rivet",), at, tex=1.3, lod_max=0)
     # 两头的短板：整板压窄，藏在卷边和角铁后面
     for piece, z0, z1 in (("shell_0", -6.95, -6.7), ("shell_2", 6.5, 6.95)):
         for deg in range(30, 390, 60):
@@ -52,17 +65,17 @@ def shell(P):
         for k in range(7):
             for n in torn[i] if k == 1 and i in torn else ("rib_flat", "rib_leg", "hoop"):
                 P(piece, (n,), T(0, 0, z) @ (np.eye(4) if n[-1].isdigit() else R("z", (k + 0.375) * 360 / 7)), kind="ribs", keep=hidden_back[n.rstrip("_12")])
-        P(piece, ("rib_rivet",), T(0, 0, z), tex=1.4, lod_max=1); P(piece, ("hoop_rivet",), T(0, 0, z), lod_max=0)
+        P(piece, ("rib_rivet",), T(0, 0, z), tex=1.4, lod_max=1, touch=0.45); P(piece, ("rib_rivet_far",), T(0, 0, z), lod_min=2, touch=0.45); P(piece, ("hoop_rivet",), T(0, 0, z), lod_max=0)
     for deg in range(30, 390, 60):
         P("shell_2", ("mouth",), R("z", deg), kind="ribs")
-    P("shell_1", ("core",), kind="skin", tex=0.05)
+    P("shell_1", ("core",), kind="skin", tex=0.05, mask=CORE, lod_max=0); P("shell_1", ("core",), kind="skin", tex=0.05, variant=1, mask=CORE_FAR, lod_min=1)
     for n, (a, z, r) in HOLES.items():
         for ring, lift in (("hole_ring", 0.02 * (n == "shaft_2")), ("hole_ring_out", 0)):      # 2 号骑在箍上，里圈垫高，压住断开的肋
             P(f"shell_{0 if z < -2.3 else 1}", (ring,), on_wall(np.degrees(a), z, 4.0 - lift) @ S(r, 1, r), tex=1.4, lod_max=2)
 
 
 def end(P):
-    P("end", ("end_mid", "end_ru", "end_rl", "end_lu", "end_ll"), kind="skin"); P("end", ("end_strap", "end_strap_h"), kind="ribs")
+    P("end", ("end_mid", "end_ru", "end_rl", "end_lu", "end_ll"), kind="skin", mask=END_WALL); P("end", ("end_strap", "end_strap_h"), kind="ribs", mask=END_BACK)
     for deg in range(30, 390, 60):
         P("end", ("end_ring", "end_lip"), R("z", deg), kind="ribs")
     P("end", ("end_rivet", "end_rivet_h", "end_rivet_back"), tex=1.6, lod_max=1); [P("end", ("door_frame",), T(0, HOLE_Y, -6.89) @ R("z", 90 * i)) for i in range(4)]; P("end", ("door_frame_rivet",), tex=1.6, lod_max=1)
@@ -91,7 +104,7 @@ def make():
     def P(piece, names, M=np.eye(4), kind="parts", **k):
         pl.extend(Place(n, (T(0, CY, 0) if piece != "walk" else np.eye(4)) @ M, piece, group="bld", atlas=kind, **k) for n in names)
     shell(P); end(P); pipes(P)
-    P("walk", ("walk_side", "walk_end", "walk_leg")); P("walk", ("grate_long", "grate_cross"), lod_max=1); P("walk", ("walk_bolt",), tex=1.4, lod_max=1)
+    P("walk", ("walk_side", "walk_end", "walk_leg")); P("walk", ("grate_long", "grate_cross"), lod_max=1); P("walk", ("grate_long_far", "grate_cross_far"), lod_min=2); P("walk", ("walk_bolt",), tex=1.4, lod_max=1)
     for a in (0, 180):
         P("cradle", ("cradle_pad", "cradle_web", "cradle_flange", "cradle_back", "cradle_foot"), R("y", a)); P("cradle", ("cradle_bolt",), R("y", a), tex=1.4, lod_max=1)
     layout = {f"shell_{i}": [np.eye(4)] for i in range(3)} | {"end": [np.eye(4)], "door": [np.eye(4)], "pipes": [np.eye(4)],
