@@ -1,0 +1,9 @@
+# 石头后面的实心：看得见的只有砖缝深处的灰浆。比石面缩进 9 厘米；拱洞也放大 9 厘米
+IN = 0.09
+def arch(o, n) = [((AX + o)*cos(pi*i/n), ZS + (AZ + o)*sin(pi*i/n)) for i in range(n + 1)]
+span_core = extrude2d([(8, 13.95), (-8, 13.95)] + [(-(AX + IN)*cos(pi*i/48), ZS + (AZ + IN)*sin(pi*i/48)) for i in range(1, 48)], -(3.1 - IN), 3.1 - IN) | rot(90, 0, 0) | mat("pier_stone")
+# 桥墩的芯：从泥底一直到桥面
+def slab(x, y, z0, z1) = box(x, y, z1 - z0) | move(0, 0, (z0 + z1)/2)
+pier_core = [slab(4 - 2*IN, 7 - 2*IN, -1.0, 13.5)] | mat("pier_stone")
+deck_core = slab(20, 8.4 - 2*IN - 0.2, 13.42, 14.34) | mat("pier_stone")
+end_core = slab(2 - IN, 8.4 - 2*IN - 0.2, 13.42, 14.34) | move(-IN/2, 0, 0) | mat("pier_stone")

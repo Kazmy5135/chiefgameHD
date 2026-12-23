@@ -1,0 +1,11 @@
+# 筒外的铸铁鞍座：两片腹板夹着，外面一条斜的翼板，上口贴着筒身，脚下一块底板。局部坐标在筒轴上，朝 +X 那一侧；角度往下
+def arcp(r, d, s) = (r*cos(-d*D), -s, r*sin(-d*D))
+def bar(x, y, z, b=0.012) = box(x, y, z) | bevel(all, b, segs=1 + HI*2)
+cradle_pad = sheet([[arcp(4.110 + 0.010*abs(k - 1), 6 + 38*j/12, (k - 1)*0.42) for j in range(13)] for k in range(3)], t=0.085) | subsurf(L-1) | mat("iron_cast")
+# 腹板：上边顺着筒身的弧，中间一个减重孔
+_side = extrude2d([(4.10*cos(-(8 + 34*j/10)*D), 4.10*sin(-(8 + 34*j/10)*D)) for j in range(11)] + [(3.72, -3.62), (5.22, -3.62), (4.34, -0.62)], -0.032, 0.032, holes=[[(4.40 + 0.26*cos(2*pi*i/14) + 0.10*sin(2*pi*i/14), -2.62 + 0.36*sin(2*pi*i/14)) for i in range(14)]]) | rot(90, 0, 0)
+cradle_web = inst(_side | mat("iron_cast"), at=[(0, -0.24, 0), (0, 0.24, 0)], name="cradle_web")
+cradle_flange = bar(0.075, 0.76, 3.16) | rot(0, -16.4, 0) | move(4.80, 0, -2.12) | mat("iron_cast")
+cradle_back = bar(0.060, 0.42, 1.00) | move(3.70, 0, -3.14) | mat("iron_cast")
+cradle_foot = bar(1.95, 1.10, 0.11, 0.018) | move(4.46, 0, -3.66) | mat("iron_cast")
+cradle_bolt = inst(hexbolt(0.050) | mat("iron_cast"), at=[arcp(4.160, 9.5 + 31*(i // 2), (2*(i % 2) - 1)*0.33) for i in range(4)], rot=[(0, 90 + 9.5 + 31*(i // 2), 0) for i in range(4)], name="cradle_bolt")

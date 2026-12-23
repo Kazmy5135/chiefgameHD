@@ -1,0 +1,10 @@
+# 高模是空心的，壁厚有薄有厚，烘出来的薄度就是透光的地方：正中最薄，顶上和囊底最厚
+def th(a) = 0.0045 + 0.018*pow(max(0, sin(a)), 6) + 0.012*pow(max(0, -sin(a)), 8)
+_m = 13 + HI*137
+_oa = [-1.36 + 2.72*i/_m for i in range(_m + 1)]
+_o = [(sr(a), sz(a)) for a in _oa]
+_i = [(sr(-a) - th(-a)*cos(a), sz(-a) + th(-a)*sin(a)) for a in _oa]
+_lo = [revolve([(0, -0.1800)] + _o + [(0, 0.2045)], segs=28) for k in range(1 - HI)]
+_wall = [revolve(_o + _i, segs=360) for k in range(HI)]
+# 血管不在这里：资产脚本在高模上鼓出一张网，所以高模要密
+sac = (_lo + _wall) | mat("flesh_sac")

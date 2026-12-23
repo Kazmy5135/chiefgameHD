@@ -1,0 +1,9 @@
+# 棚顶铁皮：做法和真雨棚 tin_shed/tin.sculta 一样（七道波、波距 0.115、厚 6 毫米），只是短一截，檐口那头往下耷拉一点，盖住水槽。原点在板中心，-Y 是坡下，波峰朝 +Z
+C = 42*(1 + HI)
+def tin(s, up) = sheet([[((j/C - 0.5)*0.805 + 0.004*(rand(i, s) - 0.5), (i/6 - 0.5)*2.90 + 0.050*(rand(j // (3 + 3*HI), s + i // 6) - 0.5)*(abs(i - 3) // 3), 0.021*cos(2*pi*7*j/C) + 0.020*(rand(i, s + 3) - 0.5) - 0.034*pow(max(0, 1 - i/1.6), 2) + up*pow(max(0, 1 - i/2.2), 2)*pow(abs(j/C - (s % 2)), 2) - 0.030/(1 + pow((i/6 - 0.3 - 0.4*rand(s, 2))/0.12, 2) + pow((j/C - 0.6)/0.18, 2))) for j in range(C + 1)] for i in range(7)], t=0.006) | mat("corrugated_iron")
+tin_1 = tin(11, 0.05)
+tin_2 = tin(12, 0.11)
+tin_3 = tin(13, 0.03)
+tin_4 = tin(14, 0.13)
+tin_5 = tin(15, 0.06)
+tin_nail = inst(revolve([(0, 0.012), (0.010, 0.010), (0.013, 0.004), (0.022, 0.002), (0.024, -0.004)], segs=8 + HI*16) | mat("iron_cast"), at=[(0.115*(2*(i % 2)*2 - 2), (i // 2 - 1)*1.13, 0.027) for i in range(6)], name="tin_nail")

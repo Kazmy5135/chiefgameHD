@@ -29,6 +29,7 @@
     "shot": "node tools/shot.ts",
     "shaders": "node tools/shaders.ts",
     "measure": "node tools/measure.ts",
+    "stalls": "node tools/stalls.ts",
     "compare": "node tools/compare.ts",
     "review": "node tools/review.ts",
     "textures": "node tools/textures.ts",

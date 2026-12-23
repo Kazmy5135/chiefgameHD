@@ -1,0 +1,12 @@
+#! use hut wood
+# 台面：木板顺着 X 铺，面在 z = 0；底下的托梁和木桩
+BA = [(-1.111, 0.259, 700), (-0.832, 0.262, 701), (-0.522, 0.323, 702), (-0.172, 0.339, 703), (0.172, 0.313, 704), (0.486, 0.278, 705), (0.763, 0.240, 706), (1.071, 0.340, 707)]
+floor_a = deck_boards(3.0, BA) | mat("wood_plank")
+floor_nail_a = deck_nails(nailhead(0.017) | mat("iron_cast"), 3.0, BA, "floor_nail_a")
+BB = [(-1.077, 0.329, 720), (-0.765, 0.258, 721), (-0.454, 0.329, 722), (-0.100, 0.343, 723), (0.236, 0.292, 724), (0.525, 0.250, 725), (0.789, 0.243, 726), (1.085, 0.312, 727)]
+floor_b = deck_boards(3.0, BB) | mat("wood_plank")
+floor_nail_b = deck_nails(nailhead(0.017) | mat("iron_cast"), 3.0, BB, "floor_nail_b")
+edge = stick(6.1, 0.075, 0.095, 750, 6) | mat("wood_post")
+side = stick(4.9, 0.070, 0.090, 751, 5) | mat("wood_post")
+pile = timber(-0.80, 0.62, 0.130, 0.130, 752, 0.055, 0.012, 4) | mat("wood_post")
+pile_band = hoopband(0.133, 0.133, 0.16) | bevel(sharp, 0.004) | mat("iron_cast")

@@ -1,0 +1,25 @@
+# 炉箱：铸铁方箱，正面开炉口，两肩挖出肩窝
+# 肩窝：从顶面直切下去的半圆槽，罩顶从里头冒出来
+_pocket = cyl(0.372, 0.86, axis=y, segs=48, at=(1.06, 0.45, 0.045))
+box_shell = box(1.70, 1.45, 1.35) | bevel(sharp, 0.012) | cut(box(0.82, 0.58, 0.60, at=(0, -0.15, 0.675))) | cut(_pocket) | cut(_pocket | mirror(x)) | mat("iron_cast")
+edge_z = ell(0.85, 0.725, 0.140, 0.060, 0.735) | mat("iron_cast")
+edge_zt = ell(0.85, 0.725, 0.140, 0.060, 0.735) | cut(cyl(0.372, 0.86, axis=y, segs=48, at=(1.06, 0.45, 0.045))) | mat("iron_cast")
+edge_x = ell(0.675, 0.725, 0.140, 0.060, 0.910) | rot(0, 90, 0) | mat("iron_cast")
+edge_y = ell(0.85, 0.675, 0.158, 0.076, 0.790) | rot(90, 0, 0) | mat("iron_cast")
+# 前面两条竖角铁：厚、凸出来，上下都压过横边框
+edge_yf = extrude2d([(0.740, 0.800), (0.740, 0.675), (0.85, 0.675), (0.85, 0.575), (0.935, 0.575), (0.935, 0.800)], -0.822, 0.822) | bevel(sharp, 0.012) | rot(90, 0, 0) | mat("iron_cast")
+# 后上角的铸块
+corner = box(0.24, 0.20, 0.24, at=(0.820, 0.712, -0.642)) | bevel(sharp, 0.014) | mat("iron_cast")
+rivet = rv(0.029) | mat("iron_cast")
+rivet_m = rv(0.025) | mat("iron_cast")
+rivet_s = rv(0.020) | mat("iron_cast")
+# 肩窝口的法兰：顶面一圈平铁跟着半圆槽走，侧面三条边框
+socket = cyl(0.462, 0.076, axis=y, segs=48 + HI*32, at=(1.06, 0.757, 0.045)) | cut(cyl(0.378, 0.30, axis=y, segs=48 + HI*32, at=(1.06, 0.757, 0.045))) | cut(box(1.0, 1, 2, at=(1.418, 0.757, 0.045))) | bevel(sharp, 0.008) | mat("iron_cast")
+socket_side = box(0.050, 0.72, 0.075, at=(0.868, 0.365, 0.045 - 0.345)) | bevel(sharp, 0.008) | add(box(0.050, 0.72, 0.075, at=(0.868, 0.365, 0.045 + 0.345)) | bevel(sharp, 0.008)) | add(box(0.052, 0.075, 0.76, at=(0.868, -0.005, 0.045)) | bevel(sharp, 0.008)) | mat("iron_cast")
+# 背板：带百叶的检修门，两只提环
+back_plate = box(1.26, 0.86, 0.035, at=(0, 0, 0)) | bevel(sharp, 0.010) | mat("iron_cast")
+louvre = loft([(-0.40, [(-0.045, 0), (0.045, 0), (0.040, 0.012), (-0.030, 0.050)]), (0.40, [(-0.045, 0), (0.045, 0), (0.040, 0.012), (-0.030, 0.050)])], exact=true) | rot(0, 90, 0) | rot(90, 0, 0) | mat("iron_cast")
+# 箱底的灰斗和漏灰口
+ash_pan = extrude2d([(-0.42, -0.36), (0.42, -0.36), (0.42, 0.36), (-0.42, 0.36)], 0, 0.10, holes=[[(-0.34, -0.28), (0.34, -0.28), (0.34, 0.28), (-0.34, 0.28)]]) | bevel(sharp, 0.010) | rot(90, 0, 0) | move(0, -0.725, 0) | mat("iron_cast")
+ash_bar = inst(cyl(0.020, 0.60, segs=6 + HI*10, axis=z) | mat("iron_hot"), at=[(-0.27 + 0.09*i, -0.775, 0) for i in range(7)], name="ash_bar")
+ash_glow = box(0.70, 0.02, 0.58, at=(0, -0.715, 0)) | mat("furnace_core")

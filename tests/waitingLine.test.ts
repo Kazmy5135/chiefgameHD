@@ -10,20 +10,28 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(directory, { recursive: true }));
 
-it('先到的排在前面，走了就轮到下一个', () => {
-  const [first, second] = [new WaitingLine(directory, () => true), new WaitingLine(directory, () => true)];
-  const leaveSecond = second.join(2, 2000);
-  const leaveFirst = first.join(1, 1000);
+it('排位早的在前面，走了就轮到下一个', () => {
+  const first = new WaitingLine(directory, () => true, 1000, 1);
+  const second = new WaitingLine(directory, () => true, 2000, 2);
+  second.join();
+  const leaveFirst = first.join();
   expect([first.countAhead(), second.countAhead()]).toEqual([0, 1]);
   leaveFirst();
   expect(second.countAhead()).toBe(0);
-  leaveSecond();
+});
+
+it('离队再站，排位还是原来的', () => {
+  const long = new WaitingLine(directory, () => true, 2000, 1);
+  long.join()();
+  new WaitingLine(directory, () => true, 1500, 2).join();
+  new WaitingLine(directory, () => true, 2500, 3).join();
+  expect(long.countAhead()).toBe(1);
 });
 
 it('排队时被杀掉的不占位置', () => {
-  new WaitingLine(directory, () => true).join(1, 1000);
-  const line = new WaitingLine(directory, (pid) => pid !== 1);
-  line.join(2, 2000);
+  new WaitingLine(directory, () => true, 1000, 1).join();
+  const line = new WaitingLine(directory, (pid) => pid !== 1, 2000, 2);
+  line.join();
   expect(line.countAhead()).toBe(0);
   expect(readdirSync(directory)).toEqual(['2000-2']);
 });

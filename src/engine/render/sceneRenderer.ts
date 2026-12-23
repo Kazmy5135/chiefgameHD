@@ -1,10 +1,11 @@
 import { BindGroup } from '../gpu/bindLayout.ts';
-import type { RasterPipelineDesc } from '../gpu/pipelineCache.ts';
+import type { PipelineCache, RasterPipelineDesc, TargetFormats } from '../gpu/pipelineCache.ts';
 import type { ShaderRef } from '../gpu/preprocess.ts';
 import type { RasterContext } from '../graph/index.ts';
 import type { Entity, World } from '../ecs/world.ts';
 import type { SceneDrawer, SceneDrawOptions, ScenePass } from './feature.ts';
 import { extractInstances, type Batch, type InstanceList } from './instances.ts';
+import type { Material } from './materials/materialLibrary.ts';
 import { STANDARD_MODEL } from './materials/materialModels.ts';
 import { DEPTH_VERTEX_LAYOUT, MESH_VERTEX_LAYOUT } from './meshBuffers.ts';
 import type { RenderPrimitive } from './renderPrimitive.ts';
@@ -15,6 +16,12 @@ const SHADERS: Readonly<Record<ScenePass, string>> = {
   gbuffer: 'engine/render/shaders/mesh_gbuffer.wgsl',
   forward: 'engine/render/shaders/mesh_forward.wgsl',
 };
+
+interface SceneUse {
+  readonly pass: ScenePass;
+  readonly isTransparent: boolean;
+  readonly targets: TargetFormats;
+}
 
 /** 一帧里所有视角加起来最多能画多少个实例。 */
 const MAX_VISIBLE = 1 << 18;
@@ -35,6 +42,8 @@ export class SceneRenderer implements SceneDrawer {
   private list: InstanceList = { batches: [], data: new Float32Array(), still: [] };
   private version = 0;
   private instanceBuffer: GPUBuffer | undefined;
+  /** 画过哪几类 pass、各画到什么格式上；新材质据此提前编管线。 */
+  private readonly uses = new Map<string, SceneUse>();
   private readonly drawGroups = new Map<GPUBindGroupLayout, GPUBindGroup>();
 
   constructor(device: GPUDevice, shadowSamples: number) {
@@ -91,24 +100,44 @@ export class SceneRenderer implements SceneDrawer {
     return { path: SHADERS[pass], defines };
   }
 
-  draw({ encoder, setPipeline }: RasterContext, options: SceneDrawOptions): void {
-    if (!this.instanceBuffer) return;
+  /** 把新材质在各类 pass 里的管线先在后台编好。一帧都没画过时不知道有哪些 pass，直接返回。 */
+  prepareMaterial(material: Material, pipelines: PipelineCache): Promise<unknown> {
+    return Promise.all(
+      [...this.uses.values()]
+        .filter(({ isTransparent }) => isTransparent === isBlended(material))
+        .map(({ pass, targets }) => pipelines.prepareRaster(this.pipelineFor(material, pass), targets)),
+    );
+  }
+
+  draw(context: RasterContext, options: SceneDrawOptions): void {
+    const { encoder, setPipeline, targets, isRehearsal } = context;
+    const { pass } = options;
     const isTransparent = options.set === 'transparent';
+    this.uses.set(`${pass}|${isTransparent}|${targets.color.join()}|${targets.depth}`, {
+      pass,
+      targets,
+      isTransparent,
+    });
+    if (!this.instanceBuffer) return;
     const batches = this.list.batches.filter(({ primitive }) => {
-      if (options.pass === 'depth' && !primitive.castShadow) return false;
-      return (primitive.material.config.alphaMode === 'blend') === isTransparent;
+      if (pass === 'depth' && !primitive.castShadow) return false;
+      return isBlended(primitive.material) === isTransparent;
     });
     if (isTransparent) sortFarToNear(batches, options.view);
     for (const batch of batches) {
+      const { mesh, material, skinned } = batch.primitive;
+      if (isRehearsal) {
+        setPipeline(this.pipelineFor(material, pass));
+        continue;
+      }
       const range = this.cull(batch, options.view);
       if (range.count === 0) continue;
-      const { mesh, material, skinned } = batch.primitive;
-      const bound = setPipeline(this.pipelineFor(batch.primitive, options.pass));
+      const bound = setPipeline(this.pipelineFor(material, pass));
       const layout = bound.groupLayouts[BindGroup.draw];
       encoder.setBindGroup(BindGroup.material, material.bindGroup);
       encoder.setBindGroup(BindGroup.draw, this.drawGroup(layout));
       encoder.setVertexBuffer(0, skinned ? skinned.positions[skinned.current] : mesh.positions);
-      if (options.pass !== 'depth' || material.config.alphaMode === 'mask') {
+      if (pass !== 'depth' || material.shapesDepth) {
         encoder.setVertexBuffer(1, skinned?.attributes ?? mesh.attributes);
         encoder.setVertexBuffer(2, skinned ? skinned.positions[1 - skinned.current] : mesh.positions);
         encoder.setVertexBuffer(3, mesh.positions);
@@ -128,19 +157,22 @@ export class SceneRenderer implements SceneDrawer {
     return { first, count: this.visibleCount - first };
   }
 
-  private pipelineFor({ material }: RenderPrimitive, pass: ScenePass): RasterPipelineDesc {
-    const { config, defines } = material;
-    const isDepthOnly = pass === 'depth' && config.alphaMode !== 'mask';
-    const isBlended = config.alphaMode === 'blend';
+  private pipelineFor(material: Material, pass: ScenePass): RasterPipelineDesc {
+    const { config, defines, shapesDepth } = material;
+    const isTransparent = isBlended(material);
+    const isPlainDepth = pass === 'depth' && !shapesDepth;
     return {
-      shader: { path: SHADERS[pass], defines: { ...this.defines, ...defines } },
+      // 只写深度、材质又不起作用时，都用同一条管线
+      shader: isPlainDepth
+        ? this.shaderFor(pass)
+        : { path: SHADERS[pass], defines: { ...this.defines, ...defines } },
       vertex: 'vertexMain',
-      fragment: isDepthOnly ? null : 'fragmentMain',
-      buffers: isDepthOnly ? DEPTH_VERTEX_LAYOUT : MESH_VERTEX_LAYOUT,
+      fragment: pass === 'depth' && config.alphaMode !== 'mask' ? null : 'fragmentMain',
+      buffers: isPlainDepth ? DEPTH_VERTEX_LAYOUT : MESH_VERTEX_LAYOUT,
       // 阴影两面都画，薄铁皮才不会漏光
       cull: config.doubleSided || pass === 'depth' ? 'none' : 'back',
-      blend: isBlended ? PREMULTIPLIED : undefined,
-      depth: { write: !isBlended },
+      blend: isTransparent ? PREMULTIPLIED : undefined,
+      depth: { write: !isTransparent },
     };
   }
 
@@ -154,6 +186,10 @@ export class SceneRenderer implements SceneDrawer {
     }
     return group;
   }
+}
+
+function isBlended({ config }: Material): boolean {
+  return config.alphaMode === 'blend';
 }
 
 function isSameList(a: readonly Entity[], b: readonly Entity[]): boolean {

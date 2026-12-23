@@ -13,6 +13,7 @@
   "base": {
     "rain": 0,
     "wetness": 0.3,
+    "waterLevel": 0,
     "steam": 0.3,
     "fogDensity": 0.016,
     "fogHeight": 14,

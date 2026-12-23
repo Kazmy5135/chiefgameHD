@@ -1,0 +1,5 @@
+# 膝窝里的筋肉：一束束竖着的肌肉，两头藏在壳里。局部原点在膝关节，沿 Z 居中于 0。
+_n = 26 + HI*134
+_a = [(pi + 0.02 + (2*pi - 0.04)*i/_n) for i in range(_n + 1)]
+_m = 7 + HI*23
+knee_flesh = sheet([[((0.468 - 0.085*pow(abs(t), 3))*cos(a), (0.468 - 0.085*pow(abs(t), 3))*sin(a), 0.60*t) for a in _a] for t in [(-1 + 2*j/_m) for j in range(_m + 1)]], t=0.006) | mat("M5_flesh")

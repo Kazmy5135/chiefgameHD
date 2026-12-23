@@ -1,7 +1,10 @@
 import type { PerTier } from '#engine';
 
 export interface VfxQuality {
-  /** 同时存在的粒子槽，64 的倍数，不超过 65536（排序键里槽号占 16 位）。 */
+  /**
+   * 同时存在的粒子槽，64 的倍数，不超过 65536（排序键里槽号占 16 位）。
+   * 用完了后来的特效就不播；多留只占一点显存（每槽 88 字节），耗时只看实际用掉多少。
+   */
   readonly particleCapacity: number;
   /** 发射数量的倍数。 */
   readonly particleDensity: number;
@@ -17,7 +20,7 @@ export interface VfxQuality {
 
 export const VFX_QUALITY: PerTier<VfxQuality> = {
   low: {
-    particleCapacity: 8192,
+    particleCapacity: 16384,
     particleDensity: 0.5,
     fogGrid: [96, 54, 48],
     fogHistory: 0.9,
@@ -25,7 +28,7 @@ export const VFX_QUALITY: PerTier<VfxQuality> = {
     smokeReduction: 2,
   },
   medium: {
-    particleCapacity: 16384,
+    particleCapacity: 24576,
     particleDensity: 0.75,
     fogGrid: [128, 72, 64],
     fogHistory: 0.92,

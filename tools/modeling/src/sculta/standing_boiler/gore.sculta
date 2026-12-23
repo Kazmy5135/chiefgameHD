@@ -1,0 +1,5 @@
+# 炉肩，从最上面那圈箍起：先直一段，肩头比半个椭圆方一点，收到烟囱根
+NG = 9 + HI*15
+def gore(s) = sheet([[(r*sin(a), -r*cos(a), 8.95 - 0.55*max(0, 1 - i) + 1.90*sin(1.28*max(0, i - 1)/NG)) for (r, a) in [(RB*pow(cos(1.28*max(0, i - 1)/NG), 0.85) + dent(j/NA, i/NG, s), HA*(2*j/NA - 1)) for j in range(NA + 1)]] for i in range(NG + 2)], t=0.05) | subsurf(HI, crease=true)
+gore_a = gore(3) | mat("copper_aged")
+gore_b = gore(4) | mat("copper_aged")

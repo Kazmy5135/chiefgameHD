@@ -22,7 +22,7 @@ const pluginBoundaries = pluginNames.map((name) => ({
 }));
 
 export default tseslint.config(
-  { ignores: ['dist', 'output', 'public', 'node_modules'] },
+  { ignores: ['dist', 'output', 'public', 'node_modules', 'tools/modeling'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

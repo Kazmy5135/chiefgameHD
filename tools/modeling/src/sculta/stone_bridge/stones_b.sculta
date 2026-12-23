@@ -1,0 +1,13 @@
+# 由 src/assets/stone_bridge.py 的 write_stones 生成，别手改
+quoin_0 = stone(501, 0.6750, 0.3750, 0.3650) | mat("pier_stone")
+quoin_1 = stone(511, 0.6750, 0.3750, 0.3650) | mat("pier_stone")
+quoin_2 = stone(521, 0.6750, 0.3750, 0.3650) | mat("pier_stone")
+slab_0 = stone(601, 0.7500, 0.4000, 0.2850) | mat("pier_stone")
+slab_1 = stone(611, 0.7500, 0.4000, 0.2850) | mat("pier_stone")
+slab_2 = stone(621, 0.7500, 0.4000, 0.2850) | mat("pier_stone")
+eave_0 = stone(701, 0.8750, 0.5250, 0.5100) | mat("pier_stone")
+eave_1 = stone(711, 0.8750, 0.5250, 0.5100) | mat("pier_stone")
+eave_2 = stone(721, 0.8750, 0.5250, 0.5100) | mat("pier_stone")
+foot_0 = stone(901, 0.9000, 0.4500, 0.5100) | mat("pier_stone")
+foot_1 = stone(911, 0.9000, 0.4500, 0.5100) | mat("pier_stone")
+foot_2 = stone(921, 0.9000, 0.4500, 0.5100) | mat("pier_stone")

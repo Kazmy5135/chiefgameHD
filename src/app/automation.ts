@@ -1,6 +1,7 @@
 import { type ContentLibrary, type Engine, type TextureRecord } from '#engine';
 import { type ExhibitConfig, listExhibits, showExhibit, viewExhibit } from '../plugins/creatures/index.ts';
 import { shaderSources } from './bundle.ts';
+import { playLive, type LiveReport } from './liveProbe.ts';
 import { listShaderVariants } from './shaderVariants.ts';
 
 /** 工具脚本在页面里调用的接口，挂在 window.automation 上。 */
@@ -15,12 +16,23 @@ export interface Automation {
   nextFrame(elapsed: number): Promise<string>;
   /** 正常播放 frames 帧，返回逐 pass 毫秒数。 */
   measure(frames: number): Promise<Record<string, number>>;
+  /** 换机位、天气或怪，接着实时播几秒，返回最长的一次停顿。 */
+  playLive(change: LiveChange, seconds: number): Promise<LiveReport>;
   /** 常驻贴图占的显存，从大到小。 */
   textures(): { readonly budget: number; readonly total: number; readonly records: readonly TextureRecord[] };
-  /** 编译全部 WGSL 文件的全部变体，返回变体数；错误从 errors 取。 */
-  compileShaders(): number;
+  /** 编译全部 WGSL 文件的全部变体，返回变体数和错误。 */
+  compileShaders(): Promise<{ readonly count: number; readonly errors: readonly string[] }>;
+  /** 打开页面到现在，场景真正用到了哪些配置和着色器。 */
+  usedFiles(): UsedFiles;
   /** 校验错误和着色器编译错误，应当为空。 */
   errors(): Promise<string[]>;
+}
+
+export interface UsedFiles {
+  readonly content: readonly string[];
+  /** 列过的目录：里面多一个少一个文件也会影响场景。 */
+  readonly listings: readonly string[];
+  readonly shaders: readonly string[];
 }
 
 export interface CaptureRequest {
@@ -29,6 +41,12 @@ export interface CaptureRequest {
   readonly width: number;
   readonly height: number;
 }
+
+/** 换到某个机位、天气的某一秒，或者让展台演某个动作。 */
+export type LiveChange =
+  | { readonly shot: string }
+  | { readonly weatherTime: number }
+  | { readonly creature: string; readonly show: string };
 
 export interface ClipRequest {
   /** 省略时用场景默认机位的时刻。 */
@@ -107,17 +125,34 @@ export function createAutomation(
       }
       return Object.fromEntries(engine.renderer.timer.milliseconds);
     },
+    playLive(change, seconds) {
+      applyChange(engine, content, change);
+      return playLive(engine, seconds);
+    },
     textures() {
       const { budget, total, records } = engine.textures.usage;
       return { budget, total, records };
     },
-    compileShaders() {
+    async compileShaders() {
       const variants = listShaderVariants(shaderSources);
-      for (const variant of variants) engine.shaders.program(variant);
-      return variants.length;
+      // 另开一份来编译，不和场景真正用到的混在一起
+      const shaders = engine.shaders.fork();
+      for (const variant of variants) shaders.program(variant);
+      return { count: variants.length, errors: await shaders.collectErrors() };
+    },
+    usedFiles() {
+      const { files, listings } = content.used;
+      return { content: [...files], listings: [...listings], shaders: [...engine.shaders.usedFiles] };
     },
     errors: async () => [...engine.gpu.errors, ...(await engine.shaders.collectErrors())],
   };
+}
+
+function applyChange(engine: Engine, content: ContentLibrary, change: LiveChange): void {
+  if ('shot' in change) engine.selectShot(change.shot);
+  else if ('weatherTime' in change)
+    engine.weather.offset += change.weatherTime - engine.weather.phase(engine.clock.time);
+  else placeExhibit(engine, content, { ...change, yaw: 35, pitch: 10, zoom: 1 })();
 }
 
 /** 换上要看的怪，返回让机位对准它的函数，每帧调一次。 */
