@@ -77,17 +77,25 @@
       "emission": {
         "shape": {
           "type": "disc",
-          "radius": 0.05
+          "radius": 0.09
         },
         "bursts": [
           {
             "time": 0,
-            "count": 38
+            "count": 13
+          },
+          {
+            "time": 0.035,
+            "count": 13
+          },
+          {
+            "time": 0.08,
+            "count": 13
           }
         ],
         "life": [0.45, 0.75],
-        "speed": [3.5, 8.12],
-        "spread": 38,
+        "speed": [2.5, 8.12],
+        "spread": 58,
         "prewarm": false
       },
       "motion": {
@@ -102,10 +110,10 @@
       "appearance": {
         "kind": "liquid",
         "size": [0.035, 0.065],
-        "color": "#8a120b",
+        "color": "#7c110a",
         "roughness": 0.12,
-        "streak": 0.085,
-        "tear": 0.75,
+        "streak": 0.065,
+        "tear": 0.82,
         "opacityOverLife": [
           [0, 1],
           [0.85, 1],
