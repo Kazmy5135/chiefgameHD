@@ -1,6 +1,7 @@
 {
   "components": { "Model": { "gltf": "models/rift_gate.glb" } },
   "children": [
+    { "prefab": "prefabs/scald/gate_rime" },
     {
       "name": "meat_scale",
       "components": {
@@ -14,8 +15,8 @@
         "Transform": { "position": [0, 2.2, -0.55] },
         "Light": {
           "kind": "point",
-          "color": "#a9c8ff",
-          "intensity": 9,
+          "color": "#8fbcff",
+          "intensity": 25,
           "range": 5,
           "radius": 0.1,
           "castShadow": true
