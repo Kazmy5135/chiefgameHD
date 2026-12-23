@@ -14,8 +14,8 @@ export interface Automation {
   startClip(request: ClipRequest): Promise<void>;
   /** 往下播 elapsed 秒，返回这一帧的 JPEG data URL。 */
   nextFrame(elapsed: number): Promise<string>;
-  /** 正常播放 frames 帧，返回逐 pass 毫秒数。 */
-  measure(frames: number): Promise<Record<string, number>>;
+  /** 正常播放 frames 帧，返回显卡用了多久。 */
+  measure(frames: number): Promise<GpuTimings>;
   /** 换机位、天气或怪，接着实时播几秒，返回最长的一次停顿。 */
   playLive(change: LiveChange, seconds: number): Promise<LiveReport>;
   /** 常驻贴图占的显存，从大到小。 */
@@ -26,6 +26,13 @@ export interface Automation {
   usedFiles(): UsedFiles;
   /** 校验错误和着色器编译错误，应当为空。 */
   errors(): Promise<string[]>;
+}
+
+export interface GpuTimings {
+  /** 整帧，毫秒。 */
+  readonly frame: number;
+  /** 逐 pass，毫秒。会重叠，加起来不等于整帧。 */
+  readonly passes: Readonly<Record<string, number>>;
 }
 
 export interface UsedFiles {
@@ -76,6 +83,8 @@ declare global {
 
 /** 无头 Chrome 只在有提交时派发 WebGPU 的异步回调；定时空提交，等结果的脚本才不会卡死。 */
 const HEARTBEAT_MS = 50;
+/** 实时播放用的画布大小；截图、录像时各自另定。 */
+const LIVE_SIZE = { width: 1920, height: 1080 };
 const JPEG_QUALITY = 0.92;
 /** 换上展台的怪画几帧才稳，时域效果也够收敛。 */
 const ENTER_FRAMES = 12;
@@ -86,6 +95,7 @@ export function createAutomation(
   canvas: HTMLCanvasElement,
   scene: string,
 ): Automation {
+  Object.assign(canvas, LIVE_SIZE);
   window.setInterval(() => engine.gpu.device.queue.submit([]), HEARTBEAT_MS);
   const { vendor, architecture, description, isFallbackAdapter } = engine.gpu.adapter;
   let follow = (): void => {};
@@ -132,7 +142,8 @@ export function createAutomation(
         await inFlight[0];
         inFlight = [inFlight[1], queue.onSubmittedWorkDone()];
       }
-      return Object.fromEntries(engine.renderer.timer.milliseconds);
+      const { frameMilliseconds, milliseconds } = engine.renderer.timer;
+      return { frame: frameMilliseconds, passes: Object.fromEntries(milliseconds) };
     },
     playLive(change, seconds) {
       applyChange(engine, content, change);

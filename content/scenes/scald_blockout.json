@@ -1,7 +1,9 @@
 {
+  "title": "沸雨檐城（灰模）",
   "weather": "weather/scald_cycle",
   "look": "looks/amber_and_ash",
   "cameras": "cameras/scald_eaves",
+  "levels": { "water": 0, "lowestGround": -0.6 },
   "entities": [
     {
       "name": "marsh",
@@ -501,6 +503,7 @@
         }
       },
       "children": []
-    }
+    },
+    { "name": "rain", "components": { "Rain": { "profile": "rain/black_rain" } } }
   ]
 }

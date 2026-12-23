@@ -21,6 +21,7 @@ import { Renderer, type FrameInput } from './render/renderer.ts';
 import { lookAt, perspective, type CameraState } from './render/view.ts';
 import { SCENE_COMPONENTS } from './scene/components.ts';
 import { EntityFactory } from './scene/entityFactory.ts';
+import { levelsAt, type Levels, type LevelsConfig } from './scene/levels.ts';
 import { camerasConfig, sceneConfig, type CameraShot } from './scene/sceneConfig.ts';
 import { snapshotSystem, transformSystem } from './scene/transformSystem.ts';
 import { Weather, weatherCycleSchema } from './weather/weather.ts';
@@ -70,6 +71,7 @@ export class Engine {
   private readonly materialModels = new MaterialModels();
   private readonly generators = new ModelGenerators();
   private currentWeather: Weather | undefined;
+  private sceneLevels: LevelsConfig = { lowestGround: 0 };
 
   constructor(options: EngineOptions) {
     const { gpu, content, canvas, tier, assetUrl } = options;
@@ -112,6 +114,11 @@ export class Engine {
     return this.currentWeather;
   }
 
+  /** 水面和地面这一刻的高低。 */
+  get levels(): Levels {
+    return levelsAt(this.sceneLevels, this.weather.state);
+  }
+
   async install(plugins: readonly Plugin[]): Promise<void> {
     const engine = this.options;
     for (const plugin of plugins) {
@@ -142,13 +149,14 @@ export class Engine {
     const { content } = this.options;
     const scene = content.load(path, sceneConfig);
     const cameras = content.load(scene.cameras, camerasConfig);
-    // 旧场景没加载完的模型会按实体编号回填，等它们结束再重新编号
-    await this.models.loadAll(this.world);
+    // 旧场景没加载完的模型会按实体编号回填，等它们结束再重新编号；没加载成的不管
+    await this.models.settle();
     this.world.clear();
     this.clock.reset();
     this.renderer.resetScene();
     this.random.reset();
     this.currentWeather = new Weather(content.load(scene.weather, weatherCycleSchema));
+    this.sceneLevels = scene.levels;
     this.renderer.look = content.load(scene.look, lookConfig);
     this.shots = cameras.shots;
     this.defaultShot = cameras.default;
@@ -206,6 +214,7 @@ export class Engine {
   }
 
   private advance(elapsed: number): void {
+    this.world.releaseRemoved();
     const steps = this.clock.advance(elapsed);
     for (let i = 0; i < steps; i++) this.run('fixed', FIXED_STEP);
     this.weather.update(this.clock.time);
@@ -218,6 +227,7 @@ export class Engine {
     return {
       world: this.world,
       weather: this.weather,
+      levels: this.levels,
       camera: this.cameraState(),
       exposureOffset: this.camera.exposureOffset,
       time: this.clock.time,
@@ -231,8 +241,8 @@ export class Engine {
   }
 
   private systemContext(dt: number): SystemContext {
-    const { world, weather, clock } = this;
-    return { world, weather, dt, time: clock.time, alpha: clock.alpha };
+    const { world, weather, levels, clock } = this;
+    return { world, weather, levels, dt, time: clock.time, alpha: clock.alpha };
   }
 
   private cameraState(): CameraState {

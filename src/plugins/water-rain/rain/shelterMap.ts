@@ -1,5 +1,6 @@
 import type { FrameContext, GraphTexture, RenderGraph } from '#engine';
 import { mat4, type Mat4 } from 'wgpu-matrix';
+import type { RainProfile } from '../config/rainProfile.ts';
 import type { WaterRainQuality } from '../quality.ts';
 import type { DripField } from './dripField.ts';
 import { rainDirection, SHELTER_EXTENT, shelterCamera, type ShelterCamera } from './shelterCamera.ts';
@@ -11,13 +12,11 @@ const DIRECTION_TOLERANCE = 0.01;
 export class ShelterMap {
   private readonly texture: GPUTexture;
   private readonly interval: number;
-  private readonly fallSpeed: number;
   private camera: ShelterCamera | undefined;
   private matrix: Mat4 = mat4.identity();
   private framesSinceDraw = 0;
 
-  constructor(device: GPUDevice, fallSpeed: number, quality: WaterRainQuality) {
-    this.fallSpeed = fallSpeed;
+  constructor(device: GPUDevice, quality: WaterRainQuality) {
     this.interval = quality.shelterInterval;
     this.texture = device.createTexture({
       label: 'rain.shelter',
@@ -33,9 +32,9 @@ export class ShelterMap {
     this.framesSinceDraw = 0;
   }
 
-  register(graph: RenderGraph, frame: FrameContext, drips: DripField): void {
+  register(graph: RenderGraph, frame: FrameContext, rain: RainProfile, drips: DripField): void {
     const shelter = graph.external('rain.shelter', this.texture);
-    const camera = this.cameraFor(frame);
+    const camera = this.cameraFor(frame, rain.fallSpeed);
     this.framesSinceDraw++;
     // 截图累积时场景静止，画过一次就够。
     const isDue = this.framesSinceDraw >= this.interval && !frame.accumulation;
@@ -48,12 +47,12 @@ export class ShelterMap {
       inverseMatrix: mat4.inverse(this.matrix),
       texelSize: SHELTER_EXTENT / this.texture.width,
     };
-    if (isStale) drips.collect(graph);
+    if (isStale) drips.collect(graph, rain);
   }
 
   /** 和上次的差得不多就沿用上次的，免得风一动就重画。 */
-  private cameraFor({ view, weather }: FrameContext): ShelterCamera {
-    const next = shelterCamera(view.position, rainDirection(weather.state.wind, this.fallSpeed));
+  private cameraFor({ view, weather }: FrameContext, fallSpeed: number): ShelterCamera {
+    const next = shelterCamera(view.position, rainDirection(weather.state.wind, fallSpeed));
     const last = this.camera;
     if (!last) return next;
     const turned = Math.hypot(...next.rainDirection.map((value, i) => value - last.rainDirection[i]));

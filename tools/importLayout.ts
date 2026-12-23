@@ -53,6 +53,12 @@ const WATER: readonly EntityConfig[] = [
   },
 ];
 
+const RAIN: EntityConfig = {
+  name: 'rain',
+  components: { Rain: { profile: 'rain/black_rain' } },
+  children: [],
+};
+
 /** 灰模为了看得见，把水下路画在水面上；照 DESIGN 沉到 y = -0.12。 */
 const SUNKEN: Readonly<Record<string, number>> = { fords: -0.15 };
 
@@ -77,10 +83,12 @@ for (const [name, mesh] of models)
 const notes = await readFile(path.join(directory, 'notes.md'), 'utf8');
 await writeJson('content/cameras/scald_eaves.json', buildCameras(layout, notes));
 await writeJson('content/scenes/scald_blockout.json', {
+  title: '沸雨檐城（灰模）',
   weather: 'weather/scald_cycle',
   look: 'looks/amber_and_ash',
   cameras: 'cameras/scald_eaves',
-  entities: [...WATER, ...parts.map(toEntity)],
+  levels: { water: 0, lowestGround: -0.6 },
+  entities: [...WATER, ...parts.map(toEntity), RAIN],
 });
 console.log(`${parts.length} 个部件，${models.size} 个模型`);
 

@@ -1,7 +1,9 @@
 {
+  "title": "怪物展台",
   "weather": "weather/scald_cycle",
   "look": "looks/amber_and_ash",
   "cameras": "cameras/creature_stage",
+  "levels": { "water": 0, "lowestGround": -0.6 },
   "entities": [
     {
       "name": "stand",
@@ -407,6 +409,7 @@
           "castShadow": true
         }
       }
-    }
+    },
+    { "name": "rain", "components": { "Rain": { "profile": "rain/black_rain" } } }
   ]
 }

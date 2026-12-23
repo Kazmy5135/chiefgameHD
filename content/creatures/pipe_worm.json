@@ -4,6 +4,8 @@
   "motions": "creatures/pipe_worm/motions",
   "behavior": "creatures/pipe_worm/behavior",
   "radius": 0.13,
+  "girth": 0.3,
+  "ledge": 0.5,
   "move": {
     "acceleration": 12,
     "braking": 14,

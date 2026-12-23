@@ -22,7 +22,15 @@ const SKINNED_BOUNDS_SCALE = 1.6;
 /** 网格、材质都相同的一组实例，可以一次画完。 */
 export interface Batch {
   readonly primitive: RenderPrimitive;
-  readonly instances: { readonly index: number; readonly bounds: Sphere }[];
+  readonly instances: PlacedInstance[];
+}
+
+export interface PlacedInstance {
+  readonly entity: Entity;
+  /** 在 InstanceList.data 里排第几个。 */
+  readonly index: number;
+  readonly bounds: Sphere;
+  readonly isMoving: boolean;
 }
 
 /** 从场景提取出的全部可画物。 */
@@ -51,18 +59,20 @@ export function extractInstances(world: World): InstanceList {
   for (const [entity, matrix, model] of world.query(WorldMatrix, ModelInstance)) {
     const moving = isMoving(matrix, model);
     if (!moving) still.push(entity);
+    // 刚出现的还没算过位置，这一帧的不能留着用
+    const isSettled = !moving && matrix.motion === 'still' && model.motion === 'still';
     const params = world.get(entity, InstanceParams)?.values ?? NO_PARAMS;
     for (const primitive of activePrimitives(model)) {
-      const current = nodeMatrix(matrix.current, model.globals, primitive);
-      const previous = nodeMatrix(matrix.previous, model.previousGlobals, primitive);
+      const { current, previous, bounds } = isSettled
+        ? getOrCreate(stillPlaces, primitive, () => place(matrix, model, primitive))
+        : place(matrix, model, primitive);
       const flags = (primitive.skinned ? FLAG_SKINNED : 0) | (moving ? FLAG_MOVING : 0);
       const index = instances.push({ current, previous, params, seed: model.seed, flags }) - 1;
-      // 蒙皮网格各有自己的顶点缓冲，不能合批
+      // 同一种材质的挨着画，少换管线和绑定；蒙皮网格各有自己的顶点缓冲，不能合批
       const geometry = primitive.skinned ?? primitive.mesh;
-      const byMaterial = getOrCreate(batches, geometry, () => new Map<unknown, Batch>());
-      const batch = getOrCreate(byMaterial, primitive.material, (): Batch => ({ primitive, instances: [] }));
-      const scale = primitive.skinned ? SKINNED_BOUNDS_SCALE : 1;
-      batch.instances.push({ index, bounds: transformSphere(primitive.mesh.bounds, current, scale) });
+      const byGeometry = getOrCreate(batches, primitive.material, () => new Map<unknown, Batch>());
+      const batch = getOrCreate(byGeometry, geometry, (): Batch => ({ primitive, instances: [] }));
+      batch.instances.push({ entity, index, bounds, isMoving: moving });
     }
   }
 
@@ -71,6 +81,23 @@ export function extractInstances(world: World): InstanceList {
     data: pack(instances),
     still,
   };
+}
+
+/** 图元在世界里的位置。 */
+interface Place {
+  readonly current: Mat4;
+  readonly previous: Mat4;
+  readonly bounds: Sphere;
+}
+
+/** 建筑、道具这些没动过的，每个实例的每个图元只算一次。动过一次就再也不来这里查。 */
+const stillPlaces = new WeakMap<RenderPrimitive, Place>();
+
+function place(matrix: WorldMatrixData, model: ModelInstanceData, primitive: RenderPrimitive): Place {
+  const current = nodeMatrix(matrix.current, model.globals, primitive);
+  const previous = nodeMatrix(matrix.previous, model.previousGlobals, primitive);
+  const scale = primitive.skinned ? SKINNED_BOUNDS_SCALE : 1;
+  return { current, previous, bounds: transformSphere(primitive.mesh.bounds, current, scale) };
 }
 
 function pack(instances: readonly Instance[]): Float32Array<ArrayBuffer> {
@@ -105,7 +132,7 @@ function transformSphere(bounds: Sphere, matrix: Mat4, scale: number): Float32Ar
   return new Float32Array([...center, bounds[3] * stretch * scale]);
 }
 
-function getOrCreate<K, V>(map: Map<K, V>, key: K, create: () => V): V {
+function getOrCreate<K extends object, V>(map: Map<K, V> | WeakMap<K, V>, key: K, create: () => V): V {
   let value = map.get(key);
   if (value === undefined) {
     value = create();

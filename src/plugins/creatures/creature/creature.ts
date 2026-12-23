@@ -24,7 +24,8 @@ import { boneNames } from '../modules/tentacleSchema.ts';
 import { Appendages } from './appendages.ts';
 import type { CreatureDefinition } from './definition.ts';
 import { FLAT_GROUND } from './ground.ts';
-import { type AuthoredMove, Mover } from './mover.ts';
+import { type AuthoredMove, type MoveIntent, Mover } from './mover.ts';
+import { keepLevel, keepOut, sidestep } from './obstacles.ts';
 import type { SlotBoard } from './slots.ts';
 import { isSheltered, RAIN_THRESHOLD, type Surroundings, type Target } from './surroundings.ts';
 
@@ -37,6 +38,8 @@ export interface StepReport {
 
 /** 眼睛看人的哪个高度，占身高的比例。 */
 const EYE_LEVEL = 0.85;
+/** 没写 girth 的，身子占活动半径的几成：腿能跨、能收，只有身子会被挡住。 */
+const BODY_SHARE = 0.7;
 /** 离开雨以后每秒干掉几秒的量。 */
 const DRYING = 2;
 /** 动作发这个开头的信号就断掉那条肢体，演示断腕用。 */
@@ -61,6 +64,7 @@ export class Creature implements Actor {
   readonly vitals: Vitals;
   readonly meters: Meters;
   readonly radius: number;
+  readonly girth: number;
   readonly pose: Pose;
   /** 上一步的姿态，画面在两步之间插值。 */
   readonly previousPose: Pose;
@@ -109,6 +113,7 @@ export class Creature implements Actor {
     this.id = id;
     this.definition = definition;
     this.radius = config.radius;
+    this.girth = config.girth ?? config.radius * BODY_SHARE;
     this.mover = new Mover(config.move, hangingDrop(definition));
     this.player = new MotionPlayer(rig, motions, random.fork());
     this.vitals = new Vitals(config.vitals, rig);
@@ -176,7 +181,7 @@ export class Creature implements Actor {
     }
     if (this.player.playCount !== playCount) this.strikes.reset();
 
-    this.mover.update(intent, this.authoredMove(), world.ground, dt);
+    this.travel(intent, world, focus, dt);
     this.animate(focus, dt);
     const footfalls = this.moveBody(world, focus, dt);
     this.updateEmitters();
@@ -293,6 +298,29 @@ export class Creature implements Actor {
       steer: values[channel.steer],
       track: values[channel.track],
     };
+  }
+
+  /** 身子挪一步，柱子、墙和太高的台沿挡得住它。 */
+  private travel(
+    intent: MoveIntent,
+    { ground, solids = [] }: Surroundings,
+    focus: Target | undefined,
+    dt: number,
+  ): void {
+    const { mover, girth } = this;
+    const { ledge, feelers } = this.definition.config;
+    const from = [...mover.position];
+    const walking = mover.mode === 'walk';
+    const footing = this.legs?.footing(mover, this.values, ground, dt);
+    mover.update(intent, this.authoredMove(), { ground, footing }, dt);
+    if (mover.mode !== 'walk') return;
+    sidestep(mover.position, feelers, { pose: this.pose, solids }, dt);
+    keepOut(mover.position, girth, solids);
+    if (!walking || ledge === undefined) return;
+    if (!keepLevel({ from, position: mover.position, goal: focus?.position[1] }, { girth, ledge }, ground))
+      return;
+    // 腿按实际走的快慢迈，不在台沿上原地跑
+    for (const axis of [0, 2]) mover.velocity[axis] = (mover.position[axis] - from[axis]) / dt;
   }
 
   /** 动作目标加上各种叠加，再过弹簧。 */

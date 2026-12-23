@@ -23,6 +23,14 @@ export interface VfxResources {
   readonly quality: VfxQuality;
 }
 
+/** 只为编管线：假装场上有一个发射器。 */
+const SOLE_EMITTER: EmitterFrame = {
+  blockCount: 1,
+  blocks: new ArrayBuffer(0),
+  emitters: new ArrayBuffer(0),
+  emitterStride: 256,
+};
+
 /**
  * volumetrics：推进粒子 → 汽的浓度网格 → 体素雾
  * transparent：粒子受光、排序、绘制，最后是糊在镜头上的东西
@@ -41,7 +49,7 @@ export function createVfxFeature(device: GPUDevice, resources: VfxResources): Re
   let emitters: EmitterFrame | undefined;
 
   const volumetrics = (graph: RenderGraph, frame: FrameContext): void => {
-    const steps = planSteps(frame.dt, pool.sync(frame.world, frame.weather, frame.dt));
+    const steps = planSteps(frame.dt, pool.sync(frame));
     emitters = pool.advance(steps, frame.weather.state);
     buffers.upload(emitters);
     noise.share(graph);
@@ -52,16 +60,28 @@ export function createVfxFeature(device: GPUDevice, resources: VfxResources): Re
 
   const transparent = (graph: RenderGraph, frame: FrameContext): void => {
     if (!emitters) throw new Error('vfx：transparent 之前应该先跑 volumetrics');
+    draw(graph, frame, emitters.blockCount, pool.has('haze'));
+    addLensPass(graph, frame, lens.advance(frame.world, frame.dt));
+  };
+
+  const draw = (graph: RenderGraph, frame: FrameContext, blockCount: number, hasHaze: boolean): void => {
     addDrawPasses(graph, frame, {
       buffers,
       flipbookTextures,
       flipbookTable: table,
       quality,
-      blockCount: emitters.blockCount,
+      blockCount,
       lampScattering: atmosphere.lampScattering,
-      hasHaze: pool.has('haze'),
+      hasHaze,
     });
-    addLensPass(graph, frame, lens.advance(frame.world, frame.dt));
+  };
+
+  /** 场上什么都没有时不登记的：粒子的全部 pass、热气、镜头上的东西。 */
+  const rehearse = (graph: RenderGraph, frame: FrameContext): void => {
+    noise.share(graph);
+    addSimulationPasses(graph, frame, buffers, grid, SOLE_EMITTER, [{ dt: frame.dt, isWarmup: false }]);
+    draw(graph, frame, SOLE_EMITTER.blockCount, true);
+    addLensPass(graph, frame, { ink: 0, scald: 0 });
   };
   const reset = (): void => {
     pool.reset();
@@ -70,5 +90,5 @@ export function createVfxFeature(device: GPUDevice, resources: VfxResources): Re
     lens.reset();
     emitters = undefined;
   };
-  return { name: 'vfx', stages: { volumetrics, transparent }, reset };
+  return { name: 'vfx', stages: { volumetrics, transparent }, rehearse, reset };
 }

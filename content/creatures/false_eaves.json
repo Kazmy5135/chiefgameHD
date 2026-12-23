@@ -4,6 +4,10 @@
   "motions": "creatures/false_eaves/motions",
   "behavior": "creatures/false_eaves/behavior",
   "radius": 1.6,
+  "feelers": [
+    { "bone": "lid_l", "radius": 0.1 },
+    { "bone": "lid_r", "radius": 0.1 }
+  ],
   "move": { "acceleration": 1.1, "braking": 1.6, "turnRate": 38, "turnAcceleration": 45 },
   "gait": {
     "topSpeed": 2.2,
@@ -106,9 +110,9 @@
     "dust": { "bone": "body", "direction": [0, -1, 0], "effect": "effects/roof_dust" },
     "drool": { "bone": "palate_2", "direction": [0, -1, 0], "effect": "effects/hot_drool" },
     "gutter_spill": { "bone": "gutter_back", "direction": [0, -1, 0], "effect": "effects/gutter_spill" },
-    "stomp_l1": { "bone": "leg_l1_foot", "effect": "effects/ground_hit" },
-    "stomp_r1": { "bone": "leg_r1_foot", "effect": "effects/ground_hit" },
-    "stomp_l2": { "bone": "leg_l2_foot", "effect": "effects/ground_hit" },
-    "stomp_r2": { "bone": "leg_r2_foot", "effect": "effects/ground_hit" }
+    "stomp_l1": { "bone": "leg_l1_foot", "effect": "effects/ground_hit_large" },
+    "stomp_r1": { "bone": "leg_r1_foot", "effect": "effects/ground_hit_large" },
+    "stomp_l2": { "bone": "leg_l2_foot", "effect": "effects/ground_hit_large" },
+    "stomp_r2": { "bone": "leg_r2_foot", "effect": "effects/ground_hit_large" }
   }
 }

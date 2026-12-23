@@ -14,6 +14,7 @@ import {
   type GraphTexture,
   type HistoryTextures,
 } from '../graph/index.ts';
+import type { Levels } from '../scene/levels.ts';
 import type { Weather } from '../weather/weather.ts';
 import { RENDER_STAGES, type FrameContext, type RenderFeature } from './feature.ts';
 import { FrameUniforms, type FrameState } from './frameUniforms.ts';
@@ -39,6 +40,7 @@ import type { CameraState } from './view.ts';
 export interface FrameInput {
   readonly world: World;
   readonly weather: Weather;
+  readonly levels: Levels;
   readonly camera: CameraState;
   readonly exposureOffset: number;
   readonly time: number;
@@ -127,6 +129,7 @@ export class Renderer {
   /** 换场景：各模块的跨帧状态也回到初始。 */
   resetScene(): void {
     this.scene.reset();
+    this.localLights.reset();
     for (const feature of this.features) feature.reset?.();
     this.resetHistory();
   }
@@ -180,6 +183,7 @@ export class Renderer {
       view,
       world: input.world,
       weather: input.weather,
+      levels: input.levels,
       tier: this.tier,
       time: input.time,
       dt: input.dt,
@@ -255,13 +259,14 @@ export class Renderer {
   }
 
   private frameState(
-    { weather, exposureOffset, time, dt }: FrameInput,
+    { weather, levels, exposureOffset, time, dt }: FrameInput,
     width: number,
     height: number,
   ): FrameState {
     // EV100 的定义：亮度 1.2 × 2^EV 对应中间调上限
     const exposure = 1 / (1.2 * 2 ** (weather.state.exposure - exposureOffset));
-    return { width, height, time, dt, exposure, frameIndex: this.frameIndex, weather: weather.state };
+    const { frameIndex } = this;
+    return { width, height, time, dt, exposure, frameIndex, weather: weather.state, levels };
   }
 }
 

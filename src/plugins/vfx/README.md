@@ -18,7 +18,7 @@
 ```
 
 - `Emitter` 沿实体自己的 **+Y** 喷。`rate` 是数量倍数；`active` 由假变真时从头播，一次性的特效（`ink_burst`、`pressure_burst`、`creature_deflate`、`bubble_pop`）靠它触发。实体删掉后，已经喷出来的会自己散完。
-- `FogBank` 是一团固定的雾：管口周围、檐下、锅炉肚子里。没有明确形状的大团汽用它，比粒子便宜。**要看见光柱，光经过的地方得有雾**，密度 0.1 左右起步。
+- `FogBank` 是一团固定的雾：管口周围、檐下、锅炉肚子里。没有明确形状的大团汽用它，比粒子便宜；水面上一大片薄汽把 `grain` 调到几米、`wisps` 调到 1，就是撕开的一缕缕。**要看见光柱，光经过的地方得有雾**，密度 0.1 左右起步。
 - `Footing { "material": "stone" }` 和 `Walkable` 挂在一起：这块能站的面是木、铁、石、泥还是水（`wood` `metal` `stone` `mud` `water`），决定砸上去飞起来什么。不挂当木板，淹在水面下的当水。
 - `Replay { "every": 6 }` 和 `Emitter` 挂在一起：每隔几秒从头再喷一次。
 - `LensEffect { "look": "ink" }` 糊在镜头上：`ink` 被墨喷中，`scald` 人被烫。`active` 由假变真时从头播。
@@ -35,7 +35,7 @@
 | 触发一次 | `rust_sparks` `rust_sparks_small` 铁锈火花 · `pressure_burst` 泄压爆开 · `steam_attack` 喷汽攻击 · `coal_spit` 喷煤 · `ink_burst` 喷墨 · `severed_limb` 断肢 · `scald_person` 人被烫 · `first_drops` 头几滴雨 · `bubble_pop` 水泡破 · `creature_deflate` 泄气（小怪）· `creature_deflate_large` 泄气（大怪） |
 | 怪物，开着就一直喷 | `ink_jet` 旧王喷墨 · `coal_spit` 炉口的火 · `hot_ash` 漏热灰 · `embers` 火炭 · `valve_blast` 六阀齐喷 · `whistle_steam` 汽笛 · `steam_jet` `crab_vent` `steam_leak` 由大到小的漏汽 · `crab_shell_steam` 开壳 · `stoker_steam` `kettle_steam` `creature_scald` `nerve_steam` 身上冒的汽 · `death_gas` `death_gas_small` 死后跑的气 · `stoker_smoke` 黑烟 |
 | 怪物，水、血、灰 | `water_jet` `water_leak` `water_dump` `gutter_spill` 喷、漏、泼、淌的水 · `hot_drool` `rust_water` 口水、锈水 · `lamp_pour` `lamp_drip` `lamp_splash` 灯油 · `stump_bleed` 断口的血 · `roof_dust` `ceiling_dust` `rust_dust` `arch_shake` 抖下来的灰 |
-| 怪物，砸和裂 | `ground_hit` `ground_hit_large` `body_splash` 砸地、整个摔下来，跟着脚下的材质和干湿变 · `frost_crack` 冷缩开裂 · `seam_glow` `lamp_glow` `stoker_glow` 缝里透的光 |
+| 怪物，砸和裂 | `ground_hit` `ground_hit_large` `body_splash` 砸地、整个摔下来，跟着脚下的材质和干湿变 · `frost_crack` `frost_crack_large` 结霜、冷缩开裂，大的盖得住一整只桶 · `seam_glow` `lamp_glow` `stoker_glow` 缝里透的光 |
 | 触发一次，实体放在水面高度 | `ink_slick` 墨在水里化开 · `blood_slick` 血 |
 
 ## 写新特效
@@ -59,7 +59,7 @@
 - **自己照亮周围**：特效的 `lights`。只有火和炽热的东西要，灯占名额。
 - **碰到东西之后**：`motion.collision.mode`，`slide` 汽贴着走、`bounce` 弹、`stick` 挂住往下淌（`flow` 淌多快）、`splash` 碎成小滴。
 
-`content/effects/atmosphere/` 是空气的质感（斑块、贴水面那层汽、散射、离镜头多远才起雾）。局部灯的 `lampScattering` 雾和粒子共用：灯的影子名额不够时光会穿墙，调高了墙后的汽会莫名发橙。浓度、高度、颜色、风随时刻变，由天气给。
+`content/effects/atmosphere/` 是空气的质感（斑块、贴水面那层汽聚成多大的团、盖住几成水面、光柱往下散得多快、散射、离镜头多远才起雾）。局部灯的 `lampScattering` 雾和粒子共用：灯的影子名额不够时光会穿墙，调高了墙后的汽会莫名发橙。浓度、高度、颜色、风随时刻变，由天气给。
 
 ## 汽为什么不像贴片
 

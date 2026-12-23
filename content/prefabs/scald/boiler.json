@@ -52,6 +52,39 @@
         "Transform": { "position": [1.8, 0, 3.6] },
         "BoilSpot": { "radius": 1.3, "strength": 0.55 }
       }
+    },
+    {
+      "name": "body_0",
+      "components": { "Transform": { "position": [0, 1.1, 0] }, "Solid": { "size": [6.2, 3.8, 2.56] } }
+    },
+    {
+      "name": "body_1",
+      "components": {
+        "Transform": { "position": [0, 1.1, 0], "rotation": [0, 45, 0] },
+        "Solid": { "size": [6.2, 3.8, 2.56] }
+      }
+    },
+    {
+      "name": "body_2",
+      "components": {
+        "Transform": { "position": [0, 1.1, 0], "rotation": [0, 90, 0] },
+        "Solid": { "size": [6.2, 3.8, 2.56] }
+      }
+    },
+    {
+      "name": "body_3",
+      "components": {
+        "Transform": { "position": [0, 1.1, 0], "rotation": [0, 135, 0] },
+        "Solid": { "size": [6.2, 3.8, 2.56] }
+      }
+    },
+    {
+      "name": "pipe_left",
+      "components": { "Transform": { "position": [-4, 1.1, 1.25] }, "Solid": { "size": [0.8, 3.8, 1.2] } }
+    },
+    {
+      "name": "pipe_right",
+      "components": { "Transform": { "position": [4, 1.1, 1.75] }, "Solid": { "size": [0.8, 3.8, 1.2] } }
     }
   ]
 }

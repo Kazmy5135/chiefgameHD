@@ -61,6 +61,12 @@
       "next": [
         {
           "when": {
+            "mode": "attached"
+          },
+          "to": "nest"
+        },
+        {
+          "when": {
             "signal": "hit"
           },
           "to": "alert"
@@ -120,6 +126,28 @@
         }
       ],
       "scald": 20
+    },
+    "nest": {
+      "posture": "pipe_inside",
+      "look": "none",
+      "tags": ["hidden"],
+      "next": [
+        {
+          "when": {
+            "signal": "hit"
+          },
+          "to": "peek"
+        },
+        {
+          "when": {
+            "distance": {
+              "max": 6.5
+            },
+            "time": 0.4
+          },
+          "to": "peek"
+        }
+      ]
     },
     "alert": {
       "posture": "pipe_run",
@@ -633,7 +661,7 @@
       "posture": "pipe_ride",
       "do": {
         "leapToSlot": {
-          "time": 0.3,
+          "time": 0.34,
           "height": 0.03
         }
       },

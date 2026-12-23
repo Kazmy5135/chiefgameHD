@@ -7,6 +7,8 @@ import type { SystemContext } from '../src/engine/ecs/systems.ts';
 import type { Entity } from '../src/engine/ecs/world.ts';
 import { World } from '../src/engine/ecs/world.ts';
 import { extractInstances } from '../src/engine/render/instances.ts';
+import type { RenderPrimitive } from '../src/engine/render/renderPrimitive.ts';
+import type { Sphere } from '../src/engine/render/view.ts';
 import {
   ModelInstance,
   SCENE_COMPONENTS,
@@ -20,6 +22,7 @@ import { transformSystem } from '../src/engine/scene/transformSystem.ts';
 import { findGround, isSheltered, isSolid } from '../src/engine/scene/volumes.ts';
 import { Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
 import { readContent } from '../tools/lib/content.ts';
+import { LEVELS } from './calmLevels.ts';
 
 const content = readContent();
 const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSchema));
@@ -33,7 +36,7 @@ function createScene(): {
   const world = new World();
   const factory = new EntityFactory(world, content);
   for (const component of SCENE_COMPONENTS) factory.registerComponent(component);
-  const context: SystemContext = { world, weather, dt: 0, time: 0, alpha: 1 };
+  const context: SystemContext = { world, weather, dt: 0, levels: LEVELS, time: 0, alpha: 1 };
   return {
     world,
     spawn: (config, parent) => factory.spawn({ components: {}, children: [], ...config }, parent),
@@ -129,6 +132,27 @@ describe('会不会动', () => {
     expect(still()).toEqual([]);
   });
 
+  it('没动的位置留着用；还没算过位置时不留，动起来以后每帧重算', () => {
+    const { world, spawn, late } = createScene();
+    const crate = spawn({ components: { Transform: { position: [3, 0, 0] } } });
+    const mesh = { bounds: new Float32Array([0, 0, 0, 1]) };
+    const box = { mesh, node: 0, material: {}, skinned: undefined } as unknown as RenderPrimitive;
+    const lodGroups = [
+      { node: 0, bounds: mesh.bounds, levels: [{ error: 0, primitives: [box] }], current: 0 },
+    ];
+    world.set(crate, ModelInstance, { ...armInstance(), lodGroups });
+    const placed = (): Sphere => extractInstances(world).batches[0].instances[0].bounds;
+    placed();
+    late();
+    const still = placed();
+    expect(still[0]).toBe(3);
+    late();
+    expect(placed()).toBe(still);
+    world.require(crate, Transform).position[0] = 7;
+    late();
+    expect(placed()[0]).toBe(7);
+  });
+
   it('只有骨头在动也算会动', () => {
     const { world, spawn, late } = createScene();
     const arm = world.set(spawn({}), ModelInstance, armInstance());
@@ -182,5 +206,19 @@ describe('地面和遮雨', () => {
     expect(isSolid(scene.world, [5.4, 0.9, 0])).toBe(true);
     expect(isSolid(scene.world, [5.6, 0.9, 0])).toBe(false);
     expect(isSheltered(scene.world, [5, 0, 0])).toBe(false);
+  });
+
+  it('查过以后再挪动或添上的盒子，下次更新位置后就能查到', () => {
+    const { world, spawn, late } = createScene();
+    const box = (x: number): Entity =>
+      spawn({ components: { Transform: { position: [x, 0, 0] }, Walkable: { size: [1, 1, 1] } } });
+    const moved = box(0);
+    late();
+    expect(findGround(world, [0, 1, 0])?.entity).toBe(moved);
+
+    world.get(moved, Transform)!.position[0] = 5;
+    const added = box(9);
+    late();
+    expect([0, 5, 9].map((x) => findGround(world, [x, 1, 0])?.entity)).toEqual([undefined, moved, added]);
   });
 });

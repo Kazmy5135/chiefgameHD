@@ -2,6 +2,7 @@
   "weather": "weather/scald_cycle",
   "look": "looks/amber_and_ash",
   "cameras": "cameras/material_gallery",
+  "levels": { "water": 0, "lowestGround": -0.6 },
   "entities": [
     {
       "name": "floor",
@@ -1542,6 +1543,7 @@
           }
         }
       ]
-    }
+    },
+    { "name": "rain", "components": { "Rain": { "profile": "rain/black_rain" } } }
   ]
 }

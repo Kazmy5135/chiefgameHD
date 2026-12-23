@@ -21,7 +21,7 @@
     "density": 170,
     "speed": 0.27,
     "lifetime": 0.62,
-    "amplitude": 0.0021,
+    "amplitude": 0.0008,
     "wavelength": 0.034
   },
   "splashes": {

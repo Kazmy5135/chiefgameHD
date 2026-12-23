@@ -1,3 +1,4 @@
+import { loadOnce } from '../core/loadOnce.ts';
 import { BindGroup, layoutEntries } from './bindLayout.ts';
 import type { ShaderRef } from './preprocess.ts';
 import { shaderKey } from './preprocess.ts';
@@ -49,7 +50,8 @@ export class PipelineCache {
   private readonly layouts = new Map<string, GPUBindGroupLayout>();
   private computePipelines = new PipelineStore<GPUComputePipeline>();
   private rasterPipelines = new PipelineStore<GPURenderPipeline>();
-
+  /** 描述对象 → 画到什么格式 → 管线。key 有几百个字，每帧每种材质都拼一遍、查一遍太慢。 */
+  private known = new WeakMap<RasterPipelineDesc, Map<string, BoundPipeline<GPURenderPipeline>>>();
   private readonly rehearsed = new Set<string>();
 
   constructor(device: GPUDevice, shaders: ShaderLibrary) {
@@ -61,6 +63,7 @@ export class PipelineCache {
       // 换掉整个对象，还在后台编的旧管线编好了也进不来
       this.computePipelines = new PipelineStore();
       this.rasterPipelines = new PipelineStore();
+      this.known = new WeakMap();
       this.rehearsed.clear();
     });
   }
@@ -79,6 +82,15 @@ export class PipelineCache {
   }
 
   raster(desc: RasterPipelineDesc, targets: TargetFormats): BoundPipeline<GPURenderPipeline> {
+    let byTargets = this.known.get(desc);
+    if (!byTargets) this.known.set(desc, (byTargets = new Map()));
+    const formats = targetsKey(targets);
+    let bound = byTargets.get(formats);
+    if (!bound) byTargets.set(formats, (bound = this.findRaster(desc, targets)));
+    return bound;
+  }
+
+  private findRaster(desc: RasterPipelineDesc, targets: TargetFormats): BoundPipeline<GPURenderPipeline> {
     const { ready } = this.rasterPipelines;
     const key = rasterKey(desc, targets);
     const known = ready.get(key);
@@ -180,17 +192,21 @@ export class PipelineCache {
   }
 }
 
-/** 每帧每次绘制都要查，拼字符串占的时间比画还多；同一个描述对象只拼一次。 */
+/** 同一个描述对象只拼一次。 */
 const descKeys = new WeakMap<RasterPipelineDesc, string>();
 
-function rasterKey(desc: RasterPipelineDesc, { color, depth }: TargetFormats): string {
+function rasterKey(desc: RasterPipelineDesc, targets: TargetFormats): string {
   let key = descKeys.get(desc);
   if (key === undefined) {
     const { shader, ...state } = desc;
     key = `${shaderKey(shader)}|${JSON.stringify(state)}`;
     descKeys.set(desc, key);
   }
-  return `${key}|${color.join()}|${depth}`;
+  return `${key}|${targetsKey(targets)}`;
+}
+
+function targetsKey({ color, depth }: TargetFormats): string {
+  return `${color.join()}|${depth}`;
 }
 
 function prepare<T extends GPUComputePipeline | GPURenderPipeline>(
@@ -199,15 +215,10 @@ function prepare<T extends GPUComputePipeline | GPURenderPipeline>(
   build: () => Promise<BoundPipeline<T>>,
 ): Promise<void> {
   if (ready.has(key)) return Promise.resolve();
-  let promise = building.get(key);
-  if (!promise) {
-    promise = build().then((bound) => {
-      ready.set(key, bound);
-      building.delete(key);
-    });
-    building.set(key, promise);
-  }
-  return promise;
+  return loadOnce(building, key, async () => {
+    ready.set(key, await build());
+    building.delete(key);
+  });
 }
 
 /** 深度反向：近处 1、远处 0，所以默认比较是 greater-equal。 */

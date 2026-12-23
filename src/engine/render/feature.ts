@@ -1,6 +1,7 @@
 import type { World } from '../ecs/world.ts';
 import type { GraphBuffer, GraphTexture, RasterContext, RenderGraph } from '../graph/index.ts';
 import type { ShaderRef } from '../gpu/preprocess.ts';
+import type { Levels } from '../scene/levels.ts';
 import type { Weather } from '../weather/weather.ts';
 import type { QualityTier } from './quality.ts';
 import type { CameraState, View, ViewSize } from './view.ts';
@@ -57,6 +58,7 @@ export interface FrameContext {
   readonly device: GPUDevice;
   readonly world: World;
   readonly weather: Weather;
+  readonly levels: Levels;
   readonly tier: QualityTier;
   readonly view: View;
   readonly time: number;
@@ -97,6 +99,8 @@ export interface SceneDrawer {
   /** 这类 pass 应该填给 `graph.raster({ shader })` 的着色器。 */
   shaderFor(pass: ScenePass): ShaderRef;
   draw(context: RasterContext, options: SceneDrawOptions): void;
+  /** 画这个视角的阴影会画到哪些东西，逐项相同就不必重画；有会动的返回 undefined。 */
+  stillCasters(view: View): readonly unknown[] | undefined;
 }
 
 export interface SceneDrawOptions {

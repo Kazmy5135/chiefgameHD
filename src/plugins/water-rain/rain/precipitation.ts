@@ -11,26 +11,23 @@ const SHEET_VERTICES = 96 * 16 * 6;
 
 /** 半空里的雨和打出来的水花。 */
 export class Precipitation {
-  private readonly profile: RainProfile;
   private readonly quality: WaterRainQuality;
 
-  constructor(profile: RainProfile, quality: WaterRainQuality) {
-    this.profile = profile;
+  constructor(quality: WaterRainQuality) {
     this.quality = quality;
   }
 
-  register(graph: RenderGraph, frame: FrameContext): void {
-    if (frame.weather.state.rain > 0) this.draw(graph, frame);
+  register(graph: RenderGraph, frame: FrameContext, rain: RainProfile): void {
+    if (frame.weather.state.rain > 0) this.draw(graph, frame, rain);
   }
 
   /** 不管下没下雨都登记；提前编管线时直接调它。 */
-  draw(graph: RenderGraph, frame: FrameContext): void {
-    this.drawRain(graph, frame);
-    this.drawSplashes(graph, frame);
+  draw(graph: RenderGraph, frame: FrameContext, rain: RainProfile): void {
+    this.drawRain(graph, frame, rain);
+    this.drawSplashes(graph, frame, rain);
   }
 
-  private drawRain(graph: RenderGraph, frame: FrameContext): void {
-    const { fallSpeed, streaks } = this.profile;
+  private drawRain(graph: RenderGraph, frame: FrameContext, { fallSpeed, streaks }: RainProfile): void {
     const state = { blend: PREMULTIPLIED, depth: { write: false } } as const;
     graph.raster({
       name: 'rain.streaks',
@@ -49,8 +46,8 @@ export class Precipitation {
     });
   }
 
-  private drawSplashes(graph: RenderGraph, frame: FrameContext): void {
-    const { radius, metal, wood, water, brightness } = this.profile.splashes;
+  private drawSplashes(graph: RenderGraph, frame: FrameContext, { splashes }: RainProfile): void {
+    const { radius, metal, wood, water, brightness } = splashes;
     graph.raster({
       name: 'rain.splashes',
       shader: SPLASHES,

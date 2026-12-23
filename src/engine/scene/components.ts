@@ -5,6 +5,7 @@ import { color, rotation, triple } from '../content/values.ts';
 import { defineComponent, defineRuntimeComponent, type Entity } from '../ecs/world.ts';
 import type { Pose } from '../animation/pose.ts';
 import type { LodGroup } from '../render/lod.ts';
+import { releaseSkins } from '../render/meshBuffers.ts';
 import type { RenderPrimitive, SkinPalette } from '../render/renderPrimitive.ts';
 import type { Motion } from './motion.ts';
 
@@ -101,8 +102,8 @@ export const Solid = defineComponent('Solid', z.strictObject({ size: triple }));
 export const Slot = defineComponent(
   'Slot',
   z.strictObject({
-    /** 给谁用，和怪物配置里的 slot.kind 对应。 */
-    kind: z.enum(['wall_rivet', 'roof_rivet', 'pipe_mouth', 'lamp_hook']),
+    /** 给谁用，名字随便起，和怪物配置里要找的 kind 一致就行。 */
+    kind: z.string(),
     count: z.number().int().positive().default(1),
     /** 一圈的半径，米。只有一处时为 0。 */
     radius: z.number().min(0).default(0),
@@ -193,4 +194,7 @@ export interface ModelInstanceData {
   readonly seed: number;
 }
 
-export const ModelInstance = defineRuntimeComponent<ModelInstanceData>('ModelInstance');
+export const ModelInstance = defineRuntimeComponent<ModelInstanceData>('ModelInstance', releaseSkins);
+
+/** 模型没加载成，记着原因，不再每帧重试；换场景时跟着实体一起清掉。 */
+export const ModelFailure = defineRuntimeComponent<Error>('ModelFailure');

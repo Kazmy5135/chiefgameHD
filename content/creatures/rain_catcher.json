@@ -4,6 +4,14 @@
   "motions": "creatures/rain_catcher/motions",
   "behavior": "creatures/rain_catcher/behavior",
   "radius": 0.7,
+  "feelers": [
+    { "bone": "rim", "radius": 0.1 },
+    { "bone": "arm_base", "radius": 0.1 },
+    { "bone": "arm_upper", "radius": 0.1 },
+    { "bone": "arm_fore", "radius": 0.1 },
+    { "bone": "arm_palm", "radius": 0.15 },
+    { "bone": "funnel", "radius": 0.2 }
+  ],
   "move": { "acceleration": 2.6, "braking": 3, "turnRate": 85, "turnAcceleration": 150 },
   "gait": {
     "topSpeed": 2.8,
@@ -106,7 +114,7 @@
     "hurtboxes": {
       "tank": { "bone": "tank", "offset": [0, 0.6, 0], "radius": 0.72, "multiplier": 0.4 },
       "gauge": { "bone": "gauge", "offset": [0, 0.45, 0.06], "radius": 0.26, "multiplier": 0.6 },
-      "drain": { "bone": "wheel", "offset": [0, 0, -0.08], "radius": 0.22, "multiplier": 0.4 },
+      "drain": { "bone": "wheel", "offset": [-0.06, 0, -0.05], "radius": 0.22, "multiplier": 0.4 },
       "funnel": { "bone": "funnel", "offset": [0, 0.4, 0], "radius": 0.6, "multiplier": 1 },
       "gullet": { "bone": "funnel", "offset": [0, 0.92, 0], "radius": 0.5, "multiplier": 2 },
       "arm": { "bone": "arm_fore", "offset": [0, -0.2, 0], "radius": 0.4, "multiplier": 1 },
@@ -200,6 +208,6 @@
       "direction": [0, 0, 1],
       "effect": "effects/water_leak"
     },
-    "frost": { "bone": "tank", "effect": "effects/frost_crack" }
+    "frost": { "bone": "tank", "offset": [0, 0.6, 0], "effect": "effects/frost_crack_large" }
   }
 }

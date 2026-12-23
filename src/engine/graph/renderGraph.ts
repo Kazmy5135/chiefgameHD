@@ -1,14 +1,16 @@
 import { BindGroup } from '../gpu/bindLayout.ts';
 import type { GpuTimer } from '../gpu/gpuTimer.ts';
-import type { BoundPipeline, PipelineCache } from '../gpu/pipelineCache.ts';
+import type { BoundPipeline, PipelineCache, RasterPipelineDesc } from '../gpu/pipelineCache.ts';
 import type { Program, ShaderLibrary } from '../gpu/shaderLibrary.ts';
 import type { UniformArena } from '../gpu/uniformArena.ts';
-import { createView, toBindingResource } from './bindingResolver.ts';
+import { asView, colorAttachment, depthAttachment, formatOf } from './attachments.ts';
+import { toBindingResource } from './bindingResolver.ts';
 import type { HistoryTextures, HistoryStore } from './historyStore.ts';
 import type {
   Bindings,
   BindingValue,
   ColorTarget,
+  ComputeBatch,
   ComputePass,
   DepthTarget,
   DispatchSize,
@@ -142,6 +144,24 @@ export class RenderGraph {
     };
   }
 
+  computeBatch(pass: ComputeBatch): void {
+    const { shaders, pipelines, timer } = this.services;
+    const record = this.record(pass.name, shaders.program(pass.shader), {});
+    record.prepare = () => pipelines.prepareCompute(pass.shader);
+    record.execute = (commands) => {
+      const bound = pipelines.compute(pass.shader);
+      const encoder = commands.beginComputePass({ label: pass.name, timestampWrites: timer.next(pass.name) });
+      encoder.setPipeline(bound.pipeline);
+      encoder.setBindGroup(BindGroup.frame, pass.frameGroup ?? this.frameGroup);
+      pass.dispatch({
+        encoder,
+        layout: bound.groupLayouts[BindGroup.pass],
+        createGroup: (bindings) => this.createPassGroup(bound, bindings)!,
+      });
+      encoder.end();
+    };
+  }
+
   /** 用一个大三角形铺满目标。着色器里 include `engine/shaders/fullscreen.wgsl` 并写自己的片元入口。 */
   fullscreen(pass: FullscreenPass): void {
     const { shader, blend, ...rest } = pass;
@@ -195,6 +215,7 @@ export class RenderGraph {
         timestampWrites: timer.next(pass.name),
       });
       encoder.setBindGroup(BindGroup.frame, pass.frameGroup ?? this.frameGroup);
+      const known = new Map<RasterPipelineDesc, BoundPipeline<GPURenderPipeline>>();
       const groups = new Map<BoundPipeline<GPURenderPipeline>, GPUBindGroup | undefined>();
       let current: BoundPipeline<GPURenderPipeline> | undefined;
       pass.draw({
@@ -202,8 +223,9 @@ export class RenderGraph {
         isRehearsal: false,
         targets,
         setPipeline: (desc) => {
-          const bound = pipelines.raster(desc, targets);
+          const bound = known.get(desc) ?? pipelines.raster(desc, targets);
           if (bound === current) return bound;
+          known.set(desc, bound);
           current = bound;
           if (!groups.has(bound)) groups.set(bound, this.createPassGroup(bound, values));
           const group = groups.get(bound);
@@ -249,10 +271,16 @@ export class RenderGraph {
   execute(encoder: GPUCommandEncoder): void {
     const { pool } = this.services;
     const { passes, lifetimes } = schedule(this.passes);
+    const starting = passes.map((): GraphResource[] => []);
+    const ending = passes.map((): GraphResource[] => []);
+    for (const [resource, { first, last }] of lifetimes) {
+      starting[first].push(resource);
+      ending[last].push(resource);
+    }
     passes.forEach((pass, index) => {
-      for (const [resource, { first }] of lifetimes) if (first === index) allocate(resource, pool);
+      for (const resource of starting[index]) allocate(resource, pool);
       pass.execute(encoder);
-      for (const [resource, { last }] of lifetimes) if (last === index) release(resource, pool);
+      for (const resource of ending[index]) release(resource, pool);
     });
   }
 
@@ -342,40 +370,6 @@ function dispatch(encoder: GPUComputePassEncoder, program: Program, size: Dispat
     Math.ceil(Math.max(1, desc.height >> mip) / y),
     desc.dimension === '3d' ? Math.ceil(desc.layers / z) : 1,
   );
-}
-
-function asView(target: GraphTexture | GraphTextureView): { texture: GraphTexture; mip: number } {
-  return target instanceof GraphTexture
-    ? { texture: target, mip: 0 }
-    : { texture: target.texture, mip: target.range.mip ?? 0 };
-}
-
-function formatOf(target: GraphTexture | GraphTextureView): GPUTextureFormat {
-  return asView(target).texture.desc.format;
-}
-
-function attachmentView(target: GraphTexture | GraphTextureView): GPUTextureView {
-  return createView(target instanceof GraphTexture ? target.view({ mip: 0 }) : target, '2d', 1);
-}
-
-function colorAttachment({ target, clear }: ColorTarget): GPURenderPassColorAttachment {
-  return {
-    view: attachmentView(target),
-    loadOp: clear ? 'clear' : 'load',
-    clearValue: clear,
-    storeOp: 'store',
-  };
-}
-
-function depthAttachment({ target, clear, readOnly }: DepthTarget): GPURenderPassDepthStencilAttachment {
-  const view = attachmentView(target);
-  if (readOnly) return { view, depthReadOnly: true };
-  return {
-    view,
-    depthLoadOp: clear === undefined ? 'load' : 'clear',
-    depthClearValue: clear,
-    depthStoreOp: 'store',
-  };
 }
 
 /** 临时纹理一律带齐用途，这样不同 pass 之间更容易复用同一块。 */

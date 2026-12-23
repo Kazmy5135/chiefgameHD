@@ -1,6 +1,7 @@
-import { mat4, vec3, type Mat4 } from 'wgpu-matrix';
+import { vec3 } from 'wgpu-matrix';
 import type { Entity, World } from '../ecs/world.ts';
-import { Shelter, Solid, Walkable, WorldMatrix } from './components.ts';
+import { Shelter, Solid, Walkable } from './components.ts';
+import { placedBoxes, type BoxComponent, type PlacedBox } from './placedBoxes.ts';
 
 type Point = ArrayLike<number>;
 
@@ -21,11 +22,10 @@ const STEP_HEIGHT = 0.65;
  */
 export function findGround(world: World, position: Point, stepHeight = STEP_HEIGHT): GroundHit | undefined {
   let best: GroundHit | undefined;
-  for (const [entity, { size }, { current }] of world.query(Walkable, WorldMatrix)) {
-    if (!isNearby(current, size, position)) continue;
-    const top = topOf(current, size, position);
-    if (top && top.height <= position[1] + stepHeight && top.height > (best?.height ?? -Infinity))
-      best = { entity, ...top };
+  for (const box of placedBoxes(world, Walkable)) {
+    if (!isNearby(box, position)) continue;
+    const top = topOf(box, position);
+    if (top && top.height <= position[1] + stepHeight && top.height > (best?.height ?? -Infinity)) best = top;
   }
   return best;
 }
@@ -40,24 +40,21 @@ export function isSolid(world: World, position: Point): boolean {
   return isInsideAny(world, Solid, position);
 }
 
-function isInsideAny(world: World, box: typeof Shelter | typeof Solid, position: Point): boolean {
-  for (const [, { size }, { current }] of world.query(box, WorldMatrix)) {
-    if (!isNearby(current, size, position)) continue;
-    const local = vec3.transformMat4(asVector(position), mat4.inverse(current));
-    if (size.every((length, axis) => Math.abs(local[axis]) <= length / 2)) return true;
-  }
-  return false;
+function isInsideAny(world: World, component: BoxComponent, position: Point): boolean {
+  return placedBoxes(world, component).some((box) => {
+    if (!isNearby(box, position)) return false;
+    const local = vec3.transformMat4(asVector(position), box.inverse);
+    return box.size.every((length, axis) => Math.abs(local[axis]) <= length / 2);
+  });
 }
 
-/** 先按水平距离粗筛，省掉大部分矩阵求逆。 */
-function isNearby(matrix: Mat4, size: Point, position: Point): boolean {
-  const reach = (Math.hypot(size[0], size[1], size[2]) / 2) * Math.max(...mat4.getScaling(matrix));
-  return Math.hypot(matrix[12] - position[0], matrix[14] - position[2]) <= reach;
+/** 先按水平距离粗筛。 */
+function isNearby({ x, z, reach }: PlacedBox, position: Point): boolean {
+  return (x - position[0]) ** 2 + (z - position[2]) ** 2 <= reach ** 2;
 }
 
 /** 过这一点的竖线从盒子哪里穿出去。盒子可以是斜的，坡道就是转过角度的盒子。 */
-function topOf(matrix: Mat4, size: Point, position: Point): Omit<GroundHit, 'entity'> | undefined {
-  const inverse = mat4.inverse(matrix);
+function topOf({ entity, size, inverse }: PlacedBox, position: Point): GroundHit | undefined {
   const origin = vec3.transformMat4(asVector(position), inverse);
   const up = vec3.transformMat4Upper3x3([0, 1, 0], inverse);
   let [enter, exit, exitAxis] = [-Infinity, Infinity, 1];
@@ -75,7 +72,7 @@ function topOf(matrix: Mat4, size: Point, position: Point): Omit<GroundHit, 'ent
   // 法线用逆转置变换：逆矩阵的第 exitAxis 行
   const row = [inverse[exitAxis], inverse[exitAxis + 4], inverse[exitAxis + 8]];
   const normal = vec3.normalize(vec3.mulScalar(row, Math.sign(up[exitAxis]))) as Float32Array;
-  return { height: position[1] + exit, normal };
+  return { entity, height: position[1] + exit, normal };
 }
 
 function asVector(point: Point): [number, number, number] {

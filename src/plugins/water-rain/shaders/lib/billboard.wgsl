@@ -32,3 +32,12 @@ fn pixelWidth(position: vec3f) -> f32 {
   let row = vec3f(frame.stableViewProjection[0].y, frame.stableViewProjection[1].y, frame.stableViewProjection[2].y);
   return 2.0 * distance(position, frame.cameraPosition) / (length(row) * frame.resolution.y);
 }
+
+/** 以 center 为心、半径 reach 米的东西整个在画面外。看不见的方片先剔掉，不去算光。 */
+fn isOffscreen(center: vec3f, reach: f32) -> bool {
+  let clip = frame.viewProjection * vec4f(center, 1.0);
+  let rows = transpose(frame.viewProjection);
+  let depth = length(rows[3].xyz);
+  let margin = (vec2f(length(rows[0].xyz), length(rows[1].xyz)) + depth) * reach;
+  return clip.w < -depth * reach || any(abs(clip.xy) > clip.w + margin);
+}

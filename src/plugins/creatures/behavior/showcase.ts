@@ -99,10 +99,10 @@ export class Showcase implements Driver {
   private repeat(senses: Senses, dt: number): void {
     const { player, mover } = this.actor;
     this.linger -= dt;
-    // 跳出去的落了地就算完
+    // 跳出去的落了地就算完，和打的时候一样不等动作播完
     const landed = this.acts[this.index].leap !== undefined && mover.mode === 'walk';
     const idle = player.playing === undefined && mover.mode !== 'leap';
-    const done = idle && (landed || this.linger <= 0);
+    const done = landed || (idle && this.linger <= 0);
     const more = player.playCount > 0 && this.index + 1 < this.acts.length;
     if (more) {
       if (done || this.isCut(senses.signals)) this.perform(this.index + 1, senses);

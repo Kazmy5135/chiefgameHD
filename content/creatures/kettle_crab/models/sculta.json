@@ -1,6 +1,6 @@
 {
   "note": "Sculta 版沸蟹。六个气孔都在两侧，各跟朝向最近的那片盖子。",
-  "gltf": "models/_local/kettle_crab.glb",
+  "gltf": "models/kettle_crab.glb",
   "bones": {
     "vent_1": "vent_2",
     "vent_4": "vent_5",

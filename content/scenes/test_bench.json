@@ -2,6 +2,7 @@
   "weather": "weather/scald_cycle",
   "look": "looks/amber_and_ash",
   "cameras": "cameras/test_bench",
+  "levels": { "water": 0, "lowestGround": -0.6 },
   "entities": [
     {
       "name": "plank_0",
@@ -560,6 +561,7 @@
           "size": [1.2, 0.5]
         }
       }
-    }
+    },
+    { "name": "rain", "components": { "Rain": { "profile": "rain/black_rain" } } }
   ]
 }

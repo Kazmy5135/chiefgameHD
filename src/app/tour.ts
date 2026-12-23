@@ -28,7 +28,8 @@ export function openTour(
     setMode: (mode) => view[mode](),
     // 带上机位和时刻，回来还在原处
     setQuality: (quality) => reopen({ quality, shot: view.shot, weather: weather.phase.toFixed(1) }),
-    openGallery: () => reopen({ scene: GALLERY_SCENE, shot: undefined, weather: undefined }),
+    openGallery: () =>
+      reopen({ scene: GALLERY_SCENE, from: options.scene, shot: undefined, weather: undefined }),
   });
   // 走路时点一下画面，重新锁住鼠标
   canvas.addEventListener('click', () => view.mode === 'walk' && view.resumeWalk());

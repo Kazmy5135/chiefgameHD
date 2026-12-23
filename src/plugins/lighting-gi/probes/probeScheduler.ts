@@ -44,9 +44,11 @@ export class ProbeScheduler {
     this.budget = budget;
   }
 
-  plan(camera: ArrayLike<number>): ProbePlan {
+  plan(camera: ArrayLike<number>, lowestGround: number): ProbePlan {
     const invalidated: number[] = [];
-    for (let cascade = 0; cascade < CASCADES; cascade++) this.scroll(cascade, camera, invalidated);
+    for (let cascade = 0; cascade < CASCADES; cascade++) {
+      this.scroll(cascade, cascadeBase(cascade, camera, lowestGround), invalidated);
+    }
     const updates = this.settling();
     if (updates.length < this.budget.steady) this.rotate(updates, this.budget.steady - updates.length);
     return {
@@ -70,8 +72,7 @@ export class ProbeScheduler {
     });
   }
 
-  private scroll(cascade: number, camera: ArrayLike<number>, invalidated: number[]): void {
-    const base = cascadeBase(cascade, camera);
+  private scroll(cascade: number, base: Cell, invalidated: number[]): void {
     const previous = this.bases[cascade];
     if (previous && base.every((value, axis) => value === previous[axis])) return;
     for (const cell of cellsOf(base)) {
