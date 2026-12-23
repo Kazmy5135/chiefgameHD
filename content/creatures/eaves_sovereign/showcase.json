@@ -1,0 +1,120 @@
+{
+  "scene": "creature_arch",
+  "view": {
+    "height": 2.4,
+    "distance": 22
+  },
+  "shared": {
+    "slot": "throne",
+    "from": "hang"
+  },
+  "items": [
+    {
+      "label": "睡着",
+      "show": "king_sleep"
+    },
+    {
+      "label": "醒来",
+      "show": "king_wake",
+      "from": "asleep"
+    },
+    {
+      "label": "待机",
+      "show": "king_idle"
+    },
+    {
+      "label": "断腕后待机",
+      "show": "king_idle2"
+    },
+    {
+      "label": "左右挪",
+      "show": "shift",
+      "walk": 0.5
+    },
+    {
+      "label": "示警",
+      "show": "king_alert"
+    },
+    {
+      "label": "横扫",
+      "show": "king_sweep_l"
+    },
+    {
+      "label": "砸桩",
+      "show": "king_pound_l"
+    },
+    {
+      "label": "抓人",
+      "show": "king_grab_l"
+    },
+    {
+      "label": "甩出去",
+      "show": "king_throw_l"
+    },
+    {
+      "label": "喷墨",
+      "show": "king_ink",
+      "from": "hang_2"
+    },
+    {
+      "label": "震桥",
+      "show": "king_quake",
+      "from": "hang_2"
+    },
+    {
+      "label": "躲雨",
+      "show": "king_rain"
+    },
+    {
+      "label": "断腕",
+      "show": "king_severed"
+    },
+    {
+      "label": "被拽下来",
+      "show": "king_drag",
+      "from": "hang_2"
+    },
+    {
+      "label": "摔在地上",
+      "show": "king_crash",
+      "slot": null,
+      "from": "grounded"
+    },
+    {
+      "label": "趴着",
+      "show": "king_ground",
+      "slot": null,
+      "from": "grounded"
+    },
+    {
+      "label": "淋软",
+      "show": "king_soften",
+      "slot": null,
+      "from": "grounded"
+    },
+    {
+      "label": "露出神经",
+      "show": "king_exposed",
+      "slot": null,
+      "from": "exposed"
+    },
+    {
+      "label": "爬回去",
+      "show": "king_retreat",
+      "slot": null,
+      "from": "grounded"
+    },
+    {
+      "label": "死亡",
+      "show": "king_death",
+      "rest": 2
+    },
+    {
+      "label": "掉下来",
+      "show": "king_dead_land",
+      "slot": null,
+      "rest": 2,
+      "from": "dead_down"
+    }
+  ]
+}

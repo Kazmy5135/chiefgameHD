@@ -41,3 +41,27 @@ export function bounce(travel: Vec3, { normal, depth }: Bump): void {
   vec3.scale(travel, SLIP, travel);
   vec3.addScaled(travel, normal as Vec3, back + Math.min(depth, EXIT_STEP), travel);
 }
+
+/**
+ * 关节够不过来、一串节点里还有陷着的，整条平着退出来一点。
+ * 上一步的位置跟着一起挪，不攒速度，免得弹飞。
+ */
+export function withdraw(
+  points: readonly Vec3[],
+  previous: readonly Vec3[],
+  radii: readonly number[],
+  solids: readonly Box[] = [],
+): void {
+  for (const box of solids) {
+    let worst: Bump | undefined;
+    points.forEach((point, i) => {
+      const bump = pushOut([...point], radii[i], box);
+      if (bump && bump.depth > (worst?.depth ?? 0)) worst = bump;
+    });
+    if (!worst) continue;
+    const { normal, depth } = worst;
+    for (const point of [...points, ...previous]) {
+      vec3.addScaled(point, normal as Vec3, Math.min(depth, EXIT_STEP), point);
+    }
+  }
+}

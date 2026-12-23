@@ -156,6 +156,7 @@ export class Stage {
       holds: this.options.scene?.holds,
       solids: this.options.scene?.solids,
       targets: this.hunters,
+      walls: this.options.scene?.walls,
     };
   }
 }

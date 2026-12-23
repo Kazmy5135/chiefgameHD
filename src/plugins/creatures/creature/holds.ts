@@ -1,5 +1,10 @@
 import type { Vec3 } from '../math/vector.ts';
 
+/** 插不进去的一面，如拱肚和桥墩。把 point 推到离表面 margin 以外，本来就在外面的不动。 */
+export interface Wall {
+  readonly clear: (point: Vec3, margin: number) => void;
+}
+
 /**
  * 场景里能抓的一处：拱石、铜圈、横梁。触腕自己挑，自己换。
  * 给了 radius 就是一根杆子，腕会绕上去；不给就是一面墙，腕贴着趴。

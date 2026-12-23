@@ -211,6 +211,7 @@ export class Appendages {
         values,
         target: held ?? this.targetOf(tentacle, pose, world, focus),
         ground: world.ground,
+        walls: world.walls,
         carrying,
         base: this.bases[id],
         pin: hung ? mover.position : undefined,

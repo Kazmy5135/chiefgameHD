@@ -9,6 +9,10 @@ const item = CreatureExhibit.schema;
 const showcaseList = z.strictObject({
   /** 看它的机位：盯着多高，离多远，米。 */
   view: z.strictObject({ height: z.number(), distance: z.number().positive() }),
+  /** 在哪个场景里看：要抓着拱、挂着梁的怪有自己的。 */
+  scene: z.string().default('creature_stage'),
+  /** 每条都一样的写在这里，条目里写了的以条目为准。 */
+  shared: z.record(z.string(), z.unknown()).default({}),
   items: z.array(z.record(z.string(), z.unknown()).and(z.object({ label: z.string() }))).min(1),
 });
 
@@ -21,6 +25,8 @@ export interface ExhibitedCreature {
   /** 目录名，如 `old_boiler`。 */
   readonly id: string;
   readonly name: string;
+  /** 看它的场景，在 `content/scenes/` 里。 */
+  readonly scene: string;
   readonly view: { readonly height: number; readonly distance: number };
   readonly items: readonly ExhibitItem[];
 }
@@ -30,13 +36,13 @@ export function listExhibits(content: ContentLibrary): ExhibitedCreature[] {
   return content.list('creatures/').flatMap((path) => {
     const [, id, file] = path.split('/');
     if (file !== 'showcase') return [];
-    const { view, items } = content.load(path, showcaseList);
+    const { view, scene, shared, items } = content.load(path, showcaseList);
     const { name } = content.load(`creatures/${id}`, z.looseObject({ name: z.string() }));
     const exhibits = items.map(({ label, ...rest }) => ({
       label,
-      exhibit: item.parse({ creature: id, ...rest }),
+      exhibit: item.parse({ creature: id, ...shared, ...rest }),
     }));
-    return [{ id, name, view, items: exhibits }];
+    return [{ id, name, scene, view, items: exhibits }];
   });
 }
 

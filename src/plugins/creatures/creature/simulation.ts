@@ -1,9 +1,8 @@
 import type { Random } from '#engine';
-import type { ShowcaseOptions } from '../behavior/showcase.ts';
 import type { Strike } from '../combat/strikes.ts';
 import { FORWARD, rotate, type Vec3, vec3 } from '../math/vector.ts';
 import type { Footfall } from '../modules/gait.ts';
-import { Creature } from './creature.ts';
+import { Creature, type DriverOptions } from './creature.ts';
 import type { CreatureDefinition, SlotRing } from './definition.ts';
 import { LoopReader } from './loop.ts';
 import { type Slot, SlotBoard } from './slots.ts';
@@ -16,12 +15,11 @@ export type CreatureEvent =
   | { readonly type: 'signal'; readonly creature: number; readonly name: string }
   | { readonly type: 'state'; readonly creature: number; readonly from: string; readonly to: string };
 
-export interface SpawnOptions {
+export interface SpawnOptions extends DriverOptions {
   readonly position: Readonly<Vec3>;
   readonly yaw: number;
   /** 一出场就占着这一类位置里最近的一个，如嵌在墙上。 */
   readonly slot?: string;
-  readonly showcase?: ShowcaseOptions;
   /** 出场时各个量是多少，不写用配置里的。 */
   readonly meters?: Readonly<Record<string, number>>;
 }
@@ -42,7 +40,7 @@ export class CreatureSimulation {
 
   spawn(definition: CreatureDefinition, options: SpawnOptions): Creature {
     const id = this.nextId++;
-    const creature = new Creature(id, definition, this.random.fork(), options.showcase);
+    const creature = new Creature(id, definition, this.random.fork(), options);
     creature.mover.place(options.position, options.yaw);
     for (const [name, value] of Object.entries(options.meters ?? {})) creature.meters.set(name, value);
     if (options.slot !== undefined) this.settleInSlot(creature, options.slot);

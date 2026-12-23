@@ -174,8 +174,9 @@ describe('湿檐旧王', { timeout: 20_000 }, () => {
   });
 
   it('断腕撞上桥墩会弹开，再滑下去，不插进石头', () => {
-    const [stage, king] = perform('king_idle');
-    stage.run(2);
+    const [stage, king] = perform('king_sweep_l');
+    // 扫到一半，腕正往墩子那边甩。
+    stage.run(4);
     cut(king, 'arm_l3');
     const pier = SCENES.arch.solids[1];
     let deepest = 0;
@@ -195,8 +196,8 @@ describe('湿檐旧王', { timeout: 20_000 }, () => {
       }
     });
     expect(deepest).toBeLessThan(0.3);
-    // 竖直掉下来的一截，碰到墩子以后往拱里弹开。
-    expect(middles[0] - Math.min(...middles)).toBeGreaterThan(0.5);
+    // 碰到墩子以后往拱里退开。
+    expect(middles[0] - Math.min(...middles)).toBeGreaterThan(0.25);
     expect((turned * 180) / Math.PI).toBeLessThan(20);
     const { points, lengths } = king.appendages.severed.get('arm_l3')!.strand;
     expect(Math.max(...points.map(([, y]) => y))).toBeLessThan(1.6);

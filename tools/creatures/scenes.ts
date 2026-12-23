@@ -1,6 +1,7 @@
-import type { Hold } from '../../src/plugins/creatures/creature/holds.ts';
+import type { Hold, Wall } from '../../src/plugins/creatures/creature/holds.ts';
 import type { SlotPose } from '../../src/plugins/creatures/creature/slots.ts';
 import type { Box, ShelterBox } from '../../src/plugins/creatures/creature/surroundings.ts';
+import { vaultHolds, vaultPoint, vaultSeat, vaultWall } from '../../src/plugins/creatures/creature/vault.ts';
 
 /** 简图里的布景：只画线框，不参与模拟。 */
 export type Outline = readonly (readonly number[])[];
@@ -9,6 +10,7 @@ export type Outline = readonly (readonly number[])[];
 export interface Scene {
   readonly slots?: readonly { readonly kind: string; readonly pose: SlotPose }[];
   readonly holds?: readonly Hold[];
+  readonly walls?: readonly Wall[];
   readonly shelters?: readonly ShelterBox[];
   /** 走不进去的：桥墩。 */
   readonly solids?: readonly Box[];
@@ -27,42 +29,18 @@ export interface Framing {
 }
 
 /** 旧王的桥拱：净宽 16，起拱 5，拱顶 12，进深 7。原点在旧王脚下的水面，拱朝 +Z。 */
-const ARCH = { half: 8, spring: 5, rise: 7, back: -4.5, front: 2.5 };
-
-function archPoint(angle: number, z: number): number[] {
-  return [Math.sin(angle) * ARCH.half, ARCH.spring + Math.cos(angle) * ARCH.rise, z];
-}
-
-function archHolds(): Hold[] {
-  const holds: Hold[] = [];
-  for (const z of [-3.6, -2.3, -1, 0.4, 1.8]) {
-    for (let step = 1; step <= 7; step++) {
-      for (const side of [-1, 1]) {
-        const angle = side * step * 0.2;
-        const position = archPoint(angle, z);
-        // 拱是往里凹的：沿切线走梢部会插进石头，要朝前面那一点走。
-        const ahead = archPoint(side * Math.min(Math.PI / 2, step * 0.2 + 0.28), z);
-        if (step * 0.2 + 0.28 > Math.PI / 2) ahead[1] -= 1;
-        const offset = ahead.map((value, axis) => value - position[axis]);
-        const along = offset.map((value) => value / Math.hypot(...offset));
-        // 表面朝拱里：把往下走的方向在拱的平面里转 90 度。
-        const normal = [along[1] * side, -along[0] * side, 0];
-        holds.push({ kind: 'arch', position, normal, along });
-      }
-    }
-  }
-  return holds;
-}
+const ARCH = { half: 8, spring: 5, rise: 7 };
+const ARCH_DEPTH = { back: -4.5, front: 2.5 };
 
 function archOutline(z: number): Outline {
-  const curve = Array.from({ length: 25 }, (_, i) => archPoint(((i - 12) / 12) * (Math.PI / 2), z));
+  const curve = Array.from({ length: 25 }, (_, i) => vaultPoint(ARCH, ((i - 12) / 12) * (Math.PI / 2), z));
   return [[-ARCH.half, 0, z], ...curve, [ARCH.half, 0, z]];
 }
 
 /** 两根横梁，离地 3.6，灯吊在底下沿着梁挪。 */
 function beam(z: number, y: number, half: number): { kind: string; pose: SlotPose } {
   return {
-    kind: 'beam',
+    kind: 'lamp_hook',
     pose: { position: [0, y, z], up: [0, 1, 0], forward: [0, 0, 1], rail: [half, 0, 0] },
   };
 }
@@ -90,25 +68,21 @@ export const SCENES = {
   open: { outlines: [] },
   arch: {
     slot: 'throne',
-    slots: [
-      {
-        kind: 'throne',
-        // 旧王的根在站姿的地面上，挂起来离水面 3 米。
-        pose: { position: [0, 3, 0], up: [0, 1, 0], forward: [0, 0, 1], rail: [1.5, 0, 0] },
-      },
-    ],
-    holds: archHolds(),
-    shelters: [{ min: [-8, -1, ARCH.back], max: [8, 12, ARCH.front] }],
+    // 旧王的根在站姿的地面上，挂起来离水面 3 米。
+    slots: [{ kind: 'throne', pose: vaultSeat(3, 1.5) }],
+    holds: vaultHolds(ARCH, [-3.6, -2.3, -1, 0.4, 1.8]),
+    walls: [vaultWall(ARCH, [-4.1, 2.1])],
+    shelters: [{ min: [-8, -1, ARCH_DEPTH.back], max: [8, 12, ARCH_DEPTH.front] }],
     // 桥墩宽 4，墩面就是拱的两条边。
     solids: [-1, 1].map((side) => ({
-      min: [side * (ARCH.half + 2) - 2, -2, ARCH.back],
-      max: [side * (ARCH.half + 2) + 2, 12, ARCH.front],
+      min: [side * (ARCH.half + 2) - 2, -2, ARCH_DEPTH.back],
+      max: [side * (ARCH.half + 2) + 2, 12, ARCH_DEPTH.front],
     })),
-    outlines: [archOutline(ARCH.back), archOutline(ARCH.front)],
+    outlines: [archOutline(ARCH_DEPTH.back), archOutline(ARCH_DEPTH.front)],
     shot: { eye: [9, 5, 22], target: [0, 5.6, 0], fov: 0.72 },
   },
   beams: {
-    slot: 'beam',
+    slot: 'lamp_hook',
     slots: [beam(0, 3.6, 4), beam(-4, 3.6, 4)],
     shelters: [{ min: [-4.5, 0, -5], max: [4.5, 3.7, 0.8] }],
     outlines: [0, -4].map((z) => [

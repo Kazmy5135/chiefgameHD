@@ -94,6 +94,12 @@ export class Brain implements Driver {
     return this.memory.state;
   }
 
+  /** 从头来过：回到出场时的状态，冷却照算。 */
+  restart(): void {
+    this.memory.state = this.config.initial;
+    this.started = false;
+  }
+
   update(senses: Senses, dt: number): Decision {
     this.memory.signals = senses.signals;
     this.memory.damageTaken += senses.damage;
