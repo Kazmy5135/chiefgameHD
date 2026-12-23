@@ -5,6 +5,8 @@ struct WaterLook {
   refractiveIndex: f32,
   scattering: vec3f,
   contactWidth: f32,
+  /** 天光照进泥水再散出来的只剩几成。 */
+  skyGlow: f32,
   foamColor: vec3f,
   foamCoverage: f32,
   /** 暴雨时碎沫盖住多少。 */
