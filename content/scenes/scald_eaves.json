@@ -303,37 +303,37 @@
     {
       "name": "crab_walkway_west",
       "prefab": "prefabs/creatures/kettle_crab",
-      "components": { "Transform": { "position": [0, -0.8, 45], "rotation": [0, 90, 0] } }
+      "components": { "Transform": { "position": [-1, -0.8, 50], "rotation": [0, 90, 0] } }
     },
     {
       "name": "crab_walkway_east",
       "prefab": "prefabs/creatures/kettle_crab",
-      "components": { "Transform": { "position": [16, -0.8, -11], "rotation": [0, -90, 0] } }
+      "components": { "Transform": { "position": [47, -0.8, 28], "rotation": [0, -90, 0] } }
     },
     {
       "name": "crab_grating_north",
       "prefab": "prefabs/creatures/kettle_crab",
-      "components": { "Transform": { "position": [15, -0.8, -46], "rotation": [0, -90, 0] } }
+      "components": { "Transform": { "position": [6, -0.8, -56], "rotation": [0, -90, 0] } }
     },
     {
       "name": "crab_husk_west",
       "prefab": "prefabs/creatures/kettle_crab",
-      "components": { "Transform": { "position": [6, -0.8, -52], "rotation": [0, 90, 0] } }
+      "components": { "Transform": { "position": [9, -0.8, -70], "rotation": [0, 90, 0] } }
     },
     {
       "name": "crab_husk_north",
       "prefab": "prefabs/creatures/kettle_crab",
-      "components": { "Transform": { "position": [7, -0.8, -56] } }
+      "components": { "Transform": { "position": [5, -0.8, -62] } }
     },
     {
       "name": "crab_shoal",
       "prefab": "prefabs/creatures/kettle_crab",
-      "components": { "Transform": { "position": [-5, -0.8, -46], "rotation": [0, -60, 0] } }
+      "components": { "Transform": { "position": [-11, -0.8, -30], "rotation": [0, -60, 0] } }
     },
     {
       "name": "crab_plaza",
       "prefab": "prefabs/creatures/kettle_crab",
-      "components": { "Transform": { "position": [33, -0.8, 32], "rotation": [0, 45, 0] } }
+      "components": { "Transform": { "position": [35, -0.8, 36], "rotation": [0, 45, 0] } }
     },
     {
       "name": "false_eaves_walkway",
@@ -353,7 +353,7 @@
     {
       "name": "rain_catcher_plaza",
       "prefab": "prefabs/creatures/rain_catcher",
-      "components": { "Transform": { "position": [27, -0.8, 35], "rotation": [0, 149, 0] } }
+      "components": { "Transform": { "position": [27, -0.8, 39], "rotation": [0, 149, 0] } }
     },
     {
       "name": "stoker_plaza",
