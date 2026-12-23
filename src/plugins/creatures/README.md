@@ -164,7 +164,7 @@ npx vitest run tests/creatures
 
 | 组件 | 写什么 |
 | :-- | :-- |
-| `Creature` | `definition` 总表；`slot` 出场就占着的位置，如 `throne`，不写或 `null` 是站在地上；`meters` 出场时各个量；`showcase` 见「展台」 |
+| `Creature` | `definition` 总表；`slot` 出场就占着的位置，如 `throne`，不写或 `null` 是站在地上；`meters` 出场时各个量；`ambush` 见「埋伏」；`posture` 没被惊动时摆的站姿，要和效果图一样时用；`showcase` 见「展台」 |
 | `Hunter` | 怪物眼里的人，脚底在实体原点。`control`：`player` 位置由别处写，`still` 站着当靶子，`roam` 自己绕圈躲雨 |
 | `Vault` | 旧王吊着的桥拱，见下 |
 | `CreatureExhibit` | 展台，见下 |
@@ -177,6 +177,20 @@ npx vitest run tests/creatures
 - 怪物不认墙（`Solid`），围栏里的活动范围靠行为里的距离管。
 - 踩出栈道就落到水底。
 - 模型载完它才进场，因为身子长短要照模型来。
+
+### 埋伏
+
+`ambush` 让它先在起点等着，被惊动了再走到该去的地方，之后照平常那样过：
+
+```json
+"Creature": { "ambush": { "path": [[16, 0, -1], [8, 0, 0]], "rouse": 12 } }
+```
+
+- 等着的时候一步不挪，也看不见人；下雨照样在原地缩壳、喝水。
+- 猎手离它或离 `path` 上任何一处不到 `rouse` 米、它挨了打、别处发 `signalCreature(world, entity, 'rouse')`，都会惊动。缩着壳的等雨停了再动身。
+- `path` 依次走过去，中间几处当拐弯用。它不认墙，直线过不去就多写一处。路上猎手贴到 3 米内或它再挨打，就地动手。
+- 高低差 1.2 米以内的台面能自己爬上去。
+- 哪种怪能埋伏，看行为里有没有写 `entrance`：借哪个状态的步态、多快、哪边朝前。
 
 ### 桥拱
 

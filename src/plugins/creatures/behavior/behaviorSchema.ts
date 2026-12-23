@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { conditionSchema } from './conditions.ts';
+import { HEADINGS } from './steering.ts';
 
 /** 去哪个状态：一个名字，或几个候选按权重抽。候选可以带自己的条件。 */
 const destination = z.union([
@@ -52,6 +53,14 @@ export const behaviorSchema = z.strictObject({
   /** 在任何状态里都先看这些。except 列出不受影响的标记。 */
   interrupts: z.array(transition.extend({ except: z.array(z.string()).default([]) })).default([]),
   states: z.record(z.string(), state),
+  /** 埋伏完怎么走到该去的地方：借哪个状态的步态，多快，哪边朝前。不埋伏的怪不用写。 */
+  entrance: z
+    .strictObject({
+      state: z.string(),
+      speed: z.number().positive(),
+      heading: z.enum(HEADINGS).default('front'),
+    })
+    .optional(),
 });
 
 export type BehaviorConfig = z.output<typeof behaviorSchema>;

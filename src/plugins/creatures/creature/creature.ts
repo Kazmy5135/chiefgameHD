@@ -1,5 +1,6 @@
 import type { Random } from '#engine';
-import type { StateConfig } from '../behavior/behaviorSchema.ts';
+import type { BehaviorConfig, StateConfig } from '../behavior/behaviorSchema.ts';
+import { Ambush, type AmbushOptions } from '../behavior/ambush.ts';
 import { Brain, type Driver } from '../behavior/brain.ts';
 import { Showcase, type ShowcaseOptions } from '../behavior/showcase.ts';
 import type { Actor, Peer } from '../behavior/situation.ts';
@@ -41,6 +42,14 @@ const DRYING = 2;
 const SEVER = 'sever:';
 /** 动作发这个信号时两头互换。 */
 const REVERSE = 'reverse';
+
+/** 谁来控制它：都不写就是平常的行为。 */
+export interface DriverOptions {
+  readonly showcase?: ShowcaseOptions;
+  readonly ambush?: AmbushOptions;
+  /** 还没被惊动时摆的站姿，换掉出场状态自己的那个。 */
+  readonly posture?: string;
+}
 
 /** 一只怪：行为 → 动作 → 叠加 → 弹簧 → 骨骼 → 腿和链条，每个固定步走一遍。 */
 export class Creature implements Actor {
@@ -87,8 +96,14 @@ export class Creature implements Actor {
   private settled = false;
   private ground = FLAT_GROUND;
 
-  constructor(id: number, definition: CreatureDefinition, random: Random, showcase?: ShowcaseOptions) {
-    const { config, rig, motions, behavior } = definition;
+  constructor(
+    id: number,
+    definition: CreatureDefinition,
+    random: Random,
+    { showcase, ambush, posture }: DriverOptions = {},
+  ) {
+    const { config, rig, motions } = definition;
+    const behavior = posture ? posedAs(definition.behavior, posture) : definition.behavior;
     this.id = id;
     this.definition = definition;
     this.radius = config.radius;
@@ -119,9 +134,11 @@ export class Creature implements Actor {
     this.steady = Object.entries(config.emitters).flatMap(([name, { channel }]) =>
       channel === undefined ? [] : [[name, rig.channels.indexOf(channel)] as const],
     );
-    this.driver = showcase
-      ? new Showcase(behavior, this, showcase)
-      : new Brain(behavior, this, random.fork());
+    if (showcase) this.driver = new Showcase(behavior, this, showcase);
+    else {
+      const brain = new Brain(behavior, this, random.fork());
+      this.driver = ambush ? new Ambush(behavior, brain, this, ambush) : brain;
+    }
     this.meters = new Meters(config.meters, rig.channels, random.fork());
   }
 
@@ -348,4 +365,9 @@ function hangingDrop({ config: { suspension }, rig }: CreatureDefinition): numbe
   const [first] = boneNames(rig.tentacles.get(suspension.tentacle)!);
   const socket = rig.skeleton.bindPosition[rig.skeleton.indexOf(first)][1];
   return socket + rig.max[rig.channels.indexOf(suspension.length)] * HOOKED;
+}
+
+function posedAs(behavior: BehaviorConfig, posture: string): BehaviorConfig {
+  const { initial, states } = behavior;
+  return { ...behavior, states: { ...states, [initial]: { ...states[initial], posture } } };
 }

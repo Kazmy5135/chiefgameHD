@@ -89,7 +89,7 @@ export class HerdSystem implements System {
   private enter(
     world: World,
     entity: Entity,
-    { definition: path, slot, meters, showcase }: z.output<typeof Creature.schema>,
+    { definition: path, slot, ...options }: z.output<typeof Creature.schema>,
     simulation: CreatureSimulation,
   ): SimulatedCreature | undefined {
     if (world.get(entity, Parent) !== undefined) throw new Error(`${path} 要放在场景最外层，它自己会走`);
@@ -102,8 +102,7 @@ export class HerdSystem implements System {
       position: [...position],
       yaw,
       slot: slot ?? undefined,
-      meters,
-      showcase,
+      ...options,
     });
     world.set(entity, Interpolated, { position: position.slice(), rotation: rotation.slice() });
     world.set(entity, Body, {

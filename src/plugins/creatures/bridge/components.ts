@@ -1,5 +1,6 @@
 import { defineComponent, defineRuntimeComponent, type Entity, type ModelAsset } from '#engine';
 import { z } from 'zod';
+import { ambushSchema } from '../behavior/ambush.ts';
 import { showcaseSchema } from '../behavior/showcase.ts';
 import type { Creature as SimulatedCreature } from '../creature/creature.ts';
 import type { CreatureEvent, CreatureSimulation } from '../creature/simulation.ts';
@@ -21,6 +22,10 @@ export const Creature = defineComponent(
     slot,
     /** 出场时各个量是多少，不写用总表里的。 */
     meters,
+    /** 先在这埋伏着，被惊动了再走到该去的地方；不写就一出场照平常那样过。 */
+    ambush: ambushSchema.optional(),
+    /** 还没被惊动时摆的站姿，要和效果图一样时用；不写用行为里的。 */
+    posture: z.string().optional(),
     /** 写了就不想事情，反复演这一个动作；meters 也一直停在写的值上。 */
     showcase: showcaseSchema.optional(),
   }),
