@@ -1,4 +1,4 @@
-import type { ShelterBox } from '../creature/surroundings.ts';
+import { intoShelter, outOfShelter, type ShelterBox } from '../creature/surroundings.ts';
 import { clamp, wrapAngle } from '../math/scalar.ts';
 import { horizontalDistance, type Vec3, vec3, yawDirection } from '../math/vector.ts';
 
@@ -15,11 +15,13 @@ export function nearestOpening(
   travel: number,
   clearance: number,
 ): Vec3 | undefined {
-  const covered = ([x, , z]: Vec3): boolean =>
-    shelters.some(
-      ({ min, max }) =>
-        x > min[0] - clearance && x < max[0] + clearance && z > min[2] - clearance && z < max[2] + clearance,
-    );
+  const covered = (point: Vec3): boolean =>
+    shelters.some((box) => {
+      const local = intoShelter(box, point);
+      return ([0, 2] as const).every(
+        (axis) => local[axis] > box.min[axis] - clearance && local[axis] < box.max[axis] + clearance,
+      );
+    });
   let best: Vec3 | undefined;
   let bestCost = Infinity;
   for (let i = 0; i < OPENING_DIRECTIONS; i++) {
@@ -42,13 +44,15 @@ export function nearestShelter(
   radius: number,
   scatter: () => number,
 ): Vec3 | undefined {
-  const inside = shelters.map(({ min, max }) => {
+  const inside = shelters.map((box) => {
+    const { min, max } = box;
+    const local = intoShelter(box, position);
     const fit = (axis: 0 | 2): number => {
       const half = Math.max(0, (max[axis] - min[axis]) / 2 - radius);
       const center = (min[axis] + max[axis]) / 2;
-      return clamp(position[axis], center - half, center + half) + scatter() * half * 0.3;
+      return clamp(local[axis], center - half, center + half) + scatter() * half * 0.3;
     };
-    return [fit(0), min[1], fit(2)];
+    return outOfShelter(box, [fit(0), min[1], fit(2)]);
   });
   const distances = inside.map((point) => horizontalDistance(point, position));
   return inside[distances.indexOf(Math.min(...distances))];

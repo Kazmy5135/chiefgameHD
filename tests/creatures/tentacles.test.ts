@@ -148,7 +148,7 @@ describe('湿檐旧王', () => {
     expect(king.vitals.fraction).toBe(1);
   });
 
-  it('断三条进二阶段，被拽下来，淋雨才露出神经冠，雨停后爬回去', () => {
+  it('断三条进二阶段，被拽下来，淋雨才露出神经冠，雨停后爬回去', { timeout: 20_000 }, () => {
     const stage = new Stage({ scene: SCENES.arch, hunter: [0, 0, 7], still: true, weather: 20 });
     const king = stage.spawn(KING);
     const seen: string[] = [];

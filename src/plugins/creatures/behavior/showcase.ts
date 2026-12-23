@@ -1,18 +1,21 @@
+import { z } from 'zod';
 import { vec3, yawDirection } from '../math/vector.ts';
 import type { BehaviorConfig, StateConfig } from './behaviorSchema.ts';
 import type { Decision, Driver, Senses } from './brain.ts';
 import { type Actor, STAY } from './situation.ts';
 
-export interface ShowcaseOptions {
+export const showcaseSchema = z.strictObject({
   /** 状态名或动作名。状态会连同它的站姿、特效一起演。 */
-  readonly show: string;
+  show: z.string(),
   /** 两次之间歇多久，秒。 */
-  readonly rest: number;
+  rest: z.number().min(0).default(1),
   /** 歇的时候是哪个状态的站姿；不写就用出场状态的。平常藏着睡着的怪要另写一个。 */
-  readonly from?: string;
+  from: z.string().optional(),
   /** 一边演一边往前走，米/秒；看步态用。 */
-  readonly walk?: number;
-}
+  walk: z.number().optional(),
+});
+
+export type ShowcaseOptions = Readonly<z.output<typeof showcaseSchema>>;
 
 /** 演示模式：不想事情，反复做同一个动作，方便逐个看。 */
 export class Showcase implements Driver {

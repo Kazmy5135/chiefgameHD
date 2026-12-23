@@ -1,0 +1,152 @@
+import {
+  type ContentLibrary,
+  Emitter,
+  type Entity,
+  Interpolated,
+  Parent,
+  type PluginContext,
+  type System,
+  type SystemContext,
+  Transform,
+  type Weather,
+  type World,
+} from '#engine';
+import type { z } from 'zod';
+import { blockoutSchema } from '../blockout/blockoutSchema.ts';
+import { buildBlockout } from '../blockout/buildBlockout.ts';
+import type { Creature as SimulatedCreature } from '../creature/creature.ts';
+import { type CreatureDefinition, loadDefinition } from '../creature/definition.ts';
+import { type CreatureEvent, CreatureSimulation } from '../creature/simulation.ts';
+import type { Surroundings, Target } from '../creature/surroundings.ts';
+import { rotate, yawOf } from '../math/vector.ts';
+import { Pose } from '../rig/pose.ts';
+import { Body, Creature, Herd, type HerdData, Hunter } from './components.ts';
+import { HunterTargets } from './hunterTargets.ts';
+import { RainForecast } from './rainForecast.ts';
+import { ScenePerception } from './scenePerception.ts';
+
+/** 事件留多久给别处来取，秒。 */
+const REPORT_LIFETIME = 1;
+
+/** 固定步：场景里带 Creature 的实体都交给模拟走一步，再把位置写回来。 */
+export class HerdSystem implements System {
+  readonly name = 'creatures.herd';
+  readonly phase = 'fixed';
+  private readonly context: PluginContext;
+  private readonly hunters = new HunterTargets();
+  private readonly definitions = new Map<string, CreatureDefinition>();
+  private readonly forecasts = new WeakMap<Weather, RainForecast>();
+
+  constructor(context: PluginContext) {
+    this.context = context;
+  }
+
+  update({ world, weather, time, dt }: SystemContext): void {
+    if ([...world.query(Creature)].length + [...world.query(Hunter)].length === 0) return;
+    const herd = [...world.query(Herd)][0]?.[1] ?? this.gather(world);
+    this.syncMembers(world, herd);
+    const surroundings: Surroundings = {
+      ...this.forecast(weather).read(time),
+      ground: herd.perception.ground,
+      shelters: herd.perception.shelters,
+      targets: [],
+    };
+    const targets: Target[] = this.hunters.update(world, surroundings, herd.simulation, dt);
+    const events = herd.simulation.step({ ...surroundings, targets }, dt);
+    this.hunters.receive(world, events);
+    this.report(herd, events, time);
+    this.place(world);
+  }
+
+  private gather(world: World): HerdData {
+    const simulation = new CreatureSimulation(this.context.random);
+    const perception = new ScenePerception(world);
+    perception.offerSlots(world, simulation.slots);
+    return world.set(world.create(), Herd, { simulation, perception, members: new Map(), reports: [] });
+  }
+
+  private forecast(weather: Weather): RainForecast {
+    const known = this.forecasts.get(weather);
+    if (known) return known;
+    const forecast = new RainForecast(weather);
+    this.forecasts.set(weather, forecast);
+    return forecast;
+  }
+
+  /** 新出现的怪放进模拟，实体没了的从模拟里拿走。 */
+  private syncMembers(world: World, { simulation, members }: HerdData): void {
+    for (const [entity, id] of members) {
+      if (world.get(entity, Creature)) continue;
+      simulation.remove(id);
+      members.delete(entity);
+    }
+    for (const [entity, config] of [...world.query(Creature)]) {
+      if (members.has(entity)) continue;
+      const creature = this.enter(world, entity, config, simulation);
+      members.set(entity, creature.id);
+    }
+  }
+
+  private enter(
+    world: World,
+    entity: Entity,
+    { definition: path, slot, meters, showcase }: z.output<typeof Creature.schema>,
+    simulation: CreatureSimulation,
+  ): SimulatedCreature {
+    if (world.get(entity, Parent) !== undefined) throw new Error(`${path} 要放在场景最外层，它自己会走`);
+    const definition = this.definition(path);
+    const { position, rotation } = world.require(entity, Transform);
+    const yaw = yawOf(rotate([0, 0, 1], [...rotation]));
+    const creature = simulation.spawn(definition, { position: [...position], yaw, slot, meters, showcase });
+    world.set(entity, Interpolated, { position: position.slice(), rotation: rotation.slice() });
+    world.set(entity, Body, {
+      creature,
+      rendered: new Pose(definition.rig.skeleton),
+      emitters: this.attachEmitters(entity, definition),
+      retargets: new Map(),
+    });
+    return creature;
+  }
+
+  private definition(path: string): CreatureDefinition {
+    const known = this.definitions.get(path);
+    if (known) return known;
+    const { content } = this.context;
+    const skeleton = buildBlockout(content.load(`${path}/blockout`, blockoutSchema));
+    const definition = loadDefinition(content, path, skeleton);
+    this.definitions.set(path, definition);
+    return definition;
+  }
+
+  /** 每个喷口一个子实体，平时关着。vfx 还没做的特效先跳过。 */
+  private attachEmitters(entity: Entity, { config }: CreatureDefinition): ReadonlyMap<string, Entity> {
+    const ready = effectsIn(this.context.content);
+    const entries = Object.entries(config.emitters).filter(([, { effect }]) => ready.has(effect));
+    return new Map(
+      entries.map(([name, { effect }]) => {
+        const components = { [Emitter.name]: { effect, active: false, rate: 0 } };
+        return [name, this.context.spawn({ name: `emitter_${name}`, components }, entity)];
+      }),
+    );
+  }
+
+  private report({ reports }: HerdData, events: readonly CreatureEvent[], time: number): void {
+    const stale = reports.findIndex((report) => report.time > time - REPORT_LIFETIME);
+    reports.splice(0, stale < 0 ? reports.length : stale);
+    const entities = new Map(
+      [...this.context.world.query(Body)].map(([entity, { creature }]) => [creature.id, entity]),
+    );
+    for (const event of events) reports.push({ time, entity: entities.get(event.creature)!, event });
+  }
+
+  private place(world: World): void {
+    for (const [, { creature }, transform] of world.query(Body, Transform)) {
+      transform.position.set(creature.pose.originPosition);
+      transform.rotation.set(creature.pose.originRotation);
+    }
+  }
+}
+
+function effectsIn(content: ContentLibrary): ReadonlySet<string> {
+  return new Set(content.list('effects/'));
+}

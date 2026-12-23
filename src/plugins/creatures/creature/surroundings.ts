@@ -1,4 +1,4 @@
-import type { Vec3 } from '../math/vector.ts';
+import { rotate, type Vec3, vec3, yawRotation } from '../math/vector.ts';
 import type { Ground } from './ground.ts';
 import type { Hold } from './holds.ts';
 
@@ -12,10 +12,11 @@ export interface Target {
   readonly height: number;
 }
 
-/** 能躲雨的盒子。 */
+/** 能躲雨的盒子。min、max 是没转的时候的范围，yaw 再绕盒子中心的竖轴转，弧度。 */
 export interface ShelterBox {
   readonly min: Readonly<Vec3>;
   readonly max: Readonly<Vec3>;
+  readonly yaw?: number;
 }
 
 /** 每一步从引擎或测试环境读进来的外部情况。怪物模拟只认这个，不直接碰引擎。 */
@@ -34,8 +35,23 @@ export interface Surroundings {
 /** 雨强超过它才算下雨。 */
 export const RAIN_THRESHOLD = 0.15;
 
-export function isSheltered(shelters: readonly ShelterBox[], [x, y, z]: Readonly<Vec3>): boolean {
-  return shelters.some(
-    ({ min, max }) => x >= min[0] && x <= max[0] && z >= min[2] && z <= max[2] && y >= min[1] && y <= max[1],
-  );
+/** 世界里的一点，换到盒子没转的时候在哪。 */
+export function intoShelter(box: ShelterBox, point: Readonly<Vec3>): Vec3 {
+  return spin(box, point, -(box.yaw ?? 0));
+}
+
+export function outOfShelter(box: ShelterBox, point: Readonly<Vec3>): Vec3 {
+  return spin(box, point, box.yaw ?? 0);
+}
+
+function spin({ min, max }: ShelterBox, point: Readonly<Vec3>, yaw: number): Vec3 {
+  const center = vec3.lerp(min as Vec3, max as Vec3, 0.5);
+  return vec3.add(center, rotate(vec3.sub(point as Vec3, center), yawRotation(yaw)));
+}
+
+export function isSheltered(shelters: readonly ShelterBox[], point: Readonly<Vec3>): boolean {
+  return shelters.some((box) => {
+    const local = intoShelter(box, point);
+    return local.every((value, axis) => value >= box.min[axis] && value <= box.max[axis]);
+  });
 }
