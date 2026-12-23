@@ -1,4 +1,5 @@
 import type { Bindings, RenderGraph } from '#engine';
+import type { BuildGeometry } from './geometryWorkers.ts';
 import { packLights } from './lightList.ts';
 import { TraceScene, type TraceSceneOptions } from './traceScene.ts';
 import type { TraceSource } from './traceSource.ts';
@@ -8,18 +9,25 @@ import { GpuMirror } from './wordStore.ts';
 export class SceneBuffers {
   private readonly device: GPUDevice;
   private readonly scene: TraceScene;
+  private readonly proxyError: number;
   private lights: GPUBuffer | undefined;
   private readonly mirrors: Readonly<Record<string, GpuMirror>>;
 
-  constructor(device: GPUDevice, options: TraceSceneOptions) {
+  constructor(device: GPUDevice, options: TraceSceneOptions, build: BuildGeometry) {
     this.device = device;
-    this.scene = new TraceScene(options);
+    this.proxyError = options.proxyError;
+    this.scene = new TraceScene(options, build);
     this.mirrors = {
       traceNodes: new GpuMirror(device, this.scene.nodes, 'gi.traceNodes'),
       traceTriangles: new GpuMirror(device, this.scene.triangles, 'gi.traceTriangles'),
       traceInstances: new GpuMirror(device, this.scene.instances, 'gi.traceInstances'),
       traceMaterials: new GpuMirror(device, this.scene.materials, 'gi.traceMaterials'),
     };
+  }
+
+  /** 等现有模型的几何全部建好。 */
+  prepare(source: TraceSource): Promise<void> {
+    return this.scene.prepare(source);
   }
 
   /**
@@ -32,7 +40,7 @@ export class SceneBuffers {
     const buffers = Object.entries(this.mirrors).map(([name, mirror]) => [name, mirror.sync()]);
     Object.assign(graph.shared, Object.fromEntries(buffers) as Bindings, {
       traceLights: this.uploadLights(packLights(lights)),
-      giFrame: { exposureChange, lightCount: lights.length },
+      giFrame: { exposureChange, lightCount: lights.length, proxyError: this.proxyError },
     } satisfies Bindings);
   }
 
