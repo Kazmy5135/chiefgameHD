@@ -184,7 +184,7 @@ export class Engine {
    * 跳到一轮天气的某一秒并渲染出稳定的一帧。
    * 先不渲染地模拟几秒，让怪物进入这一刻该有的状态；再渲染几帧让时域效果稳定；最后按档位累积。
    */
-  private async settleAt(weatherTime: number): Promise<void> {
+  async settleAt(weatherTime: number): Promise<void> {
     const { warmupFrames, accumulatedFrames } = ENGINE_QUALITY[this.options.tier];
     const steps = SETTLE_STEPS + warmupFrames;
     this.weather.offset += weatherTime - this.weather.phase(this.clock.time + steps * FIXED_STEP);
