@@ -110,6 +110,8 @@ export const Slot = defineComponent(
     skip: z.array(z.number().int().min(0)).default([]),
     /** 离开表面的方向：沿实体 +Y、-Y，或从圆心往外、往里。 */
     facing: z.enum(['up', 'down', 'out', 'in']).default('up'),
+    /** 能挪多远，米：挂灯的梁是沿实体 ±X 各挪这么多，管口是能往里钻这么深。 */
+    slide: z.number().min(0).default(0),
   }),
 );
 

@@ -23,7 +23,10 @@ export function openGallery(
   const creatures = listExhibits(content);
   const weather = new WeatherControl(engine);
   weather.seek(options.weatherTime ?? engine.shots[engine.defaultShot].weatherTime);
-  let creature = creatures.find(({ id }) => id === options.creature) ?? creatures[0];
+  let creature =
+    creatures.find(({ id }) => id === options.creature) ??
+    creatures.find(({ scene }) => scene === options.scene) ??
+    creatures[0];
   let orbit = FRONT_ORBIT;
 
   const selectItem = (label: string): void => {
@@ -33,7 +36,11 @@ export function openGallery(
     panel.selectedItem = label;
   };
   const selectCreature = (id: string): void => {
-    creature = creatures.find((candidate) => candidate.id === id) ?? creature;
+    const chosen = creatures.find((candidate) => candidate.id === id) ?? creature;
+    // 要抓着拱、挂着梁的怪有自己的场景
+    if (chosen.scene !== options.scene)
+      return reopen({ scene: chosen.scene, creature: id, weather: undefined });
+    creature = chosen;
     orbit = FRONT_ORBIT;
     panel.show(creature);
     selectItem(creature.items[0].label);

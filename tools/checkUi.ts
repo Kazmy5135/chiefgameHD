@@ -57,6 +57,8 @@ await withBrowserPage(values.built ? serveBuilt : serveSource, async (page, url)
   expectThat(await page.isVisible('#hud'), false, '界面藏起来了');
   await snapshot(page, '4_hidden');
   await page.keyboard.press('KeyH');
+  // 走路时鼠标锁在画面里，点不到按钮；换回机位就放开
+  await page.keyboard.press('Digit1');
 
   await visitGallery(page);
   if (problems.length > 0) throw new Error(`页面有问题：\n${problems.join('\n')}`);

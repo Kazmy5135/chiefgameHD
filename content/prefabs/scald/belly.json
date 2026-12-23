@@ -39,14 +39,14 @@
       "name": "pipe_mouth_low",
       "components": {
         "Transform": { "position": [-3.35, 1, 6], "rotation": [90, 0, 0] },
-        "Slot": { "kind": "pipe_mouth" }
+        "Slot": { "kind": "pipe_mouth", "slide": 3 }
       }
     },
     {
       "name": "pipe_mouth_high",
       "components": {
         "Transform": { "position": [-3.6, 1.65, 4], "rotation": [90, 0, 0] },
-        "Slot": { "kind": "pipe_mouth" }
+        "Slot": { "kind": "pipe_mouth", "slide": 3 }
       }
     },
     {
