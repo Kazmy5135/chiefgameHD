@@ -177,7 +177,7 @@ export const ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
       return {
         enter: ({ actor, world, memory }) => {
           memory.arrived = false;
-          goal = nearestOpening(world, actor.mover, params.travel, params.clearance);
+          goal = nearestOpening(world, actor.mover, params.travel, params.clearance, actor.radius);
         },
         update: (situation) => {
           if (!goal) return STAY;
