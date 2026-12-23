@@ -26,12 +26,15 @@ export class EngineSource implements TraceSource {
     this.world = world;
   }
 
-  *models(): Generator<TracedModel> {
+  models(): TracedModel[] {
+    const models: TracedModel[] = [];
     for (const [key, instance, { current }] of this.world.query(ModelInstance, WorldMatrix)) {
       const { asset, globals } = instance;
       const pose = this.isArticulated(instance) ? globals : undefined;
-      yield { key, model: asset, world: current, pose, surfaces: this.surfacesOf(key, instance) };
+      models.push({ key, model: asset, world: current, pose, surfaces: this.surfacesOf(key, instance) });
     }
+    // 遍历顺序是模型载入完成的先后，每次不同；共面的地方命中谁取决于顺序，排过序截图才能重现
+    return models.sort((a, b) => a.key - b.key);
   }
 
   lights(): TracedLight[] {

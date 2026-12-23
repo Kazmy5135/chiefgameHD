@@ -75,9 +75,13 @@ fn blendIrradiance(address: ProbeAddress, texel: i32, weight: f32) -> vec3f {
       total += cosine;
     }
   }
-  let previous = textureLoad(probeIrradiance, probeTile(address.slot, IRRADIANCE_TEXELS) + 1 + local, address.cascade, 0).rgb;
+  var previous = vec3f(0.0);
+  // 显卡按 a + (b - a) * t 算 mix，t 为 1 时旧值仍会经舍入误差留下一丝，所以作废的内容根本不读
+  if (weight < 1.0) {
+    previous = textureLoad(probeIrradiance, probeTile(address.slot, IRRADIANCE_TEXELS) + 1 + local, address.cascade, 0).rgb;
+  }
   if (total <= 0.0) {
-    return select(previous, vec3f(0.0), weight >= 1.0);
+    return previous;
   }
   return mix(previous, sum / total, weight);
 }
@@ -95,9 +99,12 @@ fn blendVisibility(address: ProbeAddress, texel: i32, weight: f32) -> vec2f {
     sum += vec2f(distance, distance * distance) * share;
     total += share;
   }
-  let previous = textureLoad(probeVisibility, probeTile(address.slot, VISIBILITY_TEXELS) + 1 + local, address.cascade, 0).rg;
+  var previous = vec2f(limit, limit * limit);
+  if (weight < 1.0) {
+    previous = textureLoad(probeVisibility, probeTile(address.slot, VISIBILITY_TEXELS) + 1 + local, address.cascade, 0).rg;
+  }
   if (total <= 1e-4) {
-    return select(previous, vec2f(limit, limit * limit), weight >= 1.0);
+    return previous;
   }
   // 这个方向附近没几条光线时少信一点，否则距离会跟着光线的朝向跳
   let trust = select(weight * saturate(total), 1.0, weight >= 1.0);

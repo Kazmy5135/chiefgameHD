@@ -53,7 +53,10 @@ function spawnLight(config: object, parent?: Entity, matrix?: Float32Array): voi
 }
 
 const isLit = (entity: Entity): boolean =>
-  [...source.models()].find(({ key }) => key === entity)!.surfaces.get('default')!.emissiveIsLit;
+  source
+    .models()
+    .find(({ key }) => key === entity)!
+    .surfaces.get('default')!.emissiveIsLit;
 
 describe('自发光旁边有没有另摆的灯', () => {
   const lamp = { kind: 'point', intensity: 60 };
@@ -90,14 +93,22 @@ describe('模型', () => {
     expect(second.surfaces).toBe(first.surfaces);
   });
 
+  test('顺序只看实体编号，不看谁先载入完', () => {
+    const [first, second] = [spawn(), spawn()];
+    for (const entity of [second, first]) {
+      world.set(entity, ModelInstance, instanceOf(model('box', box([1, 1, 1]))));
+    }
+    expect(source.models().map(({ key }) => key)).toEqual([first, second]);
+  });
+
   test('节点动过一次的模型，停下来也继续给姿态', () => {
     const instance = instanceOf(model('door', box([1, 1, 1])));
     spawnModel(undefined, instance);
-    expect([...source.models()][0].pose).toBeUndefined();
+    expect(source.models()[0].pose).toBeUndefined();
     instance.globals[12] = 0.5;
-    expect([...source.models()][0].pose).toBe(instance.globals);
+    expect(source.models()[0].pose).toBe(instance.globals);
     instance.previousGlobals.set(instance.globals);
-    expect([...source.models()][0].pose).toBe(instance.globals);
+    expect(source.models()[0].pose).toBe(instance.globals);
   });
 });
 
