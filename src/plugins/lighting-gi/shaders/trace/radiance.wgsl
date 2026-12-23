@@ -15,6 +15,8 @@ const LIGHT_CLEARANCE = 0.2;
 const SUN_SHADOW_DISTANCE = 150.0;
 // 离灯太近时不再变亮，间接光里不需要这种尖峰
 const NEAREST_LIGHT_DISTANCE = 0.5;
+// 引擎换回更细的一级时放宽这么多，见 engine/render/lod.ts
+const LOD_HYSTERESIS = 1.25;
 
 struct Incident {
   // 从表面指向光
@@ -86,10 +88,19 @@ fn lightIncident(light: Light, position: vec3f, normal: vec3f) -> Incident {
   return Incident(direction, max(distance - LIGHT_CLEARANCE, distance * 0.5), light.intensity * strength);
 }
 
-// 从画面像素出发的光线的起点。画面里是原模型，光线打的是低模，低模可能高出来一点；
+// 从画面像素出发的光线的起点。光线打的是低模，画面里的模型又会随距离换粗，两边都可能偏出去一点；
 // 不推开这么多，光线一出发就撞上自己，弧面上会留下一块块黑斑
 fn leavePixel(position: vec3f, normal: vec3f) -> vec3f {
-  return leaveSurface(position + normal * giFrame.proxyError, normal);
+  let drawnError = giFrame.lodPixelError * LOD_HYSTERESIS * pixelSize(distance(position, frame.cameraPosition));
+  return leaveSurface(position + normal * (giFrame.proxyError + drawnError), normal);
+}
+
+// 离相机这么远的地方，一个像素有多高，米
+fn pixelSize(distance: f32) -> f32 {
+  let toClip = frame.stableViewProjection;
+  // 投影矩阵的纵向缩放，1 / tan(半视角)
+  let scale = length(vec3f(toClip[0].y, toClip[1].y, toClip[2].y));
+  return 2.0 * distance / (scale * frame.resolution.y);
 }
 
 // 下一条光线的起点：离开表面一点，离原点越远推得越多，抵消单精度误差

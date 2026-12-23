@@ -3,6 +3,7 @@
 import numpy as np
 from scipy.spatial import cKDTree
 
+from assets import _gen_hand
 from assets import _soft as soft
 from assets._soft import fbm, folds, ridge, sstep, worley
 from pipeline.assemble import Asset, Bone, Place
@@ -20,6 +21,11 @@ GAUGE = np.array([0.18, 1.60, 0.508])            # 管底；图上在胸口偏�
 WHEEL, WHEEL_AXIS = np.array([-0.40, 1.77, -0.335]), np.array([-0.76, 0, -0.65])
 EYES = {"l1": 6, "l2": 40, "l3": 74, "r1": -28, "r2": -62, "r3": -174}      # 方位角，从正前往左量；正面看得见五只
 DIGITS = {1: (0.077, -0.197, 0.235), 2: (0.027, -0.207, 0.265), 3: (-0.025, -0.202, 0.248), 4: (-0.073, -0.187, 0.200)}      # 腕局部：根的 z、y，长。和 hand.sculta 一致
+GEN = _gen_hand.load("rain")                      # 图片生成的白模加工的手；缺数据时重出会报错，见 _gen_hand.require
+THUMB = (np.array([-0.012, -0.075, 0.083]), np.array([-0.020, -0.169, 0.139]))                    # 腕局部：拇指根、拇指尖节
+KNUCKLES = {k: (np.array([0.010, y, z]), np.array([0.012, y - 0.51 * L, z * 1.12])) for k, (z, y, L) in DIGITS.items()}      # 指根、中节
+if GEN:
+    THUMB = (GEN.J[4][0], GEN.J[4][1]); KNUCKLES = {k: (GEN.J[k - 1][0], GEN.J[k - 1][1]) for k in DIGITS}
 
 
 def align(d):
@@ -49,9 +55,9 @@ def skeleton():
         B(f"pipe_{i + 1}", up, PIPE - [0, SEG * i, 0]); up = f"pipe_{i + 1}"
     B("nozzle", up, PIPE - [0, 5 * SEG, 0])
     B("arm_base", "tank", (0.5, 2.62, 0.05)); B("arm_upper", "arm_base", SHOULDER); B("arm_fore", "arm_upper", SHOULDER - [0, UPPER, 0]); B("arm_palm", "arm_fore", WRIST)
-    B("thumb", "arm_palm", WRIST + [-0.012, -0.075, 0.083]); B("thumb_tip", "thumb", WRIST + [-0.020, -0.169, 0.139])
-    for k, (z, y, L) in DIGITS.items():
-        B(f"digit_{k}", "arm_palm", WRIST + [0.010, y, z]); B(f"digit_{k}_tip", f"digit_{k}", WRIST + [0.012, y - 0.51 * L, z * 1.12])
+    B("thumb", "arm_palm", WRIST + THUMB[0]); B("thumb_tip", "thumb", WRIST + THUMB[1])
+    for k, (a, b) in KNUCKLES.items():
+        B(f"digit_{k}", "arm_palm", WRIST + a); B(f"digit_{k}_tip", f"digit_{k}", WRIST + b)
     for s, x in SIDES.items():
         up = "body"
         for n, p in (("thigh", HIP), ("shin", KNEE), ("sole", ANKLE), ("foot", BALL)):
@@ -110,6 +116,14 @@ def hand_skin(P):
 
 
 _ARM = line_skin(["arm_base", "arm_upper", "arm_fore"], [(-(SHOULDER[1] - 0.01), 0.075), (-(SHOULDER[1] - UPPER), 0.085)])
+
+
+def gen_skin(P):
+    """生成的手：腕上 6 厘米以上按胳膊，以下照数据里的权重。中节往后两节合成一根尖节骨。"""
+    na, A = _ARM(P); W = GEN.weights(P - WRIST); up = (P[:, 1] > WRIST[1] + 0.06)[:, None]; cols = [W[:, 16], W[:, 0]]; names = ["arm_fore", "arm_palm"]
+    for n, b in [("thumb", 4)] + [(f"digit_{k}", k - 1) for k in DIGITS]:
+        names += [n, n + "_tip"]; cols += [W[:, 1 + 3 * b], W[:, 2 + 3 * b] + W[:, 3 + 3 * b]]
+    H = np.stack(cols, 1); return na[:2] + names, np.concatenate([A[:, :2] * up, np.where(up, A[:, 2:3], H[:, :1]), H[:, 1:] * ~up], 1)
 
 
 def arm_hand_skin(P):
@@ -178,7 +192,7 @@ def build():
         put("pipe_seg", T(*(PIPE - [0, SEG * i, 0])) @ R("y", 73 * i), f"pipe_{i + 1}", f"pipe_{i % 2 + 1}", variant=i % 2, touch=0.3)
     put("nozzle", T(*(PIPE - [0, 5 * SEG, 0])), "nozzle", "nozzle", tex=1.2)
     # ----- 胳膊 -----
-    put("hand", T(*WRIST), "arm_fore", "arm", "flesh", tex=1.7, skin=arm_hand_skin)
+    put("hand", T(*WRIST), "arm_fore", "arm", "flesh", tex=1.7, skin=gen_skin if GEN else arm_hand_skin)
     # ----- 腿 -----
     put("pelvis", I, "body", "leg", "flesh", tex=0.8)
     At, As = T(*HIP) @ align(KNEE - HIP), T(*KNEE) @ align(ANKLE - KNEE)
@@ -303,10 +317,12 @@ def ease_wrist(V, F, n):
 
 
 def prepare(parts):
-    for q, n in (("lo", 2), ("hi", 12)):
+    if GEN:                                       # 整件换掉，下面三步手工雕的加工都不做
+        parts["hand"] = GEN.part(parts["hand"]["lo"][2][0][0])
+    for q, n in () if GEN else (("lo", 2), ("hi", 12)):
         f, i, prims, L = parts["hand"][q]; parts["hand"][q] = (f, i, [(m, ease_wrist(V, F, n), F, uv) for m, V, F, uv in prims], L)
     for n, d in list(parts.items()):
-        if n in SCULPT:
+        if n in SCULPT and not (GEN and n == "hand"):
             f, i, prims, L = d["hi"]; prims = soft.sculpt_cached("rain_catcher", n, prims, *SCULPT[n]); d["hi"] = (f, i, prims, L)
     for q in ("lo", "hi"):
         f, i, prims, L = parts["leg_skin"][q]; out = []
@@ -315,7 +331,8 @@ def prepare(parts):
             if q == "lo":
                 LegSkin.learn(P, W)
         parts["leg_skin"][q] = (f, i, out, L)
-    f, i, prims, L = parts["hand"]["lo"]; parts["hand"]["lo"] = (f, i, [(m, V + vertex_normals(V, F) * arm_muscle(V + ARM_UP)[:, None], F, uv) for m, V, F, uv in prims], L)
+    if not GEN:
+        f, i, prims, L = parts["hand"]["lo"]; parts["hand"]["lo"] = (f, i, [(m, V + vertex_normals(V, F) * arm_muscle(V + ARM_UP)[:, None], F, uv) for m, V, F, uv in prims], L)
     for n in list(parts):
         f, i, prims, L = parts[n]["lo"]; parts[n + "~"] = {"lo": parts[n]["lo"], "hi": ("~" + f, i, [(m, V, F, None) for m, V, F, _ in prims], L)}
 
@@ -331,14 +348,16 @@ def look(t=0.0, level=0.57):
     if m[0, 0] < 0:
         m[:3, 0] *= -1; m[:3, 2] *= -1
     turn = dict(root=R("y", FACE_08), arm_upper=R("z", 12) @ R("x", -4 + np.sin(w)), arm_fore=R("z", -12) @ R("x", -9 - 1.5 * np.sin(w + 1)), arm_palm=R("y", -78) @ R("x", 6 + 3 * np.sin(w + 2)), pipe_1=R("z", -38), pipe_2=R("z", 26), pipe_3=R("z", 24), pipe_4=R("z", 24 + np.sin(w)), pipe_5=R("z", 20 + np.sin(w - 1)), nozzle=R("z", -56) @ m, thumb=R("x", 6), neck_2=R("z", 0.6 * np.sin(w)), funnel=R("x", 0.8 * np.sin(w + 0.6)))
+    close = {1: 8, 2: 3, 3: -4, 4: -13}      # 手静止时四指外张，08 里是并着垂下来的
     for k in DIGITS:
-        turn[f"digit_{k}"] = R("z", -7 - 4 * k - 3 * np.sin(w + k)) @ R("x", 3 * (k - 2.4)); turn[f"digit_{k}_tip"] = R("z", -10 - 4 * np.sin(w + k + 1))
+        turn[f"digit_{k}"] = R("z", -7 - 4 * k - 3 * np.sin(w + k)) @ R("x", 3 * (k - 2.4) + close[k]); turn[f"digit_{k}_tip"] = R("z", -10 - 4 * np.sin(w + k + 1))
     for n, m in turn.items():
         o[n] = rest[n] @ m
     o["gauge_float"] = rest["gauge_float"] @ T(0, level + 0.01 * np.sin(2 * w), 0); return o
 
 
 def make():
+    _gen_hand.require(GEN)
     bones, pl = build(); seen = set()
     for q in pl:
         k = (q.part, q.atlas, q.variant)

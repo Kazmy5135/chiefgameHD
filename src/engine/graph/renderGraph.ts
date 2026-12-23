@@ -3,6 +3,7 @@ import type { GpuTimer } from '../gpu/gpuTimer.ts';
 import type { BoundPipeline, PipelineCache, RasterPipelineDesc } from '../gpu/pipelineCache.ts';
 import type { Program, ShaderLibrary } from '../gpu/shaderLibrary.ts';
 import type { UniformArena } from '../gpu/uniformArena.ts';
+import { allocate, release } from './allocation.ts';
 import { asView, colorAttachment, depthAttachment, formatOf } from './attachments.ts';
 import { toBindingResource } from './bindingResolver.ts';
 import type { HistoryTextures, HistoryStore } from './historyStore.ts';
@@ -107,11 +108,20 @@ export class RenderGraph {
   /** 跨帧保留的一对纹理：写 current，读 previous，帧末自动对调。valid 为假时 previous 没有内容。 */
   history(name: string, desc: TextureDesc): HistoryTextures {
     const pair = this.services.history.acquire(name, resolveDesc(desc, this.width, this.height));
-    return {
-      current: this.external(name, pair.current),
-      previous: this.external(`${name}.previous`, pair.previous),
-      valid: pair.valid,
-    };
+    const current = this.external(name, pair.current);
+    const previous = this.external(`${name}.previous`, pair.previous);
+    if (pair.outgrown) this.resample(this.external(`${name}.outgrown`, pair.outgrown), previous);
+    return { current, previous, valid: pair.valid };
+  }
+
+  /** 把一张贴图搬到另一个尺寸。 */
+  resample(source: GraphTexture, target: GraphTexture): void {
+    this.fullscreen({
+      name: 'engine.resample',
+      shader: { path: 'engine/render/shaders/resample.wgsl' },
+      bindings: { source },
+      color: [{ target, clear: [0, 0, 0, 0] }],
+    });
   }
 
   /** 供调试面板按名字查看。 */
@@ -370,30 +380,4 @@ function dispatch(encoder: GPUComputePassEncoder, program: Program, size: Dispat
     Math.ceil(Math.max(1, desc.height >> mip) / y),
     desc.dimension === '3d' ? Math.ceil(desc.layers / z) : 1,
   );
-}
-
-/** 临时纹理一律带齐用途，这样不同 pass 之间更容易复用同一块。 */
-export function usageFor(format: GPUTextureFormat, dimension: '2d' | '3d'): GPUTextureUsageFlags {
-  const common = GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST;
-  const attachment = dimension === '2d' ? GPUTextureUsage.RENDER_ATTACHMENT : 0;
-  const isStorable = !format.startsWith('depth') && !format.endsWith('-srgb');
-  return common | attachment | (isStorable ? GPUTextureUsage.STORAGE_BINDING : 0);
-}
-
-function allocate(resource: GraphResource, pool: ResourcePool): void {
-  if (resource instanceof GraphBuffer) resource.gpu = pool.acquireBuffer(resource.size);
-  else if (!resource.external) {
-    resource.gpu = pool.acquireTexture(
-      resource.desc,
-      usageFor(resource.desc.format, resource.desc.dimension),
-    );
-  }
-}
-
-function release(resource: GraphResource, pool: ResourcePool): void {
-  if (resource instanceof GraphBuffer) pool.releaseBuffer(resource.size, resource.gpu!);
-  else if (!resource.external) {
-    const { format, dimension } = resource.desc;
-    pool.releaseTexture(resource.desc, usageFor(format, dimension), resource.gpu!);
-  }
 }
