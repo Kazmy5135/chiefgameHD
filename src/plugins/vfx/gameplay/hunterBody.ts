@@ -1,5 +1,6 @@
 import type { HunterState } from '#game';
 import { approach, type Moment, type Reaction } from './reaction.ts';
+import { socketOn } from './sockets.ts';
 
 /** 淋多少秒汽才冒到最浓，进屋檐后多少秒散完。 */
 const HEATING = 7;
@@ -9,6 +10,9 @@ const SHOULDERS = 1.5;
 const HAT = 1.82;
 /** 跑起来蹚水，水花最大，米/秒。 */
 const FULL_WADE = 4.8;
+
+/** 锤头顶上的泄汽钮，蓄满力时喷一口。 */
+const HAMMER_VENT = 'socket_steam';
 
 /** 人身上的：淋雨冒汽、蹚水、脚步、翻滚、落水。 */
 export class HunterBody implements Reaction {
@@ -27,13 +31,17 @@ export class HunterBody implements Reaction {
     this.react(moment);
   }
 
-  private react({ events, nozzles, game: { hunter } }: Moment): void {
+  private react({ world, events, nozzles, game: { hunter } }: Moment): void {
     for (const event of events) {
       if (event.type === 'footstep') {
         const scale = event.isRunning || event.isLaden ? 1.3 : 1;
         nozzles.burst('step_splash', { position: event.position, scale });
       } else if (event.type === 'action' && event.name === 'roll') {
         nozzles.burst('roll_splash', { position: [0, 0, 0], parent: hunter.entity });
+      } else if (event.type === 'charged') {
+        const vent = socketOn(world, hunter.entity, HAMMER_VENT);
+        if (vent)
+          nozzles.burst('hammer_vent', { position: [0, 0, 0], parent: vent.entity, node: HAMMER_VENT });
       } else if (event.type === 'fell_in') {
         nozzles.burst('plunge', { position: event.position });
       } else if (event.type === 'down') {

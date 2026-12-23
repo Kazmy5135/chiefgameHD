@@ -130,6 +130,26 @@ it('打中当帧就喷，喷完把喷口收走', () => {
   expect(playing()).toEqual({});
 });
 
+it('重砸：打中几只都只起一圈，砸在墙上不起圈', () => {
+  const { send, run, playing } = stage();
+  const smash = {
+    ...HIT,
+    weapon: 'smash',
+    power: 1,
+    creature: 'kettle_crab',
+    part: 'belly',
+    surface: 'flesh',
+  } as const;
+  send(smash);
+  send(smash);
+  run(0.05);
+  expect(playing()).toEqual({ hit_flesh_heavy: 1, hammer_slam: 1 });
+  run(3);
+  send({ type: 'clang', position: [0, 1, 0], direction: [0, 0, 1], surface: 'metal', power: 1 });
+  run(0.05);
+  expect(playing()).toEqual({ hit_iron: 1 });
+});
+
 it('淋得越久汽越浓，躲进屋檐慢慢散', () => {
   const { hunter, run, playing } = stage();
   hunter.isScalded = true;
