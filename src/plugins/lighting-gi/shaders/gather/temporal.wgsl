@@ -2,7 +2,7 @@
 // 需要 define DIVISOR。
 #include "engine/shaders/gbuffer.wgsl"
 #include "plugins/lighting-gi/shaders/common/guide.wgsl"
-#include "plugins/lighting-gi/shaders/gather/tile.wgsl"
+#include "plugins/lighting-gi/shaders/common/tile.wgsl"
 #include "plugins/lighting-gi/shaders/probes/sample.wgsl"
 
 struct Params {

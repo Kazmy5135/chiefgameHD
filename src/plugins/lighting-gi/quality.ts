@@ -25,6 +25,8 @@ export interface ReflectionQuality {
   /** 比这更粗糙的表面直接用探针，不射光线。 */
   readonly maxRoughness: number;
   readonly screenSteps: number;
+  /** 光线真实反弹几次，之后查探针。 */
+  readonly bounces: number;
   readonly longestHistory: number;
 }
 
@@ -51,7 +53,7 @@ export const LIGHTING_GI_QUALITY: PerTier<LightingGiQuality> = {
     probesPerFrame: 256,
     coldProbesPerFrame: 1024,
     occlusion: { slices: 1, steps: 3, radius: 0.8 },
-    reflections: { divisor: 2, maxRoughness: 0.35, screenSteps: 32, longestHistory: 24 },
+    reflections: { divisor: 2, maxRoughness: 0.35, screenSteps: 32, bounces: 1, longestHistory: 24 },
   },
   medium: {
     proxyError: 0.01,
@@ -60,7 +62,7 @@ export const LIGHTING_GI_QUALITY: PerTier<LightingGiQuality> = {
     coldProbesPerFrame: 2048,
     gather: { divisor: 4, rays: 1, bounces: 1, longestHistory: 48, brightestSample: 6 },
     occlusion: { slices: 1, steps: 4, radius: 0.3 },
-    reflections: { divisor: 2, maxRoughness: 0.45, screenSteps: 48, longestHistory: 32 },
+    reflections: { divisor: 2, maxRoughness: 0.45, screenSteps: 48, bounces: 1, longestHistory: 32 },
   },
   high: {
     proxyError: 0.01,
@@ -69,7 +71,7 @@ export const LIGHTING_GI_QUALITY: PerTier<LightingGiQuality> = {
     coldProbesPerFrame: 4096,
     gather: { divisor: 4, rays: 1, bounces: 1, longestHistory: 32, brightestSample: 8 },
     occlusion: { slices: 2, steps: 4, radius: 0.3 },
-    reflections: { divisor: 2, maxRoughness: 0.6, screenSteps: 64, longestHistory: 32 },
+    reflections: { divisor: 2, maxRoughness: 0.6, screenSteps: 64, bounces: 1, longestHistory: 32 },
   },
   capture: {
     proxyError: 0.004,
@@ -77,6 +79,6 @@ export const LIGHTING_GI_QUALITY: PerTier<LightingGiQuality> = {
     probesPerFrame: 4096,
     coldProbesPerFrame: 8192,
     gather: { divisor: 1, rays: 2, bounces: 3, longestHistory: 64, brightestSample: 60 },
-    reflections: { divisor: 1, maxRoughness: 1, screenSteps: 128, longestHistory: 64 },
+    reflections: { divisor: 1, maxRoughness: 1, screenSteps: 128, bounces: 2, longestHistory: 64 },
   },
 };

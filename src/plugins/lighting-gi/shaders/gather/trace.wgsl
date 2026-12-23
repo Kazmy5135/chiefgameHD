@@ -3,7 +3,7 @@
 // 需要 define DIVISOR、RAYS、BOUNCES。
 #include "engine/shaders/gbuffer.wgsl"
 #include "plugins/lighting-gi/shaders/common/guide.wgsl"
-#include "plugins/lighting-gi/shaders/gather/tile.wgsl"
+#include "plugins/lighting-gi/shaders/common/tile.wgsl"
 #include "plugins/lighting-gi/shaders/trace/path.wgsl"
 
 struct Params {

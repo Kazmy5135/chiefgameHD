@@ -1,4 +1,5 @@
-// 放大到全分辨率：周围四格里只取同一块表面上的；一格都没有（细杆、边缘）就直接查探针。
+// 放大到全分辨率：周围四格里只取同一块表面上的；一格都没有（细杆、铆钉边缘）就用深度最接近的那格，
+// 再不行才查探针。
 #include "engine/shaders/gbuffer.wgsl"
 #include "plugins/lighting-gi/shaders/common/guide.wgsl"
 #include "plugins/lighting-gi/shaders/probes/sample.wgsl"
@@ -23,6 +24,8 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
 
   var color = vec3f(0.0);
   var total = 0.0;
+  var closest = vec3f(0.0);
+  var closestError = 0.1 * point.viewDepth;
   for (var i = 0u; i < 4u; i++) {
     let offset = vec2f(f32(i & 1u), f32(i >> 1u));
     let at = clamp(vec2i(corner + offset), vec2i(0), limit);
@@ -30,15 +33,22 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
     if (candidate.viewDepth <= 0.0) {
       continue;
     }
+    let gathered = textureLoad(source, at, 0).rgb;
+    let depthGap = abs(candidate.viewDepth - point.viewDepth);
+    if (depthGap < closestError) {
+      closest = gathered;
+      closestError = depthGap;
+    }
     let share = mix(1.0 - blend, blend, offset);
-    let depthError = abs(candidate.viewDepth - point.viewDepth) * slope / (0.01 * point.viewDepth + 0.01);
+    let depthError = depthGap * slope / (0.01 * point.viewDepth + 0.01);
     let facing = pow(saturate(dot(candidate.normal, point.normal)), 8.0);
     let weight = (share.x * share.y + 0.01) * exp(-depthError) * facing;
-    color += textureLoad(source, at, 0).rgb * weight;
+    color += gathered * weight;
     total += weight;
   }
   if (total < 0.02) {
-    color = sampleProbes(point.position, point.normal) * frame.exposure;
+    let isNearby = closestError < 0.1 * point.viewDepth;
+    color = select(sampleProbes(point.position, point.normal) * frame.exposure, closest, isNearby);
     total = 1.0;
   }
   textureStore(output, pixel, vec4f(color / total, 1.0));

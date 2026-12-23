@@ -1,4 +1,5 @@
 import type { FrameContext, GraphTexture, RenderGraph, TextureDesc } from '#engine';
+import { historyLimit } from '../historyLimit.ts';
 import type { GatherQuality } from '../quality.ts';
 
 const SHADERS = 'plugins/lighting-gi/shaders/gather';
@@ -13,7 +14,7 @@ export class DiffuseGather {
     this.quality = quality;
   }
 
-  addPasses(graph: RenderGraph, frame: FrameContext, isCut: boolean): GraphTexture {
+  addPasses(graph: RenderGraph, frame: FrameContext, framesSinceCut: number): GraphTexture {
     const { divisor, rays, bounces, brightestSample } = this.quality;
     const size = [Math.ceil(graph.width / divisor), Math.ceil(graph.height / divisor)] as const;
     const desc: TextureDesc = { format: 'rgba16float', size };
@@ -28,7 +29,7 @@ export class DiffuseGather {
 
     const color = graph.history('gi.gather', desc);
     const guide = graph.history('gi.gatherGuide', desc);
-    const longestHistory = color.valid && !isCut ? this.historyLimit(frame) : 0;
+    const longestHistory = color.valid ? historyLimit(this.quality.longestHistory, frame, framesSinceCut) : 0;
     // 需要模糊时，存进历史的是模糊过一次的结果，收敛更快
     const accumulated = divisor === 1 ? color.current : graph.texture('gi.gatherAccumulated', desc);
     graph.compute({
@@ -47,10 +48,6 @@ export class DiffuseGather {
     });
     if (divisor === 1) return accumulated;
     return this.upsample(graph, this.filter(graph, accumulated, color.current, guide.current), guide.current);
-  }
-
-  private historyLimit(frame: FrameContext): number {
-    return frame.accumulation === undefined ? this.quality.longestHistory : Number.MAX_SAFE_INTEGER;
   }
 
   private filter(
