@@ -34,7 +34,7 @@ fn vertexMain(@builtin(vertex_index) vertex: u32) -> WaterVertex {
 }
 
 /** 像素里还藏着看不清的小波，沿视线方向多取几个朝向，倒影才会竖着拉长。 */
-fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32) -> Reflection {
+fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32, noise: f32) -> Reflection {
   let away = normalize(view.xz + vec2f(1e-5, 0.0));
   let deviation = sqrt(variance * 0.5);
   var color = vec3f(0.0);
@@ -42,7 +42,8 @@ fn reflectWater(position: vec3f, view: vec3f, slope: vec2f, variance: f32) -> Re
   var distance = 0.0;
   var total = 0.0;
   for (var i = 0u; i < look.reflectionTaps; i++) {
-    let offset = (f32(i) + 0.5) / f32(look.reflectionTaps) * 2.0 - 1.0; // 在 ±1 倍半宽里均匀铺开
+    // 在 ±1 倍半宽里均匀铺开；每个像素错开一点，不然样本少时倒影会叠出两层硬边。
+    let offset = (f32(i) + noise) / f32(look.reflectionTaps) * 2.0 - 1.0;
     let weight = exp(-2.0 * offset * offset);
     let tilted = rippleNormal(slope + away * offset * 2.0 * deviation);
     var direction = reflect(-view, tilted);
@@ -151,7 +152,7 @@ fn fragmentMain(input: WaterVertex) -> WaterOutput {
   let surfaceLight = arriving.ambient + arriving.direct;
 
   let under = lookUnderwater(position, uv, view, normal, arriving);
-  let reflected = reflectWater(position, view, shape.ripples.slope, shape.ripples.variance);
+  let reflected = reflectWater(position, view, shape.ripples.slope, shape.ripples.variance, noise);
   let reflectance = waterFresnel(cosine, look.refractiveIndex + 0.13 * shape.film, shape.ripples.variance);
 
   let glint = sunGlint(normal, view, shape.ripples.variance) * sunShadowAt(position, noise);

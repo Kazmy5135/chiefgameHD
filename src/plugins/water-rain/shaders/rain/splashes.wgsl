@@ -60,12 +60,14 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   }
   let form = splashForm(kind, random2(seed, 1001u).x);
   // 多数很小，偶尔一朵大的；小的水少，也更淡。
-  let scale = exp2(mix(-1.4, 0.7, chance.w * chance.w)) * select(1.0, 1.5, form == FORM_CROWN);
+  let scale = exp2(mix(-1.0, 0.8, chance.w * chance.w)) * select(1.0, 1.5, form == FORM_CROWN);
   let size = splashes.sizes[kind] * scale;
   // 小到不足两个像素就不画，远处的水花交给薄沫、雨幕和波纹。
   if (size < pixelWidth(center) * 2.0) {
     return hiddenSplash();
   }
-  let brightness = splashes.brightness * mix(0.45, 1.0, chance.w) * (1.0 - smoothstep(0.7, 1.0, away / splashes.radius));
+  // 远处的细滴比像素还小，会被抹淡，补回来一些。
+  let gathered = mix(1.0, 2.2, smoothstep(3.0, 11.0, away));
+  let brightness = splashes.brightness * gathered * mix(0.5, 1.0, chance.w) * (1.0 - smoothstep(0.7, 1.0, away / splashes.radius));
   return splashVertex(vertex, SplashEvent(center, size, life, form, seed, brightness));
 }

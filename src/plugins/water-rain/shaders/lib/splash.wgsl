@@ -117,13 +117,13 @@ fn pitCoverage(point: vec2f, shape: SplashShape) -> f32 {
   let stem = segmentDistance(point - vec2f(bend, 0.0), vec2f(0.0), tip);
   let waist = 1.0 - smoothstep(0.55, 0.9, rise) * smoothstep(0.35, 0.05, abs(stem.y - 0.45));
   let foot = 1.0 - stem.y;
-  let thickness = (0.012 + 0.02 * chance.z) * (0.5 + 2.2 * foot * foot * foot) * waist * (1.0 - 0.4 * rise);
+  let thickness = (0.02 + 0.026 * chance.z) * (0.5 + 2.2 * foot * foot * foot) * waist * (1.0 - 0.4 * rise);
   var coverage = max(open, strokeCoverage(stem.x, thickness, shape.soft) * step(0.02, top) * 0.8);
 
   // 水柱回落时，顶上那颗继续往上走。
   let gone = saturate((rise - 0.3) / 0.7);
   let bead = tip + vec2f(shape.lean, 1.0) * gone * (0.12 + 0.3 * chance.w);
-  let size = (0.02 + 0.028 * chance.w) * step(0.3, rise) * step(rise, 0.95);
+  let size = (0.028 + 0.034 * chance.w) * step(0.3, rise) * step(rise, 0.95);
   coverage = max(coverage, strokeCoverage(distance(point, bead), size, shape.soft));
   return coverage;
 }

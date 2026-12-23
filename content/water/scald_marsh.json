@@ -21,7 +21,7 @@
   },
   "boil": {
     "ambient": 0.015,
-    "restless": 0.07,
+    "restless": 0.05,
     "domeHeight": 0.045,
     "bubbleRadius": [0.012, 0.05]
   },
@@ -32,8 +32,8 @@
     "damping": 0.6
   },
   "foam": {
-    "color": "#8f8264",
-    "coverage": 0.08,
+    "color": "#77715c",
+    "coverage": 0.04,
     "contactWidth": 0.07,
     "rain": 0.2,
     "spray": 0.008
