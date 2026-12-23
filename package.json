@@ -29,6 +29,8 @@
     "land": "node tools/land.ts",
     "shot": "node tools/shot.ts",
     "shaders": "node tools/shaders.ts",
+    "gpu:queue": "node tools/gpuQueue.ts",
+    "gpu:submit": "node tools/gpuSubmit.ts",
     "measure": "node tools/measure.ts",
     "measure:cpu": "node tools/measureCpu.ts",
     "stalls": "node tools/stalls.ts",
