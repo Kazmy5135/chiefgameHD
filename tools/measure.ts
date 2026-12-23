@@ -1,6 +1,6 @@
 /**
  * 显卡耗时：整帧、各模块、逐 pass，和占显存最多的贴图。例：
- *   pnpm measure --scene scald_eaves --rounds 5
+ *   pnpm measure --scene scald_eaves --rounds 3
  *   pnpm measure --scene scald_eaves --shot 01_dry --only engine.
  * --urgent 排在别的截图前面，大家都在等这个数时才用。
  */
