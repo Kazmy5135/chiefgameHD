@@ -19,10 +19,10 @@
       "motion": "effects/motions/surface_mist",
       "appearance": {
         "kind": "smoke",
-        "size": [7, 13],
-        "flipbook": "effects/flipbooks/steam_puff",
+        "size": [8, 15],
+        "flipbook": "effects/flipbooks/steam_wisp",
         "color": [0.8, 0.84, 0.86],
-        "density": 0.15,
+        "density": 0.11,
         "sizeOverLife": [
           [0, 0.6],
           [1, 1.3]
