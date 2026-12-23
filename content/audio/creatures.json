@@ -474,7 +474,6 @@
         "after": 0.3,
         "gain": -3
       },
-      "severed": "king_sever",
       "drag": "king_drag",
       "crash": "king_roar",
       "grounded": {
@@ -489,7 +488,6 @@
         "after": 3.5
       },
       "landed": "king_crash",
-      "tearing": "king_tearing",
       "death_down": "king_death"
     },
     "loops": {
@@ -502,7 +500,14 @@
       "quake": "king_quake",
       "slip": "king_slip",
       "keystone": "king_keystone",
-      "impact": "king_pound"
+      "impact": "king_pound",
+      "loose": "king_slip",
+      "tearing": "king_tearing",
+      "severed": "king_sever",
+      "propped": {
+        "cue": "king_pound",
+        "gain": -5
+      }
     }
   }
 }
