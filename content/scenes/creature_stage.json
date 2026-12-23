@@ -364,13 +364,13 @@
       "name": "key",
       "components": {
         "Transform": {
-          "position": [8, 9, 11]
+          "position": [18, 14, 24]
         },
         "Light": {
           "kind": "point",
           "color": "#ffc27a",
-          "intensity": 5200,
-          "range": 45,
+          "intensity": 20000,
+          "range": 70,
           "radius": 0.3,
           "castShadow": true
         }
@@ -380,13 +380,13 @@
       "name": "fill",
       "components": {
         "Transform": {
-          "position": [-11, 6, 9]
+          "position": [-20, 14, 12]
         },
         "Light": {
           "kind": "point",
           "color": "#a9c4c8",
-          "intensity": 2600,
-          "range": 40,
+          "intensity": 8000,
+          "range": 60,
           "radius": 0.3,
           "castShadow": true
         }
@@ -396,13 +396,13 @@
       "name": "rim",
       "components": {
         "Transform": {
-          "position": [-7, 9, -9]
+          "position": [16, 12, -14]
         },
         "Light": {
           "kind": "point",
           "color": "#ff9a4d",
-          "intensity": 1500,
-          "range": 30,
+          "intensity": 6000,
+          "range": 50,
           "radius": 0.3,
           "castShadow": true
         }
