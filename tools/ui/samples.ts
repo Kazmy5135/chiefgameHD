@@ -35,6 +35,7 @@ const KING: BossState = {
   softLeft: 11.2,
   softTotal: 18,
   cable: { turns: 3, needed: 3 },
+  dryPatch: undefined,
 };
 
 export const PLAYING: GameState = {
