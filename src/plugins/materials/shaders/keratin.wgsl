@@ -10,6 +10,8 @@ struct MaterialParams {
   // 生长纹高处、薄边透出来的颜色。
   youngColor: vec3f,
   bandAmount: f32,
+  // 薄的地方往浅色走多少。
+  thinTint: f32,
   // 掉渣的旧层。
   flakeColor: vec3f,
   flakeAmount: f32,
@@ -49,7 +51,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 
   // 一圈深一圈浅，薄的地方整个往浅色走。
   let band = m.bandAmount * smoothstep(0.35, 0.85, relief.height + (traces.cloud - 0.5) * 0.3);
-  let young = saturate(band + thin * 0.75);
+  let young = saturate(band + thin * m.thinTint + site.convex * (0.3 + 0.6 * traces.cloud));
   var albedo = mix(m.baseColor, m.youngColor, young) * mottleTone(traces, m.toneRange);
   let joint = m.jointAmount * smoothstep(0.1, 0.9, site.near + (traces.cloud - 0.5) * 0.5) * step(0.01, site.near);
   albedo = mix(albedo, m.jointColor, joint);

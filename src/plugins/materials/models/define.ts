@@ -40,7 +40,7 @@ export const SURFACE_DEFAULTS = {
 } as const;
 
 export const RUNS_DEFAULTS = {
-  runsTint: hex('#8A8078'),
+  runsTint: hex('#C4BFBB'),
   runsRoughness: -0.1,
   runsAmount: 0,
 } as const;
