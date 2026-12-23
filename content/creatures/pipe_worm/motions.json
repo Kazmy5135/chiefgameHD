@@ -96,9 +96,11 @@
       {
         "at": 0.3,
         "pose": {
-          "front.bend_a": 92,
-          "front.bend_b": 14,
-          "front.bend_c": -64,
+          "front.bend_a": 40,
+          "front.bend_b": 66,
+          "front.bend_c": -58,
+          "back.bend_a": 0,
+          "spine.lift": 0.02,
           "front_petal_*.open": 8,
           "front.side_b": 0,
           "root.track": 0.2
@@ -128,9 +130,11 @@
         "at": 0.72,
         "pose": {
           "front_petal_*.open": 20,
-          "front.bend_a": 92,
-          "front.bend_b": 14,
-          "front.bend_c": -80
+          "front.bend_a": 40,
+          "front.bend_b": 66,
+          "front.bend_c": -76,
+          "back.bend_a": 0,
+          "spine.lift": 0.02
         }
       },
       {
@@ -141,6 +145,7 @@
           "front.bend_a": 8,
           "front.bend_b": 0,
           "front.bend_c": -6,
+          "spine.lift": 0,
           "root.steer": 1,
           "root.track": 1
         }
@@ -151,6 +156,112 @@
         "emitter": "front_5_leak",
         "from": 0.35,
         "to": 0.75,
+        "strength": 0.4
+      }
+    ]
+  },
+  "pipe_probe": {
+    "duration": 1.0,
+    "blend": 0.12,
+    "variation": 0.08,
+    "keys": [
+      {
+        "at": 0,
+        "pose": {
+          "root.steer": 0.6,
+          "root.track": 1,
+          "spine.slide": 0
+        }
+      },
+      {
+        "at": 0.1,
+        "pose": {
+          "root.steer": 0,
+          "spine.slide": -0.06,
+          "front_petal_*.open": 0
+        }
+      },
+      {
+        "at": 0.3,
+        "ease": "out",
+        "pose": {
+          "front.bend_a": 40,
+          "front.bend_b": 66,
+          "front.bend_c": -58,
+          "back.bend_a": 0,
+          "spine.lift": 0.02,
+          "front_petal_*.open": 18,
+          "front.side_b": 0,
+          "root.track": 0.35
+        }
+      },
+      {
+        "at": 0.42,
+        "pose": {
+          "front_petal_*.open": 48,
+          "front.side_b": 24,
+          "front.side_c": 12
+        }
+      },
+      {
+        "at": 0.52,
+        "pose": {
+          "front_petal_*.open": 8
+        }
+      },
+      {
+        "at": 0.66,
+        "pose": {
+          "front_petal_*.open": 58,
+          "front.side_b": -24,
+          "front.side_c": -14,
+          "front.bend_a": 34,
+          "front.bend_b": 66,
+          "front.bend_c": -58,
+          "back.bend_a": 0,
+          "spine.lift": 0.02
+        }
+      },
+      {
+        "at": 0.76,
+        "pose": {
+          "front_petal_*.open": 6,
+          "spine.slide": 0.02
+        }
+      },
+      {
+        "at": 0.86,
+        "ease": "inOut",
+        "pose": {
+          "front_petal_*.open": 36,
+          "front.side_b": 0,
+          "front.side_c": 0,
+          "front.bend_a": 28,
+          "front.bend_b": 42,
+          "front.bend_c": -52,
+          "spine.slide": 0.14,
+          "root.track": 1
+        }
+      },
+      {
+        "at": 1.0,
+        "pose": {
+          "front_petal_*.open": 12,
+          "front.bend_a": 8,
+          "front.bend_b": 0,
+          "front.bend_c": -6,
+          "spine.slide": 0,
+          "spine.lift": 0,
+          "root.steer": 1,
+          "root.track": 1
+        }
+      }
+    ],
+    "emit": [
+      {
+        "emitter": "front_5_leak",
+        "from": 0.35,
+        "to": 0.8,
         "strength": 0.4
       }
     ]

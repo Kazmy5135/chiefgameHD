@@ -1,10 +1,10 @@
 import type { Hold } from '../creature/holds.ts';
 import { saturate, smoothstep } from '../math/scalar.ts';
-import { type Vec3, vec3 } from '../math/vector.ts';
+import { UP, type Vec3, vec3 } from '../math/vector.ts';
 import type { Contact } from './coil.ts';
 
-/** 换一处抓要经过的几步和各自的秒数：吸盘一排排松开、探出去、贴上。合起来是设计稿的 1.1 秒一步。 */
-const STAGES = { peel: 0.35, reach: 0.5, press: 0.25 } as const;
+/** 换一处抓要经过的几步和各自的秒数：吸盘一排排松开、整条垂下来、荡过去、贴上。合起来是设计稿的 1.1 秒一步。 */
+const STAGES = { peel: 0.28, droop: 0.26, reach: 0.42, press: 0.2 } as const;
 /** 离抓点多近算碰到，米；等不到就最多等几倍的时间。 */
 const TOUCH = 0.4;
 const PATIENCE = 2.5;
@@ -14,6 +14,8 @@ const LET_GO = 0.45;
 const ARCH = 0.35;
 /** 松开时先离开表面多远，米。 */
 const PEEL_LIFT = 0.25;
+/** 荡过去走的是往下兜的弧：离开表面 1 份，往下坠几份。 */
+const SAG = 0.9;
 
 type Stage = 'free' | 'held' | keyof typeof STAGES;
 
@@ -45,6 +47,12 @@ export class Hand {
     return this.stage === 'held';
   }
 
+  /** 整条腕这时有多软，0–1：松开以后垂下来，荡到半路才重新使劲。 */
+  get slack(): number {
+    if (this.stage === 'droop') return smoothstep(this.progress * 2.5);
+    return this.stage === 'reach' && this.leaving ? 1 - smoothstep(this.progress * 1.8) : 0;
+  }
+
   /** 正在换手，这时别的腕不能也松。 */
   get moving(): boolean {
     return this.stage !== 'held' && this.stage !== 'free';
@@ -73,15 +81,18 @@ export class Hand {
     // 腕有惯性，手可能还没跟到；真碰到了才算贴上。
     const gap = this.hold && vec3.distance(at as Vec3, this.hold.position as Vec3);
     if (this.stage === 'reach' && gap! > TOUCH && this.elapsed < STAGES.reach * PATIENCE) return;
-    if (this.stage === 'peel') {
+    if (this.stage === 'peel') this.enter(this.hold ? 'droop' : 'free');
+    else if (this.stage === 'droop') {
       vec3.copy(at as Vec3, this.from);
-      this.enter(this.hold ? 'reach' : 'free');
+      this.weight = 0;
+      this.enter('reach');
     } else this.enter(this.stage === 'reach' ? 'press' : 'held');
   }
 
   /** 这一刻手该在哪、贴几成。thickness 是腕在接触处的半径。 */
   grip(thickness: number): HandGrip | undefined {
-    const hold = this.stage === 'peel' || this.stage === 'free' ? this.leaving : this.hold;
+    const going = this.stage === 'reach' || this.stage === 'press' || this.stage === 'held';
+    const hold = going ? this.hold : this.leaving;
     if (!hold) return undefined;
     const contact = contactOf(hold, thickness);
     const t = this.progress;
@@ -93,10 +104,15 @@ export class Hand {
       case 'reach': {
         const point = vec3.lerp(this.from, contact.point as Vec3, smoothstep(t));
         const rise = 4 * ARCH * t * (1 - t) * vec3.distance(this.from, contact.point as Vec3);
-        vec3.addScaled(point, hold.normal as Vec3, rise, point);
+        const bow = vec3.normalize(vec3.addScaled(hold.normal as Vec3, UP as Vec3, -SAG));
+        vec3.addScaled(point, bow, rise, point);
         // 从动作给的姿势接过来：离手越远，越先跟着动作。
         this.weight = Math.max(this.weight, smoothstep(t * 2));
         return { contact: { ...contact, point }, weight: this.weight, wrap: 0 };
+      }
+      case 'droop': {
+        const point = vec3.addScaled(contact.point as Vec3, hold.normal as Vec3, PEEL_LIFT);
+        return { contact: { ...contact, point }, weight: 1 - smoothstep(t * 2), wrap: 0 };
       }
       case 'peel':
       case 'free': {

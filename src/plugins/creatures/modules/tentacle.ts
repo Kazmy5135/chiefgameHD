@@ -53,6 +53,8 @@ const GRAVITY = 9.8;
 const PIN_SLACK = 1.025;
 /** 最多记多久以前的形状，秒。 */
 const MEMORY = 3;
+/** 换手时垂下来软到几成。 */
+const DROOP = 0.85;
 /** 接触点之前多少节开始把腹面转过去。 */
 const TURN_AHEAD = 6;
 
@@ -130,10 +132,12 @@ export class Tentacle {
     const lag = this.config.lag * read('lag') * (1 - grasp);
     const points = this.trace(this.trail(directions, step.base, lag, dt), frame, anchor, stretch);
     const { pinned, bellies } = this.hold(points, step, grasp, stretch);
+    // 换手时整条垂下来，再借着这一荡搭到下一处。
+    const limp = Math.max(read('limp'), this.config.grip ? this.hand.slack * DROOP : 0);
     const settings: StrandStep = {
-      limp: read('limp'),
+      limp,
       tense: read('tense'),
-      gravity: GRAVITY * read('limp'),
+      gravity: GRAVITY * limp,
       stretch,
       ground,
       pinned,
