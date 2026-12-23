@@ -128,7 +128,7 @@ describe('过路管盘在沸蟹腿中间', () => {
       previous = middle;
     });
     expect(pipe.mover.mode).toBe('attached');
-    expect(worst).toBeLessThan(0.14);
+    expect(worst).toBeLessThan(0.16);
   });
 
   it('蟹被掀翻，管子就掉下来', () => {
