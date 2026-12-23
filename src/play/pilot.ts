@@ -7,6 +7,8 @@ import type { Foe } from './scene/creatures.ts';
 /** 贴到多近开打，米。 */
 const FIGHT_RANGE = 1.5;
 const TURN_RATE = 9;
+/** 主触腕在地上，要去扛。 */
+const TO_LIFT: ReadonlySet<string> = new Set(['lift_arm', 'pick_up']);
 
 type Route = readonly (readonly [number, number])[];
 
@@ -139,7 +141,7 @@ export class Pilot {
   private destination(route: Route): { goal: number; last?: ReadonlyVec3 } {
     const { hunter, objective, waypoint } = this.state;
     if (hunter.carrying) return { goal: 0 };
-    if (objective !== 'pick_up' || !waypoint) return { goal: route.length - 1 };
+    if (!TO_LIFT.has(objective) || !waypoint) return { goal: route.length - 1 };
     return { goal: nearestLeg(route, waypoint), last: waypoint };
   }
 
