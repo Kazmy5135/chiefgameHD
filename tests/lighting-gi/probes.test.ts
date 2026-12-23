@@ -17,12 +17,12 @@ import { ProbeScheduler } from '../../src/plugins/lighting-gi/probes/probeSchedu
 const HOME = [0, 6, 0];
 /** 沸雨檐城最低的地面。 */
 const GROUND = -0.6;
-const BUDGET = { steady: 512, cold: 4096 };
+const [STEADY, COLD] = [512, 4096];
 
 /** 跑到没有新探针欠着更新为止。 */
 function settled(): ProbeScheduler {
-  const scheduler = new ProbeScheduler(BUDGET);
-  for (let frame = 0; frame < (TOTAL_PROBES * 4) / BUDGET.cold; frame++) scheduler.plan(HOME, GROUND);
+  const scheduler = new ProbeScheduler(COLD);
+  for (let frame = 0; frame < (TOTAL_PROBES * 4) / COLD; frame++) scheduler.plan(HOME, GROUND, STEADY);
   return scheduler;
 }
 
@@ -67,13 +67,13 @@ describe('竖直方向从最低的地面往上铺', () => {
 
 describe('探针调度', () => {
   test('刚开始时全部作废，几帧内每个探针都先有一次内容', () => {
-    const scheduler = new ProbeScheduler(BUDGET);
-    const first = scheduler.plan(HOME, GROUND);
+    const scheduler = new ProbeScheduler(COLD);
+    const first = scheduler.plan(HOME, GROUND, STEADY);
     expect(first.invalidated).toHaveLength(TOTAL_PROBES);
-    expect(first.updates).toHaveLength(BUDGET.cold);
+    expect(first.updates).toHaveLength(COLD);
     const seen = new Set(first.updates);
-    for (let frame = 1; frame < Math.ceil(TOTAL_PROBES / BUDGET.cold); frame++) {
-      for (const index of scheduler.plan(HOME, GROUND).updates) seen.add(index);
+    for (let frame = 1; frame < Math.ceil(TOTAL_PROBES / COLD); frame++) {
+      for (const index of scheduler.plan(HOME, GROUND, STEADY).updates) seen.add(index);
     }
     expect(seen.size).toBe(TOTAL_PROBES);
   });
@@ -81,11 +81,11 @@ describe('探针调度', () => {
   test('平时不超预算、同一帧不重复，轮一圈每个探针都轮到', () => {
     const scheduler = settled();
     const seen = new Set<number>();
-    const framesPerRound = PROBES_PER_CASCADE / (BUDGET.steady / 8);
+    const framesPerRound = PROBES_PER_CASCADE / (STEADY / 8);
     for (let frame = 0; frame < framesPerRound; frame++) {
-      const { updates, invalidated } = scheduler.plan(HOME, GROUND);
+      const { updates, invalidated } = scheduler.plan(HOME, GROUND, STEADY);
       expect(invalidated).toHaveLength(0);
-      expect(updates.length).toBeLessThanOrEqual(BUDGET.steady);
+      expect(updates.length).toBeLessThanOrEqual(STEADY);
       expect(new Set(updates).size).toBe(updates.length);
       for (const index of updates) seen.add(index);
     }
@@ -94,7 +94,7 @@ describe('探针调度', () => {
 
   test('相机走一格，只有新露出来的那一面作废，并且当帧就更新', () => {
     const scheduler = settled();
-    const { invalidated, updates } = scheduler.plan([probeSpacing(0), HOME[1], HOME[2]], GROUND);
+    const { invalidated, updates } = scheduler.plan([probeSpacing(0), HOME[1], HOME[2]], GROUND, STEADY);
     const inner = invalidated.filter((index) => index < PROBES_PER_CASCADE);
     expect(inner).toHaveLength(PROBES_PER_CASCADE / 24);
     const updated = new Set(updates);
@@ -103,10 +103,10 @@ describe('探针调度', () => {
 
   test('重置后和新建的一模一样，截图才能重现', () => {
     const used = settled();
-    for (let frame = 0; frame < 7; frame++) used.plan([frame, 6, 0], GROUND);
+    for (let frame = 0; frame < 7; frame++) used.plan([frame, 6, 0], GROUND, STEADY);
     used.reset();
-    const fresh = new ProbeScheduler(BUDGET);
+    const fresh = new ProbeScheduler(COLD);
     for (let frame = 0; frame < 20; frame++)
-      expect(used.plan(HOME, GROUND)).toEqual(fresh.plan(HOME, GROUND));
+      expect(used.plan(HOME, GROUND, STEADY)).toEqual(fresh.plan(HOME, GROUND, STEADY));
   });
 });

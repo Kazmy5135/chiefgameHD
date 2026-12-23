@@ -4,6 +4,9 @@
 struct Params {
   origin: vec3f,
   voxelSize: f32,
+  // 这一帧从第几层起、隔几层算一层
+  firstLayer: u32,
+  layerStride: u32,
 }
 
 @group(1) @binding(0) var<uniform> params: Params;
@@ -18,7 +21,8 @@ struct SixSides {
 }
 
 @compute @workgroup_size(4, 4, 4)
-fn main(@builtin(global_invocation_id) id: vec3u) {
+fn main(@builtin(global_invocation_id) invocation: vec3u) {
+  let id = vec3u(invocation.xy, invocation.z * params.layerStride + params.firstLayer);
   let position = params.origin + (vec3f(id) + 0.5) * params.voxelSize;
   let sides = sampleSixSides(position);
   // 正负之差是方向系数，总平均是常数项。转置之后每行变成一种颜色

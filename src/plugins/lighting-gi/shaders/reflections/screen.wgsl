@@ -4,28 +4,34 @@
 // 需要 define DIVISOR、SCREEN_STEPS、USE_PREVIOUS_FRAME。
 #include "engine/shaders/gbuffer.wgsl"
 #include "engine/shaders/color.wgsl"
+#include "plugins/lighting-gi/shaders/common/fill_ray_queue.wgsl"
+#include "plugins/lighting-gi/shaders/common/guide.wgsl"
 #include "plugins/lighting-gi/shaders/common/random.wgsl"
+#include "plugins/lighting-gi/shaders/common/rest.wgsl"
 #include "plugins/lighting-gi/shaders/common/tile.wgsl"
 #include "plugins/lighting-gi/shaders/probes/sample.wgsl"
 #include "plugins/lighting-gi/shaders/reflections/lobe.wgsl"
 #include "plugins/lighting-gi/shaders/reflections/previous_frame.wgsl"
-#include "plugins/lighting-gi/shaders/reflections/ray_queue.wgsl"
 #include "plugins/lighting-gi/shaders/reflections/screen_trace.wgsl"
 
 struct Params {
   maxRoughness: f32,
   // 0–1，抽样时波瓣外沿裁掉多少
   lobeTrim: f32,
+  // 见 rest.wgsl
+  rest: vec2f,
+  // 比这更光滑的每帧都追：倒影清楚，邻居的光线借不来
+  smoothestResting: f32,
 }
 
 @group(1) @binding(0) var<uniform> params: Params;
-@group(1) @binding(1) var<storage, read_write> queue: RayQueue;
 // rgb 已预曝光；a 是命中距离，米；探针回答的没有距离，记 0
-@group(1) @binding(2) var rayColor: texture_storage_2d<rgba16float, write>;
-// 方向和抽到它的概率密度；密度 0 表示这格没有光线
-@group(1) @binding(3) var rayDirection: texture_storage_2d<rgba16float, write>;
+@group(1) @binding(1) var rayColor: texture_storage_2d<rgba16float, write>;
+// 方向和抽到它的概率密度；密度 0 表示这格没有光线，负数表示这一帧歇着
+@group(1) @binding(2) var rayDirection: texture_storage_2d<rgba16float, write>;
 // 逐像素追出来的漫反射间接光，已预曝光
-@group(1) @binding(4) var diffuseIndirect: texture_2d<f32>;
+@group(1) @binding(3) var diffuseIndirect: texture_2d<f32>;
+@group(1) @binding(4) var guideHistory: texture_2d<f32>;
 
 // 从追光线过渡到用探针的粗糙度范围
 const ROUGHNESS_FADE = 0.15;
@@ -43,6 +49,10 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   }
   let point = loadShadingPoint(pixel);
   let roughness = reflectionRoughness(point);
+  if (roughness > params.smoothestResting && isResting(id.xy, knownFrames(point), params.rest)) {
+    textureStore(rayDirection, id.xy, vec4f(0.0, 0.0, 0.0, -1.0));
+    return;
+  }
   let alpha = max(roughness * roughness, NARROWEST_ALPHA);
   var random = pixelSequence(id.xy, frame.frameIndex, 2u);
   random.x *= 1.0 - params.lobeTrim;
@@ -81,10 +91,14 @@ fn probeReflection(point: ShadingPoint, pixel: vec2u, direction: vec3f) -> vec3f
   return light.toward * frame.exposure * min(1.0, measured / max(assumed, 1e-6));
 }
 
-fn enqueue(tile: vec2u) {
-  let index = atomicAdd(&queue.count, 1u);
-  queue.tiles[index] = tile.x | (tile.y << 16u);
-  if (index % u32(QUEUE_GROUP_SIZE) == 0u) {
-    atomicAdd(&queue.groupsX, 1u);
+// 这块表面已经积累了多少帧，刚露出来的是 0
+fn knownFrames(point: ShadingPoint) -> f32 {
+  let uv = point.uv - textureLoad(gMotion, vec2u(point.pixel), 0).xy;
+  if (any(uv < vec2f(0.0)) || any(uv >= vec2f(1.0))) {
+    return 0.0;
   }
+  let previous = unpackGuide(textureLoad(guideHistory, vec2u(uv * frame.resolution), 0));
+  let expectedDepth = (frame.previousViewProjection * vec4f(point.position, 1.0)).w;
+  let isSame = isSameSurface(Guide(point.normal, expectedDepth, 0.0), previous, saturate(dot(point.normal, point.view)));
+  return select(0.0, previous.historyLength, isSame);
 }

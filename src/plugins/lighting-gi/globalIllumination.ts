@@ -2,7 +2,7 @@ import type { FrameContext, RenderFeature, RenderGraph } from '#engine';
 import { DiffuseGather } from './gather/diffuseGather.ts';
 import { addAmbientOcclusion } from './occlusion/ambientOcclusion.ts';
 import { ProbeVolume } from './probes/probeVolume.ts';
-import type { LightingGiQuality } from './quality.ts';
+import type { EconomySettings, LightingGiQuality } from './quality.ts';
 import { Reflections } from './reflections/reflections.ts';
 import { createGeometryBuilder } from './trace/geometryWorkers.ts';
 import { SceneBuffers } from './trace/sceneBuffers.ts';
@@ -29,7 +29,7 @@ export class GlobalIllumination implements RenderFeature {
     this.source = source;
     this.scene = this.createScene();
     this.probes = new ProbeVolume(device, quality);
-    this.gather = quality.gather && new DiffuseGather(quality.gather);
+    this.gather = quality.gather && new DiffuseGather(device, quality.gather);
     this.reflections = new Reflections(device, quality.reflections);
   }
 
@@ -53,14 +53,19 @@ export class GlobalIllumination implements RenderFeature {
     this.framesSinceCut = frame.frameIndex === 0 ? 0 : this.framesSinceCut + 1;
     const isCut = this.framesSinceCut === 0;
     this.scene.update(graph, this.source, this.exposureChange(frame), isCut);
-    this.probes.update(graph, frame, isCut);
-    this.probes.resolveVolume(graph, frame);
+    const economy = this.economyOf(frame);
+    this.probes.update(graph, frame, isCut, economy);
 
     const { shared } = graph;
     shared.diffuseIndirect =
-      this.gather?.addPasses(graph, frame, this.framesSinceCut) ?? this.probes.resolveDiffuse(graph);
+      this.gather?.addPasses(graph, frame, this.framesSinceCut, economy) ?? this.probes.resolveDiffuse(graph);
     if (this.quality.occlusion) shared.ambientOcclusion = addAmbientOcclusion(graph, this.quality.occlusion);
-    shared.specularIndirect = this.reflections.addPasses(graph, frame, this.framesSinceCut);
+    shared.specularIndirect = this.reflections.addPasses(graph, frame, this.framesSinceCut, economy);
+  }
+
+  private economyOf(frame: FrameContext): EconomySettings {
+    const { economies } = this.quality;
+    return economies[Math.min(frame.economy, economies.length - 1)];
   }
 
   /** EV100 每高一档亮度减半；镜头自己的曝光偏移前后两帧相同，抵消掉了。 */
