@@ -1,0 +1,33 @@
+{
+ "bones": [
+  {
+   "name": "root",
+   "parent": null
+  },
+  {
+   "name": "gate_door",
+   "parent": "root"
+  },
+  {
+   "name": "gate_wheel",
+   "parent": "gate_door"
+  }
+ ],
+ "sockets": {
+  "scale": "root",
+  "spawn": "root",
+  "cold_light": "root",
+  "frost_l": "root",
+  "frost_r": "root",
+  "frost_top": "root"
+ },
+ "clips": {
+  "gate_show": 8.0
+ },
+ "forward": "+Z",
+ "up": "+Y",
+ "units": "m",
+ "place": "世界 (5.6, 0.5, 24.4)，绕 Y 转 180 度",
+ "gate_door": "绕 +Y 转，0 关，+105 全开，往棚里开",
+ "gate_wheel": "绕 Z 转，开门前 +540 度"
+}
