@@ -1,0 +1,459 @@
+{
+ "bones": [
+  {
+   "name": "root",
+   "parent": null
+  },
+  {
+   "name": "body",
+   "parent": "root"
+  },
+  {
+   "name": "shell",
+   "parent": "body"
+  },
+  {
+   "name": "belly_1",
+   "parent": "body"
+  },
+  {
+   "name": "belly_2",
+   "parent": "body"
+  },
+  {
+   "name": "belly_3",
+   "parent": "body"
+  },
+  {
+   "name": "belly_4",
+   "parent": "body"
+  },
+  {
+   "name": "belly_5",
+   "parent": "body"
+  },
+  {
+   "name": "mouth_l",
+   "parent": "body"
+  },
+  {
+   "name": "palp_l1",
+   "parent": "body"
+  },
+  {
+   "name": "palp_l2",
+   "parent": "body"
+  },
+  {
+   "name": "eye_l_stalk",
+   "parent": "body"
+  },
+  {
+   "name": "eye_l_ball",
+   "parent": "eye_l_stalk"
+  },
+  {
+   "name": "mouth_r",
+   "parent": "body"
+  },
+  {
+   "name": "palp_r1",
+   "parent": "body"
+  },
+  {
+   "name": "palp_r2",
+   "parent": "body"
+  },
+  {
+   "name": "eye_r_stalk",
+   "parent": "body"
+  },
+  {
+   "name": "eye_r_ball",
+   "parent": "eye_r_stalk"
+  },
+  {
+   "name": "vent_1",
+   "parent": "body"
+  },
+  {
+   "name": "vent_2",
+   "parent": "body"
+  },
+  {
+   "name": "vent_3",
+   "parent": "body"
+  },
+  {
+   "name": "vent_4",
+   "parent": "body"
+  },
+  {
+   "name": "vent_5",
+   "parent": "body"
+  },
+  {
+   "name": "vent_6",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l1_coxa",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l1_femur",
+   "parent": "leg_l1_coxa"
+  },
+  {
+   "name": "leg_l1_tibia",
+   "parent": "leg_l1_femur"
+  },
+  {
+   "name": "leg_l1_tip",
+   "parent": "leg_l1_tibia"
+  },
+  {
+   "name": "leg_l2_coxa",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l2_femur",
+   "parent": "leg_l2_coxa"
+  },
+  {
+   "name": "leg_l2_tibia",
+   "parent": "leg_l2_femur"
+  },
+  {
+   "name": "leg_l2_tip",
+   "parent": "leg_l2_tibia"
+  },
+  {
+   "name": "leg_l3_coxa",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l3_femur",
+   "parent": "leg_l3_coxa"
+  },
+  {
+   "name": "leg_l3_tibia",
+   "parent": "leg_l3_femur"
+  },
+  {
+   "name": "leg_l3_tip",
+   "parent": "leg_l3_tibia"
+  },
+  {
+   "name": "leg_r1_coxa",
+   "parent": "body"
+  },
+  {
+   "name": "leg_r1_femur",
+   "parent": "leg_r1_coxa"
+  },
+  {
+   "name": "leg_r1_tibia",
+   "parent": "leg_r1_femur"
+  },
+  {
+   "name": "leg_r1_tip",
+   "parent": "leg_r1_tibia"
+  },
+  {
+   "name": "leg_r2_coxa",
+   "parent": "body"
+  },
+  {
+   "name": "leg_r2_femur",
+   "parent": "leg_r2_coxa"
+  },
+  {
+   "name": "leg_r2_tibia",
+   "parent": "leg_r2_femur"
+  },
+  {
+   "name": "leg_r2_tip",
+   "parent": "leg_r2_tibia"
+  },
+  {
+   "name": "leg_r3_coxa",
+   "parent": "body"
+  },
+  {
+   "name": "leg_r3_femur",
+   "parent": "leg_r3_coxa"
+  },
+  {
+   "name": "leg_r3_tibia",
+   "parent": "leg_r3_femur"
+  },
+  {
+   "name": "leg_r3_tip",
+   "parent": "leg_r3_tibia"
+  },
+  {
+   "name": "claw_l_upper",
+   "parent": "body"
+  },
+  {
+   "name": "claw_l_fore",
+   "parent": "claw_l_upper"
+  },
+  {
+   "name": "claw_l_palm",
+   "parent": "claw_l_fore"
+  },
+  {
+   "name": "claw_l_finger",
+   "parent": "claw_l_palm"
+  },
+  {
+   "name": "claw_r_upper",
+   "parent": "body"
+  },
+  {
+   "name": "claw_r_fore",
+   "parent": "claw_r_upper"
+  },
+  {
+   "name": "claw_r_palm",
+   "parent": "claw_r_fore"
+  },
+  {
+   "name": "claw_r_finger",
+   "parent": "claw_r_palm"
+  }
+ ],
+ "sockets": {
+  "handle": "shell",
+  "mouth": "body",
+  "hurt_belly": "body",
+  "fat": "shell",
+  "steam_1": "vent_1",
+  "steam_2": "vent_2",
+  "steam_3": "vent_3",
+  "steam_4": "vent_4",
+  "steam_5": "vent_5",
+  "steam_6": "vent_6",
+  "leg_l1_foot": "leg_l1_tip",
+  "leg_l2_foot": "leg_l2_tip",
+  "leg_l3_foot": "leg_l3_tip",
+  "claw_l_point": "claw_l_palm",
+  "leg_r1_foot": "leg_r1_tip",
+  "leg_r2_foot": "leg_r2_tip",
+  "leg_r3_foot": "leg_r3_tip",
+  "claw_r_point": "claw_r_palm"
+ },
+ "clips": {
+  "crab_idle": 3.7,
+  "crab_idle_b": 5.3,
+  "crab_walk": 1.1
+ },
+ "forward": "+Z",
+ "up": "+Y",
+ "units": "m",
+ "bone_axes": "腿和钳：+Y 指向下一关节，+Z 背侧，+X 铰链轴；活动指绕自身 Z 开合；eye_*_stalk 的 +Y 是眼柄方向，eye_*_ball 的 +Z 是瞳孔朝向",
+ "ik_legs": {
+  "leg_l1": [
+   "leg_l1_coxa",
+   "leg_l1_femur",
+   "leg_l1_tibia",
+   "leg_l1_tip"
+  ],
+  "leg_l2": [
+   "leg_l2_coxa",
+   "leg_l2_femur",
+   "leg_l2_tibia",
+   "leg_l2_tip"
+  ],
+  "leg_l3": [
+   "leg_l3_coxa",
+   "leg_l3_femur",
+   "leg_l3_tibia",
+   "leg_l3_tip"
+  ],
+  "leg_r1": [
+   "leg_r1_coxa",
+   "leg_r1_femur",
+   "leg_r1_tibia",
+   "leg_r1_tip"
+  ],
+  "leg_r2": [
+   "leg_r2_coxa",
+   "leg_r2_femur",
+   "leg_r2_tibia",
+   "leg_r2_tip"
+  ],
+  "leg_r3": [
+   "leg_r3_coxa",
+   "leg_r3_femur",
+   "leg_r3_tibia",
+   "leg_r3_tip"
+  ]
+ },
+ "limits_deg": {
+  "leg_coxa": {
+   "yaw": [
+    -45,
+    45
+   ],
+   "pitch": [
+    -40,
+    40
+   ]
+  },
+  "leg_tibia": {
+   "x": [
+    0,
+    110
+   ]
+  },
+  "leg_tip": {
+   "x": [
+    0,
+    60
+   ]
+  },
+  "shell": {
+   "x": [
+    -35,
+    0
+   ]
+  },
+  "eye_stalk": {
+   "xz": [
+    -60,
+    60
+   ]
+  },
+  "mouth": {
+   "y": [
+    0,
+    25
+   ]
+  },
+  "vent": {
+   "x": [
+    -40,
+    0
+   ]
+  },
+  "claw_upper": {
+   "xz": [
+    -70,
+    70
+   ]
+  },
+  "claw_fore": {
+   "x": [
+    0,
+    120
+   ]
+  },
+  "claw_finger": {
+   "z": [
+    -50,
+    0
+   ]
+  }
+ },
+ "no_touch": [
+  [
+   [
+    "claw_l_fore",
+    "claw_l_palm",
+    "claw_l_finger"
+   ],
+   [
+    "body",
+    "mouth_l",
+    "mouth_r",
+    "belly_1",
+    "shell"
+   ],
+   0.015
+  ],
+  [
+   [
+    "claw_l_fore",
+    "claw_l_palm",
+    "claw_l_finger"
+   ],
+   [
+    "leg_l1_femur",
+    "leg_l1_tibia",
+    "leg_l1_tip"
+   ],
+   0.015
+  ],
+  [
+   [
+    "claw_r_fore",
+    "claw_r_palm",
+    "claw_r_finger"
+   ],
+   [
+    "body",
+    "mouth_l",
+    "mouth_r",
+    "belly_1",
+    "shell"
+   ],
+   0.015
+  ],
+  [
+   [
+    "claw_r_fore",
+    "claw_r_palm",
+    "claw_r_finger"
+   ],
+   [
+    "leg_r1_femur",
+    "leg_r1_tibia",
+    "leg_r1_tip"
+   ],
+   0.015
+  ],
+  [
+   [
+    "claw_l_fore",
+    "claw_l_palm",
+    "claw_l_finger"
+   ],
+   [
+    "claw_r_fore",
+    "claw_r_palm",
+    "claw_r_finger"
+   ],
+   0.015
+  ]
+ ],
+ "springs": {
+  "shell": {
+   "freq": 3.4,
+   "damp": 0.22,
+   "input": "身体竖直加速度"
+  },
+  "claw_*_upper": {
+   "freq": 1.7,
+   "damp": 0.45
+  },
+  "belly_*": {
+   "freq": 3.0,
+   "damp": 0.3
+  }
+ },
+ "squat": {
+  "coxa_in_max_m": 0.45,
+  "how": "六根 coxa 整体朝身体中轴平移，躯干和 coxa 没有焊连"
+ },
+ "walk": {
+  "axis": "+X",
+  "speed_mps": 1.381118881118881,
+  "in_place": true
+ },
+ "layers": {
+  "crab_idle_b": "和 crab_idle 同时放，只含眼、活动指、口门，两段长度不同，叠出来不重样"
+ }
+}
