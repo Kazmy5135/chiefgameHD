@@ -78,7 +78,7 @@ Surf matSurface(int m, vec3 p, vec3 N, float ao, float cav, float edge, float th
   } else if(m==6){
     vec3 a=mix(srgb(0x9A8474),srgb(0xC4B0A0),ss(.3,.7,mid)); a=mix(a,srgb(0xA65F54),.55*ss(.45,.7,big)+.3*cav); a=mix(a,srgb(0x5A3A30),cav*.55);
     s.alb=a; s.metal=0.; s.rough=.42+.18*mid;
-  } else if(m==7){ s.alb=mix(srgb(0xB4560F),srgb(0x3A1003),ss(.35,.65,fbm(p*55.,3))); s.metal=0.; s.rough=.08;
+  } else if(m==7||m==29){ s.alb=mix(srgb(0xB4560F),srgb(0x3A1003),ss(.35,.65,fbm(p*55.,3))); s.metal=0.; s.rough=.08;
   } else if(m==8){
     float r=ss(.36,.6,mid*.5+drip*.5); s.alb=mix(srgb(0x55514A),mix(srgb(0x43261A),srgb(0x7A4527),fine),r); s.metal=mix(.6,.15,r); s.rough=mix(.6,.88,r);
   } else if(m==9){ vec3 a=mix(srgb(0xB98A3C),srgb(0xE0C07A),ss(.3,.7,mid)); s.alb=mix(a,srgb(0x6A3A1A),cav*.6); s.metal=0.; s.rough=.26+.15*mid;

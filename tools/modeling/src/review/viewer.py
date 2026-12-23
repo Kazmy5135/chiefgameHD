@@ -44,9 +44,9 @@ void main(){ vec3 N=normalize(vN),T=normalize(vT.xyz-N*dot(N,vT.xyz)),B=cross(N,
   if(mode==2){ o=vec4(n*.5+.5,1); return; } if(mode==3){ o=vec4(mk.rgb,1); return; }
   if(mode==4){ vec2 k=floor(vuv0*10.); o=vec4(mix(vec3(.25,.3,.35),vec3(.8,.75,.6),mod(k.x+k.y,2.))*mix(vec3(1),vec3(1.,.55,.4),step(.8,fract(vuv0.x))),1.); return; }   // 米制 UV：一格 10 厘米，每米一道红，沿 U 走
   float cav=clamp(1.-2.*mk.r+(flush.w>0.?0.:mk.a*.8),0.,1.), edge=clamp(2.*mk.r-1.,0.,1.); Surf sf; if(matId>0&&(mode==0)) sf=matSurface(matId,vQ,normalize(vQN),mk.g,cav,edge,matId==27?vPiece:mk.b); else { sf.alb=matId>0?vec3(.15):pow(base.rgb,vec3(2.2)); sf.rough=.62; sf.metal=0.; }
-  if(matId==7&&mode==0){ vec2 e=(vuv0-.5)*2.; float d=length(e); float c=smoothstep(1.,3.2,d);
-    vec3 w=mix(srgb(0x94795A),srgb(0x7C3428),.85*c); float a=atan(e.y,e.x); float v=smoothstep(.72,.9,1.-abs(fbm(vec3(a*5.,d*1.3,2.),3)-.45)*6.)*(.25+.6*c); w=mix(w,srgb(0x5E1412),v*.7);
-    vec3 ir=mix(srgb(0xFFC85A),srgb(0xD98A22),smoothstep(.1,.65,d)); ir=mix(ir,srgb(0x5A2A08),.9*smoothstep(.62,1.,d)); ir*=1.-.97*(1.-smoothstep(.75,1.,length(e*vec2(5.5,1.25))));
+  if((matId==7||matId==29)&&mode==0){ bool rv=matId==29; vec2 e=(vuv0-.5)*2.; float d=length(e); float c=smoothstep(1.,3.2,d);
+    vec3 w=mix(srgb(rv?0x8C785C:0x94795A),srgb(rv?0x6E3A2C:0x7C3428),.85*c); float a=atan(e.y,e.x); float v=smoothstep(.72,.9,1.-abs(fbm(vec3(a*5.,d*1.3,2.),3)-.45)*6.)*(.25+.6*c); w=mix(w,srgb(0x5E1412),v*.7);
+    vec3 ir=mix(srgb(rv?0x644A28:0xFFC85A),srgb(rv?0x40321E:0xD98A22),smoothstep(.1,.65,d)); ir=mix(ir,srgb(rv?0x241B11:0x5A2A08),.9*smoothstep(.62,1.,d)); ir*=1.-.97*(1.-smoothstep(.75,1.,length(e*(rv?vec2(7.1,1.12):vec2(5.5,1.25)))));
     sf.alb=mix(ir,w,smoothstep(.94,1.04,d)); }     // 眼白越往眼角越红、带血丝，竖瞳和虹膜照引擎的 eye.wgsl
   if(mode==0) sf.alb=mix(sf.alb,flush.rgb,mk.a*flush.w);
   vec3 alb=sf.alb; float r=sf.rough,m=sf.metal,ao=mk.g;

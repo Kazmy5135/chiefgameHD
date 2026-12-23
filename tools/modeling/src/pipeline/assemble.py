@@ -46,6 +46,7 @@ class Place:
     fastener: bool | None = None # 算不算铆钉、螺栓：根部周围会积锈。不填自动认；7 厘米半径以上的要名字带 rivet、bolt、rv
     near_y: float | None = None  # 石头：水线、泥线的世界高度
     tone: float | None = None    # 按块随机的材质（木、石、iron_deck）：这块料的 B 直接用这个数，0–1；不填就抽随机数。想让深浅铺匀、相邻错开时用
+    mask: object = None          # 函数 (部件局部坐标的点 (n,3), 烘好的 RGBA (n,4)，0–1) -> (n,4)：改这个部件的遮罩图，顶点色跟着变。几处摆放共用一份图，按第一处的算；要不同就给不同的 variant
     color: object = None         # 函数 (部件局部坐标的顶点 (n,3)) -> (n,4)，0–1：顶点色整个换成它，每次摆放各算一次。给只读顶点色的材质（水草）用
 
 
@@ -217,7 +218,17 @@ def finish_mask(units, fas, soft, base, pos, own, cover):
         u = units[i]; m = cover & (ui == i); q = xf.apply(np.linalg.inv(u["M"] @ np.linalg.inv(u["L"])), P[m]) * np.linalg.norm((u["M"] @ np.linalg.inv(u["L"]))[:3, :3], axis=0)
         r = np.hypot(q[:, 0], q[:, 1]); A[m] = surface.ramp(-0.04, 0.0, r - (u["place"].uv_r or r.max(initial=0)))
     near = per(lambda p: p.near); A = np.where(near < 0, 0, A); A = np.maximum(A, np.where(cover, np.maximum(near, own), 0)); ba = np.round(np.stack([B, A], -1) * 255).astype(np.uint8)
-    return np.concatenate([base[:, :, :2], dilate(ba, cover)], 2)
+    rg = base[:, :, :2].copy()
+    for i, u in enumerate(units):
+        m = cover & (ui == i)
+        if u["place"].mask and m.any():
+            new = np.asarray(u["place"].mask(xf.apply(np.linalg.inv(u["M"] @ np.linalg.inv(u["L"])), P[m]), np.concatenate([rg[m], ba[m]], 1) / 255.0))
+            if new.shape != (m.sum(), 4):
+                raise ValueError(f"部件 {u['name']} 的 mask 要返回 (n,4)，现在是 {new.shape}")
+            new = np.round(np.clip(new, 0, 1) * 255).astype(np.uint8); rg[m] = new[:, :2]; ba[m] = new[:, 2:]
+    if any(u["place"].mask for u in units):     # 改过的部件，岛外那圈也换成新的；别的部件一个像素不动
+        old, new = dilate(base[:, :, :2], cover), dilate(rg, cover); rg = np.where((old != new).any(-1, keepdims=True), new, base[:, :, :2])
+    return np.concatenate([rg, dilate(ba, cover)], 2)
 
 
 def write_maps(asset, maps, out):
