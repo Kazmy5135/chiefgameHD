@@ -85,6 +85,7 @@ export class Wounds {
       this.run.emit({ ...base, name, position: position as Vec3, strength });
     } else {
       const name = event.type === 'state' ? event.to : event.name;
+      if (event.type === 'signal') foe.hear(name);
       this.run.emit({ ...base, name, position: [...foe.position], strength: 1 });
     }
   }

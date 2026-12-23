@@ -124,7 +124,7 @@
     "secondsPerTurn": 1,
     "softSeconds": 18,
     "crown": "nerve",
-    "dryRadius": 2.8
+    "canopy": { "signal": "propped", "ahead": 2.6, "radius": 1.7 }
   },
   "settleAt": "gate",
   "routes": {

@@ -34,7 +34,6 @@ const KING: BossState = {
   stage: 'soft',
   softLeft: 11.2,
   softTotal: 18,
-  dryPatch: undefined,
   cable: { turns: 3, needed: 3 },
   dryPatch: undefined,
 };

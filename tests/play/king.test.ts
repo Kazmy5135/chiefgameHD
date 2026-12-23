@@ -20,8 +20,9 @@ describe('打旧王', () => {
     );
     const phases = play.events('boss').map(({ phase }) => phase);
     expect(isCarrying, phases.join('、')).toBe(true);
-    expect(phases.slice(0, 5)).toEqual(['woken', 'loosened', 'dragged', 'down', 'exposed']);
-    expect(phases.at(-1)).toBe('dead');
+    // 晴天拽下来它会爬回去，要再拽一次
+    expect(phases.slice(0, 4)).toEqual(['woken', 'loosened', 'dragged', 'down']);
+    expect(phases.slice(-2)).toEqual(['exposed', 'dead']);
     // 绕三圈算一次，拽下来的路上不再多绕
     expect(play.events('cable').length).toBe(3 * play.events('taut').length);
     expect(play.state.hunter.carrying?.kind).toBe('king_arm');

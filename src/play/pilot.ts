@@ -1,5 +1,5 @@
 import type { GameState } from '#game';
-import { clamp, planar, type ReadonlyVec3, turnBetween, yawTo } from './math.ts';
+import { clamp, nearestTo, planar, type ReadonlyVec3, turnBetween, yawTo } from './math.ts';
 import { PilotKing } from './pilotKing.ts';
 import type { PlaySession } from './session.ts';
 import type { Foe } from './scene/creatures.ts';
@@ -15,7 +15,8 @@ const TURN_RATE = 9;
 export class Pilot {
   private readonly session: PlaySession;
   private readonly king: PilotKing;
-  private leg = 0;
+  /** 走到路线的第几段；不知道就从最近的找起。 */
+  private leg: number | undefined;
   private wasLaden = false;
   private clock = 0;
   private stuckAt = 0;
@@ -111,17 +112,28 @@ export class Pilot {
     else if (hunter.action.name === 'none' || hunter.action.elapsed > 0.45) controls.press('attack');
   }
 
-  /** 沿关卡写好的路去找旧王；扛着肉就原路回来。 */
+  /** 沿关卡写好的路去找旧王；扛着肉就原路回来。快下雨就先去近处的屋檐躲着。 */
   private travel(dt: number): void {
     const { hunter, sky } = this.state;
     const route = this.session.level.routes.to_king;
-    if (sky.stage !== 'clear' && sky.rainIn < 4 && hunter.isSheltered) return;
-    this.leg = clamp(this.leg, 0, route.length - 1);
+    const isRainy = sky.stage === 'rain' || (sky.stage === 'warning' && sky.rainIn < 4);
+    if (isRainy && hunter.isSheltered) return;
+    if (isRainy) {
+      const [x, , z] = nearestTo(
+        this.session.level.checkpoints.map(({ position }) => position),
+        hunter.position,
+      );
+      this.goTo(x, z, dt);
+      this.leg = undefined;
+      return;
+    }
     const isLaden = hunter.carrying !== undefined;
-    if (isLaden !== this.wasLaden) this.leg = this.nearestLeg(route);
+    // 换了方向、倒地回来、躲完雨，从最近的一段接着走
+    if (isLaden !== this.wasLaden || hunter.health <= 0) this.leg = undefined;
     this.wasLaden = isLaden;
+    this.leg ??= this.nearestLeg(route);
     const [x, z] = route[this.leg];
-    if (this.goTo(x, z, dt)) this.leg += hunter.carrying ? -1 : 1;
+    if (this.goTo(x, z, dt)) this.leg = clamp(this.leg + (isLaden ? -1 : 1), 0, route.length - 1);
   }
 
   private nearestLeg(route: readonly (readonly [number, number])[]): number {

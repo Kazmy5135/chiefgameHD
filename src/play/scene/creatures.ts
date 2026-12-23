@@ -4,7 +4,17 @@ import { hitCreature, signalCreature } from '../../plugins/creatures/index.ts';
 import type { Creature as Simulated } from '../../plugins/creatures/creature/creature.ts';
 import type { HitOutcome } from '../../plugins/creatures/combat/vitals.ts';
 import type { LevelConfig } from '../config/level.ts';
-import { add, distance, normalize, planar, type ReadonlyVec3, scale, sub, type Vec3 } from '../math.ts';
+import {
+  add,
+  distance,
+  headingOf,
+  normalize,
+  planar,
+  type ReadonlyVec3,
+  scale,
+  sub,
+  type Vec3,
+} from '../math.ts';
 
 /** 离怪身子中心多近算躲在它底下，米。 */
 const UNDERNEATH = 1.5;
@@ -31,6 +41,7 @@ export class Foe {
   readonly config: LevelConfig['creatures'][string];
   private readonly world: World;
   private readonly boss: LevelConfig['boss'];
+  private isPropped = false;
 
   constructor(world: World, entity: Entity, kind: string, level: LevelConfig) {
     this.world = world;
@@ -118,12 +129,18 @@ export class Foe {
     return { ...outcome, damage: outcome.damage / factor };
   }
 
-  /** 瘫在地上的 Boss 身下压出来的一小块干地，在神经冠跟前。 */
+  /** 听见它自己发的信号。 */
+  hear(signal: string): void {
+    if (signal === this.boss.canopy.signal) this.isPropped = true;
+  }
+
+  /** 软着的时候它撑起身子，头冠底下空出来的一小块干地。 */
   get dryPatch(): { center: Vec3; radius: number } | undefined {
-    if (!this.isBoss || this.creature.mover.mode !== 'walk') return undefined;
-    if (!this.isDead && !this.tags.includes('dragged')) return undefined;
-    const crown = this.spheres().find(({ part }) => part === this.boss.crown);
-    return crown && { center: crown.position, radius: this.boss.dryRadius };
+    if (!this.isBoss) return undefined;
+    if (!this.tags.includes('exposed')) this.isPropped = false;
+    if (!this.isPropped) return undefined;
+    const { ahead, radius } = this.boss.canopy;
+    return { center: add(this.position, scale(headingOf(this.creature.mover.yaw), ahead)), radius };
   }
 
   /** 站在这里，它替人挡着雨。 */

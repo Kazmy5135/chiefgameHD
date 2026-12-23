@@ -91,9 +91,14 @@ export const levelSchema = z.strictObject({
     turns: z.number().int().positive(),
     secondsPerTurn: z.number().positive(),
     softSeconds: z.number().positive(),
-    /** 软的那一处叫什么；瘫下来时它跟前多大一圈淋不到雨，米。 */
+    /** 软的那一处叫什么。 */
     crown: z.string(),
-    dryRadius: z.number().positive(),
+    /** 软着的时候它撑起来，底下淋不到雨：听到哪个信号算撑稳了，身前多远，多大一圈。 */
+    canopy: z.strictObject({
+      signal: z.string(),
+      ahead: z.number(),
+      radius: z.number().positive(),
+    }),
   }),
   /** 交货的地方。 */
   settleAt: z.string(),

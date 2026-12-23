@@ -41,3 +41,8 @@ export const follow = (rate: number, dt: number): number => 1 - Math.exp(-rate *
 /** 朝目标走，一步最多 step。 */
 export const approach = (value: number, target: number, step: number): number =>
   value + clamp(target - value, -step, step);
+
+/** 俯看离 from 最近的一处。 */
+export function nearestTo(points: readonly ReadonlyVec3[], from: ReadonlyVec3): ReadonlyVec3 {
+  return [...points].sort((a, b) => planar(a, from) - planar(b, from))[0];
+}

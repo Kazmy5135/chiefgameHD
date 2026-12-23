@@ -1,5 +1,5 @@
 import { chestOf } from './combat/aim.ts';
-import { clamp, distance, planar, type ReadonlyVec3, turnBetween, yawTo } from './math.ts';
+import { clamp, distance, nearestTo, planar, type ReadonlyVec3, turnBetween, yawTo } from './math.ts';
 import type { Pilot } from './pilot.ts';
 import type { PlaySession } from './session.ts';
 import type { Foe, HurtSphere } from './scene/creatures.ts';
@@ -75,12 +75,14 @@ export class PilotKing {
     else if (planar(limb.position, this.position) > 3) controls.intent.forward = 1;
   }
 
+  /** 没软就在它跟前等着，软了就钻到底下打。 */
   private strikeCrown(boss: Foe, isSoft: boolean, dt: number): void {
-    const patch = this.session.state.boss?.dryPatch;
-    if (!patch) return;
-    const crown = boss.sphereOf(this.session.level.boss.crown, this.position);
-    if (crown && isSoft) this.hammer(crown, dt);
-    else if (planar(patch.center, this.position) > 1.6) this.pilot.goTo(patch.center[0], patch.center[2], dt);
+    const { crown } = this.session.level.boss;
+    const target = boss.sphereOf(crown, this.position);
+    if (!target) return;
+    if (isSoft) this.hammer(target, dt);
+    else if (planar(target.position, this.position) > 2)
+      this.pilot.goTo(target.position[0], target.position[2], dt);
   }
 
   /** 走到够得着再抡。 */
@@ -115,8 +117,4 @@ export class PilotKing {
       .filter(({ position }) => planar(position, chest) < within)
       .sort((a, b) => planar(a.position, chest) - planar(b.position, chest))[0];
   }
-}
-
-function nearestTo(points: readonly ReadonlyVec3[], from: ReadonlyVec3): ReadonlyVec3 {
-  return [...points].sort((a, b) => planar(a, from) - planar(b, from))[0];
 }
