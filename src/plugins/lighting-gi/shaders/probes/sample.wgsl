@@ -1,4 +1,4 @@
-// 查询探针。返回朝 normal 的白色漫反射表面反射出的间接光，尼特，未预曝光。
+// 查询探针。返回白色漫反射表面反射出的间接光，尼特，未预曝光。
 // 占用组 1 的 50–52 号绑定。
 #include "plugins/lighting-gi/shaders/probes/grid.wgsl"
 #include "engine/shaders/frame.wgsl"
@@ -25,7 +25,14 @@ struct CascadeSample {
   isEmpty: bool,
 }
 
+// 贴在表面上的一点，按它自己的法线查
 fn sampleProbes(position: vec3f, normal: vec3f) -> vec3f {
+  return sampleProbesToward(position, normal, normal);
+}
+
+// 贴在表面上的一点，查从 direction 那边来的光。normal 必须是真正的法线：取样点靠它推离表面，
+// 换成别的方向，薄铁皮背面的探针就会漏过来
+fn sampleProbesToward(position: vec3f, normal: vec3f, direction: vec3f) -> vec3f {
   var sum = vec3f(0.0);
   var total = 0.0;
   var remaining = 1.0;
@@ -34,7 +41,7 @@ fn sampleProbes(position: vec3f, normal: vec3f) -> vec3f {
     if (coverage <= 0.0) {
       continue;
     }
-    let found = sampleCascade(cascade, position, normal);
+    let found = sampleCascade(cascade, position, normal, direction);
     if (found.isEmpty) {
       continue;
     }
@@ -47,9 +54,15 @@ fn sampleProbes(position: vec3f, normal: vec3f) -> vec3f {
     }
   }
   if (total <= 0.0) {
-    return skyGradient(normal);
+    return withoutProbes(position, direction);
   }
   return sum / total;
+}
+
+// 查不到探针时的光。网格外面是开阔地，用天空；网格里面是探针还没算到，先当作没有光，
+// 否则切镜头后的头几圈会把天光弹进封闭的屋子，要很久才退干净
+fn withoutProbes(position: vec3f, direction: vec3f) -> vec3f {
+  return skyGradient(direction) * (1.0 - cascadeCoverage(u32(PROBE_CASCADES) - 1u, position));
 }
 
 fn cascadeCoverage(cascade: u32, position: vec3f) -> f32 {
@@ -59,43 +72,64 @@ fn cascadeCoverage(cascade: u32, position: vec3f) -> f32 {
   return saturate(min(edge.x, min(edge.y, edge.z)) / CASCADE_FADE_CELLS);
 }
 
-fn sampleCascade(cascade: u32, position: vec3f, normal: vec3f) -> CascadeSample {
-  let spacing = probeSpacing(cascade);
-  let biased = position + normal * PROBE_NORMAL_BIAS * spacing;
-  let base = vec3i(probeGrid.cascades[cascade].xyz);
-  let cell = biased / spacing;
-  let corner = vec3i(floor(cell));
-  let blend = cell - floor(cell);
-
+fn sampleCascade(cascade: u32, position: vec3f, normal: vec3f, direction: vec3f) -> CascadeSample {
+  let biased = position + normal * PROBE_NORMAL_BIAS * probeSpacing(cascade);
   var color = vec3f(0.0);
   var total = 0.0;
-  for (var i = 0; i < 8; i++) {
-    let offset = vec3i(i & 1, (i >> 1) & 1, (i >> 2) & 1);
-    let probe = clamp(corner + offset, base, base + PROBE_COUNTS - 1);
-    let slot = wrapCell(probe);
-    let state = probeStates[probeIndex(cascade, slot)];
-    if (state.w <= 0.0) {
+  for (var i = 0u; i < 8u; i++) {
+    let corner = probeCorner(cascade, biased, i);
+    if (corner.share <= 0.0) {
       continue;
     }
-    let probePosition = vec3f(probe) * spacing + state.xyz;
-    let share = mix(1.0 - blend, blend, vec3f(offset));
     // 背对着的探针少算一些，但不能归零：墙角处可能只剩它
-    let facing = dot(normalize(probePosition - position), normal) * 0.5 + 0.5;
-    var weight = facing * facing + 0.1;
-    weight *= probeSees(cascade, slot, biased - probePosition);
-    // 极小的权重再压低，免得几乎看不见的探针把光漏过来
-    weight *= smoothstep(0.0, 0.1, weight);
-    weight *= share.x * share.y * share.z + 1e-4;
-
-    let texel = probeTexel(slot, normal, IRRADIANCE_TEXELS);
-    let uv = texel / vec2f(textureDimensions(probeIrradiance));
-    color += textureSampleLevel(probeIrradiance, linearClamp, uv, cascade, 0.0).rgb * weight;
+    let facing = dot(normalize(corner.position - position), normal) * 0.5 + 0.5;
+    let weight = cornerWeight(corner, facing * facing + 0.1);
+    color += probeColor(cascade, corner.slot, direction) * weight;
     total += weight;
   }
   if (total <= 0.0) {
     return CascadeSample(vec3f(0.0), 0.0, true);
   }
   return CascadeSample(color / total, smoothstep(0.0, 0.12, total), false);
+}
+
+// 取样点周围八个探针之一
+struct ProbeCorner {
+  slot: vec3i,
+  position: vec3f,
+  // 三线性插值的份额；0 表示这个探针不能用
+  share: f32,
+  // 看不看得见取样点，0–1
+  visible: f32,
+}
+
+fn probeCorner(cascade: u32, position: vec3f, index: u32) -> ProbeCorner {
+  let spacing = probeSpacing(cascade);
+  let base = vec3i(probeGrid.cascades[cascade].xyz);
+  let cell = position / spacing;
+  let blend = fract(cell);
+  let offset = vec3i(vec3u(index, index >> 1u, index >> 2u) & vec3u(1u));
+  let probe = clamp(vec3i(floor(cell)) + offset, base, base + PROBE_COUNTS - 1);
+  let slot = wrapCell(probe);
+  let state = probeStates[probeIndex(cascade, slot)];
+  if (state.w <= 0.0) {
+    return ProbeCorner(slot, vec3f(0.0), 0.0, 0.0);
+  }
+  let probePosition = vec3f(probe) * spacing + state.xyz;
+  let share = mix(1.0 - blend, blend, vec3f(offset));
+  let visible = probeSees(cascade, slot, position - probePosition);
+  return ProbeCorner(slot, probePosition, share.x * share.y * share.z + 1e-4, visible);
+}
+
+fn cornerWeight(corner: ProbeCorner, facing: f32) -> f32 {
+  let weight = facing * corner.visible;
+  // 极小的权重再压低，免得几乎看不见的探针把光漏过来
+  return weight * smoothstep(0.0, 0.1, weight) * corner.share;
+}
+
+fn probeColor(cascade: u32, slot: vec3i, direction: vec3f) -> vec3f {
+  let uv = probeTexel(slot, direction, IRRADIANCE_TEXELS) / vec2f(textureDimensions(probeIrradiance));
+  return textureSampleLevel(probeIrradiance, linearClamp, uv, cascade, 0.0).rgb;
 }
 
 // 探针和取样点之间有没有遮挡：拿存下的距离分布做切比雪夫估计

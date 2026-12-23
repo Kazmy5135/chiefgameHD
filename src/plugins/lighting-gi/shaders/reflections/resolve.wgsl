@@ -9,18 +9,11 @@
 #include "plugins/lighting-gi/shaders/probes/sample.wgsl"
 #include "plugins/lighting-gi/shaders/reflections/lobe.wgsl"
 
-struct Params {
-  maxRoughness: f32,
-}
+@group(1) @binding(0) var rayColor: texture_2d<f32>;
+@group(1) @binding(1) var rayDirection: texture_2d<f32>;
+// a 是平均命中距离
+@group(1) @binding(2) var output: texture_storage_2d<rgba16float, write>;
 
-@group(1) @binding(0) var<uniform> params: Params;
-@group(1) @binding(1) var rayColor: texture_2d<f32>;
-@group(1) @binding(2) var rayDirection: texture_2d<f32>;
-// a 是平均命中距离；负数表示这里没有射光线，只有探针
-@group(1) @binding(3) var output: texture_storage_2d<rgba16float, write>;
-
-// 从光线过渡到探针的粗糙度范围
-const ROUGHNESS_FADE = 0.15;
 // 借用邻居时波瓣至少这么宽，不然镜面借不到任何人的光线
 const NARROWEST_SHARED_ALPHA = 0.005;
 
@@ -28,22 +21,12 @@ const NARROWEST_SHARED_ALPHA = 0.005;
 fn main(@builtin(global_invocation_id) id: vec3u) {
   let pixel = id.xy;
   if (textureLoad(gDepth, pixel, 0) == 0.0) {
-    textureStore(output, pixel, vec4f(0.0, 0.0, 0.0, -1.0));
+    textureStore(output, pixel, vec4f(0.0));
     return;
   }
   let point = loadShadingPoint(pixel);
   let roughness = reflectionRoughness(point);
-  let share = remap(roughness, params.maxRoughness, params.maxRoughness - ROUGHNESS_FADE);
-  var cached = vec3f(0.0);
-  if (share < 1.0) {
-    cached = sampleProbes(point.position, reflect(-point.view, point.normal)) * frame.exposure;
-  }
-  if (share <= 0.0) {
-    textureStore(output, pixel, vec4f(cached, -1.0));
-    return;
-  }
-  let traced = gatherRays(point, max(roughness * roughness, NARROWEST_SHARED_ALPHA));
-  textureStore(output, pixel, vec4f(mix(cached, traced.rgb, share), traced.a));
+  textureStore(output, pixel, gatherRays(point, max(roughness * roughness, NARROWEST_SHARED_ALPHA)));
 }
 
 fn gatherRays(point: ShadingPoint, alpha: f32) -> vec4f {
@@ -74,7 +57,8 @@ fn gatherRays(point: ShadingPoint, alpha: f32) -> vec4f {
     }
   }
   if (total <= 0.0) {
-    return vec4f(sampleProbes(point.position, reflect(-point.view, point.normal)) * frame.exposure, 0.0);
+    // 细杆、边缘，周围没有同一块表面上的光线
+    return vec4f(sampleProbesToward(point.position, point.normal, reflect(-point.view, point.normal)) * frame.exposure, 0.0);
   }
   return sum / total;
 }

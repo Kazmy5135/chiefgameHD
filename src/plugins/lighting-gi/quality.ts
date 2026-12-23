@@ -71,7 +71,7 @@ export const LIGHTING_GI_QUALITY: PerTier<LightingGiQuality> = {
     coldProbesPerFrame: 4096,
     gather: { divisor: 4, rays: 1, bounces: 1, longestHistory: 32, brightestSample: 8 },
     occlusion: { slices: 2, steps: 4, radius: 0.3 },
-    reflections: { divisor: 2, maxRoughness: 0.6, screenSteps: 64, bounces: 1, longestHistory: 32 },
+    reflections: { divisor: 2, maxRoughness: 0.55, screenSteps: 64, bounces: 1, longestHistory: 32 },
   },
   capture: {
     proxyError: 0.004,
