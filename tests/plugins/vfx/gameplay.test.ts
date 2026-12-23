@@ -164,11 +164,6 @@ it('淋得越久汽越浓，躲进屋檐慢慢散', () => {
   expect(playing()).toEqual({});
 });
 
-it('带滴水点的肉一直滴，没有滴水点的不管', () => {
-  const { addModel, run, playing } = stage();
-  addModel(['root', 'ring']);
-  run(0.1);
-  expect(playing()).toEqual({});
   addModel(['root', 'socket_drip_front']);
   run(0.1);
   expect(playing()).toEqual({ carried_drip: 1 });

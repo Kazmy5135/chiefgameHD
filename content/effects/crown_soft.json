@@ -13,8 +13,8 @@
         "kind": "coating",
         "pattern": "peel",
         "size": 2.4,
-        "color": "#6a3224",
-        "roughness": 0.3
+        "color": "#a8806c",
+        "roughness": 0.25
       }
     },
     {
@@ -22,9 +22,9 @@
       "emission": {
         "shape": {
           "type": "dome",
-          "radius": 0.7
+          "radius": 1.3
         },
-        "rate": 90,
+        "rate": 110,
         "life": [1.4, 3],
         "speed": [0.1, 0.5],
         "spread": 180,
@@ -62,7 +62,7 @@
       "emission": {
         "shape": {
           "type": "dome",
-          "radius": 0.7
+          "radius": 1.3
         },
         "rate": 14,
         "life": [1.4, 2.4],
