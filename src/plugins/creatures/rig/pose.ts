@@ -46,11 +46,12 @@ export class Pose {
     const parentRotation = parent < 0 ? this.originRotation : this.worldRotation[parent];
     const position = this.worldPosition[bone];
     const parentScale = parent < 0 ? 1 : this.worldScale[parent];
-    vec3.add(this.skeleton.offset[bone], this.shift[bone], position);
-    vec3.scale(position, parentScale, position);
+    const offset = this.skeleton.offset[bone];
+    const shift = this.shift[bone];
+    for (let axis = 0; axis < 3; axis++) position[axis] = (offset[axis] + shift[axis]) * parentScale;
     this.worldScale[bone] = parentScale * this.scale[bone];
     rotate(position, parentRotation, position);
-    vec3.add(position, parentPosition, position);
+    for (let axis = 0; axis < 3; axis++) position[axis] += parentPosition[axis];
     quat.mul(parentRotation, this.rotation[bone], this.worldRotation[bone]);
   }
 
