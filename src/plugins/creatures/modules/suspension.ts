@@ -1,6 +1,7 @@
 import { FIXED_STEP } from '#engine';
 import { z } from 'zod';
 import { DEGREES } from '../math/scalar.ts';
+import { springTo } from '../dynamics/dampedSpring.ts';
 import { orientation, rotate, UP, type Vec3, vec3, yawDirection, yawRotation } from '../math/vector.ts';
 import type { ChannelLayout } from '../rig/channels.ts';
 import type { Pose } from '../rig/pose.ts';
@@ -32,6 +33,8 @@ export const suspensionSchema = z.strictObject({
 export type SuspensionConfig = z.output<typeof suspensionSchema>;
 
 const GRAVITY = 9.8;
+/** 链子最短，米。 */
+const SHORTEST = 0.05;
 /** 自己使劲时不光往那边拽，也刹得住：阻尼按使劲的快慢算，不会越荡越高翻到梁上去。 */
 const STEADY = 1.3;
 /** 一次算这么久，秒：闲着的怪几步并成一步走，一口气算完会越晃越大。 */
@@ -66,9 +69,15 @@ export class Suspension {
   rest(bob: Readonly<Vec3>): void {
     vec3.copy(this.bob, this.before);
     vec3.copy(bob as Vec3, this.bob);
+    this.stand();
+    this.active = false;
+  }
+
+  /** 摆正，不带歪过去的劲。 */
+  private stand(): void {
     vec3.copy(UP as Vec3, this.up);
     vec3.zero(this.upVelocity);
-    this.active = false;
+    this.lengthVelocity = 0;
   }
 
   /** 一出场就静静吊着。 */
@@ -76,6 +85,7 @@ export class Suspension {
     this.length = values[this.channels.length];
     vec3.addScaled(anchor as Vec3, UP as Vec3, -this.length, this.bob);
     vec3.copy(this.bob, this.before);
+    this.stand();
     this.active = true;
   }
 
@@ -86,7 +96,7 @@ export class Suspension {
 
   update(anchor: Readonly<Vec3>, yaw: number, values: ArrayLike<number>, dt: number): void {
     if (!this.active) {
-      this.length = Math.max(vec3.distance(anchor as Vec3, this.bob), 0.05);
+      this.length = Math.max(vec3.distance(anchor as Vec3, this.bob), SHORTEST);
       this.lengthVelocity = 0;
       this.active = true;
     }
@@ -96,10 +106,10 @@ export class Suspension {
 
   private swing(anchor: Readonly<Vec3>, yaw: number, values: ArrayLike<number>, dt: number): void {
     const { channels, config } = this;
-    const pull = (values[channels.length] - this.length) * (2 * Math.PI * config.bounce.frequency) ** 2;
-    const friction = 4 * Math.PI * config.bounce.frequency * config.bounce.damping;
-    this.lengthVelocity += (pull - friction * this.lengthVelocity) * dt;
-    this.length = Math.max(0.05, this.length + this.lengthVelocity * dt);
+    const chain = { value: this.length, velocity: this.lengthVelocity };
+    const { value, velocity: stretching } = springTo(values[channels.length], chain, config.bounce, dt);
+    this.length = Math.max(SHORTEST, value);
+    this.lengthVelocity = stretching;
 
     const force: Vec3 = [0, -GRAVITY, 0];
     const wanted = this.wanted(anchor, yaw, values);
@@ -134,10 +144,10 @@ export class Suspension {
   }
 
   private lean(goal: Vec3, dt: number): void {
-    const omega = 2 * Math.PI * this.config.tilt.frequency;
-    const pull = vec3.scale(vec3.sub(goal, this.up), omega * omega);
-    vec3.addScaled(pull, this.upVelocity, -2 * this.config.tilt.damping * omega, pull);
-    vec3.addScaled(this.upVelocity, pull, dt, this.upVelocity);
-    vec3.addScaled(this.up, this.upVelocity, dt, this.up);
+    const { up, upVelocity } = this;
+    for (let axis = 0; axis < 3; axis++) {
+      const tip = { value: up[axis], velocity: upVelocity[axis] };
+      ({ value: up[axis], velocity: upVelocity[axis] } = springTo(goal[axis], tip, this.config.tilt, dt));
+    }
   }
 }

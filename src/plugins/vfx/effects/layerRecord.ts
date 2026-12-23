@@ -28,7 +28,7 @@ const FLAG_SUSTAINED = 1;
 const FLAG_OUTWARD = 2;
 const FLAG_FOLLOW = 4;
 const COLLISIONS = { none: 0, slide: 1, bounce: 2, stick: 3, splash: 4 } as const;
-const PATTERNS = { crust: 0, frost: 1, seam: 2, scrape: 3, peel: 4 } as const;
+const PATTERNS = { crust: 0, frost: 1, seam: 2, scrape: 3 } as const;
 
 /** 对应 WGSL 的 `struct Layer`。 */
 export const layerLayout = new RecordLayout('Layer', {

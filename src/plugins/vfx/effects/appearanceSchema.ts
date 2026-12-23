@@ -94,13 +94,13 @@ export const appearanceSchema = z.discriminatedUnion('kind', [
   /**
    * 盖在现成表面上的一层，自己没有形状：范围里看得见的表面都盖上。opacityOverLife 是长满了几成。
    *   crust 摊在地上的一层灰渣  frost 从中间爬开的霜  seam 沿一圈接缝透出的光
-   *   scrape 顺着粒子去的方向刮出来的一道道印子  peel 泡软了起皱、裂开、翻边的角质
+   *   scrape 顺着粒子去的方向刮出来的一道道印子
    */
   z.strictObject({
     kind: z.literal('coating'),
     ...shared,
     ...heat,
-    pattern: z.enum(['crust', 'frost', 'seam', 'scrape', 'peel']),
+    pattern: z.enum(['crust', 'frost', 'seam', 'scrape']),
     color: color.default([1, 1, 1]),
     roughness: z.number().min(0.02).max(1).default(0.8),
     /** 沿发射器 +Y 的厚度和直径之比；seam 就是缝有多宽。 */

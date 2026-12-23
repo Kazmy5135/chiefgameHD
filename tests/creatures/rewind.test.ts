@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import type { Pose } from '../../src/plugins/creatures/rig/pose.ts';
 import { SCENES } from '../../tools/creatures/scenes.ts';
 import { Stage } from '../../tools/creatures/stage.ts';
 
@@ -10,21 +11,24 @@ it.each([
   ['pipe_worm', undefined],
   ['eaves_sovereign', undefined],
   ['roof_lamp', SCENES.beams],
-] as const)('%s 哪一步算坏了就退回上一步，说一声，接着照常走', (name, scene) => {
+] as const)('%s 接连几步都算坏，就停在坏之前的样子，说一声；好了接着照常走', (name, scene) => {
   const complain = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   const stage = new Stage({ hunter: [0, 0, 8], still: true, ...(scene && { scene }) });
   const creature = stage.spawn(name);
   stage.run(1);
   const stood = [...creature.mover.position];
-  // 这一步里姿态一更新就是坏的
-  const broken = vi.spyOn(creature.pose, 'isSound', 'get').mockReturnValue(false);
-  creature.mover.velocity.fill(NaN);
-  creature.pose.worldPosition[0].fill(Infinity);
-  stage.run(0.1);
-  expect(complain).toHaveBeenCalledOnce();
+  const place = creature.appendages.placeBody.bind(creature.appendages);
+  const broken = vi.spyOn(creature.appendages, 'placeBody').mockImplementation((pose: Pose, ...rest) => {
+    place(pose, ...rest);
+    pose.originRotation.fill(NaN);
+  });
+  stage.run(0.2);
+  expect(complain).toHaveBeenCalled();
+  expect(creature.pose.isSound).toBe(true);
   expect(creature.mover.position).toEqual(stood);
   broken.mockRestore();
+  complain.mockClear();
   stage.run(2);
   expect(creature.pose.isSound).toBe(true);
-  expect(complain).toHaveBeenCalledOnce();
+  expect(complain).not.toHaveBeenCalled();
 });

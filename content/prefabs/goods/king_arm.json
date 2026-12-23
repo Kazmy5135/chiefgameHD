@@ -11,7 +11,31 @@
         "Model": {
           "gltf": "models/king_arm_meat.glb"
         }
-      }
+      },
+      "children": [
+        {
+          "components": {
+            "Transform": {},
+            "Attachment": {
+              "node": "socket_drip_front"
+            },
+            "Emitter": {
+              "effect": "effects/carried_drip"
+            }
+          }
+        },
+        {
+          "components": {
+            "Transform": {},
+            "Attachment": {
+              "node": "socket_drip_back"
+            },
+            "Emitter": {
+              "effect": "effects/carried_drip"
+            }
+          }
+        }
+      ]
     }
   ]
 }

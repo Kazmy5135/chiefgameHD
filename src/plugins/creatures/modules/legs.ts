@@ -133,9 +133,12 @@ export class Legs {
 
   reset(root: RootMotion, values: ArrayLike<number>, ground: Ground): void {
     this.gait.reset(root, values[this.spread], ground);
-    for (const { foot, limb, channels, hanging } of this.legs) {
+    vec3.zero(this.drawn);
+    for (const { foot, limb, channels, hanging, reached } of this.legs) {
       foot.airborne = values[channels.grip] <= 0.5;
+      limb.reset();
       vec3.copy(limb.restFoot, hanging);
+      vec3.copy(limb.restFoot, reached);
     }
   }
 
