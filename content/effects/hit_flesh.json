@@ -5,26 +5,26 @@
       "emission": {
         "shape": {
           "type": "disc",
-          "radius": 0.05
+          "radius": 0.04
         },
         "bursts": [
           {
             "time": 0,
-            "count": 18
+            "count": 12
           }
         ],
-        "life": [0.35, 0.8],
-        "speed": [1, 3.4],
-        "spread": 46,
+        "life": [0.22, 0.5],
+        "speed": [1, 3.2],
+        "spread": 42,
         "prewarm": false
       },
       "motion": "effects/motions/dust_puff",
       "appearance": {
         "kind": "smoke",
-        "size": [0.26, 0.56],
+        "size": [0.18, 0.4],
         "flipbook": "effects/flipbooks/steam_puff",
         "color": "#3d0e08",
-        "density": 1.4,
+        "density": 1.5,
         "sizeOverLife": [
           [0, 0.3],
           [0.2, 0.8],
@@ -45,26 +45,26 @@
       "emission": {
         "shape": {
           "type": "disc",
-          "radius": 0.07
+          "radius": 0.05
         },
         "bursts": [
           {
             "time": 0,
-            "count": 192
+            "count": 104
           }
         ],
-        "life": [2, 3.6],
-        "speed": [1.6, 5.4],
-        "spread": 46,
+        "life": [2.4, 4],
+        "speed": [2, 6],
+        "spread": 44,
         "prewarm": false
       },
-      "motion": "effects/motions/ink",
+      "motion": "effects/motions/blood",
       "appearance": {
         "kind": "liquid",
-        "size": [0.006, 0.03],
+        "size": [0.008, 0.02],
         "color": "#420604",
-        "roughness": 0.1,
-        "streak": 0.035,
+        "roughness": 0.12,
+        "streak": 0.025,
         "opacityOverLife": [
           [0, 1],
           [0.85, 1],
@@ -77,27 +77,67 @@
       "emission": {
         "shape": {
           "type": "disc",
+          "radius": 0.04
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 18
+          }
+        ],
+        "life": [0.4, 0.7],
+        "speed": [2, 5],
+        "spread": 34,
+        "prewarm": false
+      },
+      "motion": {
+        "gravity": 1.8,
+        "drag": 0.6,
+        "collision": {
+          "mode": "splash",
+          "scatter": 0.2,
+          "shrink": 0.25
+        }
+      },
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.035, 0.065],
+        "color": "#520805",
+        "roughness": 0.12,
+        "streak": 0.06,
+        "tear": 0.9,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "clots",
+      "emission": {
+        "shape": {
+          "type": "disc",
           "radius": 0.05
         },
         "bursts": [
           {
             "time": 0,
-            "count": 16
+            "count": 7
           }
         ],
-        "life": [1.4, 2.4],
-        "speed": [1.6, 4.2],
-        "spread": 38,
+        "life": [3, 5],
+        "speed": [1.2, 3.6],
+        "spread": 40,
         "prewarm": false
       },
-      "motion": "effects/motions/water",
+      "motion": "effects/motions/blood",
       "appearance": {
         "kind": "liquid",
-        "size": [0.08, 0.18],
-        "color": "#420604",
-        "roughness": 0.12,
-        "streak": 0.055,
-        "tear": 1,
+        "size": [0.018, 0.024],
+        "color": "#2c0b0a",
+        "roughness": 0.15,
+        "streak": 0.03,
         "opacityOverLife": [
           [0, 1],
           [0.85, 1],
@@ -110,15 +150,15 @@
       "emission": {
         "shape": {
           "type": "disc",
-          "radius": 0.14
+          "radius": 0.12
         },
         "bursts": [
           {
             "time": 0,
-            "count": 46
+            "count": 18
           }
         ],
-        "life": [0.7, 1.2],
+        "life": [0.5, 0.9],
         "speed": [1.6, 4.6],
         "spread": 60,
         "prewarm": false
