@@ -4,5 +4,14 @@
       "gltf": "models/blockout/valve.glb",
       "materials": { "copper": "materials/copper_aged", "brass": "materials/brass_worn" }
     }
-  }
+  },
+  "children": [
+    {
+      "name": "boil",
+      "components": {
+        "Transform": { "position": [1.2, 0, 0.8] },
+        "BoilSpot": { "radius": 0.6, "strength": 0.35 }
+      }
+    }
+  ]
 }
