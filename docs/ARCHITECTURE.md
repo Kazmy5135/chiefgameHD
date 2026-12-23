@@ -297,11 +297,25 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 
 程序化凹凸用 `noise.wgsl` 的 `fbmWithSlope` 直接得到高度的导数，交给 `applyHeightGradient` 或 `applyHeightGradientUv`。对高度取 `dpdx` 会让斜纹碎成点阵。
 
-`SurfaceInput` 里除了世界空间的位置和法线，还有 `localPosition` `localNormal`（静止姿势，骨骼动了也不变）、`localUp`（正上方在物体空间的方向）、`color`（没烘顶点色时全白）、`seed`、`isMoving`、`instanceParams`，见 `surface.wgsl`。
+`SurfaceInput` 里除了世界空间的位置和法线，还有 `localPosition` `localNormal`（静止姿势，骨骼动了也不变）、`localUp`（正上方在物体空间的方向）、`color`（没烘顶点色时全白）、`atlasUv`、`seed`、`isMoving`、`instanceParams`，见 `surface.wgsl`。
 
 半透明写 `"alphaMode": "blend"`。贴图写 `public/assets/` 下带扩展名的路径，如 `"materials/cast_iron.png"`；没写的用模型登记的 `fallback`。
 
 表面算完后统一经过 `applyWeather` 钩子变湿，材质作者不用管雨。
+
+### 烘焙贴图
+
+模型只烘形体带来的信息，颜色、锈、磨亮由材质现算。
+
+| 数据 | 放在 GLB 哪里 | 着色器里 |
+| :-- | :-- | :-- |
+| 图集 UV（不重叠，0–1） | `TEXCOORD_1` | `input.atlasUv` |
+| 大形起伏的切线空间法线 | `normalTexture`，`texCoord: 1` | `bakedNormalMap` |
+| 四个遮罩，含义同顶点色 | `occlusionTexture`，`texCoord: 1` | `bakedMaskMap` |
+
+- 材质槽直接叫材质库的名字：`materials/iron_cast`。同一种材质用几套图集时后面加 `#图集名`，如 `materials/iron_cast#shell`。场景里的 `materials` 映射优先于它，换了材质烘焙照样生效。
+- 材质模型登记 `bakedNormalMap`、`bakedMaskMap` 两个贴图槽，就表示支持；模型带了图时引擎打开 define `BAKED`，把图填进去。
+- 两张图都存线性 PNG，要么都给，要么都不给。
 
 ## 10. 六个插口
 
