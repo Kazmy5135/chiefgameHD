@@ -26,6 +26,8 @@ export class ModelSpawner {
   private readonly random: Random;
   private readonly baseUrl: string;
   private readonly assets = new Map<string, Promise<ModelAsset>>();
+  /** 扫一遍全部顶点才算得出，同一个模型只算一次。 */
+  private readonly bounds = new WeakMap<ModelNode, Float32Array>();
   private readonly pending = new Map<Entity, Promise<void>>();
 
   constructor(services: {
@@ -138,11 +140,20 @@ export class ModelSpawner {
       if (meshes.length === 0) return [];
       return {
         node: index,
-        bounds: boundingSphere(meshes.map(({ positions }) => positions)),
+        bounds: this.boundsOf(node, meshes),
         levels: levels.map(({ error, primitives }) => ({ error, primitives: primitives.map(place) })),
         current: 0,
       };
     });
+  }
+
+  private boundsOf(node: ModelNode, meshes: readonly MeshPrimitive[]): Float32Array {
+    let bounds = this.bounds.get(node);
+    if (!bounds) {
+      bounds = boundingSphere(meshes.map(({ positions }) => positions));
+      this.bounds.set(node, bounds);
+    }
+    return bounds;
   }
 }
 
