@@ -1,33 +1,37 @@
 {
   "model": "flesh",
   "params": {
-    "baseColor": "#B9AB98",
-    "roughness": 0.5,
-    "deepColor": "#7E6654",
-    "deepAmount": 0.16,
-    "raisedColor": "#D4C6AE",
+    "baseColor": "#C4A396",
+    "roughness": 0.42,
+    "deepColor": "#94655A",
+    "deepAmount": 0.2,
+    "raisedColor": "#D9C2B2",
     "raisedLevel": 0.72,
-    "raisedAmount": 0.35,
+    "raisedAmount": 0.25,
     "raisedRoughness": 0.34,
-    "flushColor": "#A65E4C",
-    "flushAmount": 0.75,
+    "flushColor": "#A64E46",
+    "flushAmount": 0.95,
     "peelColor": "#D8CCB8",
     "peelAmount": 0.04,
-    "toneRange": 0.5,
+    "toneRange": 0.35,
     "roughnessRange": 0.22,
     "reliefTile": 0.25,
-    "reliefStrength": 0.4,
+    "reliefStrength": 0.28,
     "cavityDepth": 0.35,
     "grungeTile": 0.6,
     "flowTile": 0.8,
-    "translucency": 0.45
+    "translucency": 0.55,
+    "vesselColor": "#6E5E74",
+    "vesselAmount": 0.5,
+    "vesselTile": 0.45
   },
   "textures": {
     "reliefMap": "materials/wrinkled_skin.png",
     "grungeMap": "materials/grunge.png",
-    "flowMap": "materials/flow.png"
+    "flowMap": "materials/flow.png",
+    "vesselMap": "materials/vessels.png"
   },
   "average": {
-    "albedo": "#B8A895"
+    "albedo": "#B8978A"
   }
 }

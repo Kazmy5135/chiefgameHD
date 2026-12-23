@@ -1,43 +1,25 @@
 {
-  "model": "layered_metal",
+  "model": "glass",
   "params": {
-    "baseColor": "#2A2320",
-    "roughness": 0.5,
-    "metallic": 0.85,
-    "toneRange": 0.9,
-    "roughnessRange": 0.42,
-    "reliefTile": 0.35,
-    "reliefStrength": 0.6,
-    "cavityDepth": 0.45,
-    "grungeTile": 0.5,
-    "paintColor": "#24211F",
-    "paintRoughness": 0.46,
-    "paintMetallic": 0.7,
-    "paintAmount": 0.86,
-    "oxideCrust": "#2A1811",
-    "oxideBloom": "#64381F",
-    "oxideAmount": 0.08,
-    "oxideRunsAmount": 0.1,
-    "runsTint": "#8E8882",
-    "runsRoughness": -0.14,
-    "runsAmount": 0.2,
-    "wearColor": "#A29A92",
-    "wearRoughness": 0.34,
-    "wearAmount": 0.75,
-    "grimeColor": "#100D0B",
-    "grimeAmount": 0.6,
-    "dustAmount": 0,
-    "heatAmount": 1,
-    "heatLuminance": 14,
-    "heatColor": "#FF5A1A"
+    "transmission": "#FFC878",
+    "thickness": 0.6,
+    "roughness": 0.7,
+    "interiorAmount": 1,
+    "interiorDepth": 0.4,
+    "grungeTile": 2.6,
+    "flowTile": 2,
+    "scaleAmount": 0,
+    "runsAmount": 0,
+    "grimeAmount": 0,
+    "glowColor": "#FFB25A",
+    "glowLuminance": 7
   },
   "textures": {
-    "reliefMap": "materials/cast_iron.png",
     "grungeMap": "materials/grunge.png",
     "flowMap": "materials/flow.png"
   },
   "average": {
-    "albedo": "#2A2320",
-    "emissive": [2.4, 0.6, 0.08]
+    "albedo": "#3A2010",
+    "emissive": [4.5, 1.6, 0.3]
   }
 }

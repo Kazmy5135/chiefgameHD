@@ -16,10 +16,10 @@
     "paintMetallic": 0.7,
     "paintAmount": 0.86,
     "oxideCrust": "#2A1811",
-    "oxideBloom": "#64381F",
+    "oxideBloom": "#4E2E1E",
     "oxideAmount": 0.08,
     "oxideRunsAmount": 0.1,
-    "runsTint": "#8E8882",
+    "runsTint": "#C6C4C0",
     "runsRoughness": -0.14,
     "runsAmount": 0.2,
     "wearColor": "#A29A92",
@@ -29,7 +29,9 @@
     "grimeAmount": 0.6,
     "dustAmount": 0,
     "heatAmount": 0.6,
-    "heatLuminance": 9
+    "heatLuminance": 9,
+    "oxideCling": 0.9,
+    "paintEdge": 0.3
   },
   "textures": {
     "reliefMap": "materials/cast_iron.png",
@@ -38,6 +40,6 @@
   },
   "average": {
     "albedo": "#39332F",
-    "emissive": [42, 7.4, 1.5]
+    "emissive": [0.42, 0.075, 0.015]
   }
 }

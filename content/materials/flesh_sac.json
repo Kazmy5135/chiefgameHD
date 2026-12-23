@@ -1,35 +1,42 @@
 {
   "model": "flesh",
   "params": {
-    "baseColor": "#8A3A24",
-    "roughness": 0.24,
-    "deepColor": "#300B0E",
-    "deepAmount": 0.4,
-    "raisedColor": "#A87868",
+    "baseColor": "#BC7850",
+    "roughness": 0.18,
+    "deepColor": "#7A3018",
+    "deepAmount": 0.2,
+    "raisedColor": "#D8A882",
     "raisedLevel": 0.7,
-    "raisedAmount": 0.5,
+    "raisedAmount": 0.15,
     "raisedRoughness": 0.3,
-    "flushColor": "#8E2A20",
-    "flushAmount": 0.4,
-    "toneRange": 0.8,
+    "flushColor": "#A8502E",
+    "flushAmount": 0.35,
+    "toneRange": 0.4,
     "roughnessRange": 0.18,
     "reliefTile": 0.3,
-    "reliefStrength": 0.2,
+    "reliefStrength": 0.1,
     "cavityDepth": 0.4,
     "grungeTile": 0.6,
     "flowTile": 0.8,
     "translucency": 1,
     "twitchStrength": 0.03,
     "twitchPeriod": 4,
-    "glowLuminance": 1.6
+    "glowLuminance": 6,
+    "glowColor": "#FFC766",
+    "glowRimColor": "#D8602A",
+    "glowFocus": 0.5,
+    "vesselColor": "#7E2E1A",
+    "vesselAmount": 1,
+    "vesselTile": 0.4
   },
   "textures": {
     "reliefMap": "materials/flesh.png",
     "grungeMap": "materials/grunge.png",
-    "flowMap": "materials/flow.png"
+    "flowMap": "materials/flow.png",
+    "vesselMap": "materials/vessels.png"
   },
   "average": {
-    "albedo": "#823926",
-    "emissive": [120, 54, 8.5]
+    "albedo": "#B4744C",
+    "emissive": [1.9, 0.85, 0.2]
   }
 }

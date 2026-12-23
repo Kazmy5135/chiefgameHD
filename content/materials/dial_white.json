@@ -1,0 +1,30 @@
+{
+  "model": "layered_metal",
+  "params": {
+    "baseColor": "#8E887C",
+    "roughness": 0.5,
+    "metallic": 0.2,
+    "reliefTile": 0.8,
+    "reliefStrength": 0.04,
+    "cavityDepth": 0.1,
+    "grungeTile": 0.5,
+    "toneRange": 0.12,
+    "roughnessRange": 0.12,
+    "paintColor": "#C9C4B8",
+    "paintRoughness": 0.34,
+    "paintEdge": 0.12,
+    "paintAmount": 0.99,
+    "oxideAmount": 0.01,
+    "oxideCling": 1,
+    "grimeColor": "#4A4034",
+    "grimeAmount": 0.3
+  },
+  "textures": {
+    "reliefMap": "materials/sheet_metal.png",
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
+  },
+  "average": {
+    "albedo": "#C4BFB3"
+  }
+}
