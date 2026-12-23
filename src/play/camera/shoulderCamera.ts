@@ -9,6 +9,7 @@ import {
   scale,
   type Vec3,
 } from '../math.ts';
+import { PITCH_RANGE } from '../hunter/intent.ts';
 import type { Terrain } from '../scene/terrain.ts';
 
 /** 会动的大家伙，镜头也不许钻进去。 */
@@ -51,6 +52,8 @@ const RUN_DISTANCE = 3.3;
 const LOWEST_ORBIT = 0.42;
 const FOV = 58;
 const RUN_FOV = 63;
+/** 抬头到顶时视野放宽这么多度，人弯腰砸下去也还在画面里。 */
+const UP_FOV = 10;
 /** 镜头离墙、屋顶、水面至少多远。 */
 const MARGIN = 0.25;
 /** 离人近过这么多米，镜头就往上、往外让，免得钻进人身子里。 */
@@ -113,7 +116,9 @@ export class ShoulderCamera implements HunterCamera {
     const position = add(pivot, scale(back, Math.max(0.15, this.reach)));
     position[1] = Math.max(position[1], this.floorUnder(position) + MARGIN);
 
-    this.fov += ((isRunning ? RUN_FOV : FOV) - this.fov) * follow(5, elapsed);
+    const raised = clamp((pitch - LOWEST_ORBIT) / (PITCH_RANGE[1] - LOWEST_ORBIT), 0, 1);
+    const view = (isRunning ? RUN_FOV : FOV) + UP_FOV * raised;
+    this.fov += (view - this.fov) * follow(5, elapsed);
     const shaken = this.shake(position, yaw);
     return { position: shaken, target: add(shaken, forward), fovY: this.fov + this.jolt * 2.5 };
   }

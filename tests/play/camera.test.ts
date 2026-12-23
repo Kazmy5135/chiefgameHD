@@ -21,12 +21,12 @@ function follow(camera: ShoulderCamera, seconds: number, pitch = 0): number[] {
 }
 
 describe('越肩镜头', () => {
-  it('抬头到顶，镜头不掉到脚底，人头还在画面里', () => {
+  it('抬头到顶，镜头不掉到脚底，弯着腰的人头也还在画面里', () => {
     const camera = new ShoulderCamera(flat, NOTHING);
     const [, height, z] = follow(camera, 1, PITCH_RANGE[1]);
     expect(height).toBeGreaterThan(0.35);
-    const upToHead = Math.atan2(1.7 - height, -z);
-    const halfView = (58 / 2) * (Math.PI / 180);
+    const upToHead = Math.atan2(1.2 - height, -z);
+    const halfView = (68 / 2) * (Math.PI / 180);
     expect(PITCH_RANGE[1] - upToHead).toBeLessThan(halfView);
   });
 
