@@ -22,4 +22,4 @@
 - 蒸汽要受光：直接光用 `lights.wgsl`、`shadows.wgsl`，间接光用 `indirect.wgsl` 的 `sampleIrradiance`。
 - 软边用 `gDepth`。一次画整屏的大粒子很贵，先用体素雾表现大团蒸汽，粒子只管有形状的。
 - 雾的浓度、高度、颜色、风从 `frame` 读。
-- 模拟的随机数用 `frame.frameIndex` 和粒子编号算，截图才能重现。
+- 模拟的随机数用 `frame.frameIndex` 和粒子编号算，粒子池在 `RenderFeature.reset` 里清空，截图才能重现。

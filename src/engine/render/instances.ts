@@ -5,7 +5,7 @@ import type { RenderPrimitive } from './renderPrimitive.ts';
 import type { Sphere } from './view.ts';
 
 /** 与 mesh_vertex.wgsl 的 Instance 对应：两个矩阵加一个随机数，按 16 字节对齐。 */
-export const INSTANCE_FLOATS = 36;
+const INSTANCE_FLOATS = 36;
 /** 蒙皮后会动出静止时的包围球，放大这么多倍。 */
 const SKINNED_BOUNDS_SCALE = 1.6;
 

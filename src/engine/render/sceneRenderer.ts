@@ -142,6 +142,7 @@ export class SceneRenderer implements SceneDrawer {
   }
 }
 
+/** 整批按第一个实例的距离排，同一批里不再细排；互相穿插的半透明物请用不同的材质配置。 */
 function sortFarToNear(batches: Batch[], { position }: View): void {
   const distance = ({ instances: [{ bounds }] }: Batch): number =>
     Math.hypot(bounds[0] - position[0], bounds[1] - position[1], bounds[2] - position[2]);

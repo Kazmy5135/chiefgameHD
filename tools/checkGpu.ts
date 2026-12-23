@@ -1,5 +1,5 @@
 /**
- * 真显卡检查：编译全部着色器变体，渲染测试场景的每个机位，确认画面有内容、截图能重现、没有校验错误。
+ * 真显卡检查：编译全部着色器变体，渲染测试场景和灰模场景的每个机位，确认画面有内容、截图能重现、没有校验错误。
  * 运行：pnpm check:gpu
  */
 import sharp from 'sharp';
@@ -17,18 +17,29 @@ await withScenePage({ scene: 'test_bench', quality: 'high', seed: 1 }, async (pa
   const variants = await page.evaluate(() => window.automation!.compileShaders());
   await requireNoErrors(page);
   console.log(`着色器：${variants} 个变体全部通过`);
+  await checkShots(page, 'test_bench');
+  await reportTimings(page);
+});
+await withScenePage({ scene: 'scald_blockout', quality: 'high', seed: 1 }, async (page) => {
+  await checkShots(page, 'scald_blockout');
+  await reportTimings(page);
+});
 
+async function checkShots(page: Page, scene: string): Promise<void> {
   const shots = await page.evaluate(() => window.automation!.shots);
   for (const shot of shots) await requireContent(shot, await captureShot(page, { shot, ...SIZE }));
   await requireRepeatable(page, shots[0]);
   await requireNoErrors(page);
-  console.log(`画面：${shots.length} 个机位正常，截图可重现`);
+  console.log(`画面：${scene} 的 ${shots.length} 个机位正常，截图可重现`);
+}
 
-  await captureShot(page, { shot: shots[0], ...MEASURE_SIZE });
+async function reportTimings(page: Page): Promise<void> {
+  const [shot] = await page.evaluate(() => window.automation!.shots);
+  await captureShot(page, { shot, ...MEASURE_SIZE });
   const timings = await page.evaluate((frames) => window.automation!.measure(frames), MEASURE_FRAMES);
   const total = Object.values(timings).reduce((sum, ms) => sum + ms, 0);
-  console.log(`耗时：1080p high 档合计 ${total.toFixed(1)} 毫秒（仅供参考，受别的程序影响）`);
-});
+  console.log(`耗时：${shot}，1080p high 档合计 ${total.toFixed(1)} 毫秒（仅供参考，受别的程序影响）`);
+}
 
 async function requireContent(shot: string, image: Buffer): Promise<void> {
   const { channels } = await sharp(image).removeAlpha().stats();

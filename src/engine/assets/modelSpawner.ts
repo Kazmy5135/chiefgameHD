@@ -1,6 +1,6 @@
 import type { System } from '../ecs/systems.ts';
 import type { Entity, World } from '../ecs/world.ts';
-import { computeGlobals, restPose } from '../animation/pose.ts';
+import { computeGlobals, createRestPose } from '../animation/pose.ts';
 import type { MaterialLibrary, Material } from '../render/materials/materialLibrary.ts';
 import type { MeshUploader } from '../render/meshBuffers.ts';
 import type { RenderPrimitive } from '../render/renderPrimitive.ts';
@@ -68,12 +68,13 @@ export class ModelSpawner {
     const loaded = await Promise.all(names.map((name) => this.loadMaterial(asset, model, name)));
     const materials = new Map(names.map((name, i) => [name, loaded[i]]));
 
-    const pose = restPose(asset);
+    const pose = createRestPose(asset);
     const globals = new Float32Array(asset.nodes.length * 16);
     computeGlobals(asset, pose, globals);
     return {
       asset,
       pose,
+      restPose: createRestPose(asset),
       globals,
       previousGlobals: globals.slice(),
       primitives: asset.nodes.flatMap((node, index) =>

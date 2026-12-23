@@ -1,4 +1,4 @@
-// 调试面板：把任意一张中间纹理铺满画面。KIND 由 passes/debugView.ts 按纹理类型给出。
+// 调试面板：把任意一张中间纹理铺满画面。define 由 passes/debugView.ts 按纹理类型给出。
 // check: IS_DEPTH=true IS_ARRAY=true
 // check: IS_DEPTH=true
 // check: IS_VOLUME=true

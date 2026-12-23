@@ -18,7 +18,7 @@
 - **颜色**：线性 Rec.709 计算。配置里的 `#rrggbb` 是 sRGB，读入时转线性。底色贴图用 `-srgb` 格式，其余贴图是线性。
 - **光的单位**：主光勒克斯（lx），局部灯坎德拉（cd），自发光和天空尼特（nt），曝光 EV100。
 - **预曝光**：凡是写进 HDR 纹理的颜色都已经乘过 `frame.exposure`，数值落在 0 到几十之间，时域滤波才稳。自己写颜色的 shader 必须乘。
-- **确定性**：随机数用 `Random`，天气是时间的纯函数。同一个种子、机位、时刻，截出来的图一样。
+- **确定性**：随机数用 `Random`，天气是时间的纯函数。同一个种子、机位、时刻，截出来的图逐像素一样，`pnpm check` 会验。跨帧状态放组件或 `graph.history`；自己持有的缓冲在 `RenderFeature.reset` 里清。
 
 ## 2. 分层和目录
 
@@ -203,6 +203,7 @@ stages: {
 - WGSL 放在使用它的模块旁边的 `shaders/`，共用的在 `src/engine/shaders/`。路径从 `src/` 算起。
 - 预处理只有 `#include "路径"`、`#if NAME`、`#if !NAME`、`#else`、`#endif`，以及 define 按整词替换。同一文件只展开一次。
 - 每个能单独编译的文件自己 include 用到的东西，不依赖别人先 include。
+- 有入口的文件都会被 `pnpm check` 编译一遍。带 define 的在文件开头写明要编译哪些组合，每行一种：`// check: SHADOW_SAMPLES=4 ALPHA_MASK=true`；不写就按没有 define 编译。
 - 开发时改 WGSL 立即生效；编译出错会在控制台指回源文件行号，画面保留旧的。
 - 相同的数学只写一处：噪声在 `noise.wgsl`，BRDF 在 `brdf.wgsl`，采样序列在 `sampling.wgsl`。要新函数先搜，没有再加到这里。
 
@@ -277,15 +278,19 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 }
 ```
 
-登记：`materialModels.register('painted_iron', { shader, params, textures })`。之后任何 JSON 都能用它：`{ "model": "painted_iron", "params": { "roughness": 0.6 } }`。
+登记：`materialModels.register('painted_iron', { shader, params, textures: { baseColorMap: { fallback: 'white', srgb: true } } })`。之后任何 JSON 都能用它：`{ "model": "painted_iron", "params": { "roughness": 0.6 } }`。
 
 每个材质配置都可以写 `average`（平均底色、自发光），光追命中时用它，不跑完整材质。
+
+程序化凹凸用 `noise.wgsl` 的 `fbmWithSlope` 直接得到高度的导数，交给 `applyHeightGradient` 或 `applyHeightGradientUv`。对高度取 `dpdx` 会让斜纹碎成点阵。
 
 表面算完后统一经过 `applyWeather` 钩子变湿，材质作者不用管雨。
 
 ## 10. 六个插口
 
 每个插件目录里有 README，写着接口、示例和先做什么。`setup(context)` 里登记，之后引擎来调。
+
+分支 `example/plugin-slots` 上六个插口各有一个能跑的最小实现（遮蔽、水面、挡雨、雾、怪物系统、程序化模型），拿来看怎么接，效果不作数：`git diff origin/main origin/example/plugin-slots -- src`。
 
 | 插件 | 目录 | 通过什么接入 | 交出什么 |
 | :-- | :-- | :-- | :-- |
@@ -306,7 +311,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 
 ## 11. 资产
 
-- 模型用 GLB，贴图优先 KTX2（BC7 / BC5），临时可用 PNG、WebP。放 `public/assets/<类别>/`，**一律走 Git LFS**（`.gitattributes` 已配）。
+- 模型用 GLB，可用 meshopt 压缩。贴图目前读 PNG、WebP；KTX2（BC7 / BC5）还没接，贴图显存吃紧时先做它。放 `public/assets/<类别>/`，**一律走 Git LFS**（`.gitattributes` 已配）。
 - 单个文件不超过 20 MB，单张贴图不超过 2048。角色一套不超过 40 MB。
 - 能用参数生成的就写生成器，不存网格。
 - 只提交有权使用的资产，来源写进同目录的 `SOURCES.md`。
@@ -319,8 +324,12 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 | `pnpm dev` | 开发，改代码、配置、WGSL 即时生效 |
 | `pnpm check` | 类型、lint、单元测试、显卡检查，并行跑，一分钟左右 |
 | `pnpm check:gpu` | 用真显卡编译全部着色器变体，渲染测试场景，打印适配器名；是软件渲染就失败 |
-| `pnpm shot --scene test_bench --shot hero --weather 60 --quality capture` | 截图到 `output/` |
-| `pnpm compare --shot output/a.png --concept b.jpg` | 并排、叠加、差异图和数值 |
+| `pnpm shot --scene scald_blockout --shot 01_dry --weather 18 --quality capture` | 截图到 `output/`。省略 `--shot` 截全部机位，省略 `--weather` 用机位自己的时刻；另有 `--seed`、`--size` |
+| `pnpm compare --scene scald_blockout --shot 01_dry` | 和效果图比：并排、轮廓叠加、色差热图，再按取样点逐点报色差 |
+| `pnpm compare --image a.png --concept b.png` | 任意两张图比 |
+| `pnpm import-layout` | 灰模脚本 → 机位、场景、GLB |
+
+平时调效果用 `--quality high`，一张不到两秒；`capture` 档累积 128 帧，出最终图用。`compare` 和 `import-layout` 要先设 `CHIEFGAME_CONCEPT_DIR`。
 
 这台机器大家共用，**同一时间只允许一个跑 WebGPU 的浏览器**。工具会自己排队（系统临时目录里的锁），不要绕过它自己起浏览器。
 

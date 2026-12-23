@@ -102,10 +102,14 @@ export const Interpolated = defineRuntimeComponent<{ position: Float32Array; rot
   'Interpolated',
 );
 
-/** Model 加载后的运行时数据。procedural 阶段的系统可以改 pose。 */
+/**
+ * Model 加载后的运行时数据。每帧 animation 阶段先把 pose 恢复成静止姿势再叠动画，
+ * procedural 阶段的系统在此之上修改；上一帧的修改不会留下来。
+ */
 export interface ModelInstanceData {
   readonly asset: ModelAsset;
   readonly pose: Pose;
+  readonly restPose: Pose;
   /** 各节点在模型空间的矩阵，由 pose 算出，每个 16 个数。 */
   readonly globals: Float32Array;
   readonly previousGlobals: Float32Array;

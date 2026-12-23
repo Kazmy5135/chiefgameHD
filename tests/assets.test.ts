@@ -1,11 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { vec3 } from 'wgpu-matrix';
 import { describe, expect, it } from 'vitest';
-import { computeGlobals, computePalette, restPose, sampleClip } from '../src/engine/animation/pose.ts';
+import { animationSystem } from '../src/engine/animation/animationSystem.ts';
+import { computeGlobals, computePalette, createRestPose, sampleClip } from '../src/engine/animation/pose.ts';
 import { registerBasicShapes } from '../src/engine/assets/basicShapes.ts';
 import { parseGlb } from '../src/engine/assets/gltfLoader.ts';
 import type { MeshPrimitive } from '../src/engine/assets/model.ts';
 import { ModelGenerators } from '../src/engine/assets/modelGenerators.ts';
+import { World } from '../src/engine/ecs/world.ts';
+import { ModelInstance, type ModelInstanceData } from '../src/engine/scene/components.ts';
+import { Weather, weatherCycleSchema } from '../src/engine/weather/weather.ts';
+import { readContent } from '../tools/lib/content.ts';
 
 const generators = new ModelGenerators();
 registerBasicShapes(generators);
@@ -55,7 +60,7 @@ describe('glTF', async () => {
   });
 
   it('静止姿态下蒙皮矩阵是单位阵，动画会改变它', () => {
-    const pose = restPose(asset);
+    const pose = createRestPose(asset);
     const globals = new Float32Array(asset.nodes.length * 16);
     const palette = new Float32Array(8 * 16);
     computeGlobals(asset, pose, globals);
@@ -66,5 +71,24 @@ describe('glTF', async () => {
     computeGlobals(asset, pose, globals);
     computePalette(asset.skins[0], globals, palette);
     expect(palette[7 * 16]).toBeLessThan(0.999);
+  });
+
+  it('procedural 阶段改过的姿势下一帧会复原，不会累积', () => {
+    const world = new World();
+    const entity = world.create();
+    const model: ModelInstanceData = {
+      asset,
+      pose: createRestPose(asset),
+      restPose: createRestPose(asset),
+      globals: new Float32Array(),
+      previousGlobals: new Float32Array(),
+      primitives: [],
+      seed: 0,
+    };
+    world.set(entity, ModelInstance, model);
+    model.pose.translation[0] += 1;
+    const weather = new Weather(readContent().load('weather/scald_cycle', weatherCycleSchema));
+    animationSystem.update({ world, weather, dt: 0.1, time: 0, alpha: 1 });
+    expect(model.pose).toEqual(model.restPose);
   });
 });

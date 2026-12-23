@@ -10,7 +10,7 @@ export interface Pose {
 
 const COMPONENTS = { translation: 3, rotation: 4, scale: 3 } as const;
 
-export function restPose({ nodes }: ModelAsset): Pose {
+export function createRestPose({ nodes }: ModelAsset): Pose {
   const collect = (path: keyof Pose): Float32Array =>
     Float32Array.from(nodes.flatMap((node) => Array.from(node[path])));
   return { translation: collect('translation'), rotation: collect('rotation'), scale: collect('scale') };
