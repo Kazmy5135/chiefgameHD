@@ -42,7 +42,7 @@ export async function withScenePageInTurns<Item>(
   options: PageOptions,
   items: readonly Item[],
   work: (page: Page, item: Item) => Promise<void>,
-  job: GpuJob = 'long',
+  job: GpuJob = 'recording',
 ): Promise<void> {
   const remaining = [...items];
   const takeTurn = async (page: Page): Promise<void> => {

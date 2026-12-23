@@ -8,29 +8,39 @@ import { WaitingLine } from './waitingLine.ts';
 const LOCK_DIRECTORY = path.join(tmpdir(), 'chiefgame-gpu.lock');
 const OWNER_FILE = path.join(LOCK_DIRECTORY, 'pid');
 const POLL_MS = 500;
-const WAIT_LIMIT_MS = 30 * 60 * 1000;
-/** 长活最多让晚来多久的短活插到前面。 */
-const LONG_JOB_PATIENCE_MS = 10 * 60 * 1000;
+/** 同一个进程占着显卡这么久不放，多半是卡死了。排队多久都不算超时，前面的在往前走就行。 */
+const STUCK_MS = 20 * 60 * 1000;
 
 const QUEUE_DIRECTORY = path.join(tmpdir(), 'chiefgame-gpu.queue');
 const started = Date.now();
 
-/** short：一两分钟内做完，先到先得。long：录像这类，给短活让位。 */
-export type GpuJob = 'short' | 'long';
+/** check：合并前和 main 的检查。shot：截图、对图、测量。recording：录像。 */
+export type GpuJob = 'check' | 'shot' | 'recording';
 
-const LINES: Readonly<Record<GpuJob, WaitingLine>> = {
-  short: new WaitingLine(QUEUE_DIRECTORY, isAlive, started),
-  long: new WaitingLine(QUEUE_DIRECTORY, isAlive, started + LONG_JOB_PATIENCE_MS),
+/** 排位往后写一小时，就是一小时内来的上一档都排在前面；写多少是固定的，所以谁都不会一直等下去。 */
+const HOUR_MS = 60 * 60 * 1000;
+const RANKS: Readonly<Record<GpuJob, number>> = {
+  check: started - HOUR_MS,
+  shot: started,
+  recording: started + HOUR_MS,
 };
+/** 录像一次最多占这么久。 */
+const RECORDING_LIMIT_MS = 5 * 60 * 1000;
 
-/** 占着显卡时问：有没有该排在自己前面的在等。长活每做完一段问一次，有就先让出来。 */
-export function shouldYieldGpu(job: GpuJob): boolean {
-  return LINES[job].countAhead() > 0;
+function lineFor(job: GpuJob): WaitingLine {
+  return new WaitingLine(QUEUE_DIRECTORY, isAlive, RANKS[job]);
 }
 
-export async function withGpuLock<T>(work: () => Promise<T>, job: GpuJob = 'short'): Promise<T> {
+/** 占着显卡时问：有没有该排在自己前面的在等。分段的活每做完一段问一次，有就先让出来。 */
+export function shouldYieldGpu(job: GpuJob): boolean {
+  return lineFor(job).countAhead() > 0;
+}
+
+export async function withGpuLock<T>(work: () => Promise<T>, job: GpuJob = 'shot'): Promise<T> {
   const release = (): void => rmSync(LOCK_DIRECTORY, { recursive: true, force: true });
-  await acquire(LINES[job]);
+  const joined = Date.now();
+  await acquire(lineFor(job));
+  const acquired = Date.now();
   const releaseAndQuit = (): never => {
     release();
     process.exit(130);
@@ -41,27 +51,38 @@ export async function withGpuLock<T>(work: () => Promise<T>, job: GpuJob = 'shor
   } finally {
     process.off('SIGINT', releaseAndQuit);
     release();
+    const held = Date.now() - acquired;
+    console.log(`等显卡 ${toSeconds(acquired - joined)} 秒，占用 ${toSeconds(held)} 秒`);
+    if (job === 'recording' && held > RECORDING_LIMIT_MS)
+      console.error('录像一次占显卡超过了 5 分钟，下次把 --seconds 或 --show 拆短');
   }
 }
 
 async function acquire(line: WaitingLine): Promise<void> {
   const leave = line.join();
   try {
-    const deadline = Date.now() + WAIT_LIMIT_MS;
+    let owner = readOwner();
+    let ownerSince = Date.now();
     let announced: number | undefined;
     for (;;) {
       const ahead = line.countAhead();
       if (ahead === 0 && tryLock()) return;
-      if (Date.now() > deadline)
-        throw new Error(`等显卡超过 ${WAIT_LIMIT_MS / 60_000} 分钟，占用者进程号 ${readOwner()}`);
+      const current = readOwner();
+      if (current !== owner) [owner, ownerSince] = [current, Date.now()];
+      if (Date.now() - ownerSince > STUCK_MS)
+        throw new Error(`进程 ${owner} 占着显卡超过 ${STUCK_MS / 60_000} 分钟没放，去看看它是不是卡死了`);
       if (announced !== ahead)
-        console.log(`显卡正被别的检查占用（进程 ${readOwner()}），前面还有 ${ahead} 个在排队`);
+        console.log(`显卡正被别的检查占用（进程 ${owner}），前面还有 ${ahead} 个在排队`);
       announced = ahead;
       await sleep(POLL_MS);
     }
   } finally {
     leave();
   }
+}
+
+function toSeconds(ms: number): string {
+  return (ms / 1000).toFixed(0);
 }
 
 function tryLock(): boolean {

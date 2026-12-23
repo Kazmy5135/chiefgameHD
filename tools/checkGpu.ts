@@ -22,13 +22,13 @@ const passed = new PassedChecks(path.join(tmpdir(), 'chiefgame-passed'));
 
 const now = hasher();
 const remaining = values.fresh ? SCENE_CHECKS : SCENE_CHECKS.filter((check) => !isPassed(check));
-if (remaining.length > 0) {
-  await withBrowserPage(serveSource, async (page, url) => {
-    for (const scene of new Set(remaining.map((check) => check.scene))) {
-      const checks = remaining.filter((check) => check.scene === scene);
-      await runScene(page, url, scene, checks);
-    }
-  });
+if (remaining.length > 0) await withBrowserPage(serveSource, runRemaining, { job: 'check' });
+
+async function runRemaining(page: Page, url: string): Promise<void> {
+  for (const scene of new Set(remaining.map((check) => check.scene))) {
+    const checks = remaining.filter((check) => check.scene === scene);
+    await runScene(page, url, scene, checks);
+  }
 }
 
 function isPassed({ id, name }: SceneCheck): boolean {
