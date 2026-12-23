@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Page } from 'playwright-core';
 import sharp from 'sharp';
-import { describeWhiteout } from './whiteout.ts';
+import { describeBlackout, describeWhiteout } from './brightness.ts';
 
 /** 每隔几秒停下来看一眼画面。 */
 const LOOK_EVERY = 5;
@@ -20,6 +20,8 @@ interface Pace {
   readonly frames: number;
   readonly seconds: number;
   readonly worst: number;
+  /** 最慢的几秒里每秒多少帧；平均会把一小段慢的盖住。 */
+  readonly slowest: number;
   /** 看得出卡的帧，每条是「局里第几秒 多少毫秒」。 */
   readonly hitches: readonly string[];
 }
@@ -49,15 +51,21 @@ export async function playWholeGame(
 
   if (!paces.has(MUST_REACH) && problems.length === 0) problems.push(`没走到旧王跟前：${slice.state}`);
   const report = [...paces].map(
-    ([stage, { frames, seconds, worst, hitches }]) =>
-      `  ${stage}：平均每秒 ${(frames / seconds).toFixed(0)} 帧，最长一帧 ${worst.toFixed(0)} 毫秒，` +
+    ([stage, { frames, seconds, worst, slowest, hitches }]) =>
+      `  ${stage}：平均每秒 ${(frames / seconds).toFixed(0)} 帧，最慢的 ${LOOK_EVERY} 秒 ${slowest.toFixed(0)} 帧，` +
+      `最长一帧 ${worst.toFixed(0)} 毫秒，` +
       `超过 ${HITCH_MS} 毫秒的 ${hitches.length} 次：${hitches.join('，') || '无'}`,
   );
   return { problems, report: [...report, `  玩了 ${played} 秒，停在：${slice.state}`] };
 }
 
-/** 截一张存下来，看有没有盖着报错、是不是全黑或者整屏发白。 */
-export async function lookAt(page: Page, images: string, name: string): Promise<string[]> {
+/** 截一张存下来，看有没有盖着报错、是不是全黑或者整屏发白。mustBeLit：人站着，画面不该盖黑幕。 */
+export async function lookAt(
+  page: Page,
+  images: string,
+  name: string,
+  { mustBeLit = false } = {},
+): Promise<string[]> {
   const problems: string[] = [];
   if (await page.isVisible('#loading.failed'))
     problems.push((await page.textContent('#loading-status')) ?? '载入失败');
@@ -66,17 +74,18 @@ export async function lookAt(page: Page, images: string, name: string): Promise<
   await writeFile(path.join(images, `${name}.jpg`), image);
   const { channels } = await sharp(image).greyscale().stats();
   if (channels[0].stdev < MIN_CONTRAST) problems.push(`${name} 几乎全黑或糊成一片`);
-  const whiteout = await describeWhiteout(image);
-  if (whiteout) problems.push(`${name}：${whiteout}`);
+  const flaws = [await describeWhiteout(image), mustBeLit ? await describeBlackout(image) : undefined];
+  for (const flaw of flaws) if (flaw) problems.push(`${name}：${flaw}`);
   return problems;
 }
 
-function join(before: Pace | undefined, { frames, seconds, worst, hitches }: Pace): Pace {
-  if (!before) return { frames, seconds, worst, hitches };
+function join(before: Pace | undefined, { frames, seconds, worst, slowest, hitches }: Pace): Pace {
+  if (!before) return { frames, seconds, worst, slowest, hitches };
   return {
     frames: before.frames + frames,
     seconds: before.seconds + seconds,
     worst: Math.max(before.worst, worst),
+    slowest: Math.min(before.slowest, slowest),
     hitches: [...before.hitches, ...hitches],
   };
 }
@@ -100,5 +109,6 @@ async function watchPace({ seconds, hitchMs, settleFrames }: typeof PACE_OPTIONS
   }
   const { mode, stage, objective, deaths, elapsed } = window.playSession!.state;
   const state = `${mode}，在 ${stage}，要做 ${objective}，倒了 ${deaths} 次，局里 ${elapsed.toFixed(0)} 秒`;
-  return { frames, worst, hitches, seconds: (previous - started) / 1000, stage, mode, state };
+  const took = (previous - started) / 1000;
+  return { frames, worst, hitches, seconds: took, slowest: frames / took, stage, mode, state };
 }

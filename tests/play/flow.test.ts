@@ -59,6 +59,16 @@ describe('一局的头和尾', () => {
     expect(play.state.settlement).toMatchObject({ outcome: 'collapsed', total: 0 });
   });
 
+  it('倒下那一下正好扣光时间，先报倒下，同一步就结账', () => {
+    const play = empty();
+    play.start();
+    const { director, wounds } = play.session['parts']!;
+    [director.timeLeft, wounds.health] = [0, 0];
+    play.run(0.1);
+    expect(play.events('down')).toHaveLength(1);
+    expect(play.state.settlement).toMatchObject({ outcome: 'collapsed', deaths: 1 });
+  });
+
   it('主触腕刚割下来写「扛起」，扛过再放下才写「掉了」', () => {
     const play = empty();
     play.start();
