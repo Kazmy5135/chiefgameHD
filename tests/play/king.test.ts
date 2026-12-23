@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FIXED_STEP } from '../../src/engine/core/clock.ts';
+import { planar, yawTo } from '../../src/play/math.ts';
 import { Pilot } from '../../src/play/pilot.ts';
 import { PlayBench } from '../../tools/play/bench.ts';
 
@@ -77,7 +78,18 @@ describe('打旧王', () => {
     expect(play.events('cable').length).toBe(2 * play.events('taut').length + 1);
     expect([...watched]).toEqual(['drag', 'hard', 'dying']);
     expect(play.state.hunter.carrying?.kind).toBe('king_arm');
-    // 它的尸体挡人，但挡不住扛肉回去的路
+    // 回去的箭头正穿过尸体：一直往前走就过得去，不会顶在它头上
+    const [head] = play.session.foes.boss!.bulk().map(({ position }) => position);
+    const goal = play.state.waypoint!;
+    const yaw = yawTo(head, goal);
+    play.teleport(head[0] - Math.sin(yaw) * 2.2, head[2] - Math.cos(yaw) * 2.2, yaw);
+    const before = planar(play.state.hunter.position, goal);
+    const isThrough = play.run(
+      6,
+      () => planar(play.state.hunter.position, goal) < before - 4.4,
+      () => (play.controls.intent.forward = 1),
+    );
+    expect(isThrough).toBe(true);
     const isAway = play.run(25, () => play.state.hunter.position[2] > -38, keepPlaying);
     expect(isAway).toBe(true);
   });
