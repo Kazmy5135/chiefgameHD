@@ -4,7 +4,7 @@ from importlib import import_module
 
 from .registry import SOUNDS
 
-GROUPS = ("weather", "hunter")
+GROUPS = ("weather", "hunter", "creatures", "king", "music")
 
 
 def load_all() -> None:
