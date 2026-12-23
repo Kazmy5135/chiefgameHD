@@ -15,6 +15,8 @@ const LIGHT_CLEARANCE = 0.2;
 const SUN_SHADOW_DISTANCE = 150.0;
 // 离灯太近时不再变亮，间接光里不需要这种尖峰
 const NEAREST_LIGHT_DISTANCE = 0.5;
+// 照度比这还低的灯不参与抽取。后面要拿它做除数，太小了显卡会当成零
+const FAINTEST_LIGHT = 1e-20;
 // 引擎换回更细的一级时放宽这么多，见 engine/render/lod.ts
 const LOD_HYSTERESIS = 1.25;
 
@@ -46,7 +48,7 @@ fn sampleOneLight(surface: HitSurface, random: f32) -> vec3f {
   for (var i = 0u; i < giFrame.lightCount; i++) {
     let candidate = lightIncident(traceLights[i], surface.position, surface.normal);
     let weight = luminance(candidate.irradiance);
-    if (weight <= 0.0) {
+    if (weight < FAINTEST_LIGHT) {
       continue;
     }
     total += weight;
@@ -60,7 +62,7 @@ fn sampleOneLight(surface: HitSurface, random: f32) -> vec3f {
       remaining = (remaining - probability) / (1.0 - probability);
     }
   }
-  if (chosenWeight <= 0.0) {
+  if (chosenWeight < FAINTEST_LIGHT) {
     return vec3f(0.0);
   }
   let start = leaveSurface(surface.position, surface.faceNormal);
