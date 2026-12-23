@@ -93,9 +93,9 @@ fn rainFroth(position: vec2f, footprint: Footprint) -> f32 {
     froth += smoothstep(0.42, 0.75, grain.b * 0.7 + grain.r * 0.3) * fade;
   }
   // 远处一个像素里有好多朵，看不出单朵，只剩一条条深浅不匀的白。
-  let bands = textureSampleLevel(wetDetail, linearRepeat, position / vec2f(7.3, 4.1) + frame.time * 0.05, 2.0).a;
+  let bands = textureSampleLevel(wetDetail, linearRepeat, position / vec2f(5.3, 3.1) + frame.time * 0.05, 1.0).r;
   let blur = smoothstep(0.06, 0.3, max(length(footprint.dx), length(footprint.dy)));
-  return mix(froth * 0.12, 0.02 + 0.4 * smoothstep(0.55, 0.95, bands), blur) * look.rainFroth;
+  return mix(froth * 0.12, 0.02 + 0.2 * smoothstep(0.5, 0.95, bands), blur) * look.rainFroth;
 }
 
 /** 浮沫盖住多少：零散漂着的、冒泡处推出来的、贴着东西的。 */

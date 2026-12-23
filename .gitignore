@@ -3,8 +3,6 @@ dist
 output
 *.log
 *.local
-*.local.json
-public/assets/models/local/
 .env*
 .vscode
 .idea

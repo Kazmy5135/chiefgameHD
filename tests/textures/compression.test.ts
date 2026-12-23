@@ -56,7 +56,7 @@ describe('BC7', () => {
   });
 });
 
-it('KTX2 写出再读回，内容不变', () => {
+it('KTX2 写出再读回，内容不变', async () => {
   const random = new Random(3);
   const level = (bytes: number): Uint8Array<ArrayBuffer> =>
     Uint8Array.from({ length: bytes }, () => random.range(0, 256));
@@ -68,7 +68,20 @@ it('KTX2 写出再读回，内容不变', () => {
     levels: [level(256), level(64)],
   };
   const file = writeKtx2(image);
-  expect(parseKtx2(file.buffer as ArrayBuffer, 'test')).toEqual(image);
+  expect(await parseKtx2(file.buffer as ArrayBuffer, 'test')).toEqual(image);
+});
+
+it('KTX2 每级解压后的长度对不上就报错', async () => {
+  const image: CompressedImage = {
+    format: 'bc7-rgba-unorm',
+    width: 8,
+    height: 8,
+    layers: 1,
+    levels: [new Uint8Array(64)],
+  };
+  const file = writeKtx2(image);
+  new DataView(file.buffer).setBigUint64(80 + 16, 128n, true);
+  await expect(parseKtx2(file.buffer as ArrayBuffer, 'test')).rejects.toThrow('可能不完整');
 });
 
 it('BC5 两个分量各自独立，误差不超过半级', () => {

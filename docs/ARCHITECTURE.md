@@ -143,6 +143,16 @@ stages: {
 - 只画静物的图不用每帧重画：`frame.scene.staticVersion` 没变就能沿用。出现以后动过一次、或带蒙皮的，都不算静物。
 - pass 名写成「模块.步骤」，如 `water.surface`；同名会合并计时。
 
+### 管线提前编好
+
+现编一条管线要几十到几百毫秒，会顿一下，所以都在第一次用到之前在后台编：
+
+- 开场第一帧登记过的 pass，引擎等它们全部编好才画，这期间页面照常响应。
+- 新出现的材质，引擎在它的模型就绪之前把各 pass 的管线编好，不用管。
+- 平时不登记的 pass（有了粒子、下了暴雨、有人蹚水才有），要在自己的 `RenderFeature` 里写 `rehearse(graph, frame)`，照最全的样子登记一遍。这张图不会执行，只用来编管线；`raster` 的 `draw` 会被调一次，里面的 `setPipeline` 要走到，不能先因为没东西可画就返回。`context.isRehearsal` 为真就是在走这一遍。
+
+用 `pnpm stalls` 查有没有漏：它按真人那样打开页面、换机位、换天气、挨个出怪，报最长的停顿，并列出进场以后才编的管线。
+
 ### 显存
 
 **单个纹理或缓冲不要超过 32 MB**（1080p 的 rgba16float 是 16 MB）。实测这台机器开着别的程序时，更大的资源会被系统放进内存，读写从 200 GB/s 掉到 3.5 GB/s，一次清空就要几毫秒。要更大的数据就拆成几个资源。截图档不管帧率，可以超。
@@ -262,7 +272,7 @@ stages: {
 | `InstanceParams` | 逐实例的四个材质参数，着色器里是 `input.instanceParams`：过热、瞳孔开合、呼吸光。每个数的含义由材质模型定，系统可以逐帧改 |
 | `Emitter` | 喷特效：`effect` 是 `content/effects/` 下的路径，`active` 开关，`rate` 发射倍数 |
 | `Shelter` | 能躲雨的盒子范围，给玩法判断用，查 `isSheltered(world, position)`；画面上的遮雨由 water-rain 的深度图决定 |
-| `Walkable` | 能站的盒子，斜放就是坡道，查 `findGround(world, position)` 得到高度和法线；默认能跨上 0.65 米 |
+| `Walkable` | 能站的盒子，斜放就是坡道，查 `findGround(world, position)` 得到高度、法线和踩着的实体；默认能跨上 0.65 米 |
 | `Solid` | 走不进去的盒子：柱子、墙、木桶，查 `isSolid(world, position)` |
 | `Slot` | 怪物能待的位置：钉眼、管口、挂灯的梁；一处，或绕实体 +Y 的一圈（第一处在 +X，往 +Z 数，`skip` 跳过用不了的） |
 
@@ -371,6 +381,7 @@ fn displace(input: DisplaceInput) -> vec3f {
 
 - 模型用 GLB，可用 meshopt 压缩，放 `public/assets/<类别>/`，**一律走 Git LFS**（`.gitattributes` 已配）。
 - **贴图压成 KTX2**，显存是 PNG 的四分之一，读得也快：`pnpm textures --kind color hull.png`（底色、自发光 → BC7 sRGB；`data` 粗糙度等 → BC7；`normal` → BC5），GLB 直接 `pnpm textures crab.glb`，内嵌贴图原地换掉。种类压错了加载时会报错。
+  每级 mip 再套一层 zlib（KTX2 标准自带的方案），浏览器原生解压，内容不变、文件小一半以上，显存不变。
   四个通道互不相关的平铺遮罩压了会糊，1024 以内的留 PNG。压缩过的只提交 KTX2，原图不进仓库。
 - **贴图总量有预算**：high 档 1024 MB，`pnpm check` 超了就失败；调试面板和 `pnpm measure` 看现在用了多少、最大的是哪几张。大致分法：建筑和道具 500，怪物 350（一只 40），共用材质 100，特效 50。
 - 模型导入引擎后的整包（网格、动作、贴图合计）不超过 20 MB，Boss 不超过 48 MB；单张贴图不超过 2048。
@@ -379,9 +390,13 @@ fn displace(input: DisplaceInput) -> vec3f {
 - **没定稿的模型不进仓库**：LFS 历史删不掉，每推一次都占一份。先放 `public/assets/models/_local/`，配 `_` 开头的场景和机位（`content/scenes/_crab.json`）看效果，这些都不会被 git 收进去。
 - 效果图不进仓库，用环境变量 `CHIEFGAME_CONCEPT_DIR` 指过去。
 
+### 建模脚本
+
+模型由 Sculta 脚本加 Python 装配生成，都在 `tools/modeling/`，怎么装、怎么加一件看 [PIPELINE.md](../tools/modeling/docs/PIPELINE.md)。Sculta 本身是 GPL-3.0，自己下载，不进仓库；`pnpm check` 不查这个目录。
+
 ### 导入模型
 
-`pnpm import-model <GLB 或所在目录>`，不管模型是用什么软件做的。各级合成一个 GLB，贴图压成 KTX2，网格无损压缩，默认写到 `models/_local/`；定稿加 `--final` 写到 `models/`。
+`pnpm import-model <GLB 或所在目录>`，不管模型是用什么软件做的。各级合成一个 GLB，贴图压成 KTX2，网格用 meshopt 压缩（位置对齐到 0.06 毫米、米制 UV 0.12 毫米，肉眼看不出），默认写到 `models/_local/`；定稿加 `--final` 写到 `models/`。
 
 | 文件 | 要不要 | 说明 |
 | :-- | :-- | :-- |
@@ -418,6 +433,7 @@ fn displace(input: DisplaceInput) -> vec3f {
 | `pnpm compare --scene scald_blockout --shot 01_dry` | 和效果图比：并排、轮廓叠加、色差热图，再按取样点逐点报色差 |
 | `pnpm compare --image a.png --concept b.png` | 任意两张图比 |
 | `pnpm review` | 正式场景五个机位截完比完，出一张总表，说清比上次好了还是坏了；用法见 `src/plugins/world/README.md` |
+| `pnpm stalls` | 开场多久、卡顿多长、进场以后还现编了哪些管线，见第 5 节「管线提前编好」 |
 | `pnpm check:ui` | 像人一样打开网页用一遍：载入、换机位、停天气、下地走；`--built` 跑成品。截图在 `output/ui/` |
 | `pnpm import-layout` | 灰模脚本 → 机位、场景、GLB |
 
@@ -427,10 +443,11 @@ fn displace(input: DisplaceInput) -> vec3f {
 
 这台机器大家共用，**同一时间只允许一个跑 WebGPU 的浏览器**。工具会自己排队（系统临时目录里的锁和队伍），不要绕过它自己起浏览器。排队的规矩：
 
-- 分三档：`'check'` 是显卡检查，最前；`'shot'` 是截图、对图、测量，其次，不填就是它；`'recording'` 是录像，最后。同一档先到先得。后一档等满一小时，新来的上一档就不再插到它前面。
+- 分四档：`'check'` 是显卡检查，最前；`'review'` 是不带 `--shot`、`--models` 的 `pnpm review`，大家照它调颜色；`'shot'` 是别的截图和测量，不填就是它；`'recording'` 是录像，最后。同一档先到先得。后一档等满一小时，新来的上一档就不再插到它前面。
 - 好几段的用 `withScenePageInTurns`，每做完一段，有该排前面的在等就先让出来。录像一次占显卡不超过 5 分钟，一段就超的把 `--seconds` 拆短。
 - 排多久都不会超时；只有同一个进程占着 20 分钟不放才报错。每次用完会打印等了多久、占了多久。
 - 显卡检查分「着色器」「试验台」「沸雨檐城」三项，各记下自己真正用到的东西：全部 TS、场景读过的配置、编译过的 WGSL、下载过的模型和贴图。一个都没变，就认本机任何一个工作树 24 小时内的通过结果，不占显卡。只改怪物配置不会重拍场景，改了 TS 一定全部重跑。
+- 提交好的内容和 24 小时内完整查过的一模一样时，`pnpm check` 整轮直接认。
 - 不用显卡的事（压视频、拼图、比色差）放到让出显卡以后做。
 
 ### 合进 main

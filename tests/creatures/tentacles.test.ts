@@ -154,6 +154,23 @@ describe('湿檐旧王', { timeout: 20_000 }, () => {
     expect(king.vitals.fraction).toBe(1);
   });
 
+  it('断口先涌一秒血，再慢慢滴完，别的断口不喷', () => {
+    const stage = new Stage({ scene: SCENES.arch, hunter: [0, 0, 9], still: true });
+    const king = stage.spawn(KING);
+    stage.run(1);
+    const bleeding = (id: string): number => king.emitters.get(`stump_${id}`) ?? 0;
+    expect(bleeding('r4')).toBe(0);
+    cut(king, 'arm_r4');
+    stage.run(0.5);
+    expect(bleeding('r4')).toBe(1);
+    stage.run(4);
+    expect(bleeding('r4')).toBeGreaterThan(0.05);
+    expect(bleeding('r4')).toBeLessThan(0.4);
+    stage.run(8);
+    expect(bleeding('r4')).toBe(0);
+    for (const id of ['l3', 'r3', 'l4']) expect(bleeding(id), id).toBe(0);
+  });
+
   it('腕背披着铁皮，腕腹是肉；攻击腕的梢没有铁皮', () => {
     const [stage, king] = perform('king_idle');
     stage.run(2);
@@ -178,7 +195,8 @@ describe('湿檐旧王', { timeout: 20_000 }, () => {
   it('换手、松手时荡到石头跟前会提前拐，不冲进去', () => {
     for (const [show, from, seconds] of [
       ['king_ink', 'hang_2', 9],
-      ['king_drag', 'hang_2', 9],
+      // 游戏里拽下来接的是摔落，演完回待机那段不会有。
+      ['king_drag', 'hang_2', 6],
       ['king_grab_l', 'hang', 5],
     ] as const) {
       const stage = new Stage({ scene: SCENES.arch, hunter: [0.6, 0, 5], still: true });

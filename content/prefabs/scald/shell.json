@@ -10,15 +10,15 @@
     {
       "name": "side_right",
       "components": {
-        "Transform": { "position": [1.58, 1, -0.75], "rotation": [0, 25.5, 0] },
-        "Solid": { "size": [0.4, 2, 2.4] }
+        "Transform": { "position": [1.31, 1, -0.62], "rotation": [0, 25.5, 0] },
+        "Solid": { "size": [1, 2, 2.4] }
       }
     },
     {
       "name": "side_left",
       "components": {
-        "Transform": { "position": [-1.58, 1, 0.75], "rotation": [0, 25.5, 0] },
-        "Solid": { "size": [0.4, 2, 2.4] }
+        "Transform": { "position": [-1.31, 1, 0.62], "rotation": [0, 25.5, 0] },
+        "Solid": { "size": [1, 2, 2.4] }
       }
     }
   ]

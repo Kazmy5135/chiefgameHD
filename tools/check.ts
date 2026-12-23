@@ -3,11 +3,14 @@
  *   pnpm check                     完整检查，含真显卡
  *   pnpm check --merged <提交>     这个提交做过完整检查、之后只合了 main：不重跑显卡，改看软件小图；
  *                                  不符合条件会说明原因，照样跑完整的
+ * 提交好的内容和本机 24 小时内完整查过的一模一样时，直接认。
  */
 import { spawn } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { whyFullCheck } from './check/mergeRules.ts';
 import { stampFiles } from './lib/checkInputs.ts';
+import { git } from './lib/git.ts';
+import { PassedChecks } from './lib/passedChecks.ts';
 import { ROOT } from './lib/paths.ts';
 
 const CODE_CHECKS = {
@@ -34,7 +37,18 @@ interface Result {
 }
 
 const { values } = parseArgs({ options: { merged: { type: 'string' } } });
-const checks: Record<string, string> = { ...CODE_CHECKS, ...chooseRenderChecks(values.merged) };
+const passed = new PassedChecks();
+const tree = committedTree();
+const same = tree && passed.find('whole', { hash: () => tree });
+if (same) {
+  console.log(
+    `通过  内容和 ${same.where} 在 ${new Date(same.time).toLocaleTimeString('zh-CN')} 完整查过的一样`,
+  );
+  process.exit();
+}
+
+const renderChecks = chooseRenderChecks(values.merged);
+const checks: Record<string, string> = { ...CODE_CHECKS, ...renderChecks };
 const stamp = stampFiles();
 const results = await Promise.all(Object.entries(checks).map(([name, command]) => run(name, command)));
 for (const { name, ok, seconds, output } of results) {
@@ -43,7 +57,15 @@ for (const { name, ok, seconds, output } of results) {
 }
 const isStale = stampFiles() !== stamp;
 if (isStale) console.log('失败  检查期间有文件改过，各项查的不是同一份，请重跑（没变的显卡检查会直接认）');
-process.exitCode = !isStale && results.every(({ ok }) => ok) ? 0 : 1;
+const isPassed = !isStale && results.every(({ ok }) => ok);
+if (isPassed && renderChecks === GPU_CHECK && tree && tree === committedTree())
+  passed.add('whole', { inputs: { tree }, report: [], where: ROOT, time: Date.now() });
+process.exitCode = isPassed ? 0 : 1;
+
+/** 当前内容的摘要；有没提交的改动时没有。 */
+function committedTree(): string | undefined {
+  return git(['status', '--porcelain']) ? undefined : git(['rev-parse', 'HEAD^{tree}']);
+}
 
 function chooseRenderChecks(checked: string | undefined): Record<string, string> {
   if (checked === undefined) return GPU_CHECK;

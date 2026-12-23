@@ -3,6 +3,7 @@
 // check: BAKED=true
 #include "plugins/materials/shaders/layers/wear.wgsl"
 #include "plugins/materials/shaders/layers/grime.wgsl"
+#include "plugins/materials/shaders/lib/detail.wgsl"
 
 struct MaterialParams {
   baseColor: vec3f,
@@ -19,6 +20,8 @@ struct MaterialParams {
   reliefTile: f32,
   reliefStrength: f32,
   cavityDepth: f32,
+  // 模型烘的遮蔽吃进多少。砌起来的石头缝多，全吃就成了一圈圈描边。
+  seamDepth: f32,
   grungeTile: f32,
   flowTile: f32,
   runsTint: vec3f,
@@ -37,11 +40,16 @@ struct MaterialParams {
   grimeAmount: f32,
   dustColor: vec3f,
   dustAmount: f32,
+  // 近看的细颗粒，见 lib/detail.wgsl。
+  detailTile: f32,
+  detailStrength: f32,
+  detailRoughness: f32,
 }
 @group(2) @binding(0) var<uniform> material: MaterialParams;
 @group(2) @binding(1) var reliefMap: texture_2d<f32>;
 @group(2) @binding(2) var grungeMap: texture_2d<f32>;
 @group(2) @binding(3) var flowMap: texture_2d<f32>;
+@group(2) @binding(4) var detailMap: texture_2d<f32>;
 
 fn evaluateSurface(input: SurfaceInput) -> Surface {
   let m = material;
@@ -51,6 +59,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
   let waterline = site.waterline;
   site.part = 0.0;
   site.near = 0.0;
+  site.openness = mix(1.0, site.openness, m.seamDepth);
   let traces = readTraces(site, grungeMap, flowMap, m.grungeTile, m.flowTile);
   let relief = sampleRelief(reliefMap, site, m.reliefTile);
   let height = relief.height;
@@ -60,6 +69,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
   albedo *= exp2((piece - 0.45) * m.pieceRange) * (0.82 + 0.36 * height);
   var finish = bareFinish(albedo, m.roughness + mottleRoughness(traces, m.roughnessRange), 0.0);
   finish = applyRelief(finish, relief, m.reliefStrength, m.cavityDepth);
+  finish = applyDetail(finish, site, traces, detailMap, Detail(m.detailTile, m.detailStrength, m.detailRoughness));
 
   // 潮气聚在低处，油亮的地方颗粒感也弱。
   let pooled = saturate(traces.cloud * 0.6 + (1.0 - height) * 0.4);

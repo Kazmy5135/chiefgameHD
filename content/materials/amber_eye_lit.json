@@ -2,9 +2,9 @@
   "model": "eye",
   "params": {
     "irisDepth": 0.1,
-    "irisColor": "#C8741E",
-    "innerColor": "#FFC04A",
-    "glowLuminance": 6,
+    "irisColor": "#C8661A",
+    "innerColor": "#FFAE34",
+    "glowLuminance": 11,
     "rimColor": "#5A2208",
     "scleraColor": "#94795A",
     "flushColor": "#7C3428",
@@ -19,6 +19,6 @@
   },
   "average": {
     "albedo": "#A8682A",
-    "emissive": [1.6, 0.7, 0.1]
+    "emissive": [2.9, 1.1, 0.12]
   }
 }

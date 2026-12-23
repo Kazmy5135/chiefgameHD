@@ -39,6 +39,14 @@ export const SURFACE_DEFAULTS = {
   flowTile: 1.8,
 } as const;
 
+/** 近看的细颗粒，见 lib/detail.wgsl。强度 0 时不采样。 */
+export const DETAIL_DEFAULTS = {
+  detailTile: 0.4,
+  detailStrength: 0,
+  detailRoughness: 0,
+} as const;
+export const DETAIL_TEXTURE: Textures = { detailMap: { fallback: 'black' } };
+
 export const RUNS_DEFAULTS = {
   runsTint: hex('#C4BFBB'),
   runsRoughness: -0.1,

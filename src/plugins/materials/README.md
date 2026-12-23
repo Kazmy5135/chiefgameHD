@@ -42,6 +42,9 @@ Finish ─ finishSurface ─→ Surface  法线、粗糙度抗闪、遮蔽（写
 - **烘焙贴图**：模型自带法线和遮罩时，引擎打开 `BAKED`，`bake.wgsl` 改从贴图读，其余代码不变。`Site.normal` 已经含烘焙法线，低模的硬边不会切断花纹。
 - **过热、瞳孔、亮度**跟着实体走：只在 `state.wgsl` 里读 `instanceParams`。
 - **锈水从哪淌下来**：`seepageAbove` 在图集里沿重力往上取两次拉长的采样，看上方 0.8 米内有没有缝和铆钉。
+- **近看的细颗粒**：`applyDetail` 按米铺一张小周期的起伏图（铁和铜是橘皮，石头是砂粒，木头用自己的木纹），只动法线和粗糙度。一颗缩到一个像素左右就淡掉，再远不采样。强弱跟着大斑驳走，看不出重复。
+- **淋湿以后变黑**：水雨插件把不金属又粗糙的表面当成会吸水的料压暗。铁上的薄锈用 `oxideThin`，不然雨后结成一块块黑斑。
+- **随风摆**：`foliage` 登记了 `displaces`，幅度和周期是 `swayReach`、`swayPeriod`。
 - **流痕要成簇**：直接用 `traces.runs` 是一排等距的竖条，像木板缝；经过 `clustered` 才有疏有密。
 - 有木纹走向的料用 `sampleAlongGrain` 取斑驳，再交给 `tracesFrom`；其余用 `readTraces`。
 - `timber`、`mineral`、`fiber` 的 B、A 顶点色另有含义，读出来以后要清零再交给共用层。
