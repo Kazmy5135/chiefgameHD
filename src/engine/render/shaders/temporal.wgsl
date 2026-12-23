@@ -1,4 +1,6 @@
 // 时域抗锯齿。ACCUMULATE 时场景静止，改为对全部帧求平均（截图用）。
+// check: ACCUMULATE=true
+// check: ACCUMULATE=false
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/color.wgsl"
 

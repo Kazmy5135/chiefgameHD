@@ -88,8 +88,10 @@ export class World {
     }
   }
 
+  /** 清空，实体编号从头数起。 */
   clear(): void {
     this.alive.clear();
+    this.nextEntity = 1;
     for (const store of this.stores.values()) store.clear();
   }
 

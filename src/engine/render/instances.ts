@@ -27,7 +27,8 @@ export function extractInstances(world: World): InstanceList {
   const matrices: Mat4[] = [];
   const seeds: number[] = [];
 
-  for (const [, instance, matrix] of world.query(ModelInstance, WorldMatrix)) {
+  // WorldMatrix 按建实体的顺序排；ModelInstance 的顺序取决于谁先加载完
+  for (const [, matrix, instance] of world.query(WorldMatrix, ModelInstance)) {
     for (const primitive of instance.primitives) {
       const index = seeds.push(instance.seed) - 1;
       const current = nodeMatrix(matrix.current, instance.globals, primitive);

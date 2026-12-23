@@ -1,4 +1,6 @@
 // 深度金字塔。FIRST 级直接拷贝深度，之后每级取上一级 2×2（奇数边 3×3）里最近的，即最大值。
+// check: FIRST=true
+// check: FIRST=false
 #if FIRST
 @group(1) @binding(0) var source: texture_depth_2d;
 #else

@@ -1,5 +1,6 @@
 // 主光级联和局部灯阴影。占用组 1 的 112–115 号绑定。返回 0 全暗，1 全亮。
 // 需要 define SHADOW_SAMPLES。
+// check: SHADOW_SAMPLES=4
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/sampling.wgsl"
 #include "engine/shaders/lights.wgsl"

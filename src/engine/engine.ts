@@ -26,6 +26,8 @@ import { snapshotSystem, transformSystem } from './scene/transformSystem.ts';
 import { Weather, weatherCycleSchema } from './weather/weather.ts';
 
 const NEAR_PLANE = 0.05;
+/** 截图前先模拟 8 秒，够怪物走完一次状态切换。 */
+const SETTLE_STEPS = 8 / FIXED_STEP;
 
 export interface EngineOptions {
   readonly gpu: Gpu;
@@ -61,6 +63,8 @@ export class Engine {
   private readonly options: EngineOptions;
   private readonly systems = new SystemScheduler();
   private readonly random: Random;
+  /** 发给各部分的随机序列，重新加载场景时一起回到开头。 */
+  private readonly sequences: Random[] = [];
   private readonly factory: EntityFactory;
   private readonly models: ModelSpawner;
   private readonly materials: MaterialLibrary;
@@ -95,7 +99,7 @@ export class Engine {
       generators: this.generators,
       materials: this.materials,
       meshes: new MeshUploader(device),
-      random: this.random.fork(),
+      random: this.createRandom(),
       baseUrl: assetUrl,
     });
     this.factory = new EntityFactory(this.world, content);
@@ -116,7 +120,7 @@ export class Engine {
         content: engine.content,
         world: this.world,
         systems: this.systems,
-        random: this.random.fork(),
+        random: this.createRandom(),
         materialModels: this.materialModels,
         modelGenerators: this.generators,
         registerComponent: (component) => this.factory.registerComponent(component),
@@ -129,12 +133,17 @@ export class Engine {
     }
   }
 
-  /** 加载场景并等全部模型就绪。 */
+  /** 从头加载场景并等全部模型就绪。时间、随机数、跨帧状态都归零，同一个种子每次加载结果一样。 */
   async loadScene(path: string): Promise<void> {
     const { content } = this.options;
     const scene = content.load(path, sceneConfig);
     const cameras = content.load(scene.cameras, camerasConfig);
+    // 旧场景没加载完的模型会按实体编号回填，等它们结束再重新编号
+    await this.models.loadAll(this.world);
     this.world.clear();
+    this.clock.reset();
+    this.renderer.resetScene();
+    for (const sequence of this.sequences) sequence.reset();
     this.currentWeather = new Weather(content.load(scene.weather, weatherCycleSchema));
     this.renderer.look = content.load(scene.look, lookConfig);
     this.shots = cameras.shots;
@@ -158,14 +167,27 @@ export class Engine {
     this.render(elapsed);
   }
 
-  /** 跳到一轮天气的某一秒，空跑几帧让时域效果稳定，再按档位累积。截图用。 */
-  settleAt(weatherTime: number): void {
+  /**
+   * 跳到一轮天气的某一秒并渲染出稳定的一帧，截图用。
+   * 先不渲染地模拟几秒，让怪物进入这一刻该有的状态；再渲染几帧让时域效果稳定；最后按档位累积。
+   */
+  async settleAt(weatherTime: number): Promise<void> {
     const { warmupFrames, accumulatedFrames } = ENGINE_QUALITY[this.options.tier];
-    this.weather.offset += weatherTime - this.weather.phase(this.clock.time + warmupFrames * FIXED_STEP);
+    const steps = SETTLE_STEPS + warmupFrames;
+    this.weather.offset += weatherTime - this.weather.phase(this.clock.time + steps * FIXED_STEP);
+    for (let i = 0; i < SETTLE_STEPS; i++) this.advance(FIXED_STEP);
+    // 模拟中新造的实体，模型要等到位
+    await this.models.loadAll(this.world);
     this.renderer.resetHistory();
     for (let i = 0; i < warmupFrames; i++) this.frame(FIXED_STEP);
     if (accumulatedFrames === 1) return;
     for (let i = 0; i < accumulatedFrames; i++) this.render(0, i);
+  }
+
+  private createRandom(): Random {
+    const sequence = this.random.fork();
+    this.sequences.push(sequence);
+    return sequence;
   }
 
   private advance(elapsed: number): void {

@@ -13,10 +13,11 @@ async function start(options: AppOptions): Promise<void> {
   const { quality: tier, seed } = options;
   const engine = new Engine({ gpu, canvas, content, shaderSources, assetUrl, tier, seed });
   await engine.install(PLUGINS);
-  await engine.loadScene(`scenes/${options.scene}`);
+  const scene = `scenes/${options.scene}`;
+  await engine.loadScene(scene);
   enableShaderReload(engine);
   message.hidden = true;
-  if (options.isAutomated) window.automation = createAutomation(engine, canvas);
+  if (options.isAutomated) window.automation = createAutomation(engine, canvas, scene);
   else play(engine);
 }
 

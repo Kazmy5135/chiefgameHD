@@ -1,5 +1,6 @@
 // 给一个表面点算全部直接光。延迟光照和前向材质共用。
 // 需要 define SHADOW_SAMPLES。
+// check: SHADOW_SAMPLES=4
 #include "engine/shaders/shading_point.wgsl"
 #include "engine/shaders/brdf.wgsl"
 #include "engine/shaders/lights.wgsl"

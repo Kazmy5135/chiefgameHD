@@ -106,6 +106,12 @@ export class Renderer {
     this.frameIndex = 0;
   }
 
+  /** 换场景：各模块的跨帧状态也回到初始。 */
+  resetScene(): void {
+    for (const feature of this.features) feature.reset?.();
+    this.resetHistory();
+  }
+
   render(input: FrameInput): void {
     const { device } = this.gpu;
     const canvas = this.context.getCurrentTexture();

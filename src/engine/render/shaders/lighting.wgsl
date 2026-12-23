@@ -1,4 +1,5 @@
 // 延迟光照：直接光 + 间接光 + 自发光，没有物体的像素画天空。
+// check: SHADOW_SAMPLES=4
 #include "engine/shaders/gbuffer.wgsl"
 #include "engine/shaders/shading.wgsl"
 #include "engine/shaders/sky.wgsl"
