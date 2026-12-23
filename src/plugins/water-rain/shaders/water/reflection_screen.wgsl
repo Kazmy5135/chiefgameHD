@@ -36,7 +36,7 @@ fn beginReflection(position: vec3f) -> ReflectionStart {
   return ReflectionStart(position);
 }
 
-fn traceReflection(start: ReflectionStart, direction: vec3f, level: f32) -> Reflection {
+fn traceReflection(start: ReflectionStart, direction: vec3f, gap: f32) -> Reflection {
   let position = start.position;
   var previous = 0.0;
   for (var i = 1; i <= STEPS; i++) {

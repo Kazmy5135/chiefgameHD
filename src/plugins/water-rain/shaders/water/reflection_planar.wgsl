@@ -62,7 +62,8 @@ struct Reflection {
   distance: f32,
 }
 
-fn traceReflection(start: ReflectionStart, direction: vec3f, level: f32) -> Reflection {
+/** gap 是相邻两个样本的方向差多少弧度，这一段竖着抹平，不然很亮的小东西会漏成一粒粒的。 */
+fn traceReflection(start: ReflectionStart, direction: vec3f, gap: f32) -> Reflection {
   // 先按平水面猜距离，再用猜到的点修正两次。
   let step = look.mirrorViewProjection * vec4f(direction, 0.0);
   var travel = start.travel;
@@ -72,7 +73,13 @@ fn traceReflection(start: ReflectionStart, direction: vec3f, level: f32) -> Refl
   let uv = mirrorUv(start.clip + step * travel);
   // 出了图先接着用边上的颜色：天接着天，铜壁接着铜壁；越往外越糊，离得远了才算没查到。
   let outside = length(max(abs(uv - 0.5) - 0.5, vec2f(0.0)));
-  let seen = textureSampleLevel(mirrorColor, linearClamp, uv, level + outside * 12.0).rgb;
+  let blur = exp2(outside * 12.0) / vec2f(textureDimensions(mirrorColor));
+  // 镜像相机没有侧倾，方向上下差多少就是图上竖着差多少；快到边时收窄，取样才不会绕到图的另一头。
+  let zoom = look.mirrorViewProjection;
+  let smear = gap * 0.5 * length(vec3f(zoom[0].y, zoom[1].y, zoom[2].y));
+  let room = 2.0 * max(0.5 - abs(uv.y - 0.5), 0.0);
+  let seen = textureSampleGrad(mirrorColor, anisotropicRepeat, clamp(uv, vec2f(0.001), vec2f(0.999)),
+    vec2f(blur.x, 0.0), vec2f(0.0, max(min(smear, room), blur.y))).rgb;
   let inside = 1.0 - smoothstep(0.1, 0.4, outside);
   return Reflection(seen * inside, 1.0 - inside, travel);
 }

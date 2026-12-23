@@ -7,6 +7,7 @@
     "silt": { "color": "#6a6452", "amount": 0.26, "depth": 0.45 }
   },
   "sun": { "spread": 0.03, "beam": 0.2 },
+  "lampGain": 6,
   "swell": {
     "tile": 9.6,
     "wavelength": [0.22, 3.2],
