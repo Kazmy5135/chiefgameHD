@@ -1,16 +1,17 @@
 // 采样可平铺贴图的几种方式。全部用显式梯度，所以可以放心写在分支里。
 #include "plugins/materials/shaders/lib/site.wgsl"
 
-// 顺着 UV 铺，tile 是一张贴图多少米。
+// 顺着 UV 铺，tile 是一张贴图多少米。贴图里竖着的纹理（木纹、拉丝）落在网格的 U 方向上。
 fn sampleAlongUv(map: texture_2d<f32>, site: Site, tile: f32) -> vec4f {
-  return textureSampleGrad(map, anisotropicRepeat, site.uv / tile, site.uvDx / tile, site.uvDy / tile);
+  let uv = site.uv.yx / tile + site.shift;
+  return textureSampleGrad(map, anisotropicRepeat, uv, site.uvDx.yx / tile, site.uvDy.yx / tile);
 }
 
 // 三面投影：不看 UV，跨过接缝也连续。
 fn sampleSolid(map: texture_2d<f32>, site: Site, tile: f32) -> vec4f {
   var weights = pow(abs(site.normal), vec3f(6.0));
   weights /= weights.x + weights.y + weights.z;
-  let p = site.position / tile;
+  let p = site.position / tile + site.shift.xyx;
   let dx = site.positionDx / tile;
   let dy = site.positionDy / tile;
   var sum = vec4f(0.0);
@@ -42,7 +43,7 @@ fn sampleDownhill(map: texture_2d<f32>, site: Site, tile: f32) -> vec4f {
   let toB = mat2x3f(axisB, -site.up);
   let dx = site.positionDx / tile;
   let dy = site.positionDy / tile;
-  let p = site.position / tile;
+  let p = site.position / tile + site.shift.xyx;
   var sum = vec4f(0.0);
   var total = 0.0;
   if (weightA > 0.02) {

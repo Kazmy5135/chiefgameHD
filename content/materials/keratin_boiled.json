@@ -26,9 +26,9 @@
     "grimeAmount": 0.5
   },
   "textures": {
-    "reliefMap": "materials/horn",
-    "grungeMap": "materials/grunge",
-    "flowMap": "materials/flow"
+    "reliefMap": "materials/horn.png",
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
   },
   "average": {
     "albedo": "#5F3328"

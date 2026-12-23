@@ -44,10 +44,6 @@ fn applyCoat(finish: Finish, coat: Coat, weight: f32, fill: f32) -> Finish {
   return result;
 }
 
-const SHADING_STANDARD = 0u;
-const SHADING_SUBSURFACE = 1u;
-const SHADING_CLOTH = 2u;
-
 fn finishSurface(input: SurfaceInput, site: Site, finish: Finish) -> Surface {
   var surface = defaultSurface(input);
   surface.albedo = clamp(finish.albedo, vec3f(0.004), vec3f(0.95));
@@ -56,8 +52,6 @@ fn finishSurface(input: SurfaceInput, site: Site, finish: Finish) -> Surface {
   surface.metallic = saturate(finish.metallic);
   surface.occlusion = site.openness * finish.cavity;
   surface.emissive = finish.emissive;
-  surface.shadingModel = SHADING_STANDARD;
-  surface.param = 0.0;
   return surface;
 }
 

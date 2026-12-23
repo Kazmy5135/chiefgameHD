@@ -23,9 +23,9 @@
     "twitchPeriod": 2.6
   },
   "textures": {
-    "reliefMap": "materials/flesh",
-    "grungeMap": "materials/grunge",
-    "flowMap": "materials/flow"
+    "reliefMap": "materials/flesh.png",
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
   },
   "average": {
     "albedo": "#62221E"

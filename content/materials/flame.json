@@ -1,12 +1,12 @@
 {
   "model": "flame",
-  "blend": "transparent",
+  "alphaMode": "blend",
   "params": {
     "coreColor": "#FFC878",
     "luminance": 7000
   },
   "textures": {
-    "grungeMap": "materials/grunge"
+    "grungeMap": "materials/grunge.png"
   },
   "average": {
     "albedo": "#191919",

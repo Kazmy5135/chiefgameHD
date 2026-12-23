@@ -1,6 +1,6 @@
 {
   "model": "glass",
-  "blend": "transparent",
+  "alphaMode": "blend",
   "params": {
     "transmission": "#F2E2C4",
     "thickness": 0.4,
@@ -15,8 +15,8 @@
     "glowLuminance": 1200
   },
   "textures": {
-    "grungeMap": "materials/grunge",
-    "flowMap": "materials/flow"
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
   },
   "average": {
     "albedo": "#8C877D",

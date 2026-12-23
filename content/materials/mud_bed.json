@@ -19,9 +19,9 @@
     "grimeAmount": 0.4
   },
   "textures": {
-    "reliefMap": "materials/sludge",
-    "grungeMap": "materials/grunge",
-    "flowMap": "materials/flow"
+    "reliefMap": "materials/sludge.png",
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
   },
   "average": {
     "albedo": "#3F3628"

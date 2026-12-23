@@ -1,0 +1,56 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #100e0c;
+  color: #d8cdbd;
+  font:
+    13px/1.5 'Segoe UI',
+    'Microsoft YaHei',
+    sans-serif;
+}
+
+#view {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+#message {
+  position: fixed;
+  inset: auto 0 24px;
+  margin: 0 auto;
+  width: fit-content;
+  max-width: 80ch;
+  white-space: pre-wrap;
+}
+
+#message[hidden],
+#debug[hidden] {
+  display: none;
+}
+
+#debug {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  width: 280px;
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: 12px;
+  background: rgb(16 14 12 / 88%);
+}
+
+#debug label {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+#debug pre {
+  margin: 12px 0 0;
+  font:
+    12px/1.5 Consolas,
+    monospace;
+}

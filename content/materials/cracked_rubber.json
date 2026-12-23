@@ -20,9 +20,9 @@
     "dustAmount": 0.2
   },
   "textures": {
-    "reliefMap": "materials/stone",
-    "grungeMap": "materials/grunge",
-    "flowMap": "materials/flow"
+    "reliefMap": "materials/stone.png",
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
   },
   "average": {
     "albedo": "#282522"

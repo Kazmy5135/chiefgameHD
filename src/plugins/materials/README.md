@@ -50,6 +50,7 @@ node tools/materials/generateTextures.ts horn wood   # 只生成这几张
 
 - 起伏贴图：RG 坡度，B 高度，A 坡度平方的一半。
 - `grunge`：大斑驳、云状、细颗粒、碎片。`flow`：宽水渍、细流线、划痕、拉丝，+V 是往下。
+- 纹理顺着贴图自己的 V 画；网格是 U 顺着长边，`sampleAlongUv` 负责对调，别处不用管。
 
 ## 边界
 

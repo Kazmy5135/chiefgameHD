@@ -1,5 +1,7 @@
 import { color, type MaterialModel } from '#engine';
 
+type Textures = NonNullable<MaterialModel['textures']>;
+
 /** sRGB 十六进制颜色转线性，写法和材质 JSON 一致。 */
 export function hex(value: string): readonly number[] {
   return color.parse(value);
@@ -8,16 +10,16 @@ export function hex(value: string): readonly number[] {
 type Params = MaterialModel['params'];
 
 /** 着色器和模型同名。贴图必须由材质配置给全：1×1 的占位图只保证漏写时不至于画不出来。 */
-export function defineModel(
-  shader: string,
-  params: Params,
-  textures: NonNullable<MaterialModel['textures']>,
-): MaterialModel {
+export function defineModel(shader: string, params: Params, textures: Textures): MaterialModel {
   return { shader: `plugins/materials/shaders/${shader}.wgsl`, params, textures };
 }
 
 /** 大多数模型都有的三张：自己的起伏、通用脏污、顺重力的流痕。 */
-export const LAYERED_TEXTURES = { reliefMap: 'black', grungeMap: 'black', flowMap: 'black' } as const;
+export const MASK_TEXTURES: Textures = {
+  grungeMap: { fallback: 'black' },
+  flowMap: { fallback: 'black' },
+};
+export const LAYERED_TEXTURES: Textures = { reliefMap: { fallback: 'black' }, ...MASK_TEXTURES };
 
 /** 各模型共用的底子。覆盖率默认都是 0：材质配置写了哪层才有哪层。 */
 export const SURFACE_DEFAULTS = {

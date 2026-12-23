@@ -1,4 +1,4 @@
-// 绳索：U 绕一圈 0–1，V 是长度除以周长。股沟发黑，磨损处起毛发白，有的一段浸了焦油。
+// 绳索：U 是长度除以周长，V 绕一圈 0–1。股沟发黑，磨损处起毛发白，有的一段浸了焦油。
 #include "plugins/materials/shaders/layers/grime.wgsl"
 
 struct MaterialParams {

@@ -23,9 +23,9 @@
     "translucency": 0.45
   },
   "textures": {
-    "reliefMap": "materials/wrinkled_skin",
-    "grungeMap": "materials/grunge",
-    "flowMap": "materials/flow"
+    "reliefMap": "materials/wrinkled_skin.png",
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
   },
   "average": {
     "albedo": "#B8A895"

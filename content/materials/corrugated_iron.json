@@ -1,5 +1,6 @@
 {
   "model": "layered_metal",
+  "doubleSided": true,
   "params": {
     "baseColor": "#625648",
     "roughness": 0.68,
@@ -27,9 +28,9 @@
     "dustAmount": 0.2
   },
   "textures": {
-    "reliefMap": "materials/sheet_metal",
-    "grungeMap": "materials/grunge",
-    "flowMap": "materials/flow"
+    "reliefMap": "materials/sheet_metal.png",
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
   },
   "average": {
     "albedo": "#524135"

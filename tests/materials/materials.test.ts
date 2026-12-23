@@ -1,23 +1,14 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { z } from 'zod';
-import { color } from '../../src/engine/content/values.ts';
 import { preprocess } from '../../src/engine/gpu/preprocess.ts';
 import { reflect, type ShaderReflection } from '../../src/engine/gpu/reflect.ts';
 import { StructBuffer, type UniformValue } from '../../src/engine/gpu/structLayout.ts';
+import { materialConfig } from '../../src/engine/render/materials/materialConfig.ts';
 import { MATERIAL_MODELS } from '../../src/plugins/materials/models/index.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
 const CONFIG_DIR = join(ROOT, 'content/materials');
-
-const materialConfig = z.strictObject({
-  model: z.enum(Object.keys(MATERIAL_MODELS)),
-  blend: z.enum(['opaque', 'transparent']).optional(),
-  params: z.record(z.string(), z.union([color, z.number()])),
-  textures: z.record(z.string(), z.string()),
-  average: z.strictObject({ albedo: color, emissive: color.optional() }),
-});
 
 const configs = readdirSync(CONFIG_DIR)
   .filter((file) => file.endsWith('.json'))
@@ -54,7 +45,10 @@ describe.each(Object.entries(MATERIAL_MODELS))('材质模型 %s', (_, model) => 
   });
 });
 
-describe.each(configs)('材质配置 $name', ({ config }) => {
+/** 引擎自带的 standard 模型不归这里查。 */
+const ownConfigs = configs.filter(({ config }) => config.model in MATERIAL_MODELS);
+
+describe.each(ownConfigs)('材质配置 $name', ({ config }) => {
   const model = MATERIAL_MODELS[config.model]!;
 
   it('参数都是模型认识的，长度对得上', () => {
@@ -68,7 +62,7 @@ describe.each(configs)('材质配置 $name', ({ config }) => {
   it('贴图给全了，文件也在', () => {
     expect(Object.keys(config.textures).sort()).toEqual(Object.keys(model.textures ?? {}).sort());
     for (const path of Object.values(config.textures)) {
-      expect(existsSync(join(ROOT, 'public/assets', `${path}.png`)), path).toBe(true);
+      expect(existsSync(join(ROOT, 'public/assets', path)), path).toBe(true);
     }
   });
 

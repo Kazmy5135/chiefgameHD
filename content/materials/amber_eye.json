@@ -6,8 +6,8 @@
     "innerColor": "#FFA83E"
   },
   "textures": {
-    "grungeMap": "materials/grunge",
-    "flowMap": "materials/flow"
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
   },
   "average": {
     "albedo": "#A15D1B",

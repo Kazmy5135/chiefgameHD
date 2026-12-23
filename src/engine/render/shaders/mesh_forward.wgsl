@@ -1,0 +1,49 @@
+// 直接出颜色：半透明物和平面反射。用和延迟光照同一套着色。
+// check: SURFACE_MODEL=engine/render/materials/shaders/standard.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=true
+// check: SURFACE_MODEL=engine/render/materials/shaders/standard.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=false
+#include "engine/render/shaders/mesh_vertex.wgsl"
+#include "engine/shaders/shading.wgsl"
+#include "engine/shaders/indirect.wgsl"
+#include "engine/shaders/fog.wgsl"
+#include "engine/shaders/sky.wgsl"
+#include SURFACE_MODEL
+#include SURFACE_WEATHER
+
+@vertex
+fn vertexMain(vertex: MeshAttributes) -> MeshVarying {
+  return transformMesh(vertex);
+}
+
+@fragment
+fn fragmentMain(in: MeshVarying, @builtin(front_facing) isFront: bool) -> @location(0) vec4f {
+  let input = surfaceInput(in, isFront);
+  let surface = applyWeather(evaluateSurface(input), input);
+  let point = shadingPoint(in, input, surface);
+
+  let diffuse = sampleIrradiance(point.position, point.normal) * diffuseColor(point);
+  let reflected = reflect(-point.view, point.normal);
+  let brdf = environmentBrdf(point.roughness, saturate(dot(point.normal, point.view)));
+  let environment = mix(sampleIrradiance(point.position, reflected), skyGradient(reflected) * frame.exposure, 0.5);
+  let specular = environment * (specularF0(point) * brdf.x + brdf.y);
+  let color = shadeDirect(point) + (diffuse + specular) * point.occlusion + surface.emissive * frame.exposure;
+  // 预乘透明度：高光不随透明度变淡，玻璃才有亮边
+  let opacity = saturate(surface.opacity + brdf.y);
+  return vec4f(applyFog(color, point.uv, point.viewDepth) * opacity, opacity);
+}
+
+fn shadingPoint(in: MeshVarying, input: SurfaceInput, surface: Surface) -> ShadingPoint {
+  var point: ShadingPoint;
+  point.pixel = in.position.xy;
+  point.uv = in.position.xy * frame.inverseResolution;
+  point.viewDepth = viewDepthFromDepth(in.position.z);
+  point.position = input.worldPosition;
+  point.view = input.viewDirection;
+  point.normal = surface.normal;
+  point.albedo = surface.albedo;
+  point.occlusion = surface.occlusion;
+  point.roughness = surface.roughness;
+  point.metallic = surface.metallic;
+  point.param = surface.param;
+  point.shadingModel = surface.shadingModel;
+  return point;
+}

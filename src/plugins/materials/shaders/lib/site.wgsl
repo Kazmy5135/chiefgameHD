@@ -9,12 +9,14 @@ struct Site {
   positionDy: vec3f,
   normal: vec3f,
   up: vec3f,
-  // 1 单位 = 1 米，V 顺着生长、流水的方向。
+  // 1 单位 = 1 米，U 顺着木纹、管子、生长的方向。
   uv: vec2f,
   uvDx: vec2f,
   uvDy: vec2f,
   // 一个像素盖住多少米。
   footprint: f32,
+  // 每个实例不同的错位，同一个模型摆几处花纹也不重样。
+  shift: vec2f,
   // 以下来自顶点色，约定见 content/materials/README.md。
   convex: f32,
   concave: f32,
@@ -35,17 +37,34 @@ fn siteOf(input: SurfaceInput) -> Site {
   site.positionDx = dpdx(input.localPosition);
   site.positionDy = dpdy(input.localPosition);
   site.normal = normalize(input.localNormal);
-  site.up = input.localUp;
+  site.up = localUpOf(input, site.normal);
   site.uv = input.uv;
   site.uvDx = dpdx(input.uv);
   site.uvDy = dpdy(input.uv);
   site.footprint = input.footprint;
+  site.shift = fract(input.seed * vec2f(7.31, 13.77));
   site.convex = saturate(masks.r * 2.0 - 1.0);
   site.concave = saturate(1.0 - masks.r * 2.0);
   site.openness = masks.g;
   site.part = masks.b;
   site.near = masks.a;
   return site;
+}
+
+// 世界的上方向换到物体空间。引擎还没给，从同一个像素在两个空间里的三根轴反推：
+// 上方向在世界空间拆成两根屏幕导数加法线，再用物体空间的对应三根拼回去。
+fn localUpOf(input: SurfaceInput, localNormal: vec3f) -> vec3f {
+  let up = vec3f(0.0, 1.0, 0.0);
+  let dx = dpdx(input.worldPosition);
+  let dy = dpdy(input.worldPosition);
+  let localDx = dpdx(input.localPosition);
+  let localDy = dpdy(input.localPosition);
+  let determinant = dot(cross(dx, dy), input.normal);
+  if (abs(determinant) < 1e-12) {
+    return up;
+  }
+  let weights = vec3f(dot(cross(dy, input.normal), up), dot(cross(input.normal, dx), up), dot(cross(dx, dy), up)) / determinant;
+  return normalize(localDx * weights.x + localDy * weights.y + localNormal * weights.z + vec3f(0.0, 1e-6, 0.0));
 }
 
 // 1 朝天，0 竖直，-1 朝下。
@@ -61,9 +80,10 @@ fn steepness(site: Site) -> f32 {
 
 // 视线在切线空间的方向，z 朝外。玻璃和眼珠算里面的东西往哪偏时用。
 fn tangentView(input: SurfaceInput) -> vec3f {
-  let bitangent = cross(input.normal, input.tangent.xyz) * input.tangent.w;
+  let tangent = normalize(input.tangent.xyz);
+  let bitangent = cross(input.normal, tangent) * input.tangent.w;
   return normalize(vec3f(
-    dot(input.viewDirection, input.tangent.xyz),
+    dot(input.viewDirection, tangent),
     dot(input.viewDirection, bitangent),
     max(dot(input.viewDirection, input.normal), 0.05),
   ));

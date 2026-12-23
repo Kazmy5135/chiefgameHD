@@ -6,9 +6,9 @@
     "baseColor": "#66523A"
   },
   "textures": {
-    "reliefMap": "materials/rope",
-    "grungeMap": "materials/grunge",
-    "flowMap": "materials/flow"
+    "reliefMap": "materials/rope.png",
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
   },
   "average": {
     "albedo": "#66543D"

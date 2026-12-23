@@ -70,7 +70,7 @@ export class World {
   }
 
   /** 遍历同时拥有这些组件的实体。把数量最少的组件写在最前面最快。 */
-  *query<const C extends readonly AnyComponent<never>[]>(
+  *query<const C extends readonly AnyComponent<unknown>[]>(
     ...components: C
   ): Generator<[Entity, ...{ [K in keyof C]: ComponentData<C[K]> }]> {
     const stores = components.map(({ name }) => this.store(name));
@@ -88,8 +88,10 @@ export class World {
     }
   }
 
+  /** 清空，实体编号从头数起。 */
   clear(): void {
     this.alive.clear();
+    this.nextEntity = 1;
     for (const store of this.stores.values()) store.clear();
   }
 

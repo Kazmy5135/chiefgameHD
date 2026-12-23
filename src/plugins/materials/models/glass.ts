@@ -1,6 +1,4 @@
-import { defineModel, GRIME_DEFAULTS, hex } from './define.ts';
-
-const MASK_TEXTURES = { grungeMap: 'black', flowMap: 'black' } as const;
+import { defineModel, GRIME_DEFAULTS, hex, MASK_TEXTURES } from './define.ts';
 
 /** 脏玻璃：观察窗、玻璃管、灯罩。 */
 export const glass = defineModel(
@@ -56,5 +54,5 @@ export const flame = defineModel(
     riseSpeed: 0.7,
     flickerAmount: 0.35,
   },
-  { grungeMap: 'black' },
+  { grungeMap: { fallback: 'black' } },
 );
