@@ -1,0 +1,214 @@
+import type { Random } from '#engine';
+import type { Ground } from '../creature/ground.ts';
+import { SmoothNoise } from '../dynamics/noise.ts';
+import { Limb } from '../ik/limb.ts';
+import { follow } from '../math/scalar.ts';
+import { FORWARD, rotate, unrotate, type Vec3, vec3 } from '../math/vector.ts';
+import type { Pose } from '../rig/pose.ts';
+import type { Rig } from '../rig/rig.ts';
+import { type Foot, type Footfall, Gait, type RootMotion } from './gait.ts';
+import type { GaitConfig } from './gaitSchema.ts';
+import type { Carrier } from './spine.ts';
+
+interface Leg {
+  readonly limb: Limb;
+  readonly foot: Foot;
+  /** 静止时脚朝外的水平方向，模型空间。 */
+  readonly outward: Vec3;
+  readonly noise: readonly [SmoothNoise, SmoothNoise, SmoothNoise];
+  readonly channels: Readonly<Record<'grip' | 'out' | 'up' | 'along' | 'curl' | 'flail', number>>;
+  /** 悬空时脚相对身体的位置，模型空间。 */
+  readonly hanging: Vec3;
+  readonly bodyBone: number;
+  readonly carrier: Carrier | undefined;
+}
+
+/** 悬空的脚跟上动作给的位置有多快，1/秒。 */
+const HANG_RATE = 14;
+/** 乱蹬时每秒换几次方向。 */
+const FLAIL_FREQUENCY = 5;
+
+/** 腿够不着时拽身体的轮数和每轮拽回误差的几成。 */
+const YIELD_ROUNDS = 6;
+const YIELD_SHARE = 0.7;
+/** 差得比这还多的脚不去拽身体，直接松开重迈；不然一脚落空，整个身子会被扯过去，米。 */
+const YIELD_LIMIT = 0.12;
+/** 身体被拽开后自己回去有多快，1/秒。 */
+const YIELD_RELEASE = 6;
+/** 差到这么多还够不着，就松脚重新踩，米。 */
+const LET_GO = 0.012;
+
+/** 全部的腿：抓地时听步态的，离地时听动作的，最后都用 IK 落到骨骼上。 */
+export class Legs {
+  readonly gait: Gait;
+  private readonly legs: readonly Leg[];
+  private readonly spread: number;
+  private readonly lock: number;
+  private readonly carried: boolean;
+  /** 踩着地的脚把身体拽离动作位置多少，世界坐标。身体让脚，脚不让身体，所以不会打滑。 */
+  private readonly drawn: Vec3 = [0, 0, 0];
+
+  /** carriers 是各自带着腿走的身体节段；不给就整只怪一起走。 */
+  constructor(rig: Rig, config: GaitConfig, random: Random, carriers?: ReadonlyMap<number, Carrier>) {
+    const { skeleton, channels } = rig;
+    const limbs = [...rig.legs].map(([id, leg]) => {
+      const type = rig.legTypes[leg.type];
+      if (!type) throw new Error(`腿 ${id} 用了没定义的类型 ${leg.type}`);
+      const limb = new Limb(skeleton, leg, type);
+      const carrier = carriers?.get(skeleton.parents[limb.swivelBone]);
+      const [x, y, z] = skeleton.bindPosition[skeleton.parents[limb.swivelBone]];
+      const rest = carrier ? vec3.sub(limb.restFoot, [x, y, z]) : limb.restFoot;
+      return { id, phase: leg.phase, limb, carrier, rest };
+    });
+    this.spread = channels.indexOf('stance.spread');
+    this.lock = channels.indexOf('stance.lock');
+    this.gait = new Gait(
+      limbs.map(({ id, phase, rest, carrier }) => ({ id, phase, rest, carrier })),
+      config,
+      random.fork(),
+    );
+    this.carried = carriers !== undefined;
+    this.legs = limbs.map(({ id, limb, carrier, rest }, i) => {
+      const [x, , z] = rest;
+      const length = Math.hypot(x, z) || 1;
+      const channel = (name: string): number => channels.indexOf(`${id}.${name}`);
+      return {
+        limb,
+        carrier,
+        foot: this.gait.feet[i],
+        outward: [x / length, 0, z / length],
+        noise: [new SmoothNoise(random), new SmoothNoise(random), new SmoothNoise(random)],
+        channels: {
+          grip: channel('grip'),
+          out: channel('out'),
+          up: channel('up'),
+          along: channel('along'),
+          curl: channel('curl'),
+          flail: channel('flail'),
+        },
+        hanging: [...limb.restFoot],
+        bodyBone: skeleton.parents[limb.swivelBone],
+      };
+    });
+  }
+
+  reset(root: RootMotion, values: ArrayLike<number>, ground: Ground): void {
+    this.gait.reset(root, values[this.spread], ground);
+    for (const { foot, limb, channels, hanging } of this.legs) {
+      foot.airborne = values[channels.grip] <= 0.5;
+      vec3.copy(limb.restFoot, hanging);
+    }
+  }
+
+  /** 决定每只脚这一步在哪。返回这一步落地的脚。pose 用上一步的。 */
+  step(pose: Pose, values: ArrayLike<number>, root: RootMotion, ground: Ground, dt: number): Footfall[] {
+    for (const leg of this.legs) {
+      const gripping = values[leg.channels.grip] > 0.5 && (leg.carrier?.grounded ?? true);
+      if (gripping && leg.foot.airborne) this.gait.land(leg.foot);
+      if (!gripping) this.lift(leg, pose);
+    }
+    return this.gait.update(root, values[this.spread], ground, dt, values[this.lock] > 0.5);
+  }
+
+  /** 身体姿态定了之后，让每条腿够到脚的位置。返回踩地的脚最多差多少，米。 */
+  solve(pose: Pose, values: ArrayLike<number>, ground: Ground, dt: number): number {
+    const locked = values[this.lock] > 0.5;
+    for (const { limb } of this.legs) limb.beginStep();
+    this.yieldBody(pose, locked ? Infinity : YIELD_LIMIT, dt);
+    let worst = 0;
+    for (const leg of this.legs) {
+      const { foot, limb } = leg;
+      if (foot.airborne) this.hang(leg, pose, values, ground, dt);
+      const curl = foot.airborne ? values[leg.channels.curl] : 0;
+      const error = limb.solve(pose, foot.position, curl);
+      const stuck = locked && !foot.swing;
+      if (foot.airborne || (error > LET_GO && !stuck)) {
+        // 以实际够到的位置为准，再落地时从那里出发，不会跳。
+        vec3.copy(pose.worldPosition[limb.footBone], foot.position);
+        if (!foot.airborne && !foot.swing) this.gait.release(foot);
+      } else if (!foot.swing) worst = Math.max(worst, error);
+    }
+    // 解腿只更新腿自己的骨头，挂在腿上的拳头、铲子、眼睛在这里跟上。
+    pose.updateWorld();
+    return worst;
+  }
+
+  /** 各条腿的关节角度，度；测试和调试用。 */
+  jointAngles(): number[][] {
+    return this.legs.map(({ limb }) => limb.jointAngles);
+  }
+
+  /** 踩地的脚够不着时，身体往那边让一点。 */
+  private yieldBody(pose: Pose, limit: number, dt: number): void {
+    vec3.scale(this.drawn, 1 - follow(YIELD_RELEASE, dt), this.drawn);
+    this.shiftBody(pose, this.drawn);
+    for (let round = 0; round < YIELD_ROUNDS; round++) {
+      const pull = this.solvePlanted(pose, limit);
+      if (vec3.length(pull) < 1e-4) return;
+      vec3.scale(pull, YIELD_SHARE, pull);
+      vec3.add(this.drawn, pull, this.drawn);
+      this.shiftBody(pose, pull);
+    }
+  }
+
+  /** 够不着的脚合起来想把身体往哪拽：每个方向取最使劲的那只脚。 */
+  private solvePlanted(pose: Pose, limit: number): Vec3 {
+    const least: Vec3 = [0, 0, 0];
+    const most: Vec3 = [0, 0, 0];
+    for (const { foot, limb } of this.legs) {
+      if (foot.airborne || foot.swing) continue;
+      limb.solve(pose, foot.position);
+      const gap = vec3.sub(foot.position, pose.worldPosition[limb.footBone]);
+      if (vec3.length(gap) > limit) continue;
+      vec3.min(least, gap, least);
+      vec3.max(most, gap, most);
+    }
+    return vec3.add(least, most);
+  }
+
+  private shiftBody(pose: Pose, offset: Readonly<Vec3>): void {
+    // 一长串身体没有哪一节能替全身让步，够不着的脚自己松开重踩。
+    if (this.legs.length === 0 || this.carried) return;
+    const body = this.legs[0].bodyBone;
+    const parent = pose.skeleton.parents[body];
+    const rotation = parent < 0 ? pose.originRotation : pose.worldRotation[parent];
+    vec3.add(pose.shift[body], unrotate(offset, rotation), pose.shift[body]);
+    pose.updateWorld();
+  }
+
+  private lift(leg: Leg, pose: Pose): void {
+    if (leg.foot.airborne) return;
+    leg.foot.airborne = true;
+    leg.foot.swing = undefined;
+    const body = leg.bodyBone;
+    const offset = vec3.sub(leg.foot.position, pose.worldPosition[body]);
+    vec3.add(
+      unrotate(offset, pose.worldRotation[body]),
+      pose.skeleton.bindPosition[body] as Vec3,
+      leg.hanging,
+    );
+  }
+
+  private hang(leg: Leg, pose: Pose, values: ArrayLike<number>, ground: Ground, dt: number): void {
+    const { channels, limb, outward, hanging, noise, bodyBone } = leg;
+    const flail = values[channels.flail];
+    const goal = [...limb.restFoot];
+    vec3.addScaled(goal, outward, values[channels.out] + flail * noise[0].advance(dt, FLAIL_FREQUENCY), goal);
+    vec3.addScaled(
+      goal,
+      FORWARD as Vec3,
+      values[channels.along] + flail * noise[1].advance(dt, FLAIL_FREQUENCY),
+      goal,
+    );
+    goal[1] += values[channels.up] + flail * noise[2].advance(dt, FLAIL_FREQUENCY);
+    vec3.lerp(hanging, goal, follow(HANG_RATE, dt), hanging);
+    const offset = vec3.sub(hanging, pose.skeleton.bindPosition[bodyBone] as Vec3);
+    const world = rotate(offset, pose.worldRotation[bodyBone]);
+    vec3.add(world, pose.worldPosition[bodyBone], leg.foot.position);
+    // 身体塌下去时，悬着的脚摊在地上，不插进地里。
+    const floor = ground.project(leg.foot.position).position[1];
+    if (pose.worldPosition[bodyBone][1] > floor) {
+      leg.foot.position[1] = Math.max(leg.foot.position[1], floor);
+    }
+  }
+}

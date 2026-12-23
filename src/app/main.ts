@@ -25,7 +25,7 @@ async function start(options: AppOptions): Promise<void> {
   await reportModels(engine, engine.loadScene(scene));
   enableShaderReload(engine);
   if (options.isAutomated) {
-    window.automation = createAutomation(engine, canvas, scene);
+    window.automation = createAutomation(engine, content, canvas, scene);
   } else {
     loading.show('正在点灯', MODELS_SHARE);
     await play(engine, canvas, options);

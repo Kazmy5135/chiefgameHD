@@ -1,0 +1,637 @@
+{
+  "initial": "idle",
+  "interrupts": [
+    {
+      "when": {
+        "signal": "dead"
+      },
+      "to": "death",
+      "except": ["dead"]
+    },
+    {
+      "when": {
+        "signal": "hit:hook"
+      },
+      "to": "flip",
+      "except": ["dead", "down", "tucked"]
+    },
+    {
+      "when": {
+        "signal": "broken"
+      },
+      "to": "stagger",
+      "except": ["dead", "down", "tucked"]
+    },
+    {
+      "when": {
+        "rain": {
+          "incoming": 1.6
+        }
+      },
+      "to": "tuck",
+      "except": ["dead", "down", "tucked", "holding"]
+    },
+    {
+      "when": {
+        "rain": "falling"
+      },
+      "to": "tuck",
+      "except": ["dead", "down", "tucked", "holding"]
+    }
+  ],
+  "states": {
+    "idle": {
+      "posture": "crab_idle",
+      "look": "none",
+      "tags": ["canopy"],
+      "do": {
+        "wander": {
+          "speed": 1,
+          "radius": 2.5,
+          "rest": [2, 5],
+          "heading": "side"
+        }
+      },
+      "next": [
+        {
+          "when": {
+            "distance": {
+              "max": 9
+            }
+          },
+          "to": "alert"
+        },
+        {
+          "when": {
+            "rain": {
+              "incoming": 13
+            },
+            "shelter": {
+              "within": 25
+            }
+          },
+          "to": "seek_shelter"
+        }
+      ]
+    },
+    "alert": {
+      "posture": "crab_idle",
+      "enter": "crab_alert",
+      "tags": ["canopy"],
+      "do": {
+        "face": {}
+      },
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "stalk"
+        }
+      ]
+    },
+    "stalk": {
+      "posture": "crab_walk",
+      "tags": ["canopy"],
+      "do": {
+        "strafe": {
+          "distance": [2.4, 4.2],
+          "speed": 1.8,
+          "switchEvery": [1.6, 3.6],
+          "pause": [0.3, 0.9]
+        }
+      },
+      "next": [
+        {
+          "when": {
+            "rain": {
+              "incoming": 13
+            },
+            "shelter": {
+              "within": 25
+            }
+          },
+          "to": "seek_shelter"
+        },
+        {
+          "when": {
+            "rise": {
+              "ahead": 2.4,
+              "min": 0.6,
+              "max": 1.6
+            }
+          },
+          "to": "climb"
+        },
+        {
+          "when": {
+            "distance": {
+              "min": 14
+            }
+          },
+          "to": "idle"
+        },
+        {
+          "when": {
+            "time": [0.9, 2.4],
+            "peers": {
+              "tag": "attack",
+              "within": 12,
+              "max": 1
+            }
+          },
+          "to": [
+            {
+              "to": "square_up",
+              "weight": 3,
+              "when": {
+                "distance": {
+                  "min": 1.6,
+                  "max": 6
+                },
+                "ready": "charge"
+              }
+            },
+            {
+              "to": "close_in",
+              "weight": 2
+            }
+          ]
+        }
+      ]
+    },
+    "square_up": {
+      "posture": "crab_walk",
+      "tags": ["canopy"],
+      "do": {
+        "face": {
+          "side": true
+        }
+      },
+      "next": [
+        {
+          "when": {
+            "bearing": {
+              "min": 72,
+              "max": 108
+            }
+          },
+          "to": "charge_l"
+        },
+        {
+          "when": {
+            "bearing": {
+              "min": -108,
+              "max": -72
+            }
+          },
+          "to": "charge_r"
+        },
+        {
+          "when": {
+            "time": 2
+          },
+          "to": "stalk"
+        }
+      ]
+    },
+    "charge_l": {
+      "posture": "crab_walk",
+      "enter": "crab_charge_l",
+      "tags": ["attack"],
+      "do": {
+        "face": {
+          "side": true
+        }
+      },
+      "cooldown": [6, 8],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "stalk"
+        }
+      ],
+      "group": "charge"
+    },
+    "charge_r": {
+      "posture": "crab_walk",
+      "enter": "crab_charge_r",
+      "tags": ["attack"],
+      "do": {
+        "face": {
+          "side": true
+        }
+      },
+      "cooldown": [6, 8],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "stalk"
+        }
+      ],
+      "group": "charge"
+    },
+    "close_in": {
+      "posture": "crab_walk",
+      "tags": ["canopy"],
+      "do": {
+        "approach": {
+          "speed": 2.6,
+          "stop": 0.45,
+          "heading": "side"
+        }
+      },
+      "next": [
+        {
+          "when": {
+            "distance": {
+              "max": 1.1
+            }
+          },
+          "to": "square_front"
+        },
+        {
+          "when": {
+            "time": [0.5, 1.4],
+            "distance": {
+              "min": 1.4,
+              "max": 5
+            },
+            "bearing": {
+              "min": 65,
+              "max": 115
+            }
+          },
+          "to": [
+            {
+              "to": "charge_l"
+            }
+          ]
+        },
+        {
+          "when": {
+            "time": [0.5, 1.4],
+            "distance": {
+              "min": 1.4,
+              "max": 5
+            },
+            "bearing": {
+              "min": -115,
+              "max": -65
+            }
+          },
+          "to": [
+            {
+              "to": "charge_r"
+            }
+          ]
+        },
+        {
+          "when": {
+            "time": [4, 6]
+          },
+          "to": "stalk"
+        }
+      ]
+    },
+    "square_front": {
+      "posture": "crab_walk",
+      "do": {
+        "face": {}
+      },
+      "tags": ["canopy"],
+      "next": [
+        {
+          "when": {
+            "distance": {
+              "min": 2
+            }
+          },
+          "to": "stalk"
+        },
+        {
+          "when": {
+            "bearing": {
+              "abs": true,
+              "max": 24
+            }
+          },
+          "to": [
+            {
+              "to": "slam",
+              "weight": 3
+            },
+            {
+              "to": "grab",
+              "weight": 2
+            }
+          ]
+        },
+        {
+          "when": {
+            "time": 2.2
+          },
+          "to": "stalk"
+        }
+      ]
+    },
+    "slam": {
+      "posture": "crab_walk",
+      "enter": "crab_slam",
+      "tags": ["attack"],
+      "do": {
+        "face": {}
+      },
+      "cooldown": [2.5, 3.5],
+      "next": [
+        {
+          "when": {
+            "motionDone": true,
+            "distance": {
+              "max": 1
+            },
+            "ready": "grab"
+          },
+          "to": "grab"
+        },
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "stalk"
+        }
+      ]
+    },
+    "grab": {
+      "posture": "crab_walk",
+      "enter": "crab_grab",
+      "tags": ["attack", "holding"],
+      "do": {
+        "face": {}
+      },
+      "cooldown": [10, 14],
+      "next": [
+        {
+          "when": {
+            "signal": "landed:grab"
+          },
+          "to": "hold"
+        },
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "stalk"
+        }
+      ]
+    },
+    "hold": {
+      "posture": "crab_hold",
+      "tags": ["attack", "holding"],
+      "next": [
+        {
+          "when": {
+            "hurt": 120
+          },
+          "to": "stagger"
+        },
+        {
+          "when": {
+            "time": 1.7
+          },
+          "to": "throw"
+        }
+      ]
+    },
+    "throw": {
+      "posture": "crab_walk",
+      "enter": "crab_throw",
+      "tags": ["attack", "holding"],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "stalk"
+        }
+      ]
+    },
+    "climb": {
+      "posture": "crab_walk",
+      "enter": "crab_climb",
+      "tags": ["climb"],
+      "do": {
+        "face": {}
+      },
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "stalk"
+        }
+      ]
+    },
+    "seek_shelter": {
+      "posture": "crab_walk",
+      "tags": ["canopy"],
+      "do": {
+        "seekShelter": {
+          "speed": 1.8,
+          "heading": "side"
+        }
+      },
+      "next": [
+        {
+          "when": {
+            "rain": "dry",
+            "time": 14
+          },
+          "to": "stalk"
+        },
+        {
+          "when": {
+            "peers": {
+              "tag": "boarding",
+              "within": 5,
+              "min": 1
+            }
+          },
+          "to": "seek_shelter_slow"
+        },
+        {
+          "when": {
+            "arrived": true,
+            "rain": "incoming"
+          },
+          "to": "tuck"
+        }
+      ]
+    },
+    "seek_shelter_slow": {
+      "posture": "crab_walk",
+      "tags": ["canopy"],
+      "do": {
+        "seekShelter": {
+          "speed": 1.26,
+          "heading": "side"
+        }
+      },
+      "next": [
+        {
+          "when": {
+            "not": {
+              "peers": {
+                "tag": "boarding",
+                "within": 5,
+                "min": 1
+              }
+            },
+            "time": 0.5
+          },
+          "to": "seek_shelter"
+        },
+        {
+          "when": {
+            "arrived": true,
+            "rain": "incoming"
+          },
+          "to": "tuck"
+        }
+      ]
+    },
+    "tuck": {
+      "posture": "crab_tucked",
+      "enter": "crab_tuck",
+      "tags": ["tucked", "canopy"],
+      "look": "none",
+      "next": [
+        {
+          "when": {
+            "motionDone": true,
+            "rain": "falling"
+          },
+          "to": "tucked"
+        },
+        {
+          "when": {
+            "time": 12
+          },
+          "to": "untuck"
+        }
+      ]
+    },
+    "tucked": {
+      "posture": "crab_tucked",
+      "tags": ["tucked", "canopy"],
+      "look": "none",
+      "next": [
+        {
+          "when": {
+            "rain": "dry"
+          },
+          "to": "listen"
+        }
+      ]
+    },
+    "listen": {
+      "posture": "crab_tucked",
+      "tags": ["tucked", "canopy"],
+      "next": [
+        {
+          "when": {
+            "time": [2.8, 3.4]
+          },
+          "to": "untuck"
+        }
+      ]
+    },
+    "untuck": {
+      "posture": "crab_idle",
+      "enter": "crab_untuck",
+      "tags": ["tucked", "canopy"],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "vent"
+        }
+      ]
+    },
+    "vent": {
+      "posture": "crab_idle",
+      "enter": "crab_vent",
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "stalk"
+        }
+      ]
+    },
+    "stagger": {
+      "posture": "crab_idle",
+      "enter": "crab_stagger",
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "stalk"
+        }
+      ]
+    },
+    "flip": {
+      "posture": "crab_flipped",
+      "enter": "crab_flip",
+      "tags": ["down"],
+      "scald": 60,
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "flipped"
+        }
+      ]
+    },
+    "flipped": {
+      "posture": "crab_flipped",
+      "tags": ["down"],
+      "scald": 60,
+      "next": [
+        {
+          "when": {
+            "time": 6
+          },
+          "to": "right"
+        }
+      ]
+    },
+    "right": {
+      "posture": "crab_idle",
+      "enter": "crab_right",
+      "tags": ["down"],
+      "next": [
+        {
+          "when": {
+            "motionDone": true
+          },
+          "to": "stalk"
+        }
+      ]
+    },
+    "death": {
+      "posture": "crab_dead",
+      "enter": "crab_death",
+      "look": "none",
+      "tags": ["dead"]
+    }
+  }
+}
