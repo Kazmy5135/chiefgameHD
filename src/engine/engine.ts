@@ -63,8 +63,6 @@ export class Engine {
   private readonly options: EngineOptions;
   private readonly systems = new SystemScheduler();
   private readonly random: Random;
-  /** 发给各部分的随机序列，重新加载场景时一起回到开头。 */
-  private readonly sequences: Random[] = [];
   private readonly factory: EntityFactory;
   private readonly models: ModelSpawner;
   private readonly materials: MaterialLibrary;
@@ -99,7 +97,7 @@ export class Engine {
       generators: this.generators,
       materials: this.materials,
       meshes: new MeshUploader(device),
-      random: this.createRandom(),
+      random: this.random.fork(),
       baseUrl: assetUrl,
     });
     this.factory = new EntityFactory(this.world, content);
@@ -120,7 +118,7 @@ export class Engine {
         content: engine.content,
         world: this.world,
         systems: this.systems,
-        random: this.createRandom(),
+        random: this.random.fork(),
         materialModels: this.materialModels,
         modelGenerators: this.generators,
         registerComponent: (component) => this.factory.registerComponent(component),
@@ -143,7 +141,7 @@ export class Engine {
     this.world.clear();
     this.clock.reset();
     this.renderer.resetScene();
-    for (const sequence of this.sequences) sequence.reset();
+    this.random.reset();
     this.currentWeather = new Weather(content.load(scene.weather, weatherCycleSchema));
     this.renderer.look = content.load(scene.look, lookConfig);
     this.shots = cameras.shots;
@@ -182,12 +180,6 @@ export class Engine {
     for (let i = 0; i < warmupFrames; i++) this.frame(FIXED_STEP);
     if (accumulatedFrames === 1) return;
     for (let i = 0; i < accumulatedFrames; i++) this.render(0, i);
-  }
-
-  private createRandom(): Random {
-    const sequence = this.random.fork();
-    this.sequences.push(sequence);
-    return sequence;
   }
 
   private advance(elapsed: number): void {

@@ -37,6 +37,16 @@ describe('Random', () => {
     expect(Math.min(...values)).toBeGreaterThanOrEqual(0);
     expect(Math.max(...values)).toBeLessThan(1);
   });
+
+  it('重置后自己和派生的序列都从头开始', () => {
+    const random = new Random(7);
+    const child = random.fork();
+    const draw = (): number[] => [random.next(), child.next(), child.fork().next()];
+    const first = draw();
+    random.reset();
+    random.fork();
+    expect(draw()).toEqual(first);
+  });
 });
 
 describe('World', () => {
