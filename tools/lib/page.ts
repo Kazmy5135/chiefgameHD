@@ -10,12 +10,18 @@ export interface PageOptions {
   readonly scene: string;
   readonly quality: string;
   readonly seed: number;
+  /** 用哪一套模型；省略时用配置里写的。 */
+  readonly models?: string;
 }
 
 /** 起一个临时服务和一个无头 Chrome，打开场景，做完就关。用真显卡，不弹窗。 */
-export function withScenePage<T>(options: PageOptions, work: (page: Page) => Promise<T>): Promise<T> {
+export function withScenePage<T>(
+  { seed, models, ...options }: PageOptions,
+  work: (page: Page) => Promise<T>,
+): Promise<T> {
   return withBrowserPage(serveSource, async (page, url) => {
-    const query = new URLSearchParams({ ...options, seed: String(options.seed), automated: '1' });
+    const query = new URLSearchParams({ ...options, seed: String(seed), automated: '1' });
+    if (models !== undefined) query.set('models', models);
     await page.goto(`${url}?${query}`);
     await waitUntilReady(page);
     return work(page);

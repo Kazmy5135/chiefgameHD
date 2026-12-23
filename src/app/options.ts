@@ -9,6 +9,8 @@ export interface AppOptions {
   readonly shot: string | undefined;
   /** 从一轮天气的第几秒开始；省略时用机位自己的。 */
   readonly weatherTime: number | undefined;
+  /** 用哪一套模型；省略时用 content/model_sets/current.json 写的。 */
+  readonly models: string | undefined;
   /** 由工具控制：不自动播放、不显示界面，画布用固定尺寸。 */
   readonly isAutomated: boolean;
 }
@@ -24,6 +26,7 @@ export function readOptions(search: string): AppOptions {
     seed: Number(params.get('seed') ?? 1),
     shot: params.get('shot') ?? undefined,
     weatherTime: weather === null ? undefined : Number(weather),
+    models: params.get('models') ?? undefined,
     isAutomated: params.has('automated'),
   };
 }

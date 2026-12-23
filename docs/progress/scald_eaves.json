@@ -64,5 +64,38 @@
       },
       "05_aerial": { "colorDifference": 12.23, "blockDifference": 11.08, "similarity": 0.6514 }
     }
+  },
+  {
+    "date": "2026-12-23",
+    "commit": "4722517",
+    "note": "换上材质库",
+    "quality": "high",
+    "shots": {
+      "01_dry": {
+        "colorDifference": 11.98,
+        "blockDifference": 9.2,
+        "similarity": 0.5482,
+        "sampleDifference": 13.54
+      },
+      "02_rain": {
+        "colorDifference": 15.12,
+        "blockDifference": 12.87,
+        "similarity": 0.4403,
+        "sampleDifference": 14.5
+      },
+      "03_belly": {
+        "colorDifference": 24.06,
+        "blockDifference": 23.27,
+        "similarity": 0.3277,
+        "sampleDifference": 31.32
+      },
+      "04_bridge": {
+        "colorDifference": 11.2,
+        "blockDifference": 9.32,
+        "similarity": 0.6212,
+        "sampleDifference": 11.94
+      },
+      "05_aerial": { "colorDifference": 12.59, "blockDifference": 11.62, "similarity": 0.6501 }
+    }
   }
 ]
