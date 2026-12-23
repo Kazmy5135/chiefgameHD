@@ -56,6 +56,14 @@ function spin({ min, max }: Box, point: Readonly<Vec3>, yaw: number): Vec3 {
   return vec3.add(center, rotate(vec3.sub(point as Vec3, center), yawRotation(yaw)));
 }
 
+/** 盒子离这一点水平不超过 reach 米。 */
+export function isNear(box: Box, point: Readonly<Vec3>, reach: number): boolean {
+  const [x, , z] = intoBox(box, point);
+  const outside = (value: number, axis: 0 | 2): number =>
+    Math.max(box.min[axis] - value, value - box.max[axis], 0);
+  return Math.hypot(outside(x, 0), outside(z, 2)) <= reach;
+}
+
 export function isSheltered(shelters: readonly ShelterBox[], point: Readonly<Vec3>): boolean {
   return shelters.some((box) => {
     const local = intoBox(box, point);

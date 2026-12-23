@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Ground } from '../creature/ground.ts';
+import type { Wall } from '../creature/holds.ts';
 import { DEGREES, follow, lerp, moveTowards, saturate } from '../math/scalar.ts';
 import { orientation, quat, UP, type Vec3, vec3, yawDirection, yawOf, yawRotation } from '../math/vector.ts';
 import type { Pose } from '../rig/pose.ts';
@@ -77,6 +78,7 @@ export class Spine {
   /** 静止时各节点从前到后离前端多远。 */
   private readonly stations: readonly number[];
   private readonly half: number;
+  private readonly radius: number;
   private readonly middleLength: number;
   private travelled = 0;
   /** 上一步各节点在哪，从带路的一头往后。 */
@@ -108,6 +110,7 @@ export class Spine {
     const at = order.map((bone) => skeleton.bindPosition[bone][2]);
     this.stations = at.map((z) => at[0] - z);
     this.half = this.chains.front.length;
+    [this.radius] = rig.tentacles.get(config.front)!.radius;
     this.middleLength = this.stations[this.half] - this.stations[this.half - 1];
     for (const bone of [this.middle, ...this.chains.front, ...this.chains.back]) {
       this.carriers.set(bone, {
@@ -149,13 +152,13 @@ export class Spine {
     pose: Pose,
     root: SpineMotion,
     values: ArrayLike<number>,
-    ground: Ground,
+    { ground, walls }: { readonly ground: Ground; readonly walls: readonly Wall[] },
     dt: number,
   ): Readonly<Record<'front' | 'back', Vec3[]>> {
     this.travelled += vec3.length(root.velocity as Vec3) * dt;
     this.settle(root, dt);
     this.follow(root);
-    const joints = this.sampleJoints(values, vec3.length(root.velocity as Vec3), dt);
+    const joints = this.sampleJoints(values, vec3.length(root.velocity as Vec3), walls, dt);
     const front = joints[this.half - 1];
     const back = joints[this.half];
     // 从中间断开时，中间那节跟着后半截。
@@ -230,7 +233,7 @@ export class Spine {
   }
 
   /** 各节点的位置，按骨架从 front 梢到 back 梢排。 */
-  private sampleJoints(values: ArrayLike<number>, speed: number, dt: number): Vec3[] {
+  private sampleJoints(values: ArrayLike<number>, speed: number, walls: readonly Wall[], dt: number): Vec3[] {
     const gap = Math.max(0, values[this.channels.gap]);
     // 从带路的一头往后摆；断开的那一节长出一段。
     const links = this.stations.slice(1).map((station, i) => station - this.stations[i]);
@@ -239,7 +242,7 @@ export class Spine {
     links[broken] += gap;
     const points = this.trail.follow(-values[this.channels.slide] - gap / 2, links);
     easeCorners(points, links, this.config.maxBend * DEGREES);
-    this.catchUp(points, links, (speed * CATCH_UP + CATCH_UP_BASE) * dt);
+    this.catchUp(points, links, walls, (speed * CATCH_UP + CATCH_UP_BASE) * dt);
     if (this.flipped) points.reverse();
     const count = points.length;
     const stiff = saturate(values[this.channels.stiff]);
@@ -255,13 +258,19 @@ export class Spine {
     return points;
   }
 
-  /** 每个节点一步最多挪 most，长度从头往后重新量。 */
-  private catchUp(points: readonly Vec3[], links: readonly number[], most: number): void {
+  /** 每个节点一步最多挪 most，再推到墙外，长度从头往后重新量。 */
+  private catchUp(
+    points: readonly Vec3[],
+    links: readonly number[],
+    walls: readonly Wall[],
+    most: number,
+  ): void {
     const { laid } = this;
     points.forEach((point, i) => {
       if (i === 0 || !laid[i]) return;
       const away = vec3.distance(laid[i], point);
       if (away > most && away < MOVED) vec3.lerp(laid[i], point, most / away, point);
+      for (const wall of walls) wall.clear(point, this.radius);
       placeAt(points[i - 1], point, links[i - 1]);
     });
     this.laid = points.map((point) => [...point]);
