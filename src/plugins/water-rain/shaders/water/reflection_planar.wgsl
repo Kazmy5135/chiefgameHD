@@ -1,7 +1,6 @@
 // 平面反射：镜像相机画了一张倒影，按每个像素自己的水面朝向去查。
 // 直接拿法线去偏移贴图会糊成一片；这里真的算反射光线打到多远，倒影才会被波纹断开、竖着拉长。
 #include "engine/shaders/frame.wgsl"
-#include "engine/shaders/sky.wgsl"
 #include "plugins/water-rain/shaders/water/water_look.wgsl"
 
 @group(1) @binding(5) var mirrorColor: texture_2d<f32>;
@@ -36,7 +35,9 @@ fn mirrorHitDistance(position: vec3f, aim: vec3f) -> f32 {
 }
 
 struct Reflection {
+  /** 已乘上查到的比例；没查到的那部分该是天空，由调用方统一补，带云的天算一次不便宜。 */
   color: vec3f,
+  missing: f32,
   /** 倒影里的东西离水面多远。 */
   distance: f32,
 }
@@ -50,11 +51,8 @@ fn traceReflection(position: vec3f, direction: vec3f, level: f32) -> Reflection 
   }
   let uv = mirrorUv(position + direction * travel);
   let edge = smoothstep(vec2f(-0.02), vec2f(0.02), uv) * smoothstep(vec2f(1.02), vec2f(0.98), uv);
-  // 倒影图里已经铺好天空；只有查到图外才现算。
+  // 倒影图里已经铺好天空，只有查到图外才算没查到。
   let seen = textureSampleLevel(mirrorColor, linearClamp, uv, level).rgb;
   let inside = edge.x * edge.y;
-  if (inside >= 1.0) {
-    return Reflection(seen, travel);
-  }
-  return Reflection(mix(skyRadiance(direction) * frame.exposure, seen, inside), travel);
+  return Reflection(seen * inside, 1.0 - inside, travel);
 }
