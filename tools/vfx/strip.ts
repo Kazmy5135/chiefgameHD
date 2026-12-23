@@ -2,14 +2,21 @@
  * 在处理器上把一段特效拍成一张连续小图，不占显卡、不用排队；定稿前都用它。例：
  *   node tools/vfx/strip.ts --scene test_bench --shot hero --weather 60 --seconds 2
  *   node tools/vfx/strip.ts --creature eaves_sovereign --show king_ink --skip 1.8 --seconds 3
+ *   node tools/vfx/strip.ts --effects hit_iron,hit_horn,hit_flesh --weather 60 --seconds 0.8
  * 输出 output/<场景>_<机位或动作>_strip.png，从左到右、从上到下。
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import sharp from 'sharp';
-import { ContentLibrary } from '../../src/engine/index.ts';
-import { listExhibits, showExhibit, viewExhibit } from '../../src/plugins/creatures/index.ts';
+import { ContentLibrary, Emitter, Transform, WorldMatrix } from '../../src/engine/index.ts';
+import { createWorldMatrix } from '../../src/engine/scene/components.ts';
+import {
+  CreatureExhibit,
+  listExhibits,
+  showExhibit,
+  viewExhibit,
+} from '../../src/plugins/creatures/index.ts';
 import { readContentFiles } from '../lib/content.ts';
 import { ROOT } from '../lib/paths.ts';
 import { createSoftwareEngine } from '../software/engine.ts';
@@ -32,6 +39,11 @@ const { values } = parseArgs({
     /** 看哪只怪，演哪个动作（清单里的中文名或动作名）；场景和机位按它的清单。 */
     creature: { type: 'string' },
     show: { type: 'string', default: '' },
+    /** 不要怪，在空地上并排放这几种特效，相隔 spacing 米，喷口离地 lift 米、朝镜头歪 tilt 度，以 drift 米/秒往右拖。 */
+    effects: { type: 'string' },
+    spacing: { type: 'string', default: '1.6' },
+    tilt: { type: 'string', default: '0' },
+    drift: { type: 'string', default: '0' },
     /** 从动作的第几秒拍起。 */
     skip: { type: 'string', default: '0' },
     yaw: { type: 'string', default: '35' },
@@ -54,7 +66,7 @@ const { engine, readImage } = await createSoftwareEngine({
   width,
   height,
 });
-const { name, follow } = values.creature ? await stageCreature(values.creature) : await stageShot();
+const { name, follow } = await stage();
 for (let i = 0; i < Number(values.skip) * SKIPPED_PER_SECOND; i++) step(SKIPPED_PER_SECOND);
 const images: Buffer[] = [];
 for (let i = 0; i < total; i++) {
@@ -89,6 +101,11 @@ function step(perSecond: number): void {
   engine.frame(1 / perSecond);
 }
 
+function stage(): Promise<{ name: string; follow: () => void }> {
+  if (values.effects) return stageEffects(values.effects.split(','));
+  return values.creature ? stageCreature(values.creature) : stageShot();
+}
+
 async function stageShot(): Promise<{ name: string; follow: () => void }> {
   const { scene, shot, weather } = values;
   await engine.stage(`scenes/${scene}`, shot, Number(weather));
@@ -112,6 +129,37 @@ async function stageCreature(id: string): Promise<{ name: string; follow: () => 
     name: `${id}_${listed?.exhibit.show ?? values.show}`,
     follow: () => {
       engine.camera = { ...engine.camera, ...viewExhibit(engine.world, { ...found, view }, angle) };
+    },
+  };
+}
+
+/** 场地是怪物的展台，把怪请下去，特效排成一排。 */
+async function stageEffects(names: readonly string[]): Promise<{ name: string; follow: () => void }> {
+  const { world } = engine;
+  await engine.loadScene('scenes/creature_stage');
+  for (const [entity] of [...world.query(CreatureExhibit)]) world.destroy(entity);
+  await engine.settleAt(Number(values.weather));
+  const [spacing, lift, drift] = [values.spacing, values.lift, values.drift].map(Number);
+  const distance = 5 / Number(values.zoom);
+  const pitch = (Number(values.pitch) * Math.PI) / 180;
+  const target = [0, lift * 0.6 + 0.3, 0] as const;
+  engine.camera = {
+    ...engine.camera,
+    target,
+    position: [0, target[1] + Math.sin(pitch) * distance, Math.cos(pitch) * distance],
+  };
+  const row = names.map((name, i) => {
+    const entity = world.create();
+    const position = [(i - (names.length - 1) / 2) * spacing, lift, 0];
+    world.set(entity, Transform, Transform.schema.parse({ position, rotation: [Number(values.tilt), 0, 0] }));
+    world.set(entity, WorldMatrix, createWorldMatrix());
+    world.set(entity, Emitter, Emitter.schema.parse({ effect: `effects/${name}` }));
+    return entity;
+  });
+  return {
+    name: names.join('+'),
+    follow: () => {
+      for (const entity of row) world.require(entity, Transform).position[0] += drift / FRAMES_PER_SECOND;
     },
   };
 }

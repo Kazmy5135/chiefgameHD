@@ -218,43 +218,43 @@
         {
           "name": "trestle_0",
           "components": {
-            "Transform": { "position": [-2.8, 1.1, -26.3] },
-            "Solid": { "size": [0.4, 3.8, 0.4] }
+            "Transform": { "position": [-2.8, 2.6, -26.3] },
+            "Solid": { "size": [0.4, 6.8, 0.4] }
           }
         },
         {
           "name": "trestle_1",
           "components": {
-            "Transform": { "position": [-1, 1.1, -26.5] },
-            "Solid": { "size": [0.4, 3.8, 0.4] }
+            "Transform": { "position": [-1, 2.6, -26.5] },
+            "Solid": { "size": [0.4, 6.8, 0.4] }
           }
         },
         {
           "name": "trestle_2",
           "components": {
-            "Transform": { "position": [-0.5, 1.1, -34.3] },
-            "Solid": { "size": [0.4, 3.8, 0.4] }
+            "Transform": { "position": [-0.5, 2.6, -34.3] },
+            "Solid": { "size": [0.4, 6.8, 0.4] }
           }
         },
         {
           "name": "trestle_3",
           "components": {
-            "Transform": { "position": [1.3, 1.1, -34.8] },
-            "Solid": { "size": [0.4, 3.8, 0.4] }
+            "Transform": { "position": [1.3, 2.6, -34.8] },
+            "Solid": { "size": [0.4, 6.8, 0.4] }
           }
         },
         {
           "name": "trestle_4",
           "components": {
-            "Transform": { "position": [1.5, 1.1, -42.5] },
-            "Solid": { "size": [0.4, 3.8, 0.4] }
+            "Transform": { "position": [1.5, 2.6, -42.5] },
+            "Solid": { "size": [0.4, 6.8, 0.4] }
           }
         },
         {
           "name": "trestle_5",
           "components": {
-            "Transform": { "position": [3.3, 1.1, -42.8] },
-            "Solid": { "size": [0.4, 3.8, 0.4] }
+            "Transform": { "position": [3.3, 2.6, -42.8] },
+            "Solid": { "size": [0.4, 6.8, 0.4] }
           }
         }
       ]
@@ -279,6 +279,11 @@
       }
     },
     { "name": "gate", "prefab": "prefabs/scald/gate" },
+    {
+      "name": "rift_gate",
+      "prefab": "prefabs/scald/rift_gate",
+      "components": { "Transform": { "position": [5.6, 0.5, 24.4], "rotation": [0, 180, 0] } }
+    },
     {
       "name": "walkway_6",
       "components": {
@@ -305,6 +310,69 @@
       "components": { "Transform": { "position": [3.5, 0, -47.5] } }
     },
     {
+      "name": "dome_landing",
+      "components": {
+        "Transform": { "position": [-12.1, 0.4, -23.8], "rotation": [0, 32.57, 0] },
+        "Walkable": { "size": [3.6, 0.2, 1.8] }
+      }
+    },
+    { "name": "anchor_east", "components": { "Transform": { "position": [-7.05, 0.68, -46.6] } } },
+    { "name": "anchor_west", "components": { "Transform": { "position": [-31.18, 0.68, -48.41] } } },
+    {
+      "name": "piles",
+      "children": [
+        {
+          "name": "pile_a",
+          "components": {
+            "Transform": { "position": [-26.34, 0.4, -46.62] },
+            "Solid": { "size": [0.34, 2.7, 0.34] }
+          }
+        },
+        {
+          "name": "pile_b",
+          "components": {
+            "Transform": { "position": [-27.18, 0.4, -50.53] },
+            "Solid": { "size": [0.34, 2.7, 0.34] }
+          }
+        },
+        {
+          "name": "pile_c",
+          "components": {
+            "Transform": { "position": [-25.44, 0.4, -54.98] },
+            "Solid": { "size": [0.34, 2.7, 0.34] }
+          }
+        },
+        {
+          "name": "pile_d",
+          "components": {
+            "Transform": { "position": [-24.59, 0.4, -51.08] },
+            "Solid": { "size": [0.34, 2.7, 0.34] }
+          }
+        },
+        {
+          "name": "pile_e",
+          "components": {
+            "Transform": { "position": [-23.76, 0.4, -47.17] },
+            "Solid": { "size": [0.34, 2.7, 0.34] }
+          }
+        },
+        {
+          "name": "pile_f",
+          "components": {
+            "Transform": { "position": [-28.02, 0.4, -54.43] },
+            "Solid": { "size": [0.34, 2.7, 0.34] }
+          }
+        },
+        {
+          "name": "pile_g",
+          "components": {
+            "Transform": { "position": [11.04, 0.4, -22.65] },
+            "Solid": { "size": [0.34, 2.7, 0.34] }
+          }
+        }
+      ]
+    },
+    {
       "name": "fords",
       "children": [
         {
@@ -325,14 +393,28 @@
           "name": "ford_grating_north",
           "components": {
             "Transform": { "position": [1.75, -0.22, -52.25], "rotation": [0, -159.775, 0] },
-            "Walkable": { "size": [3, 0.2, 11.124] }
+            "Walkable": { "size": [4.6, 0.2, 11.124] }
           }
         },
         {
           "name": "ford_shoal",
           "components": {
-            "Transform": { "position": [-18, -0.22, -52] },
-            "Walkable": { "size": [20, 0.2, 12] }
+            "Transform": { "position": [-18.2, -0.22, -51.25] },
+            "Walkable": { "size": [22, 0.2, 13.5] }
+          }
+        },
+        {
+          "name": "ford_pier_front",
+          "components": {
+            "Transform": { "position": [-5, -0.22, -55.9] },
+            "Walkable": { "size": [8, 0.2, 3.6] }
+          }
+        },
+        {
+          "name": "ford_anchor_west",
+          "components": {
+            "Transform": { "position": [-30.2, -0.22, -49.6] },
+            "Walkable": { "size": [2.6, 0.2, 2.6] }
           }
         },
         {

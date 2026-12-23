@@ -1,5 +1,7 @@
 import type { Plugin } from '#engine';
+import { audioPlugin } from './audio/index.ts';
 import { creaturesPlugin } from './creatures/index.ts';
+import { hunterPlugin } from './hunter/index.ts';
 import { lightingGiPlugin } from './lighting-gi/index.ts';
 import { materialsPlugin } from './materials/index.ts';
 import { vfxPlugin } from './vfx/index.ts';
@@ -14,4 +16,6 @@ export const PLUGINS: readonly Plugin[] = [
   lightingGiPlugin,
   waterRainPlugin,
   vfxPlugin,
+  hunterPlugin,
+  audioPlugin,
 ];

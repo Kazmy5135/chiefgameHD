@@ -1,5 +1,6 @@
-import { mat4, quat, vec3 } from 'wgpu-matrix';
+import { quat, vec3 } from 'wgpu-matrix';
 import type { AnimationChannel, AnimationClip, ModelAsset, Skin } from '../assets/model.ts';
+import { composeTransform, multiplyAffine } from '../core/flatMatrix.ts';
 
 /** 一个模型全部节点的局部变换。动画写它，IK 改它，最后变成矩阵。 */
 export interface Pose {
@@ -76,23 +77,17 @@ function mixInto(
 
 /** 由局部变换算出每个节点在模型空间的矩阵，连续存放，每个 16 个数。 */
 export function computeGlobals({ nodes }: ModelAsset, pose: Pose, globals: Float32Array): void {
-  nodes.forEach(({ parent }, i) => {
-    const local = mat4.fromQuat(pose.rotation.subarray(i * 4, i * 4 + 4));
-    mat4.scale(local, pose.scale.subarray(i * 3, i * 3 + 3), local);
-    mat4.setTranslation(local, pose.translation.subarray(i * 3, i * 3 + 3), local);
-    const global = globals.subarray(i * 16, i * 16 + 16);
-    if (parent < 0) global.set(local);
-    else mat4.multiply(globals.subarray(parent * 16, parent * 16 + 16), local, global);
-  });
+  const { translation, rotation, scale } = pose;
+  for (let i = 0; i < nodes.length; i++) {
+    composeTransform(translation, rotation, scale, i, globals, i * 16);
+    const { parent } = nodes[i];
+    if (parent >= 0) multiplyAffine(globals, parent * 16, globals, i * 16, globals, i * 16);
+  }
 }
 
 /** 蒙皮矩阵 = 骨头的模型空间矩阵 × 逆绑定矩阵。 */
 export function computePalette(skin: Skin, globals: Float32Array, palette: Float32Array): void {
-  skin.joints.forEach((joint, i) => {
-    mat4.multiply(
-      globals.subarray(joint * 16, joint * 16 + 16),
-      skin.inverseBindMatrices.subarray(i * 16, i * 16 + 16),
-      palette.subarray(i * 16, i * 16 + 16),
-    );
-  });
+  const { joints, inverseBindMatrices } = skin;
+  for (let i = 0; i < joints.length; i++)
+    multiplyAffine(globals, joints[i] * 16, inverseBindMatrices, i * 16, palette, i * 16);
 }

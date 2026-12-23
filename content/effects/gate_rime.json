@@ -1,0 +1,26 @@
+{
+  "layers": [
+    {
+      "name": "rime",
+      "emission": {
+        "shape": { "type": "disc", "radius": 0 },
+        "sustain": 1,
+        "life": [1, 1],
+        "follow": true,
+        "prewarm": false
+      },
+      "motion": "effects/motions/still",
+      "appearance": {
+        "kind": "coating",
+        "pattern": "frost",
+        "size": [0.72, 0.72],
+        "color": [0.36, 0.55, 0.8],
+        "roughness": 0.45,
+        "opacityOverLife": [
+          [0, 0.47],
+          [1, 0.47]
+        ]
+      }
+    }
+  ]
+}

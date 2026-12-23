@@ -28,8 +28,8 @@ import { addGBuffer, createDepth, createMotion } from './passes/gbuffer.ts';
 import { addDefaultIndirect, addLighting, addTransparent } from './passes/lighting.ts';
 import { LocalLights } from './passes/localLights.ts';
 import { NeutralInputs } from './passes/neutralInputs.ts';
-import { addSunShadows } from './passes/shadows.ts';
 import { addSkinning } from './passes/skinning.ts';
+import { SunShadows } from './passes/sunShadows.ts';
 import { addTemporal, createTemporalHistory } from './passes/temporal.ts';
 import type { Material } from './materials/materialLibrary.ts';
 import { ENGINE_QUALITY, type EngineQuality, type QualityTier } from './quality.ts';
@@ -79,6 +79,7 @@ export class Renderer {
   private readonly neutral: NeutralInputs;
   private readonly sky: CloudSky;
   private readonly features: RenderFeature[] = [];
+  private readonly sunShadows: SunShadows;
   private readonly localLights: LocalLights;
   private frameIndex = 0;
   private hasRehearsed = false;
@@ -110,6 +111,7 @@ export class Renderer {
     this.scene = new SceneRenderer(device, this.quality.shadowSamples);
     this.neutral = new NeutralInputs(device);
     this.sky = new CloudSky(device, this.quality.skyMapSize);
+    this.sunShadows = new SunShadows(device, this.quality.sunShadowSize);
     this.localLights = new LocalLights(device, shaders, this.quality);
   }
 
@@ -120,6 +122,7 @@ export class Renderer {
   /** 切镜头、跳时刻后调用，时域效果从头开始；帧号归零，截图才能重现。 */
   resetHistory(): void {
     this.services.history.invalidate();
+    this.sunShadows.reset();
     this.previousViewProjection = undefined;
     this.frameIndex = 0;
   }
@@ -192,6 +195,7 @@ export class Renderer {
       economy: this.thrift.economy,
       time: input.time,
       dt: input.dt,
+      exposure: state.exposure,
       frameIndex: this.frameIndex,
       accumulation: input.accumulation,
       // lighting 之前 hdr 是上一帧的内容
@@ -234,7 +238,7 @@ export class Renderer {
         addSkinning(graph, frame, this.scene.primitives);
       },
       shadows: (graph, frame) => {
-        addSunShadows(graph, frame, quality.sunShadowSize);
+        this.sunShadows.addPasses(graph, frame);
         this.localLights.addPasses(graph, frame);
       },
       geometry: addGBuffer,

@@ -14,11 +14,13 @@ const OPENING_SCRAPE = 10;
 /** 看路时一步多长，米。 */
 const OPENING_PROBE = 0.25;
 
+/** 最近的露天处。离屋檐至少 clearance 米，半径 radius 的身子四周离柱子和墙板也留出这么多。 */
 export function nearestOpening(
   { shelters, solids = [] }: Pick<Surroundings, 'shelters' | 'solids'>,
   { position, yaw }: { readonly position: Readonly<Vec3>; readonly yaw: number },
   travel: number,
   clearance: number,
+  radius = 0,
 ): Vec3 | undefined {
   const covered = (point: Vec3): boolean =>
     shelters.some((box) => {
@@ -34,7 +36,7 @@ export function nearestOpening(
     const direction = yawDirection(yaw + turn);
     for (let distance = travel; distance <= OPENING_REACH; distance += OPENING_STEP) {
       const point = vec3.addScaled(position as Vec3, direction, distance);
-      if (covered(point)) continue;
+      if (covered(point) || !hasRoom(point, radius + clearance, solids)) continue;
       const scraped = scrapes(position, point, clearance, solids) * OPENING_SCRAPE;
       const cost = distance + Math.abs(turn) * OPENING_TURN_COST + scraped;
       if (cost < bestCost) [best, bestCost] = [point, cost];

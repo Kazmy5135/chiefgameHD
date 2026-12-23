@@ -53,10 +53,12 @@ body {
 
 #loading h1 {
   margin: 0;
-  font-size: 40px;
-  font-weight: 300;
-  letter-spacing: 0.5em;
-  text-indent: 0.5em;
+  color: #e6d7b8;
+  font:
+    72px/1.2 'STXinwei',
+    'STZhongsong',
+    'SimSun',
+    serif;
 }
 
 #loading p {
@@ -66,26 +68,34 @@ body {
   text-align: center;
 }
 
-.rail {
-  position: relative;
-  width: 260px;
-  height: 1px;
-  background: rgb(227 216 198 / 18%);
+/* 压力表：指针走到右下角就开门 */
+
+.loading-gauge {
+  width: 132px;
 }
 
-.rail::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--lamp);
-  box-shadow: 0 0 12px var(--lamp);
-  transform: scaleX(var(--done, 0));
-  transform-origin: left;
+.loading-gauge circle {
+  fill: #17100a;
+  stroke: #7d602f;
+  stroke-width: 4;
+}
+
+.loading-gauge path {
+  fill: none;
+  stroke: var(--ash);
+  stroke-dasharray: 0.9 9.01;
+  stroke-width: 7;
+}
+
+.loading-gauge .pointer {
+  fill: #d2a552;
+  stroke: none;
+  transform: rotate(calc(-132deg + var(--done, 0) * 264deg));
   transition: transform 0.3s ease-out;
 }
 
-#loading.failed .rail {
-  visibility: hidden;
+#loading.failed .loading-gauge {
+  display: none;
 }
 
 #loading.failed p {
@@ -265,7 +275,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   #hud,
   #loading,
-  .rail::after {
+  .loading-gauge .pointer {
     transition: none;
   }
 }

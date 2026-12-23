@@ -5,6 +5,7 @@ import { ContentLibrary, Emitter } from '../../../src/engine/index.ts';
 import { EffectLibrary } from '../../../src/plugins/vfx/effects/effectLibrary.ts';
 import type { AppearanceKind } from '../../../src/plugins/vfx/effects/appearanceSchema.ts';
 import { BLOCK_SIZE } from '../../../src/plugins/vfx/emitters/blockAllocator.ts';
+import { FOOTINGS, type FootingKind } from '../../../src/plugins/vfx/emitters/footing.ts';
 import { peakPopulation } from '../../../src/plugins/vfx/emitters/emissionClock.ts';
 import { atmosphereSchema } from '../../../src/plugins/vfx/fog/atmosphere.ts';
 import { VFX_QUALITY } from '../../../src/plugins/vfx/quality.ts';
@@ -47,7 +48,7 @@ it('空气配置能读', () => {
 
 /** 一场混战里同时在播的。 */
 const BATTLE = [
-  ...['pressure_burst', 'ink_burst', 'severed_limb', 'scald_person', 'creature_deflate_large'],
+  ...['pressure_burst', 'ink_burst', 'severed_limb', 'creature_deflate_large'],
   ...[
     'ink_jet',
     'body_splash',
@@ -57,6 +58,9 @@ const BATTLE = [
     'crab_shell_steam',
     'water_jet',
   ],
+  // 单人玩法：砸着一下，拖着一只，身上冒着汽
+  ...['hammer_slam', 'hit_flesh_heavy', 'hit_iron', 'chain_shake', 'drag_scrape'],
+  ...['soak_steam', 'soak_steam', 'wade_splash', 'roll_splash'],
   ...['steam_attack', 'coal_spit', 'creature_deflate', 'rust_sparks'].flatMap((name) => [name, name, name]),
 ].map((name) => ({ effect: `effects/${name}`, rate: 1 }));
 
@@ -66,11 +70,15 @@ it.each(Object.entries(VFX_QUALITY))('%s 档装得下整个场景加一场混战
     .object({ children: z.array(z.object({ components: z.object({ Emitter: Emitter.schema.optional() }) })) })
     .parse(new Map(files).get('prefabs/vfx/scald_eaves'))
     .children.flatMap(({ components }) => components.Emitter ?? []);
-  const slots = [...placed, ...BATTLE].flatMap(({ effect, rate }) =>
-    library.effect(effect).layers.map(({ emission }) => {
-      const population = peakPopulation(emission, Math.max(1, rate) * quality.particleDensity);
-      return Math.ceil(population / BLOCK_SIZE) * BLOCK_SIZE;
-    }),
+  const slotsOn = (footing: FootingKind, { effect, rate }: { effect: string; rate: number }): number =>
+    library
+      .effect(effect)
+      .layers.filter(({ emission: { ground } }) => ground?.includes(footing) ?? true)
+      .map(({ emission }) => peakPopulation(emission, Math.max(1, rate) * quality.particleDensity))
+      .reduce((sum, population) => sum + Math.ceil(population / BLOCK_SIZE) * BLOCK_SIZE, 0);
+  // 看脚下的层，一处只有一种材质在喷，按最费的那种算
+  const slots = [...placed, ...BATTLE].map((emitter) =>
+    Math.max(...FOOTINGS.map((footing) => slotsOn(footing, emitter))),
   );
   // 场景自己还会摆几处漏汽，留四分之一
   expect(slots.reduce((sum, count) => sum + count, 0)).toBeLessThan(quality.particleCapacity * 0.75);

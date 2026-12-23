@@ -1,0 +1,50 @@
+{
+  "layers": [
+    {
+      "name": "plume",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.5
+        },
+        "rate": 14,
+        "life": [7, 12],
+        "speed": [2.4, 3.8],
+        "spread": 16,
+        "gust": {
+          "amount": 0.4,
+          "period": 2.6
+        },
+        "weather": {
+          "channel": "wetness",
+          "influence": 1,
+          "threshold": 0.3
+        }
+      },
+      "motion": "effects/motions/chimney_plume",
+      "appearance": {
+        "kind": "smoke",
+        "size": [2.6, 4.6],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": [0.8, 0.84, 0.88],
+        "density": 0.025,
+        "sizeOverLife": [
+          [0, 0.24],
+          [0.15, 0.6],
+          [0.5, 1.35],
+          [1, 2.4]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.03, 1],
+          [0.18, 0.75],
+          [0.45, 0.48],
+          [0.75, 0.2],
+          [1, 0]
+        ],
+        "erosion": 0.3,
+        "anisotropy": 0.6
+      }
+    }
+  ]
+}

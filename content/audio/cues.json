@@ -1,0 +1,922 @@
+{
+  "drop_sizzle": {
+    "bus": "outdoors",
+    "gain": -13,
+    "pitch": 2,
+    "reach": 3,
+    "limit": 10,
+    "priority": 0,
+    "gap": 0.01
+  },
+  "eaves_drip": {
+    "bus": "indoors",
+    "gain": -17,
+    "pitch": 3,
+    "reach": 3,
+    "limit": 6,
+    "priority": 0
+  },
+  "tin_cool": {
+    "bus": "outdoors",
+    "gain": -15,
+    "pitch": 2,
+    "reach": 5,
+    "limit": 4,
+    "priority": 0
+  },
+  "mud_bubble": {
+    "bus": "outdoors",
+    "gain": -11,
+    "pitch": 2.5,
+    "reach": 5,
+    "limit": 5,
+    "priority": 0
+  },
+  "tin_flap": {
+    "bus": "outdoors",
+    "gain": -14,
+    "pitch": 1.5,
+    "reach": 6,
+    "limit": 2,
+    "priority": 0
+  },
+  "boiler_thump": {
+    "bus": "outdoors",
+    "gain": -4,
+    "pitch": 0.6,
+    "reach": 26,
+    "limit": 2,
+    "priority": 0
+  },
+  "cloud_rumble": {
+    "bus": "outdoors",
+    "gain": -3,
+    "pitch": 1.5,
+    "limit": 2,
+    "priority": 0
+  },
+  "red_crow_bucket": {
+    "bus": "outdoors",
+    "gain": -10,
+    "pitch": 0.2,
+    "reach": 40,
+    "limit": 1
+  },
+  "rain_wall": {
+    "bus": "outdoors",
+    "gain": 0,
+    "pitch": 0.4,
+    "limit": 1,
+    "priority": 3
+  },
+  "drain_gurgle": {
+    "bus": "outdoors",
+    "gain": -8,
+    "pitch": 0.5,
+    "reach": 5,
+    "limit": 2,
+    "priority": 0
+  },
+  "steam_leak": {
+    "bus": "outdoors",
+    "gain": -16,
+    "pitch": 2.5,
+    "reach": 2.5,
+    "limit": 8,
+    "priority": 0,
+    "gap": 0
+  },
+  "step_wood": {
+    "gain": -8,
+    "pitch": 1
+  },
+  "step_iron": {
+    "gain": -8,
+    "pitch": 1
+  },
+  "step_stone": {
+    "gain": -8,
+    "pitch": 1
+  },
+  "step_water": {
+    "gain": -6,
+    "pitch": 1.2
+  },
+  "load_creak": {
+    "gain": -10,
+    "pitch": 1.5,
+    "limit": 2
+  },
+  "hammer_swing": {
+    "gain": -7,
+    "pitch": 1.2,
+    "limit": 2
+  },
+  "hammer_heavy_swing": {
+    "gain": -4,
+    "limit": 2
+  },
+  "hammer_charge": {
+    "gain": -9,
+    "limit": 1,
+    "pitch": 0.4
+  },
+  "hit_iron": {
+    "gain": 4,
+    "pitch": 1.2,
+    "priority": 2,
+    "duck": 4
+  },
+  "hit_keratin": {
+    "gain": 4,
+    "pitch": 1.2,
+    "priority": 2,
+    "duck": 4
+  },
+  "hit_flesh": {
+    "gain": 4,
+    "pitch": 1.4,
+    "priority": 2,
+    "duck": 4
+  },
+  "hit_ground": {
+    "gain": 0,
+    "pitch": 1
+  },
+  "hit_stone": {
+    "gain": 0,
+    "pitch": 1
+  },
+  "hit_mud": {
+    "gain": -1,
+    "pitch": 1
+  },
+  "hammer_slam": {
+    "gain": 4,
+    "pitch": 0.6,
+    "limit": 2,
+    "priority": 2,
+    "duck": 4
+  },
+  "weak_spot": {
+    "gain": 4,
+    "pitch": 1,
+    "limit": 2,
+    "priority": 2
+  },
+  "hook_throw": {
+    "gain": -2,
+    "limit": 2
+  },
+  "chain_run": {
+    "gain": -7,
+    "limit": 2,
+    "pitch": 0.4
+  },
+  "hook_bite_iron": {
+    "gain": 2,
+    "limit": 2,
+    "priority": 2
+  },
+  "hook_bite_flesh": {
+    "gain": 2,
+    "limit": 2,
+    "priority": 2
+  },
+  "hook_miss": {
+    "gain": -3,
+    "limit": 2
+  },
+  "chain_taut": {
+    "gain": -2,
+    "limit": 2
+  },
+  "chain_return": {
+    "gain": -6,
+    "limit": 2
+  },
+  "cable_wrap": {
+    "gain": -2,
+    "limit": 2,
+    "priority": 2
+  },
+  "valve_turn": {
+    "gain": -1,
+    "limit": 2
+  },
+  "roll": {
+    "gain": -3,
+    "limit": 2
+  },
+  "hurt": {
+    "gain": 5,
+    "limit": 2,
+    "priority": 3,
+    "duck": 5,
+    "gap": 0.12
+  },
+  "scald": {
+    "gain": -5,
+    "limit": 2,
+    "pitch": 1.5,
+    "priority": 3,
+    "duck": 2
+  },
+  "fall_in": {
+    "gain": 0,
+    "limit": 1,
+    "priority": 3,
+    "duck": 4
+  },
+  "downed": {
+    "gain": 2,
+    "limit": 1,
+    "priority": 3,
+    "duck": 8,
+    "pitch": 0.2
+  },
+  "respawn": {
+    "bus": "interface",
+    "gain": -7,
+    "limit": 1,
+    "pitch": 0.2
+  },
+  "cut": {
+    "gain": -1,
+    "limit": 3
+  },
+  "cut_through": {
+    "gain": 0,
+    "limit": 2
+  },
+  "lift": {
+    "gain": -2,
+    "limit": 2
+  },
+  "put_down": {
+    "gain": -2,
+    "limit": 2
+  },
+  "pick_up": {
+    "gain": -5,
+    "limit": 2
+  },
+  "spoil": {
+    "gain": -3,
+    "limit": 1,
+    "priority": 2
+  },
+  "gate_open": {
+    "bus": "interface",
+    "gain": 1,
+    "pitch": 0,
+    "limit": 1,
+    "priority": 3
+  },
+  "ledger_stamp": {
+    "bus": "interface",
+    "gain": -5,
+    "limit": 4
+  },
+  "coins": {
+    "bus": "interface",
+    "gain": -9,
+    "limit": 2
+  },
+  "ui_tick": {
+    "bus": "interface",
+    "gain": -14,
+    "limit": 3
+  },
+  "crab_step": {
+    "gain": -13,
+    "reach": 3,
+    "limit": 6,
+    "priority": 0,
+    "pitch": 1.2
+  },
+  "crab_alert": {
+    "gain": -3,
+    "reach": 5,
+    "limit": 2
+  },
+  "crab_windup": {
+    "gain": 0,
+    "reach": 6,
+    "limit": 3,
+    "priority": 3,
+    "duck": 4
+  },
+  "crab_charge": {
+    "gain": 1,
+    "reach": 6,
+    "limit": 2,
+    "priority": 2,
+    "duck": 3
+  },
+  "crab_slam": {
+    "gain": 2,
+    "reach": 6,
+    "limit": 3,
+    "priority": 2,
+    "duck": 3
+  },
+  "crab_snap": {
+    "gain": 2,
+    "reach": 6,
+    "limit": 3,
+    "priority": 2,
+    "duck": 3
+  },
+  "crab_hurt": {
+    "gain": -3,
+    "reach": 5,
+    "limit": 3
+  },
+  "crab_shut": {
+    "gain": -1,
+    "reach": 5,
+    "limit": 3
+  },
+  "crab_vent": {
+    "gain": -5,
+    "reach": 5,
+    "limit": 2
+  },
+  "crab_flip": {
+    "gain": 0,
+    "reach": 5,
+    "limit": 2,
+    "priority": 2
+  },
+  "crab_death": {
+    "gain": 0,
+    "reach": 5,
+    "limit": 2,
+    "priority": 2
+  },
+  "lamp_alert": {
+    "gain": -5,
+    "reach": 4,
+    "limit": 2
+  },
+  "lamp_fill": {
+    "gain": 0,
+    "reach": 6,
+    "limit": 2,
+    "priority": 3,
+    "duck": 4
+  },
+  "lamp_pour": {
+    "gain": 1,
+    "reach": 6,
+    "limit": 2,
+    "priority": 2,
+    "duck": 3
+  },
+  "lamp_whip": {
+    "gain": 0,
+    "reach": 5,
+    "limit": 2,
+    "priority": 3,
+    "duck": 4
+  },
+  "lamp_leap": {
+    "gain": -1,
+    "reach": 5,
+    "limit": 2,
+    "priority": 2,
+    "duck": 3
+  },
+  "lamp_hurt": {
+    "gain": -4,
+    "reach": 4,
+    "limit": 3
+  },
+  "lamp_fall": {
+    "gain": -1,
+    "reach": 5,
+    "limit": 2
+  },
+  "lamp_death": {
+    "gain": -2,
+    "reach": 5,
+    "limit": 2,
+    "priority": 2
+  },
+  "rivet_step": {
+    "gain": -19,
+    "reach": 2.5,
+    "limit": 6,
+    "priority": 0,
+    "pitch": 2
+  },
+  "rivet_popout": {
+    "gain": -6,
+    "reach": 4,
+    "limit": 3,
+    "pitch": 1.5
+  },
+  "rivet_windup": {
+    "gain": -4,
+    "reach": 4,
+    "limit": 3,
+    "priority": 3,
+    "duck": 2,
+    "pitch": 1.2
+  },
+  "rivet_leap": {
+    "gain": -6,
+    "reach": 4,
+    "limit": 3,
+    "pitch": 1.5
+  },
+  "rivet_stick": {
+    "gain": -5,
+    "reach": 4,
+    "pitch": 2
+  },
+  "rivet_death": {
+    "gain": -6,
+    "reach": 4,
+    "limit": 3,
+    "priority": 2,
+    "pitch": 1.5
+  },
+  "rivet_gnaw": {
+    "gain": -13,
+    "reach": 4,
+    "limit": 3,
+    "pitch": 1
+  },
+  "pipe_step": {
+    "gain": -17,
+    "reach": 3,
+    "limit": 6,
+    "priority": 0,
+    "pitch": 1.2
+  },
+  "pipe_alert": {
+    "gain": -5,
+    "reach": 5,
+    "limit": 2
+  },
+  "pipe_windup": {
+    "gain": 0,
+    "reach": 6,
+    "limit": 2,
+    "priority": 3,
+    "duck": 4
+  },
+  "pipe_blast": {
+    "gain": 1,
+    "reach": 6,
+    "limit": 2,
+    "priority": 2,
+    "duck": 3
+  },
+  "pipe_snap": {
+    "gain": 1,
+    "reach": 5,
+    "limit": 2,
+    "priority": 3,
+    "duck": 4
+  },
+  "pipe_coil": {
+    "gain": -4,
+    "reach": 4,
+    "limit": 2
+  },
+  "pipe_clunk": {
+    "gain": -3,
+    "reach": 5,
+    "limit": 2
+  },
+  "pipe_hurt": {
+    "gain": -4,
+    "reach": 5,
+    "limit": 3
+  },
+  "pipe_death": {
+    "gain": -1,
+    "reach": 5,
+    "limit": 2,
+    "priority": 2
+  },
+  "roof_step": {
+    "gain": -6,
+    "reach": 6
+  },
+  "roof_creak": {
+    "gain": -5,
+    "reach": 6,
+    "limit": 2
+  },
+  "roof_windup": {
+    "gain": 1,
+    "reach": 7,
+    "limit": 2,
+    "priority": 3,
+    "duck": 4
+  },
+  "roof_slam": {
+    "gain": 3,
+    "reach": 8,
+    "limit": 2,
+    "priority": 2,
+    "duck": 3
+  },
+  "roof_curtain": {
+    "gain": 0,
+    "reach": 6,
+    "limit": 2
+  },
+  "roof_hurt": {
+    "gain": -3,
+    "reach": 6,
+    "limit": 3
+  },
+  "roof_death": {
+    "gain": 1,
+    "reach": 8,
+    "limit": 1,
+    "priority": 2
+  },
+  "funnel_step": {
+    "gain": -10,
+    "reach": 4
+  },
+  "funnel_alert": {
+    "gain": -4,
+    "reach": 5,
+    "limit": 2
+  },
+  "funnel_windup": {
+    "gain": 0,
+    "reach": 6,
+    "limit": 2,
+    "priority": 3,
+    "duck": 4
+  },
+  "funnel_spray": {
+    "gain": 0,
+    "reach": 6,
+    "limit": 2,
+    "priority": 2,
+    "duck": 3
+  },
+  "funnel_dump": {
+    "gain": 2,
+    "reach": 6,
+    "limit": 2,
+    "priority": 2,
+    "duck": 3
+  },
+  "funnel_shove": {
+    "gain": -2,
+    "reach": 5,
+    "limit": 2,
+    "priority": 2,
+    "duck": 3
+  },
+  "funnel_drink": {
+    "gain": -9,
+    "reach": 5,
+    "limit": 2
+  },
+  "funnel_hurt": {
+    "gain": -3,
+    "reach": 5,
+    "limit": 3
+  },
+  "funnel_shatter": {
+    "gain": 0,
+    "reach": 6,
+    "limit": 1,
+    "priority": 2
+  },
+  "funnel_fall": {
+    "gain": 1,
+    "reach": 6,
+    "limit": 2,
+    "priority": 2
+  },
+  "funnel_death": {
+    "gain": -1,
+    "reach": 6,
+    "limit": 2,
+    "priority": 2
+  },
+  "stoker_step": {
+    "gain": -5,
+    "reach": 6
+  },
+  "stoker_alert": {
+    "gain": -2,
+    "reach": 6,
+    "limit": 2
+  },
+  "stoker_windup": {
+    "gain": 1,
+    "reach": 7,
+    "limit": 2,
+    "priority": 3,
+    "duck": 4
+  },
+  "stoker_ram": {
+    "gain": 2,
+    "reach": 7,
+    "limit": 2,
+    "priority": 2,
+    "duck": 3
+  },
+  "stoker_shovel": {
+    "gain": 1,
+    "reach": 6,
+    "limit": 2,
+    "priority": 2,
+    "duck": 3
+  },
+  "stoker_slam": {
+    "gain": 4,
+    "reach": 8,
+    "limit": 2,
+    "priority": 2,
+    "duck": 5
+  },
+  "stoker_breath": {
+    "gain": 2,
+    "reach": 7,
+    "limit": 2,
+    "priority": 2,
+    "duck": 3
+  },
+  "stoker_inhale": {
+    "gain": 1,
+    "reach": 7,
+    "limit": 2,
+    "priority": 3,
+    "duck": 4
+  },
+  "stoker_quench": {
+    "gain": 1,
+    "reach": 7,
+    "limit": 2,
+    "priority": 2
+  },
+  "stoker_door": {
+    "gain": -2,
+    "reach": 6,
+    "limit": 2
+  },
+  "stoker_sleep": {
+    "gain": -10,
+    "reach": 5,
+    "limit": 1
+  },
+  "stoker_hurt": {
+    "gain": -3,
+    "reach": 6,
+    "limit": 3
+  },
+  "stoker_death": {
+    "gain": 1,
+    "reach": 8,
+    "limit": 1,
+    "priority": 2
+  },
+  "drum_creak": {
+    "gain": -6,
+    "reach": 7,
+    "limit": 2
+  },
+  "drum_groan": {
+    "gain": 1,
+    "reach": 8,
+    "limit": 2,
+    "priority": 3,
+    "duck": 4
+  },
+  "drum_step": {
+    "gain": 0,
+    "reach": 9,
+    "limit": 3,
+    "priority": 2
+  },
+  "drum_slam": {
+    "gain": 5,
+    "reach": 10,
+    "limit": 2,
+    "priority": 2,
+    "duck": 5,
+    "pitch": 0.4
+  },
+  "drum_hurt": {
+    "gain": -1,
+    "reach": 8,
+    "limit": 3
+  },
+  "drum_vent": {
+    "gain": -1,
+    "reach": 8,
+    "limit": 2,
+    "priority": 2
+  },
+  "drum_burst": {
+    "gain": 3,
+    "reach": 9,
+    "limit": 1,
+    "priority": 3,
+    "duck": 4
+  },
+  "drum_death": {
+    "gain": 2,
+    "reach": 10,
+    "limit": 1,
+    "priority": 3,
+    "duck": 3,
+    "pitch": 0.1
+  },
+  "king_breath": {
+    "gain": -5,
+    "reach": 12,
+    "limit": 1,
+    "pitch": 0.6
+  },
+  "king_wake": {
+    "gain": 2,
+    "reach": 16,
+    "limit": 1,
+    "priority": 3,
+    "duck": 4,
+    "pitch": 0.3
+  },
+  "king_roar": {
+    "gain": 4,
+    "reach": 16,
+    "limit": 1,
+    "priority": 3,
+    "duck": 6,
+    "pitch": 0.5
+  },
+  "king_hurt": {
+    "gain": -1,
+    "reach": 12,
+    "limit": 2,
+    "priority": 2
+  },
+  "king_sweep_windup": {
+    "gain": 3,
+    "reach": 13,
+    "limit": 2,
+    "priority": 3,
+    "duck": 5,
+    "pitch": 0.4
+  },
+  "king_pound_windup": {
+    "gain": 3,
+    "reach": 13,
+    "limit": 2,
+    "priority": 3,
+    "duck": 5,
+    "pitch": 0.4
+  },
+  "king_ink_windup": {
+    "gain": 3,
+    "reach": 13,
+    "limit": 2,
+    "priority": 3,
+    "duck": 5,
+    "pitch": 0.4
+  },
+  "king_quake_windup": {
+    "gain": 3,
+    "reach": 13,
+    "limit": 2,
+    "priority": 3,
+    "duck": 5,
+    "pitch": 0.4
+  },
+  "king_sweep": {
+    "gain": 3,
+    "reach": 12,
+    "limit": 2,
+    "priority": 2,
+    "duck": 3
+  },
+  "king_pound": {
+    "gain": 5,
+    "reach": 13,
+    "limit": 2,
+    "priority": 2,
+    "duck": 6,
+    "pitch": 0.6
+  },
+  "king_unstick": {
+    "gain": -3,
+    "reach": 10,
+    "limit": 2
+  },
+  "king_grab": {
+    "gain": 1,
+    "reach": 11,
+    "limit": 2,
+    "priority": 2,
+    "duck": 3
+  },
+  "king_throw": {
+    "gain": 1,
+    "reach": 11,
+    "limit": 2,
+    "priority": 2,
+    "duck": 3
+  },
+  "king_ink": {
+    "gain": 1,
+    "reach": 12,
+    "limit": 1,
+    "priority": 2,
+    "duck": 3
+  },
+  "king_quake": {
+    "gain": 5,
+    "reach": 16,
+    "limit": 1,
+    "priority": 3,
+    "duck": 6,
+    "pitch": 0.4
+  },
+  "king_slip": {
+    "gain": 0,
+    "reach": 12,
+    "limit": 3,
+    "priority": 2,
+    "gap": 0.1
+  },
+  "king_drag": {
+    "gain": 4,
+    "reach": 15,
+    "limit": 1,
+    "priority": 3,
+    "duck": 5,
+    "pitch": 0.2
+  },
+  "king_keystone": {
+    "gain": 3,
+    "reach": 14,
+    "limit": 1,
+    "priority": 2
+  },
+  "king_crash": {
+    "gain": 6,
+    "reach": 16,
+    "limit": 1,
+    "priority": 3,
+    "duck": 8,
+    "pitch": 0.2
+  },
+  "king_soften": {
+    "gain": 1,
+    "reach": 13,
+    "limit": 1,
+    "priority": 3,
+    "duck": 3,
+    "pitch": 0.2
+  },
+  "king_exposed": {
+    "gain": -3,
+    "reach": 10,
+    "limit": 1,
+    "priority": 2,
+    "pitch": 0.2
+  },
+  "king_retreat": {
+    "gain": 2,
+    "reach": 14,
+    "limit": 1,
+    "priority": 2,
+    "duck": 3,
+    "pitch": 0.2
+  },
+  "king_sever": {
+    "gain": 4,
+    "reach": 14,
+    "limit": 1,
+    "priority": 3,
+    "duck": 6,
+    "pitch": 0.3
+  },
+  "king_death": {
+    "gain": 5,
+    "reach": 16,
+    "limit": 1,
+    "priority": 3,
+    "duck": 8,
+    "pitch": 0.1
+  },
+  "king_last_sucker": {
+    "gain": -6,
+    "reach": 10,
+    "limit": 1
+  }
+}

@@ -1,10 +1,13 @@
-import { createGpu, Engine, Model, ModelInstance } from '#engine';
+import { createGpu, Engine, type Gpu, Model, ModelInstance } from '#engine';
+import { playerSettings } from '#game';
 import { PLUGINS } from '../plugins/index.ts';
 import { createAutomation } from './automation.ts';
-import { enableShaderReload, openContent, shaderSources, START_SCENE } from './bundle.ts';
+import { enableShaderReload, openContent, shaderSources, START_LEVEL, START_SCENE } from './bundle.ts';
+import { GameHost } from './game.ts';
 import { readOptions, type AppOptions } from './options.ts';
 import { play } from './play.ts';
 import { titleOf } from './sceneTitle.ts';
+import { TEXTS } from './ui/game/texts.ts';
 import { LoadingScreen } from './ui/loadingScreen.ts';
 
 const PROGRESS_MS = 100;
@@ -18,12 +21,13 @@ async function start(options: AppOptions): Promise<void> {
   const content = openContent(options.models);
   document.title = loading.title = titleOf(content, options.scene);
   loading.show('正在唤醒显卡', 0);
-  const gpu = await createGpu();
+  const gpu = await openGpu();
   void gpu.lost.then(fail);
   const assetUrl = `${import.meta.env.BASE_URL}assets/`;
   const { quality: tier, seed } = options;
   const engine = new Engine({ gpu, canvas, content, shaderSources, assetUrl, tier, seed });
-  await engine.install(PLUGINS);
+  const game = options.isAutomated || options.isViewing ? undefined : new GameHost(START_LEVEL, options);
+  await engine.install(game ? [...PLUGINS, ...game.plugins] : PLUGINS);
   const scene = `scenes/${options.scene}`;
   await reportModels(engine, engine.loadScene(scene));
   enableShaderReload(engine);
@@ -31,9 +35,20 @@ async function start(options: AppOptions): Promise<void> {
     window.automation = createAutomation(engine, content, canvas, scene);
   } else {
     loading.show('正在点灯', MODELS_SHARE);
-    await play(engine, content, canvas, options, fail);
+    await play(engine, content, canvas, options, game, fail);
   }
   loading.finish();
+}
+
+/** 打不开时告诉人该怎么办，原因附在后面。 */
+async function openGpu(): Promise<Gpu> {
+  const { browser, gpu } = TEXTS.loading;
+  if (!('gpu' in navigator)) throw new Error(browser);
+  try {
+    return await createGpu();
+  } catch (error) {
+    throw new Error(`${gpu}（${error instanceof Error ? error.message : String(error)}）`, { cause: error });
+  }
 }
 
 /** 场景加载期间，按就绪的模型数更新进度。 */
@@ -59,4 +74,4 @@ function fail(error: unknown): void {
   console.error(error);
 }
 
-start(readOptions(location.search, START_SCENE)).catch(fail);
+start(readOptions(location.search, START_SCENE, playerSettings().quality)).catch(fail);

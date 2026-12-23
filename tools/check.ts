@@ -6,18 +6,29 @@
  * 提交好的内容在本机 24 小时内查过，就不再重跑类型、规范、格式和单元测试；显卡检查自己也会认，见 checkGpu.ts。
  */
 import { spawn } from 'node:child_process';
+import os from 'node:os';
 import { parseArgs } from 'node:util';
 import { whyFullCheck } from './check/mergeRules.ts';
 import { stampFiles } from './lib/checkInputs.ts';
 import { git } from './lib/git.ts';
+import { MachineLock } from './lib/machineLock.ts';
 import { PassedChecks } from './lib/passedChecks.ts';
 import { ROOT } from './lib/paths.ts';
+
+/** 一套单元测试要占满四个核好几分钟，几个会话一起跑谁都快不了，还会超时。 */
+const UNIT_TESTS = '单元测试';
+const UNIT_TEST_TURN = new MachineLock({
+  id: 'chiefgame-tests',
+  label: UNIT_TESTS,
+  stuckAfterMs: 20 * 60 * 1000,
+  slots: 2,
+});
 
 const CODE_CHECKS = {
   类型: 'tsc --noEmit',
   规范: 'eslint . --cache --cache-location node_modules/.cache/eslint/',
   格式: 'prettier --check . --cache --log-level warn',
-  单元测试: 'vitest run',
+  [UNIT_TESTS]: 'vitest run',
 };
 const GPU_CHECK = { 显卡: 'node tools/checkGpu.ts' };
 const SMALL_SHOT = 'node tools/shot.ts --software --size 320x180 --out output/check';
@@ -34,6 +45,9 @@ interface Result {
   readonly seconds: number;
   readonly output: string;
 }
+
+// 会话里起的进程优先级都偏低，检查要排在它们前面；子进程跟着这一级
+os.setPriority(os.constants.priority.PRIORITY_NORMAL);
 
 const { values } = parseArgs({ options: { merged: { type: 'string' } } });
 const passed = new PassedChecks();
@@ -72,7 +86,7 @@ function chooseRenderChecks(checked: string | undefined): Record<string, string>
 function runAll(checks: Readonly<Record<string, string>>): Promise<Result[]> {
   return Promise.all(
     Object.entries(checks).map(async ([name, command]) => {
-      const result = await run(command);
+      const result = await (name === UNIT_TESTS ? runInTurn(command) : run(command));
       const { ok, seconds, output } = result;
       console.log(`${ok ? '通过' : '失败'}  ${name}（${seconds.toFixed(1)} 秒）`);
       if (!ok || VERBOSE.has(name)) console.log(output.trim().replace(/^/gm, '      '));
@@ -81,11 +95,17 @@ function runAll(checks: Readonly<Record<string, string>>): Promise<Result[]> {
   );
 }
 
+async function runInTurn(command: string): Promise<Result> {
+  const { result } = await UNIT_TEST_TURN.use(Date.now(), () => run(command));
+  return result;
+}
+
 function run(command: string): Promise<Result> {
   const started = performance.now();
   return new Promise((resolve) => {
     // 由 pnpm 启动时 node_modules/.bin 已在 PATH 里
-    const child = spawn(command, { cwd: ROOT, shell: true });
+    const env = { ...process.env, CHIEFGAME_CHECK: '1' };
+    const child = spawn(command, { cwd: ROOT, shell: true, env });
     let output = '';
     child.stdout.on('data', (chunk: Buffer) => (output += chunk.toString()));
     child.stderr.on('data', (chunk: Buffer) => (output += chunk.toString()));

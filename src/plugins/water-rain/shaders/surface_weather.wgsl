@@ -155,11 +155,19 @@ fn applyWeather(dry: Surface, input: SurfaceInput) -> Surface {
   return wetten(dry, wetness, place, pattern, footprint, pixel);
 }
 
+/** 贴着水线、朝上的泥沙，积的水都渗回去了：只湿得发暗，不蒙一层亮水，不然整片泥滩映着天像碎冰。 */
+fn seepage(place: WetPlace) -> f32 {
+  let above = heightAboveWater(place.position) / max(wetSurface.waterline, 1e-3);
+  return (1.0 - smoothstep(1.0, 2.0, above)) * smoothstep(0.6, 0.9, place.normal.y);
+}
+
 fn wetten(
   dry: Surface, wetness: Wetness, place: WetPlace, pattern: Pattern, footprint: Footprint, pixel: f32,
 ) -> Surface {
   var surface = dry;
   let porosity = (1.0 - dry.metallic) * clamp((dry.roughness - 0.35) / 0.45, 0.0, 1.0);
+  let seeped = porosity * seepage(place);
+  let puddle = wetness.puddle * (1.0 - seeped);
 
   // 水渍：矿物把颜色压暗一点、发灰，表面变糙。
   surface.albedo *= 1.0 - wetness.stain * mix(0.35, 0.2, porosity);
@@ -169,12 +177,12 @@ fn wetten(
   surface.albedo = pow(surface.albedo, vec3f(1.0 + 0.55 * soaked)) * (1.0 - 0.35 * soaked);
 
   // 水填平细小的凹凸，法线往几何法线靠；积水完全是平的，只剩雨圈。
-  let filled = wetness.film * 0.35 + wetness.puddle * 0.65;
+  let filled = wetness.film * 0.35 + puddle * 0.65;
   var normal = normalize(mix(dry.normal, place.normal, filled));
   if (place.normal.y > 0.6 && wetness.film > 0.01) {
     let rings = sampleRipples(LAYER_RINGS, pattern.position.xz, wetSurface.ringTile, footprint,
       place.exposure * localRainShare(place.position));
-    let slope = rings.slope * (wetness.film * 0.25 + wetness.puddle * 0.75);
+    let slope = rings.slope * (wetness.film * 0.25 + puddle * 0.75);
     normal = normalize(normal - vec3f(slope.x, 0.0, slope.y));
   } else if (pixel < 0.004 && dry.metallic > 0.5) {
     let tilt = beadTilt(pattern, wetness.film) * (1.0 - smoothstep(0.002, 0.004, pixel));
@@ -184,10 +192,10 @@ fn wetten(
 
   // 吸水的粗糙面，雨一停水就渗进去，只剩变暗；要雨一直浇着，表面才蒙着一层亮的水。
   let drained = 0.75 * porosity * (1.0 - smoothstep(0.0, 0.3, frame.rain));
-  let film = max(wetness.film * 0.7 * (1.0 - drained), wetness.puddle);
+  let film = max(wetness.film * 0.7 * (1.0 - drained) * (1.0 - seeped), puddle);
   if (surface.shadingModel == SHADING_STANDARD) {
     surface.param = max(surface.param, film);
-    surface.roughness = mix(surface.roughness, min(surface.roughness, 0.08), wetness.puddle);
+    surface.roughness = mix(surface.roughness, min(surface.roughness, 0.08), puddle);
   } else {
     // 其余着色模型的 param 另有含义，只能直接调光滑。
     surface.roughness = mix(surface.roughness, min(surface.roughness, 0.28), film);

@@ -57,10 +57,11 @@ class Asset:
     places: list             # 静态件的 bone 写「件」的名字，矩阵相对这个件
     layout: dict = field(default_factory=dict)     # 静态件：件名 -> [世界矩阵]，第一个用来烘焙
     prepare: object = None       # 函数 (parts)：就地加工 Sculta 出的网格。parts[部件名]["lo"/"hi"][2] 是 [(材质, V, F, uv)]；高模的 uv 换成 (n,1) 就是自定义遮罩，进遮罩的 A 通道
+    extra: tuple = ()            # 还要装进来的别的 Sculta 目录名（人的头和身体分开做，最后合成一件）；部件名不能重
     clips: dict = field(default_factory=dict)      # 名字 -> (时长, fps, 函数 t -> {骨骼: 局部矩阵})
     sockets: dict = field(default_factory=dict)    # 名字 -> (骨骼, 世界矩阵)。节点叫 socket_<名字>；脚尖 *_foot、钳尖 *_point 原样
     rig_notes: dict = field(default_factory=dict)
-    res: int = 2048              # 每套贴图的边长
+    res: int | dict = 2048       # 每套贴图的边长；几套图不一样大就写 {图集名: 边长}，按最大的烘再缩小
     lods: tuple = (0.38, 0.16, 0.05)
     lod_err: tuple = (0.004, 0.012, 0.03)          # 各级减面允许的偏差，米；薄板件别超过压条的厚度，不然露缝
     cage: float = 0.03
@@ -83,13 +84,16 @@ def log(t0, msg):
 
 
 def load_units(asset, work):
-    files = sculta.build(asset.name, work)
     parts = {}
-    for q in ("lo", "hi"):
-        for f in files[q]:
-            meshes, nodes = glb.read_parts(f)
-            for name, mi, M in nodes:
-                parts.setdefault(name, {})[q] = (f.stem.split(".")[0], mi, meshes[mi], M)
+    for src in (asset.name, *asset.extra):
+        own = src == asset.name; files = sculta.build(src, work if own else work / src); tag = "" if own else src + "/"
+        for q in ("lo", "hi"):
+            for f in files[q]:
+                meshes, nodes = glb.read_parts(f)
+                for name, mi, M in nodes:
+                    if not own and q in parts.get(name, {}):
+                        raise ValueError(f"{src} 的部件 {name} 和别的目录重名")
+                    parts.setdefault(name, {})[q] = (tag + f.stem.split(".")[0], mi, meshes[mi], M)
     return parts
 
 
@@ -103,7 +107,7 @@ def nodes_of(parts, name):
 
 
 def build(asset, ss=2, spp=64, bake=True, crease=70.0):
-    t0 = time.time(); res = asset.res; work = CACHE / asset.name; out = OUT / asset.name; out.mkdir(parents=True, exist_ok=True)
+    t0 = time.time(); res = max(asset.res.values()) if isinstance(asset.res, dict) else asset.res; work = CACHE / asset.name; out = OUT / asset.name; out.mkdir(parents=True, exist_ok=True)
     parts = load_units(asset, work); log(t0, f"Sculta 出形体：{len(parts)} 个节点")
     if asset.prepare:
         asset.prepare(parts); log(t0, "形体加工")
@@ -203,7 +207,10 @@ def do_bake(asset, parts, units, insts, atlases, res, ss, spp):
     st["hi_tris"] = len(hi["tri"]); st["fasteners"] = len(fas)
     # 软肉在哪：角质靠近它的地方要发红
     ids = [surface.preview_id(n) for n in surface.MATERIALS if surface.kind(n) == "flesh"]; soft = hi["tri"][np.isin(hi["mat"], ids)].mean(1)[::3] if np.isin(hi["mat"], ids).any() else np.zeros((0, 3))
-    return {a: (normal, finish_mask(units, fas, soft, *rest)) for a, (normal, *rest) in maps.items()}, st
+    maps = {a: (normal, finish_mask(units, fas, soft, *rest)) for a, (normal, *rest) in maps.items()}
+    if isinstance(asset.res, dict):
+        maps = {a: tuple(im if im.shape[0] == n else cv2.resize(im, (n, n), interpolation=cv2.INTER_AREA) for im, n in zip(v, (asset.res[a], asset.res[a] // 2))) for a, v in maps.items()}
+    return maps, st
 
 
 def finish_mask(units, fas, soft, base, pos, own, cover):
@@ -214,6 +221,8 @@ def finish_mask(units, fas, soft, base, pos, own, cover):
     m = k == "wood"; A[m] = surface.near_fasteners(P[m], fas)
     m = k == "horn"; B[m] = thin[m]; A[m] = surface.near_points(P[m], soft, 0.015, 0.08)
     m = k == "flesh"; B[m] = thin[m]
+    B[cover & np.array([u["mats"][0] == "human_skin" for u in units])[ui]] = 0      # 人皮的 B 是胡茬多浓，要的部件用 Place.mask 自己填
+    m = k == "cloth"; B[m] = per(lambda p: p.touch)[m]                          # 衣服的 B 是常磨的地方
     for i in np.flatnonzero(kinds == "pane"):
         u = units[i]; m = cover & (ui == i); q = xf.apply(np.linalg.inv(u["M"] @ np.linalg.inv(u["L"])), P[m]) * np.linalg.norm((u["M"] @ np.linalg.inv(u["L"]))[:3, :3], axis=0)
         r = np.hypot(q[:, 0], q[:, 1]); A[m] = surface.ramp(-0.04, 0.0, r - (u["place"].uv_r or r.max(initial=0)))

@@ -25,6 +25,16 @@ interface SceneUse {
   readonly targets: TargetFormats;
 }
 
+/** 还没提取过场景。 */
+const NOTHING: InstanceList = {
+  batches: [],
+  data: new Float32Array(),
+  bounds: new Float32Array(),
+  entities: [],
+  moving: [],
+  still: [],
+};
+
 /** 一帧里所有视角加起来最多能画多少个实例。 */
 const MAX_VISIBLE = 1 << 18;
 
@@ -41,7 +51,9 @@ export class SceneRenderer implements SceneDrawer {
   private readonly visible = new Uint32Array(MAX_VISIBLE);
   private readonly visibleBuffer: GPUBuffer;
   private visibleCount = 0;
-  private list: InstanceList = { batches: [], data: new Float32Array(), still: [] };
+  private list: InstanceList = NOTHING;
+  /** list 里的批次按用途分好，各个视角直接取。 */
+  private sorted = sortByUse(NOTHING.batches);
   private version = 0;
   private instanceBuffer: GPUBuffer | undefined;
   /** 画过哪几类 pass、各画到什么格式上；新材质据此提前编管线。 */
@@ -75,6 +87,7 @@ export class SceneRenderer implements SceneDrawer {
     this.drawGroups.clear();
     const { still } = this.list;
     this.list = extractInstances(world);
+    this.sorted = sortByUse(this.list.batches);
     if (!isSameList(still, this.list.still)) this.version++;
     const { byteLength } = this.list.data;
     if (byteLength > 0 && (this.instanceBuffer?.size ?? 0) < byteLength) {
@@ -132,11 +145,7 @@ export class SceneRenderer implements SceneDrawer {
       isTransparent,
     });
     if (!this.instanceBuffer) return;
-    const batches = this.list.batches.filter(({ primitive }) => {
-      if (pass === 'depth') return castsShadow(primitive);
-      return isBlended(primitive.material) === isTransparent;
-    });
-    if (isTransparent) sortFarToNear(batches, options.view);
+    const batches = this.batchesFor(options);
     const state = new DrawState(encoder);
     for (const batch of batches) {
       const { mesh, material, skinned } = batch.primitive;
@@ -162,13 +171,20 @@ export class SceneRenderer implements SceneDrawer {
   }
 
   stillCasters({ frustum }: View): readonly unknown[] | undefined {
-    return stillCasters(this.list.batches, frustum);
+    return stillCasters(this.sorted.casters, this.list, frustum);
   }
 
-  private cull({ instances }: Batch, view: View): { first: number; count: number } {
+  private batchesFor({ pass, set, view }: SceneDrawOptions): readonly Batch[] {
+    if (pass === 'depth') return this.sorted.casters;
+    if (set !== 'transparent') return this.sorted.opaque;
+    return farToNear(this.sorted.transparent, this.list.bounds, view);
+  }
+
+  private cull(batch: Batch, { frustum }: View): { first: number; count: number } {
+    const { bounds } = this.list;
     const first = this.visibleCount;
-    for (const { index, bounds } of instances) {
-      if (view.frustum.intersects(bounds)) this.visible[this.visibleCount++] = index;
+    for (let i = batch.first; i < batch.first + batch.count; i++) {
+      if (frustum.intersectsAt(bounds, i * 4)) this.visible[this.visibleCount++] = i;
     }
     if (this.visibleCount > MAX_VISIBLE) throw new Error('可见实例超出 MAX_VISIBLE');
     return { first, count: this.visibleCount - first };
@@ -216,9 +232,27 @@ function isSameList(a: readonly Entity[], b: readonly Entity[]): boolean {
   return a.length === b.length && a.every((entity, i) => entity === b[i]);
 }
 
+interface SortedBatches {
+  readonly casters: readonly Batch[];
+  readonly opaque: readonly Batch[];
+  readonly transparent: readonly Batch[];
+}
+
+function sortByUse(batches: readonly Batch[]): SortedBatches {
+  return {
+    casters: batches.filter(({ primitive }) => castsShadow(primitive)),
+    opaque: batches.filter(({ primitive }) => !isBlended(primitive.material)),
+    transparent: batches.filter(({ primitive }) => isBlended(primitive.material)),
+  };
+}
+
 /** 整批按第一个实例的距离排，同一批里不再细排；互相穿插的半透明物请用不同的材质配置。 */
-function sortFarToNear(batches: Batch[], { position }: View): void {
-  const distance = ({ instances: [{ bounds }] }: Batch): number =>
-    Math.hypot(bounds[0] - position[0], bounds[1] - position[1], bounds[2] - position[2]);
-  batches.sort((a, b) => distance(b) - distance(a));
+function farToNear(batches: readonly Batch[], bounds: Float32Array, { position }: View): Batch[] {
+  const distance = ({ first }: Batch): number =>
+    Math.hypot(
+      bounds[first * 4] - position[0],
+      bounds[first * 4 + 1] - position[1],
+      bounds[first * 4 + 2] - position[2],
+    );
+  return [...batches].sort((a, b) => distance(b) - distance(a));
 }

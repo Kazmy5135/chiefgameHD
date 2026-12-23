@@ -1,0 +1,3 @@
+#! use meat
+# 钳根的断口：壳口里鼓出来的嫩肉。钳掌和活动指在 meat_claw.py 里取自 kettle_crab
+cut = meat_cut(10) | subsurf(L-1) | mat("king_cut")

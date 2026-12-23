@@ -1,0 +1,67 @@
+{
+  "layers": [
+    {
+      "name": "drops",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.14
+        },
+        "rate": 11,
+        "life": [2.4, 4],
+        "speed": [0, 0.2],
+        "spread": 40,
+        "gust": {
+          "amount": 0.8,
+          "period": 0.7
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/ink_heavy",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.022, 0.055],
+        "color": "#2c0b0a",
+        "roughness": 0.12,
+        "streak": 0.05,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "strings",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.1
+        },
+        "rate": 2.2,
+        "life": [2, 3],
+        "speed": [0, 0.15],
+        "spread": 30,
+        "gust": {
+          "amount": 0.9,
+          "period": 1.3
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/ink_heavy",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.045, 0.09],
+        "color": "#2c0b0a",
+        "roughness": 0.12,
+        "streak": 0.09,
+        "tear": 0.4,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    }
+  ]
+}

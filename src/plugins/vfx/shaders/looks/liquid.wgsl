@@ -42,14 +42,15 @@ fn shadeLiquid(sprite: Sprite, particle: Particle, footprint: Footprint) -> vec4
   let heightPerPixel = abs(dot(gradient, footprint.dx)) + abs(dot(gradient, footprint.dy));
   let coverage = saturate(height / max(heightPerPixel, 1e-3)) * saturate(sprite.curves.y);
   let right = cross(sprite.axisUp, sprite.axisFront);
-  // 粘在面上的更扁
-  let bulge = select(0.8, 0.45, isStuck) / sqrt(max(height, 0.05));
+  // 粘在面上的更扁；成片的水是一张薄膜，不是一根根圆的
+  let film = select(layers[layer].look.y, 0.0, isStuck);
+  let bulge = select(0.8, 0.45, isStuck) * mix(1.0, 0.6, film) / sqrt(max(height, 0.05));
   let slope = vec2f(gradient.x, gradient.y / slenderness) * bulge;
 
   let normal = normalize(sprite.axisFront - right * slope.x - sprite.axisUp * slope.y);
   // 边上斜着看，反光强也更不透
   let rim = pow5(1.0 - saturate(dot(normal, sprite.axisFront)));
-  let opacity = 1.0 - layers[layer].look.x * (1.0 - rim);
+  let opacity = 1.0 - layers[layer].look.x * (1.0 - rim * mix(1.0, 0.7, film));
   let radiance = shadeLitSurface(sprite, normal, layers[layer].color * opacity, layers[layer].roughness);
   let shown = coverage * exposedLiquid(sprite, isStuck);
   return vec4f(radiance, opacity) * shown;

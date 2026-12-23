@@ -6,6 +6,7 @@
 #include "plugins/water-rain/shaders/lib/caustics.wgsl"
 #include "plugins/water-rain/shaders/lib/open_air.wgsl"
 #include "plugins/water-rain/shaders/lib/water_level.wgsl"
+#include "plugins/water-rain/shaders/lib/wet_detail.wgsl"
 #include "plugins/water-rain/shaders/water/water_look.wgsl"
 
 @group(1) @binding(1) var background: texture_2d<f32>;
@@ -53,6 +54,16 @@ fn sceneBehind(pixel: vec2i, uv: vec2f) -> vec3f {
   return worldFromDepth(uv, max(depth, 1e-7));
 }
 
+/** 浅处的淡泥一片浓一片淡。紧贴水面的一圈不算，不然每根桩子都镶一道边。 */
+fn siltCover(position: vec2f, depth: f32) -> f32 {
+  let shallow = smoothstep(0.03, 0.09, depth) * (1.0 - smoothstep(0.35 * look.siltDepth, look.siltDepth, depth));
+  if (shallow <= 0.0) {
+    return 0.0;
+  }
+  let patches = textureSampleLevel(wetDetail, linearRepeat, position / 4.7, 0.0).a;
+  return look.siltAmount * shallow * mix(0.45, 1.0, patches);
+}
+
 fn lookUnderwater(position: vec3f, uv: vec2f, view: vec3f, normal: vec3f, light: DiffuseLight) -> Underwater {
   let extinction = look.absorption + look.scattering;
   // 剩不到百分之一就当看不见了。
@@ -81,5 +92,6 @@ fn lookUnderwater(position: vec3f, uv: vec2f, view: vec3f, normal: vec3f, light:
   let entering = light.direct + light.ambient * look.skyGlow;
   let glow = look.scattering / extinction * entering / (2.0 * slant)
     * (1.0 - exp(-extinction * path * slant));
-  return Underwater(scene * transmitted + glow, path);
+  let silt = siltCover(hit.xz, depth);
+  return Underwater(mix(scene * transmitted + glow, look.siltColor * (light.ambient + light.direct), silt), path);
 }
