@@ -53,10 +53,10 @@ fn traceReflection(position: vec3f, direction: vec3f, level: f32) -> Reflection 
     travel = mirrorHitDistance(position, position + direction * travel);
   }
   let uv = mirrorUv(position + direction * travel);
-  let edge = smoothstep(vec2f(-0.02), vec2f(0.02), uv) * smoothstep(vec2f(1.02), vec2f(0.98), uv);
-  // 倒影图里已经铺好天空，只有查到图外才算没查到。
-  let seen = textureSampleLevel(mirrorColor, linearClamp, uv, level).rgb;
-  let inside = edge.x * edge.y;
+  // 出了图先接着用边上的颜色：天接着天，铜壁接着铜壁；越往外越糊，离得远了才算没查到。
+  let outside = length(max(abs(uv - 0.5) - 0.5, vec2f(0.0)));
+  let seen = textureSampleLevel(mirrorColor, linearClamp, uv, level + outside * 12.0).rgb;
+  let inside = 1.0 - smoothstep(0.1, 0.4, outside);
   return Reflection(seen * inside, 1.0 - inside, travel);
 }
 

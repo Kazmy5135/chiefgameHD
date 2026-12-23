@@ -15,6 +15,11 @@
 #endif
 
 const TAU = 2.0 * PI;
+/**
+ * 取水波时把像素当成这么大，1 是原样。小一点，细波就留在倒影里切出一道道亮边，而不是全抹成模糊；
+ * 剩下的闪动由时间累积压住。
+ */
+const WAVE_FOOTPRINT = 0.45;
 
 struct WaterVertex {
   @builtin(position) position: vec4f,
@@ -149,7 +154,7 @@ fn fragmentMain(input: WaterVertex) -> WaterOutput {
   let noise = interleavedGradientNoise(input.position.xy, frame.frameIndex);
   let footprint = Footprint(dpdx(position.xz), dpdy(position.xz));
   let view = normalize(frame.cameraPosition - position);
-  let shape = sampleWater(position.xz, footprint);
+  let shape = sampleWater(position.xz, Footprint(footprint.dx * WAVE_FOOTPRINT, footprint.dy * WAVE_FOOTPRINT));
   let normal = rippleNormal(shape.ripples.slope);
   let cosine = max(dot(normal, view), 0.02);
   let arriving = diffuseLightAt(position + vec3f(0.0, 0.01, 0.0), vec3f(0.0, 1.0, 0.0), noise);
