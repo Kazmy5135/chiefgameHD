@@ -197,6 +197,25 @@
           "flow": 0.35
         }
       }
+    },
+    {
+      "name": "rim_light",
+      "components": {
+        "Transform": {
+          "position": [-4.5, 6.6, 5.6],
+          "rotation": [74.1, 0, 37.7]
+        },
+        "Light": {
+          "kind": "spot",
+          "color": "#a9c4d6",
+          "intensity": 300,
+          "range": 11,
+          "radius": 1,
+          "specular": 0.45,
+          "innerAngle": 30,
+          "outerAngle": 48
+        }
+      }
     }
   ]
 }
