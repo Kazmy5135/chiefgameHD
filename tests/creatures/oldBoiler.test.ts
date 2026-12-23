@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FIXED_STEP } from '#engine';
 import type { Creature } from '../../src/plugins/creatures/creature/creature.ts';
 import { vec3 } from '../../src/plugins/creatures/math/vector.ts';
 import { Stage, type StageOptions } from '../../tools/creatures/stage.ts';
@@ -60,22 +61,26 @@ describe('老汽包', () => {
     feet(boiler).forEach((foot, i) => expect(vec3.distance(foot, planted[i])).toBeLessThan(0.02));
   });
 
-  it.each([0, 1, 2, 3])('第 %i 阶段：下雨时四只脚一步不挪，绝不踩、不坐、不冲', (stageMeter) => {
-    const { stage, boiler } = awake(
-      { weather: 35, hunter: [0, 0, 3], seed: stageMeter + 1 },
-      { stage: stageMeter },
-    );
-    stage.run(65 - ((35 + stage.time) % 90) + 0.1);
-    const planted = feet(boiler);
-    let moved = 0;
-    const entries = record(stage, RAIN_LENGTH - 0.3, () => {
-      feet(boiler).forEach((foot, i) => {
-        moved = Math.max(moved, vec3.distance(foot, planted[i]));
-      });
-    });
-    expect(moved).toBeLessThan(0.02);
-    expect(names(entries).filter((state) => /stomp|sit|charge|prowl/.test(state))).toEqual([]);
-  });
+  it.each([0, 1, 2, 3])(
+    '第 %i 阶段：从落雨到停雨四只脚一步不挪，绝不踩、不坐、不冲，雨里爆缝也一样',
+    (level) => {
+      for (const seed of [1, 2, 3, 4]) {
+        const z = [0.5, 3, 6, 9][seed - 1];
+        const { stage, boiler } = awake({ weather: 35, hunter: [0, 0, z], seed }, { stage: level });
+        if (seed % 2 === 0) closeValves(boiler, 5);
+        while (stage.time < 30 + FIXED_STEP) stage.run(FIXED_STEP);
+        const planted = feet(boiler);
+        let moved = 0;
+        const entries = record(stage, RAIN_LENGTH - 0.1, () => {
+          feet(boiler).forEach((foot, i) => {
+            moved = Math.max(moved, vec3.distance(foot, planted[i]));
+          });
+        });
+        expect(moved, `种子 ${seed}`).toBeLessThan(0.02);
+        expect(names(entries).filter((state) => /stomp|sit|charge|prowl/.test(state))).toEqual([]);
+      }
+    },
+  );
 
   it.each([
     [0, false],

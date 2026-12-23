@@ -161,10 +161,11 @@
       ]
     },
     "brace": {
-      "posture": "drum_ready",
+      "posture": "drum_brace",
       "next": [
+        { "when": { "rain": { "incoming": 1.5 } }, "to": "rooted" },
         { "when": { "rain": "falling" }, "to": "drink" },
-        { "when": { "rain": "dry" }, "to": "prowl" },
+        { "when": { "not": { "rain": { "incoming": 6 } } }, "to": "prowl" },
         {
           "when": { "time": [1.6, 2.4] },
           "to": [
@@ -185,6 +186,14 @@
             }
           ]
         }
+      ]
+    },
+    "rooted": {
+      "posture": "drum_ready",
+      "tags": ["locked"],
+      "next": [
+        { "when": { "rain": "falling" }, "to": "drink" },
+        { "when": { "not": { "rain": { "incoming": 6 } } }, "to": "prowl" }
       ]
     },
     "drink": {
