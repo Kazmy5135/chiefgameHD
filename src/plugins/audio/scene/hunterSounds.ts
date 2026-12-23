@@ -26,6 +26,7 @@ const CLANGS: Readonly<Record<Surface, string>> = {
 /** 一件事一声，在它发生的地方响。 */
 const SIMPLE: Partial<Readonly<Record<GameEvent['type'], string>>> = {
   started: 'gate_open',
+  charged: 'hammer_ready',
   fell_in: 'fall_in',
   climbed_out: 'step_water',
   down: 'downed',
