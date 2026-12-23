@@ -7,6 +7,13 @@ fn sampleAlongUv(map: texture_2d<f32>, site: Site, tile: f32) -> vec4f {
   return textureSampleGrad(map, anisotropicRepeat, uv, site.uvDx.yx / tile, site.uvDy.yx / tile);
 }
 
+// 顺着 UV 的长边拉长 stretch 倍：木头、皮革这类有走向的料，斑驳也顺着走。
+fn sampleAlongGrain(map: texture_2d<f32>, site: Site, tile: f32, stretch: f32) -> vec4f {
+  let scale = vec2f(tile, tile * stretch);
+  let uv = site.uv.yx / scale + site.shift;
+  return textureSampleGrad(map, anisotropicRepeat, uv, site.uvDx.yx / scale, site.uvDy.yx / scale);
+}
+
 // 三面投影：不看 UV，跨过接缝也连续。
 fn sampleSolid(map: texture_2d<f32>, site: Site, tile: f32) -> vec4f {
   var weights = pow(abs(site.normal), vec3f(6.0));

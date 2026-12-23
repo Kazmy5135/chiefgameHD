@@ -3,6 +3,7 @@
 // check: BAKED=true
 #include "engine/shaders/frame.wgsl"
 #include "plugins/materials/shaders/layers/grime.wgsl"
+#include "plugins/materials/shaders/lib/state.wgsl"
 
 struct MaterialParams {
   baseColor: vec3f,
@@ -32,14 +33,22 @@ struct MaterialParams {
   // 抽动：幅度是坡度，周期是秒。
   twitchStrength: f32,
   twitchPeriod: f32,
-  // 里面透出来的光，薄处最亮。
+  // 里面透出来的光，薄处最亮。正对着看是芯的颜色，往边上皮越厚越偏 glowRimColor。
   glowColor: vec3f,
   glowLuminance: f32,
+  glowRimColor: vec3f,
+  // 0 整块一样亮，1 只有芯亮。
+  glowFocus: f32,
+  // 薄皮底下的血管网。
+  vesselColor: vec3f,
+  vesselAmount: f32,
+  vesselTile: f32,
 }
 @group(2) @binding(0) var<uniform> material: MaterialParams;
 @group(2) @binding(1) var reliefMap: texture_2d<f32>;
 @group(2) @binding(2) var grungeMap: texture_2d<f32>;
 @group(2) @binding(3) var flowMap: texture_2d<f32>;
+@group(2) @binding(4) var vesselMap: texture_2d<f32>;
 
 // 几道错开的波在皮下跑，大部分时间静着，隔一阵抽一下。
 fn twitch(site: Site, traces: Traces, strength: f32, period: f32) -> vec3f {
@@ -51,6 +60,15 @@ fn twitch(site: Site, traces: Traces, strength: f32, period: f32) -> vec3f {
     sin(site.uv.y * 80.0 - site.uv.x * 25.0 + travel * 0.8),
   );
   return bendFromUv(site, wave) * strength * (0.25 + pulse);
+}
+
+// 血管有多明显：清楚的粗筋、细一点的毛细血管、再加一圈晕开的影子。
+fn vesselsAt(site: Site) -> f32 {
+  if (material.vesselAmount <= 0.0) {
+    return 0.0;
+  }
+  let map = sampleSolid(vesselMap, site, material.vesselTile);
+  return saturate(material.vesselAmount * (0.75 * map.r + 0.25 * map.g + 0.3 * map.a));
 }
 
 fn evaluateSurface(input: SurfaceInput) -> Surface {
@@ -66,6 +84,8 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
   var albedo = m.baseColor * mottleTone(traces, m.toneRange);
   albedo = mix(albedo, m.flushColor, flush * 0.8);
   albedo = mix(albedo, m.deepColor, saturate(deep + 0.5 * site.concave * m.deepAmount));
+  let vessels = vesselsAt(site);
+  albedo = mix(albedo, m.vesselColor, vessels);
   var finish = bareFinish(albedo, m.roughness + mottleRoughness(traces, m.roughnessRange), 0.0);
   finish = applyRelief(finish, relief, m.reliefStrength, m.cavityDepth);
   finish = applyCoat(finish, Coat(m.raisedColor, m.raisedRoughness, 0.0), saturate(raised), 0.0);
@@ -79,7 +99,9 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
   // 透光被筋和积血挡住，亮处才有脉络。
   let through = m.translucency * (0.35 + 0.65 * site.part) * (1.0 - 0.45 * raised) * (1.0 - 0.6 * peel);
   let facing = saturate(dot(site.worldNormal, input.viewDirection));
-  let veins = (1.0 - 0.7 * raised) * (0.45 + 0.9 * relief.height) * (0.6 + 0.8 * traces.blotch);
-  finish.emissive += m.glowColor * m.glowLuminance * veins * mix(0.25, 1.0, facing * facing) * (0.3 + 0.7 * site.part);
+  let core = pow(facing, 2.0 + 3.0 * m.glowFocus);
+  let glow = mix(m.glowRimColor * mix(0.6, 0.12, m.glowFocus), m.glowColor, core);
+  let blocked = (1.0 - 0.7 * raised) * (1.0 - 0.75 * vessels) * (0.7 + 0.4 * relief.height) * (0.8 + 0.4 * traces.blotch);
+  finish.emissive += glow * m.glowLuminance * glowState(input) * blocked * (0.3 + 0.7 * site.part);
   return withShading(finishSurface(input, site, finish), SHADING_SUBSURFACE, through);
 }
