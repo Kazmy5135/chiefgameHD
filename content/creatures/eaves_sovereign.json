@@ -169,11 +169,52 @@
       "arm_l4": { "health": 900, "loosen": { "damage": 300, "seconds": 4 }, "cut": 3 }
     }
   },
+  "meters": {
+    "stump_l3": {
+      "range": [0, 11],
+      "start": 11,
+      "flow": [{ "rate": 1 }],
+      "on": [{ "signal": "severed:arm_l3", "to": 0 }],
+      "emit": [
+        {
+          "emitter": "stump_l3",
+          "curve": [
+            [0, 1],
+            [1, 1],
+            [1.6, 0.25],
+            [8, 0.12],
+            [11, 0]
+          ]
+        }
+      ]
+    },
+    "stump_l4": {
+      "range": [0, 11],
+      "start": 11,
+      "flow": [{ "rate": 1 }],
+      "on": [{ "signal": "severed:arm_l4", "to": 0 }],
+      "emit": [
+        {
+          "emitter": "stump_l4",
+          "curve": [
+            [0, 1],
+            [1, 1],
+            [1.6, 0.25],
+            [8, 0.12],
+            [11, 0]
+          ]
+        }
+      ]
+    }
+  },
   "emitters": {
-    "ink_jet": { "bone": "funnel_tip", "effect": "effects/ink_jet" },
+    "ink_jet": { "bone": "funnel_tip", "direction": [0, -0.866, 0.5], "effect": "effects/ink_jet" },
     "nerve_steam": { "bone": "nerve", "effect": "effects/nerve_steam" },
-    "crown_steam": { "bone": "crown", "offset": [0, 3.6, 0], "effect": "effects/creature_scald" },
+    "crown_steam": { "bone": "crown", "offset": [0, 4.0, 0], "effect": "effects/creature_scald" },
     "stump_l3": { "bone": "arm_l3_03", "offset": [0.844, 0.096, -0.341], "effect": "effects/stump_bleed" },
+    "stump_r3": { "bone": "arm_r3_03", "offset": [-0.844, 0.096, -0.341], "effect": "effects/stump_bleed" },
+    "stump_l4": { "bone": "arm_l4_03", "offset": [0.378, 0.142, -0.712], "effect": "effects/stump_bleed" },
+    "stump_r4": { "bone": "arm_r4_03", "offset": [-0.378, 0.142, -0.712], "effect": "effects/stump_bleed" },
     "splash": { "bone": "body", "effect": "effects/body_splash" }
   }
 }

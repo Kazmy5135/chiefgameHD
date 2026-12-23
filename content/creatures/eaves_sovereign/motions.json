@@ -583,7 +583,7 @@
           "arm_*4.grip": 1,
           "arm_*.wave": 1,
           "feeler_*.wave": 8,
-          "life": 0.25,
+          "life": 0.35,
           "body.y": 0.25,
           "body.z": 0.7,
           "body.pitch": -10,
@@ -867,7 +867,8 @@
           "arm_l1.lag": 1.2,
           "arm_l1.reach": 0,
           "arm_l1.wrap": 0,
-          "arm_*3.stretch": 1.05
+          "arm_*3.stretch": 1.05,
+          "body.pitch": 0
         }
       },
       { "at": 0.6599999999999999, "ease": "in", "pose": { "arm_r1.bend_b": -20, "arm_r1.side_b": -3 } },
@@ -936,7 +937,8 @@
           "body.z": 1.3,
           "arm_l1.wrap": 1,
           "arm_l1.reach": 1,
-          "arm_l1.lag": 0.3
+          "arm_l1.lag": 0.3,
+          "body.pitch": 0
         }
       },
       {
@@ -1427,20 +1429,20 @@
     "blend": 0.3,
     "variation": 0.03,
     "keys": [
-      { "at": 0.5, "pose": { "body.y": -1.4, "arm_*3.stretch": 1.04, "arm_*4.stretch": 1.04 } },
+      { "at": 0.5, "pose": { "body.y": -1.4, "arm_*3.stretch": 1.08, "arm_*4.stretch": 1.04 } },
       {
         "at": 1.15,
         "pose": {
           "body.y": -1.8,
           "body.pitch": 6,
           "life": 0.3,
-          "arm_*3.stretch": 1.06,
+          "arm_*3.stretch": 1.08,
           "arm_*4.stretch": 1.06,
           "mouth.shut": 0,
           "jaw_*.open": 0.25
         }
       },
-      { "at": 1.48, "pose": { "body.y": -1.85, "body.pitch": 6 } },
+      { "at": 1.48, "pose": { "body.y": -1.85, "body.pitch": 6, "arm_*3.stretch": 1.08 } },
       {
         "at": 1.62,
         "ease": "in",
@@ -1448,7 +1450,7 @@
           "body.y": 0.5,
           "body.pitch": -6,
           "crown.pitch": 14,
-          "arm_*3.stretch": 0.97,
+          "arm_*3.stretch": 1.04,
           "arm_*4.stretch": 1.03
         }
       },
@@ -1535,7 +1537,8 @@
       },
       { "at": 2.0, "pose": { "mouth.shut": 1, "jaw_*.open": 0 } }
     ],
-    "signals": [{ "at": 0.02, "name": "sever:arm_l3" }]
+    "signals": [{ "at": 0.02, "name": "sever:arm_l3" }],
+    "emit": [{ "from": 0.02, "to": 1.1, "emitter": "stump_l3" }]
   },
   "king_drag": {
     "duration": 5,

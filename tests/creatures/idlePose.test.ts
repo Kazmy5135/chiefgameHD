@@ -58,7 +58,9 @@ describe('沸蟹平时的样子', () => {
       const [left, right] = ['l', 'r'].map((side) => bone(crab, `claw_${side}_palm`));
       expect(left[0]).toBeGreaterThan(0.55);
       expect(right[0]).toBeLessThan(-0.55);
-      staggered = Math.max(staggered, Math.abs(left[2] - right[2]));
+      // 把右钳照镜子翻到左边，和左钳差多远。
+      const [near, far] = ['l', 'r'].map((side) => bone(crab, `claw_${side}_finger`));
+      staggered = Math.max(staggered, Math.hypot(near[0] + far[0], near[1] - far[1], near[2] - far[2]));
       fingers.forEach((channel, i) => (widest[i] = Math.max(widest[i], crab.values[channel])));
     });
     expect(staggered).toBeGreaterThan(0.15);

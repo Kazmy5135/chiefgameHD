@@ -11,12 +11,12 @@
           "body.roll": 1.5,
           "claw_r.swing": 15,
           "claw_r.lift": 5,
-          "claw_r.elbow": -16,
+          "claw_r.elbow": -24,
           "claw_r.wrist": 0,
           "claw_r.finger": 6,
           "claw_l.swing": 20,
           "claw_l.lift": 4,
-          "claw_l.elbow": 6,
+          "claw_l.elbow": 12,
           "claw_l.wrist": 8,
           "claw_l.finger": 4
         }
@@ -32,10 +32,10 @@
           "body.roll": -1.5,
           "claw_r.swing": 23,
           "claw_r.lift": 5,
-          "claw_r.elbow": 4,
+          "claw_r.elbow": 10,
           "claw_l.swing": 9,
           "claw_l.lift": 0,
-          "claw_l.elbow": -18,
+          "claw_l.elbow": -26,
           "claw_l.wrist": 0
         }
       },
