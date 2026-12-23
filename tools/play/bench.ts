@@ -22,7 +22,7 @@ import { Weather, weatherCycleSchema } from '../../src/engine/weather/weather.ts
 import type { GameEvent, GameState } from '../../src/game/index.ts';
 import { type Controls, PlayPlugin, type PlaySession, ShoulderCamera } from '../../src/play/index.ts';
 import { Creature, creaturesPlugin } from '../../src/plugins/creatures/index.ts';
-import { HunterBody } from '../../src/plugins/hunter/index.ts';
+import { hunterPlugin } from '../../src/plugins/hunter/index.ts';
 import { readContent } from '../lib/content.ts';
 import { SCENERY_COMPONENTS } from '../lib/sceneComponents.ts';
 
@@ -54,7 +54,7 @@ export class PlayBench {
     const content = readContent();
     this.factory = new EntityFactory(this.world, content);
     registerBasicShapes(this.generators);
-    for (const component of [...SCENE_COMPONENTS, ...SCENERY_COMPONENTS, HunterBody])
+    for (const component of [...SCENE_COMPONENTS, ...SCENERY_COMPONENTS])
       this.factory.registerComponent(component);
     const plugin = new PlayPlugin(level);
     const context = {
@@ -68,6 +68,7 @@ export class PlayBench {
       despawn: (entity) => this.factory.despawn(entity),
     } as PluginContext;
     void creaturesPlugin.setup(context);
+    void hunterPlugin.setup(context);
     plugin.setup(context);
     this.session = plugin.session;
 

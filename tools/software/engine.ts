@@ -56,7 +56,8 @@ export async function createSoftwareEngine(options: SoftwareOptions): Promise<So
     tier,
     seed,
   });
-  await engine.install([...PLUGINS, ...plugins]);
+  // Node 里没有声卡接口，画图也用不着声音
+  await engine.install([...PLUGINS.filter(({ name }) => name !== 'audio'), ...plugins]);
   return { engine, readImage: () => encodePng(gpu.device, target) };
 }
 
