@@ -8,6 +8,7 @@ import type { Pose } from '../rig/pose.ts';
 import type { Rig } from '../rig/rig.ts';
 import { type Foot, type Footfall, Gait, type RootMotion } from './gait.ts';
 import type { GaitConfig } from './gaitSchema.ts';
+import type { Carrier } from './spine.ts';
 
 interface Leg {
   readonly limb: Limb;
@@ -19,6 +20,7 @@ interface Leg {
   /** 悬空时脚相对身体的位置，模型空间。 */
   readonly hanging: Vec3;
   readonly bodyBone: number;
+  readonly carrier: Carrier | undefined;
 }
 
 /** 悬空的脚跟上动作给的位置有多快，1/秒。 */
@@ -41,28 +43,36 @@ export class Legs {
   readonly gait: Gait;
   private readonly legs: readonly Leg[];
   private readonly spread: number;
+  private readonly carried: boolean;
   /** 踩着地的脚把身体拽离动作位置多少，世界坐标。身体让脚，脚不让身体，所以不会打滑。 */
   private readonly drawn: Vec3 = [0, 0, 0];
 
-  constructor(rig: Rig, config: GaitConfig, random: Random) {
+  /** carriers 是各自带着腿走的身体节段；不给就整只怪一起走。 */
+  constructor(rig: Rig, config: GaitConfig, random: Random, carriers?: ReadonlyMap<number, Carrier>) {
     const { skeleton, channels } = rig;
     const limbs = [...rig.legs].map(([id, leg]) => {
       const type = rig.legTypes[leg.type];
       if (!type) throw new Error(`腿 ${id} 用了没定义的类型 ${leg.type}`);
-      return { id, phase: leg.phase, limb: new Limb(skeleton, leg, type) };
+      const limb = new Limb(skeleton, leg, type);
+      const carrier = carriers?.get(skeleton.parents[limb.swivelBone]);
+      const [x, y, z] = skeleton.bindPosition[skeleton.parents[limb.swivelBone]];
+      const rest = carrier ? vec3.sub(limb.restFoot, [x, y, z]) : limb.restFoot;
+      return { id, phase: leg.phase, limb, carrier, rest };
     });
     this.spread = channels.indexOf('stance.spread');
     this.gait = new Gait(
-      limbs.map(({ id, phase, limb }) => ({ id, phase, rest: limb.restFoot })),
+      limbs.map(({ id, phase, rest, carrier }) => ({ id, phase, rest, carrier })),
       config,
       random.fork(),
     );
-    this.legs = limbs.map(({ id, limb }, i) => {
-      const [x, , z] = limb.restFoot;
+    this.carried = carriers !== undefined;
+    this.legs = limbs.map(({ id, limb, carrier, rest }, i) => {
+      const [x, , z] = rest;
       const length = Math.hypot(x, z) || 1;
       const channel = (name: string): number => channels.indexOf(`${id}.${name}`);
       return {
         limb,
+        carrier,
         foot: this.gait.feet[i],
         outward: [x / length, 0, z / length],
         noise: [new SmoothNoise(random), new SmoothNoise(random), new SmoothNoise(random)],
@@ -81,12 +91,16 @@ export class Legs {
 
   reset(root: RootMotion, values: ArrayLike<number>, ground: Ground): void {
     this.gait.reset(root, values[this.spread], ground);
+    for (const { foot, limb, channels, hanging } of this.legs) {
+      foot.airborne = values[channels.grip] <= 0.5;
+      vec3.copy(limb.restFoot, hanging);
+    }
   }
 
   /** 决定每只脚这一步在哪。返回这一步落地的脚。pose 用上一步的。 */
   step(pose: Pose, values: ArrayLike<number>, root: RootMotion, ground: Ground, dt: number): Footfall[] {
     for (const leg of this.legs) {
-      const gripping = values[leg.channels.grip] > 0.5;
+      const gripping = values[leg.channels.grip] > 0.5 && (leg.carrier?.grounded ?? true);
       if (gripping && leg.foot.airborne) this.gait.land(leg.foot);
       if (!gripping) this.lift(leg, pose);
     }
@@ -142,7 +156,8 @@ export class Legs {
   }
 
   private shiftBody(pose: Pose, offset: Readonly<Vec3>): void {
-    if (this.legs.length === 0) return;
+    // 一长串身体没有哪一节能替全身让步，够不着的脚自己松开重踩。
+    if (this.legs.length === 0 || this.carried) return;
     const body = this.legs[0].bodyBone;
     const parent = pose.skeleton.parents[body];
     const rotation = parent < 0 ? pose.originRotation : pose.worldRotation[parent];

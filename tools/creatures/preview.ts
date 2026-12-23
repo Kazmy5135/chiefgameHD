@@ -8,6 +8,10 @@
  * --walk     演示时一边往前走，米/秒
  * --view     相机方位角，度，0 在怪物正前方；默认 35
  * --hunter   占位猎手的位置，不写时演示放在 4 米外、行为没有猎手
+ * --scene    布景：open、arch、beams、flanges；不写就用这种怪平常在的地方
+ * --shot04   用效果图 04 的机位
+ * --notify   到点告诉怪物一件事，如 dragged@12，可写几个，逗号隔开
+ * --size     每格宽高，默认 420x300
  * --meter    水位、炉温、压力这类量定在多少，可写几个：--meter pressure=90
  * --seconds  时长；--frames 连环图的格数；--from 从第几秒开始画
  * 结果在 output/creatures/。
@@ -18,6 +22,7 @@ import { parseArgs } from 'node:util';
 import sharp from 'sharp';
 import { FIXED_STEP } from '#engine';
 import { drawStage, type Shot } from './drawStage.ts';
+import { HOME, type Scene, type SceneName, SCENES, SHOT_04 } from './scenes.ts';
 import { Stage } from './stage.ts';
 
 const { values } = parseArgs({
@@ -26,32 +31,42 @@ const { values } = parseArgs({
     show: { type: 'string' },
     walk: { type: 'string' },
     view: { type: 'string', default: '35' },
-    distance: { type: 'string', default: '8.5' },
+    distance: { type: 'string' },
     hunter: { type: 'string' },
     seconds: { type: 'string' },
     from: { type: 'string', default: '0' },
     frames: { type: 'string', default: '15' },
     weather: { type: 'string', default: '16' },
     seed: { type: 'string', default: '1' },
+    scene: { type: 'string' },
+    shot04: { type: 'boolean', default: false },
+    notify: { type: 'string' },
+    size: { type: 'string', default: '420x300' },
     name: { type: 'string' },
     meter: { type: 'string', multiple: true, default: [] },
   },
 });
 
 const OUTPUT = join(import.meta.dirname, '../../output/creatures');
-const CELL = { width: 420, height: 300 };
+const [width, height] = values.size.split('x').map(Number);
+const CELL = { width, height };
 const COLUMNS = 5;
 const ANIMATION_FPS = 20;
 
 const hunter = (values.hunter ?? (values.show ? '0,0,4' : undefined))?.split(',').map(Number);
+const home = HOME[values.creature];
+const sceneName = (values.scene ?? home?.scene ?? 'open') as SceneName;
+const scene: Scene = SCENES[sceneName];
 const stage = new Stage({
+  scene,
   seed: Number(values.seed),
   weather: Number(values.weather),
   hunter: hunter as [number, number, number] | undefined,
   still: values.show !== undefined,
 });
 const walk = values.walk === undefined ? undefined : Number(values.walk);
-const showcase = values.show === undefined ? undefined : { show: values.show, rest: 1, walk };
+const showcase =
+  values.show === undefined ? undefined : { show: values.show, rest: 1, walk, from: home?.from };
 const meters = Object.fromEntries(
   values.meter.map((entry): [string, number] => {
     const [meter, amount] = entry.split('=');
@@ -65,8 +80,10 @@ const seconds = Number(values.seconds ?? (shown ? shown.config.duration + 0.5 : 
 
 /** 相机跟着怪物平移，不跟着转，这样看得出它在往哪走。 */
 function shot(): Shot {
+  if (values.shot04) return { ...CELL, ...SHOT_04 };
+  if (scene.shot && values.distance === undefined) return { ...CELL, ...scene.shot };
   const angle = (Number(values.view) * Math.PI) / 180;
-  const distance = Number(values.distance);
+  const distance = Number(values.distance ?? 8.5);
   const [x, , z] = creature.mover.position;
   const height = distance * 0.09;
   return {
@@ -84,7 +101,11 @@ stage.run(from > 0 || !showcase ? from : 0.85);
 const steps = Math.round(seconds / FIXED_STEP);
 const sheetFrames = Number(values.frames);
 const everyFrame = Math.round(1 / FIXED_STEP / ANIMATION_FPS);
+const notices = (values.notify?.split(',') ?? []).map((entry) => entry.split('@'));
 for (let i = 0; i <= steps; i++) {
+  for (const [event, at] of notices) {
+    if (Math.round(Number(at) / FIXED_STEP) === Math.round(stage.time / FIXED_STEP)) creature.notify(event);
+  }
   stage.step();
   const due = sheet.length < sheetFrames && i >= (sheet.length * steps) / (sheetFrames - 1);
   if (i % everyFrame !== 0 && !due) continue;

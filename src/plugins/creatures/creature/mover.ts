@@ -9,7 +9,17 @@ import {
   smoothstep,
   wrapAngle,
 } from '../math/scalar.ts';
-import { orientation, type Quat, quat, rotate, type Vec3, vec3, yawOf, yawRotation } from '../math/vector.ts';
+import {
+  orientation,
+  type Quat,
+  quat,
+  rotate,
+  UP,
+  type Vec3,
+  vec3,
+  yawOf,
+  yawRotation,
+} from '../math/vector.ts';
 import type { RootMotion } from '../modules/gait.ts';
 import type { Ground } from './ground.ts';
 import type { Slot } from './slots.ts';
@@ -65,17 +75,39 @@ export class Mover implements RootMotion {
   readonly velocity: Vec3 = [0, 0, 0];
   yawRate = 0;
   yaw = 0;
+  /** 被直接挪到别处的次数；身上带惯性的东西看到它变了就重新摆好，不从老地方甩过来。 */
+  teleports = 0;
   private readonly walk: Vec3 = [0, 0, 0];
   private readonly config: MoverConfig;
   private leap: Leap | undefined;
   private slot: Slot | undefined;
+  /** 沿横梁挪了多远，米。 */
+  private slid = 0;
+  /** 吊着的身体此刻的位置，掉下来从这里开始掉；由吊挂模块写。 */
+  hanging: { readonly position: Vec3; readonly rotation: Quat } | undefined;
 
-  constructor(config: MoverConfig) {
+  /** 挂着时身体比落脚的位置低多少，米；站在上面的怪是 0。 */
+  private readonly drop: number;
+
+  constructor(config: MoverConfig, drop = 0) {
     this.config = config;
+    this.drop = drop;
   }
 
   get mode(): 'walk' | 'leap' | 'attached' {
     return this.leap ? 'leap' : this.slot ? 'attached' : 'walk';
+  }
+
+  /** 能来回挪的方向；待的地方不能挪就没有。 */
+  get rail(): Vec3 | undefined {
+    const rail = this.slot?.read().rail;
+    return rail && vec3.normalize(rail as Vec3);
+  }
+
+  /** 沿横梁挪到头了。 */
+  get atRailEnd(): boolean {
+    const rail = this.slot?.read().rail;
+    return rail !== undefined && this.slid >= vec3.length(rail as Vec3) - 1e-3;
   }
 
   place(position: Readonly<Vec3>, yaw: number): void {
@@ -84,19 +116,27 @@ export class Mover implements RootMotion {
     quat.copy(yawRotation(yaw), this.rotation);
     this.leap = undefined;
     this.slot = undefined;
+    vec3.zero(this.walk);
   }
 
   /** 直接挂上去，出场时用。 */
   attach(slot: Slot): void {
     this.leap = undefined;
     this.slot = slot;
+    this.slid = 0;
+    this.teleports++;
     this.followSlot(slot);
   }
 
   /** 掉下来或被扯下来，从当前位置落到地面。 */
   startLeap(goal: Slot | Readonly<Vec3>, duration: number, height: number): void {
     const slot = 'read' in goal ? goal : undefined;
-    const to = slot ? [...slot.read().position] : [...(goal as Vec3)];
+    if (this.hanging) {
+      vec3.copy(this.hanging.position, this.position);
+      quat.copy(this.hanging.rotation, this.rotation);
+    }
+    const to = [...((slot?.read().position ?? goal) as Vec3)];
+    if (slot) to[1] -= this.drop;
     const heading = vec3.sub(to, this.position);
     if (Math.hypot(heading[0], heading[2]) > 0.05) this.yaw = yawOf(heading);
     this.leap = {
@@ -115,8 +155,10 @@ export class Mover implements RootMotion {
   update(intent: MoveIntent, authored: AuthoredMove, ground: Ground, dt: number): void {
     const before = [...this.position];
     if (this.leap) this.advanceLeap(this.leap, dt);
-    else if (this.slot) this.followSlot(this.slot);
-    else {
+    else if (this.slot) {
+      this.slide(this.slot, intent, authored, dt);
+      this.followSlot(this.slot);
+    } else {
       this.turn(intent, authored.track, dt);
       this.stride(intent, authored, ground, dt);
       return;
@@ -156,7 +198,7 @@ export class Mover implements RootMotion {
     const t = saturate(leap.elapsed / leap.duration);
     // 落点跟着走：蟹在挪，跳上去的铆钉也得跟着修正。
     const goal = leap.slot?.read();
-    const to = (goal?.position ?? leap.to) as Vec3;
+    const to = goal ? vec3.addScaled(goal.position as Vec3, UP as Vec3, -this.drop) : leap.to;
     const toRotation = goal ? orientation(goal.up, goal.forward) : leap.toRotation;
     vec3.lerp(leap.from, to, t, this.position);
     this.position[1] += 4 * leap.height * t * (1 - t);
@@ -164,11 +206,26 @@ export class Mover implements RootMotion {
     if (t < 1) return;
     this.leap = undefined;
     this.slot = leap.slot;
+    this.slid = 0;
+  }
+
+  /** 挂着时沿横梁挪；没有横梁就待在原地。 */
+  private slide(slot: Slot, intent: MoveIntent, authored: AuthoredMove, dt: number): void {
+    const { rail, forward } = slot.read();
+    if (!rail) return;
+    const half = vec3.length(rail as Vec3);
+    const along = vec3.scale(rail as Vec3, 1 / half);
+    // 动作给的前进顺着想去的方向走，这样一步一顿的节奏由动作定。
+    const wanted = vec3.dot(intent.velocity as Vec3, along);
+    const facing = Math.sign(wanted || vec3.dot(forward as Vec3, along)) || 1;
+    const speed = wanted * authored.steer + authored.forward * facing;
+    this.slid = clamp(this.slid + speed * dt, -half, half);
   }
 
   private followSlot(slot: Slot): void {
-    const { position, up, forward } = slot.read();
+    const { position, up, forward, rail } = slot.read();
     vec3.copy(position as Vec3, this.position);
+    if (rail) vec3.addScaled(this.position, vec3.normalize(rail as Vec3), this.slid, this.position);
     quat.copy(orientation(up, forward), this.rotation);
     this.yaw = yawOf(rotate([0, 0, 1], this.rotation));
   }

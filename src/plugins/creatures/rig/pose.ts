@@ -1,3 +1,4 @@
+import { lerp } from '../math/scalar.ts';
 import { type Quat, quat, rotate, type Vec3, vec3 } from '../math/vector.ts';
 import type { Skeleton } from './skeleton.ts';
 
@@ -10,13 +11,18 @@ export class Pose {
   /** 在静止偏移之外再挪多少，父骨头的轴。 */
   readonly shift: Vec3[];
   readonly rotation: Quat[];
+  /** 等比缩放，子骨头跟着一起。囊胀缩用。 */
+  readonly scale: Float64Array;
   readonly worldPosition: Vec3[];
   readonly worldRotation: Quat[];
+  readonly worldScale: Float64Array;
 
   constructor(skeleton: Skeleton) {
     this.skeleton = skeleton;
     this.shift = skeleton.names.map(() => [0, 0, 0]);
     this.rotation = skeleton.names.map(() => quat.identity());
+    this.scale = new Float64Array(skeleton.size).fill(1);
+    this.worldScale = new Float64Array(skeleton.size).fill(1);
     this.worldPosition = skeleton.names.map(() => [0, 0, 0]);
     this.worldRotation = skeleton.names.map(() => quat.identity());
     this.updateWorld();
@@ -26,6 +32,7 @@ export class Pose {
   resetLocal(): void {
     for (const shift of this.shift) shift.fill(0);
     for (const rotation of this.rotation) quat.identity(rotation);
+    this.scale.fill(1);
   }
 
   updateWorld(): void {
@@ -38,7 +45,10 @@ export class Pose {
     const parentPosition = parent < 0 ? this.originPosition : this.worldPosition[parent];
     const parentRotation = parent < 0 ? this.originRotation : this.worldRotation[parent];
     const position = this.worldPosition[bone];
+    const parentScale = parent < 0 ? 1 : this.worldScale[parent];
     vec3.add(this.skeleton.offset[bone], this.shift[bone], position);
+    vec3.scale(position, parentScale, position);
+    this.worldScale[bone] = parentScale * this.scale[bone];
     rotate(position, parentRotation, position);
     vec3.add(position, parentPosition, position);
     quat.mul(parentRotation, this.rotation[bone], this.worldRotation[bone]);
@@ -47,6 +57,8 @@ export class Pose {
   copyFrom(source: Pose): void {
     vec3.copy(source.originPosition, this.originPosition);
     quat.copy(source.originRotation, this.originRotation);
+    this.scale.set(source.scale);
+    this.worldScale.set(source.worldScale);
     for (let i = 0; i < this.skeleton.size; i++) {
       vec3.copy(source.shift[i], this.shift[i]);
       quat.copy(source.rotation[i], this.rotation[i]);
@@ -62,13 +74,17 @@ export class Pose {
     for (let i = 0; i < this.skeleton.size; i++) {
       vec3.lerp(from.shift[i], to.shift[i], t, this.shift[i]);
       quat.slerp(from.rotation[i], to.rotation[i], t, this.rotation[i]);
+      this.scale[i] = lerp(from.scale[i], to.scale[i], t);
     }
     this.updateWorld();
   }
 }
 
 /** 换算成模型节点自己的局部变换，写给 Animator。 */
-export function nodeTransform(pose: Pose, bone: number): { translation: Vec3; rotation: Quat } {
+export function nodeTransform(
+  pose: Pose,
+  bone: number,
+): { translation: Vec3; rotation: Quat; scale: number } {
   const { skeleton } = pose;
   const parent = skeleton.parents[bone];
   const parentBind = parent < 0 ? quat.identity() : skeleton.bindRotation[parent];
@@ -76,5 +92,6 @@ export function nodeTransform(pose: Pose, bone: number): { translation: Vec3; ro
   return {
     translation: rotate(vec3.add(skeleton.offset[bone], pose.shift[bone]), toParent),
     rotation: quat.mul(quat.mul(toParent, pose.rotation[bone]), skeleton.bindRotation[bone]),
+    scale: pose.scale[bone],
   };
 }

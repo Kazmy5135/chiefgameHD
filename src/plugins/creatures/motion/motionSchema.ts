@@ -14,9 +14,12 @@ const window = { from: z.number().min(0), to: z.number().min(0), gate: gate.opti
 /** 打人的球，跟着骨头走。 */
 const hit = z.strictObject({
   ...window,
+  /** 带 `*` 就是一串球，一整条腕扫过去都打人。 */
   bone: z.string(),
   /** 相对骨头的位置，模型轴，米。 */
   offset: triple.default([0, 0, 0]),
+  /** 落到这个位置正下方的地上：倒水、滴落。 */
+  drop: z.boolean().default(false),
   radius: z.number().positive(),
   damage: z.number().min(0),
   /** 推开的速度，米/秒；方向是从怪物指向目标，up 是向上的分量。 */
@@ -33,7 +36,11 @@ const hit = z.strictObject({
 /** 打之前给人看的危险范围：一个圆；写了 end 就是从 offset 到 end 的一条。 */
 const warning = z.strictObject({
   ...window,
-  /** 范围中心相对怪物的位置，模型轴，米。 */
+  /** 跟着哪根骨头，不写就是整只怪；写了 tentacle 就画在那条触腕的落点上。 */
+  bone: z.string().optional(),
+  tentacle: z.string().optional(),
+  drop: z.boolean().default(false),
+  /** 范围中心相对它的位置，模型轴，米。 */
   offset: triple.default([0, 0, 0]),
   end: triple.optional(),
   radius: z.number().positive(),

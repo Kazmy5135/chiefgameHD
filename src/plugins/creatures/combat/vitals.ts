@@ -1,5 +1,6 @@
 import { triple } from '#engine';
 import { z } from 'zod';
+import { limbSchema, Limbs, type LimbState } from './limbs.ts';
 import type { Rig } from '../rig/rig.ts';
 import { rotate, type Vec3, vec3 } from '../math/vector.ts';
 import { withRightSide } from '../rig/mirror.ts';
@@ -7,6 +8,7 @@ import type { Pose } from '../rig/pose.ts';
 
 /** 能挨打的球。打中哪个，伤害乘哪个的倍率。 */
 const hurtbox = z.strictObject({
+  /** 带 `*` 就是匹配到的每根骨头各一个球，一整条腕算一个部位。 */
   bone: z.string(),
   offset: triple.default([0, 0, 0]),
   radius: z.number().positive(),
@@ -24,6 +26,7 @@ export const vitalsSchema = z.strictObject({
   poiseRecovery: z.number().min(0),
   /** 部位名到球；带 `_l` 的自动生成右侧。 */
   hurtboxes: z.record(z.string(), hurtbox),
+  limbs: z.record(z.string(), limbSchema).default({}),
 });
 
 export type VitalsConfig = z.output<typeof vitalsSchema>;
@@ -52,11 +55,14 @@ export interface HitOutcome {
   readonly damage: number;
   readonly broken: boolean;
   readonly killed: boolean;
+  /** 这一下让某条肢体松了手或断了。 */
+  readonly limb: LimbState | undefined;
 }
 
 export class Vitals {
   health: number;
   poise: number;
+  readonly limbs: Limbs;
   private readonly config: VitalsConfig;
   private readonly boxes: readonly Hurtbox[];
 
@@ -64,12 +70,15 @@ export class Vitals {
     this.config = config;
     this.health = config.health;
     this.poise = config.poise;
-    this.boxes = [...withRightSide(config.hurtboxes)].map(([part, box]) => ({
-      ...box,
-      part,
-      index: rig.skeleton.indexOf(box.bone),
-      channel: box.exposed && rig.channels.indexOf(box.exposed.channel),
-    }));
+    this.limbs = new Limbs(withRightSide(config.limbs));
+    this.boxes = [...withRightSide(config.hurtboxes)].flatMap(([part, box]) =>
+      rig.skeleton.match(box.bone).map((bone) => ({
+        ...box,
+        part,
+        index: rig.skeleton.indexOf(bone),
+        channel: box.exposed && rig.channels.indexOf(box.exposed.channel),
+      })),
+    );
     if (this.boxes.length === 0) throw new Error('至少要有一个能挨打的部位');
   }
 
@@ -79,6 +88,7 @@ export class Vitals {
   }
 
   recover(dt: number): void {
+    this.limbs.update(dt);
     this.poise = Math.min(this.config.poise, this.poise + this.config.poiseRecovery * dt);
   }
 
@@ -97,7 +107,11 @@ export class Vitals {
     this.poise -= hit.impact;
     const broken = steady && this.poise <= 0;
     if (broken) this.poise = this.config.poise;
-    return { part, damage, broken, killed: this.drain(vital ? damage : 0) };
+    // 肢体有自己的血，砍腕不掉总血。
+    if (this.limbs.has(part)) {
+      return { part, damage, broken, killed: false, limb: this.limbs.hurt(part, damage) };
+    }
+    return { part, damage, broken, killed: this.drain(vital ? damage : 0), limb: undefined };
   }
 
   /** 各部位的球，世界坐标；瞄准和调试用。 */

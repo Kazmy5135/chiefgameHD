@@ -1,5 +1,6 @@
 import { triple } from '#engine';
 import { z } from 'zod';
+import { tentacleSchema } from '../modules/tentacleSchema.ts';
 
 const range = z.tuple([z.number(), z.number()]).refine(([min, max]) => min <= max, '范围要从小到大');
 
@@ -12,6 +13,8 @@ const dof = z
     bone: z.string(),
     rotate: triple.optional(),
     move: triple.optional(),
+    /** 写 true：通道值是胀了多少，0.2 就是大两成，子骨头一起胀。 */
+    scale: z.literal(true).optional(),
     range,
     /** 通道给的是转速（度/秒），角度自己累加：钻头、打滚。转速归零后停到最近的整圈。 */
     rate: z.boolean().default(false),
@@ -20,8 +23,8 @@ const dof = z
     delay: z.number().min(0).default(0),
   })
   .refine(
-    ({ rotate, move }) => (rotate === undefined) !== (move === undefined),
-    'rotate 和 move 写且只写一个',
+    ({ rotate, move, scale }) => [rotate, move, scale].filter((value) => value !== undefined).length === 1,
+    'rotate、move、scale 写且只写一个',
   );
 
 const spring = z.strictObject({
@@ -67,7 +70,7 @@ const aim = z.strictObject({
   glance: z.tuple([z.number(), z.number()]).default([0, 0]),
 });
 
-/** 尾、颈、腕这类多节链条。 */
+/** 被动甩的多节链条：尾巴、挂件、软管。会自己发力的用 tentacles。 */
 const chain = z.strictObject({
   bones: z.array(z.string()).min(1),
   /** 末端标记节点。 */
@@ -96,6 +99,7 @@ export const rigSchema = z.strictObject({
   legs: z.record(z.string(), leg).default({}),
   aims: z.record(z.string(), aim).default({}),
   chains: z.record(z.string(), chain).default({}),
+  tentacles: z.record(z.string(), tentacleSchema).default({}),
 });
 
 export type RigConfig = z.output<typeof rigSchema>;

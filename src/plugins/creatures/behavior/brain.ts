@@ -80,6 +80,7 @@ export class Brain implements Driver {
       stateTime: 0,
       signals: new Set(),
       cooldowns: new Map(),
+      attacksSince: new Map(),
       arrived: false,
       damageTaken: 0,
       slot: undefined,
@@ -151,6 +152,7 @@ export class Brain implements Driver {
     if (left.cooldown)
       memory.cooldowns.set(this.cooldownKey(memory.state), this.random.range(...left.cooldown));
     const { config, activity, activityName, next } = this.state(name);
+    this.countAttack(name, config, left);
     memory.state = name;
     memory.stateTime = 0;
     memory.damageTaken = 0;
@@ -167,6 +169,15 @@ export class Brain implements Driver {
     }
     actor.meters.enter(situation);
     activity?.enter?.(situation);
+  }
+
+  /** 起手、打出常分成两个状态，连着的算一招。 */
+  private countAttack(name: string, entered: StateConfig, left: StateConfig): void {
+    const { attacksSince } = this.memory;
+    if (entered.tags.includes('attack') && !left.tags.includes('attack')) {
+      for (const [state, count] of attacksSince) attacksSince.set(state, count + 1);
+    }
+    attacksSince.set(name, 0);
   }
 
   private cooldownKey(state: string): string {

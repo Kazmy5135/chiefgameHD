@@ -231,15 +231,58 @@ export const ACTIVITIES: Readonly<Record<string, PartType<Activity>>> = {
     }),
   ),
 
-  /** 从挂着的地方跳回地面，落在附近。 */
+  /** 朝着现在的方向一直走，不看目标：拖着人走、逃开。 */
+  goStraight: part(z.strictObject({ speed }), (params) => {
+    let facing = 0;
+    return {
+      enter: ({ actor }) => {
+        facing = actor.mover.yaw;
+      },
+      update: () => ({ velocity: vec3.scale(yawDirection(facing), params.speed), facing }),
+    };
+  }),
+
+  /** 沿着待的横梁挪到目标头顶上；within 米以内算到了。 */
+  followRail: part(z.strictObject({ speed, within: z.number().positive() }), (params) => ({
+    update: ({ actor, target, memory }) => {
+      const { rail, position } = actor.mover;
+      if (!rail || !target) return STAY;
+      const along = vec3.dot(vec3.sub(target.position as Vec3, position), rail);
+      memory.arrived = Math.abs(along) <= params.within;
+      if (memory.arrived) return STAY;
+      return { velocity: vec3.scale(rail, Math.sign(along) * params.speed) };
+    },
+  })),
+
+  /** 从另一个同类位置冒出来：管子从别的法兰钻出来。优先挑没人占的、离目标近的。 */
+  emerge: part(z.strictObject({ kind: z.string(), within: z.number().positive() }), (params) => ({
+    enter: ({ actor, memory, slots, target }) => {
+      const near = target?.position ?? actor.mover.position;
+      const slot = slots.nearest(params.kind, near, params.within, actor.id);
+      if (!slot) return;
+      memory.slot = slot;
+      slots.claim(slot, actor.id);
+      actor.mover.attach(slot);
+    },
+    update: () => STAY,
+  })),
+
+  /** 从挂着的地方跳回地面，落在附近；写了 ahead 就落在正前方那么远。 */
   dropDown: part(
-    z.strictObject({ time: z.number().positive(), height: z.number().min(0), scatter: pair }),
+    z.strictObject({
+      time: z.number().positive(),
+      height: z.number().min(0),
+      scatter: pair.default([0, 0]),
+      ahead: z.number().min(0).optional(),
+    }),
     (params) => ({
       enter: ({ actor, memory, random, slots, world }) => {
         slots.release(actor.id);
         memory.slot = undefined;
-        const direction = yawDirection(random.range(-Math.PI, Math.PI));
-        const landing = vec3.addScaled(actor.mover.position, direction, random.range(...params.scatter));
+        const { yaw, position } = actor.mover;
+        const heading = params.ahead === undefined ? random.range(-Math.PI, Math.PI) : yaw;
+        const distance = params.ahead ?? random.range(...params.scatter);
+        const landing = vec3.addScaled(position, yawDirection(heading), distance);
         actor.mover.startLeap(world.ground.project(landing).position, params.time, params.height);
       },
       update: () => STAY,

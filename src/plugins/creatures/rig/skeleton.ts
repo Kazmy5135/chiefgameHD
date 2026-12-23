@@ -1,4 +1,5 @@
 import type { ModelAsset } from '#engine';
+import { wildcard } from './channels.ts';
 import { type Quat, quat, rotate, type Vec3, vec3 } from '../math/vector.ts';
 
 /**
@@ -43,6 +44,14 @@ export class Skeleton {
 
   get size(): number {
     return this.names.length;
+  }
+
+  /** `*` 匹配任意一段，如 `arm_l1_*`。 */
+  match(pattern: string): string[] {
+    if (!pattern.includes('*')) return [this.names[this.indexOf(pattern)]];
+    const found = this.names.filter(wildcard(pattern));
+    if (found.length === 0) throw new Error(`模型里没有骨头匹配 ${pattern}`);
+    return found;
   }
 
   indexOf(name: string): number {

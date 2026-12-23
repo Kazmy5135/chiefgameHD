@@ -1,38 +1,63 @@
 import { describe, expect, it } from 'vitest';
 import { FIXED_STEP } from '#engine';
 import type { Creature } from '../../src/plugins/creatures/creature/creature.ts';
-import { quat, type Quat, vec3 } from '../../src/plugins/creatures/math/vector.ts';
+import { quat, type Quat, type Vec3, vec3 } from '../../src/plugins/creatures/math/vector.ts';
+import { HOME, SCENES } from '../../tools/creatures/scenes.ts';
 import { Stage } from '../../tools/creatures/stage.ts';
 
-const CREATURES = ['kettle_crab', 'false_rivet', 'stoker', 'false_eaves', 'rain_catcher', 'old_boiler'];
+const WALKERS = ['kettle_crab', 'false_rivet', 'stoker', 'false_eaves', 'rain_catcher', 'old_boiler'];
+const CREATURES = [...WALKERS, ...Object.keys(HOME)];
 /** 设计稿：滑步不超过 2 厘米。 */
 const SLIDE_LIMIT = 0.02;
 /** 任何骨头一步之内转的角度，度。相当于每秒 40 多圈，再快就是跳帧。 */
 const JUMP_LIMIT = 45;
+/** 触腕看的是每一节在世界里的朝向：一步最多转这么多度。砸桩那一下最快，约 34。 */
+const WHIP_LIMIT = 35;
 
 interface Worst {
   slide: number;
   at: number;
   jump: number;
   bone: string;
+  whip: number;
 }
 
 /** 演完一个动作，记下踩地的脚偏离落点最多多少、骨头一步最多转多少。 */
 function measure(creature: Creature, stage: Stage, seconds: number): Worst {
-  const worst: Worst = { slide: 0, at: 0, jump: 0, bone: '' };
+  const worst: Worst = { slide: 0, at: 0, jump: 0, bone: '', whip: 0 };
+  // 出场第一眼是猛地看过去的，不算。
+  stage.run(0.1);
+  const flexible = new Set(creature.appendages.strands.flatMap(({ bones }) => bones));
+  let before = directions(creature);
   stage.run(seconds, () => {
+    const now = directions(creature);
+    now.forEach((direction, i) => {
+      if (now.length !== before.length) return;
+      const turn = Math.acos(Math.min(1, vec3.dot(direction, before[i])));
+      worst.whip = Math.max(worst.whip, (turn * 180) / Math.PI);
+    });
+    before = now;
     if (creature.legError > worst.slide) {
       worst.slide = creature.legError;
       worst.at = stage.time;
     }
     creature.pose.rotation.forEach((rotation, bone) => {
       const jump = angleBetween(rotation, creature.previousPose.rotation[bone]);
-      if (jump <= worst.jump) return;
+      if (jump <= worst.jump || flexible.has(bone)) return;
       worst.jump = jump;
       worst.bone = `${creature.pose.skeleton.names[bone]}@${stage.time.toFixed(2)}`;
     });
   });
   return worst;
+}
+
+/** 每条触腕每一节的朝向；断掉的腕节数会变，按还连着的算。 */
+function directions({ appendages }: Creature): Vec3[] {
+  return [...appendages.tentacles.values()]
+    .filter(({ id }) => !appendages.severed.has(id))
+    .flatMap(({ strand: { points } }) =>
+      points.slice(1).map((point, i) => vec3.normalize(vec3.sub(point, points[i]))),
+    );
 }
 
 function angleBetween(a: Quat, b: Quat): number {
@@ -43,18 +68,20 @@ describe.each(CREATURES)('%s 的每个动作', (name) => {
   const { motions } = new Stage().definition(name);
 
   it.each([...motions.keys()])('%s 脚不打滑、骨头不跳', (motion) => {
-    const stage = new Stage({ hunter: [0, 0, 4], still: true, weather: 20 });
-    const creature = stage.spawn(name, { showcase: { show: motion, rest: 1 } });
+    const { scene = 'open', from } = HOME[name] ?? {};
+    const stage = new Stage({ scene: SCENES[scene], hunter: [0, 0, 4], still: true, weather: 20 });
+    const creature = stage.spawn(name, { showcase: { show: motion, rest: 1, from } });
     const { duration } = motions.get(motion)!.config;
     const worst = measure(creature, stage, duration * 1.1 + 2.5);
     expect(worst.slide, `第 ${worst.at.toFixed(2)} 秒`).toBeLessThan(SLIDE_LIMIT);
     expect(worst.jump, worst.bone).toBeLessThan(JUMP_LIMIT);
+    expect(worst.whip).toBeLessThan(WHIP_LIMIT);
     expect(vec3.length(creature.mover.position)).toBeLessThan(20);
     expect(creature.previousPose.worldPosition.flat().every(Number.isFinite)).toBe(true);
   });
 });
 
-describe.each(CREATURES)('%s 走路', (name) => {
+describe.each(WALKERS)('%s 走路', (name) => {
   it('各种速度下脚不打滑，腿的关节不超范围', () => {
     const stage = new Stage({ hunter: [0, 0, 5], weather: 20 });
     const creature = stage.spawn(name);

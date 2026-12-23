@@ -1,6 +1,14 @@
 import type { SpringTuning } from '../dynamics/springBank.ts';
 import { DEGREES, follow } from '../math/scalar.ts';
 import { quat, type Vec3, vec3 } from '../math/vector.ts';
+import { homeDirection } from '../modules/tentacleShape.ts';
+import {
+  boneNames,
+  TENTACLE_ANTISYMMETRIC,
+  TENTACLE_CHANNELS,
+  TENTACLE_DIRECT,
+  type TentacleConfig,
+} from '../modules/tentacleSchema.ts';
 import { ChannelLayout } from './channels.ts';
 import { isLeft, mirrorName, withRightSide } from './mirror.ts';
 import type { Pose } from './pose.ts';
@@ -20,7 +28,7 @@ interface DegreeOfFreedom {
   readonly channel: number;
   readonly bone: number;
   readonly axis: Vec3;
-  readonly kind: 'rotate' | 'move';
+  readonly kind: 'rotate' | 'move' | 'scale';
   readonly rate: boolean;
 }
 
@@ -69,6 +77,7 @@ export class Rig {
   readonly legTypes: Readonly<Record<string, LegType>>;
   readonly aims: ReadonlyMap<string, AimConfig>;
   readonly chains: ReadonlyMap<string, ChainConfig>;
+  readonly tentacles: ReadonlyMap<string, TentacleConfig>;
   /** 左右镜像动作时，这些通道的值要取反（绕竖轴转、左右平移等）。 */
   readonly antisymmetric: ReadonlySet<string>;
   private readonly dofs: readonly DegreeOfFreedom[];
@@ -79,6 +88,7 @@ export class Rig {
     this.legs = withRightSide(config.legs);
     this.aims = withRightSide(config.aims);
     this.chains = withRightSide(config.chains);
+    this.tentacles = withRightSide(config.tentacles);
 
     const dofs = expandDofs(config.dofs);
     const channels = this.collectChannels(config, dofs);
@@ -95,13 +105,16 @@ export class Rig {
     this.dofs = [...dofs].map(([name, { bone, rotate, move, rate }]) => ({
       channel: this.channels.indexOf(name),
       bone: skeleton.indexOf(bone),
-      axis: vec3.normalize(rotate ?? move!),
-      kind: rotate ? 'rotate' : 'move',
+      axis: vec3.normalize(rotate ?? move ?? [0, 0, 0]),
+      kind: rotate ? 'rotate' : move ? 'move' : 'scale',
       rate,
     }));
     this.antisymmetric = new Set([
       'root.side',
       ...[...dofs].filter(([name, value]) => isAntisymmetric(name, value)).map(([name]) => name),
+      ...[...this.tentacles.keys()]
+        .filter((id) => mirrorName(id) === id)
+        .flatMap((id) => TENTACLE_ANTISYMMETRIC.map((channel) => `${id}.${channel}`)),
     ]);
   }
 
@@ -122,6 +135,7 @@ export class Rig {
     for (const { channel, bone, axis, kind, rate } of this.dofs) {
       const value = rate ? turned[channel] : values[channel];
       if (kind === 'move') vec3.addScaled(pose.shift[bone], axis, value, pose.shift[bone]);
+      else if (kind === 'scale') pose.scale[bone] *= 1 + value;
       else {
         const turn = quat.fromAxisAngle(axis, value * DEGREES);
         quat.mul(pose.rotation[bone], turn, pose.rotation[bone]);
@@ -144,7 +158,20 @@ export class Rig {
       ...[...this.legs.keys()].flatMap((leg) =>
         LEG.map((channel) => ({ ...channel, name: `${leg}.${channel.name}` })),
       ),
+      ...[...this.tentacles].flatMap(([id, tentacle]) => this.tentacleChannels(id, tentacle)),
     ];
+  }
+
+  /** 仰角的静止值取自骨架，什么都不写时腕就照模型的方向伸着。 */
+  private tentacleChannels(id: string, config: TentacleConfig): Channel[] {
+    const [, second] = boneNames(config);
+    const { elevation } = homeDirection(this.skeleton.offset[this.skeleton.indexOf(second)]);
+    return TENTACLE_CHANNELS.map((channel) => ({
+      ...channel,
+      name: `${id}.${channel.name}`,
+      rest: channel.name === 'pitch' ? elevation : channel.rest,
+      spring: TENTACLE_DIRECT.includes(channel.name) ? 'instant' : config.spring,
+    }));
   }
 }
 
@@ -170,5 +197,5 @@ function expandDofs(dofs: RigConfig['dofs']): Map<string, Dof> {
 function isAntisymmetric(name: string, { rotate, move }: Dof): boolean {
   if (mirrorName(name) !== name) return false;
   if (move) return Math.abs(move[0]) > 0.5;
-  return Math.abs(rotate![0]) < 0.5;
+  return rotate !== undefined && Math.abs(rotate[0]) < 0.5;
 }
