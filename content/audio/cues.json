@@ -928,5 +928,12 @@
     "limit": 1,
     "priority": 2,
     "pitch": 0.2
+  },
+  "king_asleep": {
+    "gain": -7,
+    "reach": 10,
+    "limit": 1,
+    "priority": 1,
+    "pitch": 0.2
   }
 }
