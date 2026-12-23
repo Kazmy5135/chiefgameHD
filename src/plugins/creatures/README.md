@@ -273,7 +273,7 @@ engine.camera = { ...engine.camera, ...viewExhibit(world, creatures[0], { yaw: 3
 
 ```json
 {
-  "gltf": "models/_local/old_drum.glb",
+  "gltf": "models/old_drum.glb",
   "rest": { "ring_*.gap": 0.34, "arm_*.slide": 4.2 },
   "bones": { "gum_up": "jaw_up", "cap": "drum", "finger_l1_2": null },
   "turnOnly": ["whistle_*"],
@@ -291,7 +291,7 @@ engine.camera = { ...engine.camera, ...viewExhibit(world, creatures[0], { yaw: 3
 再在模型套装里把方块骨架换掉，键是方块骨架的配置路径：
 
 ```json
-"replace": { "creatures/old_boiler/blockout": [{ "gltf": "models/_local/old_drum.glb" }] }
+"replace": { "creatures/old_boiler/blockout": [{ "gltf": "models/old_drum.glb" }] }
 ```
 
 没定稿的模型和套装都用 `_` 开头，不进仓库。
