@@ -108,6 +108,54 @@ describe('过路管', () => {
     expect(pipe.held).toBeUndefined();
   });
 
+  it('缠着腿拖的时候，每节弯不过 50 度，绕着人大半圈', () => {
+    const [stage, pipe] = live(1, 10);
+    until(stage, pipe, 'cinch', 20);
+    const nodes = ['front_tip', ...SEGMENTS, 'back_tip'];
+    const around: number[] = [];
+    let sharpest = 0;
+    stage.run(3, () => {
+      if (pipe.stateName !== 'cinch' && pipe.stateName !== 'drag') return;
+      // 管节的骨头在各自根上，去掉中间那节才是一串接头
+      const joints = nodes.filter((name) => name !== 'middle').map((name) => at(pipe, name));
+      const links = joints.slice(1).map((point, i) => vec3.normalize(vec3.sub(point, joints[i])));
+      links.slice(1).forEach((link, i) => {
+        sharpest = Math.max(sharpest, Math.acos(Math.min(1, vec3.dot(link, links[i]))));
+      });
+      const legs = flat(stage.hunter!.position as Vec3);
+      const near = joints.map((point) => vec3.sub(flat(point), legs)).filter((to) => vec3.length(to) < 0.6);
+      const turns = near.slice(1).map((to, i) => {
+        const cross = vec3.cross(near[i], to)[1];
+        return Math.atan2(cross, vec3.dot(near[i], to));
+      });
+      around.push(Math.abs(turns.reduce((sum, turn) => sum + turn, 0)));
+    });
+    expect((sharpest * 180) / Math.PI).toBeLessThan(50);
+    around.sort((a, b) => a - b);
+    expect((around[around.length >> 1] * 180) / Math.PI).toBeGreaterThan(170);
+  });
+
+  it('喷汽前肉圈从尾巴一圈圈鼓到嘴边', () => {
+    const [stage, pipe] = perform('pipe_blast');
+    const rings = [
+      ...[5, 4, 3, 2, 1].map((n) => `back_gum_${n}.swell`),
+      ...[1, 2, 3, 4, 5].map((n) => `front_gum_${n}.swell`),
+    ].map((name) => pipe.definition.rig.channels.indexOf(name));
+    const peak = rings.map(() => ({ value: 0, time: 0 }));
+    stage.run(1);
+    const start = stage.time;
+    stage.run(1.1, () => {
+      rings.forEach((channel, i) => {
+        const value = pipe.values[channel];
+        if (value > peak[i].value) peak[i] = { value, time: stage.time - start };
+      });
+    });
+    for (const { value } of peak) expect(value).toBeGreaterThan(0.12);
+    const times = peak.map(({ time }) => time);
+    expect(times.at(-1)! - times[0]).toBeGreaterThan(0.2);
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+  });
+
   it('钻进管口，从里面伸出来喷汽，一节节亮到嘴边', () => {
     const [stage, pipe] = live(4, 40);
     until(stage, pipe, 'blast', 40);

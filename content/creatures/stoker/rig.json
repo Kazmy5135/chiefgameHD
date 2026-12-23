@@ -54,7 +54,7 @@
     "lid_l.open": { "bone": "lid_l", "rotate": [0, -0.259, 0.966], "range": [0, 180], "spring": "lid" },
     "stack_l.pitch": { "bone": "stack_l", "rotate": [1, 0, 0], "range": [-10, 10], "spring": "small" },
     "stack_l.roll": { "bone": "stack_l", "rotate": [0, 0, 1], "range": [-10, 10], "spring": "small" },
-    "cap_l.open": { "bone": "cap_l", "rotate": [-1, 0, 0], "range": [0, 60], "spring": "cap" },
+    "cap_l.open": { "bone": "cap_l", "rotate": [-1, 0, 0], "range": [0, 55], "spring": "cap" },
     "shoulder_l.shrug": {
       "bone": "shoulder_l",
       "move": [0, 1, 0],

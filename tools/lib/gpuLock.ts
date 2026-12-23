@@ -14,13 +14,17 @@ const STUCK_MS = 20 * 60 * 1000;
 const QUEUE_DIRECTORY = path.join(tmpdir(), 'chiefgame-gpu.queue');
 const started = Date.now();
 
-/** check：合并前和 main 的检查。shot：截图、对图、测量。recording：录像。 */
-export type GpuJob = 'check' | 'shot' | 'recording';
+/**
+ * 排在前面的先写：check 合并前和 main 的检查，review 正式场景的五机位对图（大家照它调颜色），
+ * shot 别的截图和测量，recording 录像。
+ */
+export type GpuJob = 'check' | 'review' | 'shot' | 'recording';
 
 /** 排位往后写一小时，就是一小时内来的上一档都排在前面；写多少是固定的，所以谁都不会一直等下去。 */
 const HOUR_MS = 60 * 60 * 1000;
 const RANKS: Readonly<Record<GpuJob, number>> = {
-  check: started - HOUR_MS,
+  check: started - 2 * HOUR_MS,
+  review: started - HOUR_MS,
   shot: started,
   recording: started + HOUR_MS,
 };

@@ -21,6 +21,7 @@ await withBrowserPage(
   async (page, url) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await watchLoading(page);
+    await watchPipelines(page);
     await page.goto(url);
     await page.waitForSelector('#loading.done, #loading.failed', {
       state: 'attached',
@@ -38,31 +39,63 @@ await withBrowserPage(
       ...SHOTS.map((shot) => ({ shot })),
       ...WEATHER_TIMES.map((weatherTime) => ({ weatherTime })),
     ];
-    // 先播一会儿，开场的卡顿不算进第一项
-    print('正式场景', (await play(page, [{ shot: '01_dry' }, ...changes])).slice(1));
+    await warmUp(page);
+    await report(page, '正式场景', changes);
 
-    await openScene(page, url, { scene: 'creature_stage', quality: 'high', seed: 1 });
-    const creatures = listExhibits(readContent()).map(({ id, items }) => ({
-      creature: id,
-      show: items[0].label,
-    }));
-    await play(page, [{ weatherTime: 30 }]);
-    print('展台第一次出怪', await play(page, creatures));
+    const byScene = Map.groupBy(listExhibits(readContent()), ({ scene }) => scene);
+    for (const [scene, creatures] of byScene) {
+      await openScene(page, url, { scene, quality: 'high', seed: 1 });
+      await warmUp(page);
+      const entrances = creatures.map(({ id, items }) => ({ creature: id, show: items[0].label }));
+      await report(page, `${scene} 第一次出怪`, entrances);
+    }
   },
   { isFirstVisit: true },
 );
 
-function play(page: Page, changes: readonly LiveChange[]): Promise<LiveReport[]> {
-  const request = { changes, seconds: SECONDS_PER_CHANGE };
-  return page.evaluate((options) => window.automation!.playLive(options.changes, options.seconds), request);
+/** 先播一会儿，开场的卡顿不算进第一项。 */
+async function warmUp(page: Page): Promise<void> {
+  await play(page, { weatherTime: 30 });
+  await page.evaluate(() => window.takePipelines());
 }
 
-function print(title: string, reports: readonly LiveReport[]): void {
+function play(page: Page, change: LiveChange): Promise<LiveReport> {
+  const request = { change, seconds: SECONDS_PER_CHANGE };
+  return page.evaluate(({ change, seconds }) => window.automation!.playLive(change, seconds), request);
+}
+
+async function report(page: Page, title: string, changes: readonly LiveChange[]): Promise<void> {
   console.log(`\n${title}：换完以后最长的一次停顿`);
-  for (const { label, worst, at, frames } of reports)
+  for (const change of changes) {
+    const { worst, at, frames } = await play(page, change);
+    const label = Object.values(change).join(' ');
     console.log(
       `${worst.toFixed(0).padStart(6)} 毫秒  ${label}（第 ${at.toFixed(0)} 毫秒，共 ${frames} 帧）`,
     );
+    const late = await page.evaluate(() => window.takePipelines());
+    if (late.length > 0)
+      console.log(`           现编了 ${late.length} 条管线：${[...new Set(late)].join('、')}`);
+  }
+}
+
+/** 记下当场编的管线，这些会让画面停一下；在后台编的不算。 */
+async function watchPipelines(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    let created: string[] = [];
+    const device = GPUDevice.prototype as unknown as Record<string, (desc: { label?: string }) => unknown>;
+    for (const name of ['createComputePipeline', 'createRenderPipeline']) {
+      const create = device[name];
+      device[name] = function (desc) {
+        created.push(desc.label ?? '没有名字');
+        return create.call(this, desc);
+      };
+    }
+    window.takePipelines = () => {
+      const taken = created;
+      created = [];
+      return taken;
+    };
+  });
 }
 
 /** 从打开页面起，记主线程最长的一次占用，和最长多久没有新的一帧。 */
@@ -84,6 +117,7 @@ async function watchLoading(page: Page): Promise<void> {
 
 declare global {
   interface Window {
+    takePipelines: () => string[];
     loadingWatch: () => { total: number; longestTask: number; longestGap: number };
   }
 }

@@ -2,6 +2,8 @@
   "model": "foliage",
   "doubleSided": true,
   "params": {
+    "swayReach": 0.12,
+    "swayPeriod": 2.2,
     "rootColor": "#2C2A18",
     "leafColor": "#6A7232",
     "dryColor": "#A8965A",

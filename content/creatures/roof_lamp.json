@@ -129,6 +129,28 @@
       "limit": 20
     }
   ],
+  "bumpers": {
+    "body": "body",
+    "parts": [
+      {
+        "bone": "body",
+        "offset": [0, -0.2, 0],
+        "shape": "rim",
+        "radius": 0.3
+      },
+      {
+        "bone": "sac",
+        "offset": [0, -0.035, 0],
+        "radius": 0.17,
+        "give": 0.03,
+        "yield": 0.05
+      },
+      {
+        "bone": "neck_03",
+        "radius": 0.04
+      }
+    ]
+  },
   "suspension": {
     "tentacle": "neck",
     "length": "hang.length",
@@ -154,7 +176,7 @@
     "hurtboxes": {
       "sac": {
         "bone": "sac",
-        "offset": [0, -0.17, 0],
+        "offset": [0, -0.02, 0],
         "radius": 0.17,
         "multiplier": 2
       },
@@ -179,18 +201,18 @@
   "emitters": {
     "glow": {
       "bone": "sac",
-      "offset": [0, -0.17, 0],
+      "offset": [0, -0.03, 0],
       "effect": "effects/lamp_glow",
       "channel": "glow"
     },
     "pour": {
       "bone": "sac",
-      "offset": [0, -0.34, 0],
+      "offset": [0, -0.28, 0],
       "effect": "effects/lamp_pour"
     },
     "drip": {
       "bone": "sac",
-      "offset": [0, -0.34, 0],
+      "offset": [0, -0.28, 0],
       "effect": "effects/lamp_drip"
     },
     "dust": {
@@ -199,7 +221,7 @@
     },
     "splash": {
       "bone": "sac",
-      "offset": [0, -0.2, 0],
+      "offset": [0, -0.05, 0],
       "effect": "effects/lamp_splash"
     },
     "crash": {

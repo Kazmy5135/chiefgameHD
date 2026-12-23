@@ -4,7 +4,6 @@
  *   pnpm check:gpu
  *   pnpm check:gpu --fresh   不认以前的结果，全部重跑
  */
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import type { Page } from 'playwright-core';
@@ -18,7 +17,7 @@ import { ROOT } from './lib/paths.ts';
 import { PassedChecks } from './lib/passedChecks.ts';
 
 const { values } = parseArgs({ options: { fresh: { type: 'boolean', default: false } } });
-const passed = new PassedChecks(path.join(tmpdir(), 'chiefgame-passed'));
+const passed = new PassedChecks();
 
 const now = hasher();
 const remaining = values.fresh ? SCENE_CHECKS : SCENE_CHECKS.filter((check) => !isPassed(check));

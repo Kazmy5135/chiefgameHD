@@ -17,12 +17,15 @@
     "wearAmount": 0.6,
     "grimeAmount": 0.4,
     "dustColor": "#5E564C",
-    "dustAmount": 0.2
+    "dustAmount": 0.2,
+    "detailRoughness": 0.1,
+    "detailStrength": 0.12
   },
   "textures": {
     "reliefMap": "materials/stone.png",
     "grungeMap": "materials/grunge.png",
-    "flowMap": "materials/flow.png"
+    "flowMap": "materials/flow.png",
+    "detailMap": "materials/grit.png"
   },
   "average": {
     "albedo": "#282522"

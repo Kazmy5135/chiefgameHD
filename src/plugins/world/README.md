@@ -32,7 +32,7 @@
 - `add`：往场景里另加几件，给几件灰模合成一件的模型用，从世界原点算起。
 - **正式切换只改一处**：`content/model_sets/current.json` 的 `use`。
 - 临时看：网址加 `?models=<套装名>`；对照效果图用 `pnpm review --models <套装名>`，几套可以并排比。
-- 只在本机试、不进仓库的：模型放 `public/assets/models/local/`，对照表起名 `<名字>.local.json`，套装名就是 `<名字>.local`。这两处 git 都不收。
+- 只在本机试、不进仓库的：`pnpm import-model` 导入到 `models/_local/`，对照表起名 `_<名字>.json`，套装名就是 `_<名字>`。这两处 git 都不收。
 - 模型材质槽已经直接写配置名（`materials/iron_cast`）时不用管材质；用别的名字时加 `"materials": { "槽名": "materials/copper_aged" }`。
 
 各套模型的原点、朝向都要和灰模一样。`Transform` 不动，轮廓就一直对得上效果图；`tests/scaldEaves.test.ts` 会查每个部件和灰模摆在同一处，还会沿设定里的几条路线走一遍，脚下断了就报错。

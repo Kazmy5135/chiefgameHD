@@ -1,6 +1,6 @@
 import { type CameraPose, type ContentLibrary, type Entity, Transform, type World } from '#engine';
 import { z } from 'zod';
-import { rotate, vec3, yawDirection } from '../math/vector.ts';
+import { rotate, type Vec3, vec3, yawDirection } from '../math/vector.ts';
 import { Body, CreatureExhibit, Exhibited, type ExhibitConfig } from './components.ts';
 
 const item = CreatureExhibit.schema;
@@ -55,18 +55,26 @@ export function showExhibit(world: World, exhibit: ExhibitConfig, stand = firstS
 /** 绕着台上那只看，它走到哪跟到哪，每帧调一次。yaw 0 是正对它出场时的脸，pitch 是俯角，都是度。 */
 export function viewExhibit(
   world: World,
-  { view: { height, distance } }: ExhibitedCreature,
+  { view }: ExhibitedCreature,
   { yaw = 35, pitch = 10, stand = firstStand(world) }: { yaw?: number; pitch?: number; stand?: Entity } = {},
 ): Pick<CameraPose, 'position' | 'target'> {
   const { position, rotation } = world.require(stand, Transform);
-  const exhibit = world.get(stand, Exhibited)?.entity;
-  const center = (exhibit !== undefined && world.get(exhibit, Body)?.rendered.originPosition) || position;
+  const own = world.get(stand, CreatureExhibit)?.view;
   const tilt = (pitch * Math.PI) / 180;
   const flat = vec3.scale(yawDirection((yaw * Math.PI) / 180), Math.cos(tilt));
   const outward = rotate(vec3.add(flat, [0, Math.sin(tilt), 0]), [...rotation]);
-  const target = vec3.add([...center], [0, height, 0]);
-  const [x, y, z] = vec3.addScaled(target, outward, distance);
+  const target = own?.at
+    ? vec3.add([...position], rotate(own.at, [...rotation]))
+    : vec3.add(standingAt(world, stand), [0, own?.height ?? view.height, 0]);
+  const [x, y, z] = vec3.addScaled(target, outward, view.distance / (own?.zoom ?? 1));
   return { position: [x, y, z], target: [target[0], target[1], target[2]] };
+}
+
+/** 台上那只此刻在哪；还没进场时是展台。 */
+function standingAt(world: World, stand: Entity): Vec3 {
+  const exhibit = world.get(stand, Exhibited)?.entity;
+  const body = exhibit === undefined ? undefined : world.get(exhibit, Body);
+  return [...(body?.rendered.originPosition ?? world.require(stand, Transform).position)];
 }
 
 function firstStand(world: World): Entity {
