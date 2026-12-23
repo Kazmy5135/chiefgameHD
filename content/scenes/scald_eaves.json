@@ -14,7 +14,7 @@
       "name": "belly_gleam",
       "components": {
         "Transform": { "position": [15.6, 0, -27] },
-        "SunGleam": { "radius": 6, "spread": 8, "reach": 2.6, "strength": 5 }
+        "SunGleam": { "radius": 6, "spread": 8, "reach": 3.2, "strength": 6 }
       }
     },
     {
@@ -472,6 +472,104 @@
       "name": "old_boiler",
       "prefab": "prefabs/creatures/old_boiler",
       "components": { "Transform": { "position": [30, 0.5, 16], "rotation": [0, -90, 0] } }
+    },
+    {
+      "name": "lamp_shed",
+      "prefab": "prefabs/creatures/roof_lamp",
+      "components": { "Transform": { "position": [14.5, 4.4, -9.8] }, "Creature": { "slot": "lamp_hook" } }
+    },
+    {
+      "name": "lamp_dome_back",
+      "prefab": "prefabs/creatures/roof_lamp",
+      "components": {
+        "Transform": { "position": [-11.26, 5.3, -21.51] },
+        "Creature": { "slot": "lamp_hook" }
+      }
+    },
+    {
+      "name": "worm_dome_back",
+      "prefab": "prefabs/creatures/pipe_worm",
+      "components": { "Transform": { "position": [-8.0, 1.0, -19.6] }, "Creature": { "slot": "pipe_mouth" } }
+    },
+    {
+      "name": "worm_shed_back",
+      "prefab": "prefabs/creatures/pipe_worm",
+      "components": {
+        "Transform": { "position": [17.7, 0.95, -8.2] },
+        "Creature": { "slot": "pipe_mouth" }
+      }
+    },
+    {
+      "name": "worm_plaza_west",
+      "prefab": "prefabs/creatures/pipe_worm",
+      "components": {
+        "Transform": { "position": [21, 0.95, 23.2] },
+        "Creature": { "slot": "pipe_mouth" }
+      }
+    },
+    {
+      "name": "rivet_belly_0",
+      "prefab": "prefabs/creatures/false_rivet",
+      "components": {
+        "Transform": { "position": [11.57, 3.45, -27.0] },
+        "Creature": { "slot": "wall_rivet" }
+      }
+    },
+    {
+      "name": "rivet_belly_1",
+      "prefab": "prefabs/creatures/false_rivet",
+      "components": {
+        "Transform": { "position": [11.84, 4.27, -26.92] },
+        "Creature": { "slot": "wall_rivet" }
+      }
+    },
+    {
+      "name": "rivet_belly_2",
+      "prefab": "prefabs/creatures/false_rivet",
+      "components": {
+        "Transform": { "position": [12.28, 4.99, -26.79] },
+        "Creature": { "slot": "wall_rivet" }
+      }
+    },
+    {
+      "name": "rivet_belly_3",
+      "prefab": "prefabs/creatures/false_rivet",
+      "components": {
+        "Transform": { "position": [12.86, 5.6, -26.61] },
+        "Creature": { "slot": "wall_rivet" }
+      }
+    },
+    {
+      "name": "rivet_belly_4",
+      "prefab": "prefabs/creatures/false_rivet",
+      "components": {
+        "Transform": { "position": [13.56, 6.06, -26.39] },
+        "Creature": { "slot": "wall_rivet" }
+      }
+    },
+    {
+      "name": "rivet_belly_5",
+      "prefab": "prefabs/creatures/false_rivet",
+      "components": {
+        "Transform": { "position": [14.33, 6.34, -26.15] },
+        "Creature": { "slot": "wall_rivet" }
+      }
+    },
+    {
+      "name": "rivet_belly_6",
+      "prefab": "prefabs/creatures/false_rivet",
+      "components": {
+        "Transform": { "position": [15.15, 6.44, -25.9] },
+        "Creature": { "slot": "wall_rivet" }
+      }
+    },
+    {
+      "name": "rivet_belly_7",
+      "prefab": "prefabs/creatures/false_rivet",
+      "components": {
+        "Transform": { "position": [15.97, 6.34, -25.65] },
+        "Creature": { "slot": "wall_rivet" }
+      }
     }
   ]
 }

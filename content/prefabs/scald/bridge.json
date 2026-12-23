@@ -13,8 +13,8 @@
     }
   },
   "children": [
-    { "prefab": "prefabs/lamp_amber", "components": { "Transform": { "position": [-28.8, 2.3, -56] } } },
-    { "prefab": "prefabs/lamp_amber", "components": { "Transform": { "position": [-10, 3.9, -57.62] } } },
+    { "prefab": "prefabs/lamp_pier", "components": { "Transform": { "position": [-28.8, 2.3, -56] } } },
+    { "prefab": "prefabs/lamp_pier", "components": { "Transform": { "position": [-10, 3.9, -57.62] } } },
     {
       "name": "sovereign_arch",
       "components": { "Transform": { "position": [-20, 6, -62] }, "Shelter": { "size": [16, 12, 7] } }

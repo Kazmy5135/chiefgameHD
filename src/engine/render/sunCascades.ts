@@ -3,6 +3,7 @@ import type { CameraState } from './view.ts';
 
 /** 与 shadows.wgsl 的 SUN_CASCADES 一致。 */
 export const SUN_CASCADES = 4;
+/** 站在水面高度时影子画到多远，米。相机每高一米就多画一米，俯瞰时整个场景都有影子。 */
 const SHADOW_DISTANCE = 110;
 /** 级联边界：0 均匀，1 对数。对数让近处更精细。 */
 const LOGARITHMIC = 0.8;
@@ -23,11 +24,12 @@ export function computeCascades(
   size: number,
 ): SunCascade[] {
   const near = camera.projection[14];
+  const reach = SHADOW_DISTANCE + Math.max(0, camera.position[1]);
   const sun = vec3.normalize([sunDirection[0], sunDirection[1], sunDirection[2]]);
   const splits = Array.from({ length: SUN_CASCADES }, (_, i) => {
     const t = (i + 1) / SUN_CASCADES;
-    const logarithmic = near * (SHADOW_DISTANCE / near) ** t;
-    return logarithmic * LOGARITHMIC + (near + (SHADOW_DISTANCE - near) * t) * (1 - LOGARITHMIC);
+    const logarithmic = near * (reach / near) ** t;
+    return logarithmic * LOGARITHMIC + (near + (reach - near) * t) * (1 - LOGARITHMIC);
   });
   return splits.map((split, i) => createCascade(camera, sun, i === 0 ? near : splits[i - 1], split, size));
 }
