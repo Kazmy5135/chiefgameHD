@@ -1,7 +1,8 @@
 {
   "medium": {
     "absorption": [3.8, 4.4, 5.6],
-    "scattering": [0.62, 0.7, 0.42],
+    "scattering": [0.42, 0.5, 0.35],
+    "skyGlow": 0.35,
     "refractiveIndex": 1.34
   },
   "swell": {
@@ -9,33 +10,33 @@
     "wavelength": [0.22, 3.2],
     "slope": {
       "calm": 0.012,
-      "storm": 0.075
+      "storm": 0.06
     },
     "heading": 25,
     "spread": 75
   },
   "gusts": {
-    "strength": 1.6,
+    "strength": 2.4,
     "size": [170, 34]
   },
   "boil": {
-    "ambient": 0.05,
-    "restless": 0.3,
+    "ambient": 0.015,
+    "restless": 0.05,
     "domeHeight": 0.045,
     "bubbleRadius": [0.012, 0.05]
   },
   "film": {
-    "coverage": 0.42,
+    "coverage": 0.3,
     "thickness": [120, 620],
     "iridescence": 0.07,
-    "damping": 0.35
+    "damping": 0.6
   },
   "foam": {
-    "color": "#8f8264",
-    "coverage": 0.08,
+    "color": "#77715c",
+    "coverage": 0.04,
     "contactWidth": 0.07,
     "rain": 0.2,
-    "spray": 0.02
+    "spray": 0.008
   },
   "wake": {
     "speed": 1.3,
@@ -43,6 +44,7 @@
   },
   "caustics": {
     "focus": [0.9, 6],
-    "gain": 4
+    "gain": 4,
+    "sunReach": 2.4
   }
 }

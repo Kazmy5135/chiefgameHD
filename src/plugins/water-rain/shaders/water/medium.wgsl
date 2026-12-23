@@ -4,6 +4,8 @@
 #include "engine/shaders/indirect.wgsl"
 #include "engine/shaders/incident_light.wgsl"
 #include "plugins/water-rain/shaders/lib/caustics.wgsl"
+#include "plugins/water-rain/shaders/lib/open_air.wgsl"
+#include "plugins/water-rain/shaders/lib/water_level.wgsl"
 #include "plugins/water-rain/shaders/water/water_look.wgsl"
 
 @group(1) @binding(1) var background: texture_2d<f32>;
@@ -15,8 +17,15 @@ struct Underwater {
   distance: f32,
 }
 
-/** 白色漫反射面放在这里会有多亮（已预曝光），给浑水和浮沫用。 */
-fn diffuseLightAt(position: vec3f, normal: vec3f, noise: f32) -> vec3f {
+/** 白色漫反射面放在这里会有多亮（已预曝光），给浑水、浮沫和水雾用。 */
+struct DiffuseLight {
+  /** 天光和四周反过来的光。 */
+  ambient: vec3f,
+  /** 主光和灯直接照到的。 */
+  direct: vec3f,
+}
+
+fn diffuseLightAt(position: vec3f, normal: vec3f, noise: f32) -> DiffuseLight {
   let sun = incidentSun();
   var direct = sun.irradiance * max(dot(normal, sun.direction), 0.0) * sunShadowAt(position, noise);
   var cursor = beginLights(clusterAt(position));
@@ -28,7 +37,7 @@ fn diffuseLightAt(position: vec3f, normal: vec3f, noise: f32) -> vec3f {
       direct += arriving.irradiance * facing * lightShadowAt(source, position, noise);
     }
   }
-  return sampleIrradiance(position, normal) + direct * frame.exposure / PI;
+  return DiffuseLight(sampleIrradiance(openAirAbove(position), normal), direct * frame.exposure / PI);
 }
 
 fn screenUv(position: vec3f) -> vec2f {
@@ -41,7 +50,7 @@ fn sceneBehind(pixel: vec2i, uv: vec2f) -> vec3f {
   return worldFromDepth(uv, max(depth, 1e-7));
 }
 
-fn lookUnderwater(position: vec3f, uv: vec2f, view: vec3f, normal: vec3f, surfaceLight: vec3f) -> Underwater {
+fn lookUnderwater(position: vec3f, uv: vec2f, view: vec3f, normal: vec3f, light: DiffuseLight) -> Underwater {
   let extinction = look.absorption + look.scattering;
   // 剩不到百分之一就当看不见了。
   let opaque = 4.6 / min(extinction.r, min(extinction.g, extinction.b));
@@ -54,19 +63,20 @@ fn lookUnderwater(position: vec3f, uv: vec2f, view: vec3f, normal: vec3f, surfac
   let bent = clamp(screenUv(aim), vec2f(0.001), vec2f(0.999));
   var sampleUv = bent;
   var hit = sceneBehind(vec2i(bent * size), bent);
-  if (hit.y > 0.01) { // 投到了水面上方的东西，折射看不到它
+  if (heightAboveWater(hit) > 0.01) { // 投到了水面上方的东西，折射看不到它
     sampleUv = uv;
     hit = sceneBehind(vec2i(uv * size), uv);
   }
   let path = min(distance(hit, position), opaque);
-  let depth = max(-hit.y, 0.0);
+  let depth = max(-heightAboveWater(hit), 0.0);
 
   let caustic = causticAt(look.causticFocus, hit.xz, depth, 1.0);
   let transmitted = exp(-extinction * (path + depth));
   let scene = textureSampleLevel(background, linearClamp, sampleUv, 0.0).rgb * mix(1.0, caustic, 0.7);
   // 均匀散射的泥水：光照进去、散射、再出来，两段都被吸收。
   let slant = 1.0 + 1.0 / max(-ray.y, 0.2);
-  let glow = look.scattering / extinction * surfaceLight / (2.0 * slant)
+  let entering = light.direct + light.ambient * look.skyGlow;
+  let glow = look.scattering / extinction * entering / (2.0 * slant)
     * (1.0 - exp(-extinction * path * slant));
   return Underwater(scene * transmitted + glow, path);
 }

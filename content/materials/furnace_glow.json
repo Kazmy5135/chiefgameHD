@@ -11,8 +11,8 @@
     "scaleAmount": 0,
     "runsAmount": 0,
     "grimeAmount": 0,
-    "glowColor": "#FFB25A",
-    "glowLuminance": 7,
+    "glowColor": "#FFAE4E",
+    "glowLuminance": 14,
     "glowRange": 0.25
   },
   "textures": {
