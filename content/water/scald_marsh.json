@@ -16,7 +16,7 @@
     "spread": 75
   },
   "gusts": {
-    "strength": 1.6,
+    "strength": 2.4,
     "size": [170, 34]
   },
   "boil": {
@@ -26,10 +26,10 @@
     "bubbleRadius": [0.012, 0.05]
   },
   "film": {
-    "coverage": 0.42,
+    "coverage": 0.3,
     "thickness": [120, 620],
     "iridescence": 0.07,
-    "damping": 0.35
+    "damping": 0.6
   },
   "foam": {
     "color": "#8f8264",
