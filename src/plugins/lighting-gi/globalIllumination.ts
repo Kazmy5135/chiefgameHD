@@ -27,7 +27,7 @@ export class GlobalIllumination implements RenderFeature {
     this.quality = quality;
     this.source = source;
     this.scene = this.createScene();
-    this.probes = new ProbeVolume(device, quality);
+    this.probes = new ProbeVolume(device, quality, (root, triangle) => this.scene.describe(root, triangle));
     this.gather = quality.gather && new DiffuseGather(device, quality.gather);
     this.reflections = new Reflections(device, quality.reflections);
   }
