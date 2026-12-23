@@ -92,6 +92,7 @@ animation → procedural → late   动画、IK、变换层级、蒙皮矩阵、
 | 阶段 | 内容 | 归谁 | 预算 |
 | :-- | :-- | :-- | --: |
 | simulate | 蒙皮 | 引擎 | 0.3 |
+| | 云层天空，每帧画六十四分之一 | 引擎 | 0.5 |
 | | 粒子、水波模拟 | vfx、water-rain | 0.4 |
 | shadows | 主光级联 | 引擎 | 1.2 |
 | | 局部灯阴影 | 引擎 | 0.8 |
@@ -107,9 +108,9 @@ animation → procedural → late   动画、IK、变换层级、蒙皮矩阵、
 | volumetrics | 体积雾 | vfx | 0.9 |
 | transparent | 粒子、雨丝、玻璃 | vfx、water-rain | 0.9 |
 | post | TAA、泛光、色调映射 | 引擎 | 1.1 |
-| **合计** | | | **14.5** |
+| **合计** | | | **15.0** |
 
-16.6 毫秒里留 2 毫秒余量。各人盯自己那几行，调试面板有逐 pass 耗时；超了先降自己的。
+16.6 毫秒里留 1.6 毫秒余量。各人盯自己那几行，调试面板有逐 pass 耗时；超了先降自己的。
 
 ## 5. 渲染图
 
@@ -171,6 +172,7 @@ stages: {
 | `clusters` | `array<vec4u>` 只读存储 | 每簇两个 vec4u，共 256 位灯光掩码 | 引擎 |
 | `sunShadowMap` `sunShadow` | `texture_depth_2d_array`、uniform | 主光级联 | 引擎 |
 | `localShadowMap` `localShadows` | `texture_depth_2d_array`、只读存储 | 局部灯阴影 | 引擎 |
+| `skyMap` `skyMapPrevious` `skyBlend` | `texture_2d<f32>` ×2、uniform | 朝上半球的云层天空，新旧两张慢慢过渡 | 引擎 |
 | `irradianceR` `irradianceG` `irradianceB` `irradianceVolume` | `texture_3d<f32>` ×3、uniform | 全场辐照度，L1 球谐；给雾、粒子、水面、半透明物用 | lighting-gi；默认由天空色算出 |
 | `ambientOcclusion` | `texture_2d<f32>` | 0 全挡，1 不挡 | lighting-gi；默认全 1 |
 | `diffuseIndirect` | `texture_2d<f32>` | 白色漫反射表面会发出的间接光，已预曝光，未乘底色 | lighting-gi；默认采样 irradiance 体 |
@@ -178,7 +180,7 @@ stages: {
 | `rainShelter` `rainShelterView` | `texture_depth_2d`、uniform | 从雨来的方向看下去的深度，判断某点有没有被屋檐挡住 | water-rain；默认全场露天 |
 | `fogVolume` | `texture_3d<f32>` | rgb 是到该距离为止散射进来的光，a 是透过率 | vfx；默认无雾 |
 
-读这些资源请用配好的函数，不要自己解码：`shadows.wgsl`、`lights.wgsl`、`incident_light.wgsl`、`indirect.wgsl`、`fog.wgsl`、`rain_shelter.wgsl`、`gbuffer.wgsl`。
+读这些资源请用配好的函数，不要自己解码：`shadows.wgsl`、`lights.wgsl`、`incident_light.wgsl`、`indirect.wgsl`、`sky.wgsl`、`fog.wgsl`、`rain_shelter.wgsl`、`gbuffer.wgsl`。
 
 ## 6. GBuffer
 
@@ -210,7 +212,7 @@ stages: {
 - 开发时改 WGSL 立即生效；编译出错会在控制台指回源文件行号，画面保留旧的。
 - 相同的数学只写一处：噪声在 `noise.wgsl`，BRDF 在 `brdf.wgsl`，采样序列在 `sampling.wgsl`。要新函数先搜，没有再加到这里。
 
-共用文件：`frame` 每帧参数和坐标变换 · `math` · `noise` · `color` · `sampling` · `brdf` · `gbuffer` 编解码 · `surface` 表面结构 · `lights` 分簇和遍历 · `shadows` · `shading` 给一个表面算全部直接光 · `incident_light` 任意一点收到的灯光，雾、雨丝、水花用 · `indirect` · `fog` · `sky` · `rain_shelter` · `fullscreen`。
+共用文件：`frame` 每帧参数和坐标变换 · `math` · `noise` · `tiling_noise` 首尾相接的噪声，烘贴图用 · `color` · `sampling` · `brdf` · `gbuffer` 编解码 · `surface` 表面结构 · `lights` 分簇和遍历 · `shadows` · `shading` 给一个表面算全部直接光 · `incident_light` 任意一点收到的灯光，雾、雨丝、水花用 · `indirect` · `fog` · `sky` 天空：背景和镜面反射用 `skyRadiance`，照亮东西用 `skyGradient` · `sky_mapping` · `rain_shelter` · `fullscreen`。
 
 ## 8. 数据驱动
 
@@ -271,6 +273,10 @@ stages: {
 ### 天气
 
 `Weather` 是唯一的时钟：雨强、湿润、蒸汽、雾、风、主光、天空、曝光都从它读，WGSL 里对应 `frame.rain` 等。雨的预警、开始、结束由关键帧决定，玩法系统读 `weather.state.rain`，不要自己计时。要加字段，改 `weather.ts` 和 `frame.wgsl` 各一处，并在提交里说明。
+
+天空是一层按体积算的低云，代码在 `render/sky/`。随时刻变的写在关键帧里：`cloudCover` 盖多满、`cloudBase` 多低、`cloudGap` 漏光的云缝开多大、`skyZenith` 云上天光的颜色、`skyHorizon` 远处雾的颜色。不变的写在 `clouds`：云缝的方向和大小、云团大小、飘的速度、各种光的倍数。云一轮 64 帧画完，天气变了大约两秒后完全跟上；切机位、跳时刻会立刻重画。
+
+`clouds.brightness.lighting` 只影响天空照亮场景的强度，不影响看见的天空。天空盖几成雾由 `effects/atmosphere/` 的 `skyFog` 定。
 
 ## 9. 材质
 
