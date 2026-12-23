@@ -1,0 +1,12 @@
+{
+  "kind": "spark",
+  "size": [0.003, 0.01],
+  "temperature": 2100,
+  "luminance": 90000,
+  "streak": 0.018,
+  "temperatureOverLife": [
+    [0, 1],
+    [0.35, 0.8],
+    [1, 0.48]
+  ]
+}
