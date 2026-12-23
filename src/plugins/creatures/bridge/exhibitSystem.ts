@@ -27,11 +27,11 @@ export class ExhibitSystem implements System {
       const current = world.get(stand, Exhibited);
       if (current?.config === config && !hasStrayed(world, stand, current.entity)) continue;
       if (current) this.context.despawn(current.entity);
-      const { creature, meters, ...showcase } = config;
+      const { creature, slot, meters, ...showcase } = config;
       const entity = this.context.spawn({
         name: `exhibit_${creature}`,
         prefab: `prefabs/creatures/${creature}`,
-        components: { Creature: { meters, showcase } },
+        components: { Creature: { slot, meters, showcase } },
       });
       const { position, rotation } = world.require(stand, Transform);
       const placed = world.require(entity, Transform);

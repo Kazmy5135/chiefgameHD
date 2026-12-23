@@ -49,8 +49,7 @@ export async function captureScene(options: CaptureOptions): Promise<string[]> {
     console.log(file);
     files.push(file);
   };
-  // capture 档一张要累积上百帧，几张连着占太久
-  const job = quality === 'capture' ? 'long' : 'short';
-  await withScenePageInTurns({ scene, quality, seed, models }, shots, capture, job);
+  // capture 档一张要累积上百帧，几张连着占太久，中间让检查插进来
+  await withScenePageInTurns({ scene, quality, seed, models }, shots, capture, 'shot');
   return files;
 }

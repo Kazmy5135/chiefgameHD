@@ -83,7 +83,9 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 
   var albedo = m.baseColor * mottleTone(traces, m.toneRange);
   albedo = mix(albedo, m.flushColor, flush * 0.8);
-  albedo = mix(albedo, m.deepColor, saturate(deep + 0.5 * site.concave * m.deepAmount));
+  // 深窝和缝里的肉见不着光，积着血，颜色往深处走。
+  let sunken = m.deepAmount * (0.5 * site.concave + 1.3 * (1.0 - site.openness));
+  albedo = mix(albedo, m.deepColor, saturate(deep + sunken));
   let vessels = vesselsAt(site);
   albedo = mix(albedo, m.vesselColor, vessels);
   var finish = bareFinish(albedo, m.roughness + mottleRoughness(traces, m.roughnessRange), 0.0);

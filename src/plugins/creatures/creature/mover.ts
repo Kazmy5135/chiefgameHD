@@ -24,6 +24,7 @@ import {
 import type { RootMotion } from '../modules/gait.ts';
 import type { Ground } from './ground.ts';
 import type { Slot } from './slots.ts';
+import { Winding } from './winding.ts';
 
 /** 分量主要在这里：重的加速慢、转身慢。 */
 export const moverSchema = z.strictObject({
@@ -87,6 +88,8 @@ export class Mover implements RootMotion {
   private readonly config: MoverConfig;
   private leap: Leap | undefined;
   private slot: Slot | undefined;
+  /** 盘在别人身上的一圈里；不是就没有。 */
+  winding: Winding | undefined;
   /** 沿横梁挪了多远，米。 */
   private slid = 0;
   /** 吊着的身体此刻的位置，掉下来从这里开始掉；由吊挂模块写。 */
@@ -117,8 +120,17 @@ export class Mover implements RootMotion {
 
   /** 沿横梁挪到头了。 */
   get atRailEnd(): boolean {
+    return this.reached(this.slid);
+  }
+
+  /** 沿横梁退到另一头了。 */
+  get atRailStart(): boolean {
+    return this.reached(-this.slid);
+  }
+
+  private reached(slid: number): boolean {
     const rail = this.slot?.read().rail;
-    return rail !== undefined && this.slid >= vec3.length(rail as Vec3) - 1e-3;
+    return rail !== undefined && slid >= vec3.length(rail as Vec3) - 1e-3;
   }
 
   place(position: Readonly<Vec3>, yaw: number): void {
@@ -127,6 +139,7 @@ export class Mover implements RootMotion {
     quat.copy(yawRotation(yaw), this.rotation);
     this.leap = undefined;
     this.slot = undefined;
+    this.winding = undefined;
     vec3.zero(this.walk);
   }
 
@@ -135,6 +148,7 @@ export class Mover implements RootMotion {
     this.leap = undefined;
     this.slot = slot;
     this.slid = 0;
+    this.winding = this.windInto(slot);
     this.yaw = yawOf(slot.read().forward);
     this.teleports++;
     this.followSlot(slot);
@@ -147,7 +161,8 @@ export class Mover implements RootMotion {
       vec3.copy(this.hanging.position, this.position);
       quat.copy(this.hanging.rotation, this.rotation);
     }
-    const to = [...((slot?.read().position ?? goal) as Vec3)];
+    this.winding = slot && this.windInto(slot);
+    const to = [...((this.winding?.sample(0) ?? slot?.read().position ?? goal) as Vec3)];
     if (slot && !slot.perch) to[1] -= this.drop;
     const heading = vec3.sub(to, this.position);
     if (Math.hypot(heading[0], heading[2]) > 0.05) this.yaw = yawOf(heading);
@@ -166,6 +181,7 @@ export class Mover implements RootMotion {
 
   update(intent: MoveIntent, authored: AuthoredMove, ground: Ground, dt: number): void {
     const before = [...this.position];
+    this.winding?.refresh();
     if (this.leap) this.advanceLeap(this.leap, dt);
     else if (this.slot) {
       this.slide(this.slot, intent, authored, dt);
@@ -220,8 +236,9 @@ export class Mover implements RootMotion {
     // 落点跟着走：蟹在挪，跳上去的铆钉也得跟着修正。
     const goal = leap.slot?.read();
     const drop = leap.slot?.perch ? 0 : this.drop;
-    const to = goal ? vec3.addScaled(goal.position as Vec3, UP as Vec3, -drop) : leap.to;
-    const toRotation = goal ? orientation(goal.up, goal.forward) : leap.toRotation;
+    const place = this.winding?.sample(0) ?? (goal?.position as Vec3 | undefined);
+    const to = place ? vec3.addScaled(place, UP as Vec3, -drop) : leap.to;
+    const toRotation = goal ? orientation(goal.up, this.winding?.tangent ?? goal.forward) : leap.toRotation;
     vec3.lerp(leap.from, to, t, this.position);
     this.position[1] += 4 * leap.height * t * (1 - t);
     quat.slerp(leap.fromRotation, toRotation, smoothstep(t), this.rotation);
@@ -233,6 +250,11 @@ export class Mover implements RootMotion {
 
   /** 挂着时沿横梁挪；没有横梁就待在原地。 */
   private slide(slot: Slot, intent: MoveIntent, authored: AuthoredMove, dt: number): void {
+    if (this.winding) {
+      const wanted = vec3.dot(intent.velocity as Vec3, this.winding.tangent);
+      this.winding.advance((wanted * authored.steer + authored.forward) * dt);
+      return;
+    }
     const { rail, forward } = slot.read();
     if (!rail) return;
     const half = vec3.length(rail as Vec3);
@@ -244,12 +266,18 @@ export class Mover implements RootMotion {
     this.slid = clamp(this.slid + speed * dt, -half, half);
   }
 
+  private windInto(slot: Slot): Winding | undefined {
+    if (!slot.read().loop) return undefined;
+    return new Winding(() => slot.read().loop!, this.position);
+  }
+
   private followSlot(slot: Slot): void {
     const { position, up, forward, rail } = slot.read();
-    vec3.copy(position as Vec3, this.position);
+    const { winding } = this;
+    vec3.copy(winding?.sample(0) ?? (position as Vec3), this.position);
     if (rail) vec3.addScaled(this.position, vec3.normalize(rail as Vec3), this.slid, this.position);
     if (this.hung) return;
-    quat.copy(orientation(up, forward), this.rotation);
+    quat.copy(orientation(up, winding?.tangent ?? forward), this.rotation);
     this.yaw = yawOf(rotate([0, 0, 1], this.rotation));
   }
 }

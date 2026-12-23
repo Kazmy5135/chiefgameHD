@@ -3,7 +3,7 @@ import path from 'node:path';
 
 /**
  * 跨进程的队伍：每人在目录里放一张票，文件名是「排位时刻-进程号」，按名字排就是先后。
- * 长活把排位时刻往后写，这段时间里来的短活就排在它前面；写多少是固定的，所以谁都不会一直等下去。
+ * 排位时刻可以往前或往后写，让要紧的活排到前面。
  */
 export class WaitingLine {
   private readonly directory: string;

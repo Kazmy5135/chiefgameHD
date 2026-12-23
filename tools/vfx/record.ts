@@ -41,7 +41,7 @@ const recordShot = async (page: Page): Promise<VideoWriter> => {
   await requireNoErrors(page);
   return video;
 };
-const video = await withScenePage({ scene, quality, models, seed: 1 }, recordShot, 'long');
+const video = await withScenePage({ scene, quality, models, seed: 1 }, recordShot, 'recording');
 // 压完视频、拼图不用显卡，让给别人以后再等
 console.log((await video.finish()).join('\n'));
 

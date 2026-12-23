@@ -20,7 +20,7 @@ const { values } = parseArgs({
   options: {
     creature: { type: 'string', default: 'kettle_crab' },
     show: { type: 'string' },
-    scene: { type: 'string', default: 'creature_stage' },
+    scene: { type: 'string' },
     weather: { type: 'string' },
     models: { type: 'string' },
     quality: { type: 'string', default: 'high' },
@@ -32,11 +32,12 @@ const { values } = parseArgs({
     out: { type: 'string', default: path.join(ROOT, 'output/clips') },
   },
 });
-const { creature, scene, quality, models, out } = values;
+const { creature, quality, models, out } = values;
 const [width, height] = values.size.split('x').map(Number);
 const totalFrames = Math.round(Number(values.seconds) * FRAMES_PER_SECOND);
 const view = { yaw: Number(values.yaw), pitch: Number(values.pitch), zoom: Number(values.zoom) };
 const listed = listExhibits(readContent()).find(({ id }) => id === creature);
+const scene = values.scene ?? listed?.scene ?? 'creature_stage';
 const shows = values.show?.split(',') ?? listed?.items.map(({ label }) => label) ?? [];
 
 await mkdir(out, { recursive: true });

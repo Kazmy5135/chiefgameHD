@@ -30,42 +30,42 @@
     "neck_1.pitch": {
       "bone": "neck_1",
       "rotate": [1, 0, 0],
-      "range": [-30, 38],
+      "range": [-29, 29],
       "spring": "neck",
       "delay": 0.09
     },
     "neck_1.roll": {
       "bone": "neck_1",
       "rotate": [0, 0, 1],
-      "range": [-30, 30],
+      "range": [-29, 29],
       "spring": "neck",
       "delay": 0.09
     },
     "neck_2.pitch": {
       "bone": "neck_2",
       "rotate": [1, 0, 0],
-      "range": [-30, 38],
+      "range": [-29, 29],
       "spring": "neck",
       "delay": 0.13
     },
     "neck_2.roll": {
       "bone": "neck_2",
       "rotate": [0, 0, 1],
-      "range": [-30, 30],
+      "range": [-29, 29],
       "spring": "neck",
       "delay": 0.13
     },
     "neck_3.pitch": {
       "bone": "neck_3",
       "rotate": [1, 0, 0],
-      "range": [-30, 38],
+      "range": [-29, 29],
       "spring": "neck",
       "delay": 0.17
     },
     "neck_3.roll": {
       "bone": "neck_3",
       "rotate": [0, 0, 1],
-      "range": [-30, 30],
+      "range": [-29, 29],
       "spring": "neck",
       "delay": 0.17
     },
@@ -93,26 +93,31 @@
     "hoop_2.strain": { "bone": "hoop_2", "move": [0, 1, 0], "range": [-0.05, 0.05], "spring": "small" },
     "hoop_3.strain": { "bone": "hoop_3", "move": [0, 1, 0], "range": [-0.05, 0.05], "spring": "small" },
     "gauge.level": { "bone": "gauge_float", "move": [0, 1, 0], "range": [0, 0.86], "spring": "slow" },
-    "wheel.turn": { "bone": "wheel", "rotate": [0, 0, 1], "range": [-1080, 1080], "spring": "slow" },
+    "wheel.turn": { "bone": "wheel", "rotate": [-0.76, 0, -0.65], "range": [-1080, 1080], "spring": "slow" },
     "eye_l1.squint": {
       "bone": "eye_l1",
-      "move": [-0.376, 0.25, -0.706],
+      "move": [-0.084, 0.25, -0.796],
       "range": [0, 0.08],
       "spring": "small"
     },
     "eye_l2.squint": {
       "bone": "eye_l2",
-      "move": [-0.8, 0.25, -0.028],
+      "move": [-0.514, 0.25, -0.613],
       "range": [0, 0.08],
       "spring": "small"
     },
-    "eye_l3.squint": { "bone": "eye_l3", "move": [-0.4, 0.25, 0.693], "range": [0, 0.08], "spring": "small" },
-    "eye_l1.yaw": { "bone": "eye_l1", "rotate": [-0.407, 0.5, -0.765], "range": [-34, 34], "spring": "eye" },
-    "eye_l1.pitch": { "bone": "eye_l1", "rotate": [0.883, 0, -0.469], "range": [-42, 42], "spring": "eye" },
-    "eye_l2.yaw": { "bone": "eye_l2", "rotate": [-0.865, 0.5, -0.03], "range": [-34, 34], "spring": "eye" },
-    "eye_l2.pitch": { "bone": "eye_l2", "rotate": [0.035, 0, -0.999], "range": [-42, 42], "spring": "eye" },
-    "eye_l3.yaw": { "bone": "eye_l3", "rotate": [-0.433, 0.5, 0.75], "range": [-34, 34], "spring": "eye" },
-    "eye_l3.pitch": { "bone": "eye_l3", "rotate": [-0.866, 0, -0.5], "range": [-42, 42], "spring": "eye" },
+    "eye_l3.squint": {
+      "bone": "eye_l3",
+      "move": [-0.769, 0.25, -0.221],
+      "range": [0, 0.08],
+      "spring": "small"
+    },
+    "eye_l1.yaw": { "bone": "eye_l1", "rotate": [-0.091, 0.5, -0.861], "range": [-34, 34], "spring": "eye" },
+    "eye_l1.pitch": { "bone": "eye_l1", "rotate": [0.995, 0.0, -0.105], "range": [-42, 42], "spring": "eye" },
+    "eye_l2.yaw": { "bone": "eye_l2", "rotate": [-0.557, 0.5, -0.663], "range": [-34, 34], "spring": "eye" },
+    "eye_l2.pitch": { "bone": "eye_l2", "rotate": [0.766, 0.0, -0.643], "range": [-42, 42], "spring": "eye" },
+    "eye_l3.yaw": { "bone": "eye_l3", "rotate": [-0.832, 0.5, -0.239], "range": [-34, 34], "spring": "eye" },
+    "eye_l3.pitch": { "bone": "eye_l3", "rotate": [0.276, 0.0, -0.961], "range": [-42, 42], "spring": "eye" },
     "pipe.yaw": { "bone": "pipe_base", "rotate": [0, 1, 0], "range": [-60, 60], "spring": "arm" },
     "pipe_1.raise": {
       "bone": "pipe_1",
@@ -218,7 +223,31 @@
       "spring": "small",
       "delay": 0.05
     },
-    "tank.lean": { "bone": "tank", "rotate": [1, 0, 0], "range": [-4, 6], "spring": "tank" }
+    "tank.lean": { "bone": "tank", "rotate": [1, 0, 0], "range": [-4, 6], "spring": "tank" },
+    "eye_r1.squint": {
+      "bone": "eye_r1",
+      "move": [0.376, 0.25, -0.706],
+      "range": [0, 0.08],
+      "spring": "small"
+    },
+    "eye_r1.yaw": { "bone": "eye_r1", "rotate": [0.407, 0.5, -0.765], "range": [-34, 34], "spring": "eye" },
+    "eye_r1.pitch": { "bone": "eye_r1", "rotate": [0.883, 0.0, 0.469], "range": [-42, 42], "spring": "eye" },
+    "eye_r2.squint": {
+      "bone": "eye_r2",
+      "move": [0.706, 0.25, -0.376],
+      "range": [0, 0.08],
+      "spring": "small"
+    },
+    "eye_r2.yaw": { "bone": "eye_r2", "rotate": [0.765, 0.5, -0.407], "range": [-34, 34], "spring": "eye" },
+    "eye_r2.pitch": { "bone": "eye_r2", "rotate": [0.469, 0.0, 0.883], "range": [-42, 42], "spring": "eye" },
+    "eye_r3.squint": {
+      "bone": "eye_r3",
+      "move": [0.084, 0.25, 0.796],
+      "range": [0, 0.08],
+      "spring": "small"
+    },
+    "eye_r3.yaw": { "bone": "eye_r3", "rotate": [0.091, 0.5, 0.861], "range": [-34, 34], "spring": "eye" },
+    "eye_r3.pitch": { "bone": "eye_r3", "rotate": [-0.995, 0.0, 0.105], "range": [-42, 42], "spring": "eye" }
   },
   "params": {
     "aim.focus": { "range": [0, 1], "spring": "default" },
@@ -247,19 +276,13 @@
     }
   },
   "aims": {
-    "neck": {
-      "bone": "tank",
-      "yaw": "tank.yaw",
-      "pitch": "tank.lean",
-      "weight": "aim.focus",
-      "deadZone": 7
-    },
+    "neck": { "bone": "tank", "yaw": "tank.yaw", "pitch": "tank.lean", "weight": "aim.focus", "deadZone": 7 },
     "eye_l1": {
       "bone": "eye_l1",
       "yaw": "eye_l1.yaw",
       "pitch": "eye_l1.pitch",
       "weight": "eyes.focus",
-      "facing": [0.235, 0.866, 0.441],
+      "facing": [0.052, 0.866, 0.497],
       "deadZone": 3,
       "glance": [22, 14]
     },
@@ -268,7 +291,7 @@
       "yaw": "eye_l2.yaw",
       "pitch": "eye_l2.pitch",
       "weight": "eyes.focus",
-      "facing": [0.5, 0.866, 0.017],
+      "facing": [0.321, 0.866, 0.383],
       "deadZone": 5,
       "glance": [22, 14]
     },
@@ -277,8 +300,35 @@
       "yaw": "eye_l3.yaw",
       "pitch": "eye_l3.pitch",
       "weight": "eyes.focus",
-      "facing": [0.25, 0.866, -0.433],
+      "facing": [0.481, 0.866, 0.138],
       "deadZone": 6,
+      "glance": [22, 14]
+    },
+    "eye_r1": {
+      "bone": "eye_r1",
+      "yaw": "eye_r1.yaw",
+      "pitch": "eye_r1.pitch",
+      "weight": "eyes.focus",
+      "facing": [-0.235, 0.866, 0.441],
+      "deadZone": 4,
+      "glance": [22, 14]
+    },
+    "eye_r2": {
+      "bone": "eye_r2",
+      "yaw": "eye_r2.yaw",
+      "pitch": "eye_r2.pitch",
+      "weight": "eyes.focus",
+      "facing": [-0.441, 0.866, 0.235],
+      "deadZone": 6,
+      "glance": [22, 14]
+    },
+    "eye_r3": {
+      "bone": "eye_r3",
+      "yaw": "eye_r3.yaw",
+      "pitch": "eye_r3.pitch",
+      "weight": "eyes.focus",
+      "facing": [-0.052, 0.866, -0.497],
+      "deadZone": 5,
       "glance": [22, 14]
     }
   },
