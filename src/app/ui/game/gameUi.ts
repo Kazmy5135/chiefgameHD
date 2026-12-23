@@ -27,8 +27,9 @@ export interface GameUiOptions {
 export class GameScreens implements GameUi {
   private readonly controls: GameControls;
   private readonly grip: MouseGrip;
-  private readonly battle: BattleHud;
-  private readonly down: DownScreen;
+  private readonly text: UiText;
+  private battle: BattleHud;
+  private down: DownScreen;
   private readonly pause: PauseMenu;
   private readonly ledger: Ledger;
   private readonly screens: Readonly<Record<Exclude<GameMode, 'playing'>, Screen>>;
@@ -39,10 +40,16 @@ export class GameScreens implements GameUi {
 
   constructor({ host, canvas, controls, text, settings, tour }: GameUiOptions) {
     this.controls = controls;
+    this.text = text;
     this.grip = new MouseGrip(canvas, () => this.askPause());
     this.battle = new BattleHud(text);
     this.down = new DownScreen(text.down);
-    const restart = (): void => void this.enter(() => controls.restart());
+    const restart = (): void =>
+      void this.enter(async () => {
+        await controls.restart();
+        // 从暂停里重来，前后都是在玩，光看 mode 认不出换了一趟
+        this.mode = undefined;
+      });
     const leave = (): void => void this.once(() => controls.leave());
     const title = new TitleScreen(text, { play: () => void this.enter(() => controls.start()), tour });
     this.pause = new PauseMenu(text, settings, { resume: () => void this.resume(), restart, leave });
@@ -68,6 +75,8 @@ export class GameScreens implements GameUi {
     const { state } = this.controls;
     if (state.mode !== this.mode) this.show(state);
     const events = this.controls.takeEvents();
+    // 倒下时时间正好用完，「倒下」和「结账」一起到：一趟完了，它的消息就不听了
+    if (isBetweenRuns(state.mode)) return;
     for (const event of events) this.battle.hear(event, state);
     this.followFall(events);
     if (state.mode === 'playing') this.battle.update(state, elapsed);
@@ -77,7 +86,7 @@ export class GameScreens implements GameUi {
   private followFall(events: readonly GameEvent[]): void {
     for (const { type } of events) {
       if (type === 'down') this.fall(events.some((event) => event.type === 'dropped'));
-      if (type === 'respawned' || type === 'restarted') this.getUp();
+      if (type === 'respawned') this.getUp();
     }
   }
 
@@ -91,14 +100,23 @@ export class GameScreens implements GameUi {
     this.battle.root.classList.remove('fallen');
   }
 
+  /** 上一趟留下的全部不要：战斗界面和倒下那屏重新做，不去一样样收。 */
+  private startClean(): void {
+    const [battle, down] = [new BattleHud(this.text), new DownScreen(this.text.down)];
+    this.battle.root.replaceWith(battle.root);
+    this.down.root.replaceWith(down.root);
+    this.battle = battle;
+    this.down = down;
+  }
+
   private show(state: GameState): void {
     const { mode, settlement } = state;
+    if (isBetweenRuns(mode) || isBetweenRuns(this.mode)) this.startClean();
     this.mode = mode;
     if (mode !== 'playing') this.grip.letGo();
-    if (mode === 'title' || mode === 'settled') this.getUp();
     if (mode === 'paused') this.pause.reset();
     if (settlement) this.ledger.fill(settlement);
-    this.battle.root.hidden = mode === 'title' || mode === 'settled';
+    this.battle.root.hidden = isBetweenRuns(mode);
     this.battle.root.classList.toggle('frozen', mode === 'paused');
     this.regrip.hidden = true;
     for (const [name, screen] of Object.entries(this.screens)) {
@@ -157,4 +175,9 @@ export class GameScreens implements GameUi {
       this.isBusy = false;
     }
   }
+}
+
+/** 不在一趟里：在标题、在结账，或者刚换了一趟还没露面。 */
+function isBetweenRuns(mode: GameMode | undefined): boolean {
+  return mode === undefined || mode === 'title' || mode === 'settled';
 }

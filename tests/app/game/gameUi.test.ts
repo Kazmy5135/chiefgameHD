@@ -103,8 +103,6 @@ it('连着三锤打在垂着的腕上才提醒，一趟一次', () => {
   expect(blow(true, 'hook')).toBe(false);
   expect(blow(true)).toBe(true);
   expect([blow(true), blow(true), blow(true)]).not.toContain(true);
-  patience.runsOut({ type: 'restarted' });
-  expect([blow(true), blow(true), blow(true)]).toEqual([false, false, true]);
 });
 
 it('关卡和货单里用到的编号都有中文', () => {
