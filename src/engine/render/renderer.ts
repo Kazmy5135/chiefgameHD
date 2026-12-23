@@ -284,13 +284,19 @@ export class Renderer {
     height: number,
   ): FrameState {
     // EV100 的定义：亮度 1.2 × 2^EV 对应中间调上限
-    const exposure = 1 / (1.2 * 2 ** (weather.state.exposure - exposureOffset));
+    const offset = Number.isFinite(exposureOffset) ? exposureOffset : 0;
+    const stops = Math.min(DARKEST_STOPS, Math.max(BRIGHTEST_STOPS, weather.state.exposure - offset));
+    const exposure = 1 / (1.2 * 2 ** stops);
     const exposureChange = this.previousExposure === undefined ? 1 : exposure / this.previousExposure;
     this.previousExposure = exposure;
     const { frameIndex } = this;
     return { width, height, time, dt, exposure, exposureChange, frameIndex, weather: weather.state, levels };
   }
 }
+
+/** 不管内容和镜头给什么，EV100 都在这个范围里；越小画面越亮。 */
+const BRIGHTEST_STOPS = -6;
+const DARKEST_STOPS = 16;
 
 /** 自动降分辨率时才用到，提前编好，切换那一帧才不顿。 */
 function rehearseResample(graph: RenderGraph): Promise<void> {

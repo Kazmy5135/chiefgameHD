@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Page } from 'playwright-core';
 import sharp from 'sharp';
+import { describeWhiteout } from './whiteout.ts';
 
 /** 每隔几秒停下来看一眼画面。 */
 const LOOK_EVERY = 5;
@@ -9,9 +10,6 @@ const LOOK_EVERY = 5;
 const LONGEST = 330;
 /** 0–255。对比低于它说明画面全黑或糊成一片。 */
 const MIN_CONTRAST = 8;
-/** 亮到发白的像素占到这么多，就是整屏过曝；晴天的天空也远不到。 */
-const MAX_WHITE = 0.35;
-const WHITE = 245;
 /** 再怎么不顺，也一定要走到的一段。打不到结账只在报告里说：输赢看运气，不算毛病。 */
 const MUST_REACH = 'king';
 
@@ -60,12 +58,10 @@ export async function lookAt(page: Page, images: string, name: string): Promise<
   const image = await page.screenshot({ type: 'jpeg', quality: 85 });
   await mkdir(images, { recursive: true });
   await writeFile(path.join(images, `${name}.jpg`), image);
-  const grey = sharp(image).greyscale();
-  const { channels } = await grey.stats();
+  const { channels } = await sharp(image).greyscale().stats();
   if (channels[0].stdev < MIN_CONTRAST) problems.push(`${name} 几乎全黑或糊成一片`);
-  const pixels = await grey.resize(160, 90).raw().toBuffer();
-  const white = pixels.filter((value) => value >= WHITE).length / pixels.length;
-  if (white > MAX_WHITE) problems.push(`${name} 有 ${(white * 100).toFixed(0)}% 的画面发白`);
+  const whiteout = await describeWhiteout(image);
+  if (whiteout) problems.push(`${name}：${whiteout}`);
   return problems;
 }
 

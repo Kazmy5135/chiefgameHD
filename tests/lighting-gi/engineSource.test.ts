@@ -124,6 +124,11 @@ describe('灯', () => {
     expect(lights[0].intensity).toEqual([90, 45, 0]);
   });
 
+  test.each([NaN, Infinity, 1e20])('挂着它的骨头算成 %d 时不照', (broken) => {
+    spawnLight({ kind: 'point', intensity: 100 }, undefined, mat4.translation([0, broken, 0]));
+    expect(source.lights()).toEqual([]);
+  });
+
   test('聚光灯打包后，内角以内全亮，外角以外全黑', () => {
     spawnLight({ kind: 'spot', intensity: 1, innerAngle: 20, outerAngle: 40 });
     const [scale, offset] = new Float32Array(packLights(source.lights())).subarray(17, 19);

@@ -38,7 +38,7 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   let length = site.edge.y - ground;
   let middle = vec3f(site.edge.x, (site.edge.y + ground) * 0.5, site.edge.z) + vec3f(site.outward.x, 0.0, site.outward.y) * 0.03;
   // 水帘是竖着的，离得多近只看水平方向。
-  let near = smoothstep(0.6, 1.5, distance(middle.xz, frame.cameraPosition.xz));
+  let near = smoothstep(1.2, 2.2, distance(middle.xz, frame.cameraPosition.xz));
   if (near <= 0.0) {
     return hidden;
   }
@@ -90,7 +90,7 @@ fn waterThread(stream: Stream, across: f32, halfWidth: f32, sparkle: f32) -> vec
   let lampOffset = (across - 0.6 * stream.shape.x) / 0.14;
   let glint = mix(0.15, exp(-lampOffset * lampOffset), resolved) * sparkle;
   let blurred = stream.ambient * dripLook.brightness * 0.5 * (1.0 - resolved);
-  return mix(through, max(through, stream.ambient), edge) + stream.lamp * glint + blurred;
+  return mix(through, max(through, stream.ambient), edge * 0.6) + stream.lamp * glint + blurred;
 }
 
 @fragment
@@ -108,23 +108,24 @@ fn fragmentMain(stream: Stream) -> @location(0) vec4f {
     let seed = stream.seed + i * 131u;
     let chance = random4(seed, 3u);
     // 刚离开檐口时贴在一起，边落边慢慢散开。
-    let sway = (wander(left * 5.0, seed) - 0.5) + 0.4 * (wander(left * 13.0, seed + 1u) - 0.5);
-    let center = (sway * (0.3 + 1.2 * t) + (chance.w - 0.5) * 1.4) * dripLook.streamWidth;
+    let sway = (wander(left * 5.0, seed) - 0.5) + 0.6 * (wander(left * 13.0, seed + 1u) - 0.5);
+    let center = (sway * (0.3 + 2.0 * t) + (chance.w - 0.5) * 1.4) * dripLook.streamWidth;
     // 同样多的水，越快越细。
     let pulse = wander(left * 11.0, seed + 2u);
     let thickness = dripLook.width * (0.4 + 1.2 * chance.x * chance.x) * (0.6 + 0.8 * pulse) * sqrt(flow) / sqrt(1.0 + 5.0 * t);
-    let drawn = max(thickness, pixel * 0.6);
     let offset = stream.place.x - center;
-    // 每条在自己的高度断开；水越少断得越早。
-    let sinceBreak = t - (0.2 + 0.45 * chance.y) * smoothstep(0.0, 0.5, flow) - 0.16 * (pulse - 0.5);
+    // 每条在自己的高度断开，断之前先收细；水越少断得越早。
+    let sinceBreak = t - (0.12 + 0.26 * chance.y) * smoothstep(0.0, 0.5, flow) - 0.2 * (pulse - 0.5);
     let joined = 1.0 - smoothstep(-0.03, 0.03, sinceBreak);
-    let strand = smoothstep(1.0, 0.8, abs(offset) / drawn) * joined * threadFade(thickness, drawn);
+    let necked = thickness * mix(1.0, 0.35, smoothstep(-0.16, 0.0, sinceBreak));
+    let strandDrawn = max(necked, pixel * 0.6);
+    let strand = smoothstep(1.0, 0.8, abs(offset) / strandDrawn) * joined * threadFade(necked, strandDrawn);
     let beads = beadCoverage(offset, left, max(sinceBreak, 0.0), thickness, pixel, seed);
     let falling = beads.x * (1.0 - joined);
     let mine = max(strand, falling);
     if (mine > coverage) {
       coverage = mine;
-      across = clamp(select(beads.y, offset / drawn, strand >= falling), -1.0, 1.0);
+      across = clamp(select(beads.y, offset / strandDrawn, strand >= falling), -1.0, 1.0);
       halfWidth = thickness;
       sparkle = smoothstep(0.35, 0.75, wander(left * 23.0, seed + 5u));
     }

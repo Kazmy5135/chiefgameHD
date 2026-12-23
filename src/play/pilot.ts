@@ -8,9 +8,9 @@ import type { Foe } from './scene/creatures.ts';
 /** 贴到多近开打，米。 */
 const FIGHT_RANGE = 1.5;
 const TURN_RATE = 9;
+const LEFT_ALONE: ReadonlySet<string> = new Set(['drop', 'leave', 'wind']);
 /** 主触腕在地上，要去扛。 */
 const TO_LIFT: ReadonlySet<string> = new Set(['lift_arm', 'pick_up']);
-const LEFT_ALONE: ReadonlySet<string> = new Set(['drop', 'leave', 'wind']);
 
 type Route = readonly (readonly [number, number])[];
 
