@@ -210,7 +210,7 @@
     "glow": { "bone": "maw", "effect": "effects/stoker_glow" },
     "stack_l": { "bone": "cap_l", "effect": "effects/stoker_smoke" },
     "stack_r": { "bone": "cap_r", "effect": "effects/stoker_smoke" },
-    "fire": { "bone": "maw", "offset": [0, 0, 0.3], "direction": [0, 0, 1], "effect": "effects/stoker_fire" },
+    "fire": { "bone": "maw", "offset": [0, 0, 0.3], "direction": [0, 0, 1], "effect": "effects/coal_spit" },
     "blade_sparks": { "bone": "blade_r", "offset": [0, -0.35, 0.5], "effect": "effects/rust_sparks" },
     "fist_dust": { "bone": "arm_l_foot", "effect": "effects/ground_hit" },
     "crack_frost": { "bone": "maw", "effect": "effects/frost_crack" }
