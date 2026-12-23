@@ -31,7 +31,15 @@ const hurtbox = z.strictObject({
   /** 打它等于扯着这几条肢体，伤害算在头一条还没断的上；都断了才算打在自己身上。 */
   strains: z.array(z.string()).default([]),
   /** 弱点：某个通道的绝对值不小于 min 时露出来，改用这里的倍率。 */
-  exposed: z.strictObject({ channel: z.string(), min: z.number(), multiplier: z.number() }).optional(),
+  exposed: z
+    .strictObject({
+      channel: z.string(),
+      min: z.number(),
+      multiplier: z.number(),
+      /** 没露出来时使不上劲：打上去发闷，好让人知道得等。 */
+      guarded: z.boolean().default(false),
+    })
+    .optional(),
 });
 
 export const vitalsSchema = z.strictObject({
@@ -74,6 +82,8 @@ export interface HitOutcome {
   readonly plated: boolean;
   /** 打在露出来的弱点上。 */
   readonly weak: boolean;
+  /** 打在还没露出来的弱点上，使不上劲。 */
+  readonly guarded: boolean;
   readonly broken: boolean;
   readonly killed: boolean;
   /** 这一下让某条肢体松了手、快要断了，或当场断了。 */
@@ -131,6 +141,8 @@ export class Vitals {
     const surface = covered ? box.plated!.multiplier : box.multiplier;
     const damage = hit.damage * (weak ? box.exposed!.multiplier : surface);
     const plated = !weak && (covered || box.armored);
+    const guarded = !weak && box.exposed?.guarded === true;
+    const struck = { part, damage, plated, weak, guarded };
     const steady = this.poise > 0;
     this.poise -= hit.impact;
     const broken = steady && this.poise <= 0;
@@ -141,15 +153,15 @@ export class Vitals {
       : strains.find((name) => !['tearing', 'severed'].includes(this.limbs.state(name)));
     if (limbName !== undefined) {
       const limb = this.limbs.hurt(limbName, damage);
-      return { part, damage, plated, weak, broken, killed: false, limb, limbName };
+      return { ...struck, broken, killed: false, limb, limbName };
     }
     const killed = this.drain(vital ? damage : 0);
-    return { part, damage, plated, weak, broken, killed, limb: undefined, limbName };
+    return { ...struck, broken, killed, limb: undefined, limbName };
   }
 
-  /** 各部位的球，世界坐标；瞄准和调试用。 */
+  /** 各部位的球，世界坐标；瞄准和调试用。断掉的肢体不算。 */
   spheres(pose: Pose): { part: string; position: Vec3; radius: number }[] {
-    return this.boxes.map((box) => ({
+    return this.attached.map((box) => ({
       part: box.part,
       position: centerOf(box, pose),
       radius: box.radius,
@@ -161,7 +173,12 @@ export class Vitals {
     const depths = this.spheres(pose).map(
       (sphere) => vec3.distance(position as Vec3, sphere.position) / sphere.radius,
     );
-    return this.boxes[depths.indexOf(Math.min(...depths))];
+    return this.attached[depths.indexOf(Math.min(...depths))];
+  }
+
+  /** 还长在身上的部位。断腕躺在头冠边上，不能替头冠挡锤子。 */
+  private get attached(): readonly Hurtbox[] {
+    return this.boxes.filter(({ part }) => this.limbs.state(part) !== 'severed');
   }
 }
 

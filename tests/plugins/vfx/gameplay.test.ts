@@ -98,6 +98,7 @@ const HIT = {
   power: 0,
   limb: undefined,
   isWeakSpot: false,
+  isGuarded: false,
   isKill: false,
   hitStop: 0,
 } as const;
@@ -128,6 +129,18 @@ it('打中当帧就喷，喷完把喷口收走', () => {
   expect(playing()).toEqual({ hit_iron: 1 });
   run(3);
   expect(playing()).toEqual({});
+});
+
+it('旧王垂着的腕打上去只溅一点火星，卡住的腕掉大块甲', () => {
+  const arm = { ...HIT, creature: 'eaves_sovereign', part: 'arm_l1' } as const;
+  const loose = stage();
+  loose.send({ ...arm, surface: 'shell', isGuarded: true });
+  loose.run(0.1);
+  expect(loose.playing()).toEqual({ hit_dull: 1 });
+  const stuck = stage();
+  stuck.send({ ...arm, surface: 'flesh', isWeakSpot: true });
+  stuck.run(0.1);
+  expect(stuck.playing()).toEqual({ hit_flesh: 1, plate_break: 1 });
 });
 
 it('重砸：打中几只都只起一圈，砸在墙上不起圈', () => {

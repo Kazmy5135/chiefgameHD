@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { type Vec3, vec3 } from '../../src/plugins/creatures/math/vector.ts';
 import { FIXED_STEP } from '#engine';
+import type { HitOutcome } from '../../src/plugins/creatures/combat/vitals.ts';
 import type { CreatureEvent } from '../../src/plugins/creatures/creature/simulation.ts';
 import { SCENES } from '../../tools/creatures/scenes.ts';
 import { Stage } from '../../tools/creatures/stage.ts';
-import { cut, KING, performKing as perform } from './scenario.ts';
+import { cut, KING, performKing as perform, shoot } from './scenario.ts';
+
+/** 砸桩那段演到这里，腕正卡在地里，秒。 */
+const STUCK_AT = 3;
 
 const SUPPORTS = ['arm_l3', 'arm_r3', 'arm_l4', 'arm_r4'];
 
@@ -62,6 +66,36 @@ describe('旧王单人战', () => {
     expect(seen.lastIndexOf('hang_2')).toBeGreaterThan(seen.indexOf('retreat'));
     expect(exposedAt).toBeGreaterThan(0.9);
     expect(king.vitals.fraction).toBeLessThan(1);
+  });
+
+  it('断掉的腕不再接伤害，打在它那儿算到还长着的部位上', () => {
+    const [stage, king] = perform('king_idle');
+    stage.run(1);
+    const parts = (): string[] => king.vitals.spheres(king.pose).map(({ part }) => part);
+    expect(parts()).toContain('arm_l3');
+    const { position } = king.vitals.spheres(king.pose).find(({ part }) => part === 'arm_l3')!;
+    king.vitals.limbs.sever('arm_l3');
+    expect(parts()).not.toContain('arm_l3');
+    const hit = { position, direction: [0, 0, -1], damage: 0, impact: 0, kind: 'hammer' } as const;
+    expect(king.receive(hit).part).not.toBe('arm_l3');
+  });
+
+  it('腕垂着时打上去使不上劲、它不缩；砸下来卡住了才是弱点，一打就抽', () => {
+    const bend = 'arm_l1.bend_c';
+    const strikeAt = (seconds: number): Partial<HitOutcome> & { flinch: number } => {
+      const [struck, spared] = [perform('king_pound_l'), perform('king_pound_l')];
+      for (const [stage] of [struck, spared]) stage.run(seconds);
+      const outcome = shoot(struck[1], 'arm_l1', { impact: 1 });
+      const [hit, calm] = [struck, spared].map(([stage, king]) => {
+        stage.run(0.2);
+        return king.values[king.definition.rig.channels.indexOf(bend)];
+      });
+      return { ...outcome, flinch: Math.abs(hit - calm) };
+    };
+    expect(strikeAt(0.3)).toMatchObject({ guarded: true, weak: false, flinch: 0 });
+    const stuck = strikeAt(STUCK_AT);
+    expect(stuck).toMatchObject({ guarded: false, weak: true });
+    expect(stuck.flinch).toBeGreaterThan(5);
   });
 
   it('砸桩后腕卡住两秒，抡它，同侧撑着拱的先松手再断', () => {

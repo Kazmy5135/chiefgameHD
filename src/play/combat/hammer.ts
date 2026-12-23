@@ -117,6 +117,7 @@ export class Hammer {
       power: isSmash ? this.charge : 0,
       limb: outcome.limb,
       isWeakSpot: outcome.weak,
+      isGuarded: outcome.guarded,
       isKill: outcome.killed,
       hitStop,
     });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { HitOutcome } from '../combat/vitals.ts';
 import { SpringBank } from '../dynamics/springBank.ts';
 import type { Vec3 } from '../math/vector.ts';
 import { type ChannelLayout, wildcard } from '../rig/channels.ts';
@@ -8,6 +9,8 @@ export const recoilSchema = z.strictObject({
   channel: z.string(),
   /** 只有打中这个部位才动，可以带 `*`；不写就打哪都动。 */
   part: z.string().optional(),
+  /** 只有打在露出来的弱点上才动。 */
+  weak: z.boolean().default(false),
   from: z.enum(['side', 'up', 'front', 'any']),
   /** 每单位冲击给多大的瞬时速度（通道单位/秒）。负值反向。 */
   gain: z.number(),
@@ -42,10 +45,10 @@ export class Recoil {
     );
   }
 
-  /** force 是怪物自己坐标系里的冲击，part 是打中的部位。 */
-  hit(force: Readonly<Vec3>, part: string): void {
-    this.parts.forEach(({ config: { from, gain }, answers }, i) => {
-      if (!answers(part)) return;
+  /** force 是怪物自己坐标系里的冲击，part 是打中的部位，weak 是打在弱点上。 */
+  hit(force: Readonly<Vec3>, { part, weak }: Pick<HitOutcome, 'part' | 'weak'>): void {
+    this.parts.forEach(({ config: { from, gain, weak: needsWeak }, answers }, i) => {
+      if (!answers(part) || (needsWeak && !weak)) return;
       const [side, up, front] = force;
       const amount = { side, up, front, any: Math.hypot(side, up, front) }[from];
       this.springs.velocity[i] += amount * gain;

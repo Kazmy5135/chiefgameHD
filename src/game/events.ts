@@ -57,6 +57,8 @@ export type GameEvent =
       readonly limb: 'loose' | 'tearing' | 'severed' | undefined;
       /** 打在露出来的弱点上。 */
       readonly isWeakSpot: boolean;
+      /** 打在还没露出来的弱点上，使不上劲：得等时机。 */
+      readonly isGuarded: boolean;
       readonly isKill: boolean;
       /** 顿了几秒。 */
       readonly hitStop: number;

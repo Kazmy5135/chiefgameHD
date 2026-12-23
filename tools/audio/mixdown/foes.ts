@@ -72,6 +72,7 @@ function hammer(target: Entity, creature: string, position: Point): GameEvent {
     power: 0,
     limb: undefined,
     isWeakSpot: false,
+    isGuarded: false,
     isKill: false,
     hitStop: 0.06,
   };

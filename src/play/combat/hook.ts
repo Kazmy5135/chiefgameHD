@@ -143,6 +143,7 @@ export class Hook implements HookState {
       power: 0,
       limb: outcome.limb,
       isWeakSpot: outcome.weak,
+      isGuarded: outcome.guarded,
       isKill: outcome.killed,
       hitStop: 0.03,
     });

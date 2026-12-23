@@ -44,6 +44,8 @@ interface Struck {
   readonly damage: number;
   readonly plated: boolean;
   readonly weak: boolean;
+  /** 打在还没露出来的弱点上。 */
+  readonly guarded: boolean;
   readonly killed: boolean;
   /** 这一下让腕松了手，或者打断了。 */
   readonly limb: 'loose' | 'severed' | undefined;
@@ -151,11 +153,12 @@ export class Foe {
     const position = add(sphere.position, scale(direction, -sphere.radius * 0.2));
     const hit = { position, direction, damage: damage * factor, impact, kind };
     const outcome = hitCreature(this.world, this.entity, hit);
-    const { part, plated, weak, killed, limb } = outcome;
+    const { part, plated, weak, guarded, killed, limb } = outcome;
     return {
       part,
       plated,
       weak,
+      guarded,
       killed,
       damage: outcome.damage / factor,
       // 最后那一下打完它还绷一会儿才断，打的人当时就该知道断定了
