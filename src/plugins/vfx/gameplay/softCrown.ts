@@ -1,8 +1,8 @@
 import type { Moment, Reaction } from './reaction.ts';
 import { socketOn } from './sockets.ts';
 
-/** 头冠在这根骨头上，冠的中间在它上面多高，米；特效按半径 0.7 米做的，放大几倍盖住整个冠。 */
-const CROWN = { node: 'crown', height: 1.7, scale: 1.5 } as const;
+/** 头冠在这根骨头上，冠的中间在它上面多高，米；冠半径 1.75 米，放大到刚好从壳外面冒，在里面冒看不见。 */
+const CROWN = { node: 'crown', height: 1.45, scale: 1.5 } as const;
 
 /** 旧王的头冠淋软了：翻起一股汽、碎皮往下掉，之后一直皱着冒汽，快变硬时汽先弱下去。 */
 export class SoftCrown implements Reaction {
