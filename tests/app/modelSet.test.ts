@@ -3,18 +3,28 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { applyModelSet, modelSet } from '../../src/app/modelSet.ts';
+import { ContentLibrary } from '../../src/engine/content/contentLibrary.ts';
+import { entityConfig, sceneConfig } from '../../src/engine/scene/sceneConfig.ts';
 import { readContent } from '../../tools/lib/content.ts';
 import { ROOT } from '../../tools/lib/paths.ts';
 
-const dome = {
-  Model: { gltf: 'models/a/dome.glb', materials: { iron: 'materials/iron' }, castShadow: false },
+const place = { Transform: { position: [1, 2, 3] } };
+const model = (gltf: string): object => ({ Model: { gltf, materials: { iron: 'materials/iron_cast' } } });
+const fine = {
+  note: '',
+  replace: {
+    'dome.glb': [{ gltf: 'fine/dome.glb' }, { gltf: 'fine/deck.glb', position: [0, 1, 0] }],
+    'path.glb': [],
+  },
+  add: { 'scenes/town': [{ gltf: 'fine/paths.glb' }] },
 };
 const files = new Map<string, unknown>([
   ['model_sets/current', { use: 'plain' }],
-  ['model_sets/plain', { note: '', models: {} }],
-  ['model_sets/fine', { note: '', models: { 'models/a/dome.glb': { gltf: 'models/b/dome.glb' } } }],
-  ['prefabs/dome', { components: {}, children: [{ components: dome }] }],
-  ['prefabs/lamp', { components: { Model: { gltf: 'models/a/lamp.glb' } } }],
+  ['model_sets/plain', { note: '', replace: {} }],
+  ['model_sets/fine', fine],
+  ['prefabs/dome', { components: { ...model('dome.glb'), Solid: {} }, children: [{ name: 'lamp' }] }],
+  ['prefabs/lamp', { components: model('lamp.glb') }],
+  ['scenes/town', { entities: [{ name: 'path', components: { ...place, ...model('path.glb') } }] }],
 ]);
 
 describe('applyModelSet', () => {
@@ -22,14 +32,26 @@ describe('applyModelSet', () => {
     expect(applyModelSet(files)).toEqual(files);
   });
 
-  it('换掉列出的模型和它的材质对照，别的字段、没列的模型不动', () => {
+  it('一件换成几件，挂在原来的实体下，别的组件和子实体还在', () => {
     const replaced = applyModelSet(files, 'fine');
-    const model = { gltf: 'models/b/dome.glb', materials: {}, castShadow: false };
     expect(replaced.get('prefabs/dome')).toEqual({
-      components: {},
-      children: [{ components: { Model: model } }],
+      components: { Solid: {} },
+      children: [
+        { name: 'lamp' },
+        { components: { Transform: {}, Model: { gltf: 'fine/dome.glb' } } },
+        { components: { Transform: { position: [0, 1, 0] }, Model: { gltf: 'fine/deck.glb' } } },
+      ],
     });
     expect(replaced.get('prefabs/lamp')).toEqual(files.get('prefabs/lamp'));
+  });
+
+  it('几件合成一件：原来的拿掉，合好的加进场景', () => {
+    expect(applyModelSet(files, 'fine').get('scenes/town')).toEqual({
+      entities: [
+        { name: 'path', components: place, children: [] },
+        { components: { Transform: {}, Model: { gltf: 'fine/paths.glb' } } },
+      ],
+    });
   });
 
   it('套装名写错时说清缺哪个文件', () => {
@@ -38,16 +60,23 @@ describe('applyModelSet', () => {
 });
 
 const content = readContent();
-const sets = content.list('model_sets/').filter((file) => file !== 'model_sets/current');
+const anything = z.unknown();
+const original = new Map(content.list('').map((file) => [file, content.load(file, anything)]));
 
-it.each(sets)('%s 换的模型场景里都有，换上的文件都在', (file) => {
-  const written = JSON.stringify(
-    [...content.list('scenes/'), ...content.list('prefabs/')].map((place) =>
-      content.load(place, z.unknown()),
-    ),
-  );
-  for (const [from, { gltf }] of Object.entries(content.load(file, modelSet).models)) {
-    expect(written).toContain(`"${from}"`);
-    expect(existsSync(path.join(ROOT, 'public/assets', gltf)), gltf).toBe(true);
-  }
+/** 本机试用的套装也在这里查。 */
+describe.each(content.list('model_sets/').filter((file) => file !== 'model_sets/current'))('%s', (file) => {
+  const { replace, add } = content.load(file, modelSet);
+
+  it('要换的模型都有人用，换上的文件都在', () => {
+    const written = JSON.stringify([...original].filter(([name]) => /^(scenes|prefabs)\//.test(name)));
+    for (const from of Object.keys(replace)) expect(written).toContain(`"${from}"`);
+    for (const { gltf } of [...Object.values(replace), ...Object.values(add)].flat())
+      expect(existsSync(path.join(ROOT, 'public/assets', gltf)), gltf).toBe(true);
+  });
+
+  it('换完的场景和预制体仍符合格式', () => {
+    const replaced = new ContentLibrary(applyModelSet(original, file.replace('model_sets/', '')));
+    for (const scene of replaced.list('scenes/')) replaced.load(scene, sceneConfig);
+    for (const prefab of replaced.list('prefabs/')) replaced.load(prefab, entityConfig);
+  });
 });

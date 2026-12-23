@@ -2,7 +2,7 @@
  * 五个机位一次截完、和效果图比完，出一张总表。每次合并都跑，看是变好还是变坏：
  *   pnpm review                        和上次记录比
  *   pnpm review --record "换上正式穹顶"   比完把分数记进 docs/progress/，随提交进仓库
- *   pnpm review --models sculta        换上另一套模型来比（不能记录），图在 output/review/sculta/
+ *   pnpm review --models sculta.local   换上另一套模型来比（不能记录），图在 output/review/sculta.local/
  *   pnpm review --shot 01_dry,02_rain  只看几个机位（不能记录）
  * 效果图目录用 --concept-dir 或环境变量 CHIEFGAME_CONCEPT_DIR。
  * 图在 output/review/：<场景>_overview.jpg 是总表，*_vs_*.png 是每个机位的四格对照。

@@ -3,45 +3,72 @@ import { z } from 'zod';
 /** content/model_sets/current.json：正在用哪一套模型。 */
 const selection = z.strictObject({ use: z.string() });
 
-/** 一套模型：场景和预制体里写的模型，各换成哪个文件。没列的照旧用原来的。 */
+const triple = z.tuple([z.number(), z.number(), z.number()]);
+
+/** 换上去的一件。位置和角度省略时和原来那件重合。 */
+const piece = z.strictObject({
+  gltf: z.string(),
+  /** 模型里的材质名对到哪份材质。模型直接写了配置名就不用填。 */
+  materials: z.record(z.string(), z.string()).optional(),
+  position: triple.optional(),
+  rotation: triple.optional(),
+});
+type Piece = z.output<typeof piece>;
+
+/** 一套模型。没列的照旧用场景和预制体里写的那个。 */
 export const modelSet = z.strictObject({
   note: z.string(),
-  models: z.record(
-    z.string(),
-    z.strictObject({
-      gltf: z.string(),
-      /** 模型里的材质名对到哪份材质。模型直接写了配置名就不用填。 */
-      materials: z.record(z.string(), z.string()).default({}),
-    }),
-  ),
+  /** 场景和预制体里写的模型，各换成哪几件；空的就是拿掉。 */
+  replace: z.record(z.string(), z.array(piece)),
+  /** 往哪个场景另外加几件，给几件灰模合成一件的模型用。 */
+  add: z.record(z.string(), z.array(piece)).default({}),
 });
-type Replacements = z.output<typeof modelSet>['models'];
+type ModelSet = z.output<typeof modelSet>;
 
 const SETS = 'model_sets/';
 const PLACES = ['scenes/', 'prefabs/'];
+
+type Json = Readonly<Record<string, unknown>>;
 
 /** 把场景和预制体里的模型整套换掉，其余配置原样。省略 name 用 current.json 里写的那套。 */
 export function applyModelSet(files: ReadonlyMap<string, unknown>, name?: string): Map<string, unknown> {
   const chosen = name ?? selection.parse(files.get(`${SETS}current`)).use;
   const data = files.get(SETS + chosen);
   if (data === undefined) throw new Error(`没有模型套装 content/${SETS}${chosen}.json`);
-  const { models } = modelSet.parse(data);
-  return new Map(
-    [...files].map(([path, file]) => [
-      path,
-      PLACES.some((place) => path.startsWith(place)) ? replaceModels(file, models) : file,
-    ]),
-  );
+  const { replace, add } = modelSet.parse(data);
+  const replaced = new Map(files);
+  for (const [path, file] of files)
+    if (PLACES.some((place) => path.startsWith(place))) replaced.set(path, replaceModels(file, replace));
+  for (const [scene, pieces] of Object.entries(add)) {
+    const file = replaced.get(scene);
+    if (!isObject(file)) throw new Error(`模型套装 ${chosen} 要往 ${scene} 里加东西，但没有这个场景`);
+    replaced.set(scene, { ...file, entities: [...listOf(file.entities), ...pieces.map(toEntity)] });
+  }
+  return replaced;
 }
 
-function replaceModels(node: unknown, models: Replacements): unknown {
-  if (Array.isArray(node)) return node.map((item) => replaceModels(item, models));
-  if (typeof node !== 'object' || node === null) return node;
-  const fields = Object.fromEntries(
-    Object.entries(node).map(([key, value]) => [key, replaceModels(value, models)]),
+/** 换上的几件都挂成子实体：原来的实体还在，灯、挡雨、碰撞都不受影响。 */
+function replaceModels(node: unknown, replace: ModelSet['replace']): unknown {
+  if (Array.isArray(node)) return node.map((item) => replaceModels(item, replace));
+  if (!isObject(node)) return node;
+  const fields: Json = Object.fromEntries(
+    Object.entries(node).map(([key, value]) => [key, replaceModels(value, replace)]),
   );
-  // 材质名跟着模型走，旧模型的对照表不能留下
-  if (typeof fields.gltf === 'string' && Object.hasOwn(models, fields.gltf))
-    return { ...fields, ...models[fields.gltf] };
-  return fields;
+  if (!isObject(fields.components) || !isObject(fields.components.Model)) return fields;
+  const { Model: model, ...components } = fields.components;
+  const { gltf } = model as Json;
+  if (typeof gltf !== 'string' || !Object.hasOwn(replace, gltf)) return fields;
+  return { ...fields, components, children: [...listOf(fields.children), ...replace[gltf].map(toEntity)] };
+}
+
+function toEntity({ gltf, materials, position, rotation }: Piece): Json {
+  return { components: { Transform: { position, rotation }, Model: { gltf, materials } } };
+}
+
+function isObject(value: unknown): value is Json {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function listOf(value: unknown): readonly unknown[] {
+  return Array.isArray(value) ? value : [];
 }
