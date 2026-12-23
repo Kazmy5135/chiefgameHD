@@ -1,7 +1,7 @@
 {
   "model": "skin",
   "params": {
-    "baseColor": "#BA7C62",
+    "baseColor": "#B4765E",
     "roughness": 0.42,
     "deepColor": "#6E3022",
     "deepAmount": 0.7,
@@ -29,6 +29,6 @@
     "flowMap": "materials/flow.png"
   },
   "average": {
-    "albedo": "#B07A60"
+    "albedo": "#AB705A"
   }
 }
