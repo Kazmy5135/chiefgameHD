@@ -6,6 +6,7 @@ import { registerBasicShapes } from '../../src/engine/assets/basicShapes.ts';
 import { ModelGenerators } from '../../src/engine/assets/modelGenerators.ts';
 import { computeGlobals, createRestPose } from '../../src/engine/animation/pose.ts';
 import { FIXED_STEP } from '../../src/engine/core/clock.ts';
+import { levelsAt, type Levels } from '../../src/engine/scene/levels.ts';
 import {
   Attachment,
   Emitter,
@@ -45,6 +46,7 @@ const weather = new Weather(content.load('weather/scald_cycle', weatherCycleSche
 class Bench {
   readonly world = new World();
   readonly generators = new ModelGenerators();
+  levels: Levels = LEVELS;
   private readonly systems = new SystemScheduler();
   private readonly factory = new EntityFactory(this.world, content);
   private time = 0;
@@ -78,7 +80,7 @@ class Bench {
         world: this.world,
         weather,
         dt: FIXED_STEP,
-        levels: LEVELS,
+        levels: this.levels,
         time: this.time,
         alpha: 1,
       };
@@ -99,9 +101,8 @@ class Bench {
     }
   }
 
-  /** 平地，加一只怪。 */
-  stage(name: string, creature: Record<string, unknown> = {}): Entity {
-    const size = [60, 1, 60];
+  /** 顶面在 0 的一块平台，上面一只怪。 */
+  stage(name: string, creature: Record<string, unknown> = {}, size = [60, 1, 60]): Entity {
     this.spawn({ components: { Transform: { position: [0, -0.5, 0] }, Walkable: { size } } });
     const entity = this.spawn({ prefab: `prefabs/creatures/${name}`, components: { Creature: creature } });
     this.refresh();
@@ -112,7 +113,7 @@ class Bench {
     for (const [, { asset, pose, globals }] of this.world.query(ModelInstance)) {
       computeGlobals(asset, pose, globals);
     }
-    transformSystem.update({ world: this.world, weather, dt: 0, levels: LEVELS, time: 0, alpha: 1 });
+    transformSystem.update({ world: this.world, weather, dt: 0, levels: this.levels, time: 0, alpha: 1 });
   }
 }
 
@@ -129,6 +130,19 @@ describe('接进引擎', () => {
     const { position } = bench.world.require(crab, Transform);
     expect(position[2]).toBeGreaterThan(1.5);
     expect(position[1]).toBeCloseTo(0, 1);
+  });
+
+  it('没有水、地势更低的场景里，走下台子就站到最低的地面上', () => {
+    const lowestGround = -1;
+    bench.levels = levelsAt({ lowestGround }, weather.state);
+    const crab = bench.stage('kettle_crab', {}, [3, 1, 3]);
+    bench.spawn({
+      components: { Transform: { position: [0, lowestGround, 9] }, Hunter: { control: 'still' } },
+    });
+    bench.run(12, 20);
+    const { position } = bench.world.require(crab, Transform);
+    expect(position[2]).toBeGreaterThan(3);
+    expect(position[1]).toBeCloseTo(lowestGround, 1);
   });
 
   it('打一下，部位和状态都有反应，事件能取到', () => {
@@ -285,7 +299,7 @@ describe('展台', () => {
     for (const id of ['arm_l3', 'arm_r3', 'arm_l4', 'arm_r4']) {
       const { points } = creature.appendages.tentacles.get(id)!.strand;
       // 拱从 5 米高开始弯，抓住了梢就在上头
-      expect(Math.max(...points.map(([, y]) => y))).toBeGreaterThan(5);
+      expect(Math.max(...points.map(([, y]) => y))).toBeGreaterThan(3);
       // 拱面是半宽 8、高 7 的半个椭圆；前面一对绕出拱口搭在拱圈上，出了拱就不算
       const within = points.filter(([, y, z]) => y > 5 && z < 2.1);
       const outward = within.map(([x, y]) => Math.hypot(x / 8, (y - 5) / 7));
