@@ -17,12 +17,15 @@
     "oxideAmount": 0.01,
     "oxideCling": 1,
     "grimeColor": "#4A4034",
-    "grimeAmount": 0.3
+    "grimeAmount": 0.3,
+    "detailRoughness": 0.05,
+    "detailStrength": 0.03
   },
   "textures": {
     "reliefMap": "materials/sheet_metal.png",
     "grungeMap": "materials/grunge.png",
-    "flowMap": "materials/flow.png"
+    "flowMap": "materials/flow.png",
+    "detailMap": "materials/orange_peel.png"
   },
   "average": {
     "albedo": "#C4BFB3"

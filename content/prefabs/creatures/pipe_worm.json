@@ -1,0 +1,13 @@
+{
+  "components": {
+    "Creature": {
+      "definition": "creatures/pipe_worm"
+    },
+    "Model": {
+      "generator": "creature_blockout",
+      "params": {
+        "config": "creatures/pipe_worm/blockout"
+      }
+    }
+  }
+}

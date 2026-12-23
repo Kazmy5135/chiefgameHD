@@ -41,6 +41,86 @@
   "life": [
     {
       "kind": "breath",
+      "channel": "back_gum_5.swell",
+      "amplitude": 0.13,
+      "period": 3.4,
+      "delay": 0.0,
+      "outward": true
+    },
+    {
+      "kind": "breath",
+      "channel": "back_gum_4.swell",
+      "amplitude": 0.13,
+      "period": 3.4,
+      "delay": 0.07,
+      "outward": true
+    },
+    {
+      "kind": "breath",
+      "channel": "back_gum_3.swell",
+      "amplitude": 0.13,
+      "period": 3.4,
+      "delay": 0.14,
+      "outward": true
+    },
+    {
+      "kind": "breath",
+      "channel": "back_gum_2.swell",
+      "amplitude": 0.13,
+      "period": 3.4,
+      "delay": 0.21,
+      "outward": true
+    },
+    {
+      "kind": "breath",
+      "channel": "back_gum_1.swell",
+      "amplitude": 0.13,
+      "period": 3.4,
+      "delay": 0.28,
+      "outward": true
+    },
+    {
+      "kind": "breath",
+      "channel": "front_gum_1.swell",
+      "amplitude": 0.13,
+      "period": 3.4,
+      "delay": 0.35,
+      "outward": true
+    },
+    {
+      "kind": "breath",
+      "channel": "front_gum_2.swell",
+      "amplitude": 0.13,
+      "period": 3.4,
+      "delay": 0.42,
+      "outward": true
+    },
+    {
+      "kind": "breath",
+      "channel": "front_gum_3.swell",
+      "amplitude": 0.13,
+      "period": 3.4,
+      "delay": 0.49,
+      "outward": true
+    },
+    {
+      "kind": "breath",
+      "channel": "front_gum_4.swell",
+      "amplitude": 0.13,
+      "period": 3.4,
+      "delay": 0.56,
+      "outward": true
+    },
+    {
+      "kind": "breath",
+      "channel": "front_gum_5.swell",
+      "amplitude": 0.13,
+      "period": 3.4,
+      "delay": 0.63,
+      "outward": true
+    },
+    {
+      "kind": "breath",
       "channel": "spine.lift",
       "amplitude": 0.008,
       "period": 2.2

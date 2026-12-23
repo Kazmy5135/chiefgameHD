@@ -14,7 +14,8 @@
           "leg_*.grip": 0,
           "leg_*.up": 0.02,
           "leg_*.out": -0.17,
-          "leg_*.tuck": 0.08
+          "leg_*.tuck": 0.08,
+          "leg_*.fold": -0.75
         }
       }
     ]
@@ -43,27 +44,27 @@
         "at": 0.62,
         "ease": "snap",
         "pose": {
-          "eye.yaw": 34
+          "eye.yaw": 28
         }
       },
       {
         "at": 0.9,
         "pose": {
-          "eye.yaw": 34
+          "eye.yaw": 28
         }
       },
       {
         "at": 1.05,
         "ease": "snap",
         "pose": {
-          "eye.yaw": -35,
+          "eye.yaw": -28,
           "eyelid.*": 4.7
         }
       },
       {
         "at": 1.35,
         "pose": {
-          "eye.yaw": -35,
+          "eye.yaw": -28,
           "eyelid.*": 4.0
         }
       },
@@ -109,7 +110,8 @@
           "leg_*.up": 0.02,
           "leg_*.out": -0.17,
           "eyelid.*": 8.0,
-          "leg_*.tuck": 0.08
+          "leg_*.tuck": 0.08,
+          "leg_*.fold": -0.75
         }
       },
       {
@@ -127,7 +129,8 @@
           "body.y": -0.25,
           "leg_*.up": 0.02,
           "leg_*.out": -0.17,
-          "leg_*.tuck": 0.08
+          "leg_*.tuck": 0.08,
+          "leg_*.fold": -0.75
         }
       },
       {
@@ -137,7 +140,8 @@
           "leg_*.up": 0.02,
           "leg_*.out": 0.05,
           "body.y": -0.2,
-          "leg_*.tuck": 0
+          "leg_*.tuck": 0,
+          "leg_*.fold": 0
         }
       },
       {
@@ -535,7 +539,8 @@
           "leg_*.grip": 0,
           "leg_*.up": 0.02,
           "leg_*.out": -0.17,
-          "leg_*.tuck": 0.08
+          "leg_*.tuck": 0.08,
+          "leg_*.fold": -0.75
         }
       },
       {
