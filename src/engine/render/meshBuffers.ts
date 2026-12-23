@@ -1,11 +1,8 @@
 import { boundingSphere } from '../assets/geometry.ts';
 import type { MeshPrimitive } from '../assets/model.ts';
+import { ATTRIBUTE_STRIDE, GeometryPool, POSITION_STRIDE, type GeometryPlace } from './geometryPool.ts';
 import type { LodGroup } from './lod.ts';
 import type { SkinnedMesh, SkinPalette } from './renderPrimitive.ts';
-
-/** 除位置外的顶点数据：法线 snorm16x4、切线 snorm16x4、uv float32x2、颜色 unorm8x4、图集 uv unorm16x2。 */
-const ATTRIBUTE_STRIDE = 32;
-const POSITION_STRIDE = 12;
 
 const POSITION_LAYOUT: GPUVertexBufferLayout = {
   arrayStride: POSITION_STRIDE,
@@ -18,6 +15,7 @@ export const DEPTH_VERTEX_LAYOUT: readonly GPUVertexBufferLayout[] = [POSITION_L
 /** 与 mesh_vertex.wgsl 的 MeshAttributes 对应：位置、属性、上一帧位置、静止姿势的位置和法线。 */
 export const MESH_VERTEX_LAYOUT: readonly GPUVertexBufferLayout[] = [
   POSITION_LAYOUT,
+  // 法线、切线、uv、颜色、图集 uv
   {
     arrayStride: ATTRIBUTE_STRIDE,
     attributes: [
@@ -42,10 +40,7 @@ export const MESH_VERTEX_LAYOUT: readonly GPUVertexBufferLayout[] = [
   },
 ];
 
-export interface MeshBuffers {
-  readonly positions: GPUBuffer;
-  readonly attributes: GPUBuffer;
-  readonly indices: GPUBuffer;
+export interface MeshBuffers extends GeometryPlace {
   readonly indexCount: number;
   readonly vertexCount: number;
   /** 骨头下标和权重，没有蒙皮时为空。 */
@@ -62,23 +57,24 @@ interface SkinOwner {
 /** 顶点数据上传一次，多处引用同一段网格时共用。 */
 export class MeshUploader {
   private readonly device: GPUDevice;
+  private readonly pool: GeometryPool;
   private readonly cache = new WeakMap<MeshPrimitive, MeshBuffers>();
 
   constructor(device: GPUDevice) {
     this.device = device;
+    this.pool = new GeometryPool(device);
   }
 
   upload(mesh: MeshPrimitive): MeshBuffers {
     const known = this.cache.get(mesh);
     if (known) return known;
-    const source = GPUBufferUsage.VERTEX | GPUBufferUsage.STORAGE;
+    const { positions, indices } = mesh;
+    const data = { positions, attributes: packAttributes(mesh), indices };
     const buffers: MeshBuffers = {
-      positions: this.create(mesh.positions, source),
-      attributes: this.create(packAttributes(mesh), source),
-      indices: this.create(mesh.indices, GPUBufferUsage.INDEX),
+      ...(mesh.joints ? this.pool.addAlone(data) : this.pool.add(data)),
       indexCount: mesh.indices.length,
       vertexCount: mesh.positions.length / 3,
-      skin: mesh.joints && this.create(packSkin(mesh), GPUBufferUsage.STORAGE),
+      skin: mesh.joints && this.createSkin(packSkin(mesh)),
       bounds: boundingSphere([mesh.positions]),
     };
     this.cache.set(mesh, buffers);
@@ -104,11 +100,9 @@ export class MeshUploader {
     };
   }
 
-  private create(data: ArrayBufferView<ArrayBuffer>, usage: GPUBufferUsageFlags): GPUBuffer {
-    const buffer = this.device.createBuffer({
-      size: data.byteLength,
-      usage: usage | GPUBufferUsage.COPY_DST,
-    });
+  private createSkin(data: Uint16Array<ArrayBuffer>): GPUBuffer {
+    const usage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST;
+    const buffer = this.device.createBuffer({ size: data.byteLength, usage });
     this.device.queue.writeBuffer(buffer, 0, data);
     return buffer;
   }

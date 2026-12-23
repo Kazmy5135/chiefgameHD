@@ -127,7 +127,7 @@ export interface Good {
 /** 离得近能互动的东西；没有就不显示提示。键总是 E。 */
 export interface Prompt {
   /** 做什么。 */
-  readonly verb: 'carve' | 'lift' | 'drop' | 'valve' | 'wind' | 'settle';
+  readonly verb: 'carve' | 'lift' | 'drop' | 'valve' | 'wind' | 'settle' | 'leave';
   /** 要按住的，做到几成，0–1；按一下就行的没有。 */
   readonly progress: number | undefined;
   readonly position: Position;

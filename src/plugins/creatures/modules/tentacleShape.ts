@@ -1,6 +1,6 @@
 import type { Random } from '#engine';
 import { DEGREES } from '../math/scalar.ts';
-import { quat, type Quat, rotate, type Vec3, vec3, yawDirection, yawOf } from '../math/vector.ts';
+import { quat, type Quat, rotate, UP, type Vec3, vec3, yawDirection, yawOf } from '../math/vector.ts';
 import { perpendicular } from './curve.ts';
 import type { TentacleChannelName, TentacleConfig } from './tentacleSchema.ts';
 
@@ -14,6 +14,14 @@ const REGIONS = [
 ];
 /** 侧向的波比上下的小一些、慢一些，合起来是打着旋的，不是在一个平面里晃。 */
 const SIDE_WAVE = { share: 0.6, rate: 0.73 };
+
+const SCRATCH = {
+  forward: [0, 0, 0] as Vec3,
+  up: [0, 0, 0] as Vec3,
+  axis: [0, 0, 0] as Vec3,
+  lift: [0, 0, 0, 1] as Quat,
+  swing: [0, 0, 0, 1] as Quat,
+};
 
 /** 把几个通道的数变成整条腕各节的方向。没有状态的部分都在这里，滞后和惯性在别处。 */
 export class TentacleShape {
@@ -53,22 +61,30 @@ export class TentacleShape {
     const sides = [read('side_a'), read('side_b'), read('side_c')];
     const wave = read('wave');
     const root = this.root(read);
-    let turn: Quat = quat.identity();
+    // 十几条腕每步都要走一遍，中间的向量和四元数反复用这几个。
+    const { forward, up, axis, lift, swing } = SCRATCH;
+    const turn: Quat = quat.identity();
     return this.shares[0].map((_, i, { length }) => {
+      const neutral = base?.[i] ?? root.forward;
       const u = i / length;
-      const total = (values: readonly number[]): number =>
-        values.reduce((sum, value, region) => sum + value * this.shares[region][i], 0);
       const ripple = wave * (0.35 + 0.65 * u);
       const angle = 2 * Math.PI * this.wave.count * u;
-      const bend = total(bends) + ripple * Math.sin(this.wave.phase - angle);
-      const side = total(sides) + ripple * SIDE_WAVE.share * Math.sin(this.wave.sidePhase - angle);
-      const forward = rotate(base?.[i] ?? root.forward, turn);
-      const up = perpendicular(rotate(base ? [0, 1, 0] : root.up, turn), forward);
-      const lift = quat.fromAxisAngle(vec3.cross(forward, up), bend * DEGREES);
-      const swing = quat.fromAxisAngle(up, side * this.sense * DEGREES);
-      turn = quat.mul(quat.mul(swing, lift), turn);
-      return rotate(base?.[i] ?? root.forward, turn);
+      const bend = this.total(bends, i) + ripple * Math.sin(this.wave.phase - angle);
+      const side = this.total(sides, i) + ripple * SIDE_WAVE.share * Math.sin(this.wave.sidePhase - angle);
+      rotate(neutral, turn, forward);
+      perpendicular(rotate(base ? UP : root.up, turn, up), forward, up);
+      quat.fromAxisAngle(vec3.cross(forward, up, axis), bend * DEGREES, lift);
+      quat.fromAxisAngle(up, side * this.sense * DEGREES, swing);
+      quat.mul(quat.mul(swing, lift, swing), turn, turn);
+      return rotate(neutral, turn);
     });
+  }
+
+  /** 三段的弯摊到第 i 节的那一份。 */
+  private total(values: readonly number[], i: number): number {
+    let sum = 0;
+    for (let region = 0; region < values.length; region++) sum += values[region] * this.shares[region][i];
+    return sum;
   }
 
   private root(read: Read): { forward: Vec3; up: Vec3 } {
@@ -114,7 +130,8 @@ export class Delay {
       const index = Math.floor(age);
       const newer = this.history[index][i];
       const older = this.history[Math.min(index + 1, last)][i];
-      return vec3.normalize(vec3.lerp(newer, older, age - index));
+      const between = vec3.lerp(newer, older, age - index);
+      return vec3.normalize(between, between);
     });
   }
 }

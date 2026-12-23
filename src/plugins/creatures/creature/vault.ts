@@ -71,7 +71,7 @@ export function vaultWall(
       const [x, y, z] = point;
       if (z <= back - margin || z >= front + margin) return;
       const over = Math.max(0, y - spring);
-      const outward = Math.hypot(x / (half - margin), over / (rise - margin));
+      const outward = Math.sqrt((x / (half - margin)) ** 2 + (over / (rise - margin)) ** 2);
       if (outward <= 1) return;
       const inside = [x / outward, y - over + over / outward, z];
       const mouth = z - back < front - z ? back - margin : front + margin;

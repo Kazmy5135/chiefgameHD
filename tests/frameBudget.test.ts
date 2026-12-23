@@ -33,6 +33,9 @@ describe('自动降档', () => {
     const budget = new FrameBudget();
     run(budget, 60, 25, 9);
     expect(budget.thrift).toBe(NO_THRIFT);
+    // 主线程很慢时显卡降了频，画得久，但大半时间闲着
+    run(budget, 60, 100, 40);
+    expect(budget.thrift).toBe(NO_THRIFT);
   });
 
   it('宽裕了会还回来', () => {

@@ -5,8 +5,10 @@ import { clamp, DEGREES, lerp, moveTowards, wrapAngle } from '../math/scalar.ts'
 import { quat, type Quat, rotate, unrotate, type Vec3, vec3 } from '../math/vector.ts';
 import type { Pose } from '../rig/pose.ts';
 import type { Skeleton } from '../rig/skeleton.ts';
-import { bridge, perpendicular, withinCone } from './curve.ts';
+import { bridge, centroid, perpendicular, recenter, shortestTurn, toward, withinCone } from './curve.ts';
+import { Clearance } from './clearance.ts';
 import { bounce, type Bump, pushOut, withdraw } from './collide.ts';
+import { placeBone } from './placeBone.ts';
 import { veer } from './veer.ts';
 
 /** 成对的值是「根 → 梢」，中间按节插值。 */
@@ -67,6 +69,10 @@ const BEND_SLACK = 1.3;
 const LIMP_STIFFNESS = 0.12;
 /** 离地多近算碰着，米。 */
 const CONTACT = 0.01;
+/** 离地这么高以内每步都查地面，米：旁边冒出来的台子最多这么高。 */
+const NEAR_GROUND = 1.5;
+/** 再高的，每高这么多米就能少查一步：一步最多落这么远。 */
+const FALL_STEP = 0.6;
 /** 贴着墙时每步被蹭掉几成速度。 */
 const WALL_GRIP = 0.25;
 /** 掉在地上还在抽动的一截，自己弹起来最快多快，米/秒。 */
@@ -90,6 +96,8 @@ export class Strand {
   private readonly tipBone: number;
   /** 各节在自己骨头坐标里指向下一节的向量。 */
   private readonly links: readonly Vec3[];
+  /** 同上，单位长。 */
+  private readonly aims: readonly Vec3[];
   private readonly bellies: readonly Vec3[];
   private readonly omegas: readonly number[];
   /** 每节相对上一节最多弯多少，弧度。 */
@@ -97,6 +105,9 @@ export class Strand {
   private readonly previous: Vec3[];
   private readonly goalBefore: Vec3[];
   private readonly twists: Float64Array;
+  /** 各节点离地还高，接下来几步不用查地面。 */
+  private readonly aloft: Float64Array;
+  private readonly clearance: Clearance;
   /** 第一节此刻的中立方向。 */
   private root: Vec3 | undefined;
   /** 各节上一步在父骨头坐标里的朝向，不含为了贴合拧的那点。 */
@@ -122,17 +133,21 @@ export class Strand {
     this.radii = chain.map((_, i) => lerp(...tuning.radius, share(i, chain.length)));
     this.omegas = chain.map((_, i) => 2 * Math.PI * lerp(...tuning.stiffness, share(i, chain.length)));
     this.bends = bones.map((_, i) => lerp(...tuning.maxBend, share(i, bones.length)) * DEGREES);
-    this.bellies = this.links.map((link) => perpendicular(tuning.belly, vec3.normalize(link)));
+    this.aims = this.links.map((link) => vec3.normalize(link));
+    this.bellies = this.aims.map((aim) => perpendicular(tuning.belly, aim));
     this.points = chain.map(() => [0, 0, 0]);
     this.previous = chain.map(() => [0, 0, 0]);
     this.goalBefore = chain.map(() => [0, 0, 0]);
     this.twists = new Float64Array(bones.length);
+    this.aloft = new Float64Array(chain.length);
+    this.clearance = new Clearance(chain.length);
   }
 
   /** 放到目标形状上，不留速度。 */
   reset(shape: readonly Readonly<Vec3>[]): void {
     this.swings = [];
     this.root = undefined;
+    this.aloft.fill(0);
     shape.forEach((point, i) => {
       for (const list of [this.points, this.previous, this.goalBefore]) vec3.copy(point as Vec3, list[i]);
     });
@@ -166,7 +181,7 @@ export class Strand {
     // 松手、换抓点时中立方向会突变，直接用的话腕根会被夹角限制一帧掰过去。
     const rootDirection = wantedRoot && withinCone(this.root ?? wantedRoot, wantedRoot as Vec3, MAX_TURN);
     this.root = rootDirection;
-    const before = this.points.slice(1).map((point, i) => vec3.normalize(vec3.sub(point, this.points[i])));
+    const before = this.points.slice(1).map((point, i) => toward(this.points[i], point));
     const [start, startBefore] = [this.points, this.previous].map(centroid);
     if (fixed) vec3.copy(shape[0] as Vec3, this.points[0]);
     for (let i = fixed ? 1 : 0; i < this.points.length; i++) this.integrate(i, shape[i], step, dt);
@@ -193,13 +208,13 @@ export class Strand {
     this.bones.forEach((bone, i) => {
       const parent = pose.skeleton.parents[bone];
       const parentRotation = parent < 0 ? pose.originRotation : pose.worldRotation[parent];
-      const along = vec3.sub(this.points[i + 1], this.points[i]);
+      const along = toward(this.points[i], this.points[i + 1]);
       const free = loose && i === 0 ? this.tumble(along, pose.worldRotation[bone]) : undefined;
       const swing = free
         ? quat.mul(quat.conjugate(parentRotation), free)
-        : this.swing(i, vec3.normalize(unrotate(along, parentRotation)));
-      this.updateTwist(i, quat.mul(parentRotation, swing), vec3.normalize(along), bellies?.[i]);
-      const twist = quat.fromAxisAngle(vec3.normalize(this.links[i]), this.twists[i]);
+        : this.swing(i, unrotate(along, parentRotation));
+      this.updateTwist(i, quat.mul(parentRotation, swing), along, bellies?.[i]);
+      const twist = quat.fromAxisAngle(this.aims[i], this.twists[i]);
       quat.mul(swing, twist, pose.rotation[bone]);
       const next = this.bones[i + 1] ?? this.tipBone;
       vec3.scale(this.links[i], stretch - 1, pose.shift[next]);
@@ -213,10 +228,10 @@ export class Strand {
    * 所以从上一步接着转，和最短转法差的那点拧每步放掉一些。
    */
   private swing(i: number, along: Readonly<Vec3>): Quat {
-    const shortest = shortestTurn(this.links[i], along);
+    const shortest = shortestTurn(this.aims[i], along);
     const before = this.swings[i];
     if (before) {
-      const carried = quat.mul(shortestTurn(rotate(this.links[i], before), along), before);
+      const carried = quat.mul(shortestTurn(rotate(this.aims[i], before), along), before);
       const [x, y, z, w] = quat.mul(shortest, quat.conjugate(carried));
       const roll = wrapAngle(2 * Math.atan2(vec3.dot([x, y, z], along as Vec3), w));
       const eased = quat.fromAxisAngle(along, clamp(roll, -UNWIND, UNWIND));
@@ -229,7 +244,7 @@ export class Strand {
   /** 从上一步的朝向转最少的角度到新方向，翻过去也不会突然拧半圈。 */
   private tumble(along: Readonly<Vec3>, start: Readonly<Quat>): Quat {
     const before = this.looseRotation ?? ([...start] as Quat);
-    const turn = shortestTurn(rotate(this.links[0], before), along);
+    const turn = shortestTurn(rotate(this.aims[0], before), along);
     this.looseRotation = quat.normalize(quat.mul(turn, before));
     return this.looseRotation;
   }
@@ -271,12 +286,12 @@ export class Strand {
     vec3.addScaled(this.points[from], gap, share, this.points[from]);
     const clear = (point: Vec3, i: number): void => this.clearWalls(point, i, walls);
     bridge(this.points, this.lengths, from, { rounds: PIN_ROUNDS, stretch, clear });
-    let before = from > 0 && vec3.normalize(vec3.sub(this.points[from], this.points[from - 1]));
+    let before = from > 0 && toward(this.points[from - 1], this.points[from]);
     for (let i = from; i < this.lengths.length; i++) {
       // 梢部一节节倒向表面，朝向差得再多也不会一步翻过去，也不会对折。
       const next = vec3.add(this.points[i], vec3.sub(shape[i + 1] as Vec3, shape[i] as Vec3));
       this.clearWalls(next, i + 1, walls);
-      const turned = withinCone(last[i], vec3.normalize(vec3.sub(next, this.points[i])), MAX_TURN);
+      const turned = withinCone(last[i], toward(this.points[i], next), MAX_TURN);
       const direction = before ? withinCone(before, turned, this.bends[i] * BEND_SLACK) : turned;
       vec3.addScaled(this.points[i], direction, this.lengths[i] * stretch, this.points[i + 1]);
       before = direction;
@@ -288,7 +303,7 @@ export class Strand {
     let before = rootDirection;
     for (let i = 0; i < end; i++) {
       const from = this.points[i];
-      const direction = withinCone(before, vec3.normalize(vec3.sub(this.points[i + 1], from)), this.bends[i]);
+      const direction = withinCone(before, toward(from, this.points[i + 1]), this.bends[i]);
       vec3.addScaled(from, direction, this.lengths[i] * stretch, this.points[i + 1]);
       before = direction;
     }
@@ -297,7 +312,7 @@ export class Strand {
   /** 哪一节一步转得太多就摊到后面几步；平时都在限度内，这一遍什么也不改。 */
   private ease(last: readonly Vec3[], stretch: number): void {
     const directions = last.map((before, i) =>
-      withinCone(before, vec3.normalize(vec3.sub(this.points[i + 1], this.points[i])), MAX_TURN),
+      withinCone(before, toward(this.points[i], this.points[i + 1]), MAX_TURN),
     );
     directions.forEach((direction, i) => {
       vec3.addScaled(this.points[i], direction, this.lengths[i] * stretch, this.points[i + 1]);
@@ -307,9 +322,9 @@ export class Strand {
   /** 反过来从钉住的一头往根掰：贴上去的那一节朝哪，前面几节就要顺着弯过来。 */
   private approach(end: number, stretch: number): void {
     if (end + 1 >= this.points.length) return;
-    let after = vec3.normalize(vec3.sub(this.points[end + 1], this.points[end]));
+    let after = toward(this.points[end], this.points[end + 1]);
     for (let i = end - 1; i > 0; i--) {
-      const along = vec3.normalize(vec3.sub(this.points[i + 1], this.points[i]));
+      const along = toward(this.points[i], this.points[i + 1]);
       after = withinCone(after, along, this.bends[i + 1]);
       vec3.addScaled(this.points[i + 1], after, -this.lengths[i] * stretch, this.points[i]);
     }
@@ -358,7 +373,7 @@ export class Strand {
   private constrain(
     rootDirection: Readonly<Vec3> | undefined,
     last: readonly Vec3[],
-    { stretch, ground, solids, adrift, walls = [] }: StrandStep,
+    { stretch, ground, solids, adrift, walls }: StrandStep,
   ): void {
     let before = rootDirection;
     this.bump = undefined;
@@ -366,14 +381,17 @@ export class Strand {
     if (!before && solids) this.collide(0, this.points[0], solids);
     this.lengths.forEach((length, i) => {
       const from = this.points[i];
-      const wanted = vec3.normalize(vec3.sub(this.points[i + 1], from));
+      const wanted = toward(from, this.points[i + 1]);
       const direction = before ? withinCone(before, wanted, this.bends[i]) : wanted;
       const settled = vec3.addScaled(from, direction, length * stretch);
       if (ground) this.clear(i + 1, settled, ground, { from, length: length * stretch });
       if (solids) this.collide(i + 1, settled, solids);
-      const reach = { from, radius: this.radii[i + 1], turning: adrift ? length / this.bends[i] : 0 };
-      const push = veer(settled, reach, walls);
-      const reached = vec3.normalize(vec3.sub(settled, from));
+      const radius = this.radii[i + 1];
+      const turning = adrift ? length / this.bends[i] : 0;
+      const isClear =
+        !walls?.length || this.clearance.covers(i + 1, settled, radius, radius + turning, walls);
+      const push = isClear ? undefined : veer(settled, { from, radius, turning }, walls);
+      const reached = toward(from, settled);
       const turned = withinCone(last[i], reached, MAX_TURN);
       // 地面会把节点推得对折过来；关节的极限比不穿地更要紧。
       const kept = before ? withinCone(before, turned, this.bends[i] * BEND_SLACK) : turned;
@@ -381,22 +399,31 @@ export class Strand {
       if (before || i > 0) {
         // 拉直下一节的力要反作用到这一节上，不然整条链会凭空越甩越高。
         // 墙推的那一份由墙担着，不然上一节会被反推进墙里。
-        const correction = vec3.sub(vec3.sub(settled, this.points[i + 1]), push);
+        const correction = vec3.sub(settled, this.points[i + 1]);
+        if (push) vec3.sub(correction, push, correction);
         vec3.addScaled(this.previous[i], correction, REACTION, this.previous[i]);
       }
       vec3.copy(settled, this.points[i + 1]);
-      before = vec3.normalize(vec3.sub(settled, from));
+      before = toward(from, settled);
     });
   }
 
   /** 第 i 个节点推到墙外，留出自己的半径。 */
-  clearWalls(point: Vec3, i: number, walls: readonly Wall[] = []): void {
-    for (const wall of walls) wall.clear(point, this.radii[i]);
+  clearWalls(point: Vec3, i: number, walls: readonly Wall[] | undefined): void {
+    const radius = this.radii[i];
+    if (!walls?.length || this.clearance.covers(i, point, radius, radius, walls)) return;
+    for (const wall of walls) wall.clear(point, radius);
   }
 
   /** 顶出地面；有上一节时保持这一节的长度，多出来的往水平方向摊开。 */
   private clear(i: number, point: Vec3, ground: Ground, link?: { from: Vec3; length: number }): void {
-    const floor = ground.project(point).position[1] + this.radii[i];
+    if (this.aloft[i] > 0) {
+      this.aloft[i]--;
+      return;
+    }
+    const height = ground.project(point).position[1];
+    this.aloft[i] = Math.floor((point[1] - height - NEAR_GROUND) / FALL_STEP);
+    const floor = height + this.radii[i];
     if (point[1] >= floor) return;
     point[1] = floor;
     // 贴着地时有摩擦，不会像在冰上滑。
@@ -420,34 +447,4 @@ export class Strand {
     }
     this.twists[i] = moveTowards(this.twists[i], wanted, TWIST_STEP * DEGREES);
   }
-}
-
-function centroid(points: readonly Vec3[]): Vec3 {
-  const sum = points.reduce((total, point) => vec3.add(total, point), [0, 0, 0]);
-  return vec3.scale(sum, 1 / points.length);
-}
-
-/** 整条平移，让重心落在 goal。 */
-function recenter(points: readonly Vec3[], goal: Readonly<Vec3>): void {
-  const offset = vec3.sub(goal as Vec3, centroid(points));
-  for (const point of points) vec3.add(point, offset, point);
-}
-
-/** 让骨头的世界位置正好在 point，父骨头不动。 */
-export function placeBone(pose: Pose, bone: number, point: Readonly<Vec3>): void {
-  const parent = pose.skeleton.parents[bone];
-  const position = parent < 0 ? pose.originPosition : pose.worldPosition[parent];
-  const rotation = parent < 0 ? pose.originRotation : pose.worldRotation[parent];
-  const local = unrotate(vec3.sub(point as Vec3, position), rotation);
-  vec3.sub(local, pose.skeleton.offset[bone], pose.shift[bone]);
-  pose.updateBone(bone);
-}
-
-function shortestTurn(from: Readonly<Vec3>, to: Readonly<Vec3>): Quat {
-  const a = vec3.normalize(from as Vec3);
-  const b = vec3.normalize(to as Vec3);
-  const cosine = vec3.dot(a, b);
-  if (cosine < -0.999999) return quat.fromAxisAngle(perpendicular([0, 0, 1], a), Math.PI);
-  const [x, y, z] = vec3.cross(a, b);
-  return quat.normalize([x, y, z, 1 + cosine]);
 }

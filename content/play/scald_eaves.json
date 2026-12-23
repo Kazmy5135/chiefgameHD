@@ -30,11 +30,8 @@
     "seconds": 2.4,
     "socket": "socket_meat",
     "hang": { "position": [0, -0.1, 0.25], "rotation": [0, 90, 0] },
-    "view": {
-      "position": [5.6, 1.9, 20.6],
-      "target": [7.3, 2.0, 24.2],
-      "fovY": 45
-    }
+    "stand": { "position": [6.1, 0.5, 22.5], "facing": 40 },
+    "view": { "position": [4.3, 2.1, 20.3], "target": [7.3, 1.95, 24.2], "fovY": 46 }
   },
   "extras": [
     {
@@ -163,7 +160,14 @@
       "stage": "king",
       "objective": "hit_crown",
       "when": {
-        "boss": ["hard", "soft"]
+        "boss": ["soft"]
+      }
+    },
+    {
+      "stage": "king",
+      "objective": "soak_crown",
+      "when": {
+        "boss": ["hard"]
       }
     },
     {
@@ -406,7 +410,11 @@
       "turn": 47
     }
   },
-  "settleAt": "gate",
+  "settle": {
+    "inside": "gate",
+    "wants": "king_arm",
+    "leaveSeconds": 2
+  },
   "routes": {
     "to_king": [
       [5.6, 19],

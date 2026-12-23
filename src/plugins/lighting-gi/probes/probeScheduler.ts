@@ -14,13 +14,15 @@ import {
 const SETTLING_UPDATES = 4;
 /** 平时的更新名额怎么分给各层，由内到外。 */
 const CASCADE_SHARES = [1 / 2, 1 / 4, 1 / 8, 1 / 8];
+/** 新探针按这个顺序补：最外层罩住全场，补完它处处都有光可查，再由内往外细化。 */
+const SETTLING_ORDER = [CASCADES - 1, ...Array.from({ length: CASCADES - 1 }, (_, cascade) => cascade)];
 /** 间接光跟上变化的快慢，秒。 */
 const RESPONSE_TIME = 2;
 
 export interface ProbePlan {
   /** 每层最小角的格子坐标和间距，直接给 ProbeGrid。 */
   readonly cascades: Float32Array;
-  /** 这一帧要更新的探针编号，内层在前。 */
+  /** 这一帧要更新的探针编号，要紧的在前。 */
   readonly updates: Uint32Array<ArrayBuffer>;
   /** 换了位置、旧内容作废的探针。 */
   readonly invalidated: readonly number[];
@@ -83,8 +85,11 @@ export class ProbeScheduler {
   private settling(): number[] {
     const updates: number[] = [];
     for (let owed = SETTLING_UPDATES; owed > 0; owed--) {
-      for (let index = 0; index < TOTAL_PROBES && updates.length < this.coldLimit; index++) {
-        if (this.pending[index] === owed) updates.push(index);
+      for (const cascade of SETTLING_ORDER) {
+        const first = cascade * PROBES_PER_CASCADE;
+        for (let i = first; i < first + PROBES_PER_CASCADE && updates.length < this.coldLimit; i++) {
+          if (this.pending[i] === owed) updates.push(i);
+        }
       }
     }
     for (const index of updates) this.pending[index]--;

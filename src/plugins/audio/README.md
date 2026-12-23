@@ -13,6 +13,7 @@
 | 文件 | 管什么 |
 | :-- | :-- |
 | `audioSystem.ts` | 开 AudioContext、载素材、每帧喂给 `AudioScene`；`late` 阶段，打中当帧就响 |
+| `backlog.ts` | 还不能出声时攒下的事，能响了补上开门声和怪的状态 |
 | `audioScene.ts` | 一整场的声音。给它什么 AudioContext 就响在哪，离线查混音也用它 |
 | `scene/weatherSounds.ts` | 一直垫着的几层、零星冒出来的、到点响一次的、待在一处的 |
 | `scene/hunterSounds.ts` `creatureSounds.ts` `music.ts` | 人、怪、音乐 |

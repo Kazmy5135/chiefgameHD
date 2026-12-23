@@ -45,6 +45,10 @@ const FOV = 58;
 const RUN_FOV = 63;
 /** 镜头离墙、屋顶、水面至少多远。 */
 const MARGIN = 0.25;
+/** 离人近过这么多米，镜头就往上、往外让，免得钻进人身子里。 */
+const CROWDED = 1.3;
+const LIFT = 0.42;
+const CROWDED_SHOULDER = 0.66;
 /** 贴墙时一下拉近，离开墙慢慢退回去，1/秒。 */
 const EASE_OUT = 3.5;
 /** 跟上人的快慢，1/秒：平着紧跟，上下台阶松一点。 */
@@ -82,9 +86,11 @@ export class ShoulderCamera implements HunterCamera {
     const back = scale(forward, -1);
 
     // 先从头往肩外挪，再往后退；两段各查一次墙，窄地方自己收窄
-    const wide = add(head, scale(rightOf(yaw), SHOULDER));
-    this.side = this.settle(this.side, SHOULDER * this.terrain.clearShare(head, wide, MARGIN), elapsed);
-    const pivot = add(head, scale(rightOf(yaw), this.side));
+    const crowd = clamp((CROWDED - this.reach) / CROWDED, 0, 1);
+    const shoulder = SHOULDER + (CROWDED_SHOULDER - SHOULDER) * crowd;
+    const wide = add(head, scale(rightOf(yaw), shoulder));
+    this.side = this.settle(this.side, shoulder * this.terrain.clearShare(head, wide, MARGIN), elapsed);
+    const pivot = add(head, add(scale(rightOf(yaw), this.side), [0, LIFT * crowd, 0]));
     const wanted = isRunning ? RUN_DISTANCE : isLaden ? DISTANCE + 0.5 : DISTANCE;
     const clear = this.terrain.clearShare(pivot, add(pivot, scale(back, wanted)), MARGIN);
     this.reach = this.settle(this.reach, wanted * clear, elapsed);

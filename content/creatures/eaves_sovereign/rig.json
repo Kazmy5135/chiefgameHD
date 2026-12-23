@@ -311,7 +311,7 @@
       "radius": [0.36, 0.06],
       "spring": "arm",
       "coil": 7,
-      "wave": { "period": [4.4, 8.0], "count": 0.35 }
+      "wave": { "period": [4.0, 7.0], "count": 0.35 }
     },
     "arm_l2": {
       "bones": "arm_l2",
@@ -325,8 +325,23 @@
       "radius": [0.36, 0.06],
       "spring": "arm",
       "coil": 7,
-      "wave": { "period": [4.8, 9.2], "count": 0.35 },
+      "wave": { "period": [7.2, 10], "count": 0.35 },
       "grip": { "kind": "arch", "at": [4.0, 3.6, 1.6], "stride": 2.2 }
+    },
+    "arm_r2": {
+      "bones": "arm_r2",
+      "count": 16,
+      "lag": 0.044,
+      "stiffness": [2.6, 1.5],
+      "damping": 0.42,
+      "drag": 0.7,
+      "maxBend": [25, 40],
+      "maxTwist": 8,
+      "radius": [0.36, 0.06],
+      "spring": "arm",
+      "coil": 7,
+      "wave": { "period": [4.6, 6.4], "count": 0.35 },
+      "grip": { "kind": "arch", "at": [-4.0, 3.6, 1.6], "stride": 2.2 }
     },
     "arm_l3": {
       "bones": "arm_l3",
@@ -356,7 +371,7 @@
       "spring": "arm",
       "coil": 4,
       "wave": { "period": [6, 9], "count": 0.3 },
-      "grip": { "kind": "arch", "at": [5.4, 2.8, -2.3], "stride": 2.0 }
+      "grip": { "kind": "arch", "at": [5.8, 2.1, -2.6], "stride": 2.0 }
     },
     "feeler_l1": {
       "bones": "feeler_l1",

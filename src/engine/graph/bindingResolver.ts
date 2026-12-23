@@ -1,7 +1,7 @@
 import type { ShaderBinding } from '../gpu/reflect.ts';
 import { viewDimensionOf } from '../gpu/bindLayout.ts';
 import type { Program } from '../gpu/shaderLibrary.ts';
-import { StructBuffer, type UniformValues } from '../gpu/structLayout.ts';
+import { StructBuffer, type StructLayout, type UniformValues } from '../gpu/structLayout.ts';
 import type { UniformArena } from '../gpu/uniformArena.ts';
 import type { BindingValue } from './passTypes.ts';
 import { GraphBuffer, GraphTexture, GraphTextureView } from './resources.ts';
@@ -23,7 +23,7 @@ export function toBindingResource(
   if (value instanceof GPUSampler) return value;
   if (isBufferBinding(value)) return value;
   const layout = program.reflection.struct(binding.type);
-  return uniforms.push(new StructBuffer(layout).setAll(value).bytes);
+  return uniforms.push(blankStruct(layout).setAll(value).bytes);
 }
 
 const wholeBuffers = new WeakMap<GPUBuffer, GPUBufferBinding>();
@@ -32,6 +32,15 @@ function wholeBuffer(buffer: GPUBuffer): GPUBufferBinding {
   let binding = wholeBuffers.get(buffer);
   if (!binding) wholeBuffers.set(buffer, (binding = { buffer }));
   return binding;
+}
+
+const scratch = new WeakMap<StructLayout, StructBuffer>();
+
+/** 内容马上会被抄走，同一种结构体共用一份，用前清零。 */
+function blankStruct(layout: StructLayout): StructBuffer {
+  let buffer = scratch.get(layout);
+  if (!buffer) scratch.set(layout, (buffer = new StructBuffer(layout)));
+  return buffer.clear();
 }
 
 function isBufferBinding(value: GPUBufferBinding | UniformValues): value is GPUBufferBinding {

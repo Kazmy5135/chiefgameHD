@@ -2,7 +2,11 @@ import { FIXED_STEP } from '#engine';
 import type { HitOutcome, IncomingHit } from '../../src/plugins/creatures/combat/vitals.ts';
 import type { Creature } from '../../src/plugins/creatures/creature/creature.ts';
 import type { CreatureEvent } from '../../src/plugins/creatures/creature/simulation.ts';
-import type { Stage } from '../../tools/creatures/stage.ts';
+import { rotate, vec3 } from '../../src/plugins/creatures/math/vector.ts';
+import { SCENES } from '../../tools/creatures/scenes.ts';
+import { Stage } from '../../tools/creatures/stage.ts';
+
+export const KING = 'eaves_sovereign';
 
 /** 进过一次状态：进了哪个、从哪个来、是舞台上的第几秒。 */
 export interface Entry {
@@ -47,4 +51,19 @@ export function runUntil(stage: Stage, creature: Creature, state: string, limit:
     passed.push(...names(record(stage, FIXED_STEP)));
     limit -= FIXED_STEP;
   }
+}
+
+/** 从腹面砍：背面有铁皮。 */
+export const cut = (creature: Creature, id: string, damage = 900): void => {
+  const { pose } = creature;
+  const bone = pose.skeleton.indexOf(`${id}_06`);
+  const back = rotate([0, 1, 0], pose.worldRotation[bone]);
+  const position = vec3.addScaled(pose.worldPosition[bone], back, -0.2);
+  creature.receive({ position, direction: back, damage, impact: 1, kind: 'slash' });
+};
+
+/** 旧王吊在拱上演一个动作，下面站着个不动的人。 */
+export function performKing(show: string, hunter: [number, number, number] = [1, 0, 5]): [Stage, Creature] {
+  const stage = new Stage({ scene: SCENES.arch, hunter, still: true });
+  return [stage, stage.spawn(KING, { showcase: { show, rest: 1, from: 'hang' } })];
 }

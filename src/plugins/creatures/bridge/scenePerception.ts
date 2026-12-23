@@ -1,18 +1,16 @@
-import { findGround, type Levels, Shelter, Slot, Solid, type World, WorldMatrix } from '#engine';
+import { type Levels, Shelter, Slot, Solid, type World, WorldMatrix } from '#engine';
 import { mat4 } from 'wgpu-matrix';
 import type { Ground } from '../creature/ground.ts';
 import type { Hold, Wall } from '../creature/holds.ts';
 import type { SlotBoard, SlotPose } from '../creature/slots.ts';
 import type { Box } from '../creature/surroundings.ts';
 import { vaultHolds, vaultRimHolds, vaultSeat, vaultWall } from '../creature/vault.ts';
-import { quat, rotate, unrotate, UP, type Vec3, vec3, yawOf } from '../math/vector.ts';
+import { quat, rotate, unrotate, type Vec3, vec3, yawOf } from '../math/vector.ts';
 import { SlotRail, Vault } from './components.ts';
+import { SceneGround } from './sceneGround.ts';
 import { seatsOf } from './slotMarks.ts';
 
-/** 怪物比人高大，一步能跨上这么高，米。 */
-const STEP_HEIGHT = 1.2;
-
-/** 场景里和怪物有关的东西：地面、屋檐、墙、能抓的点、能待的位置。都不动，载入时读一次；地面每次现查。 */
+/** 场景里和怪物有关的东西：地面、屋檐、墙、能抓的点、能待的位置。都不动，载入时读一次。 */
 export class ScenePerception {
   readonly ground: Ground;
   readonly shelters: readonly Box[];
@@ -22,13 +20,7 @@ export class ScenePerception {
 
   /** 脚下没有台面的地方，算站在最低的地面 lowestGround 上。 */
   constructor(world: World, { lowestGround }: Levels) {
-    this.ground = {
-      project: ([x, y, z]) => {
-        const hit = findGround(world, [x, y, z], STEP_HEIGHT);
-        if (!hit) return { position: [x, lowestGround, z], normal: UP };
-        return { position: [x, hit.height, z], normal: [...hit.normal] };
-      },
-    };
+    this.ground = new SceneGround(world, lowestGround);
     this.shelters = boxesOf(world, Shelter);
     this.solids = boxesOf(world, Solid);
     this.holds = [...world.query(Vault, WorldMatrix)].flatMap(

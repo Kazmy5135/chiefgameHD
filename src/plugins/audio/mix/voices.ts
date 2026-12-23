@@ -85,14 +85,22 @@ export class Voices {
     return Math.hypot(position[0] - x, position[1] - y, position[2] - z);
   }
 
+  /** 在那里放一声听得见，也不用掐掉别的。一直响的声音靠它决定要不要起。 */
+  fits(name: string, position: Point): boolean {
+    const cue = this.cueOf(name);
+    if (loudnessAt(cue, this.distanceTo(position)) <= BURIED || this.playing.size >= MAX_VOICES) return false;
+    let same = 0;
+    for (const voice of this.playing) if (voice.name === name) same++;
+    return same < cue.limit;
+  }
+
   /** 放一声。太远听不见、同类太多、挤不进来的时候没有返回值。 */
   play(name: string, { position, after = 0, gain = 0 }: PlayOptions = {}): Playing | undefined {
-    const cue = this.cues.get(name);
-    if (!cue) throw new Error(`没有声音 ${name}，看 content/audio/cues.json`);
+    const cue = this.cueOf(name);
     const { context } = this.desk;
     const when = context.currentTime + after;
     const distance = position ? this.distanceTo(position) : 0;
-    const loudness = cue.gain + gain - 20 * Math.log10(Math.max(distance / cue.reach, 1));
+    const loudness = loudnessAt(cue, distance) + gain;
     if (loudness <= BURIED || !this.makeRoom(name, cue, when)) return undefined;
 
     const clip = this.bank.pick(this.choose(cue.sounds ?? [name]));
@@ -135,6 +143,12 @@ export class Voices {
     };
   }
 
+  private cueOf(name: string): Cue {
+    const cue = this.cues.get(name);
+    if (!cue) throw new Error(`没有声音 ${name}，看 content/audio/cues.json`);
+    return cue;
+  }
+
   private choose(sounds: readonly string[]): string {
     return sounds[Math.floor(this.random.next() * sounds.length)];
   }
@@ -169,4 +183,9 @@ export class Voices {
     voice.source.disconnect();
     this.strips.giveBack(voice.strip, voice.bus);
   }
+}
+
+/** 传到耳边还剩几分贝。 */
+function loudnessAt({ gain, reach }: Cue, distance: number): number {
+  return gain - 20 * Math.log10(Math.max(distance / reach, 1));
 }
