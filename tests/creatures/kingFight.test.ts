@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type Vec3, vec3 } from '../../src/plugins/creatures/math/vector.ts';
 import { FIXED_STEP } from '#engine';
+import type { CreatureEvent } from '../../src/plugins/creatures/creature/simulation.ts';
 import { SCENES } from '../../tools/creatures/scenes.ts';
 import { Stage } from '../../tools/creatures/stage.ts';
 import { cut, KING, performKing as perform } from './scenario.ts';
@@ -33,7 +34,7 @@ describe('旧王单人战', () => {
     let exposedAt = 0;
     const body = king.pose.skeleton.indexOf('body');
     let [lowest, rebound] = [Infinity, 0];
-    stage.run(90, (events) => {
+    const watch = (events: CreatureEvent[]): void => {
       stage.hunter!.health = 100;
       for (const event of events) if (event.type === 'state') seen.push(event.to);
       const id = SUPPORTS[king.vitals.limbs.count('severed')];
@@ -43,13 +44,15 @@ describe('旧王单人战', () => {
       // 还没断够，拽了也没用
       if (king.vitals.limbs.count('severed') < 2) king.notify('dragged');
       if (king.stateName === 'exposed') exposedAt ||= stage.world.rain;
-      if (king.stateName === 'exposed' && stage.world.rainIn > 5 && stage.world.rain < 0.1)
-        king.notify('recover');
       if (king.stateName !== 'crash') return;
       const height = king.pose.worldPosition[body][1];
       lowest = Math.min(lowest, height);
       rebound = Math.max(rebound, height - lowest);
-    });
+    };
+    stage.run(72, watch);
+    expect(king.stateName).toBe('exposed');
+    king.notify('recover');
+    stage.run(18, watch);
     // 松了手就往下砸，不先弹回去
     expect(rebound).toBeLessThan(0.3);
     const order = ['wake', 'hang', 'severed', 'hang_2', 'drag', 'crash', 'soften', 'exposed', 'retreat'];
