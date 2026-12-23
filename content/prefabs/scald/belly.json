@@ -14,7 +14,7 @@
       "name": "dark",
       "components": {
         "Transform": { "position": [0, 2.6, 0] },
-        "ExposureZone": { "size": [8, 8, 14], "offset": 4.5 }
+        "ExposureZone": { "size": [8, 8, 14], "offset": 3.2 }
       }
     },
     {
