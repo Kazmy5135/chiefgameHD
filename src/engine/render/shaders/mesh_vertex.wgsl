@@ -4,8 +4,13 @@
 struct Instance {
   world: mat4x4f,
   previousWorld: mat4x4f,
+  params: vec4f,
   seed: f32,
+  flags: u32,
 }
+
+const INSTANCE_SKINNED = 1u;
+const INSTANCE_MOVING = 2u;
 
 @group(3) @binding(0) var<storage, read> instances: array<Instance>;
 // 每个视角剔除后留下的实例编号；draw 的 firstInstance 指向其中一段
@@ -19,6 +24,9 @@ struct MeshAttributes {
   @location(3) uv: vec2f,
   @location(4) color: vec4f,
   @location(5) previousPosition: vec3f,
+  // 蒙皮之前的，动画怎么摆都不变
+  @location(6) restPosition: vec3f,
+  @location(7) restNormal: vec4f,
 }
 
 struct MeshVarying {
@@ -34,6 +42,9 @@ struct MeshVarying {
   @location(7) currentClip: vec3f,
   @location(8) previousClip: vec3f,
   @location(9) @interpolate(flat) seed: f32,
+  @location(10) @interpolate(flat) isMoving: u32,
+  @location(11) @interpolate(flat) instanceParams: vec4f,
+  @location(12) @interpolate(flat) localUp: vec3f,
 }
 
 // 法线用余子式变换，非等比缩放和镜像也正确
@@ -52,8 +63,8 @@ fn transformMesh(vertex: MeshAttributes) -> MeshVarying {
   var out: MeshVarying;
   out.position = frame.viewProjection * world;
   out.worldPosition = world.xyz;
-  out.localPosition = vertex.position;
-  out.localNormal = vertex.normal.xyz;
+  out.localPosition = vertex.restPosition;
+  out.localNormal = vertex.restNormal.xyz;
   out.worldNormal = transformNormal(instance.world, vertex.normal.xyz);
   out.worldTangent = vec4f((instance.world * vec4f(vertex.tangent.xyz, 0.0)).xyz, vertex.tangent.w);
   out.uv = vertex.uv;
@@ -61,6 +72,11 @@ fn transformMesh(vertex: MeshAttributes) -> MeshVarying {
   out.currentClip = (frame.stableViewProjection * world).xyw;
   out.previousClip = (frame.previousViewProjection * previousWorld).xyw;
   out.seed = instance.seed;
+  out.isMoving = instance.flags & INSTANCE_MOVING;
+  out.instanceParams = instance.params;
+  let worldUp = vec3f(instance.world[0].y, instance.world[1].y, instance.world[2].y);
+  let isSkinned = (instance.flags & INSTANCE_SKINNED) != 0u;
+  out.localUp = select(normalize(worldUp), vec3f(0.0, 1.0, 0.0), isSkinned);
   return out;
 }
 
@@ -72,6 +88,7 @@ fn surfaceInput(in: MeshVarying, isFront: bool) -> SurfaceInput {
     in.worldPosition,
     in.localPosition,
     normalize(in.localNormal),
+    in.localUp,
     normalize(in.worldNormal) * facing,
     in.worldTangent,
     in.uv,
@@ -79,5 +96,7 @@ fn surfaceInput(in: MeshVarying, isFront: bool) -> SurfaceInput {
     normalize(toCamera),
     footprint,
     in.seed,
+    in.isMoving != 0u,
+    in.instanceParams,
   );
 }

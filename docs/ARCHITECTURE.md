@@ -137,6 +137,9 @@ stages: {
 - **读写关系由着色器推出来**，不用手写。没人用的 pass 不会执行。
 - 三种 pass：`compute`、`fullscreen`、`raster`。边读边写同一张图时先 `graph.copy`。
 - 跨帧纹理用 `graph.history(名字, 描述)`，写 `current`、读 `previous`，`valid` 为假时 `previous` 没有内容。
+- 只比较深度、不写深度的 pass 用 `depth: { target, readOnly: true }`，这时可以同时把同一张图当 `gDepth` 采样。
+- **换视角画场景**：`const view = frame.createView(camera, { width, height })`，尺寸是目标的像素大小。画 `forward` 时灯的格子要跟着换：`bindings: { clusters: frame.clusterLights(graph, view) }`。
+- 只画静物的图不用每帧重画：`frame.scene.staticVersion` 没变就能沿用。出现以后动过一次、或带蒙皮的，都不算静物。
 - pass 名写成「模块.步骤」，如 `water.surface`；同名会合并计时。
 
 ### 显存
@@ -175,7 +178,7 @@ stages: {
 | `rainShelter` `rainShelterView` | `texture_depth_2d`、uniform | 从雨来的方向看下去的深度，判断某点有没有被屋檐挡住 | water-rain；默认全场露天 |
 | `fogVolume` | `texture_3d<f32>` | rgb 是到该距离为止散射进来的光，a 是透过率 | vfx；默认无雾 |
 
-读这些资源请用配好的函数，不要自己解码：`shadows.wgsl`、`lights.wgsl`、`indirect.wgsl`、`fog.wgsl`、`rain_shelter.wgsl`、`gbuffer.wgsl`。
+读这些资源请用配好的函数，不要自己解码：`shadows.wgsl`、`lights.wgsl`、`incident_light.wgsl`、`indirect.wgsl`、`fog.wgsl`、`rain_shelter.wgsl`、`gbuffer.wgsl`。
 
 ## 6. GBuffer
 
@@ -207,7 +210,7 @@ stages: {
 - 开发时改 WGSL 立即生效；编译出错会在控制台指回源文件行号，画面保留旧的。
 - 相同的数学只写一处：噪声在 `noise.wgsl`，BRDF 在 `brdf.wgsl`，采样序列在 `sampling.wgsl`。要新函数先搜，没有再加到这里。
 
-共用文件：`frame` 每帧参数和坐标变换 · `math` · `noise` · `color` · `sampling` · `brdf` · `gbuffer` 编解码 · `surface` 表面结构 · `lights` · `shadows` · `shading` 给一个表面算全部直接光 · `indirect` · `fog` · `sky` · `rain_shelter` · `fullscreen`。
+共用文件：`frame` 每帧参数和坐标变换 · `math` · `noise` · `color` · `sampling` · `brdf` · `gbuffer` 编解码 · `surface` 表面结构 · `lights` 分簇和遍历 · `shadows` · `shading` 给一个表面算全部直接光 · `incident_light` 任意一点收到的灯光，雾、雨丝、水花用 · `indirect` · `fog` · `sky` · `rain_shelter` · `fullscreen`。
 
 ## 8. 数据驱动
 
@@ -253,7 +256,17 @@ stages: {
 | `Model` | 画一个模型：`gltf` 或 `generator` 二选一，`materials` 按名字替换材质 |
 | `Animator` | 播放和混合模型自带的动画，姿态可被 procedural 阶段的系统改写 |
 | `Light` | `point`、`spot`、`rect`，强度坎德拉，可开阴影、可闪烁 |
-| `Shelter` | 能躲雨的盒子范围，给玩法判断用；画面上的遮雨由 water-rain 的深度图决定 |
+| `Attachment` | 跟着父实体模型里的某根骨头走：`{ "node": "hand_r" }`，写在子实体上，`Transform` 相对那根骨头 |
+| `InstanceParams` | 逐实例的四个材质参数，着色器里是 `input.instanceParams`：过热、瞳孔开合、呼吸光。每个数的含义由材质模型定，系统可以逐帧改 |
+| `Emitter` | 喷特效：`effect` 是 `content/effects/` 下的路径，`active` 开关，`rate` 发射倍数 |
+| `Shelter` | 能躲雨的盒子范围，给玩法判断用，查 `isSheltered(world, position)`；画面上的遮雨由 water-rain 的深度图决定 |
+| `Walkable` | 能站的盒子，斜放就是坡道，查 `findGround(world, position)` 得到高度和法线 |
+
+### 改姿势
+
+`Animator` 可以不写。每帧 animation 阶段先把 `ModelInstance.pose` 恢复成静止姿势，有 `Animator` 的再叠动画；`procedural` 阶段的系统接着改 `pose.translation / rotation / scale`（按节点下标，局部空间），改完引擎算矩阵。节点名在 `asset.nodes`，静止姿势在 `restPose`。整套姿势都自己算的怪物就不挂 `Animator`。
+
+运行中造实体用 `context.spawn(config, parent)`，写法和场景配置一样；销毁用 `context.despawn(entity)`，子实体一起走。
 
 ### 天气
 
@@ -284,6 +297,10 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 
 程序化凹凸用 `noise.wgsl` 的 `fbmWithSlope` 直接得到高度的导数，交给 `applyHeightGradient` 或 `applyHeightGradientUv`。对高度取 `dpdx` 会让斜纹碎成点阵。
 
+`SurfaceInput` 里除了世界空间的位置和法线，还有 `localPosition` `localNormal`（静止姿势，骨骼动了也不变）、`localUp`（正上方在物体空间的方向）、`color`（没烘顶点色时全白）、`seed`、`isMoving`、`instanceParams`，见 `surface.wgsl`。
+
+半透明写 `"alphaMode": "blend"`。贴图写 `public/assets/` 下带扩展名的路径，如 `"materials/cast_iron.png"`；没写的用模型登记的 `fallback`。
+
 表面算完后统一经过 `applyWeather` 钩子变湿，材质作者不用管雨。
 
 ## 10. 六个插口
@@ -304,7 +321,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 **交界处怎么定**
 
 - 雨丝、水花、檐口滴水归 water-rain；蒸汽、烟、火星、墨归 vfx。
-- 怪物身上的特效：creatures 只给挂了 `Emitter` 组件的骨骼实体发开关，长什么样由 vfx 的 `content/effects/` 定。
+- 怪物身上的特效：creatures 在骨头上挂一个带 `Attachment` 和 `Emitter` 的子实体，只管开关，长什么样由 vfx 的 `content/effects/` 定。
 - 湿润怎么改变表面归 water-rain，干的时候长什么样归 materials。
 - 怪物的模型和骨骼归 creatures，材质用 materials 的。
 - 引擎接口不够用：先在自己插件里绕过，同时告诉引擎的人要什么；不要直接改 `src/engine/`。确实是引擎的错，单独开分支修。
@@ -325,6 +342,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 | `pnpm check` | 类型、lint、单元测试、显卡检查，并行跑，一分钟左右 |
 | `pnpm check:gpu` | 用真显卡编译全部着色器变体，渲染测试场景，打印适配器名；是软件渲染就失败 |
 | `pnpm shot --scene scald_blockout --shot 01_dry --weather 18 --quality capture` | 截图到 `output/`。省略 `--shot` 截全部机位，省略 `--weather` 用机位自己的时刻；另有 `--seed`、`--size` |
+| `pnpm measure --scene scald_blockout --shot 01_dry` | 逐 pass 的显卡毫秒数；`--only gi.` 只看某个模块 |
 | `pnpm compare --scene scald_blockout --shot 01_dry` | 和效果图比：并排、轮廓叠加、色差热图，再按取样点逐点报色差 |
 | `pnpm compare --image a.png --concept b.png` | 任意两张图比 |
 | `pnpm import-layout` | 灰模脚本 → 机位、场景、GLB |

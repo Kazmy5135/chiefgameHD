@@ -3,11 +3,20 @@ export { Engine, type CameraPose, type EngineOptions } from './engine.ts';
 export { createGpu, type Gpu } from './gpu/device.ts';
 export { DebugPanel } from './debug/debugPanel.ts';
 export { FreeCamera } from './debug/freeCamera.ts';
-export { SHADER_HOOKS, type Plugin, type PluginContext, type ShaderHook } from './plugin.ts';
+export {
+  SHADER_HOOKS,
+  type EntityInput,
+  type Plugin,
+  type PluginContext,
+  type ShaderHook,
+} from './plugin.ts';
 
 export { defineComponent, defineRuntimeComponent, World, type Entity } from './ecs/world.ts';
 export {
   Animator,
+  Attachment,
+  Emitter,
+  InstanceParams,
   Interpolated,
   Light,
   Model,
@@ -16,9 +25,12 @@ export {
   Parent,
   Shelter,
   Transform,
+  Walkable,
   WorldMatrix,
   type ModelInstanceData,
+  type WorldMatrixData,
 } from './scene/components.ts';
+export { findGround, isSheltered, type GroundHit } from './scene/volumes.ts';
 export { type System, type SystemContext, type SystemPhase } from './ecs/systems.ts';
 export { ContentLibrary } from './content/contentLibrary.ts';
 export { color, rotation, triple, type Triple } from './content/values.ts';
@@ -28,7 +40,7 @@ export { Weather, type WeatherState } from './weather/weather.ts';
 
 export type * from './render/feature.ts';
 export { QUALITY_TIERS, type PerTier, type QualityTier } from './render/quality.ts';
-export { lookAt, perspective, Frustum, type CameraState, type View } from './render/view.ts';
+export { lookAt, perspective, Frustum, type CameraState, type View, type ViewSize } from './render/view.ts';
 export {
   GraphBuffer,
   GraphTexture,

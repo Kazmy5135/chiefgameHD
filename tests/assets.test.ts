@@ -82,6 +82,7 @@ describe('glTF', async () => {
       restPose: createRestPose(asset),
       globals: new Float32Array(),
       previousGlobals: new Float32Array(),
+      motion: 'new',
       primitives: [],
       seed: 0,
     };

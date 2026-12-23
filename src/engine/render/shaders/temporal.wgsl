@@ -3,6 +3,7 @@
 // check: ACCUMULATE=false
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/color.wgsl"
+#include "engine/shaders/sampling.wgsl"
 
 struct Params {
   // 当前帧占多少；历史无效时为 1
@@ -34,7 +35,8 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
     textureStore(output, pixel, vec4f(color, 1.0));
     return;
   }
-  let previous = clipToNeighborhood(compress(sampleHistory(previousUv)), vec2i(pixel));
+  let sharp = sampleCatmullRom(history, linearClamp, previousUv, frame.resolution).rgb;
+  let previous = clipToNeighborhood(compress(max(sharp, vec3f(0.0))), vec2i(pixel));
   let blended = mix(previous, compress(color), params.currentWeight);
   textureStore(output, pixel, vec4f(expand(blended), 1.0));
 #endif
@@ -92,31 +94,4 @@ fn clipToNeighborhood(previous: vec3f, pixel: vec2i) -> vec3f {
   let offset = previous - mean;
   let excess = abs(offset) / max(deviation, vec3f(1e-5));
   return mean + offset / max(1.0, max(excess.x, max(excess.y, excess.z)));
-}
-
-// Catmull-Rom 重采样，5 次双线性读取；比双线性清晰
-fn sampleHistory(uv: vec2f) -> vec3f {
-  let position = uv * frame.resolution;
-  let center = floor(position - 0.5) + 0.5;
-  let f = position - center;
-  let w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
-  let w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
-  let w2 = f * (0.5 + f * (2.0 - 1.5 * f));
-  let w3 = f * f * (-0.5 + 0.5 * f);
-  let w12 = w1 + w2;
-  let uv0 = (center - 1.0) * frame.inverseResolution;
-  let uv12 = (center + w2 / w12) * frame.inverseResolution;
-  let uv3 = (center + 2.0) * frame.inverseResolution;
-  let color =
-    historyAt(vec2f(uv12.x, uv0.y)) * w12.x * w0.y +
-    historyAt(vec2f(uv0.x, uv12.y)) * w0.x * w12.y +
-    historyAt(uv12) * w12.x * w12.y +
-    historyAt(vec2f(uv3.x, uv12.y)) * w3.x * w12.y +
-    historyAt(vec2f(uv12.x, uv3.y)) * w12.x * w3.y;
-  let weight = w12.x * w0.y + w0.x * w12.y + w12.x * w12.y + w3.x * w12.y + w12.x * w3.y;
-  return max(color / weight, vec3f(0.0));
-}
-
-fn historyAt(uv: vec2f) -> vec3f {
-  return textureSampleLevel(history, linearClamp, uv, 0.0).rgb;
 }

@@ -1,17 +1,6 @@
 import { color, defineComponent, triple } from '#engine';
 import { z } from 'zod';
 
-/** 挂在实体上的特效。沿实体自己的 +Y 喷；`active` 由假变真时从头开始。 */
-export const Emitter = defineComponent(
-  'Emitter',
-  z.strictObject({
-    effect: z.string(),
-    /** 发射量的倍数。 */
-    rate: z.number().min(0).default(1),
-    active: z.boolean().default(true),
-  }),
-);
-
 /**
  * 一团固定位置的雾：管口周围的汽、檐下积着的烟、泥沼面上的一片白。
  * 大而没有明确形状的汽用它，比粒子便宜，也能被光柱穿过。

@@ -20,14 +20,9 @@ struct LightSample {
 fn shadeDirect(point: ShadingPoint) -> vec3f {
   let noise = interleavedGradientNoise(point.pixel, frame.frameIndex);
   var color = shadeSun(point, noise);
-  let cluster = clusterIndex(point.uv, point.viewDepth) * 2u;
-  for (var word = 0u; word < 8u; word++) {
-    var mask = clusters[cluster + word / 4u][word % 4u];
-    while (mask != 0u) {
-      let bit = firstTrailingBit(mask);
-      mask &= mask - 1u;
-      color += shadeLocalLight(point, lights[word * 32u + bit], noise);
-    }
+  var cursor = beginLights(clusterIndex(point.uv, point.viewDepth));
+  while (nextLight(&cursor)) {
+    color += shadeLocalLight(point, lights[cursor.light], noise);
   }
   return color * frame.exposure;
 }
