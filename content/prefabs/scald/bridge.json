@@ -1,0 +1,53 @@
+{
+  "components": {
+    "Model": {
+      "gltf": "models/blockout/bridge.glb",
+      "materials": {
+        "copper": "materials/copper_aged",
+        "iron": "materials/iron_cast",
+        "wood": "materials/wood_plank",
+        "wood2": "materials/wood_post",
+        "stone": "materials/pier_stone",
+        "tin": "materials/corrugated_iron"
+      }
+    }
+  },
+  "children": [
+    { "prefab": "prefabs/lamp_amber", "components": { "Transform": { "position": [-28.8, 2.3, -56] } } },
+    { "prefab": "prefabs/lamp_amber", "components": { "Transform": { "position": [-10, 4, -57.6] } } },
+    {
+      "name": "sovereign_arch",
+      "components": { "Transform": { "position": [-20, 6, -62] }, "Shelter": { "size": [16, 12, 7] } }
+    },
+    {
+      "name": "zero_arch",
+      "components": { "Transform": { "position": [0, 6, -62] }, "Shelter": { "size": [16, 12, 7] } }
+    },
+    {
+      "name": "pier_hut",
+      "components": { "Transform": { "position": [-30, 2, -56.8] }, "Shelter": { "size": [5.2, 2.9, 3] } }
+    },
+    {
+      "name": "sovereign_backlight",
+      "components": {
+        "Transform": { "position": [-20, 3, -72] },
+        "FogBank": { "size": [60, 14, 14], "density": 0.05, "steam": 0.3 }
+      }
+    },
+    {
+      "name": "hut_floor",
+      "components": { "Transform": { "position": [-30, 0.4, -56.8] }, "Walkable": { "size": [5.2, 0.2, 3] } }
+    },
+    {
+      "name": "hut_walkway",
+      "components": {
+        "Transform": { "position": [-29.25, 0.4, -55.6] },
+        "Walkable": { "size": [7.9, 0.2, 2.4] }
+      }
+    },
+    {
+      "name": "deck",
+      "components": { "Transform": { "position": [0, 14.3, -62] }, "Walkable": { "size": [108, 0.2, 8.4] } }
+    }
+  ]
+}

@@ -1,8 +1,9 @@
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
-import { Engine, type Gpu, type QualityTier } from '../../src/engine/index.ts';
+import { applyModelSet } from '../../src/app/modelSet.ts';
+import { ContentLibrary, Engine, type Gpu, type QualityTier } from '../../src/engine/index.ts';
 import { PLUGINS } from '../../src/plugins/index.ts';
-import { readContent } from '../lib/content.ts';
+import { readContentFiles } from '../lib/content.ts';
 import { ROOT } from '../lib/paths.ts';
 import { readShaders } from '../lib/shaders.ts';
 import { createSoftwareGpu } from './gpu.ts';
@@ -11,6 +12,8 @@ import { encodePng } from './readback.ts';
 export interface SoftwareOptions {
   readonly tier: QualityTier;
   readonly seed: number;
+  /** 用哪一套模型；省略时用配置里写的。 */
+  readonly models?: string;
   readonly width: number;
   readonly height: number;
 }
@@ -23,14 +26,14 @@ export interface SoftwareEngine {
 
 /** 在 Node 里用软件适配器跑整个引擎，插件、场景、着色器都和网页里一样。 */
 export async function createSoftwareEngine(options: SoftwareOptions): Promise<SoftwareEngine> {
-  const { tier, seed, width, height } = options;
+  const { tier, seed, models, width, height } = options;
   const gpu = await createSoftwareGpu();
   const target = createTarget(gpu, width, height);
   serveAssets();
   const engine = new Engine({
     gpu,
     canvas: createCanvas(target),
-    content: readContent(),
+    content: new ContentLibrary(applyModelSet(readContentFiles(), models)),
     shaderSources: readShaders(),
     assetUrl: '/assets/',
     tier,

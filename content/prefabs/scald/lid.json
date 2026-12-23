@@ -1,0 +1,70 @@
+{
+  "components": {
+    "Model": {
+      "gltf": "models/blockout/lid.glb",
+      "materials": {
+        "iron": "materials/iron_cast",
+        "wood": "materials/wood_plank",
+        "wood2": "materials/wood_post"
+      }
+    }
+  },
+  "children": [
+    { "prefab": "prefabs/lamp_amber", "components": { "Transform": { "position": [0, 2.5, 2] } } },
+    {
+      "name": "haze",
+      "components": {
+        "Transform": { "position": [0, 1.6, 1] },
+        "FogBank": { "size": [9, 2.6, 8], "density": 0.03 }
+      }
+    },
+    {
+      "name": "shelter_front",
+      "components": { "Transform": { "position": [0, 2, 2] }, "Shelter": { "size": [8.4, 3, 3.6] } }
+    },
+    {
+      "name": "shelter_back",
+      "components": { "Transform": { "position": [0, 1.4, -1.2] }, "Shelter": { "size": [8.8, 1.8, 2.8] } }
+    },
+    {
+      "name": "floor_0",
+      "components": { "Transform": { "position": [0, 0.4, -2] }, "Walkable": { "size": [8.545, 0.2, 1] } }
+    },
+    {
+      "name": "floor_1",
+      "components": { "Transform": { "position": [0, 0.4, -1] }, "Walkable": { "size": [9.435, 0.2, 1] } }
+    },
+    {
+      "name": "floor_2",
+      "components": { "Transform": { "position": [0, 0.4, 0] }, "Walkable": { "size": [9.849, 0.2, 1] } }
+    },
+    {
+      "name": "floor_3",
+      "components": { "Transform": { "position": [0, 0.4, 1] }, "Walkable": { "size": [9.435, 0.2, 1] } }
+    },
+    {
+      "name": "floor_4",
+      "components": { "Transform": { "position": [0, 0.4, 2] }, "Walkable": { "size": [8.545, 0.2, 1] } }
+    },
+    {
+      "name": "floor_5",
+      "components": { "Transform": { "position": [0, 0.4, 3] }, "Walkable": { "size": [7.001, 0.2, 1] } }
+    },
+    {
+      "name": "floor_6",
+      "components": { "Transform": { "position": [0, 0.4, 4] }, "Walkable": { "size": [4.124, 0.2, 1] } }
+    },
+    {
+      "name": "floor_7",
+      "components": { "Transform": { "position": [0, 0.4, 4.7] }, "Walkable": { "size": [1.404, 0.2, 0.4] } }
+    },
+    {
+      "name": "post_left",
+      "components": { "Transform": { "position": [-3.1, 1.5, 3.3] }, "Solid": { "size": [0.4, 3, 0.4] } }
+    },
+    {
+      "name": "post_right",
+      "components": { "Transform": { "position": [3.1, 1.5, 3.3] }, "Solid": { "size": [0.4, 3, 0.4] } }
+    }
+  ]
+}

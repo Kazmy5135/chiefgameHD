@@ -1,0 +1,64 @@
+{
+  "components": {
+    "Model": {
+      "gltf": "models/blockout/boiler.glb",
+      "materials": {
+        "iron": "materials/iron_cast",
+        "copper": "materials/copper_aged",
+        "brass": "materials/brass_worn",
+        "lamp": "materials/lamp_glass"
+      }
+    }
+  },
+  "children": [
+    {
+      "name": "furnace",
+      "components": {
+        "Transform": { "position": [0, 3.6, 3.7] },
+        "Light": {
+          "kind": "point",
+          "color": "#ffa64d",
+          "intensity": 30,
+          "range": 9,
+          "radius": 0.3,
+          "flicker": 0.15
+        }
+      }
+    },
+    {
+      "name": "chimney",
+      "components": {
+        "Transform": { "position": [0, 14.5, 0] },
+        "Emitter": { "effect": "effects/chimney_steam" }
+      }
+    },
+    {
+      "name": "flange_leak",
+      "components": {
+        "Transform": { "position": [2.4, 2.3, 1.75], "rotation": [0, 0, -60] },
+        "Emitter": { "effect": "effects/steam_seam" }
+      }
+    },
+    {
+      "name": "hoop_rivets_0",
+      "components": {
+        "Transform": { "position": [0, 2.2, 0], "rotation": [0, 7.5, 0] },
+        "Slot": { "kind": "wall_rivet", "count": 24, "radius": 2.95, "facing": "out" }
+      }
+    },
+    {
+      "name": "hoop_rivets_1",
+      "components": {
+        "Transform": { "position": [0, 5.2, 0], "rotation": [0, 7.5, 0] },
+        "Slot": { "kind": "wall_rivet", "count": 24, "radius": 2.95, "facing": "out" }
+      }
+    },
+    {
+      "name": "hoop_rivets_2",
+      "components": {
+        "Transform": { "position": [0, 8.4, 0], "rotation": [0, 7.5, 0] },
+        "Slot": { "kind": "wall_rivet", "count": 24, "radius": 2.95, "facing": "out" }
+      }
+    }
+  ]
+}
