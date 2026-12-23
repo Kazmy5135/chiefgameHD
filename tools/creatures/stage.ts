@@ -12,6 +12,7 @@ import {
   type SpawnOptions,
 } from '../../src/plugins/creatures/creature/simulation.ts';
 import type { ShelterBox, Surroundings } from '../../src/plugins/creatures/creature/surroundings.ts';
+import { type Scene } from './scenes.ts';
 import { HunterDummy, hunterDummySchema } from '../../src/plugins/creatures/target/hunterDummy.ts';
 
 const CONTENT = join(import.meta.dirname, '../../content');
@@ -38,6 +39,8 @@ export function rainAt(time: number): Pick<Surroundings, 'rain' | 'rainIn'> {
 }
 
 export interface StageOptions {
+  /** 布景：横梁、桥拱、管口。 */
+  readonly scene?: Scene;
   readonly seed?: number;
   readonly ground?: Ground;
   readonly shelters?: readonly ShelterBox[];
@@ -64,6 +67,7 @@ export class Stage {
   readonly simulation: CreatureSimulation;
   readonly hunter: HunterDummy | undefined;
   readonly models = new Map<string, ModelAsset>();
+  readonly scene: Scene | undefined;
   world: Surroundings;
   time = 0;
   private readonly options: StageOptions;
@@ -74,6 +78,10 @@ export class Stage {
     this.simulation = new CreatureSimulation(new Random(options.seed ?? 1));
     this.hunter =
       options.hunter && new HunterDummy('hunter', hunterDummySchema.parse({}), [...options.hunter]);
+    this.scene = options.scene;
+    for (const { kind, pose } of options.scene?.slots ?? []) {
+      this.simulation.slots.add({ kind, open: () => true, read: () => pose });
+    }
     this.world = this.perceive();
   }
 
@@ -88,7 +96,12 @@ export class Stage {
   }
 
   spawn(name: string, options: Partial<SpawnOptions> = {}): Creature {
-    return this.simulation.spawn(this.definition(name), { position: [0, 0, 0], yaw: 0, ...options });
+    return this.simulation.spawn(this.definition(name), {
+      position: [0, 0, 0],
+      yaw: 0,
+      slot: this.scene?.slot,
+      ...options,
+    });
   }
 
   /** 场景提供的位置：墙上的钉眼、棚顶的钉位。一排 count 个，从 from 起每个隔 step。 */
@@ -126,7 +139,8 @@ export class Stage {
     return {
       ...rainAt((this.options.weather ?? 16) + this.time),
       ground: this.options.ground ?? FLAT_GROUND,
-      shelters: this.options.shelters ?? [],
+      shelters: this.options.shelters ?? this.options.scene?.shelters ?? [],
+      holds: this.options.scene?.holds,
       targets: this.hunter ? [this.hunter] : [],
     };
   }

@@ -19,8 +19,11 @@ export function compileMotions(configs: MotionsConfig, rig: Rig): Map<string, Mo
         'mirrorOf' in config ? mirrorMotion(source(configs, name, config.mirrorOf), rig) : config;
       try {
         const tracks = compileTracks(resolved, rig);
+        const hits = resolved.hits.flatMap((hit) =>
+          rig.skeleton.match(hit.bone).map((bone) => ({ ...hit, bone })),
+        );
         const tail = Math.max(0, ...[...tracks.keys()].map((channel) => rig.delays[channel]));
-        return [name, { name, config: resolved, tracks, tail }];
+        return [name, { name, config: { ...resolved, hits }, tracks, tail }];
       } catch (error) {
         throw new Error(`动作 ${name} 有问题：${(error as Error).message}`, { cause: error });
       }
@@ -48,6 +51,8 @@ function compileTracks(config: MotionConfig, rig: Rig): Map<number, Track> {
         }
         const time = Math.min(at + order * (config.stagger[pattern] ?? 0), config.duration);
         const track = keys.get(channel) ?? [];
+        // 同一时刻写了两次就听后写的：先用 `*` 定全体，再单独改其中一个。
+        if (track.at(-1)?.time === time) track.pop();
         track.push({ time, value, weight: 1, ease });
         keys.set(channel, track);
       });
@@ -89,6 +94,8 @@ function mirrorMotion(config: MotionConfig, rig: Rig): MotionConfig {
     hits: config.hits.map((hit) => ({ ...hit, bone: mirrorName(hit.bone), offset: flip(hit.offset) })),
     warnings: config.warnings.map((warning) => ({
       ...warning,
+      bone: warning.bone && mirrorName(warning.bone),
+      tentacle: warning.tentacle && mirrorName(warning.tentacle),
       offset: flip(warning.offset),
       end: warning.end && flip(warning.end),
     })),

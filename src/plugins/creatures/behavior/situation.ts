@@ -11,6 +11,8 @@ export interface Actor {
   readonly mover: Mover;
   readonly player: MotionPlayer;
   readonly vitals: Vitals;
+  /** 雨里连着淋了多少秒。 */
+  readonly soaked: number;
   /** 占地半径，米。 */
   readonly radius: number;
 }
@@ -24,6 +26,8 @@ export interface Memory {
   signals: ReadonlySet<string>;
   /** 状态名（或组名）到还要等几秒才能再用。 */
   readonly cooldowns: Map<string, number>;
+  /** 离开每个状态以后，又出过几招（进过几个带 attack 标记的状态）。 */
+  readonly attacksSince: Map<string, number>;
   /** 移动类活动说自己到了。 */
   arrived: boolean;
   /** 进这个状态以来掉了多少血。 */

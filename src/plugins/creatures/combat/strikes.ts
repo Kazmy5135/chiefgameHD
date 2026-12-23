@@ -28,14 +28,21 @@ export class Strikes {
     this.trails.clear();
   }
 
-  update(windows: readonly HitWindow[], pose: Pose, targets: readonly Target[], dt: number): Strike[] {
+  /** locate 给出命中球此刻的中心。 */
+  update(
+    windows: readonly HitWindow[],
+    locate: (window: HitPlace) => Vec3,
+    pose: Pose,
+    targets: readonly Target[],
+    dt: number,
+  ): Strike[] {
     for (const [target, wait] of this.landed) {
       if (wait - dt <= 0) this.landed.delete(target);
       else this.landed.set(target, wait - dt);
     }
     for (const window of [...this.trails.keys()]) if (!windows.includes(window)) this.trails.delete(window);
     return windows.flatMap((window) => {
-      const center = hitCenter(window, pose);
+      const center = locate(window);
       const from = this.trails.get(window) ?? center;
       this.trails.set(window, center);
       return targets.flatMap((target) => {
@@ -53,9 +60,14 @@ export class Strikes {
   }
 }
 
+export type HitPlace = Pick<HitWindow, 'bone' | 'offset' | 'drop'>;
+
 export function hitCenter({ bone, offset }: Pick<HitWindow, 'bone' | 'offset'>, pose: Pose): Vec3 {
   const index = pose.skeleton.indexOf(bone);
-  return vec3.add(pose.worldPosition[index], rotate(offset, pose.worldRotation[index]));
+  return vec3.add(
+    pose.worldPosition[index],
+    rotate(vec3.scale(offset, pose.worldScale[index]), pose.worldRotation[index]),
+  );
 }
 
 const SWEEP_SAMPLES = 4;

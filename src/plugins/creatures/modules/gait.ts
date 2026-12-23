@@ -18,6 +18,8 @@ export interface FootOptions {
   /** 静止时脚的位置，模型空间。 */
   readonly rest: Readonly<Vec3>;
   readonly phase: number;
+  /** 跟着身体的哪一节走；不写就跟着整只怪。这时 rest 是相对那一节的。 */
+  readonly carrier?: RootMotion;
 }
 
 export interface Footfall {
@@ -41,7 +43,8 @@ export interface Foot {
   /** 脚尖的世界位置。踩着地时一毫米都不动。 */
   readonly position: Vec3;
   readonly rest: Readonly<Vec3>;
-  readonly phase: number;
+  phase: number;
+  readonly carrier: RootMotion | undefined;
   swing: Swing | undefined;
   /** 离地悬着，由动作控制，不归步态管。 */
   airborne: boolean;
@@ -71,12 +74,13 @@ export class Gait {
     this.random = random;
     this.phase = random.next();
     this.radius = Math.max(...feet.map(({ rest }) => Math.hypot(rest[0], rest[2])));
-    this.feet = feet.map(({ id, rest, phase }) => ({
+    this.feet = feet.map(({ id, rest, phase, carrier }) => ({
       id,
       rest,
       // 每只的腿序稍有出入，两只同种的怪不会迈同样的步子。
       phase: phase + random.range(-0.5, 0.5) * config.jitter.time * 0.4,
       position: [...rest],
+      carrier,
       swing: undefined,
       airborne: false,
     }));
@@ -89,6 +93,11 @@ export class Gait {
       foot.airborne = false;
       vec3.copy(ground.project(this.restPoint(foot, root, spread, 0)).position, foot.position);
     }
+  }
+
+  /** 掉头往回走：原来最后迈的腿变成最先迈的。 */
+  reverse(): void {
+    for (const foot of this.feet) foot.phase = 1 - foot.phase;
   }
 
   /** 够不着了，松开重新迈。 */
@@ -207,7 +216,8 @@ export class Gait {
   }
 
   /** ahead 秒之后脚该站的地方（没有投到地面）。 */
-  private restPoint(foot: Foot, root: RootMotion, spread: number, ahead: number): Vec3 {
+  private restPoint(foot: Foot, body: RootMotion, spread: number, ahead: number): Vec3 {
+    const root = foot.carrier ?? body;
     const turned = quat.mul(yawRotation(root.yawRate * ahead), root.rotation as Quat);
     const offset = rotate([foot.rest[0] * spread, 0, foot.rest[2] * spread], turned);
     return vec3.addScaled(vec3.add(root.position as Vec3, offset), root.velocity as Vec3, ahead);

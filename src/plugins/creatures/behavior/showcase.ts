@@ -7,6 +7,8 @@ export interface ShowcaseOptions {
   readonly show: string;
   /** 两次之间歇多久，秒。 */
   readonly rest: number;
+  /** 歇的时候是哪个状态的站姿；不写就用出场状态的。平常藏着睡着的怪要另写一个。 */
+  readonly from?: string;
 }
 
 /** 演示模式：不想事情，原地反复做同一个动作，方便逐个看。 */
@@ -26,7 +28,7 @@ export class Showcase implements Driver {
     this.options = options;
     this.current = show;
     this.wait = options.rest;
-    this.initial = states[initial];
+    this.initial = states[options.from ?? initial];
     const owner = states[show] ?? Object.values(states).find(({ enter }) => [enter].flat().includes(show));
     this.state = owner ?? this.initial;
     this.motion = show in states ? [states[show].enter].flat()[0] : show;
@@ -45,11 +47,10 @@ export class Showcase implements Driver {
   private repeat(motion: string, dt: number): void {
     const { player } = this.actor;
     if (player.playing !== undefined) return;
+    // 刚演完先留在动作的结尾，过一半时间再站回去。
+    if (player.playCount === 0 || this.wait < this.options.rest / 2) player.setPosture(this.initial.posture);
     this.wait -= dt;
-    if (this.wait > 0) {
-      if (this.wait < this.options.rest / 2) player.setPosture(this.initial.posture);
-      return;
-    }
+    if (this.wait > 0) return;
     player.setPosture(this.state.posture);
     player.play(motion);
     this.wait = this.options.rest;

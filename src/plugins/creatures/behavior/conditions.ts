@@ -107,6 +107,18 @@ const CONDITIONS: Readonly<Record<string, PartType<Condition>>> = {
       return within(height - from[1], range);
     }),
   ),
+  /** 有好一阵没做过某件事了：上次进这个状态之后，至少又出了几招。没做过也算。 */
+  overdue: part(z.strictObject({ state: z.string(), attacks: z.int().positive() }), ({ state, attacks }) =>
+    test(({ memory }) => (memory.attacksSince.get(state) ?? Infinity) >= attacks),
+  ),
+  /** 雨里连着淋了多少秒。 */
+  soaked: part(bounds, (range) => test(({ actor }) => within(actor.soaked, range))),
+  /** 沿着横梁或管子挪到头了。 */
+  railEnd: part(z.literal(true), () => test(({ actor }) => actor.mover.atRailEnd)),
+  /** 有几条肢体断了或正松着。 */
+  limbs: part(bounds.extend({ state: z.enum(['severed', 'loose']) }), ({ state, ...range }) =>
+    test(({ actor }) => within(actor.vitals.limbs.count(state), range)),
+  ),
   /** 附近有能躲雨的地方。 */
   shelter: part(z.strictObject({ within: z.number().positive() }), ({ within: reach }) =>
     test(({ actor, world }) =>
@@ -122,13 +134,31 @@ const CONDITIONS: Readonly<Record<string, PartType<Condition>>> = {
 const WARNING_SECONDS = 5;
 
 export const conditionSchema = z.record(z.string(), z.unknown());
+const lasting = z.strictObject({ seconds: z.number().positive(), when: conditionSchema });
 
-/** 一个对象里的几项要同时成立；另外认 `any: [...]` 和 `not: {...}`。空对象恒成立。 */
+/** 一个对象里的几项要同时成立；另外认 `any: [...]`、`not: {...}` 和
+ * `lasting: { seconds, when }`（一直成立了这么久）。空对象恒成立。 */
 export function compileCondition(config: Readonly<Record<string, unknown>>): Condition {
   const parts = Object.entries(config).map(([name, params]): Condition => {
     if (name === 'any') {
       const options = z.array(conditionSchema).min(1).parse(params).map(compileCondition);
       return group(options, (situation) => options.some((option) => option.test(situation)));
+    }
+    if (name === 'lasting') {
+      const { seconds, when } = lasting.parse(params);
+      const inner = compileCondition(when);
+      let held = 0;
+      // 每条规则每一步只查一次，所以在这里累计时间。
+      return group(
+        [inner],
+        (situation) => {
+          held = inner.test(situation) ? held + situation.dt : 0;
+          return held >= seconds;
+        },
+        () => {
+          held = 0;
+        },
+      );
     }
     if (name === 'not') {
       const inner = compileCondition(conditionSchema.parse(params));
@@ -139,9 +169,14 @@ export function compileCondition(config: Readonly<Record<string, unknown>>): Con
   return group(parts, (situation) => parts.every((condition) => condition.test(situation)));
 }
 
-function group(parts: readonly Condition[], check: (situation: Situation) => boolean): Condition {
+function group(
+  parts: readonly Condition[],
+  check: (situation: Situation) => boolean,
+  reset?: () => void,
+): Condition {
   return {
     enter: (situation) => {
+      reset?.();
       for (const condition of parts) condition.enter?.(situation);
     },
     test: check,

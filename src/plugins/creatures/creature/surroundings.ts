@@ -1,5 +1,6 @@
 import type { Vec3 } from '../math/vector.ts';
 import type { Ground } from './ground.ts';
+import type { Hold } from './holds.ts';
 
 /** 怪物眼里的猎手。没有正式模型前由占位目标提供。 */
 export interface Target {
@@ -26,6 +27,8 @@ export interface Surroundings {
   readonly ground: Ground;
   readonly shelters: readonly ShelterBox[];
   readonly targets: readonly Target[];
+  /** 触腕能抓的地方；场景里没有吊着的怪就不用给。 */
+  readonly holds?: readonly Hold[];
 }
 
 /** 雨强超过它才算下雨。 */

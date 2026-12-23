@@ -11,6 +11,9 @@ import { motionsSchema } from '../motion/motionSchema.ts';
 import { Rig } from '../rig/rig.ts';
 import { rigSchema } from '../rig/rigSchema.ts';
 import { Skeleton } from '../rig/skeleton.ts';
+import { spineSchema } from '../modules/spine.ts';
+import { suspensionSchema } from '../modules/suspension.ts';
+import { supportSchema } from './appendages.ts';
 import { moverSchema } from './mover.ts';
 
 /** 特效挂在哪根骨头上；长什么样归 vfx。 */
@@ -43,6 +46,12 @@ export const creatureSchema = z.strictObject({
   life: z.array(lifeSchema).default([]),
   drag: z.array(dragSchema).default([]),
   recoil: z.array(recoilSchema).default([]),
+  /** 身体吊在一条链子下面荡。 */
+  suspension: suspensionSchema.optional(),
+  /** 身体靠几条抓着东西的触腕吊着。 */
+  support: supportSchema.optional(),
+  /** 身体是一条长管子，沿着走过的路。 */
+  spine: spineSchema.optional(),
   vitals: vitalsSchema,
   emitters: z.record(z.string(), emitter).default({}),
   slots: z.record(z.string(), slotRing).default({}),
@@ -83,7 +92,9 @@ export function loadDefinition(
       motion.emit.map(({ emitter }) => emitter),
       `${config.motions} 的动作 ${name}`,
     );
-    for (const { bone } of motion.hits) rig.skeleton.indexOf(bone);
+    for (const { bone } of [...motion.hits, ...motion.warnings]) {
+      if (bone !== undefined) rig.skeleton.match(bone);
+    }
   }
   return { path, config, rig, motions, behavior };
 }

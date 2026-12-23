@@ -3,7 +3,7 @@ import type { StateConfig } from '../behavior/behaviorSchema.ts';
 import { Brain, type Driver } from '../behavior/brain.ts';
 import { Showcase, type ShowcaseOptions } from '../behavior/showcase.ts';
 import type { Actor, Peer } from '../behavior/situation.ts';
-import { hitCenter, type Strike, Strikes } from '../combat/strikes.ts';
+import { type HitPlace, hitCenter, type Strike, Strikes } from '../combat/strikes.ts';
 import { type HitOutcome, type IncomingHit, Vitals } from '../combat/vitals.ts';
 import { SpringBank } from '../dynamics/springBank.ts';
 import { unrotate, vec3, type Vec3 } from '../math/vector.ts';
@@ -14,10 +14,12 @@ import type { Footfall } from '../modules/gait.ts';
 import { Legs } from '../modules/legs.ts';
 import { LifeSigns } from '../modules/life.ts';
 import { Recoil } from '../modules/recoil.ts';
-import { SpringChain } from '../modules/springChain.ts';
 import { MotionPlayer } from '../motion/motionPlayer.ts';
 import { Pose } from '../rig/pose.ts';
+import { boneNames } from '../modules/tentacleSchema.ts';
+import { Appendages } from './appendages.ts';
 import type { CreatureDefinition } from './definition.ts';
+import { FLAT_GROUND } from './ground.ts';
 import { type AuthoredMove, Mover } from './mover.ts';
 import type { SlotBoard } from './slots.ts';
 import { isSheltered, RAIN_THRESHOLD, type Surroundings, type Target } from './surroundings.ts';
@@ -31,6 +33,12 @@ export interface StepReport {
 
 /** 眼睛看人的哪个高度，占身高的比例。 */
 const EYE_LEVEL = 0.85;
+/** 离开雨以后每秒干掉几秒的量。 */
+const DRYING = 2;
+/** 动作发这个开头的信号就断掉那条肢体，演示断腕用。 */
+const SEVER = 'sever:';
+/** 动作发这个信号时两头互换。 */
+const REVERSE = 'reverse';
 
 /** 一只怪：行为 → 动作 → 叠加 → 弹簧 → 骨骼 → 腿和链条，每个固定步走一遍。 */
 export class Creature implements Actor {
@@ -48,6 +56,9 @@ export class Creature implements Actor {
   /** 腿够不着落点的最大误差，米；调参时应接近 0。 */
   legError = 0;
   readonly legs: Legs | undefined;
+  readonly appendages: Appendages;
+  /** 雨里连着淋了多少秒；躲开雨就慢慢干。 */
+  soaked = 0;
   private readonly springs: SpringBank;
   /** 转速类自由度累计转了多少度。 */
   private readonly turned: Float64Array;
@@ -57,7 +68,6 @@ export class Creature implements Actor {
   private readonly gaze: Gaze;
   private readonly sway: BodySway | undefined;
   private readonly swayChannels: readonly number[];
-  private readonly chains: readonly { readonly chain: SpringChain; readonly reach: number | undefined }[];
   private readonly strikes = new Strikes();
   private readonly channel: Readonly<Record<'forward' | 'side' | 'steer' | 'track' | 'life', number>>;
   private readonly grips: readonly number[];
@@ -68,13 +78,14 @@ export class Creature implements Actor {
   /** 正抓着谁、抓在哪根骨头上。 */
   private grabbed: { readonly target: string; readonly bone: number } | undefined;
   private settled = false;
+  private ground = FLAT_GROUND;
 
   constructor(id: number, definition: CreatureDefinition, random: Random, showcase?: ShowcaseOptions) {
     const { config, rig, motions, behavior } = definition;
     this.id = id;
     this.definition = definition;
     this.radius = config.radius;
-    this.mover = new Mover(config.move);
+    this.mover = new Mover(config.move, hangingDrop(definition));
     this.player = new MotionPlayer(rig, motions, random.fork());
     this.vitals = new Vitals(config.vitals, rig);
     this.pose = new Pose(rig.skeleton);
@@ -85,13 +96,10 @@ export class Creature implements Actor {
     this.recoil = new Recoil(config.recoil, rig.channels);
     this.drag = new Drag(config.drag, rig.channels);
     this.gaze = new Gaze(rig, random.fork());
-    this.legs = config.gait && new Legs(rig, config.gait, random.fork());
+    this.appendages = new Appendages(definition, random);
+    this.legs = config.gait && new Legs(rig, config.gait, random.fork(), this.appendages.spine?.carriers);
     this.sway = config.sway && new BodySway(config.sway);
     this.swayChannels = this.sway ? SWAY_CHANNELS.map((name) => rig.channels.indexOf(name)) : [];
-    this.chains = [...rig.chains.values()].map((chain) => ({
-      chain: new SpringChain(rig.skeleton, chain),
-      reach: chain.reach === undefined ? undefined : rig.channels.indexOf(chain.reach),
-    }));
     this.channel = {
       forward: rig.channels.indexOf('root.forward'),
       side: rig.channels.indexOf('root.side'),
@@ -120,6 +128,7 @@ export class Creature implements Actor {
 
   step(world: Surroundings, slots: SlotBoard, peers: Iterable<Peer>, dt: number): StepReport {
     this.previousPose.copyFrom(this.pose);
+    this.ground = world.ground;
     this.sufferRain(world, dt);
     const senses = { world, slots, peers, signals: this.pending, damage: this.pendingDamage };
     this.pending = new Set();
@@ -128,7 +137,11 @@ export class Creature implements Actor {
     const { intent, focus, state } = this.driver.update(senses, dt);
     this.state = state;
     const signals = this.player.update(dt);
-    for (const signal of signals) this.pending.add(signal);
+    for (const signal of signals) {
+      this.pending.add(signal);
+      if (signal === REVERSE) this.reverse();
+      if (signal.startsWith(SEVER)) this.sever(this.appendages.rename(signal.slice(SEVER.length)));
+    }
     if (this.player.playCount !== playCount) this.strikes.reset();
 
     this.mover.update(intent, this.authoredMove(), world.ground, dt);
@@ -136,7 +149,7 @@ export class Creature implements Actor {
     const footfalls = this.moveBody(world, focus, dt);
     this.updateEmitters();
     this.vitals.recover(dt);
-    const strikes = this.strikes.update(this.player.activeHits(), this.pose, world.targets, dt);
+    const strikes = this.strikes.update(this.player.activeHits(), this.locate, this.pose, world.targets, dt);
     this.updateGrab(strikes, signals);
     return { footfalls, strikes, signals };
   }
@@ -150,45 +163,79 @@ export class Creature implements Actor {
     this.pending.add('hit').add(`hit:${hit.kind}`);
     if (outcome.broken) this.pending.add('broken');
     if (outcome.killed) this.pending.add('dead');
+    if (outcome.limb) this.pending.add(outcome.limb).add(`${outcome.limb}:${outcome.part}`);
+    if (outcome.limb === 'severed') this.sever(outcome.part);
     return outcome;
+  }
+
+  /** 外面发生的、行为要知道的事：被钩住往外拽、总汽阀关了。 */
+  notify(event: string): void {
+    this.pending.add(event);
+  }
+
+  /** 长条身体掉头：尾巴尖成了头，身体留在原地。 */
+  reverse(): void {
+    const lead = this.mover.mode === 'walk' ? this.appendages.spine?.reverse() : undefined;
+    if (!lead) return;
+    this.mover.place(this.ground.project(lead.position).position, lead.yaw);
+    this.legs?.gait.reverse();
   }
 
   /** 被抓着的人此刻该在哪。 */
   get held(): { target: string; position: Readonly<Vec3> } | undefined {
-    return (
-      this.grabbed && { target: this.grabbed.target, position: this.pose.worldPosition[this.grabbed.bone] }
-    );
+    if (!this.grabbed) return undefined;
+    const { target, bone } = this.grabbed;
+    return { target, position: this.appendages.graspCenter(bone) ?? this.pose.worldPosition[bone] };
   }
 
   /** 当前要给人看的危险范围，世界坐标。 */
   warnings(): { from: Vec3; to: Vec3; radius: number }[] {
-    const bone = this.pose.skeleton.names[0];
-    return this.player.activeWarnings().map(({ offset, end, radius }) => ({
-      from: hitCenter({ bone, offset }, this.pose),
-      to: hitCenter({ bone, offset: end ?? offset }, this.pose),
-      radius,
-    }));
+    const root = this.pose.skeleton.names[0];
+    return this.player.activeWarnings().map(({ bone = root, tentacle, drop, offset, end, radius }) => {
+      if (tentacle !== undefined) {
+        const { goal } = this.appendages.tentacles.get(this.appendages.rename(tentacle))!;
+        const point = this.ground.project(goal).position;
+        return { from: point, to: point, radius };
+      }
+      const from = this.locate({ bone, offset, drop });
+      return { from, to: this.locate({ bone, offset: end ?? offset, drop }), radius };
+    });
   }
 
   hits(): { position: Vec3; radius: number }[] {
     return this.player
       .activeHits()
-      .map((window) => ({ position: hitCenter(window, this.pose), radius: window.radius }));
+      .map((window) => ({ position: this.locate(window), radius: window.radius }));
+  }
+
+  /** 命中球此刻在哪：换了头的管子要换到带路的那头，往下倒的落到地上。 */
+  private readonly locate = (place: HitPlace): Vec3 => {
+    const center = hitCenter({ ...place, bone: this.appendages.rename(place.bone) }, this.pose);
+    return place.drop ? this.ground.project(center).position : center;
+  };
+
+  private sever(limb: string): void {
+    this.vitals.limbs.sever(limb);
+    if (this.vitals.limbs.has(limb)) this.appendages.sever(limb, this.vitals.limbs.cutOf(limb));
   }
 
   private updateGrab(strikes: readonly Strike[], signals: readonly string[]): void {
     for (const { target, kind, hold } of strikes) {
       this.pending.add('landed').add(`landed:${kind}`);
-      if (hold !== undefined) this.grabbed = { target, bone: this.pose.skeleton.indexOf(hold) };
+      if (hold !== undefined) {
+        const bone = this.pose.skeleton.indexOf(this.appendages.rename(hold));
+        this.grabbed = { target, bone };
+      }
     }
     const lost = strikes.length === 0 && !this.tags.includes('holding');
     if (signals.includes('release') || lost) this.grabbed = undefined;
   }
 
   private sufferRain(world: Surroundings, dt: number): void {
+    const wet = world.rain >= RAIN_THRESHOLD && !isSheltered(world.shelters, this.mover.position);
+    this.soaked = wet ? this.soaked + world.rain * dt : Math.max(0, this.soaked - dt * DRYING);
     const scald = this.state?.scald ?? 0;
-    if (scald === 0 || world.rain < RAIN_THRESHOLD || isSheltered(world.shelters, this.mover.position))
-      return;
+    if (scald === 0 || !wet) return;
     if (this.vitals.drain(scald * world.rain * dt)) this.pending.add('dead');
   }
 
@@ -205,7 +252,8 @@ export class Creature implements Actor {
   /** 动作目标加上各种叠加，再过弹簧。 */
   private animate(focus: Target | undefined, dt: number): void {
     const { target } = this.player;
-    const goal = Float64Array.from(target);
+    const goal = this.appendages.redirect(target);
+    this.appendages.adjust(goal, this.vitals.limbs, this.mover.mode === 'attached');
     this.life.add(goal, target[this.channel.life], dt);
     this.recoil.add(goal, dt);
     this.drag.add(goal, this.values, dt);
@@ -224,31 +272,29 @@ export class Creature implements Actor {
   }
 
   private moveBody(world: Surroundings, focus: Target | undefined, dt: number): Footfall[] {
-    const { pose, mover, values, legs } = this;
-    if (!this.settled) legs?.reset(mover, values, world.ground);
-    const footfalls = legs?.step(pose, values, mover, world.ground, dt) ?? [];
-    vec3.copy(mover.position, pose.originPosition);
-    pose.originRotation.splice(0, 4, ...mover.rotation);
+    const { pose, mover, values, legs, appendages } = this;
+    const stepLegs = (): Footfall[] => legs?.step(pose, values, mover, world.ground, dt) ?? [];
+    let footfalls = this.settled ? stepLegs() : [];
     this.definition.rig.spin(values, this.turned, dt);
     this.definition.rig.apply(values, this.turned, pose);
+    appendages.placeBody(pose, mover, values, world, dt);
     pose.updateWorld();
-    this.legError = legs?.solve(pose, values, world.ground, dt) ?? 0;
-    this.moveChains(focus, dt);
+    if (!this.settled) {
+      legs?.reset(mover, values, world.ground);
+      footfalls = stepLegs();
+    }
+    const solveLegs = (): void => {
+      this.legError = legs?.solve(pose, values, world.ground, dt) ?? 0;
+    };
+    // 长条身体的腿长在触腕上，触腕先动；别的怪触腕长在身上，腿先把身体撑住。
+    if (!appendages.spine) solveLegs();
+    const { grabbed } = this;
+    appendages.move({ pose, values, world, focus, limbs: this.vitals.limbs, grabbed }, mover, dt);
+    if (appendages.spine) solveLegs();
     this.sway?.update(mover, legs?.gait.feet ?? [], footfalls, dt);
     if (!this.settled) this.previousPose.copyFrom(pose);
     this.settled = true;
     return footfalls;
-  }
-
-  private moveChains(focus: Target | undefined, dt: number): void {
-    if (this.chains.length === 0) return;
-    for (const { chain, reach } of this.chains) {
-      if (!this.settled) chain.reset(this.pose);
-      const pull =
-        focus && reach !== undefined ? { target: focus.position, weight: this.values[reach] } : undefined;
-      chain.update(this.pose, pull, dt);
-    }
-    this.pose.updateWorld();
   }
 
   private updateEmitters(): void {
@@ -261,4 +307,15 @@ export class Creature implements Actor {
       this.emitters.set(name, Math.max(strength, this.emitters.get(name) ?? 0));
     }
   }
+}
+
+/** 跳上去挂着的怪，链子放多长算到位，占全长的比例。 */
+const HOOKED = 0.9;
+
+/** 挂着的时候，脚底比吊点低多少米。 */
+function hangingDrop({ config: { suspension }, rig }: CreatureDefinition): number {
+  if (!suspension) return 0;
+  const [first] = boneNames(rig.tentacles.get(suspension.tentacle)!);
+  const socket = rig.skeleton.bindPosition[rig.skeleton.indexOf(first)][1];
+  return socket + rig.max[rig.channels.indexOf(suspension.length)] * HOOKED;
 }

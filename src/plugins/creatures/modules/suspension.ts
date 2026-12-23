@@ -1,0 +1,119 @@
+import { z } from 'zod';
+import { DEGREES } from '../math/scalar.ts';
+import { orientation, rotate, UP, type Vec3, vec3, yawDirection, yawRotation } from '../math/vector.ts';
+import type { ChannelLayout } from '../rig/channels.ts';
+import type { Pose } from '../rig/pose.ts';
+
+const tuning = z.strictObject({ frequency: z.number().positive(), damping: z.number().min(0) });
+
+/** 吊在一个点下面的身体。引用的通道都在 rig 的 params 里定义。 */
+export const suspensionSchema = z.strictObject({
+  /** 连着吊点的那条链；它的根就是身体上的挂点。 */
+  tentacle: z.string(),
+  /** 链子放多长，米。 */
+  length: z.string(),
+  /** 自己荡：想偏到左右、前后多少度，使几成劲。 */
+  side: z.string(),
+  front: z.string(),
+  drive: z.string(),
+  /** 使满劲时跟得多快，赫兹。 */
+  power: z.number().positive(),
+  /** 摆动的阻力，1/秒。 */
+  drag: z.number().min(0),
+  /** 收放链子时上下弹。 */
+  bounce: tuning,
+  /** 身体比链子晚多少歪过去。 */
+  tilt: tuning,
+});
+
+export type SuspensionConfig = z.output<typeof suspensionSchema>;
+
+const GRAVITY = 9.8;
+
+/** 摆：重力往回拉，吊点一动它就荡，自己也能使劲荡。力气用完，剩下的全是惯性。 */
+export class Suspension {
+  readonly config: SuspensionConfig;
+  /** 身体上的挂点此刻在哪，世界坐标。 */
+  readonly bob: Vec3 = [0, 0, 0];
+  private readonly channels: Readonly<Record<'length' | 'side' | 'front' | 'drive', number>>;
+  private readonly before: Vec3 = [0, 0, 0];
+  private readonly up: Vec3 = [...UP];
+  private readonly upVelocity: Vec3 = [0, 0, 0];
+  private length = 0;
+  private lengthVelocity = 0;
+  private active = false;
+
+  constructor(config: SuspensionConfig, channels: ChannelLayout) {
+    this.config = config;
+    this.channels = {
+      length: channels.indexOf(config.length),
+      side: channels.indexOf(config.side),
+      front: channels.indexOf(config.front),
+      drive: channels.indexOf(config.drive),
+    };
+  }
+
+  /** 没吊着的时候只记住挂点在哪，等会儿吊上去时从这里荡起。 */
+  rest(bob: Readonly<Vec3>): void {
+    vec3.copy(this.bob, this.before);
+    vec3.copy(bob as Vec3, this.bob);
+    vec3.copy(UP as Vec3, this.up);
+    vec3.zero(this.upVelocity);
+    this.active = false;
+  }
+
+  /** 一出场就静静吊着。 */
+  settle(anchor: Readonly<Vec3>, values: ArrayLike<number>): void {
+    this.length = values[this.channels.length];
+    vec3.addScaled(anchor as Vec3, UP as Vec3, -this.length, this.bob);
+    vec3.copy(this.bob, this.before);
+    this.active = true;
+  }
+
+  update(anchor: Readonly<Vec3>, yaw: number, values: ArrayLike<number>, dt: number): void {
+    if (!this.active) {
+      this.length = Math.max(vec3.distance(anchor as Vec3, this.bob), 0.05);
+      this.lengthVelocity = 0;
+      this.active = true;
+    }
+    const { channels, config } = this;
+    const pull = (values[channels.length] - this.length) * (2 * Math.PI * config.bounce.frequency) ** 2;
+    const friction = 4 * Math.PI * config.bounce.frequency * config.bounce.damping;
+    this.lengthVelocity += (pull - friction * this.lengthVelocity) * dt;
+    this.length = Math.max(0.05, this.length + this.lengthVelocity * dt);
+
+    const force: Vec3 = [0, -GRAVITY, 0];
+    const wanted = this.wanted(anchor, yaw, values);
+    const drive = values[channels.drive] * (2 * Math.PI * config.power) ** 2;
+    vec3.addScaled(force, vec3.sub(wanted, this.bob), drive, force);
+    const velocity = vec3.scale(vec3.sub(this.bob, this.before), Math.exp(-config.drag * dt) / dt);
+    vec3.copy(this.bob, this.before);
+    vec3.addScaled(velocity, force, dt, velocity);
+    vec3.addScaled(this.bob, velocity, dt, this.bob);
+    const direction = vec3.normalize(vec3.sub(this.bob, anchor as Vec3));
+    vec3.addScaled(anchor as Vec3, direction, this.length, this.bob);
+    this.lean(vec3.negate(direction), dt);
+  }
+
+  /** 把整只怪摆到挂点下面。socket 是挂点在模型里的静止位置。 */
+  place(pose: Pose, socket: Readonly<Vec3>, yaw: number): void {
+    const rotation = orientation(vec3.normalize(this.up), yawDirection(yaw));
+    pose.originRotation.splice(0, 4, ...rotation);
+    vec3.sub(this.bob, rotate(socket, rotation), pose.originPosition);
+  }
+
+  private wanted(anchor: Readonly<Vec3>, yaw: number, values: ArrayLike<number>): Vec3 {
+    const side = Math.tan(values[this.channels.side] * DEGREES);
+    const front = Math.tan(values[this.channels.front] * DEGREES);
+    const direction = vec3.normalize(rotate([side, -1, front], yawRotation(yaw)));
+    return vec3.addScaled(anchor as Vec3, direction, this.length);
+  }
+
+  private lean(goal: Vec3, dt: number): void {
+    const omega = 2 * Math.PI * this.config.tilt.frequency;
+    const pull = vec3.scale(vec3.sub(goal, this.up), omega * omega);
+    vec3.addScaled(pull, this.upVelocity, -2 * this.config.tilt.damping * omega, pull);
+    vec3.addScaled(this.upVelocity, pull, dt, this.upVelocity);
+    vec3.addScaled(this.up, this.upVelocity, dt, this.up);
+  }
+}

@@ -2,11 +2,12 @@ import type { MeshPrimitive, ModelAsset, ModelNode, Triple } from '#engine';
 import type { z } from 'zod';
 import { orientation, rotate, type Vec3, vec3 } from '../math/vector.ts';
 import { isLeft, mirrorName } from '../rig/mirror.ts';
-import type { blockoutSchema, BlockoutShape } from './blockoutSchema.ts';
+import type { BlockoutBone, blockoutSchema, BlockoutShape } from './blockoutSchema.ts';
+import { expandChain } from './expandChain.ts';
 import { MeshBuilder } from './meshBuilder.ts';
 
 type Blockout = z.output<typeof blockoutSchema>;
-type Bone = Blockout['bones'][string];
+type Bone = BlockoutBone;
 
 export function buildBlockout({ name, bones }: Blockout): ModelAsset {
   const all = expand(bones);
@@ -23,14 +24,19 @@ export function buildBlockout({ name, bones }: Blockout): ModelAsset {
       translation: vec3.sub(bone.at, origin),
       rotation: [0, 0, 0, 1],
       scale: [1, 1, 1],
-      primitives: bone.shapes.length > 0 ? [buildPrimitive(bone)] : [],
+      primitives: buildPrimitives(bone),
     };
   });
   return { name, nodes, skins: [], clips: new Map() };
 }
 
 /** 右侧紧跟着左侧生成，父在前子在后的顺序不变。 */
-function expand(bones: Blockout['bones']): Map<string, Bone> {
+function expand(entries: Blockout['bones']): Map<string, Bone> {
+  const bones = Object.fromEntries(
+    Object.entries(entries).flatMap(([name, entry]) =>
+      'count' in entry ? expandChain(name, entry) : [[name, entry] as const],
+    ),
+  );
   const result = new Map<string, Bone>();
   for (const [name, bone] of Object.entries(bones)) {
     result.set(name, bone);
@@ -41,7 +47,9 @@ function expand(bones: Blockout['bones']): Map<string, Bone> {
       parent: bone.parent === undefined ? undefined : mirrorName(bone.parent),
       at: flip(bone.at),
       shapes: bone.shapes.map((shape) =>
-        shape.kind === 'limb' ? { ...shape, to: flip(shape.to) } : { ...shape, center: flip(shape.center) },
+        shape.kind === 'limb'
+          ? { ...shape, from: flip(shape.from), to: flip(shape.to) }
+          : { ...shape, center: flip(shape.center) },
       ),
     });
   }
@@ -50,15 +58,22 @@ function expand(bones: Blockout['bones']): Map<string, Bone> {
 
 const flip = ([x, y, z]: Readonly<Triple>): Triple => [-x, y, z];
 
-function buildPrimitive({ at, shapes, material }: Bone): MeshPrimitive {
-  const mesh = new MeshBuilder();
-  for (const shape of shapes) addShape(mesh, shape, at);
-  return mesh.build(material);
+/** 同一种材质的合成一份网格。 */
+function buildPrimitives({ at, shapes, material: common }: Bone): MeshPrimitive[] {
+  const meshes = new Map<string, MeshBuilder>();
+  for (const shape of shapes) {
+    const material = shape.material ?? common;
+    const mesh = meshes.get(material) ?? new MeshBuilder();
+    addShape(mesh, shape, at);
+    meshes.set(material, mesh);
+  }
+  return [...meshes].map(([material, mesh]) => mesh.build(material));
 }
 
 const LIMB_SIDES = 6;
 const DOME_SIDES = 16;
 const DOME_RINGS = 4;
+const BALL_RINGS = 8;
 
 function addShape(mesh: MeshBuilder, shape: BlockoutShape, at: Readonly<Vec3>): void {
   if (shape.kind === 'box') {
@@ -79,12 +94,21 @@ function addShape(mesh: MeshBuilder, shape: BlockoutShape, at: Readonly<Vec3>): 
       );
     });
     mesh.addLoft(rings);
+  } else if (shape.kind === 'ball') {
+    const [x, y, z] = shape.size;
+    const rings = Array.from({ length: BALL_RINGS - 1 }, (_, i) => {
+      const angle = ((i + 1) / BALL_RINGS - 0.5) * Math.PI;
+      return circle(Math.cos(angle), DOME_SIDES).map((point) =>
+        vec3.add([point[0] * x, Math.sin(angle) * y, point[2] * z], shape.center),
+      );
+    });
+    mesh.addLoft(rings);
   } else {
-    const along = vec3.sub(shape.to, at as Vec3);
+    const along = vec3.sub(vec3.sub(shape.to, at as Vec3), shape.from);
     const rotation = orientation(vec3.normalize(along), [0, 0, 1]);
     const ring = (radius: number, offset: Readonly<Vec3>): Vec3[] =>
       circle(radius, LIMB_SIDES).map((point) => vec3.add(rotate(point, rotation), offset as Vec3));
-    mesh.addLoft([ring(shape.radius, [0, 0, 0]), ring(shape.tip, along)]);
+    mesh.addLoft([ring(shape.radius, shape.from), ring(shape.tip, vec3.add(shape.from, along))]);
   }
 }
 

@@ -4,6 +4,8 @@ export interface SlotPose {
   readonly position: Readonly<Vec3>;
   readonly up: Readonly<Vec3>;
   readonly forward: Readonly<Vec3>;
+  /** 待在上面能来回挪：从 position 往两头各挪这么多，横梁和拱肚用。 */
+  readonly rail?: Readonly<Vec3>;
 }
 
 /**
