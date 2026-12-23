@@ -1,0 +1,517 @@
+{
+ "bones": [
+  {
+   "name": "root",
+   "parent": null
+  },
+  {
+   "name": "body",
+   "parent": "root"
+  },
+  {
+   "name": "ring_2",
+   "parent": "body"
+  },
+  {
+   "name": "ring_1",
+   "parent": "ring_2"
+  },
+  {
+   "name": "ring_4",
+   "parent": "body"
+  },
+  {
+   "name": "ring_5",
+   "parent": "ring_4"
+  },
+  {
+   "name": "flesh_1_1",
+   "parent": "ring_2"
+  },
+  {
+   "name": "flesh_1_2",
+   "parent": "ring_2"
+  },
+  {
+   "name": "flesh_1_3",
+   "parent": "ring_2"
+  },
+  {
+   "name": "flesh_1_4",
+   "parent": "ring_2"
+  },
+  {
+   "name": "flesh_2_1",
+   "parent": "body"
+  },
+  {
+   "name": "flesh_2_2",
+   "parent": "body"
+  },
+  {
+   "name": "flesh_2_3",
+   "parent": "body"
+  },
+  {
+   "name": "flesh_2_4",
+   "parent": "body"
+  },
+  {
+   "name": "flesh_3_1",
+   "parent": "body"
+  },
+  {
+   "name": "flesh_3_2",
+   "parent": "body"
+  },
+  {
+   "name": "flesh_3_3",
+   "parent": "body"
+  },
+  {
+   "name": "flesh_3_4",
+   "parent": "body"
+  },
+  {
+   "name": "flesh_4_1",
+   "parent": "ring_4"
+  },
+  {
+   "name": "flesh_4_2",
+   "parent": "ring_4"
+  },
+  {
+   "name": "flesh_4_3",
+   "parent": "ring_4"
+  },
+  {
+   "name": "flesh_4_4",
+   "parent": "ring_4"
+  },
+  {
+   "name": "eye_c",
+   "parent": "ring_1"
+  },
+  {
+   "name": "eye_l1",
+   "parent": "ring_1"
+  },
+  {
+   "name": "eye_r1",
+   "parent": "ring_1"
+  },
+  {
+   "name": "eye_l2",
+   "parent": "ring_1"
+  },
+  {
+   "name": "eye_r2",
+   "parent": "ring_1"
+  },
+  {
+   "name": "eye_l3",
+   "parent": "ring_1"
+  },
+  {
+   "name": "eye_r3",
+   "parent": "ring_1"
+  },
+  {
+   "name": "lid_c",
+   "parent": "ring_1"
+  },
+  {
+   "name": "lid_l1",
+   "parent": "ring_1"
+  },
+  {
+   "name": "lid_r1",
+   "parent": "ring_1"
+  },
+  {
+   "name": "lid_l2",
+   "parent": "ring_1"
+  },
+  {
+   "name": "lid_r2",
+   "parent": "ring_1"
+  },
+  {
+   "name": "lid_l3",
+   "parent": "ring_1"
+  },
+  {
+   "name": "lid_r3",
+   "parent": "ring_1"
+  },
+  {
+   "name": "door_l",
+   "parent": "ring_1"
+  },
+  {
+   "name": "door_r",
+   "parent": "ring_1"
+  },
+  {
+   "name": "needle_l",
+   "parent": "ring_1"
+  },
+  {
+   "name": "needle_r",
+   "parent": "ring_1"
+  },
+  {
+   "name": "gum_up",
+   "parent": "ring_1"
+  },
+  {
+   "name": "gum_low",
+   "parent": "ring_1"
+  },
+  {
+   "name": "tongue_1",
+   "parent": "ring_1"
+  },
+  {
+   "name": "tongue_2",
+   "parent": "tongue_1"
+  },
+  {
+   "name": "tongue_3",
+   "parent": "tongue_2"
+  },
+  {
+   "name": "arm_l_slide",
+   "parent": "ring_1"
+  },
+  {
+   "name": "arm_r_slide",
+   "parent": "ring_1"
+  },
+  {
+   "name": "arm_l_upper",
+   "parent": "arm_l_slide"
+  },
+  {
+   "name": "arm_r_upper",
+   "parent": "arm_r_slide"
+  },
+  {
+   "name": "arm_l_fore",
+   "parent": "arm_l_upper"
+  },
+  {
+   "name": "arm_r_fore",
+   "parent": "arm_r_upper"
+  },
+  {
+   "name": "arm_l_hand",
+   "parent": "arm_l_fore"
+  },
+  {
+   "name": "arm_r_hand",
+   "parent": "arm_r_fore"
+  },
+  {
+   "name": "finger_l1_1",
+   "parent": "arm_l_hand"
+  },
+  {
+   "name": "finger_r1_1",
+   "parent": "arm_r_hand"
+  },
+  {
+   "name": "finger_l1_2",
+   "parent": "finger_l1_1"
+  },
+  {
+   "name": "finger_r1_2",
+   "parent": "finger_r1_1"
+  },
+  {
+   "name": "finger_l1_3",
+   "parent": "finger_l1_2"
+  },
+  {
+   "name": "finger_r1_3",
+   "parent": "finger_r1_2"
+  },
+  {
+   "name": "finger_l2_1",
+   "parent": "arm_l_hand"
+  },
+  {
+   "name": "finger_r2_1",
+   "parent": "arm_r_hand"
+  },
+  {
+   "name": "finger_l2_2",
+   "parent": "finger_l2_1"
+  },
+  {
+   "name": "finger_r2_2",
+   "parent": "finger_r2_1"
+  },
+  {
+   "name": "finger_l2_3",
+   "parent": "finger_l2_2"
+  },
+  {
+   "name": "finger_r2_3",
+   "parent": "finger_r2_2"
+  },
+  {
+   "name": "finger_l3_1",
+   "parent": "arm_l_hand"
+  },
+  {
+   "name": "finger_r3_1",
+   "parent": "arm_r_hand"
+  },
+  {
+   "name": "finger_l3_2",
+   "parent": "finger_l3_1"
+  },
+  {
+   "name": "finger_r3_2",
+   "parent": "finger_r3_1"
+  },
+  {
+   "name": "finger_l3_3",
+   "parent": "finger_l3_2"
+  },
+  {
+   "name": "finger_r3_3",
+   "parent": "finger_r3_2"
+  },
+  {
+   "name": "finger_l4_1",
+   "parent": "arm_l_hand"
+  },
+  {
+   "name": "finger_r4_1",
+   "parent": "arm_r_hand"
+  },
+  {
+   "name": "finger_l4_2",
+   "parent": "finger_l4_1"
+  },
+  {
+   "name": "finger_r4_2",
+   "parent": "finger_r4_1"
+  },
+  {
+   "name": "finger_l4_3",
+   "parent": "finger_l4_2"
+  },
+  {
+   "name": "finger_r4_3",
+   "parent": "finger_r4_2"
+  },
+  {
+   "name": "finger_l5_1",
+   "parent": "arm_l_hand"
+  },
+  {
+   "name": "finger_r5_1",
+   "parent": "arm_r_hand"
+  },
+  {
+   "name": "finger_l5_2",
+   "parent": "finger_l5_1"
+  },
+  {
+   "name": "finger_r5_2",
+   "parent": "finger_r5_1"
+  },
+  {
+   "name": "finger_l5_3",
+   "parent": "finger_l5_2"
+  },
+  {
+   "name": "finger_r5_3",
+   "parent": "finger_r5_2"
+  },
+  {
+   "name": "leg_l1_thigh",
+   "parent": "body"
+  },
+  {
+   "name": "leg_r1_thigh",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l1_shin",
+   "parent": "leg_l1_thigh"
+  },
+  {
+   "name": "leg_r1_shin",
+   "parent": "leg_r1_thigh"
+  },
+  {
+   "name": "leg_l1_boot",
+   "parent": "leg_l1_shin"
+  },
+  {
+   "name": "leg_r1_boot",
+   "parent": "leg_r1_shin"
+  },
+  {
+   "name": "leg_l1_foot",
+   "parent": "leg_l1_boot"
+  },
+  {
+   "name": "leg_r1_foot",
+   "parent": "leg_r1_boot"
+  },
+  {
+   "name": "leg_l2_thigh",
+   "parent": "body"
+  },
+  {
+   "name": "leg_r2_thigh",
+   "parent": "body"
+  },
+  {
+   "name": "leg_l2_shin",
+   "parent": "leg_l2_thigh"
+  },
+  {
+   "name": "leg_r2_shin",
+   "parent": "leg_r2_thigh"
+  },
+  {
+   "name": "leg_l2_boot",
+   "parent": "leg_l2_shin"
+  },
+  {
+   "name": "leg_r2_boot",
+   "parent": "leg_r2_shin"
+  },
+  {
+   "name": "leg_l2_foot",
+   "parent": "leg_l2_boot"
+  },
+  {
+   "name": "leg_r2_foot",
+   "parent": "leg_r2_boot"
+  },
+  {
+   "name": "valve_l1",
+   "parent": "ring_2"
+  },
+  {
+   "name": "valve_r1",
+   "parent": "ring_2"
+  },
+  {
+   "name": "valve_l2",
+   "parent": "body"
+  },
+  {
+   "name": "valve_r2",
+   "parent": "body"
+  },
+  {
+   "name": "valve_l3",
+   "parent": "ring_4"
+  },
+  {
+   "name": "valve_r3",
+   "parent": "ring_4"
+  },
+  {
+   "name": "cap",
+   "parent": "body"
+  },
+  {
+   "name": "bolt_1",
+   "parent": "cap"
+  },
+  {
+   "name": "bolt_2",
+   "parent": "cap"
+  },
+  {
+   "name": "bolt_3",
+   "parent": "cap"
+  },
+  {
+   "name": "bolt_4",
+   "parent": "cap"
+  },
+  {
+   "name": "bolt_5",
+   "parent": "cap"
+  },
+  {
+   "name": "bolt_6",
+   "parent": "cap"
+  },
+  {
+   "name": "bolt_7",
+   "parent": "cap"
+  },
+  {
+   "name": "bolt_8",
+   "parent": "cap"
+  },
+  {
+   "name": "whistle_1",
+   "parent": "ring_2"
+  },
+  {
+   "name": "whistle_2",
+   "parent": "ring_2"
+  },
+  {
+   "name": "whistle_3",
+   "parent": "ring_2"
+  },
+  {
+   "name": "stack",
+   "parent": "ring_5"
+  },
+  {
+   "name": "stack_lid",
+   "parent": "stack"
+  },
+  {
+   "name": "ash_door",
+   "parent": "body"
+  },
+  {
+   "name": "ash_pin",
+   "parent": "body"
+  }
+ ],
+ "sockets": {
+  "mouth": "ring_1",
+  "steam_stack": "stack",
+  "ash": "body",
+  "ground_belly": "root",
+  "seam_1": "ring_2",
+  "seam_2": "body",
+  "seam_3": "ring_4",
+  "seam_4": "ring_5",
+  "vent_l1": "ring_2",
+  "vent_l2": "body",
+  "vent_l3": "ring_4",
+  "palm_l": "arm_l_hand",
+  "foot_l1": "leg_l1_foot",
+  "foot_l2": "leg_l2_foot",
+  "vent_r1": "ring_2",
+  "vent_r2": "body",
+  "vent_r3": "ring_4",
+  "palm_r": "arm_r_hand",
+  "foot_r1": "leg_r1_foot",
+  "foot_r2": "leg_r2_foot"
+ },
+ "clips": {
+  "drum_show": 8.0
+ },
+ "forward": "+Z",
+ "up": "+Y",
+ "units": "m",
+ "rest": "手臂伸直在外面（炉门关着时要先让 arm_*_slide 沿手臂方向退 4.2 米，不然穿门）、炉门关着、眼皮睁开、烟囱盖合着、环缝开着 0.34 米（设定图的样子）；合拢：ring_2 沿 z -0.34、ring_1 再 -0.34、ring_4 +0.34、ring_5 再 +0.34"
+}
