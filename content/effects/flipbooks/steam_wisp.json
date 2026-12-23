@@ -1,0 +1,21 @@
+{
+  "columns": 8,
+  "rows": 8,
+  "cellSize": 256,
+  "motionScale": 0.08,
+  "simulation": {
+    "seed": 23,
+    "resolution": 80,
+    "duration": 2.6,
+    "lobes": 8,
+    "lobeRadius": [0.05, 0.09],
+    "spread": 0.13,
+    "swirl": 1.5,
+    "buoyancy": 0.5,
+    "vorticity": 0.12,
+    "dissipation": 0.25,
+    "detail": 1,
+    "opticalDepth": 2.2,
+    "swirlFrequency": 6
+  }
+}

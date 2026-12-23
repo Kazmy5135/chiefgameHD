@@ -1,0 +1,67 @@
+import type { ContentLibrary } from '#engine';
+import type { z } from 'zod';
+import type { Flipbook } from '../textures/flipbook.ts';
+import { layerLayout, writeLayer, type ResolvedLayer } from './layerRecord.ts';
+import { appearanceSchema, effectSchema, emissionSchema, motionSchema } from './schema.ts';
+
+export interface EffectLayer extends ResolvedLayer {
+  /** 在显存 layers 数组里的下标。 */
+  readonly index: number;
+}
+
+/** content/effects/ 下的全部特效。启动时一次读完并校验，写错了马上知道，不用等它出场。 */
+export class EffectLibrary {
+  readonly layers: readonly EffectLayer[];
+  private readonly effects = new Map<string, readonly EffectLayer[]>();
+
+  constructor(content: ContentLibrary) {
+    const layers: EffectLayer[] = [];
+    for (const path of content.list('effects/').filter(isEffectPath)) {
+      const resolved = content.load(path, effectSchema).layers.map((layer) => ({
+        name: `${path}.${layer.name}`,
+        emission: resolve(content, layer.emission, emissionSchema),
+        motion: resolve(content, layer.motion, motionSchema),
+        appearance: resolve(content, layer.appearance, appearanceSchema),
+      }));
+      const indexed = resolved.map((layer, i) => ({ ...layer, index: layers.length + i }));
+      layers.push(...indexed);
+      this.effects.set(path, indexed);
+    }
+    this.layers = layers;
+  }
+
+  effect(path: string): readonly EffectLayer[] {
+    const layers = this.effects.get(path);
+    if (!layers)
+      throw new Error(`没有特效 content/${path}.json，现有：${[...this.effects.keys()].join('、')}`);
+    return layers;
+  }
+
+  /** 全部层的参数，运行中不变。 */
+  createBuffer(device: GPUDevice, flipbooks: readonly Flipbook[]): GPUBuffer {
+    const data = new ArrayBuffer(Math.max(1, this.layers.length) * layerLayout.stride);
+    const flipbookIndex = (name: string): number => {
+      const index = flipbooks.findIndex((book) => book.path === name);
+      if (index < 0) throw new Error(`没有序列图 content/${name}.json`);
+      return index;
+    };
+    for (const layer of this.layers) writeLayer(data, layer.index, layer, flipbookIndex);
+    const usage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST;
+    const buffer = device.createBuffer({ label: 'vfx.layers', size: data.byteLength, usage });
+    device.queue.writeBuffer(buffer, 0, data);
+    return buffer;
+  }
+}
+
+/** effects/ 根下的是特效；子目录里是共用的部件。 */
+function isEffectPath(path: string): boolean {
+  return path.split('/').length === 2;
+}
+
+function resolve<S extends z.ZodType>(
+  content: ContentLibrary,
+  value: string | z.output<S>,
+  schema: S,
+): z.output<S> {
+  return typeof value === 'string' ? content.load(value, schema) : value;
+}

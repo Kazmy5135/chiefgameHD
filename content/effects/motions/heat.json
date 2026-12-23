@@ -1,0 +1,10 @@
+{
+  "buoyancy": 1.2,
+  "cooling": 1,
+  "drag": 1.5,
+  "wind": 0.4,
+  "turbulence": {
+    "strength": 0.3,
+    "scale": 0.5
+  }
+}
