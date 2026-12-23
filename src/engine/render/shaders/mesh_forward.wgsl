@@ -1,6 +1,7 @@
 // 直接出颜色：半透明物和平面反射。用和延迟光照同一套着色。
 // check: SURFACE_MODEL=engine/render/materials/shaders/standard.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=true
 // check: SURFACE_MODEL=engine/render/materials/shaders/standard.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=false
+// check: SURFACE_MODEL=plugins/materials/shaders/foliage.wgsl SHADOW_SAMPLES=4 ALPHA_MASK=false DISPLACED=true
 #include "engine/render/shaders/mesh_vertex.wgsl"
 #include "engine/shaders/shading.wgsl"
 #include "engine/shaders/indirect.wgsl"
