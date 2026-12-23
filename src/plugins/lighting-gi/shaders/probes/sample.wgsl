@@ -16,6 +16,9 @@ const PROBE_NORMAL_BIAS = 0.25;
 const CASCADE_FADE_CELLS = 2.0;
 // 一个探针都看不见时仍保留的最低权重，只决定没有别的选择时取谁
 const FALLBACK_WEIGHT = 1e-3;
+// 权重加起来比这还小，就当周围没有探针。权重是可见度的好几次方，会小到单精度的下限 1e-38 以下：
+// 那样的数和零比算大于零，拿去除却可能被显卡当成零，除出无穷大
+const LEAST_TOTAL_WEIGHT = 1e-30;
 
 // 同一点朝两个方向各收到多少光。遮挡只查一遍，比分开查便宜
 struct ProbeLight {
@@ -29,7 +32,7 @@ struct CascadeSample {
   light: ProbeLight,
   // 周围有多少探针真的看得见这一点，0–1
   confidence: f32,
-  // 周围的探针都还没有内容
+  // 周围的探针都还没有内容，或者一个都看不见
   isEmpty: bool,
 }
 
@@ -97,8 +100,8 @@ fn sampleCascade(cascade: u32, position: vec3f, normal: vec3f, direction: vec3f)
     light.toward += probeColor(cascade, corner.slot, direction) * weight;
     total += weight;
   }
-  if (total <= 0.0) {
-    return CascadeSample(light, 0.0, true);
+  if (total < LEAST_TOTAL_WEIGHT) {
+    return CascadeSample(ProbeLight(), 0.0, true);
   }
   light = ProbeLight(light.facing / total, light.toward / total);
   return CascadeSample(light, smoothstep(0.0, 0.12, total), false);

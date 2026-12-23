@@ -58,7 +58,7 @@ fn sampleSixSides(position: vec3f) -> SixSides {
       }
       seen += weight;
     }
-    if (seen <= 0.0) {
+    if (seen < LEAST_TOTAL_WEIGHT) {
       continue;
     }
     let confidence = smoothstep(0.0, 0.12, seen);
