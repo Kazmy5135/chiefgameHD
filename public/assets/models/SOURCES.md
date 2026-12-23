@@ -1,6 +1,6 @@
 # 来源
 
-模型、贴图、骨骼和参考动作全部由 [tools/modeling](../../../tools/modeling/docs/PIPELINE.md) 的脚本生成，没有外来素材。
+模型、贴图、骨骼和参考动作由 [tools/modeling](../../../tools/modeling/docs/PIPELINE.md) 的脚本生成。只有 `rain_catcher` 的一只手和 `old_drum` 的两只手例外：形体是用 TripoSG 从项目设定图生成的白模，再加工成现在的样子，见 [tools/modeling/SOURCES.md](../../../tools/modeling/SOURCES.md) 的「用图片生成的手」。
 每件的脚本是 `tools/modeling/src/assets/<文件名>.py`，形体源文件在 `tools/modeling/src/sculta/<文件名>/`；用到的软件和许可证见 [tools/modeling/SOURCES.md](../../../tools/modeling/SOURCES.md)。
 
 重出一件：先在 `tools/modeling` 里 `python build.py <文件名>`，再回仓库根目录 `pnpm import-model tools/modeling/out/<文件名> --final`。
@@ -15,6 +15,8 @@ LFS 历史删不掉，没定稿的先导到 `_local/`（不加 `--final`）。
 | `false_rivet`、`hanging_lamp`、`passing_pipe` | 怪：假铆钉、挂檐灯、过路管 |
 | `old_drum` | Boss：老汽包 |
 | `eaves_king` | Boss：湿檐旧王 |
+| `barto_hammer`、`barto_hook`、`barto_chain` | 巴尔托的蒸汽铆钉锤、钢钩、一节铁链 |
+| `king_arm_meat` | 割下来的旧王主触腕，扛在肩上，带骨架 |
 | `scald_dome`、`round_deck` | 赤铜大穹顶和它底下的圆木台 |
 | `cauldron_lid`、`crab_husk` | 倒扣铁釜棚、空蟹壳 |
 | `boiler_belly` | 躺倒的大炉筒 |

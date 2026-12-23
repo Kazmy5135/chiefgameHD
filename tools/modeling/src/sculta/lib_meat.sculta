@@ -1,0 +1,4 @@
+# 割下来的肉共用：断口。半宽按 1 画，+Z 朝外，-Y 是背；截面形状和 eaves_king/arm.sculta 的 cs 一样。
+# 外圈一道烤焦翻起来的皮，里面的白肉鼓出来；nn 是一圈几个点
+def meat_sec(k, nn) = [(k*0.90*cos(2*pi*i/nn) * (1 + 0.10*max(0, sin(2*pi*i/nn))), k*(0.86*sin(2*pi*i/nn) - 0.13*pow(max(0, sin(2*pi*i/nn)), 3))) for i in range(nn)]
+def meat_cut(nn=16) = loft([(z, meat_sec(k, nn)) for (z, k) in [(-0.36, 0.84), (-0.30, 1.035), (-0.16, 1.075), (-0.02, 1.115), (0.05, 1.09), (0.085, 1.00), (0.10, 0.90), (0.155, 0.78), (0.20, 0.52), (0.215, 0.24)]], exact=true)
