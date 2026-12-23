@@ -262,7 +262,9 @@ stages: {
 | `InstanceParams` | 逐实例的四个材质参数，着色器里是 `input.instanceParams`：过热、瞳孔开合、呼吸光。每个数的含义由材质模型定，系统可以逐帧改 |
 | `Emitter` | 喷特效：`effect` 是 `content/effects/` 下的路径，`active` 开关，`rate` 发射倍数 |
 | `Shelter` | 能躲雨的盒子范围，给玩法判断用，查 `isSheltered(world, position)`；画面上的遮雨由 water-rain 的深度图决定 |
-| `Walkable` | 能站的盒子，斜放就是坡道，查 `findGround(world, position)` 得到高度和法线 |
+| `Walkable` | 能站的盒子，斜放就是坡道，查 `findGround(world, position)` 得到高度和法线；默认能跨上 0.65 米 |
+| `Solid` | 走不进去的盒子：柱子、墙、木桶，查 `isSolid(world, position)` |
+| `Slot` | 怪物能待的位置：钉眼、管口、挂灯的梁；一处，或绕实体 +Y 的一圈 |
 
 ### 改姿势
 
@@ -379,7 +381,7 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 
 改着色器先跑 `pnpm shaders` 和 `--software`，确认没错再排队用真显卡。要单独跑某个 pass 试参数，拿 `tools/software/` 里的 `createSoftwareGpu`、`createSoftwareEngine`、`readTexture` 写几行临时脚本就行，放 `output/` 下不提交。软件适配器只在 Windows 上有，它的毫秒数没有参考价值。
 
-这台机器大家共用，**同一时间只允许一个跑 WebGPU 的浏览器**。工具会自己排队（系统临时目录里的锁），不要绕过它自己起浏览器。
+这台机器大家共用，**同一时间只允许一个跑 WebGPU 的浏览器**。工具会自己排队，先到先得（系统临时目录里的锁和队伍），不要绕过它自己起浏览器。
 
 ## 13. 代码规范
 
