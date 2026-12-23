@@ -29,73 +29,73 @@
     "front_petal_1.open": {
       "bone": "front_petal_1",
       "rotate": [0.0, 1.0, 0],
-      "range": [0, 125],
+      "range": [0, 132],
       "spring": "petal"
     },
     "front_petal_2.open": {
       "bone": "front_petal_2",
       "rotate": [-0.866, 0.5, 0],
-      "range": [0, 125],
+      "range": [0, 132],
       "spring": "petal"
     },
     "front_petal_3.open": {
       "bone": "front_petal_3",
       "rotate": [-0.866, -0.5, 0],
-      "range": [0, 125],
+      "range": [0, 132],
       "spring": "petal"
     },
     "front_petal_4.open": {
       "bone": "front_petal_4",
       "rotate": [0.0, -1.0, 0],
-      "range": [0, 125],
+      "range": [0, 132],
       "spring": "petal"
     },
     "front_petal_5.open": {
       "bone": "front_petal_5",
       "rotate": [0.866, -0.5, 0],
-      "range": [0, 125],
+      "range": [0, 132],
       "spring": "petal"
     },
     "front_petal_6.open": {
       "bone": "front_petal_6",
       "rotate": [0.866, 0.5, 0],
-      "range": [0, 125],
+      "range": [0, 132],
       "spring": "petal"
     },
     "back_petal_1.open": {
       "bone": "back_petal_1",
       "rotate": [0.0, -1.0, 0],
-      "range": [0, 125],
+      "range": [0, 132],
       "spring": "petal"
     },
     "back_petal_2.open": {
       "bone": "back_petal_2",
       "rotate": [0.866, -0.5, 0],
-      "range": [0, 125],
+      "range": [0, 132],
       "spring": "petal"
     },
     "back_petal_3.open": {
       "bone": "back_petal_3",
       "rotate": [0.866, 0.5, 0],
-      "range": [0, 125],
+      "range": [0, 132],
       "spring": "petal"
     },
     "back_petal_4.open": {
       "bone": "back_petal_4",
       "rotate": [0.0, 1.0, 0],
-      "range": [0, 125],
+      "range": [0, 132],
       "spring": "petal"
     },
     "back_petal_5.open": {
       "bone": "back_petal_5",
       "rotate": [-0.866, 0.5, 0],
-      "range": [0, 125],
+      "range": [0, 132],
       "spring": "petal"
     },
     "back_petal_6.open": {
       "bone": "back_petal_6",
       "rotate": [-0.866, -0.5, 0],
-      "range": [0, 125],
+      "range": [0, 132],
       "spring": "petal"
     },
     "back_gum_5.swell": {

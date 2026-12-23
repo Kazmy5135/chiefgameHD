@@ -57,13 +57,23 @@
       "label": "扑咬",
       "show": "rivet_leap_ready",
       "from": "scurry",
-      "then": ["rivet_leap", "rivet_unstick"]
+      "then": ["leap", "unstick"],
+      "view": {
+        "at": [0.1, 0.25, 1],
+        "zoom": 0.8,
+        "yaw": 22
+      }
     },
     {
       "label": "钉鞋",
       "show": "rivet_pin_ready",
       "from": "scurry",
-      "then": ["rivet_pin"]
+      "then": ["pin", "pinning", "unstick"],
+      "view": {
+        "at": [0.2, 0.2, 1.1],
+        "zoom": 0.85,
+        "yaw": 22
+      }
     },
     {
       "label": "贴平装死",
@@ -79,7 +89,7 @@
       "label": "死亡",
       "show": "rivet_death",
       "from": "scurry",
-      "rest": 2
+      "rest": 1.2
     }
   ]
 }
