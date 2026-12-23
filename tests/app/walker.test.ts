@@ -10,6 +10,7 @@ const FORWARD: MoveIntent = { ...STILL, forward: 1 };
 const TERRAIN: Terrain = {
   groundAt: ([x, , z]) => (Math.abs(x) > 1.2 || z > 2 || z < -30 ? undefined : z > -10 ? 0.5 : -0.12),
   isSolid: ([, , z]) => z < -20,
+  waterDepthAt: (y) => Math.max(-y, 0),
 };
 
 function walk(

@@ -274,7 +274,7 @@ stages: {
 
 ### 天气
 
-`Weather` 是唯一的时钟：雨强、湿润、蒸汽、雾、风、主光、天空、曝光都从它读，WGSL 里对应 `frame.rain` 等。雨的预警、开始、结束由关键帧决定，玩法系统读 `weather.state.rain`，不要自己计时。要加字段，改 `weather.ts` 和 `frame.wgsl` 各一处，并在提交里说明。
+`Weather` 是唯一的时钟：雨强、湿润、蒸汽、雾、风、主光、天空、曝光都从它读，WGSL 里对应 `frame.rain` 等。雨的预警、开始、结束由关键帧决定，玩法系统读 `weather.state.rain`，不要自己计时。水面平时在 y = 0，暴雨时涨 `weather.state.waterLevel` 米（WGSL 里 `frame.waterLevel`）；踩没踩水、水多深问 `waterDepthAt(weather, y)`，不要拿高度和 0 比。要加字段，改 `weather.ts` 和 `frame.wgsl` 各一处，并在提交里说明。
 
 天空是一层按体积算的低云，代码在 `render/sky/`。随时刻变的写在关键帧里：`cloudCover` 盖多满、`cloudBase` 多低、`cloudGap` 漏光的云缝开多大、`skyZenith` 云上天光的颜色、`skyHorizon` 远处雾的颜色。不变的写在 `clouds`：云缝的方向和大小、云团大小、飘的速度、各种光的倍数。云一轮 256 帧画完，按它显示出来那一刻的天气画，不会滞后；切机位会立刻重画，只跳时刻则要八秒左右才完全跟上。
 
@@ -387,8 +387,9 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 | 命令 | 做什么 |
 | :-- | :-- |
 | `pnpm dev` | 开发，改代码、配置、WGSL 即时生效 |
-| `pnpm check` | 类型、lint、单元测试、显卡检查，并行跑，一分钟左右 |
-| `pnpm check:gpu` | 用真显卡编译全部着色器变体，渲染测试场景，打印适配器名；是软件渲染就失败 |
+| `pnpm check` | 完整检查：类型、lint、格式、单元测试、显卡检查，并行跑；中途改了文件算失败 |
+| `pnpm check --merged <提交>` | 那个提交做过完整检查、之后只合了 main 时用：不重跑显卡，规矩见下面「合进 main」 |
+| `pnpm check:gpu` | 用真显卡编译全部着色器变体，渲染测试场景和正式场景，打印适配器名；是软件渲染就失败。没变的那几项直接认，`--fresh` 全部重跑 |
 | `pnpm shaders [路径里的字]` | 编译全部 WGSL 或路径匹配的几个，三秒内出结果，不占显卡 |
 | `pnpm shot --scene scald_blockout --shot 01_dry --software` | 在处理器上渲染一张 640×360 小图，十几秒，不占显卡、不用排队；加 `--texture gNormal --scale 1` 看中间贴图 |
 | `pnpm shot --scene scald_blockout --shot 01_dry --weather 18 --quality capture` | 截图到 `output/`。省略 `--shot` 截全部机位，省略 `--weather` 用机位自己的时刻；另有 `--seed`、`--size` |
@@ -405,7 +406,23 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
 
 改着色器先跑 `pnpm shaders` 和 `--software`，确认没错再排队用真显卡。要单独跑某个 pass 试参数，拿 `tools/software/` 里的 `createSoftwareGpu`、`createSoftwareEngine`、`readTexture` 写几行临时脚本就行，放 `output/` 下不提交。软件适配器只在 Windows 上有，它的毫秒数没有参考价值。
 
-这台机器大家共用，**同一时间只允许一个跑 WebGPU 的浏览器**。工具会自己排队，先到先得（系统临时目录里的锁和队伍），不要绕过它自己起浏览器。
+这台机器大家共用，**同一时间只允许一个跑 WebGPU 的浏览器**。工具会自己排队（系统临时目录里的锁和队伍），不要绕过它自己起浏览器。排队的规矩：
+
+- 分三档：`'check'` 是显卡检查，最前；`'shot'` 是截图、对图、测量，其次，不填就是它；`'recording'` 是录像，最后。同一档先到先得。后一档等满一小时，新来的上一档就不再插到它前面。
+- 好几段的用 `withScenePageInTurns`，每做完一段，有该排前面的在等就先让出来。录像一次占显卡不超过 5 分钟，一段就超的把 `--seconds` 拆短。
+- 排多久都不会超时；只有同一个进程占着 20 分钟不放才报错。每次用完会打印等了多久、占了多久。
+- 显卡检查分「着色器」「试验台」「沸雨檐城」三项，各记下自己真正用到的东西：全部 TS、场景读过的配置、编译过的 WGSL、下载过的模型和贴图。一个都没变，就认本机任何一个工作树 24 小时内的通过结果，不占显卡。只改怪物配置不会重拍场景，改了 TS 一定全部重跑。
+- 不用显卡的事（压视频、拼图、比色差）放到让出显卡以后做。
+
+### 合进 main
+
+每个分支、每一版 main 都有一次完整的显卡检查，但不重复跑：
+
+1. 在自己分支上提交好，跑一次 `pnpm check`，记下过了的提交号。
+2. `git fetch`，合进 `origin/main`，再跑 `pnpm check --merged <那个提交号>`。它只跑不占显卡的：类型、规范、格式、单元测试、全部着色器、两个场景各一张软件小图。过了就推，main 又动了就再合再跑这一步。
+3. 有冲突、合完又改过、改了公共代码（`src/engine/`、`src/app/`、依赖）、动了不止一个模块、或 main 上也改了同一个代码文件时，这条命令会说明原因，自己改跑完整的。过了以后，新的提交就是第 1 步里那个。
+
+main 最新提交的完整检查由引擎会话一个人负责，用 `node tools/checkMain.ts`：有新提交就排一次，攒着的合成一次跑。最近一次通过的提交是本机的 `refs/checked/main`，`git log refs/checked/main..origin/main` 看还没查到的。没过的话，它会通知引进问题的会话马上修，修好之前别的功能先不往上叠。
 
 ## 13. 代码规范
 
