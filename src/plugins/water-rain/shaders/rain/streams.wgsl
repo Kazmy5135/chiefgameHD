@@ -86,7 +86,7 @@ fn waterThread(stream: Stream, across: f32, halfWidth: f32, sparkle: f32) -> vec
   let through = textureSampleLevel(background, linearClamp, uv, 0.0).rgb;
   // 细到只剩一两个像素时分不出边和中间，按平均算；远处的水帘看着是一道淡淡的亮线。
   let resolved = smoothstep(0.8, 2.5, pixels);
-  let edge = 0.8 * smoothstep(0.55, 1.0, abs(across)) * resolved;
+  let edge = smoothstep(0.45, 0.95, abs(across)) * resolved;
   let lampOffset = (across - 0.6 * stream.shape.x) / 0.14;
   let glint = mix(0.15, exp(-lampOffset * lampOffset), resolved) * sparkle;
   let blurred = stream.ambient * dripLook.brightness * 0.5 * (1.0 - resolved);
@@ -116,7 +116,7 @@ fn fragmentMain(stream: Stream) -> @location(0) vec4f {
     let drawn = max(thickness, pixel * 0.6);
     let offset = stream.place.x - center;
     // 每条在自己的高度断开；水越少断得越早。
-    let sinceBreak = t - (0.12 + 0.4 * chance.y) * smoothstep(0.0, 0.5, flow) - 0.16 * (pulse - 0.5);
+    let sinceBreak = t - (0.2 + 0.45 * chance.y) * smoothstep(0.0, 0.5, flow) - 0.16 * (pulse - 0.5);
     let joined = 1.0 - smoothstep(-0.03, 0.03, sinceBreak);
     let strand = smoothstep(1.0, 0.8, abs(offset) / drawn) * joined * threadFade(thickness, drawn);
     let beads = beadCoverage(offset, left, max(sinceBreak, 0.0), thickness, pixel, seed);

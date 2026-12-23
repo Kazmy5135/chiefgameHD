@@ -33,7 +33,7 @@
   },
   "drips": {
     "minimumDrop": 0.8,
-    "width": 0.005,
+    "width": 0.007,
     "rate": 2.6,
     "brightness": 3.2,
     "falls": {
@@ -43,7 +43,7 @@
     "streamWidth": 0.035
   },
   "seeps": {
-    "width": 0.006,
+    "width": 0.008,
     "rate": 1.2,
     "brightness": 4.2,
     "streamWidth": 0.03
