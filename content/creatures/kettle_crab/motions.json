@@ -64,7 +64,7 @@
           "life": 1.5,
           "body.y": -0.2,
           "body.pitch": -6,
-          "claw_*.swing": 34,
+          "claw_*.swing": 22,
           "claw_*.lift": 26,
           "claw_*.elbow": -20,
           "claw_*.finger": 42,
@@ -82,7 +82,7 @@
         "at": 0.62,
         "pose": {
           "body.y": -0.16,
-          "claw_*.swing": 30,
+          "claw_*.swing": 22,
           "claw_*.lift": 22,
           "claw_*.finger": 36,
           "vent_*.open": 0
@@ -148,8 +148,9 @@
           "body.roll": 9,
           "claw_l.swing": 20,
           "claw_l.elbow": 40,
-          "claw_r.swing": 40,
-          "claw_r.lift": 20
+          "claw_r.swing": 18,
+          "claw_r.lift": 20,
+          "claw_l.lift": 14
         }
       },
       {
@@ -183,8 +184,9 @@
           "body.x": 0.22,
           "body.y": -0.14,
           "body.roll": -12,
-          "claw_l.swing": -30,
-          "claw_r.swing": -25
+          "claw_l.swing": 0,
+          "claw_r.swing": -8,
+          "claw_l.elbow": 20
         }
       },
       {
@@ -294,12 +296,12 @@
         "at": 0.5,
         "pose": {
           "claw_r.lift": 60,
-          "claw_r.swing": 6,
+          "claw_r.swing": -14,
           "claw_r.elbow": -34,
           "claw_r.wrist": 26,
           "claw_r.finger": 14,
-          "claw_l.swing": 28,
-          "claw_l.lift": -10,
+          "claw_l.swing": 10,
+          "claw_l.lift": 8,
           "body.x": 0.16,
           "body.z": -0.26,
           "body.pitch": -12,
@@ -337,8 +339,8 @@
         "ease": "in",
         "pose": {
           "claw_r.lift": -16,
-          "claw_r.swing": -6,
-          "claw_r.elbow": -46,
+          "claw_r.swing": -10,
+          "claw_r.elbow": -34,
           "claw_r.wrist": -24,
           "claw_r.finger": 0,
           "body.x": -0.08,
@@ -597,9 +599,9 @@
       {
         "at": 0.4,
         "pose": {
-          "claw_l.lift": 30,
-          "claw_l.swing": -40,
-          "claw_l.elbow": 40,
+          "claw_l.lift": 34,
+          "claw_l.swing": -8,
+          "claw_l.elbow": 4,
           "body.yaw": -28,
           "body.roll": -6,
           "body.y": -0.18,
@@ -617,9 +619,9 @@
         "at": 0.62,
         "ease": "in",
         "pose": {
-          "claw_l.swing": 62,
-          "claw_l.elbow": -55,
-          "claw_l.lift": 20,
+          "claw_l.swing": 48,
+          "claw_l.elbow": -40,
+          "claw_l.lift": 10,
           "body.yaw": 36,
           "body.roll": 6,
           "body.y": -0.04
@@ -708,11 +710,15 @@
       {
         "at": 0.42,
         "pose": {
-          "claw_*.swing": -14,
-          "claw_*.elbow": 50,
-          "claw_*.lift": 16,
-          "claw_*.wrist": 18,
-          "leg_*2.tuck": 0
+          "leg_*2.tuck": 0,
+          "claw_l.swing": 0,
+          "claw_l.elbow": 30,
+          "claw_l.lift": 2,
+          "claw_l.wrist": 18,
+          "claw_r.swing": 1,
+          "claw_r.elbow": 18,
+          "claw_r.lift": 22,
+          "claw_r.wrist": 12
         }
       },
       {
@@ -771,12 +777,16 @@
           "leg_*.tuck": 0.45,
           "shell.drop": 0.1,
           "eye_*.retract": 0.24,
-          "claw_*.swing": -14,
-          "claw_*.elbow": 50,
-          "claw_*.lift": 16,
-          "claw_*.wrist": 18,
           "body.y": -0.7,
-          "body.z": -0.1
+          "body.z": -0.1,
+          "claw_l.swing": 0,
+          "claw_l.elbow": 30,
+          "claw_l.lift": 2,
+          "claw_l.wrist": 18,
+          "claw_r.swing": 1,
+          "claw_r.elbow": 18,
+          "claw_r.lift": 22,
+          "claw_r.wrist": 12
         }
       }
     ],
@@ -803,12 +813,16 @@
           "leg_*.tuck": 0.45,
           "shell.drop": 0.1,
           "eye_*.retract": 0.24,
-          "claw_*.swing": -14,
-          "claw_*.elbow": 50,
-          "claw_*.lift": 16,
-          "claw_*.wrist": 18,
           "body.y": -0.7,
-          "body.z": -0.1
+          "body.z": -0.1,
+          "claw_l.swing": 0,
+          "claw_l.elbow": 30,
+          "claw_l.lift": 2,
+          "claw_l.wrist": 18,
+          "claw_r.swing": 1,
+          "claw_r.elbow": 18,
+          "claw_r.lift": 22,
+          "claw_r.wrist": 12
         }
       }
     ]
@@ -826,10 +840,13 @@
           "leg_*.tuck": 0.45,
           "shell.drop": 0.1,
           "eye_*.retract": 0.24,
-          "claw_*.elbow": 50,
-          "claw_*.lift": 16,
-          "claw_*.swing": -14,
-          "body.y": -0.7
+          "body.y": -0.7,
+          "claw_l.swing": 0,
+          "claw_l.elbow": 30,
+          "claw_l.lift": 2,
+          "claw_r.swing": 1,
+          "claw_r.elbow": 18,
+          "claw_r.lift": 22
         }
       },
       {
@@ -855,7 +872,7 @@
           "body.y": -0.2,
           "leg_*1.tuck": 0,
           "stance.spread": 1,
-          "claw_*.elbow": 30
+          "claw_*.elbow": 14
         }
       },
       {
@@ -1016,7 +1033,7 @@
           "body.flip": 74,
           "body.y": 0.42,
           "body.x": -0.2,
-          "claw_*.swing": 40
+          "claw_*.swing": 10
         }
       },
       {
@@ -1034,7 +1051,7 @@
           "leg_*.up": 0.1,
           "leg_*.out": -0.25,
           "claw_*.lift": 40,
-          "claw_*.swing": 40,
+          "claw_*.swing": 10,
           "claw_*.finger": 45
         }
       }
@@ -1070,7 +1087,7 @@
           "leg_r*.flail": 0.3,
           "claw_l.lift": 62,
           "claw_r.lift": 20,
-          "claw_*.swing": 45,
+          "claw_*.swing": 10,
           "claw_*.elbow": -20,
           "claw_*.finger": 45
         }
@@ -1129,7 +1146,7 @@
           "leg_*.flail": 0.3,
           "leg_*.out": -0.25,
           "claw_r.lift": 66,
-          "claw_r.swing": 50,
+          "claw_r.swing": 10,
           "claw_r.elbow": -40
         }
       },
@@ -1170,7 +1187,7 @@
           "body.flip": 84,
           "body.y": 0.4,
           "claw_r.lift": 70,
-          "claw_r.elbow": -63
+          "claw_r.elbow": -40
         }
       },
       {
@@ -1242,7 +1259,7 @@
         "pose": {
           "body.z": -0.36,
           "body.pitch": -18,
-          "claw_*.swing": 48,
+          "claw_*.swing": 22,
           "claw_*.lift": 30,
           "claw_*.finger": 40
         }
@@ -1416,7 +1433,7 @@
           "body.pitch": -3,
           "body.roll": 6,
           "claw_*.lift": 14,
-          "claw_*.swing": 30,
+          "claw_*.swing": 12,
           "shell.open": 14
         }
       },
@@ -1485,7 +1502,7 @@
           "body.roll": 4,
           "belly_*.slide": 0.04,
           "claw_*.lift": 14,
-          "claw_*.swing": 30,
+          "claw_*.swing": 12,
           "eye_*.retract": 0.12,
           "leg_*.grip": 0,
           "leg_*.out": -0.55,

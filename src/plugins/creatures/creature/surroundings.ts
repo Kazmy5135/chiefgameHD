@@ -1,6 +1,6 @@
 import { rotate, type Vec3, vec3, yawRotation } from '../math/vector.ts';
 import type { Ground } from './ground.ts';
-import type { Hold } from './holds.ts';
+import type { Hold, Wall } from './holds.ts';
 
 /** 怪物眼里的猎手。没有正式模型前由占位目标提供。 */
 export interface Target {
@@ -30,6 +30,8 @@ export interface Surroundings {
   readonly targets: readonly Target[];
   /** 触腕能抓的地方；场景里没有吊着的怪就不用给。 */
   readonly holds?: readonly Hold[];
+  /** 触腕不能插进去的面。 */
+  readonly walls?: readonly Wall[];
 }
 
 /** 雨强超过它才算下雨。 */

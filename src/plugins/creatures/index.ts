@@ -1,7 +1,7 @@
 import type { Plugin } from '#engine';
 import { blockoutGenerator } from './bridge/blockoutLook.ts';
 import { bodySystem } from './bridge/bodySystem.ts';
-import { Creature, CreatureExhibit, Hunter } from './bridge/components.ts';
+import { Creature, CreatureExhibit, Hunter, Vault } from './bridge/components.ts';
 import { ExhibitSystem } from './bridge/exhibitSystem.ts';
 import { HerdSystem } from './bridge/herdSystem.ts';
 
@@ -11,6 +11,7 @@ export {
   type CreatureReport,
   type ExhibitConfig,
   Hunter,
+  Vault,
 } from './bridge/components.ts';
 export {
   type ExhibitedCreature,
@@ -25,7 +26,7 @@ export { creatureReports, hitCreature, listCreatures, signalCreature } from './b
 export const creaturesPlugin: Plugin = {
   name: 'creatures',
   setup: (context) => {
-    for (const component of [Creature, CreatureExhibit, Hunter]) context.registerComponent(component);
+    for (const component of [Creature, CreatureExhibit, Hunter, Vault]) context.registerComponent(component);
     context.modelGenerators.register('creature_blockout', blockoutGenerator(context.content));
     context.systems.add(new ExhibitSystem(context));
     context.systems.add(new HerdSystem(context));

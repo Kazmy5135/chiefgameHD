@@ -117,8 +117,17 @@ export class Mover implements RootMotion {
 
   /** 沿横梁挪到头了。 */
   get atRailEnd(): boolean {
+    return this.reached(this.slid);
+  }
+
+  /** 沿横梁退到另一头了。 */
+  get atRailStart(): boolean {
+    return this.reached(-this.slid);
+  }
+
+  private reached(slid: number): boolean {
     const rail = this.slot?.read().rail;
-    return rail !== undefined && this.slid >= vec3.length(rail as Vec3) - 1e-3;
+    return rail !== undefined && slid >= vec3.length(rail as Vec3) - 1e-3;
   }
 
   place(position: Readonly<Vec3>, yaw: number): void {

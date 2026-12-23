@@ -46,12 +46,9 @@ export class HerdSystem implements System {
     const herd = [...world.query(Herd)][0]?.[1] ?? this.gather(world);
     this.syncMembers(world, herd);
     holdMeters(world);
-    const surroundings: Surroundings = {
-      ...this.forecast(weather).read(time),
-      ground: herd.perception.ground,
-      shelters: herd.perception.shelters,
-      targets: [],
-    };
+    const { ground, shelters, holds, walls } = herd.perception;
+    const rain = this.forecast(weather).read(time);
+    const surroundings: Surroundings = { ...rain, ground, shelters, holds, walls, targets: [] };
     const targets: Target[] = this.hunters.update(world, surroundings, herd.simulation, dt);
     const events = herd.simulation.step({ ...surroundings, targets }, dt);
     this.hunters.receive(world, events);
@@ -101,7 +98,13 @@ export class HerdSystem implements System {
     const { definition, retargets } = this.plans.fit(path, models);
     const { position, rotation } = world.require(entity, Transform);
     const yaw = yawOf(rotate([0, 0, 1], [...rotation]));
-    const creature = simulation.spawn(definition, { position: [...position], yaw, slot, meters, showcase });
+    const creature = simulation.spawn(definition, {
+      position: [...position],
+      yaw,
+      slot: slot ?? undefined,
+      meters,
+      showcase,
+    });
     world.set(entity, Interpolated, { position: position.slice(), rotation: rotation.slice() });
     world.set(entity, Body, {
       creature,

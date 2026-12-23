@@ -106,7 +106,7 @@
 | `wrap` `grip` | 缠住目标几成；去抓场景里的抓点 |
 
 - **摆姿势不用猜角度**：`tools/creatures/fitTentacle.ts` 把空间里的一条曲线换成通道值。
-- **抓点**由场景放进 `Surroundings.holds`，触腕自己挑近的、不够长了自己换。总表的 `support` 写少一条支撑，身体往哪边坠多少。
+- **抓点**由场景放进 `Surroundings.holds`，触腕自己挑近的、不够长了自己换；`Surroundings.walls` 是它插不进去的面。总表的 `support` 写少一条支撑，身体往哪边坠多少。
 - **能砍断**：总表 `vitals.limbs` 写每条多少血、砍多少会先松手、从第几节断。动作里的信号 `sever:<名字>` 也能断。
 
 ### 吊着的和长条的
@@ -164,18 +164,30 @@ npx vitest run tests/creatures
 
 | 组件 | 写什么 |
 | :-- | :-- |
-| `Creature` | `definition` 总表；`slot` 出场就占着的位置，如 `lamp_hook`；`meters` 出场时各个量；`showcase` 见「展台」 |
+| `Creature` | `definition` 总表；`slot` 出场就占着的位置，如 `throne`，不写或 `null` 是站在地上；`meters` 出场时各个量；`showcase` 见「展台」 |
 | `Hunter` | 怪物眼里的人，脚底在实体原点。`control`：`player` 位置由别处写，`still` 站着当靶子，`roam` 自己绕圈躲雨 |
+| `Vault` | 旧王吊着的桥拱，见下 |
 | `CreatureExhibit` | 展台，见下 |
 
 怪物从引擎读这些，不用另外登记：`Walkable` 是地面，`Shelter` 是屋檐，world 的 `Slot` 是能待的位置，天气的 `rain` 决定躲不躲、喝不喝。
 
 要知道的几条：
 
-- `Shelter` 和 `Slot` 只在载入时读一次；`Walkable` 每次现查。
+- `Shelter`、`Slot` 和 `Vault` 只在载入时读一次；`Walkable` 每次现查。
 - 怪物不认墙（`Solid`），围栏里的活动范围靠行为里的距离管。
 - 踩出栈道就落到水底。
 - 模型载完它才进场，因为身子长短要照模型来。
+
+### 桥拱
+
+旧王要有地方抓。把 `Vault` 挂在拱正中的水面上，+Z 朝拱口，尺寸照石桥写，一次给出拱面上的抓点、正中能左右挪的位置，和触腕插不进去的石头。现成的例子是 `scenes/creature_arch`：
+
+```json
+"Vault": { "half": 8, "spring": 5, "rise": 7, "depth": [-4.1, 2.1], "rows": [-3.6, -2.3, -1, 0.4, 1.8],
+           "seat": { "kind": "throne", "height": 3, "slide": 1.5 } }
+```
+
+拱下另要 `Shelter`（它下雨时往里缩）和水下的 `Walkable`（被拽下来时落在上面）。
 
 ### 玩法怎么碰它
 
@@ -206,7 +218,7 @@ showExhibit(world, creatures[0].items[2].exhibit);    // 换怪、换动作都�
 engine.camera = { ...engine.camera, ...viewExhibit(world, creatures[0], { yaw: 35, pitch: 10 }) };
 ```
 
-场景里要先有一个带 `CreatureExhibit` 的实体，现成的是 `scenes/creature_stage`。边演边走的，走出 10 米会回到展台。换怪要等新模型载完，中间台上是空的。
+场景里要先有一个带 `CreatureExhibit` 的实体，用哪个场景清单里写着：`scene`，不写是 `scenes/creature_stage`，旧王是 `scenes/creature_arch`。每条都一样的写在 `shared` 里。边演边走的，走出 10 米会回到展台。换怪要等新模型载完，中间台上是空的。
 
 ## 换正式模型
 

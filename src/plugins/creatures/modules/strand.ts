@@ -1,4 +1,5 @@
 import type { Ground } from '../creature/ground.ts';
+import type { Wall } from '../creature/holds.ts';
 import { clamp, DEGREES, lerp, moveTowards, wrapAngle } from '../math/scalar.ts';
 import { quat, type Quat, rotate, unrotate, type Vec3, vec3 } from '../math/vector.ts';
 import type { Pose } from '../rig/pose.ts';
@@ -35,6 +36,8 @@ export interface StrandStep {
   readonly stretch: number;
   /** 不许插进去的地面。 */
   readonly ground?: Ground;
+  /** 不许插进去的墙。 */
+  readonly walls?: readonly Wall[];
   /** 从这一节到梢钉死在目标形状上；不写就没有。 */
   readonly pinned?: number;
   /** 各节腹面该朝的世界方向；没写的顺着上一节。 */
@@ -245,14 +248,15 @@ export class Strand {
     shape: readonly Readonly<Vec3>[],
     from: number,
     last: readonly Vec3[],
-    { stretch }: StrandStep,
+    { stretch, walls }: StrandStep,
   ): void {
     const gap = vec3.sub(shape[from] as Vec3, this.points[from]);
     const distance = vec3.length(gap);
     // 差得远就分几步收过去，不会一下弹到位。
     const share = distance > PIN_STEP ? PIN_STEP / distance : 1;
     vec3.addScaled(this.points[from], gap, share, this.points[from]);
-    bridge(this.points, this.lengths, from, { rounds: PIN_ROUNDS, stretch });
+    const clear = (point: Vec3, i: number): void => this.clearWalls(point, i, walls);
+    bridge(this.points, this.lengths, from, { rounds: PIN_ROUNDS, stretch, clear });
     let before = from > 0 && vec3.normalize(vec3.sub(this.points[from], this.points[from - 1]));
     for (let i = from; i < this.lengths.length; i++) {
       // 梢部一节节倒向表面，朝向差得再多也不会一步翻过去，也不会对折。
@@ -327,7 +331,7 @@ export class Strand {
   private constrain(
     rootDirection: Readonly<Vec3> | undefined,
     last: readonly Vec3[],
-    { stretch, ground }: StrandStep,
+    { stretch, ground, walls }: StrandStep,
   ): void {
     let before = rootDirection;
     if (!before && ground) this.clear(0, this.points[0], ground);
@@ -337,6 +341,7 @@ export class Strand {
       const direction = before ? withinCone(before, wanted, this.bends[i]) : wanted;
       const settled = vec3.addScaled(from, direction, length * stretch);
       if (ground) this.clear(i + 1, settled, ground, { from, length: length * stretch });
+      this.clearWalls(settled, i + 1, walls);
       const reached = vec3.normalize(vec3.sub(settled, from));
       const turned = withinCone(last[i], reached, MAX_TURN);
       // 地面会把节点推得对折过来；关节的极限比不穿地更要紧。
@@ -350,6 +355,11 @@ export class Strand {
       vec3.copy(settled, this.points[i + 1]);
       before = vec3.normalize(vec3.sub(settled, from));
     });
+  }
+
+  /** 第 i 个节点推到墙外，留出自己的半径。 */
+  clearWalls(point: Vec3, i: number, walls: readonly Wall[] = []): void {
+    for (const wall of walls) wall.clear(point, this.radii[i]);
   }
 
   /** 顶出地面；有上一节时保持这一节的长度，多出来的往水平方向摊开。 */
