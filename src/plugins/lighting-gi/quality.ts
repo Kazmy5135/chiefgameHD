@@ -62,14 +62,14 @@ export interface EconomySettings {
   readonly probeShare: number;
 }
 
-/** 积累满 16 帧才歇，之后每 4 帧追一次。 */
+const EVERY_OTHER: RestSchedule = [16, 2];
 const ONE_IN_FOUR: RestSchedule = [16, 4];
 
 const LIVE_ECONOMIES: readonly EconomySettings[] = [
-  { rest: ONE_IN_FOUR, smoothestResting: 0.2, maxRoughness: 1, probeShare: 0.5 },
+  { rest: EVERY_OTHER, smoothestResting: 0.2, maxRoughness: 1, probeShare: 1 },
+  { rest: EVERY_OTHER, smoothestResting: 0.2, maxRoughness: 0.35, probeShare: 0.5 },
   { rest: ONE_IN_FOUR, smoothestResting: 0.2, maxRoughness: 0.35, probeShare: 0.5 },
   { rest: ONE_IN_FOUR, smoothestResting: 0, maxRoughness: 0.35, probeShare: 0.5 },
-  { rest: ONE_IN_FOUR, smoothestResting: 0, maxRoughness: 0.25, probeShare: 0.25 },
 ];
 /** 截图不赶时间，每帧都追。 */
 const CAPTURE_ECONOMIES: readonly EconomySettings[] = [

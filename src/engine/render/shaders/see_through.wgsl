@@ -6,8 +6,14 @@
 const KEPT_NEAR = vec2f(0.6, 1.1);
 // 露出来的道在镜头这头多宽，米；贴着镜头的整片都透
 const LENS_WIDTH = 0.35;
+// 离镜头这么近的一律透：模型比挡镜头的盒子鼓一点，贴墙时镜头会陷进皮里，米
+const LENS_GAP = vec2f(0.15, 0.28);
+// 人自己的身子在中轴外这么宽以内，不算贴着镜头的墙，米
+const BODY_WIDTH = vec2f(0.4, 0.5);
+// 镜头离人胸口近过这么多，肩上扛的整件淡掉，米
+const YIELD_NEAR = vec2f(1.2, 1.9);
 
-fn isSeenThrough(position: vec3f, pixel: vec2f) -> bool {
+fn isSeenThrough(position: vec3f, pixel: vec2f, isYielding: bool) -> bool {
   let sight = frame.focus.xyz - frame.cameraPosition;
   let reach = max(length(sight), 1e-3);
   let ray = position - frame.cameraPosition;
@@ -15,6 +21,10 @@ fn isSeenThrough(position: vec3f, pixel: vec2f) -> bool {
   let aside = length(ray - sight * (along / reach));
   let width = mix(LENS_WIDTH, frame.focus.w, saturate(along / reach));
   let inFront = smoothstep(KEPT_NEAR.x, KEPT_NEAR.y, reach - along);
-  let share = inFront * (1.0 - smoothstep(width * 0.75, width * 1.25, aside));
+  let opened = inFront * (1.0 - smoothstep(width * 0.75, width * 1.25, aside));
+  let yielded = select(0.0, 1.0 - smoothstep(YIELD_NEAR.x, YIELD_NEAR.y, reach), isYielding);
+  let outside = smoothstep(BODY_WIDTH.x, BODY_WIDTH.y, length(position.xz - frame.focus.xz));
+  let touching = outside * (1.0 - smoothstep(LENS_GAP.x, LENS_GAP.y, length(ray)));
+  let share = max(max(opened, yielded), touching);
   return share > interleavedGradientNoise(pixel, frame.frameIndex);
 }

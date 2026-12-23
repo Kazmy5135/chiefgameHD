@@ -18,6 +18,10 @@ import { lookAt, playWholeGame } from './play/wholeGame.ts';
 /** 到标题最多等这么久，超过算打不开。 */
 const OPEN_TIMEOUT_MS = 60_000;
 const IMAGES = path.join(ROOT, 'output/package');
+/** 我们自己写的日志都以「[模块名]」开头，浏览器自己的警告不进报告。 */
+const OWN_LOG = /^\[[\w-]+\]/;
+/** 报告里最多列几条警告。 */
+const MOST_WARNINGS = 20;
 
 const target = path.resolve(process.argv[2] ?? '');
 if (process.argv.length < 3) throw new Error('要写放到哪个文件夹');
@@ -66,9 +70,11 @@ function addressFrom(server: ChildProcess): Promise<string> {
 /** 从新浏览器打开到标题，再让自动试玩推门进去打到结账：不报错，画面不黑不白。 */
 async function tryOut(page: Page, url: string): Promise<string> {
   const problems: string[] = [];
+  const warnings: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text());
+    if (message.type() === 'warning' && OWN_LOG.test(message.text())) warnings.push(message.text());
   });
   page.on('response', (response) => {
     if (response.status() >= 400) problems.push(`${response.status()} ${response.url()}`);
@@ -82,8 +88,15 @@ async function tryOut(page: Page, url: string): Promise<string> {
   await page.click('button:has-text("推门进去")');
   const game = await playWholeGame(page, IMAGES);
   problems.push(...game.problems);
-  if (problems.length > 0) throw new Error(`新版有毛病，没有换：\n${problems.join('\n')}`);
-  return [`打开到标题 ${seconds.toFixed(1)} 秒`, ...game.report, `截图在 ${IMAGES}`].join('\n');
+  const report = [
+    `打开到标题 ${seconds.toFixed(1)} 秒`,
+    ...game.report,
+    `  警告 ${warnings.length} 条`,
+    ...warnings.slice(0, MOST_WARNINGS),
+    `截图在 ${IMAGES}`,
+  ].join('\n');
+  if (problems.length > 0) throw new Error(`新版有毛病，没有换：\n${problems.join('\n')}\n${report}`);
+  return report;
 }
 
 /** 返回用了几秒。 */

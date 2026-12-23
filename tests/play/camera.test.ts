@@ -50,6 +50,57 @@ describe('越肩镜头', () => {
     expect(terrain.clearShare([-2, 1.6, -14], [2, 1.6, -14], 0.25)).toBe(1);
     expect(terrain.clearShare([-10, 1.6, -54], [-10, 1.6, -62], 0.25)).toBeLessThan(0.7);
   });
+
+  it('贴着穹顶的炉筒站，往哪看镜头都不穿到炉筒另一边去', () => {
+    const { terrain } = new PlayBench({ creatures: () => false }).session;
+    const hidden: string[] = [];
+    let seen = 0;
+    for (let x = -10; x <= -3; x += 0.25) {
+      for (let z = -24; z <= -16; z += 0.25) {
+        const ground = terrain.groundAt([x, 0.6, z]);
+        if (!ground || terrain.isBlocked([x, ground.height, z], 0.35)) continue;
+        for (let yaw = 0; yaw < 2 * Math.PI; yaw += Math.PI / 6) {
+          const feet = [x, ground.height, z] as const;
+          const camera = new ShoulderCamera(terrain, NOTHING);
+          const { position } = camera.update({ feet, yaw, pitch: 0, isRunning: false, isLaden: false }, DT);
+          seen++;
+          if (terrain.clearShare([x, ground.height + 1.62, z], position, 0) < 1)
+            hidden.push(`${x},${z},${yaw}`);
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(1000);
+    expect(hidden).toEqual([]);
+  });
+
+  it('背靠着墙，人的后脑还在画面里，站着不动镜头也不来回跳', () => {
+    const { terrain } = new PlayBench({ creatures: () => false }).session;
+    // 炉筒边两处、三号桥墩、闸门棚，都是背后就是墙
+    const spots = [
+      [-8.5, -20, Math.PI],
+      [-11.5, -14, 1.5 * Math.PI],
+      [3.6, -53.6, Math.PI],
+      [3, 23.5, Math.PI],
+    ];
+    for (const [x, z, yaw] of spots) {
+      const feet = [x, terrain.groundAt([x, 0.6, z])!.height, z] as const;
+      const subject = { feet, yaw, pitch: 0, isRunning: false, isLaden: false };
+      const camera = new ShoulderCamera(terrain, NOTHING);
+      for (let i = 0; i < 60; i++) camera.update(subject, DT);
+      const { position, target, fovY } = camera.update(subject, DT);
+      const forward = [target[0] - position[0], target[2] - position[2]];
+      const toHead = [x - position[0], z - position[2]];
+      const ahead = toHead[0] * forward[0] + toHead[1] * forward[1];
+      const aside = Math.abs(toHead[0] * forward[1] - toHead[1] * forward[0]);
+      const halfWidth = Math.tan((fovY * Math.PI) / 360) * (16 / 9);
+      expect(ahead).toBeGreaterThan(0);
+      expect(aside / ahead).toBeLessThan(halfWidth);
+      for (let i = 0; i < 30; i++) {
+        const next = camera.update(subject, DT).position;
+        expect(Math.hypot(...next.map((value, axis) => value - position[axis]))).toBeLessThan(0.02);
+      }
+    }
+  });
 });
 
 describe('透掉挡在人前面的东西', () => {

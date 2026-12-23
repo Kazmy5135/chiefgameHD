@@ -25,7 +25,8 @@ describe('打旧王', () => {
       pilot.update(FIXED_STEP);
       if (play.session.view) watched.add(play.state.boss?.stage);
     };
-    const isCarrying = play.run(200, () => play.state.hunter.carrying !== undefined, keepPlaying);
+    // 够等两轮雨：头一轮没打死，要等下一轮才淋得软
+    const isCarrying = play.run(330, () => play.state.hunter.carrying !== undefined, keepPlaying);
     // 一出场就睡着的也要说一声，声音靠它放低喘
     expect(play.events('creature')[0]).toMatchObject({ event: 'state', name: 'asleep' });
     const phases = play.events('boss').map(({ phase }) => phase);

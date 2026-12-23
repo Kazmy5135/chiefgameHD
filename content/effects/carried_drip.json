@@ -7,7 +7,7 @@
           "type": "disc",
           "radius": 0.14
         },
-        "rate": 11,
+        "rate": 18,
         "life": [2.4, 4],
         "speed": [0, 0.2],
         "spread": 40,
@@ -20,8 +20,8 @@
       "motion": "effects/motions/ink_heavy",
       "appearance": {
         "kind": "liquid",
-        "size": [0.022, 0.055],
-        "color": "#2c0b0a",
+        "size": [0.008, 0.026],
+        "color": "#420806",
         "roughness": 0.12,
         "streak": 0.05,
         "opacityOverLife": [
@@ -51,11 +51,11 @@
       "motion": "effects/motions/ink_heavy",
       "appearance": {
         "kind": "liquid",
-        "size": [0.045, 0.09],
-        "color": "#2c0b0a",
+        "size": [0.025, 0.05],
+        "color": "#420806",
         "roughness": 0.12,
         "streak": 0.09,
-        "tear": 0.4,
+        "tear": 0.6,
         "opacityOverLife": [
           [0, 1],
           [0.85, 1],

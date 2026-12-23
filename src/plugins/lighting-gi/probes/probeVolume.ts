@@ -1,5 +1,6 @@
 import type { Bindings, FrameContext, GraphTexture, RenderGraph } from '#engine';
 import type { EconomySettings, LightingGiQuality } from '../quality.ts';
+import { FaultLog, type DescribeHit } from './faultLog.ts';
 import { IrradianceVolume } from './irradianceVolume.ts';
 import { CASCADES, IRRADIANCE_TILE, TOTAL_PROBES, VISIBILITY_TILE, atlasSize } from './probeLayout.ts';
 import { ProbeScheduler, type ProbePlan } from './probeScheduler.ts';
@@ -20,8 +21,9 @@ export class ProbeVolume {
   private readonly states: GPUBuffer;
   private readonly updates: GPUBuffer;
   private readonly volume: IrradianceVolume;
+  private readonly faults: FaultLog;
 
-  constructor(device: GPUDevice, quality: LightingGiQuality) {
+  constructor(device: GPUDevice, quality: LightingGiQuality, describeHit: DescribeHit) {
     this.device = device;
     this.quality = quality;
     this.scheduler = new ProbeScheduler(quality.coldProbesPerFrame);
@@ -32,6 +34,7 @@ export class ProbeVolume {
     const capacity = Math.max(quality.probesPerFrame, quality.coldProbesPerFrame);
     this.updates = device.createBuffer({ label: 'gi.probeUpdates', size: capacity * 4, usage });
     this.volume = new IrradianceVolume(device);
+    this.faults = new FaultLog(device, describeHit);
   }
 
   /** 登记本帧的探针更新和辐照度体。之后的 pass 都能按名字取到。 */
@@ -40,6 +43,7 @@ export class ProbeVolume {
     const steady = Math.round(this.quality.probesPerFrame * economy.probeShare);
     const plan = this.scheduler.plan(frame.view.position, frame.levels.lowestGround, steady);
     this.upload(plan);
+    this.faults.collect(frame.time);
     Object.assign(graph.shared, {
       probeIrradiance: graph.external('gi.probeIrradiance', this.irradiance),
       probeVisibility: graph.external('gi.probeVisibility', this.visibility),
@@ -90,7 +94,13 @@ export class ProbeVolume {
     graph.compute({
       name: 'gi.probeBlend',
       shader: { path: `${SHADERS}/blend.wgsl`, defines },
-      bindings: { params: { blendWeights }, probeUpdates, probeHits, probeTexels },
+      bindings: {
+        params: { blendWeights },
+        probeUpdates,
+        probeHits,
+        probeTexels,
+        faultLog: this.faults.buffer,
+      },
       dispatch,
     });
     graph.compute({

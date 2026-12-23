@@ -159,9 +159,9 @@ export class Vitals {
     return { ...struck, broken, killed, limb: undefined, limbName };
   }
 
-  /** 各部位的球，世界坐标；瞄准和调试用。 */
+  /** 各部位的球，世界坐标；瞄准和调试用。断掉的肢体不算。 */
   spheres(pose: Pose): { part: string; position: Vec3; radius: number }[] {
-    return this.boxes.map((box) => ({
+    return this.attached.map((box) => ({
       part: box.part,
       position: centerOf(box, pose),
       radius: box.radius,
@@ -173,7 +173,12 @@ export class Vitals {
     const depths = this.spheres(pose).map(
       (sphere) => vec3.distance(position as Vec3, sphere.position) / sphere.radius,
     );
-    return this.boxes[depths.indexOf(Math.min(...depths))];
+    return this.attached[depths.indexOf(Math.min(...depths))];
+  }
+
+  /** 还长在身上的部位。断腕躺在头冠边上，不能替头冠挡锤子。 */
+  private get attached(): readonly Hurtbox[] {
+    return this.boxes.filter(({ part }) => this.limbs.state(part) !== 'severed');
   }
 }
 

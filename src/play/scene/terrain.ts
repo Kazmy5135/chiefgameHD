@@ -22,6 +22,8 @@ const PROBES = [0.45, 1, 1.5];
 const ROOF_THICKNESS = 0.3;
 /** 平着看两边都不到这么宽的是柱子：镜头不为它拉近，画面里把它透掉。 */
 const POST_WIDTH = 1.25;
+/** 起点已经挨得比要求的还近时，离墙的距离减到这么多成。 */
+const CLOSE_SHARE = 0.5;
 
 /** 一个不动的盒子。 */
 interface Obstacle {
@@ -101,11 +103,17 @@ export class Terrain {
     return Math.hypot(x - feet[0], z - feet[2]) > 1e-3;
   }
 
-  /** 从 from 看向 to，走到几成会碰到墙或屋顶；一路没有就是 1。margin 是离开多远。柱子不算。 */
+  /**
+   * 从 from 看向 to，走到几成会碰到墙或屋顶；一路没有就是 1。margin 是离开多远。柱子不算。
+   * 起点已经挨得比 margin 还近时（贴着墙站），把 margin 减半再查，不然会当没有这面墙，一路穿过去。
+   */
   clearShare(from: ReadonlyVec3, to: ReadonlyVec3, margin: number): number {
-    const share = (all: readonly Obstacle[]): number[] =>
-      all.map((one) => (one.isPost ? 1 : entry(one, from, to, margin)));
-    return Math.min(1, ...share(this.solids), ...share(this.roofs));
+    const share = (one: Obstacle): number => {
+      if (one.isPost) return 1;
+      const kept = entry(one, from, to, margin);
+      return kept < 1 ? kept : entry(one, from, to, margin * CLOSE_SHARE);
+    };
+    return Math.min(1, ...this.solids.map(share), ...this.roofs.map(share));
   }
 
   /** 从 from 往 direction 看，range 米内先碰到哪面墙。 */

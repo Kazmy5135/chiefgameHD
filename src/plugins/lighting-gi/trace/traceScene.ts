@@ -11,6 +11,8 @@ import { isInWorld } from './worldLimits.ts';
 
 /** 材质记录：albedo.rgb 和漫反射全局光照里自发光算几成 | emissive.rgb 空一个。 */
 const MATERIAL_WORDS = 8;
+/** 三角形的第几个字的高 8 位是材质槽。 */
+const MATERIAL_WORD = 3;
 
 /** 底层树已经放进总表的一块刚体。 */
 interface BottomLevel {
@@ -98,6 +100,19 @@ export class TraceScene {
     if (stillChanged) this.topLevel.setStill(instancesOf(false));
     const moving = instancesOf(true);
     if (moving.length > 0 || hadMoving) this.topLevel.setMoving(moving, isFresh);
+  }
+
+  /** 由底层树的根和三角形认出打中的是谁，写日志用。 */
+  describe(root: number, triangle: number): string {
+    for (const [model, variants] of this.geometries) {
+      for (const { geometry } of variants.values()) {
+        const part = geometry?.parts.find((candidate) => candidate.root === root);
+        if (!geometry || !part) continue;
+        const slot = this.triangles.words[triangle * TRIANGLE_WORDS + MATERIAL_WORD] >>> 24;
+        return `${model.name} 的 ${nameOf(part.anchor)}，材质 ${geometry.materials[slot]}`;
+      }
+    }
+    return `认不出的几何 ${root}`;
   }
 
   /** 没变就原样返回上一帧的；几何还没建好时也先用上一帧的，新来的则没有。动过一次的以后都算会动，免得来回重建静止的大树。 */
@@ -198,6 +213,11 @@ function anchorMatrix(anchor: Anchor, model: ModelAsset, pose: Float32Array): Ma
   const { joints, inverseBindMatrices } = model.skins[anchor.skin];
   const inverseBind = matrixAt(inverseBindMatrices, anchor.joint);
   return mat4.multiply(matrixAt(pose, joints[anchor.joint]), inverseBind, scratch.local);
+}
+
+function nameOf(anchor: Anchor): string {
+  if (anchor.kind === 'model') return '整件';
+  return anchor.kind === 'node' ? `节点 ${anchor.node}` : `骨头 ${anchor.joint}`;
 }
 
 function matrixAt(matrices: Float32Array, index: number): Mat4 {

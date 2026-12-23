@@ -47,6 +47,11 @@ export class SceneBuffers {
     } satisfies Bindings);
   }
 
+  /** 打中的是哪个模型的哪一块，写日志用。 */
+  describe(root: number, triangle: number): string {
+    return this.scene.describe(root, triangle);
+  }
+
   destroy(): void {
     for (const mirror of Object.values(this.mirrors)) mirror.destroy();
     this.lights?.destroy();

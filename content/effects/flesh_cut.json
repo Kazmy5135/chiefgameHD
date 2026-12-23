@@ -1,0 +1,195 @@
+{
+  "layers": [
+    {
+      "name": "froth",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.04
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 5
+          }
+        ],
+        "life": [0.2, 0.42],
+        "speed": [0.2, 0.9],
+        "spread": 50,
+        "prewarm": false
+      },
+      "motion": "effects/motions/dust_puff",
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.12, 0.26],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": "#3d0e08",
+        "density": 1.2,
+        "sizeOverLife": [
+          [0, 0.3],
+          [0.2, 0.8],
+          [1, 1.6]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.05, 1],
+          [0.35, 0.5],
+          [1, 0]
+        ],
+        "erosion": 0.6,
+        "anisotropy": 0.3
+      }
+    },
+    {
+      "name": "spit",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.05
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 28
+          }
+        ],
+        "life": [4.2, 5.6],
+        "speed": [0.6, 2],
+        "spread": 55,
+        "prewarm": false
+      },
+      "motion": "effects/motions/blood",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.006, 0.014],
+        "color": "#420604",
+        "roughness": 0.12,
+        "streak": 0.025,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "strings",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.05
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 6
+          },
+          {
+            "time": 0.12,
+            "count": 5
+          },
+          {
+            "time": 0.26,
+            "count": 4
+          }
+        ],
+        "life": [0.4, 0.6],
+        "speed": [0.3, 1.5],
+        "spread": 50,
+        "prewarm": false
+      },
+      "motion": {
+        "gravity": 1.8,
+        "drag": 0.6,
+        "collision": {
+          "mode": "splash",
+          "scatter": 0.2,
+          "shrink": 0.25
+        }
+      },
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.03, 0.055],
+        "color": "#640d08",
+        "roughness": 0.12,
+        "streak": 0.08,
+        "tear": 0.9,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "clots",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.05
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 7
+          }
+        ],
+        "life": [5, 6.2],
+        "speed": [0.2, 1.2],
+        "spread": 60,
+        "prewarm": false
+      },
+      "motion": "effects/motions/blood",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.018, 0.024],
+        "color": "#3a0605",
+        "roughness": 0.15,
+        "streak": 0.04,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ],
+        "sizeOverLife": [
+          [0, 1],
+          [0.14, 1],
+          [0.22, 2.6],
+          [1, 2.8]
+        ]
+      }
+    },
+    {
+      "name": "run",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.06
+        },
+        "rate": 60,
+        "life": [4.2, 5.6],
+        "speed": [0, 0.35],
+        "spread": 60,
+        "duration": 0.45,
+        "gust": {
+          "amount": 0.7,
+          "period": 0.16
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/blood",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.01, 0.02],
+        "color": "#420604",
+        "roughness": 0.12,
+        "streak": 0.05,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    }
+  ]
+}

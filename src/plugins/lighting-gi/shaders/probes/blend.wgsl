@@ -3,6 +3,7 @@
 // 每个工作组负责一个探针：把这一圈光线并进它的亮度图和距离图，顺便决定要不要把探针挪开墙体。
 // 图集不能边读边写，所以结果先放进 probeTexels，由 publish.wgsl 写回去。
 #include "plugins/lighting-gi/shaders/common/guard.wgsl"
+#include "plugins/lighting-gi/shaders/probes/faults.wgsl"
 #include "plugins/lighting-gi/shaders/probes/rays.wgsl"
 #include "plugins/lighting-gi/shaders/probes/grid.wgsl"
 #include "plugins/lighting-gi/shaders/probes/texels.wgsl"
@@ -21,6 +22,21 @@ struct Params {
 @group(1) @binding(4) var<storage, read_write> probeStates: array<vec4f>;
 @group(1) @binding(5) var probeIrradiance: texture_2d_array<f32>;
 @group(1) @binding(6) var probeVisibility: texture_2d_array<f32>;
+@group(1) @binding(7) var<storage, read_write> faultLog: FaultLog;
+
+// 格式和 probes/faultLog.ts 一致
+struct FaultLog {
+  // 一共坏了几条，可以比记下来的多
+  count: atomic<u32>,
+  entries: array<FaultEntry>,
+}
+
+struct FaultEntry {
+  // 打中的位置
+  position: vec3f,
+  distance: f32,
+  fault: vec3f,
+}
 
 // 前几次更新用来找位置，期间不积累
 const PLACEMENT_UPDATES = 3.0;
@@ -46,8 +62,13 @@ fn main(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) in
   let probe = probeUpdates[group.x];
   let rays = probeRays(probe, frame.frameIndex);
   for (var ray = invocation; ray < u32(RAYS_PER_PROBE); ray += u32(GROUP_SIZE)) {
-    hits[ray] = probeHits[group.x * u32(RAYS_PER_PROBE) + ray];
     directions[ray] = probeRayDirection(rays, ray);
+    var hit = probeHits[group.x * u32(RAYS_PER_PROBE) + ray];
+    if (isFault(hit.rgb)) {
+      logFault(probe, directions[ray], hit);
+      hit = vec4f(0.0, 0.0, 0.0, hit.a);
+    }
+    hits[ray] = hit;
   }
   workgroupBarrier();
 
@@ -71,6 +92,16 @@ fn main(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) in
   if (invocation == 0u) {
     probeStates[probe] = updateState(probeStates[probe].xyz, age, probeSpacing(address.cascade));
   }
+}
+
+fn logFault(probe: u32, direction: vec3f, hit: vec4f) {
+  let index = atomicAdd(&faultLog.count, 1u);
+  if (index >= arrayLength(&faultLog.entries)) {
+    return;
+  }
+  let address = probeAddress(probe);
+  let origin = vec3f(address.cell) * probeSpacing(address.cascade) + probeStates[probe].xyz;
+  faultLog.entries[index] = FaultEntry(origin + direction * hit.a, hit.a, hit.rgb);
 }
 
 fn blendIrradiance(address: ProbeAddress, texel: i32, steadyWeight: f32) -> vec3f {

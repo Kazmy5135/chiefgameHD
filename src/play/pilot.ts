@@ -8,6 +8,9 @@ import type { Foe } from './scene/creatures.ts';
 /** 贴到多近开打，米。 */
 const FIGHT_RANGE = 1.5;
 const TURN_RATE = 9;
+/** 想往前却这么久没挪开半米，就侧着走这么久，秒。 */
+const STUCK_AFTER = 1.2;
+const SIDESTEP = 0.8;
 const LEFT_ALONE: ReadonlySet<string> = new Set(['drop', 'leave', 'wind']);
 /** 主触腕在地上，要去扛。 */
 const TO_LIFT: ReadonlySet<string> = new Set(['lift_arm', 'pick_up']);
@@ -24,7 +27,9 @@ export class Pilot {
   /** 走到路线的第几段；不知道就从最近的找起。 */
   private leg: number | undefined;
   private clock = 0;
-  private stuckAt = 0;
+  private stuckFor = 0;
+  private sideFor = 0;
+  private side = 1;
   private last: ReadonlyVec3 = [0, 0, 0];
 
   constructor(session: PlaySession) {
@@ -54,9 +59,8 @@ export class Pilot {
       return;
     }
     if (this.useNearby()) return;
-    if (this.king.update(dt) || this.fight(dt) || isStaying) return;
-    this.watchStuck();
-    this.travel(dt);
+    if (!this.king.update(dt) && !this.fight(dt) && !isStaying) this.travel(dt);
+    this.sidestep(dt);
   }
 
   /** 朝一处走。 */
@@ -148,22 +152,24 @@ export class Pilot {
   }
 
   /** 往最近的屋檐跑。 */
-  takeShelter(dt: number): void {
+  private takeShelter(dt: number): void {
     const eaves = this.session.level.checkpoints.map(({ position }) => position);
     const [x, , z] = nearestTo(eaves, this.state.hunter.position);
     this.goTo(x, z, dt);
   }
 
-  private watchStuck(): void {
+  /** 顶在柱子上走不动，就往旁边挪几步；一次往左，一次往右。 */
+  private sidestep(dt: number): void {
+    const { intent } = this.session.controls;
     const { position } = this.state.hunter;
-    if (planar(position, this.last) > 0.5) {
+    if (intent.forward === 0 || planar(position, this.last) > 0.5) {
       this.last = [...position];
-      this.stuckAt = this.clock;
+      this.stuckFor = 0;
     }
-    if (this.clock - this.stuckAt > 6) {
-      this.session.controls.press('roll');
-      this.stuckAt = this.clock;
-    }
+    this.stuckFor += dt;
+    if (this.stuckFor > STUCK_AFTER) [this.stuckFor, this.sideFor, this.side] = [0, SIDESTEP, -this.side];
+    this.sideFor -= dt;
+    if (this.sideFor > 0) intent.right = this.side;
   }
 }
 
