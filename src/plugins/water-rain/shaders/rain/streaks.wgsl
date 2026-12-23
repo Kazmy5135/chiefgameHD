@@ -36,7 +36,7 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   let corner = quadCorner(vertex);
   let position = axialBillboard(center, axis, drawn, halfLength, corner);
   let opacity = rainLook.opacity * fade * exposure * halfWidth / drawn;
-  let light = scatteredLight(center, normalize(center - eye)) * rainLook.color;
+  let light = scatteredLight(center, normalize(center - eye), 1.0) * rainLook.color;
   return Streak(frame.viewProjection * vec4f(position, 1.0), corner, vec4f(light * opacity * rainLook.brightness, opacity * 0.5));
 }
 

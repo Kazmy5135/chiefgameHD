@@ -2,12 +2,12 @@
   "fallSpeed": 11,
   "streaks": {
     "color": "#8b9088",
-    "width": 0.003,
+    "width": 0.002,
     "shutter": 0.032,
-    "opacity": 0.42,
+    "opacity": 0.34,
     "radius": 9,
     "sheets": [11, 24, 52],
-    "brightness": 4
+    "brightness": 3
   },
   "wall": {
     "threshold": 0.3,
@@ -27,17 +27,20 @@
   "splashes": {
     "radius": 18,
     "metal": 0.1,
-    "wood": 0.12,
-    "water": 0.13,
-    "brightness": 3.6
+    "wood": 0.13,
+    "water": 0.105,
+    "brightness": 2.4
   },
   "drips": {
     "minimumDrop": 0.8,
-    "width": 0.008,
+    "width": 0.014,
     "rate": 2.6,
-    "brightness": 2.2,
-    "clump": 0.55,
-    "streamWidth": 0.07
+    "brightness": 3.2,
+    "falls": {
+      "spacing": 1.15,
+      "width": 0.42
+    },
+    "streamWidth": 0.08
   },
   "wet": {
     "puddles": {

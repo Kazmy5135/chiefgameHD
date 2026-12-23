@@ -6,8 +6,8 @@
 
 struct Splashes {
   radius: f32,
-  /** 铜皮、木板、水面上的水花高度，米。 */
-  heights: vec3f,
+  /** 铜皮、木板、水面上的水花半宽，米。 */
+  sizes: vec3f,
   brightness: f32,
 }
 @group(1) @binding(0) var<uniform> splashes: Splashes;
@@ -25,28 +25,47 @@ fn surfaceKind(position: vec3f) -> u32 {
   return select(SPLASH_WOOD, SPLASH_METAL, metallic > 0.5);
 }
 
+/** 每六个里有一个画成远处的薄沫。 */
+const MIST_SHARE = 6u;
+/** 薄沫铺到近处的几倍远，每片半宽多少米。 */
+const MIST_REACH = 1.8;
+const MIST_SIZE = 0.38;
+
 @vertex
 fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) instance: u32) -> Splash {
+  let isMist = instance % MIST_SHARE == 0u;
   let timing = random2(instance, 5u);
-  let duration = mix(0.16, 0.34, timing.y);
+  let duration = select(mix(0.15, 0.36, timing.y), 0.7, isMist);
   let clock = frame.time / duration + timing.x;
-  let chance = random4(instance, u32(floor(clock)) + 1000u);
+  let seed = hash2u(vec2u(instance, u32(floor(clock)))).x;
+  let chance = random4(seed, 1000u);
   // 三圈各占三分之一，越近越密；落点固定在世界上，相机走动时不会跟着飘。
-  let radius = splashes.radius / f32(1u << (instance % 3u));
+  let radius = splashes.radius * select(1.0 / f32(1u << (instance % 3u)), MIST_REACH, isMist);
   let eye = frame.cameraPosition.xz;
   let aim = eye + (fract(chance.xy - eye / (2.0 * radius)) - 0.5) * 2.0 * radius;
   let center = rainImpact(aim);
-  if (chance.z > localRain(center)) {
+  let away = distance(center, frame.cameraPosition);
+  if (chance.z > localRain(center) || away < 0.5) {
     return hiddenSplash();
   }
+  let life = fract(clock);
   let kind = surfaceKind(center);
-  let height = splashes.heights[kind] * (0.5 + 0.9 * chance.w * chance.w);
-  // 小到不足两个像素就不画，远处的水花交给雨幕和波纹。
-  let toCamera = center - frame.cameraPosition;
-  if (height < pixelWidth(center) * 2.0 || dot(toCamera, toCamera) < 0.25) {
+  if (isMist) {
+    // 水面自己会画一层沫子；近处看得清单朵，用不着薄沫。
+    let fade = smoothstep(0.35, 0.8, away / splashes.radius) * (1.0 - smoothstep(0.75, 1.0, away / radius));
+    if (kind == SPLASH_WATER || fade < 0.02) {
+      return hiddenSplash();
+    }
+    return splashVertex(vertex, SplashEvent(center, MIST_SIZE, life, FORM_MIST, seed, splashes.brightness * 0.16 * fade));
+  }
+  let form = splashForm(kind, random2(seed, 1001u).x);
+  // 多数很小，偶尔一朵大的；小的水少，也更淡。
+  let scale = exp2(mix(-1.4, 0.7, chance.w * chance.w)) * select(1.0, 1.5, form == FORM_CROWN);
+  let size = splashes.sizes[kind] * scale;
+  // 小到不足两个像素就不画，远处的水花交给薄沫、雨幕和波纹。
+  if (size < pixelWidth(center) * 2.0) {
     return hiddenSplash();
   }
-  let seed = hash2u(vec2u(instance, u32(floor(clock)))).x;
-  let brightness = splashes.brightness * (0.35 + 0.65 * chance.w); // 小水花水少，更淡
-  return splashVertex(vertex, center + vec3f(0.0, 0.004, 0.0), height, fract(clock), kind, seed, brightness);
+  let brightness = splashes.brightness * mix(0.45, 1.0, chance.w) * (1.0 - smoothstep(0.7, 1.0, away / splashes.radius));
+  return splashVertex(vertex, SplashEvent(center, size, life, form, seed, brightness));
 }

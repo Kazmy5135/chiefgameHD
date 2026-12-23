@@ -13,9 +13,12 @@ struct DripLook {
   shutter: f32,
   color: vec3f,
   brightness: f32,
-  splashHeight: f32,
-  /** 沿檐口每隔多远聚成一股，米。 */
-  clump: f32,
+  /** 落地水花的半宽，米。 */
+  splashSize: f32,
+  /** 落水点平均隔多远一处，一处有多宽，米。 */
+  fallSpacing: f32,
+  fallWidth: f32,
+  /** 一股水左右最多散开多少，米。 */
   streamWidth: f32,
 }
 
@@ -29,13 +32,24 @@ const GRAVITY = 9.81;
 const HANG_TIME = 0.14;
 const SPLASH_TIME = 0.24;
 
-/** 檐口的水不是均匀往下淌的：波谷和铆钉之间聚成一股一股。返回这一处分到的水，0–1。 */
+/**
+ * 檐口的水不是均匀往下淌的：顺着屋面的凹处汇到少数几个地方掉下来，中间大段是空的。
+ * 世界上每一格藏一个落水点，檐口正好经过才看得见。返回这一处分到的水，0–1。
+ */
+fn fallShare(site: DripSite) -> f32 {
+  let place = site.edge.xz / dripLook.fallSpacing;
+  let cell = vec2i(floor(place));
+  let chance = random4(bitcast<u32>(cell.x), bitcast<u32>(cell.y));
+  let away = distance(place, vec2f(cell) + mix(vec2f(0.2), vec2f(0.8), chance.xy)) * dripLook.fallSpacing;
+  let width = dripLook.fallWidth * (0.5 + 0.8 * chance.z);
+  return (1.0 - smoothstep(0.3, 1.0, away / width)) * mix(0.45, 1.0, chance.w);
+}
+
+/** 这一处的一股水有多粗，0–1。同一个落水点里也是一两股粗、几股细；别处偶尔漏下一根细的。 */
 fn streamFlow(site: DripSite) -> f32 {
-  let along = vec2i(round(site.edge.xz / dripLook.clump));
-  let clump = random2(bitcast<u32>(along.x), bitcast<u32>(along.y)).x;
-  let offset = site.edge.xz / dripLook.clump - vec2f(along);
-  let share = (1.0 - smoothstep(0.15, 0.5, length(offset))) * smoothstep(0.55, 0.95, clump);
-  return dripLook.runoff * site.supply * share;
+  let chance = random2(site.seed, 23u);
+  let stray = 0.3 * step(0.94, chance.y);
+  return dripLook.runoff * site.supply * max(fallShare(site) * (0.3 + 0.7 * chance.x), stray);
 }
 
 struct Drop {
@@ -58,7 +72,8 @@ fn dropAt(instance: u32) -> Drop {
   let chance = random4(site.seed, u32(floor(clock)) * DROPS_PER_SITE + instance % DROPS_PER_SITE);
   let age = fract(clock) * period - HANG_TIME;
   let falling = clamp(age, 0.0, fallTime);
-  let flow = dripLook.runoff * site.supply;
+  // 水大时集中在落水点；快停的时候整圈都零星地滴。
+  let flow = dripLook.runoff * site.supply * mix(1.0, 0.1 + 0.9 * fallShare(site), dripLook.runoff);
 
   var drop: Drop;
   // 每滴挂的位置差一点，不会排成笔直的一条线。

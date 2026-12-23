@@ -50,7 +50,7 @@ export class Precipitation {
     graph.raster({
       name: 'rain.splashes',
       shader: SPLASHES,
-      bindings: { splashes: { radius, heights: [metal, wood, water], brightness } },
+      bindings: { splashes: { radius, sizes: [metal, wood, water], brightness } },
       color: [{ target: frame.targets.hdr }],
       depth: { target: frame.targets.depth },
       draw: ({ encoder, setPipeline }) => {

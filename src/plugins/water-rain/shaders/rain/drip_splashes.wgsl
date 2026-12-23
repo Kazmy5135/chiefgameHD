@@ -10,10 +10,12 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
     return hiddenSplash();
   }
   let kind = select(SPLASH_WOOD, SPLASH_WATER, drop.position.y < 0.02);
-  let size = random2(drop.seed, 9u).x;
-  let height = dripLook.splashHeight * (0.25 + 0.75 * size * size) * (0.6 + 0.6 * drop.flow);
-  if (height < pixelWidth(drop.position) * 2.0) {
+  let chance = random2(drop.seed, 9u);
+  let size = dripLook.splashSize * exp2(mix(-1.2, 0.8, chance.x * chance.x)) * (0.7 + 0.5 * drop.flow);
+  if (size < pixelWidth(drop.position) * 2.0) {
     return hiddenSplash();
   }
-  return splashVertex(vertex, drop.position, height, drop.sinceLanding / SPLASH_TIME, kind, drop.seed, dripLook.brightness);
+  let life = drop.sinceLanding / SPLASH_TIME;
+  let brightness = dripLook.brightness * mix(0.5, 1.0, chance.x);
+  return splashVertex(vertex, SplashEvent(drop.position, size, life, splashForm(kind, chance.y), drop.seed, brightness));
 }

@@ -15,8 +15,15 @@ struct Underwater {
   distance: f32,
 }
 
-/** 白色漫反射面放在这里会有多亮（已预曝光），给浑水和浮沫用。 */
-fn diffuseLightAt(position: vec3f, normal: vec3f, noise: f32) -> vec3f {
+/** 白色漫反射面放在这里会有多亮（已预曝光），给浑水、浮沫和水雾用。 */
+struct DiffuseLight {
+  /** 天光和四周反过来的光。 */
+  ambient: vec3f,
+  /** 主光和灯直接照到的。 */
+  direct: vec3f,
+}
+
+fn diffuseLightAt(position: vec3f, normal: vec3f, noise: f32) -> DiffuseLight {
   let sun = incidentSun();
   var direct = sun.irradiance * max(dot(normal, sun.direction), 0.0) * sunShadowAt(position, noise);
   var cursor = beginLights(clusterAt(position));
@@ -28,7 +35,7 @@ fn diffuseLightAt(position: vec3f, normal: vec3f, noise: f32) -> vec3f {
       direct += arriving.irradiance * facing * lightShadowAt(source, position, noise);
     }
   }
-  return sampleIrradiance(position, normal) + direct * frame.exposure / PI;
+  return DiffuseLight(sampleIrradiance(position, normal), direct * frame.exposure / PI);
 }
 
 fn screenUv(position: vec3f) -> vec2f {

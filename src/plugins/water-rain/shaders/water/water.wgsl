@@ -93,7 +93,10 @@ fn rainFroth(position: vec2f, footprint: Footprint) -> f32 {
     let fade = 1.0 - abs(fract(clock) * 2.0 - 1.0);
     froth += smoothstep(0.42, 0.75, grain.b * 0.7 + grain.r * 0.3) * fade;
   }
-  return froth * look.rainFroth;
+  // 远处一个像素里有好多朵，看不出单朵，只剩一条条深浅不匀的白。
+  let bands = textureSampleLevel(wetDetail, linearRepeat, position / vec2f(7.3, 4.1) + frame.time * 0.05, 2.0).a;
+  let blur = smoothstep(0.06, 0.3, max(length(footprint.dx), length(footprint.dy)));
+  return mix(froth * 0.3, 0.1 + 0.45 * smoothstep(0.35, 0.75, bands), blur) * look.rainFroth;
 }
 
 /** 浮沫盖住多少：零散漂着的、冒泡处推出来的、贴着东西的。 */
@@ -110,7 +113,7 @@ fn foamCoverage(position: vec2f, footprint: Footprint, shape: WaterShape, thickn
     wetDetail, anisotropicRepeat, (position + drift) / 0.62, footprint.dx / 0.62, footprint.dy / 0.62).b;
   let amount = clamp(max(max(floating * 0.75, contact * 0.8), churned), 0.0, 1.0);
   let settled = amount * smoothstep(0.62 - 0.5 * amount, 0.9 - 0.5 * amount, grain + 0.12);
-  return max(settled, rainFroth(position, footprint) * shape.rain * shape.rain);
+  return settled;
 }
 
 /** 雨砸起来的一层贴水水雾，斜着看要穿过更厚的一层。浓淡随风飘。返回盖住多少。 */
@@ -145,7 +148,8 @@ fn fragmentMain(input: WaterVertex) -> WaterOutput {
   let shape = sampleWater(position.xz, footprint);
   let normal = rippleNormal(shape.ripples.slope);
   let cosine = max(dot(normal, view), 0.02);
-  let surfaceLight = diffuseLightAt(position + vec3f(0.0, 0.01, 0.0), vec3f(0.0, 1.0, 0.0), noise);
+  let arriving = diffuseLightAt(position + vec3f(0.0, 0.01, 0.0), vec3f(0.0, 1.0, 0.0), noise);
+  let surfaceLight = arriving.ambient + arriving.direct;
 
   let under = lookUnderwater(position, uv, view, normal, surfaceLight);
   let reflected = reflectWater(position, view, shape.ripples.slope, shape.ripples.variance);
@@ -162,8 +166,11 @@ fn fragmentMain(input: WaterVertex) -> WaterOutput {
   // 气泡是一层薄膜：里头略亮，边上一圈反光。
   color += (foamLight * 0.35 + reflected.color * 0.1) * shape.bubble * (1.0 - foam);
 
-  // 水雾四面受光，亮度就是那里的平均照度。
-  color = mix(color, surfaceLight, sprayCover(position.xz, cosine, shape.rain));
+  // 水雾和碎沫很薄，灯光大半穿过去，看见的主要是天光。
+  let thinLight = arriving.ambient + arriving.direct * 0.2;
+  let froth = rainFroth(position.xz, footprint) * shape.rain * shape.rain;
+  color = mix(color, thinLight * 0.8, froth);
+  color = mix(color, thinLight, sprayCover(position.xz, cosine, shape.rain));
 
   // 贴着东西的地方水面往上弯一点，最后一厘米过渡到干的那边，没有硬边。
   let edge = smoothstep(0.0, 0.012, under.distance);
