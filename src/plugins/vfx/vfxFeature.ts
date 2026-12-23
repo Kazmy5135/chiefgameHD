@@ -49,7 +49,7 @@ export function createVfxFeature(device: GPUDevice, resources: VfxResources): Re
   let emitters: EmitterFrame | undefined;
 
   const volumetrics = (graph: RenderGraph, frame: FrameContext): void => {
-    const steps = planSteps(frame.dt, pool.sync(frame.world, frame.weather, frame.dt));
+    const steps = planSteps(frame.dt, pool.sync(frame));
     emitters = pool.advance(steps, frame.weather.state);
     buffers.upload(emitters);
     noise.share(graph);

@@ -42,7 +42,7 @@ struct Medium {
 }
 
 fn mediumAt(position: vec3f) -> Medium {
-  let height = max(position.y - frame.waterLevel, 0.0);
+  let height = max(position.y - max(frame.waterLevel, frame.lowestGround), 0.0);
 
   // 大雾：浓淡不匀，跟着风走
   let patches = sampleShapeNoise((position - air.travel) / atmosphere.patchScale);
