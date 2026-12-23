@@ -264,7 +264,7 @@ stages: {
 | `Shelter` | 能躲雨的盒子范围，给玩法判断用，查 `isSheltered(world, position)`；画面上的遮雨由 water-rain 的深度图决定 |
 | `Walkable` | 能站的盒子，斜放就是坡道，查 `findGround(world, position)` 得到高度和法线；默认能跨上 0.65 米 |
 | `Solid` | 走不进去的盒子：柱子、墙、木桶，查 `isSolid(world, position)` |
-| `Slot` | 怪物能待的位置：钉眼、管口、挂灯的梁；一处，或绕实体 +Y 的一圈 |
+| `Slot` | 怪物能待的位置：钉眼、管口、挂灯的梁；一处，或绕实体 +Y 的一圈（第一处在 +X，往 +Z 数，`skip` 跳过用不了的） |
 
 ### 改姿势
 
