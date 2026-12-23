@@ -34,6 +34,8 @@ export type SuspensionConfig = z.output<typeof suspensionSchema>;
 const GRAVITY = 9.8;
 /** 自己使劲时不光往那边拽，也刹得住：阻尼按使劲的快慢算，不会越荡越高翻到梁上去。 */
 const STEADY = 1.3;
+/** 一次算这么久，秒：闲着的怪几步并成一步走，一口气算完会越晃越大。 */
+const SWING_STEP = FIXED_STEP * 2;
 
 /** 摆：重力往回拉，吊点一动它就荡，自己也能使劲荡。力气用完，剩下的全是惯性。 */
 export class Suspension {
@@ -88,6 +90,11 @@ export class Suspension {
       this.lengthVelocity = 0;
       this.active = true;
     }
+    const steps = Math.max(1, Math.round(dt / SWING_STEP));
+    for (let i = 0; i < steps; i++) this.swing(anchor, yaw, values, dt / steps);
+  }
+
+  private swing(anchor: Readonly<Vec3>, yaw: number, values: ArrayLike<number>, dt: number): void {
     const { channels, config } = this;
     const pull = (values[channels.length] - this.length) * (2 * Math.PI * config.bounce.frequency) ** 2;
     const friction = 4 * Math.PI * config.bounce.frequency * config.bounce.damping;

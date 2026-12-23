@@ -31,6 +31,7 @@ export class BossFight {
   /** 露出软处露到第几次、拽下来过几次，都从 0 数起。 */
   private exposures = 0;
   private falls = 0;
+  private dyingFor = 0;
   private softLeft = 0;
   /** 钢缆正绷着：开始绕了，还没把它拽下来。 */
   private isTaut = false;
@@ -98,10 +99,12 @@ export class BossFight {
     this.hook.stretch(DRAG_SECONDS);
   }
 
-  /** 正把它拽下来，还没落地：镜头该看哪。 */
-  get dragView(): CutsceneConfig | undefined {
-    const { boss } = this.run.foes;
-    return this.stage === 'drag' && boss?.tags.includes('dragged') ? this.anchor?.view : undefined;
+  /** 正被拽下来，或者刚打死：这几秒镜头该从哪看它。人贴着它，平时的镜头看不见。 */
+  get spectacle(): CutsceneConfig | undefined {
+    const isFalling = this.stage === 'drag' && this.run.foes.boss?.tags.includes('dragged') === true;
+    return isFalling || (this.stage === 'dying' && this.dyingFor < DEATH_SECONDS)
+      ? this.anchor?.view
+      : undefined;
   }
 
   /** healthShare 是人还剩几成血。 */
@@ -111,6 +114,7 @@ export class BossFight {
     this.wake(boss);
     if (this.wasAwake && healthShare < this.run.level.boss.ease.mercyBelow) boss.signal('mercy');
     if (this.isTaut) this.haul(boss);
+    if (this.stage === 'dying') this.dyingFor += dt;
     const stage = this.read(boss);
     this.softLeft = stage === 'soft' ? Math.max(0, this.softLeft - dt) : 0;
     if (stage !== this.stage) this.enter(stage);
@@ -180,5 +184,7 @@ function nth(values: readonly number[], index: number): number {
   return values[Math.min(index, values.length - 1)];
 }
 
+/** 打死以后看着它瘫下去，秒。 */
+const DEATH_SECONDS = 4;
 /** 从绕满到摔下来，钢缆一直绷着，秒。 */
 const DRAG_SECONDS = 6.5;

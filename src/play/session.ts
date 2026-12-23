@@ -191,10 +191,10 @@ export class PlaySession {
     this.announceSky(sky);
     this.controls.update(dt);
     this.pilot?.update(dt);
-    cutscenes.watchDrag(boss.dragView, dt);
+    cutscenes.watch(boss.spectacle, dt);
     const isStaged = cutscenes.update(dt);
     if (this.mode !== 'playing') return;
-    wounds.isSpared = cutscenes.isDragging;
+    wounds.isSpared = cutscenes.isWatching;
     wounds.rainShare = boss.isFighting ? this.level.boss.ease.rainShare : 1;
     wounds.update(sky, time, dt);
     if (wounds.isDown) this.lie(dt);

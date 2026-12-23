@@ -436,7 +436,7 @@
       "scald": 15,
       "next": [
         { "when": { "rain": "falling" }, "to": "soften" },
-        { "when": { "time": 10 }, "to": "retreat" }
+        { "when": { "time": 10, "not": { "rain": { "incoming": 20 } } }, "to": "retreat" }
       ]
     },
     "soften": {
