@@ -86,7 +86,10 @@ describe('柱子和墙板', () => {
     const position: Vec3 = [0.1, 0, 5.5];
     keepOut(position, 1, [POST]);
     expect(position[1]).toBe(0);
-    expect(position[2]).toBeCloseTo(5, 3);
+    // 柱子当圆的推：离它中心是半个柱宽加 1 米
+    const { min, max } = POST;
+    const center = [(min[0] + max[0]) / 2, 0, (min[2] + max[2]) / 2];
+    expect(horizontalDistance(position, center)).toBeCloseTo(1 + (max[2] - min[2]) / 2, 3);
   });
 
   it('头顶上的横梁和脚边的矮坎不挡路', () => {
