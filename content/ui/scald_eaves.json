@@ -1,0 +1,131 @@
+{
+  "title": {
+    "name": "沸雨檐城",
+    "play": "推门进去",
+    "tour": "参观"
+  },
+  "controls": [
+    { "keys": ["W", "A", "S", "D"], "does": "走" },
+    { "keys": ["Shift"], "does": "跑" },
+    { "keys": ["空格"], "does": "翻滚，躲" },
+    { "keys": ["左键"], "does": "抡锤，按住蓄力" },
+    { "keys": ["右键"], "does": "甩钩" },
+    { "keys": ["E"], "does": "割肉、扛、放、拧阀、绕链" },
+    { "keys": ["Esc"], "does": "暂停" }
+  ],
+  "weather": {
+    "dry": "离下雨",
+    "raining": "离雨停",
+    "exposed": "找屋檐",
+    "sheltered": "待在檐下"
+  },
+  "health": "血",
+  "rift": "裂隙",
+  "boss": {
+    "name": "湿檐旧王",
+    "stages": {
+      "legs": "先断它两条支撑腕",
+      "drag": "钩住它，拖它下来",
+      "hard": "神经冠还硬",
+      "soft": "神经冠软了",
+      "dying": "死了"
+    }
+  },
+  "objectives": {
+    "enter": "上栈道，往里走",
+    "shelter": "找屋檐躲雨",
+    "reach_king": "去桥拱找旧王",
+    "break_legs": "砸断旧王两条支撑腕",
+    "drag_king": "钩住它的腕，到铁座边绕三圈",
+    "hit_crown": "趁神经冠软，往上砸",
+    "carve_king": "割下主触腕",
+    "carry_home": "扛回闸门棚",
+    "pick_up": "主触腕掉了，回去捡"
+  },
+  "verbs": {
+    "carve": "割肉",
+    "lift": "扛起来",
+    "drop": "放下",
+    "valve": "拧阀",
+    "wind": "绕链，三圈",
+    "settle": "交货"
+  },
+  "tips": {
+    "shelter": { "title": "躲雨", "text": "黑雨烫人。表针进了红格，就站到屋檐底下，等它停。" },
+    "hook": { "title": "甩钩", "text": "右键。轻的拽过来，重的拽不动，得找铁座借力。" },
+    "anchor": { "title": "铁座", "text": "先钩住它，再走到铁座边，按住 E 绕三圈。" },
+    "carve": { "title": "割肉", "text": "靠近了按住 E。割下来的肉怕雨，淋一下掉一截价。" }
+  },
+  "speaker": "老莫",
+  "lines": {
+    "enter": "桥拱底下那头旧王，主触腕扛回来。二十分钟，门不等人。",
+    "first_rain": "听见滋滋声没有？进屋檐。",
+    "king_dead": "别站着看。割最粗那根。",
+    "rift_low": "门要合了。跑。"
+  },
+  "meats": {
+    "king_arm": "旧王主触腕",
+    "king_scrap": "旧王碎肉",
+    "crab_fat": "沸蟹脂囊",
+    "rivet_bite": "假铆钉帽肉",
+    "worm_ring": "过路管肉圈",
+    "eaves_slice": "借檐薄片",
+    "lamp_oil": "挂檐灯油囊",
+    "catcher_skirt": "接雨的伞裙",
+    "stoker_shoulder": "添煤的肩肉"
+  },
+  "qualities": [
+    { "from": 0.95, "name": "新鲜" },
+    { "from": 0.7, "name": "沾了雨" },
+    { "from": 0.35, "name": "烫老了" },
+    { "from": 0, "name": "煮烂了" }
+  ],
+  "down": {
+    "title": "倒了",
+    "cost": "门不等人，时间照扣。",
+    "dropped": "主触腕掉在原地。"
+  },
+  "pause": {
+    "title": "停一下",
+    "resume": "继续",
+    "restart": "重来",
+    "leave": "回标题",
+    "restartWarning": "这一趟的肉不算数。再按一次。",
+    "regrip": "点一下画面，接着走",
+    "settings": {
+      "quality": "画质",
+      "tiers": { "low": "低", "medium": "中", "high": "高" },
+      "qualityNote": "画质等重来或回标题的时候换。",
+      "volume": "音量",
+      "sensitivity": "鼠标灵敏度"
+    }
+  },
+  "ledger": {
+    "title": "进货账",
+    "place": "沸雨檐城",
+    "columns": { "meat": "货", "quality": "成色", "unit": "单价", "sum": "小计" },
+    "nothing": "没有货",
+    "total": "合计",
+    "currency": "块",
+    "falls": "倒下 {count} 次",
+    "noFalls": "没倒过",
+    "time": "用时 {time}",
+    "again": "再来一趟",
+    "leave": "回标题"
+  },
+  "verdicts": {
+    "late": "门合了，货没了。账还在，记你名下。",
+    "tiers": [
+      { "from": 1600, "maxFalls": 0, "text": "这条没毛病。明晚早点来。" },
+      { "from": 1500, "text": "能上桌。洗手，进后厨。" },
+      { "from": 900, "text": "淋过雨的肉，就这个价。别跟我争。" },
+      { "from": 300, "text": "碎肉卖碎价。主触腕呢？" },
+      { "from": 1, "text": "就这点？还不够今晚的灯油。" },
+      { "from": 0, "text": "空着手回来，还敢走正门。" }
+    ]
+  },
+  "loading": {
+    "browser": "这道门得用桌面版 Chrome 或 Edge 打开，别的浏览器推不动。",
+    "gpu": "没找到能用的显卡。把 Chrome 或 Edge 更新到最新，在设置里打开「使用图形加速」，再试一次。"
+  }
+}

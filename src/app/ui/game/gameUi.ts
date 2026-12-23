@@ -1,0 +1,150 @@
+import type { GameControls, GameEvent, GameMode, GameState, GameUi, Settings } from '#game';
+import { element } from '../element.ts';
+import { BattleHud } from './battleHud.ts';
+import { DownScreen } from './downScreen.ts';
+import './game.css';
+import { Ledger } from './ledger.ts';
+import { bindMenuKeys, openMenu, type Screen } from './menu.ts';
+import { MouseGrip } from './mouseGrip.ts';
+import { PauseMenu } from './pauseMenu.ts';
+import type { UiText } from './text.ts';
+import { TitleScreen } from './titleScreen.ts';
+
+export interface GameUiOptions {
+  readonly host: HTMLElement;
+  readonly canvas: HTMLCanvasElement;
+  readonly controls: GameControls;
+  readonly text: UiText;
+  readonly settings: Settings;
+  /** 去参观。 */
+  readonly tour: () => void;
+}
+
+/**
+ * 玩的时候的全部界面。露哪一屏只看 GameState.mode，按钮只发指令；
+ * 鼠标锁定和 Esc 也归它管：鼠标放开就是暂停。
+ */
+export class GameScreens implements GameUi {
+  private readonly controls: GameControls;
+  private readonly grip: MouseGrip;
+  private readonly battle: BattleHud;
+  private readonly down: DownScreen;
+  private readonly pause: PauseMenu;
+  private readonly ledger: Ledger;
+  private readonly screens: Readonly<Record<Exclude<GameMode, 'playing'>, Screen>>;
+  private readonly regrip: HTMLElement;
+  private mode: GameMode | undefined;
+  /** 正在等浏览器锁鼠标、等玩法从头来，这会儿再按什么都不算。 */
+  private isBusy = false;
+
+  constructor({ host, canvas, controls, text, settings, tour }: GameUiOptions) {
+    this.controls = controls;
+    this.grip = new MouseGrip(canvas, () => this.askPause());
+    this.battle = new BattleHud(text);
+    this.down = new DownScreen(text.down);
+    const restart = (): void => void this.enter(() => controls.restart());
+    const leave = (): void => void this.once(() => controls.leave());
+    const title = new TitleScreen(text, { play: () => void this.enter(() => controls.start()), tour });
+    this.pause = new PauseMenu(text, settings, { resume: () => void this.resume(), restart, leave });
+    this.ledger = new Ledger(text, { again: restart, leave });
+    this.screens = { title, paused: this.pause, settled: this.ledger };
+    this.regrip = element('p', { className: 'regrip', hidden: true, textContent: text.pause.regrip });
+    const screens = Object.values(this.screens);
+    const root = element('div', { id: 'game' }, [
+      this.battle.root,
+      this.down.root,
+      ...screens.map((screen) => screen.root),
+      this.regrip,
+    ]);
+    host.append(root);
+    screens.forEach(bindMenuKeys);
+    window.addEventListener('keydown', (event) => this.onKey(event));
+    window.addEventListener('pointerdown', () => this.onPress());
+    window.addEventListener('blur', () => this.askPause());
+  }
+
+  /** 每帧画完调一次；停着、在标题时也调。 */
+  refresh(elapsed: number): void {
+    const { state } = this.controls;
+    if (state.mode !== this.mode) this.show(state);
+    const events = this.controls.takeEvents();
+    for (const event of events) this.battle.hear(event, state);
+    this.followFall(events);
+    if (state.mode === 'playing') this.battle.update(state, elapsed);
+  }
+
+  /** 倒下盖上，爬起来揭开。扛着的会在倒下的同一刻掉在原地。 */
+  private followFall(events: readonly GameEvent[]): void {
+    for (const { type } of events) {
+      if (type === 'down') this.down.open(events.some((event) => event.type === 'dropped'));
+      if (type === 'respawned' || type === 'restarted') this.down.close();
+    }
+  }
+
+  private show(state: GameState): void {
+    const { mode, settlement } = state;
+    this.mode = mode;
+    if (mode !== 'playing') this.grip.letGo();
+    if (mode === 'title' || mode === 'settled') this.down.close();
+    if (mode === 'paused') this.pause.reset();
+    if (settlement) this.ledger.fill(settlement);
+    this.battle.root.hidden = mode === 'title' || mode === 'settled';
+    this.battle.root.classList.toggle('frozen', mode === 'paused');
+    this.regrip.hidden = true;
+    for (const [name, screen] of Object.entries(this.screens)) {
+      if (name === mode) openMenu(screen);
+      else screen.root.hidden = true;
+    }
+    // 焦点留在按钮上的话，空格会再按它一次
+    if (mode === 'playing') (document.activeElement as HTMLElement | null)?.blur();
+  }
+
+  private askPause(): void {
+    if (this.controls.state.mode === 'playing') this.controls.pause();
+  }
+
+  /** 锁上鼠标，再进去玩。锁不上也让玩，之后点一下画面补上。 */
+  private enter(start: () => void | Promise<void>): Promise<void> {
+    return this.once(async () => {
+      await this.grip.take();
+      await start();
+    });
+  }
+
+  /** 按 Esc 回来的，浏览器不给锁鼠标，得请人点一下。 */
+  private resume(): Promise<void> {
+    return this.once(async () => {
+      const isHeld = await this.grip.take();
+      if (isHeld || navigator.userActivation.isActive) {
+        this.controls.resume();
+        return;
+      }
+      this.pause.root.hidden = true;
+      this.regrip.hidden = false;
+    });
+  }
+
+  private onPress(): void {
+    if (!this.regrip.hidden) void this.enter(() => this.controls.resume());
+    else if (this.mode === 'playing') void this.once(() => this.grip.take());
+  }
+
+  private onKey({ code, repeat }: KeyboardEvent): void {
+    if (repeat) return;
+    // 鼠标锁着时 Esc 由浏览器收走，变成「鼠标放开了」；没锁上时才到这里
+    if (code === 'Escape') {
+      if (this.mode === 'playing') this.askPause();
+      else if (this.mode === 'paused') void this.resume();
+    } else if (!this.regrip.hidden) this.onPress();
+  }
+
+  private async once(act: () => unknown): Promise<void> {
+    if (this.isBusy) return;
+    this.isBusy = true;
+    try {
+      await act();
+    } finally {
+      this.isBusy = false;
+    }
+  }
+}

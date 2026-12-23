@@ -1,0 +1,662 @@
+/* 战斗界面。画面上的字都压一层黑影，亮天暗水上都看得清 */
+
+.battle {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  text-shadow:
+    0 0 0.15em #000,
+    0 0.08em 0.5em rgb(0 0 0 / 85%);
+}
+
+.battle > * {
+  position: absolute;
+}
+
+/* 上沿压暗一条，亮云底下的字才看得清 */
+.battle::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 9rem;
+  background: linear-gradient(rgb(10 8 6 / 58%), transparent);
+}
+
+.battle.frozen > :is(.crosshair, .prompt, .tip, .gauge, .hurt) {
+  visibility: hidden;
+}
+
+.objective {
+  top: 1.9rem;
+  left: 2.25rem;
+  max-width: 32rem;
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--brass);
+  font-size: 1.25rem;
+}
+
+.objective.fresh {
+  animation: objective 6s ease-out;
+}
+
+.waymark {
+  margin-left: 0.9rem;
+  color: #d2b77f;
+  white-space: nowrap;
+}
+
+.waymark svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-right: 0.35rem;
+  vertical-align: -0.12em;
+  fill: #d2a552;
+  stroke: rgb(0 0 0 / 70%);
+}
+
+@keyframes objective {
+  0% {
+    opacity: 0;
+    transform: translateX(-1rem);
+  }
+
+  6%,
+  80% {
+    opacity: 1;
+    color: #f0dfb8;
+    transform: none;
+  }
+}
+
+.rift {
+  top: 1.6rem;
+  right: 2.25rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+}
+
+.rift output {
+  min-width: 3.1em;
+  color: var(--bone);
+  font: 1.75rem/1.2 var(--figures);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.rift.low output {
+  color: #e0674a;
+}
+
+/* 天气压力表 */
+
+.gauge {
+  top: 1.1rem;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  width: 7.2rem;
+  margin-left: -3.6rem;
+  transform-origin: 50% 0;
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+.gauge .dial {
+  position: relative;
+  width: 7.2rem;
+  height: 7.2rem;
+}
+
+.gauge svg {
+  position: absolute;
+  inset: 0;
+}
+
+.gauge .tick {
+  stroke: #2b2013;
+}
+
+.gauge .tick.red {
+  stroke: #ead9b4;
+}
+
+.gauge .red-zone {
+  fill: none;
+  stroke: #86281b;
+  stroke-width: 13;
+}
+
+.gauge .stain {
+  fill: url('#stain');
+}
+
+.gauge .screw {
+  fill: #6b5229;
+  stroke: #20170a;
+}
+
+.gauge .slot {
+  stroke: #20170a;
+  stroke-width: 1.2;
+}
+
+.gauge .needle {
+  fill: #17100a;
+  stroke: #17100a;
+}
+
+.gauge .reading {
+  position: absolute;
+  inset: 62% 0 auto;
+  text-align: center;
+}
+
+.gauge .seconds {
+  color: var(--ink);
+  font: bold 1.5rem/1 var(--figures);
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+}
+
+.gauge .caption-line {
+  margin-top: 0.15rem;
+  font-size: 1rem;
+}
+
+.gauge strong {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.gauge strong:empty {
+  display: none;
+}
+
+.gauge.exposed strong {
+  color: #f0785a;
+}
+
+.gauge.warning {
+  transform: scale(1.75);
+}
+
+.gauge.warning .dial {
+  animation: rattle 0.13s linear infinite;
+}
+
+.gauge.warning .seconds {
+  color: #8c1f12;
+}
+
+.gauge.warning .caption-line {
+  display: none;
+}
+
+.gauge.exposed:not(.warning) {
+  transform: scale(1.3);
+}
+
+@keyframes rattle {
+  25% {
+    transform: translate(0.09rem, -0.05rem) rotate(0.7deg);
+  }
+
+  75% {
+    transform: translate(-0.08rem, 0.06rem) rotate(-0.7deg);
+  }
+}
+
+/* 淋着雨：四边发白发红，中间留着看路 */
+
+.scald {
+  inset: 0;
+  background: radial-gradient(
+    ellipse 75% 75% at 50% 50%,
+    transparent 62%,
+    rgb(150 74 54 / 34%) 88%,
+    rgb(196 170 150 / 50%)
+  );
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+
+.scald.on {
+  opacity: 1;
+}
+
+/* 准星 */
+
+.crosshair {
+  top: 50%;
+  left: 50%;
+  width: 4rem;
+  height: 4rem;
+  margin: -2rem;
+}
+
+.crosshair .dot {
+  fill: #e8dcc2;
+  stroke: rgb(0 0 0 / 70%);
+  stroke-width: 1.4;
+}
+
+.crosshair .claws {
+  fill: none;
+  stroke: #e0b765;
+  stroke-width: 3;
+  paint-order: stroke;
+  opacity: 0;
+  transform: scale(1.35);
+  transition:
+    opacity 0.1s,
+    transform 0.14s ease-out;
+  filter: drop-shadow(0 0 1px #000);
+}
+
+.crosshair.reach .claws {
+  opacity: 1;
+  transform: none;
+}
+
+.crosshair .ring {
+  fill: none;
+  stroke: rgb(217 204 178 / 75%);
+  stroke-width: 2.2;
+  opacity: 0;
+  transform: rotate(-90deg);
+}
+
+.crosshair:is(.cooling, .charging) .ring {
+  opacity: 1;
+}
+
+.crosshair.charging .ring {
+  stroke: #e0b765;
+}
+
+.crosshair.cooling .dot {
+  opacity: 0.55;
+}
+
+/* 挨打的方向 */
+
+.hurt {
+  top: 50%;
+  left: 50%;
+  width: 26rem;
+  height: 26rem;
+  margin: -13rem;
+}
+
+.hurt .mark {
+  fill: #b3301f;
+  stroke: rgb(16 3 2 / 80%);
+  stroke-width: 3.5;
+  paint-order: stroke;
+  opacity: 0;
+}
+
+.hurt .mark.shown {
+  animation: hurt 1.3s ease-in;
+}
+
+@keyframes hurt {
+  0% {
+    opacity: 1;
+    transform: translateY(-14px);
+  }
+
+  12% {
+    transform: none;
+  }
+
+  55% {
+    opacity: 0.85;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 能动手的东西 */
+
+.prompt {
+  top: 60%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.4rem 0 0.55rem;
+  font-size: 1.35rem;
+  transform: translateX(-50%);
+}
+
+.prompt.held::before,
+.prompt.held::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.3rem;
+  background: rgb(18 13 9 / 80%);
+}
+
+.prompt.held::after {
+  background: #c9a050;
+  transform: scaleX(var(--hold, 0));
+  transform-origin: left;
+}
+
+/* 第一次遇到才出的条子：撕下来的点菜单 */
+
+.tip {
+  top: 34%;
+  right: 0;
+  width: 19rem;
+  padding: 1rem 2.6rem 1.25rem 1.5rem;
+  background:
+    radial-gradient(ellipse 5rem 3.4rem at 82% 90%, rgb(92 62 24 / 42%), transparent 72%),
+    linear-gradient(100deg, #b7a57e, #c9b892 40%, #ad9a72);
+  box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 55%);
+  clip-path: polygon(
+    0 2%,
+    2% 13%,
+    0 24%,
+    1.6% 37%,
+    0.2% 50%,
+    2.2% 62%,
+    0.4% 76%,
+    1.8% 88%,
+    0 100%,
+    100% 100%,
+    100% 0
+  );
+  color: var(--ink);
+  text-shadow: none;
+  transform: translateX(102%);
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+  visibility: hidden;
+}
+
+.tip.shown {
+  transform: none;
+  visibility: visible;
+}
+
+.tip b {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: #6e1f14;
+  font: 1.75rem/1.2 var(--hand);
+}
+
+.tip p {
+  font-size: 1.12rem;
+  line-height: 1.55;
+}
+
+/* 左下角：血和肉 */
+
+.vitals {
+  bottom: 2rem;
+  left: 2.25rem;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.health {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  transition: opacity 1.2s;
+}
+
+.health.resting {
+  opacity: 0.45;
+}
+
+.health output {
+  font: 1.45rem/1 var(--figures);
+  font-variant-numeric: tabular-nums;
+}
+
+.tube {
+  position: relative;
+  width: 17rem;
+  height: 0.85rem;
+  border: solid #20160b;
+  border-width: 1px 0;
+  background: linear-gradient(rgb(12 9 6 / 85%), rgb(38 28 20 / 80%));
+  outline: 1px solid rgb(120 96 56 / 65%);
+}
+
+/* 两头的铜箍 */
+.tube::before,
+.tube::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -0.3rem;
+  bottom: -0.3rem;
+  left: -0.25rem;
+  width: 0.55rem;
+  background: linear-gradient(#c1a164, #7d602f 45%, #3b2a11);
+  box-shadow: 0 0 0 1px #171008;
+}
+
+.tube::after {
+  right: -0.25rem;
+  left: auto;
+}
+
+.tube i,
+.strap i {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+}
+
+.tube .blood {
+  background: linear-gradient(#a8402f, #7e2119 45%, #4d110c);
+  transform: scaleX(var(--health, 1));
+}
+
+.tube .lost,
+.strap .lost {
+  background: #c9ad7c;
+  transform: scaleX(var(--health, 1));
+  transition: transform 0.5s 0.35s ease-in;
+}
+
+.tube .marks {
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(10% - 1px),
+    rgb(12 8 5 / 60%) calc(10% - 1px) 10%
+  );
+}
+
+.tube.low .blood {
+  animation: pulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* 肉上挂的签子 */
+
+.tag {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 1.2rem;
+  align-items: baseline;
+  justify-self: start;
+  min-width: 13.5rem;
+  padding: 0.5rem 1rem 0.65rem 2.4rem;
+  background:
+    radial-gradient(circle at 1.25rem 50%, #17100a 0.28rem, #6d5529 0.31rem 0.42rem, transparent 0.45rem),
+    linear-gradient(100deg, #ad9a72, #c4b28b);
+  clip-path: polygon(0.9rem 0, 100% 0, 100% 100%, 0.9rem 100%, 0 72%, 0 28%);
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.tag .meat {
+  font-weight: 700;
+}
+
+.tag .price {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  font: 2rem/1 var(--hand);
+}
+
+.tag .quality {
+  color: #57452a;
+  font-size: 1rem;
+}
+
+.tag i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.22rem;
+  background: #7a2a1b;
+  transform: scaleX(var(--quality, 1));
+  transform-origin: left;
+}
+
+.tag.losing .price {
+  animation: losing 0.6s;
+}
+
+@keyframes losing {
+  0% {
+    color: #a32715;
+    transform: translateY(0.12rem);
+  }
+}
+
+#game .taken {
+  display: grid;
+  gap: 0.1rem;
+  list-style: none;
+}
+
+.taken li {
+  display: flex;
+  gap: 0.9rem;
+  animation: taken 4s both;
+}
+
+.taken b {
+  color: #e0b765;
+  font-family: var(--figures);
+  font-weight: 400;
+}
+
+@keyframes taken {
+  0% {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+
+  7%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 下沿中间：老莫的话、旧王的血 */
+
+.foot {
+  bottom: 2rem;
+  left: 50%;
+  display: grid;
+  gap: 1.1rem;
+  justify-items: center;
+  width: 46rem;
+  transform: translateX(-50%);
+}
+
+.line {
+  font-size: 1.4rem;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.line.shown {
+  opacity: 1;
+}
+
+.line b {
+  margin-right: 0.9rem;
+  color: #c9a050;
+  font-weight: 400;
+}
+
+.boss {
+  width: 100%;
+}
+
+.boss .heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+}
+
+.boss .heading b {
+  font-size: 1.45rem;
+  letter-spacing: 0.16em;
+}
+
+.boss output {
+  margin-left: 0.6rem;
+  font: 1.6rem/1 var(--figures);
+}
+
+.strap {
+  position: relative;
+  height: 1.05rem;
+  background: rgb(14 10 7 / 82%);
+  box-shadow:
+    0 0 0 2px #0d0906,
+    0 0 0 3px #6a5530;
+}
+
+.strap .blood {
+  background: linear-gradient(#5f5348, #453a31 50%, #2b231d);
+  transform: scaleX(var(--health, 1));
+}
+
+/* 冠软了：铁色的条露出肉来 */
+.boss.soft .strap .blood {
+  background: linear-gradient(#cc6a4c, #a33d28 50%, #6d2015);
+}
+
+.boss.soft .heading span {
+  color: #f0916e;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.softness {
+  height: 0.28rem;
+  margin-top: 0.45rem;
+  background: #d9834f;
+  transform: scaleX(var(--softness, 0));
+}

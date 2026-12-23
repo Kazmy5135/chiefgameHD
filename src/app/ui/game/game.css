@@ -1,0 +1,87 @@
+@import './battle.css';
+@import './screens.css';
+
+/* 1rem 在 1080p 上是 16 像素，跟着窗口一起缩放；其他界面都用像素，不受影响 */
+html {
+  font-size: clamp(11.5px, min(100vw / 120, 100vh / 67.5), 32px);
+}
+
+#game {
+  --soot: #120d09;
+  --bone: #d9ccb2;
+  --dim: #a89a80;
+  --brass: #a4844a;
+  --brass-dark: #46351a;
+  --blood: #7e2119;
+  --red: #b8402c;
+  --paper: #c4b28b;
+  --ink: #1d140c;
+  --serif: 'STZhongsong', 'SimSun', 'Songti SC', serif;
+  --hand: 'STXingkai', 'KaiTi', 'STKaiti', serif;
+  --figures: 'Rockwell', 'Cambria', 'STZhongsong', 'SimSun', serif;
+
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  color: var(--bone);
+  font: 1.15rem/1.5 var(--serif);
+  pointer-events: none;
+  user-select: none;
+}
+
+:where(#game) :where(h1, h2, p, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+
+/* 按键：旧打字机的方帽 */
+
+#game kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0.05em 0.42em;
+  border: 1px solid #6d5a37;
+  border-bottom-width: 3px;
+  background: #1c150d;
+  color: var(--bone);
+  font: 0.9em/1.45 var(--figures);
+  text-align: center;
+  text-shadow: none;
+}
+
+/* 菜单的一项。选中的钉上一块铜牌 */
+
+#game .plate {
+  position: relative;
+  padding: 0.35em 1.5em;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--bone);
+  font: inherit;
+  letter-spacing: 0.12em;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#game .plate:focus {
+  background:
+    radial-gradient(circle at 0.55em 50%, #2a1e0d 0.14em, transparent 0.17em),
+    radial-gradient(circle at calc(100% - 0.55em) 50%, #2a1e0d 0.14em, transparent 0.17em),
+    linear-gradient(174deg, #b09257, #8a6c39 45%, #6d5329);
+  box-shadow:
+    inset 0 1px #cdb27a,
+    inset 0 -2px #3d2d14,
+    0 0.2em 0.6em rgb(0 0 0 / 60%);
+  color: #1a1108;
+}
+
+#game .plate.armed:focus {
+  background: linear-gradient(174deg, #93382a, #6c2018);
+  box-shadow:
+    inset 0 1px #b75f4a,
+    inset 0 -2px #350d08;
+  color: #ecdcc0;
+}
