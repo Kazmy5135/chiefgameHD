@@ -15,12 +15,15 @@
     "toneRange": 0.4,
     "roughnessRange": 0.35,
     "dustColor": "#4A443C",
-    "dustAmount": 0.15
+    "dustAmount": 0.15,
+    "detailRoughness": 0.05,
+    "detailStrength": 0.08
   },
   "textures": {
     "reliefMap": "materials/sludge.png",
     "grungeMap": "materials/grunge.png",
-    "flowMap": "materials/flow.png"
+    "flowMap": "materials/flow.png",
+    "detailMap": "materials/orange_peel.png"
   },
   "average": {
     "albedo": "#161311"

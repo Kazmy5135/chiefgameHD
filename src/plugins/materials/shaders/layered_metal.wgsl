@@ -8,6 +8,7 @@
 #include "plugins/materials/shaders/layers/grime.wgsl"
 #include "plugins/materials/shaders/layers/heat.wgsl"
 #include "plugins/materials/shaders/lib/seepage.wgsl"
+#include "plugins/materials/shaders/lib/detail.wgsl"
 #include "plugins/materials/shaders/lib/state.wgsl"
 
 struct MaterialParams {
@@ -33,6 +34,7 @@ struct MaterialParams {
   oxideRunsAmount: f32,
   oxideCling: f32,
   oxideEdge: f32,
+  oxideThin: f32,
   oxideSeep: f32,
   runsTint: vec3f,
   runsRoughness: f32,
@@ -50,11 +52,16 @@ struct MaterialParams {
   heatAmount: f32,
   // 拼起来的板子一块一个样的程度。大于 0 时 B 通道是每块板的随机数（0 干净，1 锈重），不再是「常摸」。
   pieceAmount: f32,
+  // 近看的细颗粒，见 lib/detail.wgsl。
+  detailTile: f32,
+  detailStrength: f32,
+  detailRoughness: f32,
 }
 @group(2) @binding(0) var<uniform> material: MaterialParams;
 @group(2) @binding(1) var reliefMap: texture_2d<f32>;
 @group(2) @binding(2) var grungeMap: texture_2d<f32>;
 @group(2) @binding(3) var flowMap: texture_2d<f32>;
+@group(2) @binding(4) var detailMap: texture_2d<f32>;
 
 // 这块板比平均旧多少，-1 到 1。顺带把花纹错开，锈斑才不会连着跨过板缝。
 fn pieceAge(site: ptr<function, Site>, amount: f32) -> f32 {
@@ -91,9 +98,10 @@ fn evaluateSurface(input: SurfaceInput) -> Surface {
     finish, site, traces,
     Paint(pieceTone(m.paintColor, m.oxideBloom, aged), m.paintRoughness, m.paintMetallic, m.paintEdge, m.paintAmount, m.grungeTile),
   );
+  finish = applyDetail(finish, site, traces, detailMap, Detail(m.detailTile, m.detailStrength, m.detailRoughness));
   finish = applyOxide(
     finish, site, traces, height,
-    Oxide(m.oxideCrust, m.oxideBloom, m.oxideAmount * (1.0 + 0.85 * aged), m.oxideRunsAmount, seep, m.oxideCling, m.oxideEdge, m.grungeTile),
+    Oxide(m.oxideCrust, m.oxideBloom, m.oxideAmount * (1.0 + 0.85 * aged), m.oxideRunsAmount, seep, m.oxideCling, m.oxideEdge, m.oxideThin, m.grungeTile),
   );
   finish = applyRuns(finish, site, traces, Runs(m.runsTint, m.runsRoughness, m.runsAmount, m.flowTile));
   finish = applyWear(finish, site, traces, height, Wear(m.wearColor, m.wearRoughness, 1.0, m.wearAmount));

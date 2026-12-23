@@ -1,19 +1,17 @@
 import { mat4, type Mat4 } from 'wgpu-matrix';
 import type { Entity, ModelAsset } from '#engine';
-import { buildBvh } from './bvhBuilder.ts';
-import { BOTTOM_LEVEL_DEPTH, INSTANCE_WORDS, NODE_WORDS, TRIANGLE_WORDS, relocateNodes } from './format.ts';
-import { extractGeometry, restPose, type Anchor, type GeometryPart } from './modelGeometry.ts';
+import { INSTANCE_WORDS, NODE_WORDS, TRIANGLE_WORDS, relocateNodes } from './format.ts';
+import type { BuiltPart } from './geometryBuild.ts';
+import type { BuildGeometry } from './geometryWorkers.ts';
+import { restPose, type Anchor } from './modelGeometry.ts';
 import { TOP_LEVEL_NODES, TopLevel, type PlacedInstance } from './topLevel.ts';
 import type { TraceSource, TracedModel, TracedSurface } from './traceSource.ts';
-import { packTriangles, triangleBounds } from './triangles.ts';
 import { WordStore } from './wordStore.ts';
 
-/** 底层树的一片叶子最多几个三角形。 */
-const TRIANGLES_PER_LEAF = 4;
 /** 材质记录：albedo.rgb 和漫反射全局光照里自发光算几成 | emissive.rgb 空一个。 */
 const MATERIAL_WORDS = 8;
 
-/** 建好底层树的一块刚体。 */
+/** 底层树已经放进总表的一块刚体。 */
 interface BottomLevel {
   readonly anchor: Anchor;
   readonly root: number;
@@ -24,6 +22,12 @@ interface BottomLevel {
 interface TracedGeometry {
   readonly parts: readonly BottomLevel[];
   readonly materials: readonly string[];
+}
+
+/** 一份几何：正在建，或者建好了。 */
+interface Variant {
+  geometry?: TracedGeometry;
+  readonly ready: Promise<void>;
 }
 
 /** 上一帧摆在场景里的一个模型。 */
@@ -41,7 +45,7 @@ export interface TraceSceneOptions {
 
 /**
  * 光追用的场景：几何、材质、两级 BVH，全部是显存格式的内存镜像，不碰 WebGPU。
- * 底层树每个模型建一次；顶层树每帧更新，静止的部分没变就不动。
+ * 底层树每个模型在 Worker 里建一次，没建好的先不参与；顶层树每帧更新，静止的部分没变就不动。
  */
 export class TraceScene {
   readonly nodes = new WordStore();
@@ -49,15 +53,22 @@ export class TraceScene {
   readonly instances = new WordStore();
   readonly materials = new WordStore();
   private readonly options: TraceSceneOptions;
+  private readonly build: BuildGeometry;
   private readonly topLevel: TopLevel;
   /** 同一个模型按「哪些材质参与、节点动不动」可能有几份。 */
-  private readonly geometries = new Map<ModelAsset, Map<string, TracedGeometry>>();
+  private readonly geometries = new Map<ModelAsset, Map<string, Variant>>();
   private readonly materialSets = new Map<string, number>();
   private placements = new Map<Entity, Placement>();
 
-  constructor(options: TraceSceneOptions) {
+  constructor(options: TraceSceneOptions, build: BuildGeometry) {
     this.options = options;
+    this.build = build;
     this.topLevel = new TopLevel(this.nodes, this.instances);
+  }
+
+  /** 等场景里现有的模型全部建好。截图前要等它，否则画面取决于 Worker 的快慢。 */
+  async prepare(source: TraceSource): Promise<void> {
+    await Promise.all([...source.models()].map((traced) => this.variantOf(traced).ready));
   }
 
   update(source: TraceSource): void {
@@ -66,6 +77,7 @@ export class TraceScene {
     for (const traced of source.models()) {
       const previous = this.placements.get(traced.key);
       const placement = this.place(traced, previous);
+      if (!placement) continue;
       next.set(traced.key, placement);
       stillChanged ||= placement !== previous && !(previous?.isMoving && placement.isMoving);
     }
@@ -80,16 +92,17 @@ export class TraceScene {
     if (moving.length > 0 || hadMoving) this.topLevel.rebuild('moving', moving);
   }
 
-  /** 没变就原样返回上一帧的。动过一次的以后都算会动，免得来回重建静止的大树。 */
-  private place(traced: TracedModel, previous: Placement | undefined): Placement {
+  /** 没变就原样返回上一帧的；几何还没建好时也先用上一帧的，新来的则没有。动过一次的以后都算会动，免得来回重建静止的大树。 */
+  private place(traced: TracedModel, previous: Placement | undefined): Placement | undefined {
     const isSame =
       previous?.traced.model === traced.model &&
       previous.traced.surfaces === traced.surfaces &&
       !traced.pose &&
       !previous.traced.pose;
     if (isSame && mat4.equals(previous.world, traced.world)) return previous;
+    const { geometry } = this.variantOf(traced);
+    if (!geometry) return previous;
     const isMoving = traced.pose !== undefined || previous !== undefined;
-    const geometry = this.geometryOf(traced);
     const materialBase = this.materialBaseOf(geometry.materials, traced.surfaces);
     const pose = traced.pose ?? restPose(traced.model.nodes);
     const instances = geometry.parts.map((part) => {
@@ -99,33 +112,34 @@ export class TraceScene {
     return { traced, world: Float32Array.from(traced.world), isMoving, instances };
   }
 
-  private geometryOf({ model, pose, surfaces }: TracedModel): TracedGeometry {
+  /** 第一次见到就开始建。放进总表的先后取决于谁先建完，只影响下标，不影响求交结果。 */
+  private variantOf({ model, pose, surfaces }: TracedModel): Variant {
     const articulated = pose !== undefined;
     const key = [articulated, ...surfaces.keys()].join('\n');
-    const variants = this.geometries.get(model) ?? new Map<string, TracedGeometry>();
+    const variants = this.geometries.get(model) ?? new Map<string, Variant>();
     this.geometries.set(model, variants);
-    let geometry = variants.get(key);
-    if (!geometry) {
-      const { proxyError } = this.options;
-      const { parts, materials } = extractGeometry(model, {
-        proxyError,
-        articulated,
-        materials: new Set(surfaces.keys()),
-      });
-      geometry = { materials, parts: parts.map((part) => this.buildBottomLevel(part)) };
-      variants.set(key, geometry);
-    }
-    return geometry;
+    const known = variants.get(key);
+    if (known) return known;
+
+    const options = {
+      proxyError: this.options.proxyError,
+      articulated,
+      materials: new Set(surfaces.keys()),
+    };
+    const ready = this.build(model, options).then(({ parts, materials }) => {
+      variant.geometry = { materials, parts: parts.map((part) => this.store(part)) };
+    });
+    const variant: Variant = { ready };
+    variants.set(key, variant);
+    return variant;
   }
 
-  private buildBottomLevel({ anchor, triangles }: GeometryPart): BottomLevel {
-    const bounds = triangleBounds(triangles);
-    const { nodes, order } = buildBvh(bounds, { leafSize: TRIANGLES_PER_LEAF, maxDepth: BOTTOM_LEVEL_DEPTH });
-    const triangleBase = this.triangles.append(packTriangles(triangles, order)) / TRIANGLE_WORDS;
+  private store({ anchor, nodes, triangles, bounds }: BuiltPart): BottomLevel {
+    const triangleBase = this.triangles.append(triangles) / TRIANGLE_WORDS;
     const root = this.nodes.length / NODE_WORDS;
     if (root < TOP_LEVEL_NODES) throw new Error('底层树不能占用顶层树的位置');
     this.nodes.append(relocateNodes(nodes, root, triangleBase));
-    return { anchor, root, bounds: unionBounds(bounds) };
+    return { anchor, root, bounds };
   }
 
   /** 同一套材质只写一次；三角形里的材质槽加上这个起点就是材质表下标。 */
@@ -181,17 +195,6 @@ function worldBounds(local: Float32Array, matrix: Mat4): Float32Array {
     bounds[axis + 3] = high + slack;
   }
   return bounds;
-}
-
-function unionBounds(bounds: Float32Array): Float32Array {
-  const union = new Float32Array([Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]);
-  for (let i = 0; i < bounds.length; i += 6) {
-    for (let axis = 0; axis < 3; axis++) {
-      union[axis] = Math.min(union[axis], bounds[i + axis]);
-      union[axis + 3] = Math.max(union[axis + 3], bounds[i + axis + 3]);
-    }
-  }
-  return union;
 }
 
 function packSurface({ albedo, emissive, emissiveIsLit }: TracedSurface): Uint32Array {

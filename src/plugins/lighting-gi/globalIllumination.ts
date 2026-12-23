@@ -4,6 +4,7 @@ import { addAmbientOcclusion } from './occlusion/ambientOcclusion.ts';
 import { ProbeVolume } from './probes/probeVolume.ts';
 import type { LightingGiQuality } from './quality.ts';
 import { Reflections } from './reflections/reflections.ts';
+import { createGeometryBuilder } from './trace/geometryWorkers.ts';
 import { SceneBuffers } from './trace/sceneBuffers.ts';
 import type { TraceSource } from './trace/traceSource.ts';
 
@@ -14,6 +15,7 @@ export class GlobalIllumination implements RenderFeature {
   private readonly quality: LightingGiQuality;
   private readonly device: GPUDevice;
   private readonly source: TraceSource;
+  private readonly buildGeometry = createGeometryBuilder();
   private scene: SceneBuffers;
   private readonly probes: ProbeVolume;
   private readonly gather: DiffuseGather | undefined;
@@ -25,16 +27,25 @@ export class GlobalIllumination implements RenderFeature {
     this.device = device;
     this.quality = quality;
     this.source = source;
-    this.scene = new SceneBuffers(device, quality);
+    this.scene = this.createScene();
     this.probes = new ProbeVolume(device, quality);
     this.gather = quality.gather && new DiffuseGather(quality.gather);
     this.reflections = new Reflections(device, quality.reflections);
   }
 
+  /** 模型到位后、第一帧之前由引擎调用并等待。 */
+  prepare(): Promise<void> {
+    return this.scene.prepare(this.source);
+  }
+
   /** 换场景：旧模型的几何全部扔掉。探针和历史在帧号归零时自己作废。 */
   reset(): void {
     this.scene.destroy();
-    this.scene = new SceneBuffers(this.device, this.quality);
+    this.scene = this.createScene();
+  }
+
+  private createScene(): SceneBuffers {
+    return new SceneBuffers(this.device, this.quality, this.buildGeometry);
   }
 
   private addPasses(graph: RenderGraph, frame: FrameContext): void {
