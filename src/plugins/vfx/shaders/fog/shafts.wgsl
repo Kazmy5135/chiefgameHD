@@ -20,8 +20,7 @@ fn shaftVisibility(position: vec3f, random: vec2f) -> f32 {
 // 朝太阳看过去，挡光的东西有多远，米；没被挡就是 0
 fn occluderDistance(position: vec3f) -> f32 {
   let viewDepth = (frame.stableViewProjection * vec4f(position, 1.0)).w;
-  let beyond = vec4f(viewDepth) > sunShadow.splits;
-  let cascade = u32(beyond.x) + u32(beyond.y) + u32(beyond.z) + u32(beyond.w);
+  let cascade = sunCascadeAt(viewDepth);
   if (cascade >= u32(SUN_CASCADES)) {
     return 0.0;
   }

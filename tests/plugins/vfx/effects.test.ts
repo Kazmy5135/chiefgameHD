@@ -78,10 +78,17 @@ describe('脚下的材质', () => {
   block(0, 0.9);
   world.set(block(10, 0.9), Footing, { material: 'stone' });
   block(20, -2);
-  const under = (x: number): string => footingUnder(world, [x, 1.2, 0], 0).material;
+  const flooded = { hasWater: true, water: 0, lowestGround: -5 };
+  const dry = { hasWater: false, water: -1e4, lowestGround: -5 };
+  const under = (x: number, levels = flooded): string => footingUnder(world, [x, 1.2, 0], levels).material;
 
   it('没写是木板，写了照写的，淹着的是水，空的也是水', () => {
     expect([under(0), under(10), under(20), under(50)]).toEqual(['wood', 'stone', 'water', 'water']);
+  });
+
+  it('没水的场景：低处照样是木板，空的落在最低的地上', () => {
+    expect([under(20, dry), under(50, dry)]).toEqual(['wood', 'mud']);
+    expect(footingUnder(world, [50, 1.2, 0], dry).matrix[13]).toBeCloseTo(-5, 1);
   });
 });
 
