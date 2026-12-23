@@ -4,7 +4,7 @@ import type { SlotPose } from '../../src/plugins/creatures/creature/slots.ts';
 import type { Box } from '../../src/plugins/creatures/creature/surroundings.ts';
 import { reachable, skirt } from '../../src/plugins/creatures/creature/obstacles.ts';
 import { horizontalDistance, UP, type Vec3 } from '../../src/plugins/creatures/math/vector.ts';
-import { SCENES, type Scene } from '../../tools/creatures/scenes.ts';
+import type { Scene } from '../../tools/creatures/scenes.ts';
 import { Stage } from '../../tools/creatures/stage.ts';
 
 const POST: Box = { min: [-0.15, 0, 1.85], max: [0.15, 3, 2.15] };
@@ -22,7 +22,7 @@ function walk(from: Vec3, velocity: Vec3, seconds: number, solids: readonly Box[
 
 /** 藏处高、没有横梁可挪，或在墙里头。 */
 function haunt(kind: string, pose: SlotPose, solids: readonly Box[] = []): Scene {
-  return { ...SCENES.beam, slot: kind, slots: [{ kind, pose }], shelters: [], solids };
+  return { outlines: [], slot: kind, slots: [{ kind, pose }], solids };
 }
 
 describe('柱子和墙', () => {
