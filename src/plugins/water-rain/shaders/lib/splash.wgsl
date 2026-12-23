@@ -38,10 +38,10 @@ fn splashForm(kind: u32, chance: f32) -> u32 {
   if (kind == SPLASH_WOOD) {
     return FORM_BURST;
   }
-  if (chance < 0.07) {
+  if (chance < 0.1) {
     return FORM_CROWN;
   }
-  return select(FORM_PIT, FORM_BURST, chance < 0.5);
+  return select(FORM_PIT, FORM_BURST, chance < 0.72);
 }
 
 /** 离线段多远（x），最近处在线段的几成（y）。 */
@@ -110,14 +110,14 @@ fn pitCoverage(point: vec2f, shape: SplashShape) -> f32 {
 
   // 坑合上以后水柱才弹起来；三成的雨点太小，弹不起来。
   let rise = saturate((life - 0.22) / 0.78) * step(0.3, chance.x);
-  let top = (0.35 + 0.65 * chance.y) * sin(rise * PI);
+  let top = (0.15 + 0.5 * chance.y * chance.y) * sin(rise * PI);
   let tip = vec2f(shape.lean * top, top);
   // 水柱上细下粗，中间扭一下，快落回去时从腰上断开。
   let bend = sin(point.y * 9.0 + chance.w * 6.0) * 0.02;
   let stem = segmentDistance(point - vec2f(bend, 0.0), vec2f(0.0), tip);
   let waist = 1.0 - smoothstep(0.55, 0.9, rise) * smoothstep(0.35, 0.05, abs(stem.y - 0.45));
   let foot = 1.0 - stem.y;
-  let thickness = (0.02 + 0.026 * chance.z) * (0.5 + 2.2 * foot * foot * foot) * waist * (1.0 - 0.4 * rise);
+  let thickness = (0.014 + 0.022 * chance.z) * (0.5 + 2.2 * foot * foot * foot) * waist * (1.0 - 0.4 * rise);
   var coverage = max(open, strokeCoverage(stem.x, thickness, shape.soft) * step(0.02, top) * 0.8);
 
   // 水柱回落时，顶上那颗继续往上走。

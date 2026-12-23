@@ -39,10 +39,11 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   let clock = frame.time / duration + timing.x;
   let seed = hash2u(vec2u(instance, u32(floor(clock)))).x;
   let chance = random4(seed, 1000u);
-  // 三圈各占三分之一，越近越密；落点固定在世界上，相机走动时不会跟着飘。
-  let radius = splashes.radius * select(1.0 / f32(1u << (instance % 3u)), MIST_REACH, isMist);
-  let eye = frame.cameraPosition.xz;
-  let aim = eye + (fract(chance.xy - eye / (2.0 * radius)) - 0.5) * 2.0 * radius;
+  // 每个槽管的范围大小不一，近处密、远处疏，中间没有界线；落点固定在世界上，相机走动时不会跟着飘。
+  let radius = splashes.radius * select(exp2(-2.0 * random2(instance, 6u).x), MIST_REACH, isMist);
+  // 镜头背后的看不见，整片往前挪；平视时挪得最多，俯视时不挪。
+  let middle = frame.cameraPosition.xz + cameraForward().xz * radius * 0.75;
+  let aim = middle + (fract(chance.xy - middle / (2.0 * radius)) - 0.5) * 2.0 * radius;
   let center = rainImpact(aim);
   let away = distance(center, frame.cameraPosition);
   if (chance.z > localRain(center) || away < 0.5) {
