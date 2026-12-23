@@ -18,6 +18,8 @@ struct FogBank {
   breakup: f32,
   rise: f32,
   ambient: f32,
+  grain: f32,
+  wisps: f32,
 }
 
 struct FogBanks {
@@ -92,9 +94,10 @@ fn addFogBanks(position: vec3f, medium: ptr<function, Medium>) {
     }
     // 从边上往里啃，中间最后才散
     let flow = vec3f(0.0, fogBanks.items[i].rise * frame.time, 0.0);
-    let noise = sampleShapeNoise((position - flow) * 1.6);
+    let noise = sampleShapeNoise((position - flow) / fogBanks.items[i].grain);
     let bite = fogBanks.items[i].breakup * (1.3 - noise.g * 1.2 - noise.a * 0.4);
-    let density = fogBanks.items[i].density * smoothstep(0.0, 0.6, inside - bite);
+    let strands = mix(1.0, smoothstep(0.42, 0.82, noise.r * 0.7 + noise.g * 0.3), fogBanks.items[i].wisps);
+    let density = fogBanks.items[i].density * smoothstep(0.0, 0.6, inside - bite) * strands;
     let scattering = fogBanks.items[i].color * density;
     (*medium).scattering += scattering;
     (*medium).ambientScattering += scattering * fogBanks.items[i].ambient;
