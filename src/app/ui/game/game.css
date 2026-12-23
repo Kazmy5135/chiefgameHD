@@ -18,7 +18,7 @@ html {
   --ink: #1d140c;
   --serif: 'STZhongsong', 'SimSun', 'Songti SC', serif;
   --hand: 'STXingkai', 'KaiTi', 'STKaiti', serif;
-  --figures: 'Rockwell', 'Cambria', 'STZhongsong', 'SimSun', serif;
+  --figures: 'Bookman Old Style', 'Cambria', 'STZhongsong', 'SimSun', serif;
 
   position: fixed;
   z-index: 1;
