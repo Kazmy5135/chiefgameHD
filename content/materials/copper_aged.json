@@ -3,7 +3,7 @@
   "doubleSided": true,
   "params": {
     "oxideThin": 0.45,
-    "baseColor": "#B4654A",
+    "baseColor": "#AE6850",
     "roughness": 0.32,
     "metallic": 1,
     "toneRange": 0.8,
@@ -13,7 +13,7 @@
     "cavityDepth": 0.2,
     "grungeTile": 4.5,
     "flowTile": 5.0,
-    "paintColor": "#803E2D",
+    "paintColor": "#784031",
     "paintRoughness": 0.46,
     "paintMetallic": 0.75,
     "paintAmount": 0.87,
@@ -45,6 +45,6 @@
     "detailMap": "materials/orange_peel.png"
   },
   "average": {
-    "albedo": "#86452F"
+    "albedo": "#804535"
   }
 }
