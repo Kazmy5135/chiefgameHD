@@ -29,8 +29,11 @@ export function refitBvh({ nodes, order }: Bvh, bounds: BoundsArray): number {
       } else {
         growBox(box, 0, boxes, reference * 6);
       }
-      floats.set(box.subarray(0, 3), node * NODE_WORDS + at);
-      floats.set(box.subarray(3, 6), node * NODE_WORDS + at + 4);
+      const to = node * NODE_WORDS + at;
+      for (let axis = 0; axis < 3; axis++) {
+        floats[to + axis] = box[axis];
+        floats[to + axis + 4] = box[axis + 3];
+      }
       growBox(boxes, node * 6, box, 0);
       area += halfArea(box);
     }

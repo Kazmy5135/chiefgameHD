@@ -3,6 +3,7 @@
 // check: SHADOW_SAMPLES=1 PLANAR=false
 #include "engine/shaders/frame.wgsl"
 #include "engine/shaders/brdf.wgsl"
+#include "engine/shaders/octahedral.wgsl"
 #include "engine/shaders/sampling.wgsl"
 #include "plugins/water-rain/shaders/lib/random.wgsl"
 #include "plugins/water-rain/shaders/lib/water_surface.wgsl"
@@ -13,6 +14,8 @@
 #else
 #include "plugins/water-rain/shaders/water/reflection_screen.wgsl"
 #endif
+
+@group(1) @binding(101) var gNormal: texture_2d<f32>;
 
 const TAU = 2.0 * PI;
 /**
@@ -71,14 +74,14 @@ fn sunGlint(normal: vec3f, view: vec3f, variance: f32) -> vec3f {
   let sun = incidentSun();
   let halfway = normalize(sun.direction + view);
   // 水波的坡度服从高斯分布；换成 GGX 尾巴太长，从高处看半边水面都是一片白。
-  let slopeVariance = variance + 1e-5;
+  let slopeVariance = variance + look.sunSpread;
   let alpha = sqrt(slopeVariance);
   let nDotL = saturate(dot(normal, sun.direction));
   let nDotH = max(dot(normal, halfway), 1e-3);
   let cosine2 = nDotH * nDotH;
   let facets = exp((cosine2 - 1.0) / (cosine2 * slopeVariance)) / (PI * slopeVariance * cosine2 * cosine2);
   let shape = facets * visibilitySmith(max(dot(normal, view), 1e-3), max(nDotL, 1e-3), alpha);
-  return sun.irradiance * frame.exposure * shape * nDotL;
+  return sun.irradiance * frame.exposure * look.sunBeam * shape * nDotL;
 }
 
 /** 油膜的干涉色。平均亮度仍是 1，只改颜色。 */
@@ -109,14 +112,24 @@ fn rainFroth(position: vec2f, footprint: Footprint) -> f32 {
   return mix(froth * 0.12, 0.02 + 0.2 * smoothstep(0.5, 0.95, bands), blur) * look.rainFroth;
 }
 
+/**
+ * 贴着桩子、石头的水浅得快，沫子就是一圈；平缓的泥滩要走出老远才深下去，同样的宽度会铺成一大片。
+ * 所以水底越平，沫子要的水越浅。
+ */
+fn shoreSteepness(uv: vec2f) -> f32 {
+  let size = vec2f(textureDimensions(gNormal));
+  let bottom = octahedralDecode(textureLoad(gNormal, vec2i(uv * size), 0).xy);
+  return mix(1.0, 0.12, smoothstep(0.6, 0.95, bottom.y));
+}
+
 /** 浮沫盖住多少：零散漂着的、冒泡处推出来的、贴着东西的。 */
-fn foamCoverage(position: vec2f, footprint: Footprint, shape: WaterShape, thickness: f32) -> f32 {
+fn foamCoverage(position: vec2f, footprint: Footprint, shape: WaterShape, thickness: f32, contactWidth: f32) -> f32 {
   let drift = vec2f(-0.011, 0.017) * frame.time;
   let cells = textureSampleLevel(wetDetail, linearRepeat, (position + drift) / 2.3, 0.0);
   let regions = textureSampleLevel(wetDetail, linearRepeat, (position + drift) / 17.0, 0.0).a;
   let threshold = 1.0 - look.foamCoverage;
   let floating = smoothstep(threshold, threshold + 0.2, regions) * smoothstep(0.55, 0.8, cells.r);
-  let contact = exp(-thickness / look.contactWidth) * smoothstep(0.25, 0.7, cells.a);
+  let contact = exp(-thickness / contactWidth) * smoothstep(0.25, 0.7, cells.a);
   let churned = shape.foam * smoothstep(0.35, 0.75, cells.r);
   // 沫子是一颗颗小泡攒成的：薄的地方只剩零星几颗，厚的地方才连成片。
   let grain = textureSampleGrad(
@@ -172,7 +185,8 @@ fn fragmentMain(input: WaterVertex) -> WaterOutput {
   var color = under.color * (1.0 - reflectance);
   color += (reflected.color + glint) * reflectance * filmTint(cosine, shape.film, position.xz);
 
-  let foam = foamCoverage(position.xz, footprint, shape, under.distance);
+  let contactWidth = look.contactWidth * shoreSteepness(uv);
+  let foam = foamCoverage(position.xz, footprint, shape, under.distance, contactWidth);
   let foamLight = look.foamColor * surfaceLight;
   color = mix(color, foamLight + reflected.color * 0.03, foam);
   // 气泡是一层薄膜：里头略亮，边上一圈反光。

@@ -2,7 +2,7 @@
   "model": "timber",
   "params": {
     "baseColor": "#402A1C",
-    "roughness": 0.44,
+    "roughness": 0.75,
     "grainColor": "#1A0F09",
     "grainAmount": 0.7,
     "bleachColor": "#7C6852",
@@ -20,7 +20,7 @@
     "runsTint": "#C4C2BE",
     "runsAmount": 0.08,
     "wearColor": "#6A4A36",
-    "wearRoughness": 0.5,
+    "wearRoughness": 0.6,
     "wearAmount": 0.25,
     "tarAmount": 0.22,
     "dustAmount": 0,

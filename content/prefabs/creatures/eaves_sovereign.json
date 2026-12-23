@@ -13,6 +13,20 @@
   },
   "children": [
     {
+      "name": "body_wake",
+      "components": {
+        "Attachment": {
+          "node": "body"
+        },
+        "WaterDisturber": {
+          "radius": 1.4,
+          "reach": 2.2,
+          "strength": 0.4,
+          "splashes": false
+        }
+      }
+    },
+    {
       "name": "arm_l1_tip_wake",
       "components": {
         "Attachment": {

@@ -1,0 +1,283 @@
+{
+  "layers": [
+    {
+      "name": "gouge",
+      "emission": {
+        "ground": ["wood"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.1
+        },
+        "rate": 9,
+        "life": [14, 18],
+        "speed": [0, 0],
+        "spread": 0,
+        "inheritVelocity": 0.01,
+        "prewarm": false
+      },
+      "motion": {
+        "drag": 1
+      },
+      "appearance": {
+        "kind": "coating",
+        "pattern": "scrape",
+        "size": [0.7, 0.95],
+        "color": "#6f5333",
+        "roughness": 0.8,
+        "aspect": 0.35,
+        "opacityOverLife": [
+          [0, 0],
+          [0.01, 1],
+          [0.7, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "scratch",
+      "emission": {
+        "ground": ["metal"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.1
+        },
+        "rate": 9,
+        "life": [14, 18],
+        "speed": [0, 0],
+        "spread": 0,
+        "inheritVelocity": 0.01,
+        "prewarm": false
+      },
+      "motion": {
+        "drag": 1
+      },
+      "appearance": {
+        "kind": "coating",
+        "pattern": "scrape",
+        "size": [0.7, 0.95],
+        "color": "#8f8a84",
+        "roughness": 0.35,
+        "aspect": 0.35,
+        "opacityOverLife": [
+          [0, 0],
+          [0.01, 1],
+          [0.7, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "graze",
+      "emission": {
+        "ground": ["stone"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.1
+        },
+        "rate": 9,
+        "life": [14, 18],
+        "speed": [0, 0],
+        "spread": 0,
+        "inheritVelocity": 0.01,
+        "prewarm": false
+      },
+      "motion": {
+        "drag": 1
+      },
+      "appearance": {
+        "kind": "coating",
+        "pattern": "scrape",
+        "size": [0.7, 0.95],
+        "color": "#8d8981",
+        "roughness": 0.85,
+        "aspect": 0.35,
+        "opacityOverLife": [
+          [0, 0],
+          [0.01, 1],
+          [0.7, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "splinters",
+      "emission": {
+        "ground": ["wood"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.35
+        },
+        "rate": 46,
+        "life": [1.6, 2.8],
+        "speed": [1, 3],
+        "spread": 42,
+        "inheritVelocity": 0.5,
+        "throttle": 0.5,
+        "prewarm": false
+      },
+      "motion": "effects/motions/debris",
+      "appearance": "effects/appearances/splinter"
+    },
+    {
+      "name": "sparks",
+      "emission": {
+        "ground": ["metal", "stone"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.3
+        },
+        "rate": 150,
+        "life": [0.2, 0.6],
+        "speed": [1.4, 4.4],
+        "spread": 40,
+        "inheritVelocity": 0.8,
+        "throttle": 0.4,
+        "gust": {
+          "amount": 0.9,
+          "period": 0.14
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/ember",
+      "appearance": {
+        "kind": "spark",
+        "size": [0.006, 0.016],
+        "temperature": 1900,
+        "luminance": 38000,
+        "streak": 0.022,
+        "temperatureOverLife": [
+          [0, 1],
+          [0.35, 0.86],
+          [1, 0.5]
+        ]
+      }
+    },
+    {
+      "name": "grit",
+      "emission": {
+        "ground": ["stone", "mud"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.35
+        },
+        "rate": 40,
+        "life": [1.2, 2.2],
+        "speed": [0.8, 2.4],
+        "spread": 50,
+        "inheritVelocity": 0.5,
+        "throttle": 0.5,
+        "prewarm": false
+      },
+      "motion": "effects/motions/debris",
+      "appearance": {
+        "kind": "chunk",
+        "size": [0.008, 0.028],
+        "color": "#4b463f",
+        "roughness": 0.9,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "dust",
+      "emission": {
+        "ground": ["wood", "stone"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.35
+        },
+        "rate": 16,
+        "life": [0.7, 1.5],
+        "speed": [0.4, 1.2],
+        "spread": 55,
+        "weather": {
+          "channel": "wetness",
+          "influence": -1
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/dust_puff",
+      "appearance": "effects/appearances/dust"
+    },
+    {
+      "name": "film",
+      "emission": {
+        "ground": ["wood", "metal", "stone", "mud"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.5,
+          "inner": 0.36
+        },
+        "rate": 84,
+        "life": [0.35, 0.7],
+        "speed": [1.6, 3.4],
+        "spread": 58,
+        "inheritVelocity": 0.6,
+        "throttle": 0.5,
+        "weather": {
+          "channel": "wetness",
+          "influence": 1,
+          "threshold": 0.2
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": {
+        "kind": "liquid",
+        "size": [0.008, 0.026],
+        "color": [0.13, 0.15, 0.16],
+        "roughness": 0.05,
+        "streak": 0.03,
+        "clarity": 0.8,
+        "opacityOverLife": [
+          [0, 1],
+          [0.85, 1],
+          [1, 0]
+        ]
+      }
+    },
+    {
+      "name": "wake",
+      "emission": {
+        "ground": ["water"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.5,
+          "inner": 0.25
+        },
+        "rate": 150,
+        "life": [0.6, 1.1],
+        "speed": [1.4, 3.4],
+        "spread": 38,
+        "inheritVelocity": 0.5,
+        "throttle": 0.5,
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": "effects/appearances/water_drop"
+    },
+    {
+      "name": "wake_sheet",
+      "emission": {
+        "ground": ["water"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.5,
+          "inner": 0.3
+        },
+        "rate": 44,
+        "life": [0.3, 0.6],
+        "speed": [1.2, 2.8],
+        "spread": 30,
+        "inheritVelocity": 0.5,
+        "throttle": 0.5,
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": "effects/appearances/water_sheet"
+    }
+  ]
+}

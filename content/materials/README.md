@@ -142,6 +142,7 @@
 | | `dial_white` | 压力表盘的旧白搪瓷 |
 | | `cracked_rubber` | 观察窗外圈 |
 | 场景 | `wood_plank`、`wood_post` | 栈道、柱子、棚架 |
+| | `void_black` | 门洞里的黑：不反光、没花纹，灯照着也是黑的 |
 | | `charred_wood` | 烧焦的柱脚（借檐）：炭黑偏蓝灰；方格裂纹由模型雕 |
 | | `tar` | 板缝里、桶里的焦油 |
 | | `pier_stone` | 石墩、桥拱 |

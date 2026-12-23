@@ -1,0 +1,34 @@
+{
+  "body": "prefabs/hunters/barto",
+  "actions": "hunters/barto/actions",
+  "health": 150,
+  "radius": 0.3,
+  "height": 1.85,
+  "move": { "walk": 3, "run": 4.8, "laden": 2.2, "wading": 0.85, "busy": 0.45, "response": 13, "turn": 14 },
+  "hammer": {
+    "swings": [
+      { "damage": 52, "impact": 30, "reach": 2.1, "arc": 130, "hitStop": 0.05, "kick": 0.35 },
+      { "damage": 52, "impact": 30, "reach": 2.1, "arc": 130, "hitStop": 0.05, "kick": 0.35 },
+      { "damage": 70, "impact": 50, "reach": 2.2, "arc": 110, "hitStop": 0.08, "kick": 0.6 }
+    ],
+    "holdAfter": 0.3,
+    "fullAfter": 0.8,
+    "weakest": 0.5,
+    "smash": { "damage": 130, "impact": 95, "reach": 2.4, "arc": 90, "hitStop": 0.11, "kick": 1 },
+    "assist": { "distance": 3, "angle": 55 }
+  },
+  "hook": {
+    "range": 12,
+    "speed": 34,
+    "cooldown": 4,
+    "damage": 12,
+    "impact": 20,
+    "assist": 7,
+    "pullTo": 1.5,
+    "pullSpeed": 11,
+    "pullSeconds": 1.4,
+    "holdSeconds": 1.5,
+    "cable": 34
+  },
+  "hurt": { "heavy": 18, "grace": 0.9, "respawnGrace": 2.5, "downSeconds": 3 }
+}

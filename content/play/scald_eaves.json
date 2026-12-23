@@ -1,0 +1,154 @@
+{
+  "scene": "scenes/scald_eaves",
+  "hunter": "hunters/barto",
+  "title": { "shot": "01_dry", "weather": 18 },
+  "weatherAtStart": 16,
+  "start": { "position": [5.6, 0.5, 22.4], "facing": 180 },
+  "collapse": { "seconds": 1200, "perDeath": 120 },
+  "zones": {
+    "gate": { "center": [5.6, 22], "radius": 2.9 },
+    "walkway": { "min": [-2, -6], "max": [9, 17] },
+    "route": { "min": [-60, -80], "max": [40, -6] },
+    "shoal": { "min": [-28, -66], "max": [-8, -46] }
+  },
+  "checkpoints": [
+    { "id": "gate", "position": [5.6, 0.5, 21.6], "facing": 180, "radius": 2.6 },
+    { "id": "shed", "position": [13.2, 0.5, -6.4], "facing": 120, "radius": 2.6 },
+    { "id": "dome", "position": [-2.4, 0.5, -13.6], "facing": 200, "radius": 3 },
+    { "id": "dome_back", "position": [-3, 0.5, -20.5], "facing": 240, "radius": 3 },
+    { "id": "lid", "position": [4.6, 0.5, -26.6], "facing": 90, "radius": 2.6 },
+    { "id": "husk", "position": [3.5, -0.12, -47.5], "facing": 200, "radius": 1.6 },
+    { "id": "arch_zero", "position": [0, -0.12, -61], "facing": 270, "radius": 4 },
+    { "id": "hut", "position": [-29.4, 0.5, -56.8], "facing": 90, "radius": 2.4 },
+    { "id": "pump", "position": [31, 0.5, 24.6], "facing": 180, "radius": 1.6 }
+  ],
+  "objectives": [
+    {
+      "stage": "ledger",
+      "objective": "carry_home",
+      "waypoint": [5.6, 0.5, 22],
+      "when": { "carrying": "king_arm", "inside": "gate" }
+    },
+    {
+      "stage": "haul",
+      "objective": "carry_home",
+      "waypoint": [5.6, 0.5, 22],
+      "when": { "carrying": "king_arm" }
+    },
+    { "stage": "haul", "objective": "pick_up", "when": { "dropped": "king_arm" } },
+    { "stage": "king", "objective": "carve_king", "when": { "boss": ["dying"] } },
+    { "stage": "king", "objective": "hit_crown", "when": { "boss": ["hard", "soft"] } },
+    {
+      "stage": "king",
+      "objective": "drag_king",
+      "waypoint": [-7.6, 0.7, -47.4],
+      "when": { "boss": ["drag"] }
+    },
+    { "stage": "king", "objective": "break_legs", "when": { "boss": ["legs"] } },
+    {
+      "stage": "route",
+      "objective": "shelter",
+      "when": { "visited": "route", "sky": ["warning", "rain"], "isSheltered": false }
+    },
+    {
+      "stage": "walkway",
+      "objective": "shelter",
+      "when": { "sky": ["warning", "rain"], "isSheltered": false }
+    },
+    {
+      "stage": "route",
+      "objective": "reach_king",
+      "waypoint": [-20, 0, -52],
+      "when": { "visited": "route" }
+    },
+    {
+      "stage": "walkway",
+      "objective": "reach_king",
+      "waypoint": [-20, 0, -52],
+      "when": { "visited": "walkway" }
+    },
+    { "stage": "gate", "objective": "enter", "waypoint": [3.2, 0.5, -3] }
+  ],
+  "cues": [
+    { "line": "enter", "when": { "elapsedAbove": 0.6 } },
+    { "line": "first_rain", "tip": "shelter", "when": { "sky": ["warning"] } },
+    { "tip": "hook", "when": { "near": { "creature": "kettle_crab", "distance": 9 } } },
+    { "tip": "anchor", "when": { "boss": ["drag"] } },
+    { "line": "king_dead", "when": { "boss": ["dying"] } },
+    { "tip": "carve", "when": { "canCarve": true } },
+    { "line": "rift_low", "when": { "timeLeftBelow": 240 } }
+  ],
+  "rain": { "threshold": 0.29, "first": 4, "perSecond": 8, "hotWater": { "seconds": 10, "perSecond": 3 } },
+  "deepWater": { "perSecond": 10, "seconds": 1.2 },
+  "creatures": {
+    "kettle_crab": {
+      "damageFactor": 2.5,
+      "hook": "pull",
+      "pull": { "speed": 1.6, "seconds": 4 },
+      "block": 0.95,
+      "carve": [{ "good": "crab_fat", "seconds": 2 }]
+    },
+    "false_rivet": {
+      "damageFactor": 2.5,
+      "hook": "pull",
+      "carve": [{ "good": "rivet_bite", "seconds": 0.5 }]
+    },
+    "roof_lamp": { "damageFactor": 2.5, "hook": "pull", "carve": [{ "good": "lamp_oil", "seconds": 1 }] },
+    "pipe_worm": { "damageFactor": 2.5, "hook": "pull", "carve": [{ "good": "worm_ring", "seconds": 1.5 }] },
+    "false_eaves": { "damageFactor": 2.5, "carve": [{ "good": "eaves_slice", "seconds": 2.5 }] },
+    "rain_catcher": {
+      "damageFactor": 2.5,
+      "block": 0.6,
+      "carve": [{ "good": "catcher_skirt", "seconds": 2.5 }]
+    },
+    "stoker": { "damageFactor": 2.5, "block": 0.9, "carve": [{ "good": "stoker_shoulder", "seconds": 3 }] },
+    "old_boiler": { "damageFactor": 2.5 },
+    "eaves_sovereign": {
+      "block": 1.4,
+      "carve": [
+        { "good": "king_arm", "seconds": 3 },
+        { "good": "king_scrap", "seconds": 1.5 },
+        { "good": "king_scrap", "seconds": 1.5 }
+      ]
+    }
+  },
+  "boss": {
+    "creature": "eaves_sovereign",
+    "limbsNeeded": 2,
+    "anchors": [
+      [-7.6, 0.7, -47.4],
+      [-30.6, 0.7, -48.6]
+    ],
+    "anchorReach": 2,
+    "turns": 3,
+    "secondsPerTurn": 1,
+    "softSeconds": 18,
+    "crown": "nerve",
+    "canopy": { "signal": "propped", "ahead": 2.6, "radius": 1.7 }
+  },
+  "settleAt": "gate",
+  "routes": {
+    "to_king": [
+      [5.6, 19],
+      [3.2, -3],
+      [-1.2, -10.6],
+      [-2.5, -13],
+      [-1.5, -19],
+      [-8, -23],
+      [-12.5, -24],
+      [-24, -42],
+      [-27, -56],
+      [-20, -54]
+    ],
+    "long_way": [
+      [5.6, 19],
+      [3.2, -3],
+      [11.2, -5.6],
+      [9.3, -28],
+      [8.2, -40],
+      [3.5, -47.5],
+      [1.6, -50],
+      [0, -57]
+    ]
+  }
+}

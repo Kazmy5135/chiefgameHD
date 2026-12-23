@@ -1,0 +1,95 @@
+{
+  "layers": [
+    {
+      "name": "splinters",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.07
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 34
+          }
+        ],
+        "life": [1.8, 3],
+        "speed": [1.2, 4],
+        "spread": 52,
+        "prewarm": false
+      },
+      "motion": "effects/motions/debris",
+      "appearance": "effects/appearances/splinter"
+    },
+    {
+      "name": "dust",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.06
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 8
+          }
+        ],
+        "life": [0.4, 1],
+        "speed": [0.6, 1.8],
+        "spread": 46,
+        "weather": {
+          "channel": "wetness",
+          "influence": -1
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/dust_puff",
+      "appearance": {
+        "kind": "smoke",
+        "size": [0.2, 0.42],
+        "flipbook": "effects/flipbooks/steam_puff",
+        "color": "#7d6a55",
+        "density": 0.7,
+        "sizeOverLife": [
+          [0, 0.3],
+          [0.2, 0.8],
+          [1, 1.6]
+        ],
+        "opacityOverLife": [
+          [0, 0],
+          [0.05, 1],
+          [0.35, 0.5],
+          [1, 0]
+        ],
+        "erosion": 0.6,
+        "anisotropy": 0.4
+      }
+    },
+    {
+      "name": "film",
+      "emission": {
+        "shape": {
+          "type": "disc",
+          "radius": 0.1
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 50
+          }
+        ],
+        "life": [0.4, 0.9],
+        "speed": [1.2, 3.4],
+        "spread": 60,
+        "weather": {
+          "channel": "wetness",
+          "influence": 1,
+          "threshold": 0.2
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": "effects/appearances/water_drop"
+    }
+  ]
+}
