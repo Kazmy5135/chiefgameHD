@@ -20,20 +20,20 @@
     { "kind": "drift", "channel": "feeler_*.side_b", "amplitude": 36, "frequency": 0.6 }
   ],
   "drag": [
-    { "channel": "crown.roll", "source": "body.roll", "amount": 0.6, "frequency": 0.9, "damping": 0.25 },
-    { "channel": "crown.roll", "source": "body.x", "amount": 4, "frequency": 0.9, "damping": 0.22 },
-    { "channel": "crown.pitch", "source": "body.pitch", "amount": 0.6, "frequency": 0.9, "damping": 0.25 },
-    { "channel": "crown.pitch", "source": "body.z", "amount": -4, "frequency": 0.9, "damping": 0.22 }
+    { "channel": "crown.roll", "source": "body.roll", "amount": 0.24, "frequency": 0.9, "damping": 0.25 },
+    { "channel": "crown.roll", "source": "body.x", "amount": 1.6, "frequency": 0.9, "damping": 0.22 },
+    { "channel": "crown.pitch", "source": "body.pitch", "amount": 0.24, "frequency": 0.9, "damping": 0.25 },
+    { "channel": "crown.pitch", "source": "body.z", "amount": -1.6, "frequency": 0.9, "damping": 0.22 }
   ],
   "recoil": [
     {
       "channel": "crown.roll",
       "part": "crown*",
       "from": "side",
-      "gain": -2,
+      "gain": -0.8,
       "frequency": 2,
       "damping": 0.25,
-      "limit": 5
+      "limit": 2
     },
     {
       "channel": "body.y",
