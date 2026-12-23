@@ -16,7 +16,7 @@ fn vertexMain(@builtin(vertex_index) vertex: u32, @builtin(instance_index) insta
   let drop = dropAt(instance);
   // 几毫米的水滴贴到镜头前会放大成一团白，近处淡掉。
   let away = distance(drop.position, frame.cameraPosition);
-  let near = smoothstep(0.8, 1.6, away);
+  let near = smoothstep(1.2, 2.0, away);
   if (!drop.alive || drop.sinceLanding >= 0.0 || near <= 0.0) {
     return Strand(vec4f(0.0, 0.0, -1.0, 1.0), vec2f(0.0), vec3f(0.0), 0.0);
   }
