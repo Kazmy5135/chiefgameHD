@@ -257,7 +257,7 @@
         },
         "FogBank": {
           "size": [25.5, 4, 19.8],
-          "density": 0.0212,
+          "density": 0.014,
           "breakup": 0.5,
           "grain": 3.4,
           "rise": 0.15,
@@ -276,7 +276,7 @@
         },
         "FogBank": {
           "size": [28.4, 4, 22.7],
-          "density": 0.0232,
+          "density": 0.013,
           "breakup": 0.5,
           "grain": 3.4,
           "rise": 0.15,
@@ -555,7 +555,7 @@
         "FogBank": {
           "size": [130, 16, 30],
           "density": 0.1,
-          "color": "#5f7376",
+          "color": "#8e959a",
           "breakup": 0.35,
           "steam": 0.2
         }

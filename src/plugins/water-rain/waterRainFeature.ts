@@ -62,7 +62,7 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
       const { rain } = scene;
       drips.update(rain, 1); // 下一帧开头会按天气重设
       if (scene.body) wake.rehearse(graph, [drips, seeps]);
-      drawDrips(drips, graph, frame, PREMULTIPLIED);
+      drawDrips(drips, graph, frame, PREMULTIPLIED, graph.copy('rain.background', frame.targets.hdr));
       precipitation.draw(graph, frame, rain);
     },
     stages: {
@@ -98,8 +98,9 @@ export function createWaterRainFeature(options: WaterRainOptions): RenderFeature
         if (water) surface.register(graph, frame, water, scene.gleams(frame.view.position));
       },
       transparent: (graph, frame) => {
-        drawDrips(drips, graph, frame, PREMULTIPLIED);
-        seeps.draw(graph, frame);
+        const background = graph.copy('rain.background', frame.targets.hdr);
+        drawDrips(drips, graph, frame, PREMULTIPLIED, background);
+        seeps.draw(graph, frame, background);
         precipitation.register(graph, frame, scene.rain);
       },
     },

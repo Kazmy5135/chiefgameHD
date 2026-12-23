@@ -6,8 +6,9 @@ import type { Hammer } from '../combat/hammer.ts';
 import type { Hook } from '../combat/hook.ts';
 import type { Cargo } from '../flow/cargo.ts';
 import type { Interactions } from '../flow/interactions.ts';
-import { dot, follow, headingOf, planar, rightOf, turnBetween, yawTo } from '../math.ts';
+import { dot, follow, headingOf, planar, rightOf, turnBetween } from '../math.ts';
 import type { Run } from '../run.ts';
+import { crowdedBy } from './crowding.ts';
 import type { Wounds } from './wounds.ts';
 
 export interface HunterParts {
@@ -124,7 +125,7 @@ export class HunterControl implements HunterState {
     if (this.isAble) this.act(heading ?? controls.intent.yaw);
     parts.hammer.update(dt, heading ?? controls.intent.yaw);
     if (!parts.wounds.heldBy && parts.wounds.drowning === undefined) this.travel(heading, dt);
-    this.keepClear();
+    this.keepClear(dt);
     this.tire(dt);
   }
 
@@ -245,18 +246,14 @@ export class HunterControl implements HunterState {
     });
   }
 
-  /** 走不进怪的身子里。 */
-  private keepClear(): void {
+  /** 走不进怪的身子里。手上有活时不挤，免得割到一半被推走。 */
+  private keepClear(dt: number): void {
     const { foes, body, hunter } = this.run;
-    if (this.parts.wounds.heldBy) return;
+    if (this.parts.wounds.heldBy || this.parts.interactions.work) return;
+    const walker = { feet: body.position, radius: hunter.radius, velocity: body.velocity };
     for (const foe of foes.within(body.position, 1)) {
-      const { block } = foe.config;
-      const gap = planar(foe.position, body.position);
-      const overlap = block + hunter.radius - gap;
-      if (block === 0 || overlap <= 0 || gap < 1e-3 || Math.abs(foe.position[1] - body.position[1]) > 1.6)
-        continue;
-      const away = headingOf(yawTo(foe.position, body.position));
-      body.nudge(away[0] * overlap * 0.4, away[2] * overlap * 0.4);
+      const push = crowdedBy(foe, walker, dt);
+      if (push) body.nudge(...push);
     }
   }
 

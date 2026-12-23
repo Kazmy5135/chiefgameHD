@@ -18,9 +18,12 @@ fn liquidHeight(local: vec2f, particle: Particle, slenderness: f32) -> f32 {
   let towardsTail = select(-local.y, local.y, isStuck);
   let tail = mix(1.0, 0.3, smoothstep(-0.3, 1.0, towardsTail) * saturate(slenderness - 1.0));
   let p = vec2f(local.x / tail, local.y);
-  // 一整片水飞出去以后越扯越碎：先破洞，再成丝
+  // 一整片水飞出去以后越扯越碎：先破洞，再散成顺着去向拉长的水块。
+  // 按噪声的正负挖，留下的是块；按绝对值挖会留下一圈圈细丝，灯下像面条
   let tear = select(layers[particle.layer].look.y, 0.0, isStuck) * (0.35 + saturate(particle.age * 1.8));
-  let holes = tear * (0.25 + abs(gradientNoise(vec3f(local.x * 3.4, local.y * 2.2, phase + 17.0 + particle.age))) * 2.6);
+  let coarse = gradientNoise(vec3f(local.x * 3.0, local.y * 1.3, phase + 17.0 + particle.age));
+  let fine = gradientNoise(vec3f(local.x * 8.0, local.y * 3.6, phase + 41.0 + particle.age * 1.5));
+  let holes = tear * (0.3 + max(coarse + 0.2, 0.0) * 2.4 + max(fine + 0.1, 0.0) * 1.4);
   return 0.9 - dot(p, p) + bumps - holes;
 }
 

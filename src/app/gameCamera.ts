@@ -10,6 +10,10 @@ import {
 import { type HunterCamera, type PlayPlugin, ShoulderCamera } from '../play/index.ts';
 import { adaptExposure, exposureOffsetAt } from '../plugins/world/index.ts';
 
+/** 挡住人的东西透出多大一块：以离地这么高为中心，这么宽，米。 */
+const CHEST = 1.15;
+const CLEARING = 0.75;
+
 /** 玩的时候镜头跟着人；标题画面用场景自己的机位，不管。 */
 export class GameCamera {
   /** 装在玩法后面。登记在 late 阶段：固定步走完、画之前，才跟得上这一帧的人。 */
@@ -31,7 +35,7 @@ export class GameCamera {
   /** 从标题的机位切到人身后。 */
   start(engine: Engine): void {
     this.engine = engine;
-    this.camera = new ShoulderCamera(this.play.session.terrain);
+    this.camera = new ShoulderCamera(this.play.session.terrain, this.play.session.foes);
     engine.renderer.resetHistory();
   }
 
@@ -83,7 +87,8 @@ export class GameCamera {
       this.elapsed,
     );
     const { position, target } = view;
-    engine.camera = { ...view, exposureOffset: this.exposure(engine, world, position) };
+    const focus = { position: [at(0), at(1) + CHEST, at(2)] as const, radius: CLEARING };
+    engine.camera = { ...view, focus, exposureOffset: this.exposure(engine, world, position) };
     session.camera.position = position;
     session.camera.forward = [target[0] - position[0], target[1] - position[1], target[2] - position[2]];
   }

@@ -91,6 +91,8 @@ export const levelSchema = z.strictObject({
   rain: z.strictObject({
     /** 雨强到多少开始烫人，和天气里雨墙到的那一刻对上。 */
     threshold: z.number(),
+    /** 下雨前几秒开始提醒人。 */
+    warning: z.number().positive(),
     /** 刚淋上第一秒掉多少，之后每秒多少。 */
     first: z.number(),
     perSecond: z.number(),
@@ -109,6 +111,10 @@ export const levelSchema = z.strictObject({
       pull: z.strictObject({ speed: z.number().positive(), seconds: z.number().positive() }).optional(),
       /** 人走不进它身子多近，0 是能从底下钻。 */
       block: z.number().min(0).default(0),
+      /** 头和身子占的几个球，跟着骨头走，镜头不钻进去；at 是骨头自己的坐标。 */
+      bulk: z
+        .array(z.strictObject({ bone: z.string(), at: point, radius: z.number().positive() }))
+        .default([]),
       carve: z.array(z.strictObject({ good: z.string(), seconds: z.number().positive() })).default([]),
     }),
   ),
@@ -118,11 +124,19 @@ export const levelSchema = z.strictObject({
     /** 钢缆一圈画什么；每往上一圈抬多高、转多少度。 */
     loop: z.strictObject({ prefab: z.string(), rise: z.number(), turn: z.number() }),
     /** 锚点是场景里哪个实体，钢缆绕在哪个实体上。站在旁边多近、按住几秒一圈、几圈。 */
-    anchors: z.array(z.strictObject({ entity: z.string(), post: z.string() })).min(1),
+    /** view 是从这里拽它下来时镜头看哪。 */
+    anchors: z.array(z.strictObject({ entity: z.string(), post: z.string(), view: cutscene })).min(1),
     anchorReach: z.number().positive(),
-    turns: z.number().int().positive(),
     secondsPerTurn: z.number().positive(),
-    softSeconds: z.number().positive(),
+    /** 第几次拽要绕几圈、第几次露出软处软几秒；次数比写的多就一直用最后一个。 */
+    turns: z.array(z.number().int().positive()).min(1),
+    softSeconds: z.array(z.number().positive()).min(1),
+    /** 打它时放宽多少：人的血低于 mercyBelow 成它就手下留情，雨只烫平时的 rainShare 成，倒了回到 checkpoint。 */
+    ease: z.strictObject({
+      mercyBelow: z.number().min(0).max(1),
+      rainShare: z.number().min(0).max(1),
+      checkpoint: z.string(),
+    }),
     /** 软的那一处叫什么。 */
     crown: z.string(),
     /** 软着的时候它撑起来，底下淋不到雨：听到哪个信号算撑稳了，身前多远，多大一圈。 */

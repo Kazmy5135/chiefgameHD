@@ -99,7 +99,7 @@ describe('触腕', () => {
     const tentacle = arm(king, 'arm_l1');
     expect(king.held?.target).toBe('hunter');
     const { points, radii } = tentacle.strand;
-    const [x, , z] = tentacle.graspCenter;
+    const [x, , z] = tentacle.graspCenter!;
     const wound = points.slice(-7);
     let turned = 0;
     wound.forEach((point, i) => {
@@ -157,7 +157,7 @@ describe('湿檐旧王', () => {
     for (const id of ['l3', 'r3', 'l4']) expect(bleeding(id), id).toBe(0);
   });
 
-  it('腕背披着铁皮，腕腹是肉；攻击腕的梢没有铁皮', () => {
+  it('腕背披着铁皮，腕腹是肉；攻击腕的梢没有铁皮，没卡在地里时不好打', () => {
     const [stage, king] = perform('king_idle');
     stage.run(2);
     const strike = (id: string, toward: number): number => {
@@ -167,15 +167,19 @@ describe('湿檐旧王', () => {
       const direction = vec3.scale(back, -toward);
       const hit = { position: surface, direction, damage: 10, impact: 0, kind: 'slash' };
       const { damage, plated } = king.receive(hit);
-      expect(plated, id).toBe(damage < 10);
+      expect(plated, id).toBe(damage === 4 || damage === 1.5);
       return damage;
     };
-    for (const id of ['arm_l1_05', 'arm_r2_08', 'arm_l3_06', 'arm_r4_10']) {
+    for (const id of ['arm_l3_06', 'arm_r4_10']) {
       expect(strike(id, 1), `${id} 背面`).toBeCloseTo(4);
       expect(strike(id, -1), `${id} 腹面`).toBeCloseTo(10);
     }
-    expect(strike('arm_l1_15', 1)).toBeCloseTo(10);
-    expect(strike('arm_r2_14', 1)).toBeCloseTo(10);
+    for (const id of ['arm_l1_05', 'arm_r2_08']) {
+      expect(strike(id, 1), `${id} 背面`).toBeCloseTo(1.5);
+      expect(strike(id, -1), `${id} 腹面`).toBeCloseTo(3);
+    }
+    expect(strike('arm_l1_15', 1)).toBeCloseTo(3);
+    expect(strike('arm_r2_14', 1)).toBeCloseTo(3);
   });
 
   it('换手、松手时荡到石头跟前会提前拐，不冲进去', () => {
