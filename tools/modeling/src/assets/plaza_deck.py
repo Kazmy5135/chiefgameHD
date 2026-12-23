@@ -7,6 +7,8 @@ from pipeline.xf import R, T
 from ._scald_scene import layout
 
 CELL = 4.0
+TONES = 4
+TONE = {f"plate_{p}{t}": (5 * (3 * t + i) % 12 + 0.5) / 12 for t in range(TONES) for i, p in enumerate("abc")} | {"plate_drain0": 0.30, "plate_drain1": 0.62}      # 每件的明暗：0 灰蓝少锈，1 锈褐多锈，铺匀
 VIEW = dict(at=(30, 0, 16), dist=40, h=22, fov=38, r=17, ground=False)
 
 
@@ -16,21 +18,26 @@ def make():
 
     def P(piece, names, M=np.eye(4), **k):
         pl.extend(Place(p, M, piece, **({"group": "deck"} | k)) for p in names)
-    P("plate_a", ("plate_a",)); P("plate_b", ("plate_b",)); P("plate_c", ("plate_c",)); P("plate_drain", ("plate_drain", "drain_frame", "drain_well"))
-    for p in "abc":
-        P(f"plate_{p}", ("plate_rivet",), tex=1.5, lod_max=2)
-    P("plate_drain", ("plate_rivet",), tex=1.5, lod_max=2); P("drain", ("drain_grate",), tex=1.5)
+    # 每种板面分 TONES 件：形体和贴图共用，每件一个明暗，材质按它变深浅和锈量
+    for t in range(TONES):
+        for p in "abc":
+            P(f"plate_{p}{t}", (f"plate_{p}",), tone=TONE[f"plate_{p}{t}"]); P(f"plate_{p}{t}", ("plate_rivet",), tex=1.5, lod_max=2)
+    for t in range(2):
+        P(f"plate_drain{t}", ("plate_drain",), tone=TONE[f"plate_drain{t}"]); P(f"plate_drain{t}", ("drain_frame", "drain_well")); P(f"plate_drain{t}", ("plate_rivet",), tex=1.5, lod_max=2)
+    P("drain", ("drain_grate",), tex=1.5)
     P("skirt", ("skirt",), near_y=0.0); P("skirt", ("skirt_cap",)); P("skirt", ("skirt_rib",), lod_max=2); P("skirt", ("skirt_rivet",), tex=1.4, lod_max=1); P("leg", ("leg",), tex=0.3, lod_max=1); P("under", ("under",), tex=0.02, group="under")
-    out = {k: [] for k in ("plate_a", "plate_b", "plate_c", "plate_drain", "drain", "skirt", "leg")}; corners = [at(i, j) for i in (0, n - 1) for j in (0, n - 1)]
-    out["plate_drain"] = corners; out["drain"] = corners; last = ""
-    for i in range(n):
-        for j in range(n):
-            if {i, j} <= {0, n - 1}:
-                continue
-            last = rng.choice([q for q in "abc" if q != last]); out[f"plate_{last}"].append(at(i, j) @ T(0, rng.uniform(-0.006, 0.004), 0) @ R("y", 90 * rng.integers(4)))
+    corners = [at(i, j) for i in (0, n - 1) for j in (0, n - 1)]; out = {k: [] for k in ("skirt", "leg")} | {f"plate_drain{t}": [corners[t], corners[3 - t]] for t in range(2)} | {"drain": corners}
+    put = {(0, 0): "plate_drain0", (0, n - 1): "plate_drain1", (n - 1, 0): "plate_drain1", (n - 1, n - 1): "plate_drain0"}; plain = [k for k in TONE if "drain" not in k]
+    for i, j in ((i, j) for i in range(n) for j in range(n)):
+        if (i, j) in put:
+            continue
+        # 挑用得最少的那件；周围八块不重样，紧挨着的四块明暗差得开
+        near = {put.get((i + a, j + b)) for a in (-1, 0, 1) for b in (-1, 0, 1)}; beside = [TONE[put[q]] for q in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)) if q in put]; used = list(put.values())
+        put[i, j] = k = min((q for q in plain if q not in near), key=lambda q: used.count(q) + 9 * any(abs(TONE[q] - v) < 0.2 for v in beside) + rng.uniform(0, 0.9))
+        out.setdefault(k, []).append(at(i, j) @ T(0, rng.uniform(-0.010, 0.008), 0) @ R("x", rng.uniform(-0.18, 0.18)) @ R("z", rng.uniform(-0.18, 0.18)) @ R("y", 90 * rng.integers(4)))
     for s in range(4):
         out["skirt"] += [mid @ R("y", 90 * s) @ T((i - (n - 1) / 2) * CELL, 0, L["s"] / 2) for i in range(n)]
-    out["leg"] = [mid @ T(x, 0, z) for x in (-8, 0, 8) for z in (-8, 0, 8)]; out["under"] = [mid @ T(0, -0.09, 0)]
+    out["leg"] = [mid @ T(x, 0, z) for x in (-8, 0, 8) for z in (-8, 0, 8)]; out["under"] = [mid @ T(0, -0.17, 0)]
     sockets = {f"drain_{i + 1}": (None, M) for i, M in enumerate(corners)}
     return Asset("plaza_deck", [], pl, layout=out, sockets=sockets, cage=0.03, micro=0.05, lods=(0.5, 0.25, 0.12), lod_err=(0.006, 0.015, 0.04))
 

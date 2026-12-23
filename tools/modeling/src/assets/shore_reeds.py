@@ -13,20 +13,26 @@ VIEW = dict(at=(3, 0, 36), dist=30, h=9, fov=40, r=16, ground=False)
 
 
 def prepare(parts):
-    """叶子只留朝上（弯的内侧反面）那一层：Sculta 的片有厚度，材质本身是双面的。"""
+    """叶子只留朝上（弯的内侧反面）那一层：Sculta 的片有厚度，材质本身是双面的。片的侧边和两头也不要。展开重做成一整条，U 从根到尖不断开。"""
     for part in parts.values():
         for q in ("lo", "hi"):
             f, i, prims, L = part[q]; out = []
             for m, V, F, uv in prims:
-                t = (V @ L[:3, :3].T)[F]; n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-20); out.append((m, V, F[n @ (0, 0.707, -0.707) > 0.25], uv))
+                t = (V @ L[:3, :3].T)[F]; n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-20); far = np.ptp(lay_flat(V @ L[:3, :3].T)[0][F], axis=1) > 0.01; F = F[(n @ (0, 0.707, -0.707) > 0.25) & (np.abs(n[:, 0]) < 0.7) & far]; used, k = np.unique(F, return_inverse=True); V, F = V[used], k.reshape(-1, 3); P = V @ L[:3, :3].T + L[:3, 3]
+                out.append((m, V, F, np.stack(lay_flat(P), 1).astype("f4") if q == "lo" else None))
             part[q] = (f, i, out, L)
 
 
-def along(V):
-    """每个顶点在叶子上的位置，根 0 到尖 1。叶子一排排往前往上走，y + z 一路变大，先按它分出排，再沿排心量弧长。"""
+def lay_flat(V):
+    """把一片叶子摊平：每个顶点离根多远（米，按长 1 的料算）、离中线多远。叶子一排排往前往上走，y + z 一路变大，先按它分出排，再沿排心量弧长。"""
     s = V[:, 1] + V[:, 2]; order = np.argsort(s); row = np.empty(len(V), int); row[order] = np.cumsum(np.r_[0, np.diff(s[order]) > 0.08])
-    mid = np.stack([np.bincount(row, V[:, i]) for i in (1, 2)], 1) / np.bincount(row)[:, None]; d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(mid, axis=0), axis=1))]
-    return (d / max(d[-1], 1e-6))[row]
+    mid = np.stack([np.bincount(row, V[:, i]) for i in range(3)], 1) / np.bincount(row)[:, None]; d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(mid, axis=0), axis=1))]; off = V - mid[row]
+    return d[row], np.linalg.norm(off, axis=1) * np.sign(off[:, 0])
+
+
+def along(V):
+    """每个顶点在叶子上的位置，根 0 到尖 1。"""
+    d = lay_flat(V)[0]; return d / max(d.max(), 1e-6)
 
 
 def tint(q, own):
@@ -41,7 +47,7 @@ def clump(piece, r, length, n, kinds, rng):
     for i in range(n):
         q = np.sqrt((i + 0.5) / n); a = i * 137.508 + rng.uniform(-25, 25); tilt = 4 + 24 * q + rng.uniform(-6, 6); long = length * (1.05 - 0.35 * q) * rng.uniform(0.70, 1.10)
         M = R("y", a) @ T(0, -0.05, 0.75 * r * q) @ R("x", tilt) @ R("y", rng.uniform(-35, 35)) @ S(long * rng.uniform(0.72, 1.0), long, long)
-        yield Place(f"{kinds[int(rng.integers(len(kinds)))]}", M, piece, group="reed", grain=(0, 1, 0), color=tint(q, rng.uniform()), lod_max=9 if i % 3 == 0 else 1 if i % 3 == 1 else 0)
+        yield Place(f"{kinds[int(rng.integers(len(kinds)))]}", M, piece, group="reed", grain=(0, 1, 0), color=tint(q, rng.uniform()), lod_max=9 if i % 6 == 0 else 2 if i % 3 == 0 else i % 3 - 1)
 
 
 def make():

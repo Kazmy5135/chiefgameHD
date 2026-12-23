@@ -1,7 +1,7 @@
 """石砌高架桥，五个拱。原点在桥中线的水面上（世界 z = -62），+Z 朝镜头，尺寸照灰模 L.bridge。
 
 石头只备了 STOCK 里那几种料，墙是在这里一块块砌出来的：每块给 x、y 的范围和露出来的面，挑最接近的料，略微放缩。
-形体脚本 stones_a、stones_b、far、cuts 由 write_stones 写出来：备料一样一块；压在拱线上的先摆好位置，再用拱洞真切。"""
+形体脚本 stones_a、stones_b、slabs、far、cuts 由 write_stones 写出来：备料一样一块，slabs 是桥面大石板；压在拱线上的先摆好位置，再用拱洞真切。"""
 import numpy as np
 
 from pipeline.assemble import Asset, Place
@@ -14,9 +14,9 @@ AX, AY, SPRING = 8.0, 7.0, 5.0                       # 拱：半宽、矢高、�
 WALL, PIER, DECK = 3.1, 3.5, 4.2                     # 拱墙、桥墩、桥檐的前脸离中线
 IMPOST, TOP, DECK_TOP = 5.35, 13.4, 14.4             # 墩帽顶、墙顶、桥面
 
-def rows(y0, y1, n, seed):
-    """y0 到 y1 砌 n 皮，高矮差两成左右。"""
-    q = np.linspace(y0, y1, n + 1); q[1:-1] += np.random.default_rng(seed).uniform(-0.075, 0.075, n - 1); return q
+def rows(y0, y1, n, seed, vary=0.075):
+    """y0 到 y1 砌 n 皮，每道横缝上下挪 vary 以内。"""
+    q = np.linspace(y0, y1, n + 1); q[1:-1] += np.random.default_rng(seed).uniform(-vary, vary, n - 1); return q
 
 
 ROWS = rows(IMPOST, TOP, 10, 4)                      # 墙的十皮
@@ -30,7 +30,7 @@ rng = np.random.default_rng(62)
 
 # 备料：名字 -> (用在哪, 长, 厚, 高, 几种样子)。wall 墙面；quoin 压角，露三面；slab 墩顶石带；foot 墩脚大石；eave 桥檐；flag 桥面
 STOCK = {"stub": ("wall", 0.52, 0.40, 0.73, 2), "short": ("wall", 0.80, 0.40, 0.73, 3), "mid": ("wall", 1.20, 0.40, 0.73, 4), "long": ("wall", 1.65, 0.45, 0.73, 3), "nub": ("quoin", 0.70, 0.75, 0.73, 2),
-         "quoin": ("quoin", 1.35, 0.75, 0.73, 3), "slab": ("slab", 1.50, 0.80, 0.57, 3), "eave": ("eave", 1.75, 1.05, 1.02, 3), "chip": ("flag", 1.10, 0.30, 1.55, 1), "flag": ("flag", 2.10, 0.30, 1.55, 2), "foot": ("foot", 1.80, 0.90, 1.02, 3)}
+         "quoin": ("quoin", 1.35, 0.75, 0.73, 3), "slab": ("slab", 1.50, 0.80, 0.57, 3), "eave": ("eave", 1.75, 1.05, 1.02, 3), "flag": ("flag", 3.10, 0.30, 2.00, 4), "foot": ("foot", 1.80, 0.90, 1.02, 3)}
 FAR = 2                                              # 从这一级起石头换成方块
 
 
@@ -40,7 +40,8 @@ def stone(x0, x1, y0, y1, face, depth=None, end=0, use="wall"):
     w, h = x1 - x0 - GAP, y1 - y0 - GAP; use = "quoin" if end and use == "wall" else use
     kind = min((k for k in STOCK if STOCK[k][0] == use), key=lambda k: abs(np.log(w / STOCK[k][1]))); _, a, b, c, n = STOCK[kind]
     d = depth or b; spin = 0 if end else 180 * rng.integers(2)      # 不压角的一半转 180 度用，看不出重复
-    M = T((x0 + x1) / 2, (y0 + y1) / 2, face - d / 2 + rng.uniform(-0.035, 0.025)) @ R("z", spin + rng.uniform(-0.55, 0.55)) @ S(w / a, h / c, d / b)
+    loose = 0.2 if use == "flag" else 1                              # 桥面要平，不能高高低低
+    M = T((x0 + x1) / 2, (y0 + y1) / 2, face - d / 2 + loose * rng.uniform(-0.035, 0.025)) @ R("z", spin + loose * rng.uniform(-0.55, 0.55)) @ S(w / a, h / c, d / b)
     return f"{kind}_{rng.integers(n)}", M, end % 3
 
 
@@ -64,12 +65,12 @@ def wall(x0, x1, ys, face, length=1.25, depth=None, ends=False, use="wall"):
     return out
 
 
-def ring(hx, hz, ys, length, corner=0.75, use="wall"):
+def ring(hx, hz, ys, length, corner=0.75, use="wall", wobble=0.25):
     """绕一圈砌的方柱子，隔皮换哪一面的石头压角。hx、hz 是半宽，corner 是压角石的厚。"""
     out = []
     for i, (y0, y1) in enumerate(zip(ys, ys[1:])):
         for turn, half, face, long in ((0, hx, hz, i % 2), (180, hx, hz, i % 2), (90, hz, hx, 1 - i % 2), (270, hz, hx, 1 - i % 2)):
-            q = course(-half, half, length) if long else course(corner - half, half - corner, length); last = len(q) - 2
+            q = course(-half, half, length, wobble=wobble) if long else course(corner - half, half - corner, length, wobble=wobble); last = len(q) - 2
             out += moved(R("y", turn), [stone(a, b, y0, y1, face, corner if long and k in (0, last) else 0.45, ((k == last) - (k == 0)) if long else 0, use) for k, (a, b) in enumerate(zip(q, q[1:]))])
     return out
 
@@ -95,11 +96,12 @@ def spandrel():
 def write_stones(crossing):
     """写形体脚本：stones_a、stones_b 是备料，far 是远处用的方块，cuts 是压在拱线上切过的石头。分开是因为 Sculta 一次求值有步数上限。"""
     line = lambda name, seed, a, b, c, tail="", make="stone": f'{name} = {make}({seed}, {a / 2:.4f}, {b / 2:.4f}, {c / 2:.4f}){tail} | mat("pier_stone")'
-    stock = [line(f"{k}_{i}", 100 * j + 10 * i + 1, a, b, c) for j, (k, (_, a, b, c, n)) in enumerate(STOCK.items()) for i in range(n)]
-    far = [line(f"{k}_far", 100 * j + 1, a, b, c, make="far") for j, (k, (_, a, b, c, n)) in enumerate(STOCK.items())]
+    shape = lambda use, far="": ("flag" if use == "flag" else "far" if far else "stone") + ("_far" if use == "flag" and far else "")
+    stock = [line(f"{k}_{i}", 100 * j + 10 * i + 1, a, b, c, make=shape(use)) for j, (k, (use, a, b, c, n)) in enumerate(STOCK.items()) for i in range(n)]; slabs = [q for q in stock if " = flag(" in q]; stock = [q for q in stock if q not in slabs]
+    far = [line(f"{k}_far", 100 * j + 1, a, b, c, make=shape(use, "far")) for j, (k, (use, a, b, c, n)) in enumerate(STOCK.items())]
     void = "_void = extrude2d([(AX*1.001*cos(2*pi*i/96), ZS + AZ*1.001*sin(2*pi*i/96)) for i in range(96)], 2, 4) | rot(90, 0, 0)"
     cuts = [line(f"cut_{i}", 900 + 10 * i, b - a - GAP, 0.40, y1 - y0 - GAP, f" | move({(a + b) / 2:.4f}, {0.2 - WALL:.2f}, {(y0 + y1) / 2:.4f}) | cut(_void)") for i, (a, b, y0, y1) in enumerate(crossing)]
-    for name, rows in (("stones_a", stock[:14]), ("stones_b", stock[14:]), ("far", far), ("cuts", [void, *cuts])):
+    for name, rows in (("stones_a", stock[:14]), ("stones_b", stock[14:]), ("slabs", slabs), ("far", far), ("cuts", [void, *cuts])):
         f = SRC / f"stone_bridge/{name}.sculta"; text = "\n".join(["# 由 src/assets/stone_bridge.py 的 write_stones 生成，别手改", *rows, ""])
         if not f.exists() or f.read_text(encoding="utf8") != text:
             f.write_text(text, encoding="utf8", newline="\n")
@@ -152,7 +154,7 @@ def make():
         for k, out in enumerate((0.22, 0.50)):
             lay("pier", wall(-2 - out / 2, 2 + out / 2, np.linspace(SLAB, TOP, 3)[k:k + 2], PIER + out, 1.45, 0.8, ends=True, use="slab"), side)
         lay("pier", eaves(-2, 2), side); P("pier", ("rail_post", "rail_tube"), side @ T(-2, DECK_TOP, 4.0), atlas="metal")
-    lay("pier", ring(2.0, 3.5, rows(0.8, 4.52, 5, 9), 1.3), share=3); lay("pier", ring(2.42, 3.92, [4.52, IMPOST], 1.65), share=3); lay("pier", ring(2.5, 4.0, [-1.0, -0.22, 0.8], 1.75, 0.9, "foot"), share=3)
+    lay("pier", ring(2.0, 3.5, rows(0.8, 4.52, 5, 9, 0.15), 1.35, wobble=0.38), share=3); lay("pier", ring(2.42, 3.92, [4.52, IMPOST], 1.65), share=3); lay("pier", ring(2.5, 4.0, [-1.0, -0.22, 0.8], 1.75, 0.9, "foot"), share=3)
     P("pier", ("pier_core",), tex=0.12); lay("pier", paving(-2, 2)); P("deck", ("deck_core",), tex=0.10)
     # 两头：露出来的端墙和多挑出去的两米桥面
     lay("end", wall(0.02 - WALL, WALL - 0.02, ROWS, 2.0), R("y", 90)); lay("end", paving(2, 4)); P("end", ("end_core",), T(3, 0, 0), tex=0.10)
@@ -174,9 +176,12 @@ def eaves(x0, x1):
 
 
 def paving(x0, x1):
-    """桥面的大石板，四排。"""
-    w = (DECK - 1.0) / 2
-    return [q for i in range(4) for q in moved(T(0, DECK_TOP, w * (i - 1.5)) @ R("x", -90), [stone(u, v, -w / 2, w / 2, 0.0, 0.30, use="flag") for q in [course(x0, x1, 2.1, i % 2 and x1 - x0 > 4)] for u, v in zip(q, q[1:])])]
+    """桥面：横着铺的大石板，一排两块，中缝左右错开；和两边的桥檐之间各留一道通长的缝（效果图 05）。"""
+    out = []; half = DECK - 1.05 - 0.05; xs = course(x0, x1, 2.0, wobble=0.12)
+    for i, (a, b) in enumerate(zip(xs, xs[1:])):
+        m = (1 if i % 2 else -1) * rng.uniform(0.35, 0.9); frame = T((a + b) / 2, DECK_TOP, 0) @ R("x", -90) @ R("z", 90)
+        out += moved(frame, [stone(u, v, (a - b) / 2, (b - a) / 2, 0.0, 0.30, use="flag") for u, v in ((-half, m), (m, half))])
+    return out
 
 
 def measure(geo):
