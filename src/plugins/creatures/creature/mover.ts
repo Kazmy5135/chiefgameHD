@@ -252,11 +252,13 @@ export class Mover implements RootMotion {
     vec3.zero(this.walk);
   }
 
-  /** 临界阻尼：起得慢、停得稳。 */
+  /** 临界阻尼：起得慢、停得稳。用精确解，闲着的怪一步跨很久也不发散。 */
   private rise(height: number, dt: number): void {
-    const pull = (height - this.position[1]) * CLIMB_RATE ** 2 - 2 * CLIMB_RATE * this.climb;
-    this.climb += pull * dt;
-    this.position[1] += this.climb * dt;
+    const offset = this.position[1] - height;
+    const push = (this.climb + CLIMB_RATE * offset) * dt;
+    const decay = Math.exp(-CLIMB_RATE * dt);
+    this.climb = (this.climb - CLIMB_RATE * push) * decay;
+    this.position[1] = height + (offset + push) * decay;
   }
 
   private heading(velocity: Vec3): Vec3 {
