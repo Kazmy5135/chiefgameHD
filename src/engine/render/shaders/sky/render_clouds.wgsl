@@ -11,11 +11,11 @@ struct Lattice {
 @group(1) @binding(2) var<uniform> lattice: Lattice;
 @group(1) @binding(3) var output: texture_storage_2d<rg11b10ufloat, write>;
 
-const VIEW_STEPS = 192;
+const VIEW_STEPS = 128;
 // 云里每步多长，米
-const FINE_STEP = 10.0;
+const FINE_STEP = 16.0;
 // 远处看不清，步子按距离放大
-const STEP_PER_METER = 0.008;
+const STEP_PER_METER = 0.012;
 const LIGHT_STEPS = 4;
 const SHAFT_STEPS = 8;
 // 光穿过云时只细看眼前这一段，米：再远的遮挡差别不大，只会让整片云一样暗
@@ -47,7 +47,7 @@ fn lookUp(direction: vec3f) -> vec3f {
 
 // 云外大步走，碰到云退回一步改小步，边缘才有形
 fn marchClouds(direction: vec3f, start: f32, end: f32) -> vec3f {
-  let coarse = max((end - start) / 128.0, FINE_STEP);
+  let coarse = max((end - start) / 72.0, FINE_STEP);
   var distance = start;
   var stepLength = coarse;
   var transmittance = 1.0;

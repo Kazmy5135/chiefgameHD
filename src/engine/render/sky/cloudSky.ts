@@ -5,8 +5,8 @@ import type { FrameContext } from '../feature.ts';
 import { cloudLayerAt, driftedBy } from './cloudLayer.ts';
 
 const FORMAT: GPUTextureFormat = 'rg11b10ufloat';
-/** 每帧横着隔 16 个、竖着隔 8 个像素画一个，128 帧画完一轮。隔着画，每帧里云多云少都差不多，耗时才平稳。 */
-const STRIDE = [16, 8] as const;
+/** 每帧横竖各隔 16 个像素画一个，256 帧画完一轮。隔着画，每帧里云多云少都差不多，耗时才平稳。 */
+const STRIDE = [16, 16] as const;
 const ROUND_FRAMES = STRIDE[0] * STRIDE[1];
 /** 一轮画完、再完全显出来要两轮。云按那一刻的天气画，看起来就不滞后。 */
 const LEAD_SECONDS = 2 * ROUND_FRAMES * FIXED_STEP;

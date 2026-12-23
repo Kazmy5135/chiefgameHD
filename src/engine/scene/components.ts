@@ -59,6 +59,8 @@ const lightBase = {
   range: z.number().positive().default(12),
   /** 发光体半径，米；影响高光大小和阴影软硬。 */
   radius: z.number().min(0).default(0.05),
+  /** 高光留几成。灯罩、炉口本身看得见时设 0：反射里已经有它，再打一次高光就重了。 */
+  specular: z.number().min(0).max(1).default(1),
   castShadow: z.boolean().default(false),
   /** 火苗跳动的幅度，0 不跳。 */
   flicker: z.number().min(0).max(1).default(0),
