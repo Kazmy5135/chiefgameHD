@@ -28,7 +28,7 @@ import { compressTextures } from './textures/compressModel.ts';
 const MAX_TEXTURE = 2048;
 /** 见 docs/ARCHITECTURE.md「资产」。 */
 const MAX_FILE_MB = 20;
-const MAX_BOSS_FILE_MB = 30;
+const MAX_BOSS_FILE_MB = 48;
 
 const errorsSchema = z.array(z.number().positive()).min(1);
 
@@ -71,7 +71,7 @@ async function importModel(input: string): Promise<void> {
   console.log(`${path.relative(ROOT, output)}：${size.toFixed(1)} MB，${describe(document)}`);
   if (bare.length > 0) console.log(`  没有烘焙贴图的材质：${bare.join('、')}`);
   if (size > MAX_FILE_MB) {
-    console.warn(`  注意：单个文件上限 ${MAX_FILE_MB} MB，只有 Boss 整套放宽到 ${MAX_BOSS_FILE_MB} MB`);
+    console.warn(`  注意：导入后的整包上限 ${MAX_FILE_MB} MB，只有 Boss 放宽到 ${MAX_BOSS_FILE_MB} MB`);
   }
 }
 

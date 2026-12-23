@@ -1,0 +1,7 @@
+#! use hut wood port
+# 西棚和泵亭各有一面矮挡板，过路管的管口从板上伸出来
+wall_36 = low_wall(3.55, 470) | mat("wood_plank")
+wall_28 = low_wall(2.75, 480) | mat("wood_plank")
+port = pipe_port() | mat("iron_cast")
+port_back = pipe_port_back() | mat("iron_cast")
+port_bolt = inst(hexbolt(0.020) | mat("iron_cast"), at=port_bolts(), rot=[(90, 0, 0) for i in range(8)], name="port_bolt")

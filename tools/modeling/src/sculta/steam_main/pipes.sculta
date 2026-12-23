@@ -1,0 +1,7 @@
+#! use pipe
+# 从大穹顶通到锅炉的粗管，积木见 lib_pipe.sculta，怎么接在 src/assets/steam_main.py
+cu_run = pipe_run(4) | mat("copper_aged")
+cu_collar = pipe_collar() | mat("copper_aged")
+cu_flange = pipe_flange() | mat("copper_aged")
+cu_bolt = inst(hexbolt(0.075) | mat("iron_cast"), at=[(1.36*cos(pi/4*i), 1.36*sin(pi/4*i), 0.20) for i in range(8)], name="cu_bolt")
+cu_boss = pipe_boss() | mat("copper_aged")

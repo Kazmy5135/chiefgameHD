@@ -1,0 +1,17 @@
+# 左边的铁格栅走道，两块各 4.25 米，宽 1.5。局部原点在一块的正中，z = 0 是走面
+WX = 1.5
+WY = 4.25
+F = 0.14
+def bar(x, y, z, b=0.006) = box(x, y, z) | bevel(all, b, segs=1 + HI*2)
+walk_side = inst([bar(F, WY - 0.006, 0.022) | move(0, 0, -0.011), bar(0.030, WY - 0.006, 0.120) | move(F/2 - 0.015, 0, -0.078)] | mat("iron_cast"), at=[(WX/2 - F/2, 0, 0), (-(WX/2 - F/2), 0, 0)], rot=[(0, 0, 0), (0, 0, 180)], name="walk_side")
+walk_end = inst([bar(WX - 2*F + 0.01, F, 0.022) | move(0, 0, -0.012), bar(WX - 2*F + 0.01, 0.030, 0.110) | move(0, F/2 - 0.020, -0.070)] | mat("iron_cast"), at=[(0, WY/2 - F/2 - 0.003, 0), (0, -(WY/2 - F/2 - 0.003), 0)], rot=[(0, 0, 0), (0, 0, 180)], name="walk_end")
+# 立着的扁铁交叉成格，格子 0.135 × 0.18
+GX = WX - 2*F
+GY = WY - 2*F
+_long = bar(0.020, GY + 0.02, 0.050, 0.004) | mat("iron_cast")
+_cross = bar(GX + 0.02, 0.020, 0.046, 0.004) | mat("iron_cast")
+grate_long = inst(_long, at=[(-GX/2 + GX*(i + 1)/9, 0, -0.036) for i in range(8)], name="grate_long")
+grate_cross = inst(_cross, at=[(0, -GY/2 + GY*(i + 1)/22, -0.037 + 0.003*(rand(i, 2) - 0.5)) for i in range(21)], rot=[(0, 0, 0.5*(rand(i, 6) - 0.5)) for i in range(21)], name="grate_cross")
+walk_bolt = inst(stud(0.026) | mat("iron_cast"), at=[((2*(i % 2) - 1)*(WX/2 - F/2), -1.86 + 0.62*(i // 2), -0.002) for i in range(14)], name="walk_bolt")
+# 架走道的横梁和两条腿，脚插进水里，焊在筒底
+walk_leg = [bar(1.36, 0.10, 0.10, 0.010) | move(0, 0, -0.19), bar(0.10, 0.10, 1.00, 0.010) | move(-0.40, 0, -0.72), bar(0.10, 0.10, 1.45, 0.010) | move(0.56, 0, -0.95)] | mat("iron_cast")
