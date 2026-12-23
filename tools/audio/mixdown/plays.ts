@@ -49,6 +49,7 @@ const hit = (
   power: weapon === 'smash' ? 1 : 0,
   limb: undefined,
   isWeakSpot: weapon === 'smash',
+  isGuarded: false,
   isKill: false,
   hitStop: 0.06,
 });

@@ -33,15 +33,15 @@
         "streak": 0.08,
         "opacityOverLife": [
           [0, 1],
-          [0.6, 0.9],
-          [1, 0]
+          [0.45, 1],
+          [0.85, 0]
         ],
         "clarity": 0.76,
         "tear": 0.9,
         "sizeOverLife": [
           [0, 0.4],
           [0.3, 1],
-          [1, 1.5]
+          [1, 1.15]
         ]
       }
     },
@@ -76,7 +76,7 @@
       "motion": "effects/motions/water",
       "appearance": {
         "kind": "liquid",
-        "size": [0.025, 0.12],
+        "size": [0.018, 0.055],
         "color": [0.27, 0.31, 0.315],
         "roughness": 0.05,
         "streak": 0.04,
@@ -85,7 +85,8 @@
           [0.85, 1],
           [1, 0]
         ],
-        "clarity": 0.65
+        "clarity": 0.65,
+        "tear": 0.35
       }
     },
     {

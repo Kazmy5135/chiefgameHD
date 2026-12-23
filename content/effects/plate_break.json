@@ -1,0 +1,8 @@
+{
+  "variantOf": {
+    "effect": "effects/hit_horn",
+    "scale": 2.4,
+    "time": 1.2,
+    "amount": 0.8
+  }
+}

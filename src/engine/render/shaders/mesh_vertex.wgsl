@@ -11,6 +11,7 @@ struct Instance {
 
 const INSTANCE_SKINNED = 1u;
 const INSTANCE_MOVING = 2u;
+const INSTANCE_YIELDING = 4u;
 
 @group(3) @binding(0) var<storage, read> instances: array<Instance>;
 // 每个视角剔除后留下的实例编号；draw 的 firstInstance 指向其中一段
@@ -43,7 +44,7 @@ struct MeshVarying {
   @location(7) currentClip: vec3f,
   @location(8) previousClip: vec3f,
   @location(9) @interpolate(flat) seed: f32,
-  @location(10) @interpolate(flat) isMoving: u32,
+  @location(10) @interpolate(flat) flags: u32,
   @location(11) @interpolate(flat) instanceParams: vec4f,
   @location(12) @interpolate(flat) localUp: vec3f,
   @location(13) atlasUv: vec2f,
@@ -91,7 +92,7 @@ fn transformMesh(vertex: MeshAttributes) -> MeshVarying {
   out.currentClip = (frame.stableViewProjection * world).xyw;
   out.previousClip = (frame.previousViewProjection * previousWorld).xyw;
   out.seed = instance.seed;
-  out.isMoving = instance.flags & INSTANCE_MOVING;
+  out.flags = instance.flags;
   out.instanceParams = instance.params;
   let worldUp = vec3f(instance.world[0].y, instance.world[1].y, instance.world[2].y);
   let isSkinned = (instance.flags & INSTANCE_SKINNED) != 0u;
@@ -116,7 +117,7 @@ fn surfaceInput(in: MeshVarying, isFront: bool) -> SurfaceInput {
     normalize(toCamera),
     footprint,
     in.seed,
-    in.isMoving != 0u,
+    (in.flags & INSTANCE_MOVING) != 0u,
     in.instanceParams,
   );
 }

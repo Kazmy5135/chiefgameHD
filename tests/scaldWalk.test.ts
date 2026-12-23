@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
 import type { World } from '../src/engine/ecs/world.ts';
 import { findGround, isSolid } from '../src/engine/scene/volumes.ts';
+import { levelSchema } from '../src/play/config/level.ts';
+import { findNamed, placeOf } from '../src/play/scene/named.ts';
 import { readContent } from '../tools/lib/content.ts';
 import { spawnScene } from './spawnScene.ts';
 
@@ -75,4 +77,40 @@ it('从闸门棚出发，沸雨檐城要去的地方都走得到，也走得回�
   };
   const missed = Object.entries(places).filter(([, [x, z]]) => !reached.has(cellOf(x, z)));
   expect(missed.map(([name]) => name)).toEqual([]);
+});
+
+/** 绕缆的人要站得开、转得了身，镜头也退得出去：这么大一圈都是空的，米。 */
+const ROOM = 2;
+/** 头顶到这么高不能有东西，米。 */
+const HEADROOM = [2.2, 2.6, 3];
+
+/** 以这里为圆心的一圈全站得住，头顶也没东西。 */
+function hasRoom(world: World, x: number, z: number): boolean {
+  for (let dx = -ROOM; dx <= ROOM; dx += CELL) {
+    for (let dz = -ROOM; dz <= ROOM; dz += CELL) {
+      if (Math.hypot(dx, dz) > ROOM) continue;
+      const at = [x + dx, z + dz] as const;
+      const ground = findGround(world, [at[0], 0.5, at[1]], STEP + 0.1)?.height;
+      if (ground === undefined) return false;
+      if ([...HEIGHTS, ...HEADROOM].some((height) => isSolid(world, [at[0], ground + height, at[1]])))
+        return false;
+    }
+  }
+  return true;
+}
+
+it('每个铁座跟前都有半径 2 米的空地，站在正中就绕得到缆', () => {
+  const content = readContent();
+  const world = spawnScene(content, 'scald_eaves');
+  const { anchors, anchorReach } = content.load('play/scald_eaves', levelSchema).boss;
+  const crowded = anchors.filter(({ entity }) => {
+    const [x, , z] = placeOf(world, findNamed(world, entity));
+    for (let turn = 0; turn < 360; turn += 5) {
+      const angle = (turn * Math.PI) / 180;
+      const reach = anchorReach - 0.05;
+      if (hasRoom(world, x + Math.cos(angle) * reach, z + Math.sin(angle) * reach)) return false;
+    }
+    return true;
+  });
+  expect(crowded.map(({ entity }) => entity)).toEqual([]);
 });
