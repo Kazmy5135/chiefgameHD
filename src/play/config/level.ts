@@ -38,6 +38,8 @@ export type Condition = z.output<typeof condition>;
 
 export const levelSchema = z.strictObject({
   scene: z.string(),
+  /** 这一局的怪；场景里摆的那些只给参观看。 */
+  encounter: z.string(),
   hunter: z.string(),
   /** 标题画面用哪个机位、停在一轮天气的第几秒。 */
   title: z.strictObject({ shot: z.string(), weather: z.number() }),

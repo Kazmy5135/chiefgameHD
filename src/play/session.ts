@@ -10,6 +10,7 @@ import {
   type World,
 } from '#engine';
 import { Game, type GameEvent, GameEventLog, type GameMode, type GameState, type Settlement } from '#game';
+import { startEncounter } from '../plugins/creatures/index.ts';
 import { Hammer } from './combat/hammer.ts';
 import { Hook } from './combat/hook.ts';
 import { actionsSchema, hunterSchema, type HunterConfig, type ActionTable } from './config/hunter.ts';
@@ -131,6 +132,7 @@ export class PlaySession {
     this.controls.forget();
     this.parts.control.place();
     world.set(world.create(), Game, { state: this.state, events: this.events });
+    startEncounter(world, this.level.encounter);
     for (const { prefab, position } of this.level.extras)
       this.context.spawn({ prefab, components: { Transform: { position } } });
     this.parts.run.foes.update();

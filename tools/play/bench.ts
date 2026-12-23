@@ -10,6 +10,7 @@ import {
   Model,
   ModelInstance,
   type ModelInstanceData,
+  Name,
   SCENE_COMPONENTS,
   Transform,
 } from '../../src/engine/scene/components.ts';
@@ -20,7 +21,7 @@ import { transformSystem } from '../../src/engine/scene/transformSystem.ts';
 import { Weather, weatherCycleSchema } from '../../src/engine/weather/weather.ts';
 import type { GameEvent, GameState } from '../../src/game/index.ts';
 import { type Controls, PlayPlugin, type PlaySession, ShoulderCamera } from '../../src/play/index.ts';
-import { creaturesPlugin } from '../../src/plugins/creatures/index.ts';
+import { Creature, creaturesPlugin } from '../../src/plugins/creatures/index.ts';
 import { HunterBody } from '../../src/plugins/hunter/index.ts';
 import { readContent } from '../lib/content.ts';
 import { SCENERY_COMPONENTS } from '../lib/sceneComponents.ts';
@@ -29,7 +30,7 @@ const IS_CREATURE = /^prefabs\/creatures\//;
 
 export interface BenchOptions {
   readonly level?: string;
-  /** 留下哪些怪，按场景里的名字；不写全留。 */
+  /** 留下哪些怪，按这一局的怪里的名字；不写全留。 */
   readonly creatures?: (name: string) => boolean;
   readonly seed?: number;
 }
@@ -74,10 +75,11 @@ export class PlayBench {
     this.levelsConfig = scene.levels;
     this.weather = new Weather(content.load(scene.weather, weatherCycleSchema));
     for (const entity of scene.entities) {
-      if (!IS_CREATURE.test(entity.prefab ?? '') || creatures(entity.name ?? '')) this.factory.spawn(entity);
+      if (!IS_CREATURE.test(entity.prefab ?? '')) this.factory.spawn(entity);
     }
     transformSystem.update(this.context());
     this.session.begin(this.world, this.weather, this.levels, this.time);
+    this.stageCreatures(creatures);
     this.camera = new ShoulderCamera(this.session.terrain);
     this.loadModels();
   }
@@ -131,6 +133,13 @@ export class PlayBench {
 
   events<T extends GameEvent['type']>(type: T): Extract<GameEvent, { type: T }>[] {
     return this.log.filter((event): event is Extract<GameEvent, { type: T }> => event.type === type);
+  }
+
+  /** 走一步让这一局的怪上场，再拿掉不要的。 */
+  private stageCreatures(isWanted: (name: string) => boolean): void {
+    this.systems.run('fixed', { ...this.context(), dt: FIXED_STEP });
+    for (const [entity, name] of [...this.world.query(Name, Creature)])
+      if (!isWanted(name)) this.factory.despawn(entity);
   }
 
   private subject(): Parameters<ShoulderCamera['update']>[0] {

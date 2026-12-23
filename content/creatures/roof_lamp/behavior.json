@@ -1,5 +1,6 @@
 {
   "initial": "disguise",
+  "polite": true,
   "interrupts": [
     {
       "when": {
@@ -23,6 +24,21 @@
       },
       "to": "death",
       "except": ["dead"]
+    },
+    {
+      "when": {
+        "signal": "hit:hook",
+        "mode": "attached"
+      },
+      "to": "yanked",
+      "except": ["dead", "broken", "leaping"]
+    },
+    {
+      "when": {
+        "signal": "hit:hook"
+      },
+      "to": "stunned",
+      "except": ["dead", "broken", "leaping"]
     },
     {
       "when": {
@@ -383,6 +399,28 @@
       ],
       "scald": 20
     },
+    "yanked": {
+      "posture": "lamp_air",
+      "do": {
+        "leapAtTarget": {
+          "time": 0.45,
+          "height": 0.3,
+          "reach": 12,
+          "lead": 0,
+          "short": 1.5
+        }
+      },
+      "tags": ["leaping", "broken"],
+      "next": [
+        {
+          "when": {
+            "mode": "walk"
+          },
+          "to": "stunned"
+        }
+      ],
+      "scald": 20
+    },
     "slip": {
       "posture": "lamp_loom",
       "enter": "lamp_slip",
@@ -445,8 +483,18 @@
       "next": [
         {
           "when": {
-            "lasting": { "seconds": 1.2, "when": { "not": { "route": {} } } },
-            "slot": { "kind": "lamp_hook", "within": 6 }
+            "lasting": {
+              "seconds": 1.2,
+              "when": {
+                "not": {
+                  "route": {}
+                }
+              }
+            },
+            "slot": {
+              "kind": "lamp_hook",
+              "within": 6
+            }
           },
           "to": "jump_ready"
         },
@@ -507,7 +555,12 @@
           ]
         },
         {
-          "when": { "time": [2.5, 3.5], "distance": { "max": 0.4 } },
+          "when": {
+            "time": [2.5, 3.5],
+            "distance": {
+              "max": 0.4
+            }
+          },
           "to": "hood_ready"
         }
       ],
@@ -525,8 +578,18 @@
       "next": [
         {
           "when": {
-            "lasting": { "seconds": 1.2, "when": { "not": { "route": {} } } },
-            "slot": { "kind": "lamp_hook", "within": 6 }
+            "lasting": {
+              "seconds": 1.2,
+              "when": {
+                "not": {
+                  "route": {}
+                }
+              }
+            },
+            "slot": {
+              "kind": "lamp_hook",
+              "within": 6
+            }
           },
           "to": "jump_ready"
         },

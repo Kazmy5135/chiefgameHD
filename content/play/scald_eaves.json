@@ -1,5 +1,6 @@
 {
   "scene": "scenes/scald_eaves",
+  "encounter": "encounters/scald_eaves",
   "hunter": "hunters/barto",
   "title": {
     "shot": "01_dry",
