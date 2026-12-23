@@ -2,17 +2,17 @@
   "model": "eye",
   "params": {
     "irisDepth": 0.1,
-    "irisColor": "#4E3626",
-    "innerColor": "#8A6440",
+    "irisColor": "#2E1C10",
+    "innerColor": "#4E311B",
     "glowLuminance": 0,
-    "rimColor": "#241610",
-    "scleraColor": "#BDB4AA",
+    "rimColor": "#0E0805",
+    "scleraColor": "#B9ADA0",
     "flushColor": "#A8746A",
     "flushAmount": 0.3,
     "veinColor": "#5E1412",
-    "veinAmount": 0.25,
+    "veinAmount": 0.3,
     "pupilRound": 1,
-    "pupilWidth": 0.26
+    "pupilWidth": 0.4
   },
   "textures": {
     "grungeMap": "materials/grunge.png",
@@ -20,6 +20,6 @@
     "vesselMap": "materials/vessels.png"
   },
   "average": {
-    "albedo": "#A89C92"
+    "albedo": "#9C9086"
   }
 }

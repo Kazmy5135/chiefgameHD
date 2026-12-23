@@ -35,7 +35,14 @@
       "damping": 0.25,
       "limit": 5
     },
-    { "channel": "body.y", "from": "any", "gain": -0.01, "frequency": 1.6, "damping": 0.4, "limit": 0.1 },
+    {
+      "channel": "body.y",
+      "from": "any",
+      "gain": -0.01,
+      "frequency": 1.6,
+      "damping": 0.4,
+      "limit": 0.1
+    },
     {
       "channel": "arm_l1.bend_c",
       "part": "arm_l1",
@@ -116,10 +123,64 @@
       "frequency": 0.35,
       "damping": 0.9,
       "limit": 35
+    },
+    {
+      "channel": "arm_l3.bend_b",
+      "part": "arm_l1",
+      "from": "any",
+      "gain": -14,
+      "frequency": 2.6,
+      "damping": 0.25,
+      "limit": 60
+    },
+    {
+      "channel": "arm_l4.bend_b",
+      "part": "arm_l1",
+      "from": "any",
+      "gain": -14,
+      "frequency": 2.2,
+      "damping": 0.25,
+      "limit": 60
+    },
+    {
+      "channel": "body.roll",
+      "part": "arm_l1",
+      "from": "any",
+      "gain": -0.5,
+      "frequency": 1.8,
+      "damping": 0.3,
+      "limit": 8
+    },
+    {
+      "channel": "arm_r3.bend_b",
+      "part": "arm_r1",
+      "from": "any",
+      "gain": -14,
+      "frequency": 2.6,
+      "damping": 0.25,
+      "limit": 60
+    },
+    {
+      "channel": "arm_r4.bend_b",
+      "part": "arm_r1",
+      "from": "any",
+      "gain": -14,
+      "frequency": 2.2,
+      "damping": 0.25,
+      "limit": 60
+    },
+    {
+      "channel": "body.roll",
+      "part": "arm_r1",
+      "from": "any",
+      "gain": 0.5,
+      "frequency": 1.8,
+      "damping": 0.3,
+      "limit": 8
     }
   ],
   "vitals": {
-    "health": 8000,
+    "health": 2400,
     "poise": 100000,
     "poiseRecovery": 1000,
     "hurtboxes": {
@@ -141,7 +202,9 @@
           "side": [0, 1, 0],
           "multiplier": 0.4,
           "bones": ["arm_l1_0*", "arm_l1_10", "arm_l1_11", "arm_l1_12"]
-        }
+        },
+        "vital": false,
+        "strains": ["arm_l3", "arm_l4"]
       },
       "arm_l2": {
         "bone": "arm_l2_*",
@@ -151,7 +214,9 @@
           "side": [0, 1, 0],
           "multiplier": 0.4,
           "bones": ["arm_l2_0*", "arm_l2_10", "arm_l2_11", "arm_l2_12"]
-        }
+        },
+        "vital": false,
+        "strains": ["arm_l3", "arm_l4"]
       },
       "arm_l3": {
         "bone": "arm_l3_*",
@@ -167,8 +232,8 @@
       }
     },
     "limbs": {
-      "arm_l3": { "health": 900, "loosen": { "damage": 300, "seconds": 4 }, "cut": 3 },
-      "arm_l4": { "health": 900, "loosen": { "damage": 300, "seconds": 4 }, "cut": 3 }
+      "arm_l3": { "health": 300, "loosen": { "damage": 150, "seconds": 4 }, "tear": 0.8, "cut": 3 },
+      "arm_l4": { "health": 300, "loosen": { "damage": 150, "seconds": 4 }, "tear": 0.8, "cut": 3 }
     }
   },
   "meters": {

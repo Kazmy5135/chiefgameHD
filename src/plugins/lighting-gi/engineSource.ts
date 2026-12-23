@@ -48,10 +48,7 @@ export class EngineSource implements TraceSource {
   private isArticulated(instance: ModelInstanceData): boolean {
     if (this.articulated.has(instance)) return true;
     const { asset, globals, previousGlobals } = instance;
-    const isMoving =
-      asset.skins.length > 0 ||
-      asset.clips.size > 0 ||
-      globals.some((value, index) => value !== previousGlobals[index]);
+    const isMoving = asset.skins.length > 0 || asset.clips.size > 0 || differs(globals, previousGlobals);
     if (isMoving) this.articulated.add(instance);
     return isMoving;
   }
@@ -109,6 +106,12 @@ function tracedLight(config: LightConfig, world: Mat4): TracedLight {
   return config.kind === 'spot'
     ? { ...light, cone: [radians(config.innerAngle), radians(config.outerAngle)] }
     : light;
+}
+
+/** 每帧每个静止的模型都要比一遍，所以不用带回调的写法。 */
+function differs(a: Float32Array, b: Float32Array): boolean {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return true;
+  return false;
 }
 
 function radians(degrees: number): number {

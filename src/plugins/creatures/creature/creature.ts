@@ -47,6 +47,8 @@ const BODY_SHARE = 0.7;
 const DRYING = 2;
 /** 动作发这个开头的信号就断掉那条肢体，演示断腕用。 */
 const SEVER = 'sever:';
+/** 肢体断了，往外报的也是这个。 */
+const SEVERED = 'severed:';
 /** 动作发这个信号时两头互换。 */
 const REVERSE = 'reverse';
 
@@ -179,11 +181,13 @@ export class Creature implements Actor {
     const { playCount } = this.player;
     const { intent, focus, state } = this.driver.update(senses, dt);
     this.state = state;
-    const signals = this.player.update(dt * this.values[this.channel.tempo]);
+    const { limbs } = this.vitals;
+    const signals = this.player.update(dt * this.values[this.channel.tempo]).concat(limbs.takeNews());
     for (const signal of signals) {
       this.pending.add(signal);
       if (signal === REVERSE) this.reverse();
-      if (signal.startsWith(SEVER)) this.sever(this.appendages.rename(signal.slice(SEVER.length)));
+      if (signal.startsWith(SEVER)) limbs.sever(this.appendages.rename(signal.slice(SEVER.length)));
+      if (signal.startsWith(SEVERED)) this.sever(signal.slice(SEVERED.length));
     }
     if (this.player.playCount !== playCount) this.strikes.reset();
 
@@ -213,8 +217,6 @@ export class Creature implements Actor {
     this.pending.add('hit').add(`hit:${hit.kind}`).add(`hit:${hit.kind}:${outcome.part}`);
     if (outcome.broken) this.pending.add('broken').add(`broken:${outcome.part}`);
     if (outcome.killed) this.pending.add('dead');
-    if (outcome.limb) this.pending.add(outcome.limb).add(`${outcome.limb}:${outcome.part}`);
-    if (outcome.limb === 'severed') this.sever(outcome.part);
     return outcome;
   }
 
@@ -276,8 +278,7 @@ export class Creature implements Actor {
   };
 
   private sever(limb: string): void {
-    this.vitals.limbs.sever(limb);
-    if (this.vitals.limbs.has(limb)) this.appendages.sever(limb, this.vitals.limbs.cutOf(limb));
+    this.appendages.sever(limb, this.vitals.limbs.cutOf(limb));
   }
 
   private updateGrab(strikes: readonly Strike[], signals: readonly string[]): void {

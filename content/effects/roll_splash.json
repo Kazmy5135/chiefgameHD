@@ -1,0 +1,131 @@
+{
+  "layers": [
+    {
+      "name": "film",
+      "emission": {
+        "ground": ["wood", "metal", "stone", "mud"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.4,
+          "inner": 0.1
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 60
+          },
+          {
+            "time": 0.12,
+            "count": 60
+          },
+          {
+            "time": 0.24,
+            "count": 48
+          }
+        ],
+        "life": [0.4, 0.9],
+        "speed": [1.2, 3.2],
+        "spread": 56,
+        "inheritVelocity": 0.4,
+        "weather": {
+          "channel": "wetness",
+          "influence": 1,
+          "threshold": 0.2
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": "effects/appearances/water_drop"
+    },
+    {
+      "name": "water",
+      "emission": {
+        "ground": ["water"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.45,
+          "inner": 0.2
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 100
+          },
+          {
+            "time": 0.12,
+            "count": 90
+          },
+          {
+            "time": 0.24,
+            "count": 60
+          }
+        ],
+        "life": [0.6, 1.2],
+        "speed": [1.6, 4],
+        "spread": 42,
+        "inheritVelocity": 0.4,
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": "effects/appearances/water_drop"
+    },
+    {
+      "name": "sheet",
+      "emission": {
+        "ground": ["water"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.45,
+          "inner": 0.25
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 20
+          },
+          {
+            "time": 0.14,
+            "count": 16
+          }
+        ],
+        "life": [0.3, 0.6],
+        "speed": [1.4, 3],
+        "spread": 34,
+        "inheritVelocity": 0.4,
+        "prewarm": false
+      },
+      "motion": "effects/motions/water",
+      "appearance": "effects/appearances/water_sheet"
+    },
+    {
+      "name": "dust",
+      "emission": {
+        "ground": ["wood", "stone", "metal"],
+        "shape": {
+          "type": "disc",
+          "radius": 0.4
+        },
+        "bursts": [
+          {
+            "time": 0,
+            "count": 10
+          },
+          {
+            "time": 0.16,
+            "count": 8
+          }
+        ],
+        "life": [0.6, 1.3],
+        "speed": [0.5, 1.4],
+        "spread": 60,
+        "weather": {
+          "channel": "wetness",
+          "influence": -1
+        },
+        "prewarm": false
+      },
+      "motion": "effects/motions/dust_puff",
+      "appearance": "effects/appearances/dust"
+    }
+  ]
+}

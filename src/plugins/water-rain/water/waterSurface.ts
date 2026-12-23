@@ -199,14 +199,19 @@ interface Mirror {
 }
 
 function lookUniforms(water: WaterProfile): Record<string, number | readonly number[]> {
-  const { medium, foam, film } = water;
+  const { medium, foam, film, sun } = water;
   return {
     absorption: medium.absorption,
     scattering: medium.scattering,
     skyGlow: medium.skyGlow,
     refractiveIndex: medium.refractiveIndex,
+    siltColor: medium.silt.color,
+    siltAmount: medium.silt.amount,
+    siltDepth: medium.silt.depth,
     contactWidth: foam.contactWidth,
     foamColor: foam.color,
+    sunSpread: sun.spread,
+    sunBeam: sun.beam,
     foamCoverage: foam.coverage,
     rainFroth: foam.rain,
     rainPits: foam.pits,

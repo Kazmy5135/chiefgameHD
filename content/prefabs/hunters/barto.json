@@ -1,0 +1,7 @@
+{
+  "components": {
+    "Transform": {},
+    "HunterBody": { "definition": "hunters/barto/body" },
+    "Model": { "generator": "creature_blockout", "params": { "config": "hunters/barto/blockout" } }
+  }
+}

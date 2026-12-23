@@ -20,7 +20,7 @@ export interface VfxQuality {
 
 export const VFX_QUALITY: PerTier<VfxQuality> = {
   low: {
-    particleCapacity: 24576,
+    particleCapacity: 28672,
     particleDensity: 0.5,
     fogGrid: [96, 54, 48],
     fogHistory: 0.9,
@@ -28,7 +28,7 @@ export const VFX_QUALITY: PerTier<VfxQuality> = {
     smokeReduction: 2,
   },
   medium: {
-    particleCapacity: 32768,
+    particleCapacity: 36864,
     particleDensity: 0.75,
     fogGrid: [128, 72, 64],
     fogHistory: 0.92,

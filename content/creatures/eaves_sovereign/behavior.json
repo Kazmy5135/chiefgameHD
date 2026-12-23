@@ -5,35 +5,20 @@
     "within": 8.1
   },
   "interrupts": [
+    { "when": { "signal": "dead", "mode": "walk" }, "to": "death_down", "except": ["dead"] },
+    { "when": { "signal": "dead" }, "to": "death", "except": ["dead"] },
     {
-      "when": {
-        "signal": "dead",
-        "mode": "walk"
-      },
-      "to": "dead_down",
-      "except": ["dead"]
-    },
-    {
-      "when": {
-        "signal": "dead"
-      },
-      "to": "death",
-      "except": ["dead"]
-    },
-    {
-      "when": {
-        "signal": "dragged"
-      },
+      "when": { "signal": "dragged", "limbs": { "state": "severed", "min": 2 } },
       "to": "drag",
       "except": ["dead", "dragged", "busy", "asleep"]
     },
     {
-      "when": {
-        "signal": "severed"
-      },
-      "to": "severed",
-      "except": ["dead", "dragged", "busy"]
-    }
+      "when": { "signal": "tether", "limbs": { "state": "severed", "min": 2 } },
+      "to": "tethered",
+      "except": ["dead", "dragged", "busy", "asleep"]
+    },
+    { "when": { "signal": "tearing" }, "to": "tearing", "except": ["dead", "dragged", "busy"] },
+    { "when": { "signal": "severed" }, "to": "severed", "except": ["dead", "dragged", "busy"] }
   ],
   "states": {
     "asleep": {
@@ -85,105 +70,42 @@
     "hang": {
       "posture": "king_idle",
       "next": [
+        { "when": { "limbs": { "state": "severed", "min": 2 } }, "to": "hang_2" },
+        { "when": { "rain": "falling" }, "to": "hide" },
         {
-          "when": {
-            "limbs": {
-              "state": "severed",
-              "min": 3
-            }
-          },
-          "to": "hang_2"
-        },
-        {
-          "when": {
-            "rain": "falling"
-          },
-          "to": "hide"
-        },
-        {
-          "when": {
-            "time": [1.0, 2.4]
-          },
+          "when": { "time": [1.6, 2.8] },
           "to": [
             {
               "to": "sweep",
               "weight": 3,
               "when": {
-                "distance": {
-                  "min": 1.5,
-                  "max": 6.4
-                },
+                "distance": { "min": 1.5, "max": 6.4 },
                 "any": [
-                  {
-                    "not": {
-                      "overdue": {
-                        "state": "pound",
-                        "attacks": 3
-                      }
-                    }
-                  },
-                  {
-                    "distance": {
-                      "min": 5.4
-                    }
-                  }
+                  { "not": { "overdue": { "state": "pound", "attacks": 2 } } },
+                  { "distance": { "min": 5.4 } }
                 ]
               }
             },
-            {
-              "to": "pound",
-              "weight": 3,
-              "when": {
-                "distance": {
-                  "min": 0,
-                  "max": 5.4
-                }
-              }
-            },
+            { "to": "pound", "weight": 3, "when": { "distance": { "min": 0, "max": 5.4 } } },
             {
               "to": "grab_l",
               "weight": 1,
               "when": {
-                "distance": {
-                  "min": 1.5,
-                  "max": 4.6
-                },
-                "not": {
-                  "overdue": {
-                    "state": "pound",
-                    "attacks": 3
-                  }
-                }
+                "distance": { "min": 1.5, "max": 4.6 },
+                "not": { "overdue": { "state": "pound", "attacks": 2 } }
               }
             },
             {
               "to": "grab_r",
               "weight": 1,
               "when": {
-                "distance": {
-                  "min": 1.5,
-                  "max": 4.6
-                },
-                "not": {
-                  "overdue": {
-                    "state": "pound",
-                    "attacks": 3
-                  }
-                }
+                "distance": { "min": 1.5, "max": 4.6 },
+                "not": { "overdue": { "state": "pound", "attacks": 2 } }
               }
             }
           ]
         },
-        {
-          "when": {
-            "time": [1.5, 3],
-            "bearing": {
-              "min": 14,
-              "abs": true
-            }
-          },
-          "to": "shift"
-        }
+        { "when": { "time": [1.5, 3], "bearing": { "min": 14, "abs": true } }, "to": "shift" }
       ]
     },
     "shift": {
@@ -243,96 +165,41 @@
     "hang_2": {
       "posture": "king_idle2",
       "next": [
+        { "when": { "rain": "falling" }, "to": "hide" },
         {
-          "when": {
-            "rain": "falling"
-          },
-          "to": "hide"
-        },
-        {
-          "when": {
-            "time": [1.0, 2.4]
-          },
+          "when": { "time": [1.6, 2.8] },
           "to": [
             {
               "to": "sweep_2",
               "weight": 3,
               "when": {
-                "distance": {
-                  "min": 1.5,
-                  "max": 6.4
-                },
+                "distance": { "min": 1.5, "max": 6.4 },
                 "any": [
-                  {
-                    "not": {
-                      "overdue": {
-                        "state": "pound_2",
-                        "attacks": 3
-                      }
-                    }
-                  },
-                  {
-                    "distance": {
-                      "min": 5.4
-                    }
-                  }
+                  { "not": { "overdue": { "state": "pound_2", "attacks": 3 } } },
+                  { "distance": { "min": 5.4 } }
                 ]
               }
             },
-            {
-              "to": "pound_2",
-              "weight": 3,
-              "when": {
-                "distance": {
-                  "min": 0,
-                  "max": 5.4
-                }
-              }
-            },
+            { "to": "pound_2", "weight": 3, "when": { "distance": { "min": 0, "max": 5.4 } } },
             {
               "to": "ink",
               "weight": 2,
               "when": {
-                "distance": {
-                  "min": 2,
-                  "max": 8
-                },
-                "not": {
-                  "overdue": {
-                    "state": "pound_2",
-                    "attacks": 3
-                  }
-                }
+                "distance": { "min": 2, "max": 8 },
+                "not": { "overdue": { "state": "pound_2", "attacks": 3 } }
               }
             },
             {
               "to": "quake",
               "weight": 1,
               "when": {
-                "distance": {
-                  "min": 0,
-                  "max": 9
-                },
-                "not": {
-                  "overdue": {
-                    "state": "pound_2",
-                    "attacks": 3
-                  }
-                }
+                "distance": { "min": 0, "max": 9 },
+                "not": { "overdue": { "state": "pound_2", "attacks": 3 } }
               }
             }
           ]
         },
-        {
-          "when": {
-            "time": [1.5, 3],
-            "bearing": {
-              "min": 14,
-              "abs": true
-            }
-          },
-          "to": "shift_2"
-        }
+        { "when": { "time": [1.5, 3], "bearing": { "min": 14, "abs": true } }, "to": "shift_2" }
       ]
     },
     "shift_2": {
@@ -502,51 +369,39 @@
       "tags": ["hiding"],
       "cooldown": [0, 0],
       "next": [
-        {
-          "when": {
-            "rain": "dry"
-          },
-          "to": "hang"
-        },
+        { "when": { "rain": "dry", "limbs": { "state": "severed", "min": 2 } }, "to": "hang_2" },
+        { "when": { "rain": "dry" }, "to": "hang" },
         {
           "when": {
             "time": [2.5, 4.5],
-            "distance": {
-              "min": 1.5,
-              "max": 4.6
-            },
-            "not": {
-              "limbs": {
-                "state": "severed",
-                "min": 3
-              }
-            }
+            "distance": { "min": 1.5, "max": 4.6 },
+            "not": { "limbs": { "state": "severed", "min": 2 } }
           },
           "to": [
-            {
-              "to": "grab_l",
-              "weight": 1
-            },
-            {
-              "to": "grab_r",
-              "weight": 1
-            }
+            { "to": "grab_l", "weight": 1 },
+            { "to": "grab_r", "weight": 1 }
           ]
         }
       ]
+    },
+    "tearing": {
+      "posture": "king_idle",
+      "enter": "king_tearing",
+      "next": [{ "when": { "motionDone": true }, "to": "hang" }]
     },
     "severed": {
       "posture": "king_idle",
       "enter": "king_severed",
       "tags": ["busy"],
       "next": [
-        {
-          "when": {
-            "motionDone": true
-          },
-          "to": "hang"
-        }
+        { "when": { "motionDone": true, "limbs": { "state": "severed", "min": 2 } }, "to": "hang_2" },
+        { "when": { "motionDone": true }, "to": "hang" }
       ]
+    },
+    "tethered": {
+      "posture": "king_strain",
+      "tags": ["tethered"],
+      "next": [{ "when": { "any": [{ "signal": "untether" }, { "time": 25 }] }, "to": "hang_2" }]
     },
     "drag": {
       "posture": "king_idle2",
@@ -564,110 +419,49 @@
     "crash": {
       "posture": "king_ground",
       "enter": "king_fall",
-      "do": {
-        "dropDown": {
-          "time": 0.95,
-          "height": 0.75,
-          "ahead": 8
-        }
-      },
+      "do": { "dropDown": { "time": 0.95, "height": 0.75, "ahead": 8, "face": true } },
       "tags": ["leaping", "busy", "dragged"],
-      "next": [
-        {
-          "when": {
-            "mode": "walk"
-          },
-          "to": "landed"
-        }
-      ]
+      "next": [{ "when": { "mode": "walk" }, "to": "landed" }]
     },
     "landed": {
       "posture": "king_ground",
       "enter": "king_crash",
       "tags": ["dragged"],
-      "scald": 40,
-      "next": [
-        {
-          "when": {
-            "motionDone": true
-          },
-          "to": "grounded"
-        }
-      ]
+      "scald": 15,
+      "next": [{ "when": { "motionDone": true }, "to": "grounded" }]
     },
     "grounded": {
       "posture": "king_ground",
       "tags": ["dragged"],
-      "scald": 40,
+      "scald": 15,
       "next": [
-        {
-          "when": {
-            "rain": "falling"
-          },
-          "to": "soften"
-        },
-        {
-          "when": {
-            "time": 12
-          },
-          "to": "retreat"
-        }
+        { "when": { "rain": "falling" }, "to": "soften" },
+        { "when": { "time": 10 }, "to": "retreat" }
       ]
     },
     "soften": {
       "posture": "king_ground",
       "enter": "king_soften",
       "tags": ["dragged"],
-      "scald": 40,
-      "next": [
-        {
-          "when": {
-            "motionDone": true
-          },
-          "to": "exposed"
-        }
-      ]
+      "scald": 15,
+      "next": [{ "when": { "motionDone": true }, "to": "exposed" }]
     },
     "exposed": {
       "posture": "king_exposed",
+      "enter": "king_prop",
       "tags": ["dragged", "exposed"],
-      "scald": 40,
-      "emit": {
-        "nerve_steam": 1
-      },
-      "next": [
-        {
-          "when": {
-            "lasting": {
-              "seconds": 3,
-              "when": {
-                "rain": "dry"
-              }
-            }
-          },
-          "to": "retreat"
-        }
-      ]
+      "scald": 15,
+      "emit": { "nerve_steam": 1 },
+      "next": [{ "when": { "time": 18 }, "to": "retreat" }]
     },
     "retreat": {
       "posture": "king_idle2",
       "enter": "king_retreat",
-      "do": {
-        "leapToSlot": {
-          "kind": "throne",
-          "time": 4.4,
-          "height": 0,
-          "within": 30
-        }
-      },
+      "do": { "leapToSlot": { "kind": "throne", "time": 4.4, "height": 0, "within": 30 } },
       "tags": ["leaping", "busy"],
       "next": [
-        {
-          "when": {
-            "motionDone": true
-          },
-          "to": "hang"
-        }
+        { "when": { "motionDone": true, "limbs": { "state": "severed", "min": 2 } }, "to": "hang_2" },
+        { "when": { "motionDone": true }, "to": "hang" }
       ]
     },
     "death": {
@@ -687,36 +481,25 @@
     "death_fall": {
       "posture": "king_dead",
       "enter": "king_fall",
-      "do": {
-        "dropDown": {
-          "time": 1.0,
-          "height": 0,
-          "ahead": 1
-        }
-      },
+      "do": { "dropDown": { "time": 1.0, "height": 0, "ahead": 1 } },
       "tags": ["leaping", "dead"],
       "look": "none",
-      "next": [
-        {
-          "when": {
-            "mode": "walk"
-          },
-          "to": "dead"
-        }
-      ]
+      "next": [{ "when": { "mode": "walk" }, "to": "dead_land" }]
     },
-    "dead": {
+    "dead_land": {
       "posture": "king_dead",
       "enter": "king_dead_land",
       "tags": ["dead"],
       "look": "none",
-      "next": []
+      "next": [{ "when": { "motionDone": true }, "to": "dead" }]
     },
-    "dead_down": {
+    "death_down": {
       "posture": "king_dead",
+      "enter": "king_death_down",
       "tags": ["dead"],
       "look": "none",
-      "next": []
-    }
+      "next": [{ "when": { "motionDone": true }, "to": "dead" }]
+    },
+    "dead": { "posture": "king_dead", "tags": ["dead"], "look": "none", "next": [] }
   }
 }

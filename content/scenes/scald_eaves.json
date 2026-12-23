@@ -280,6 +280,11 @@
     },
     { "name": "gate", "prefab": "prefabs/scald/gate" },
     {
+      "name": "rift_gate",
+      "prefab": "prefabs/scald/rift_gate",
+      "components": { "Transform": { "position": [5.6, 0.5, 24.4], "rotation": [0, 180, 0] } }
+    },
+    {
       "name": "walkway_6",
       "components": {
         "Transform": { "position": [5.6, 0, 20], "rotation": [-180, 72.121, -180] },

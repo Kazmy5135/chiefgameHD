@@ -1,12 +1,12 @@
 {
   "model": "fabric",
   "params": {
-    "baseColor": "#4A2C1E",
-    "roughness": 0.44,
-    "fadedColor": "#8A5E42",
-    "fadedRoughness": 0.36,
+    "baseColor": "#4C2F20",
+    "roughness": 0.5,
+    "fadedColor": "#85603F",
+    "fadedRoughness": 0.44,
     "fadedAmount": 0.7,
-    "stainColor": "#24140E",
+    "stainColor": "#1E130D",
     "stainAmount": 0.4,
     "reliefTile": 0.12,
     "reliefStrength": 0.32,
@@ -30,6 +30,6 @@
     "detailMap": "materials/orange_peel.png"
   },
   "average": {
-    "albedo": "#48291D"
+    "albedo": "#492F20"
   }
 }

@@ -10,10 +10,10 @@ def cp(r, a, s) = (r*cos(a), -s, r*sin(a))
 # 立在筒面上的零件的朝向：+Z 朝外或朝里
 def out(a) = (0, 90 - a/D, 0)
 def inw(a) = (0, 270 - a/D, 0)
-# 铆钉头：几乎是整颗圆头
-def ball(r) = revolve([(0, r*0.98)] + [(r*sin(1.65*k/(3 + HI*5)), r*0.98*cos(1.65*k/(3 + HI*5))) for k in range(1, 4 + HI*5)] + [(r*0.96, -r*0.25)], segs=12 + HI*28)
-# 小铆钉用的简版，低模只有 40 来个面
-def stud(r) = revolve([(0, r*0.95)] + [(r*sin(pi/2*k/(2 + HI*4)), r*(0.10 + 0.85*cos(pi/2*k/(2 + HI*4)))) for k in range(1, 3 + HI*4)] + [(r*0.96, -r*0.25)], segs=7 + HI*21)
+# 铆钉头：大半个球，根部往里收，和底下的扁铁之间才有一圈暗影
+def ball(r) = revolve([(0, r*0.98)] + [(r*sin(2.2*k/(4 + HI*8)), r*0.98*cos(2.2*k/(4 + HI*8))) for k in range(1, 5 + HI*8)], segs=16 + HI*32)
+# 小铆钉用的简版，低模 50 来个面
+def stud(r) = revolve([(0, r*0.95)] + [(r*sin(pi/2*k/(2 + HI*4)), r*(0.10 + 0.85*cos(pi/2*k/(2 + HI*4)))) for k in range(1, 3 + HI*4)] + [(r*0.96, -r*0.25)], segs=9 + HI*27)
 
 # 筒外和板缝上成百颗的小钉：低模 18 个面，圆是烘出来的
 def dot(r) = revolve([(0, r*0.95)] + [(r*sin(pi/2*k/(1 + HI*5)), r*(0.10 + 0.85*cos(pi/2*k/(1 + HI*5)))) for k in range(1, 2 + HI*5)] + [(r*0.96, -r*0.12)], segs=6 + HI*22)
@@ -28,10 +28,13 @@ HAX = HA*(1 + HI*0.02)
 HBX = HB*(1 + HI*0.02)
 # 整板：锤打的缓波加两处凹坑；s1..s3 换一组就是另一张
 def plate(s1, s2, s3) = sheet([[(r*cos(a), -s, r*sin(a)) for (r, a, s) in [(RS + pow(1 - pow(2*i/M - 1, 4), 2)*pow(1 - pow(2*j/N - 1, 4), 2)*(0.009*sin(9.5*i/M + s1 + 2.1*sin(5*j/N + s2))*sin(17*j/N + s3) + 0.005*sin(23*i/M + 2*s2)*sin(31*j/N + 1.7*s1) + 0.020*pow(max(0, 1 - pow((j/N - 0.30 - 0.05*s1)/0.10, 2) - pow((i/M - 0.62)/0.14, 2)), 2) - 0.016*pow(max(0, 1 - pow((j/N - 0.74)/0.09, 2) - pow((i/M - 0.20 - 0.1*s3)/0.14, 2)), 2)), HAX*(2*j/N - 1), HBX*(2*i/M - 1)) for j in range(N + 1)]] for i in range(M + 1)], t=TS) | subsurf(L-1, crease=true)
-# 半张板，靠缝那边有剪口的毛边。e 是缝的角度；sg = 1 是角大的那半张，-1 是另一半
+# 半张板，靠缝那边有剪口的毛边，低模高模走同一条线（高模多伸 3 毫米，道理同肋的扁铁）。角小的那半张在缝边往里翘起 LAP，压着另一半，缝口看得到整块板厚。e 是缝的角度；sg = 1 是角大的那半张，-1 是另一半
 K = 8 + HI*4
-RW = 6 + HI*24
-def half(e, sg, s1, s2) = sheet([[(r*cos(a), -s, r*sin(a)) for (r, a, s) in [(RS + pow(1 - pow(2*i/RW - 1, 4), 2)*pow(1 - pow(j/K, 4), 2)*0.007*sin(8*i/RW + s1)*sin(2.8*j/K + s2) + 0.006*pow(max(0, 1 - j/K*6), 2), e + sg*(0.0045 + HI*0.0018*(rand(i, 7 + sg) - 0.5)*max(0, 1 - j)) + (sg*HAX - e - sg*0.0045)*pow(j/K, 1.4), sg*HBX*(2*i/RW - 1)) for j in range(K + 1)]] for i in range(RW + 1)], t=TS) | subsurf(L-1, crease=true)
+LAP = 0.016
+# 半条缝的宽，弧度
+SLIT = 0.0062
+RW = 12 + HI*24
+def half(e, sg, s1, s2) = sheet([[(r*cos(a), -s, r*sin(a)) for (r, a, s) in [(RS + pow(1 - pow(2*i/RW - 1, 4), 2)*pow(1 - pow(j/K, 4), 2)*0.007*sin(8*i/RW + s1)*sin(2.8*j/K + s2) + 0.006*pow(max(0, 1 - j/K*6), 2) - LAP*max(0, -sg)*pow(max(0, 1 - pow(j/K*2.4, 2)), 2), e + sg*(SLIT - HI*0.0007*max(0, 1 - j) + 0.0011*max(0, 1 - j)*(sin(13*i/RW + 5*s1) + sin(22*i/RW + 3*s2))) + (sg*HAX - e - sg*SLIT)*pow(j/K, 1.4), sg*HBX*(2*i/RW - 1)) for j in range(K + 1)]] for i in range(RW + 1)], t=TS) | subsurf(L-1, crease=true)
 def seamed(e, s1, s2) = [half(e, 1, s1, s2), half(e, -1, s2, s1)]
 
 # --- 窟窿 ---

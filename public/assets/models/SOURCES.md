@@ -15,11 +15,13 @@ LFS 历史删不掉，没定稿的先导到 `_local/`（不加 `--final`）。
 | `false_rivet`、`hanging_lamp`、`passing_pipe` | 怪：假铆钉、挂檐灯、过路管 |
 | `old_drum` | Boss：老汽包 |
 | `eaves_king` | Boss：湿檐旧王 |
+| `barto` | 主角巴尔托，身体、随身件和头合成一件，带骨架 |
 | `barto_hammer`、`barto_hook`、`barto_chain` | 巴尔托的蒸汽铆钉锤、钢钩、一节铁链 |
 | `king_arm_meat` | 割下来的旧王主触腕，扛在肩上，带骨架 |
 | `meat_claw`、`meat_fat`、`meat_lamp`、`meat_pipe`、`meat_rivet` | 割下来的小件肉：蟹钳、油脂囊、灯囊、管节肉、铆钉肉 |
 | `cold_box` | 背在身上的冷链箱 |
 | `king_cable` | 拴旧王的一圈钢缆 |
+| `rift_gate`、`meat_scale` | 裂隙闸门、挂肉的秤 |
 | `scald_dome`、`round_deck` | 赤铜大穹顶和它底下的圆木台 |
 | `cauldron_lid`、`crab_husk` | 倒扣铁釜棚、空蟹壳 |
 | `boiler_belly` | 躺倒的大炉筒 |
