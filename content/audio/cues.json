@@ -133,6 +133,13 @@
     "priority": 2,
     "duck": 4
   },
+  "hit_dull": {
+    "sounds": ["hit_mud"],
+    "gain": 0,
+    "pitch": 0.8,
+    "transpose": -5,
+    "priority": 2
+  },
   "hit_flesh": {
     "gain": 4,
     "pitch": 1.4,

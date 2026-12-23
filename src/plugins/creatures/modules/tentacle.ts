@@ -75,8 +75,8 @@ export class Tentacle {
   readonly config: TentacleConfig;
   readonly hand = new Hand();
   strand: Strand;
-  /** 卷着的东西的中心。 */
-  readonly graspCenter: Vec3 = [0, 0, 0];
+  /** 卷着的东西的中心；还没开始卷就没有。 */
+  graspCenter: Vec3 | undefined;
   /** 梢部的落点，世界坐标；预警画在这里。 */
   readonly goal: Vec3 = [0, 0, 0];
   private readonly parent: number;
@@ -266,7 +266,10 @@ export class Tentacle {
       const bellies = this.lay(points, grip.contact, grip.wrap, grip.weight);
       return { pinned: grip.weight >= 1 ? node : undefined, bellies };
     }
-    if (grasp <= 0 || (!step.target && !step.carrying)) return {};
+    if (grasp <= 0 || (!step.target && !step.carrying)) {
+      this.graspCenter = undefined;
+      return {};
+    }
     return { bellies: this.lay(points, this.grasp(points, step), grasp, smoothstep(grasp * 3)) };
   }
 
@@ -276,11 +279,11 @@ export class Tentacle {
     if (carrying || !target) {
       const along = vec3.sub(points[node], points[node - 1]);
       const { contact, center } = contactCarried(points[node], along, radius, this.spin);
-      vec3.copy(center, this.graspCenter);
+      this.graspCenter = center;
       return contact;
     }
-    const center = [target.position[0], this.goal[1], target.position[2]];
-    vec3.copy(center, this.graspCenter);
+    const center: Vec3 = [target.position[0], this.goal[1], target.position[2]];
+    this.graspCenter = center;
     return contactPost(center, radius, points[Math.max(0, node - 2)], this.spin);
   }
 

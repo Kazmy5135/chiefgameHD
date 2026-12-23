@@ -245,7 +245,7 @@ export class Creature implements Actor {
     const outcome = this.vitals.receive(hit, this.pose, this.values);
     const force = vec3.scale(vec3.normalize(hit.direction as Vec3), hit.impact);
     this.appendages.suspension?.push(force);
-    this.recoil.hit(unrotate(force, this.pose.originRotation), outcome.part);
+    this.recoil.hit(unrotate(force, this.pose.originRotation), outcome);
     this.pendingDamage += outcome.damage;
     this.pending.add('hit').add(`hit:${hit.kind}`).add(`hit:${hit.kind}:${outcome.part}`);
     if (outcome.broken) this.pending.add('broken').add(`broken:${outcome.part}`);

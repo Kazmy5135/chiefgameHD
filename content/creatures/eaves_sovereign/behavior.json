@@ -73,13 +73,13 @@
         { "when": { "limbs": { "state": "severed", "min": 2 } }, "to": "hang_2" },
         { "when": { "rain": "falling" }, "to": "hide" },
         {
-          "when": { "time": [1.6, 2.8], "any": [{ "not": { "signal": "mercy" } }, { "time": [4.5, 6] }] },
+          "when": { "time": [1.4, 2.4], "any": [{ "not": { "signal": "mercy" } }, { "time": [3.2, 4.4] }] },
           "to": [
             {
               "to": "sweep",
               "weight": 3,
               "when": {
-                "distance": { "min": 1.5, "max": 6.4 },
+                "distance": { "min": 2.6, "max": 6.4 },
                 "any": [
                   { "not": { "overdue": { "state": "pound", "attacks": 2 } } },
                   { "distance": { "min": 5.4 } }
@@ -91,7 +91,7 @@
               "to": "grab_l",
               "weight": 1,
               "when": {
-                "distance": { "min": 1.5, "max": 4.6 },
+                "distance": { "min": 0, "max": 4.6 },
                 "not": { "overdue": { "state": "pound", "attacks": 2 } }
               }
             },
@@ -99,13 +99,16 @@
               "to": "grab_r",
               "weight": 1,
               "when": {
-                "distance": { "min": 1.5, "max": 4.6 },
+                "distance": { "min": 0, "max": 4.6 },
                 "not": { "overdue": { "state": "pound", "attacks": 2 } }
               }
             }
           ]
         },
-        { "when": { "time": [1.5, 3], "bearing": { "min": 14, "abs": true } }, "to": "shift" }
+        {
+          "when": { "time": [1.5, 3], "bearing": { "min": 14, "abs": true }, "not": { "signal": "mercy" } },
+          "to": "shift"
+        }
       ]
     },
     "shift": {
@@ -151,29 +154,22 @@
       "posture": "king_idle",
       "enter": ["king_pound_l", "king_pound_r"],
       "tags": ["attack"],
-      "cooldown": [7, 7],
+      "cooldown": [4.5, 5.5],
       "group": "pound",
-      "next": [
-        {
-          "when": {
-            "motionDone": true
-          },
-          "to": "hang"
-        }
-      ]
+      "next": [{ "when": { "motionDone": true }, "to": "hang" }]
     },
     "hang_2": {
       "posture": "king_idle2",
       "next": [
         { "when": { "rain": "falling" }, "to": "hide" },
         {
-          "when": { "time": [1.6, 2.8], "any": [{ "not": { "signal": "mercy" } }, { "time": [4.5, 6] }] },
+          "when": { "time": [1.4, 2.4], "any": [{ "not": { "signal": "mercy" } }, { "time": [3.2, 4.4] }] },
           "to": [
             {
               "to": "sweep_2",
               "weight": 3,
               "when": {
-                "distance": { "min": 1.5, "max": 6.4 },
+                "distance": { "min": 2.6, "max": 6.4 },
                 "any": [
                   { "not": { "overdue": { "state": "pound_2", "attacks": 3 } } },
                   { "distance": { "min": 5.4 } }
@@ -199,7 +195,10 @@
             }
           ]
         },
-        { "when": { "time": [1.5, 3], "bearing": { "min": 14, "abs": true } }, "to": "shift_2" }
+        {
+          "when": { "time": [1.5, 3], "bearing": { "min": 14, "abs": true }, "not": { "signal": "mercy" } },
+          "to": "shift_2"
+        }
       ]
     },
     "shift_2": {
@@ -245,16 +244,9 @@
       "posture": "king_idle2",
       "enter": ["king_pound_l", "king_pound_r"],
       "tags": ["attack"],
-      "cooldown": [7, 7],
+      "cooldown": [4.5, 5.5],
       "group": "pound",
-      "next": [
-        {
-          "when": {
-            "motionDone": true
-          },
-          "to": "hang_2"
-        }
-      ]
+      "next": [{ "when": { "motionDone": true }, "to": "hang_2" }]
     },
     "grab_l": {
       "posture": "king_idle",
@@ -374,7 +366,7 @@
         {
           "when": {
             "time": [2.5, 4.5],
-            "distance": { "min": 1.5, "max": 4.6 },
+            "distance": { "min": 0, "max": 4.6 },
             "not": { "any": [{ "limbs": { "state": "severed", "min": 2 } }, { "signal": "mercy" }] }
           },
           "to": [
@@ -436,7 +428,7 @@
       "scald": 15,
       "next": [
         { "when": { "rain": "falling" }, "to": "soften" },
-        { "when": { "time": 10 }, "to": "retreat" }
+        { "when": { "time": 10, "not": { "rain": { "incoming": 20 } } }, "to": "retreat" }
       ]
     },
     "soften": {

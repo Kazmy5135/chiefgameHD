@@ -42,12 +42,13 @@ export class Hits implements Reaction {
   }
 
   private strike(event: HitEvent, nozzles: Nozzles): void {
-    const { position, direction, weapon, isKill, limb } = event;
+    const { position, direction, weapon, isKill, isWeakSpot, isGuarded, limb } = event;
     const isHeavy = weapon === 'smash' || isKill;
-    nozzles.burst(`hit_${this.materials.of(event)}${isHeavy ? '_heavy' : ''}`, {
-      ...thrownFrom(position, [-direction[0], -direction[1], -direction[2]]),
-      scale: weapon === 'hook' ? HOOK_SCALE : 1,
-    });
+    const spray = thrownFrom(position, [-direction[0], -direction[1], -direction[2]]);
+    const burst = isGuarded ? 'hit_dull' : `hit_${this.materials.of(event)}${isHeavy ? '_heavy' : ''}`;
+    nozzles.burst(burst, { ...spray, scale: weapon === 'hook' ? HOOK_SCALE : 1 });
+    if (isWeakSpot && weapon !== 'hook' && this.materials.isPlated(event))
+      nozzles.burst('plate_break', spray);
     if (limb === 'severed') nozzles.burst('limb_cut', { position });
   }
 }

@@ -2,6 +2,9 @@ import { lerp } from '../math/scalar.ts';
 import { type Quat, quat, rotate, type Vec3, vec3 } from '../math/vector.ts';
 import type { Skeleton } from './skeleton.ts';
 
+/** 骨头离世界原点再远也到不了这里，米；场地只有百来米。 */
+const FARTHEST = 1000;
+
 /** 一帧的骨架姿态：局部的位移和旋转，以及由它们推出的世界位置和朝向。 */
 export class Pose {
   readonly skeleton: Skeleton;
@@ -55,10 +58,11 @@ export class Pose {
     quat.mul(parentRotation, this.rotation[bone], this.worldRotation[bone]);
   }
 
-  /** 每根骨头的位置和朝向都是正常的数，没有无穷大、非数。 */
+  /** 每根骨头的位置和朝向都是正常的数，没有无穷大、非数，也没飞到场地外面去。 */
   get isSound(): boolean {
-    const isSound = (values: readonly number[]): boolean => values.every(Number.isFinite);
-    return this.worldPosition.every(isSound) && this.worldRotation.every(isSound);
+    // 发散时先是大得离谱，再变成无穷大：早一点拦下，退回去的那一步还是好的
+    const isNear = (position: Vec3): boolean => position.every((value) => Math.abs(value) < FARTHEST);
+    return this.worldPosition.every(isNear) && this.worldRotation.every((q) => q.every(Number.isFinite));
   }
 
   copyFrom(source: Pose): void {

@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { type Vec3, vec3 } from '../../src/plugins/creatures/math/vector.ts';
 import { FIXED_STEP } from '#engine';
+import type { HitOutcome } from '../../src/plugins/creatures/combat/vitals.ts';
 import type { CreatureEvent } from '../../src/plugins/creatures/creature/simulation.ts';
 import { SCENES } from '../../tools/creatures/scenes.ts';
 import { Stage } from '../../tools/creatures/stage.ts';
-import { cut, KING, performKing as perform } from './scenario.ts';
+import { cut, KING, performKing as perform, shoot } from './scenario.ts';
+
+/** 砸桩那段演到这里，腕正卡在地里，秒。 */
+const STUCK_AT = 3;
 
 const SUPPORTS = ['arm_l3', 'arm_r3', 'arm_l4', 'arm_r4'];
 
@@ -64,6 +68,24 @@ describe('旧王单人战', () => {
     expect(king.vitals.fraction).toBeLessThan(1);
   });
 
+  it('腕垂着时打上去使不上劲、它不缩；砸下来卡住了才是弱点，一打就抽', () => {
+    const bend = 'arm_l1.bend_c';
+    const strikeAt = (seconds: number): Partial<HitOutcome> & { flinch: number } => {
+      const [struck, spared] = [perform('king_pound_l'), perform('king_pound_l')];
+      for (const [stage] of [struck, spared]) stage.run(seconds);
+      const outcome = shoot(struck[1], 'arm_l1', { impact: 1 });
+      const [hit, calm] = [struck, spared].map(([stage, king]) => {
+        stage.run(0.2);
+        return king.values[king.definition.rig.channels.indexOf(bend)];
+      });
+      return { ...outcome, flinch: Math.abs(hit - calm) };
+    };
+    expect(strikeAt(0.3)).toMatchObject({ guarded: true, weak: false, flinch: 0 });
+    const stuck = strikeAt(STUCK_AT);
+    expect(stuck).toMatchObject({ guarded: false, weak: true });
+    expect(stuck.flinch).toBeGreaterThan(5);
+  });
+
   it('砸桩后腕卡住两秒，抡它，同侧撑着拱的先松手再断', () => {
     const [stage, king] = perform('king_pound_l');
     const at = new Map<string, number>();
@@ -108,6 +130,31 @@ describe('旧王单人战', () => {
     });
     expect(exposed).toBeCloseTo(20, 0);
     expect(king.stateName).toMatch(/retreat|hang_2|hide/);
+  });
+
+  it.each([1.5, 3, 5])('在一局里照省时间的走法，人站在 %s 米外不动，砸地也砸得中', (distance) => {
+    const stage = new Stage({ scene: SCENES.arch, hunter: [0, 0, distance], still: true });
+    stage.simulation.attention = 36;
+    stage.spawn(KING, { showcase: { show: 'king_pound_l', rest: 1, from: 'hang' } });
+    const struck: string[] = [];
+    stage.run(4, (events) => {
+      for (const event of events) if (event.type === 'strike') struck.push(event.kind);
+    });
+    expect(struck).toEqual(['pound']);
+  });
+
+  it('抓住人的那一下，人就在腕梢上，不会先飞到别处', () => {
+    const [stage, king] = perform('king_grab_l');
+    let farthest = 0;
+    let wasHeld = false;
+    stage.run(4, () => {
+      if (!king.held) return;
+      wasHeld = true;
+      const tip = king.pose.worldPosition[king.pose.skeleton.indexOf('arm_l1_tip')];
+      farthest = Math.max(farthest, vec3.distance(king.held.position as Vec3, tip));
+    });
+    expect(wasHeld).toBe(true);
+    expect(farthest).toBeLessThan(4);
   });
 
   it('人残血时隔得久才出下一招，不喷墨也不震地', () => {

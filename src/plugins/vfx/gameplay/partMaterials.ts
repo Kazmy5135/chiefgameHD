@@ -22,10 +22,19 @@ export class PartMaterials {
   /** 弱点露出来了就是肉，不管外面是什么。表里没写的怪照玩法给的软硬算。 */
   of({ creature, part, surface, isWeakSpot }: Hit): HitMaterial {
     if (isWeakSpot) return 'flesh';
-    const parts = Object.entries(this.table[creature] ?? {});
-    const found = parts.find(([pattern]) => matches(pattern, part))?.[1] ?? 'plated';
-    if (found !== 'plated') return found;
+    const found = this.find(creature, part);
+    if (found !== undefined && found !== 'plated') return found;
     return surface === 'shell' ? 'horn' : 'flesh';
+  }
+
+  /** 这个部位半边披着甲，打实了会掉甲。 */
+  isPlated({ creature, part }: Pick<Hit, 'creature' | 'part'>): boolean {
+    return this.find(creature, part) === 'plated';
+  }
+
+  private find(creature: string, part: string): z.output<typeof material> | undefined {
+    const parts = Object.entries(this.table[creature] ?? {});
+    return parts.find(([pattern]) => matches(pattern, part))?.[1];
   }
 }
 
