@@ -249,7 +249,7 @@
     },
     "front_petal_1": {
       "parent": "front_05",
-      "at": [0.1, 0.21, 1.485],
+      "at": [0.1, 0.21, 1.493],
       "material": "brass",
       "shapes": [
         {
@@ -264,7 +264,7 @@
     },
     "front_petal_2": {
       "parent": "front_05",
-      "at": [0.05, 0.2966, 1.485],
+      "at": [0.05, 0.2966, 1.493],
       "material": "brass",
       "shapes": [
         {
@@ -279,7 +279,7 @@
     },
     "front_petal_3": {
       "parent": "front_05",
-      "at": [-0.05, 0.2966, 1.485],
+      "at": [-0.05, 0.2966, 1.493],
       "material": "brass",
       "shapes": [
         {
@@ -294,7 +294,7 @@
     },
     "front_petal_4": {
       "parent": "front_05",
-      "at": [-0.1, 0.21, 1.485],
+      "at": [-0.1, 0.21, 1.493],
       "material": "brass",
       "shapes": [
         {
@@ -309,7 +309,7 @@
     },
     "front_petal_5": {
       "parent": "front_05",
-      "at": [-0.05, 0.1234, 1.485],
+      "at": [-0.05, 0.1234, 1.493],
       "material": "brass",
       "shapes": [
         {
@@ -324,7 +324,7 @@
     },
     "front_petal_6": {
       "parent": "front_05",
-      "at": [0.05, 0.1234, 1.485],
+      "at": [0.05, 0.1234, 1.493],
       "material": "brass",
       "shapes": [
         {
@@ -553,7 +553,7 @@
     },
     "back_petal_1": {
       "parent": "back_05",
-      "at": [0.1, 0.21, -1.485],
+      "at": [0.1, 0.21, -1.493],
       "material": "brass",
       "shapes": [
         {
@@ -568,7 +568,7 @@
     },
     "back_petal_2": {
       "parent": "back_05",
-      "at": [0.05, 0.2966, -1.485],
+      "at": [0.05, 0.2966, -1.493],
       "material": "brass",
       "shapes": [
         {
@@ -583,7 +583,7 @@
     },
     "back_petal_3": {
       "parent": "back_05",
-      "at": [-0.05, 0.2966, -1.485],
+      "at": [-0.05, 0.2966, -1.493],
       "material": "brass",
       "shapes": [
         {
@@ -598,7 +598,7 @@
     },
     "back_petal_4": {
       "parent": "back_05",
-      "at": [-0.1, 0.21, -1.485],
+      "at": [-0.1, 0.21, -1.493],
       "material": "brass",
       "shapes": [
         {
@@ -613,7 +613,7 @@
     },
     "back_petal_5": {
       "parent": "back_05",
-      "at": [-0.05, 0.1234, -1.485],
+      "at": [-0.05, 0.1234, -1.493],
       "material": "brass",
       "shapes": [
         {
@@ -628,7 +628,7 @@
     },
     "back_petal_6": {
       "parent": "back_05",
-      "at": [0.05, 0.1234, -1.485],
+      "at": [0.05, 0.1234, -1.493],
       "material": "brass",
       "shapes": [
         {

@@ -220,24 +220,24 @@
     },
     "eye_l4": {
       "parent": "head",
-      "at": [0.5, 4.605, 1.72],
+      "at": [0.47, 4.6, 1.915],
       "material": "glow",
       "shapes": [
         { "kind": "ball", "center": [0, 0, 0], "size": [0.12, 0.12, 0.12] },
-        { "kind": "box", "center": [0.014, 0.0, 0.107], "size": [0.036, 0.132, 0.036], "material": "iron" }
+        { "kind": "box", "center": [0.012, 0.0, 0.107], "size": [0.036, 0.132, 0.036], "material": "iron" }
       ]
     },
     "eye_l4_lid_up": {
       "parent": "head",
-      "at": [0.5, 4.605, 1.72],
+      "at": [0.47, 4.6, 1.915],
       "material": "horn",
-      "shapes": [{ "kind": "box", "center": [0.005, 0.114, 0.054], "size": [0.204, 0.06, 0.108] }]
+      "shapes": [{ "kind": "box", "center": [0.004, 0.114, 0.054], "size": [0.204, 0.06, 0.108] }]
     },
     "eye_l4_lid_low": {
       "parent": "head",
-      "at": [0.5, 4.605, 1.72],
+      "at": [0.47, 4.6, 1.915],
       "material": "horn",
-      "shapes": [{ "kind": "box", "center": [0.005, -0.114, 0.054], "size": [0.204, 0.06, 0.108] }]
+      "shapes": [{ "kind": "box", "center": [0.004, -0.114, 0.054], "size": [0.204, 0.06, 0.108] }]
     },
     "eye_l5": {
       "parent": "head",
@@ -289,45 +289,45 @@
     },
     "jaw_2": {
       "parent": "head",
-      "at": [-0.2121, 3.583, 1.9648],
+      "at": [0.2121, 3.583, 1.9648],
       "material": "iron",
-      "shapes": [{ "kind": "limb", "to": [-0.092, 3.463, 1.956], "radius": 0.07, "tip": 0.03 }]
+      "shapes": [{ "kind": "limb", "to": [0.092, 3.463, 1.956], "radius": 0.07, "tip": 0.03 }]
     },
     "jaw_3": {
-      "parent": "head",
-      "at": [-0.3, 3.3714, 1.95],
-      "material": "iron",
-      "shapes": [{ "kind": "limb", "to": [-0.13, 3.371, 1.95], "radius": 0.07, "tip": 0.03 }]
-    },
-    "jaw_4": {
-      "parent": "head",
-      "at": [-0.2121, 3.1598, 1.9353],
-      "material": "iron",
-      "shapes": [{ "kind": "limb", "to": [-0.092, 3.28, 1.944], "radius": 0.07, "tip": 0.03 }]
-    },
-    "jaw_5": {
-      "parent": "head",
-      "at": [0.0, 3.0721, 1.9291],
-      "material": "iron",
-      "shapes": [{ "kind": "limb", "to": [-0.0, 3.242, 1.941], "radius": 0.07, "tip": 0.03 }]
-    },
-    "jaw_6": {
-      "parent": "head",
-      "at": [0.2121, 3.1598, 1.9353],
-      "material": "iron",
-      "shapes": [{ "kind": "limb", "to": [0.092, 3.28, 1.944], "radius": 0.07, "tip": 0.03 }]
-    },
-    "jaw_7": {
       "parent": "head",
       "at": [0.3, 3.3714, 1.95],
       "material": "iron",
       "shapes": [{ "kind": "limb", "to": [0.13, 3.371, 1.95], "radius": 0.07, "tip": 0.03 }]
     },
+    "jaw_4": {
+      "parent": "head",
+      "at": [0.2121, 3.1598, 1.9353],
+      "material": "iron",
+      "shapes": [{ "kind": "limb", "to": [0.092, 3.28, 1.944], "radius": 0.07, "tip": 0.03 }]
+    },
+    "jaw_5": {
+      "parent": "head",
+      "at": [0.0, 3.0721, 1.9291],
+      "material": "iron",
+      "shapes": [{ "kind": "limb", "to": [0.0, 3.242, 1.941], "radius": 0.07, "tip": 0.03 }]
+    },
+    "jaw_6": {
+      "parent": "head",
+      "at": [-0.2121, 3.1598, 1.9353],
+      "material": "iron",
+      "shapes": [{ "kind": "limb", "to": [-0.092, 3.28, 1.944], "radius": 0.07, "tip": 0.03 }]
+    },
+    "jaw_7": {
+      "parent": "head",
+      "at": [-0.3, 3.3714, 1.95],
+      "material": "iron",
+      "shapes": [{ "kind": "limb", "to": [-0.13, 3.371, 1.95], "radius": 0.07, "tip": 0.03 }]
+    },
     "jaw_8": {
       "parent": "head",
-      "at": [0.2121, 3.583, 1.9648],
+      "at": [-0.2121, 3.583, 1.9648],
       "material": "iron",
-      "shapes": [{ "kind": "limb", "to": [0.092, 3.463, 1.956], "radius": 0.07, "tip": 0.03 }]
+      "shapes": [{ "kind": "limb", "to": [-0.092, 3.463, 1.956], "radius": 0.07, "tip": 0.03 }]
     },
     "sac": {
       "parent": "head",

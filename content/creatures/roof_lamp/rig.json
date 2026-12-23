@@ -83,7 +83,7 @@
     "sac.swell": {
       "bone": "sac",
       "scale": true,
-      "range": [-0.25, 0.25],
+      "range": [-0.2, 0.2],
       "spring": "sac"
     },
     "sac.y": {

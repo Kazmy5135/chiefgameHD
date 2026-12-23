@@ -185,14 +185,14 @@
     "jaw_1.open": { "bone": "jaw_1", "move": [0.0, 0.9975, 0.07], "range": [-0.05, 0.25], "spring": "small" },
     "jaw_2.open": {
       "bone": "jaw_2",
-      "move": [-0.7071, 0.7054, 0.0493],
+      "move": [0.7071, 0.7054, 0.0493],
       "range": [-0.05, 0.25],
       "spring": "small"
     },
-    "jaw_3.open": { "bone": "jaw_3", "move": [-1.0, 0.0, 0.0], "range": [-0.05, 0.25], "spring": "small" },
+    "jaw_3.open": { "bone": "jaw_3", "move": [1.0, 0.0, 0.0], "range": [-0.05, 0.25], "spring": "small" },
     "jaw_4.open": {
       "bone": "jaw_4",
-      "move": [-0.7071, -0.7054, -0.049],
+      "move": [0.7071, -0.7054, -0.049],
       "range": [-0.05, 0.25],
       "spring": "small"
     },
@@ -204,14 +204,14 @@
     },
     "jaw_6.open": {
       "bone": "jaw_6",
-      "move": [0.7071, -0.7054, -0.049],
+      "move": [-0.7071, -0.7054, -0.049],
       "range": [-0.05, 0.25],
       "spring": "small"
     },
-    "jaw_7.open": { "bone": "jaw_7", "move": [1.0, 0.0, 0.0], "range": [-0.05, 0.25], "spring": "small" },
+    "jaw_7.open": { "bone": "jaw_7", "move": [-1.0, 0.0, 0.0], "range": [-0.05, 0.25], "spring": "small" },
     "jaw_8.open": {
       "bone": "jaw_8",
-      "move": [0.7071, 0.7054, 0.0493],
+      "move": [-0.7071, 0.7054, 0.0493],
       "range": [-0.05, 0.25],
       "spring": "small"
     },
