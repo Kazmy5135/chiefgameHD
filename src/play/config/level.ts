@@ -64,6 +64,8 @@ export const levelSchema = z.strictObject({
     seconds: z.number().positive(),
     socket: z.string(),
     hang: z.strictObject({ position: point, rotation: point }),
+    /** 人站到哪、朝哪看着秤；facing 是度，0 朝 +Z。 */
+    stand: z.strictObject({ position: point, facing: z.number() }),
     view: cutscene,
   }),
   /** 场景文件之外，开局另外放的东西。 */
