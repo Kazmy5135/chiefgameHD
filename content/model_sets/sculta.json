@@ -147,6 +147,26 @@
       {
         "gltf": "models/eaves_king.glb"
       }
+    ],
+    "creatures/kettle_crab/blockout": [
+      {
+        "gltf": "models/kettle_crab.glb"
+      }
+    ],
+    "creatures/false_rivet/blockout": [
+      {
+        "gltf": "models/false_rivet.glb"
+      }
+    ],
+    "creatures/roof_lamp/blockout": [
+      {
+        "gltf": "models/hanging_lamp.glb"
+      }
+    ],
+    "creatures/pipe_worm/blockout": [
+      {
+        "gltf": "models/passing_pipe.glb"
+      }
     ]
   },
   "add": {
