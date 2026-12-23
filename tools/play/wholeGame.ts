@@ -12,11 +12,15 @@ const LONGEST = 330;
 const MIN_CONTRAST = 8;
 /** 再怎么不顺，也一定要走到的一段。打不到结账只在报告里说：输赢看运气，不算毛病。 */
 const MUST_REACH = 'king';
+/** 一帧超过它就看得出卡，毫秒。 */
+const HITCH_MS = 50;
 
 interface Pace {
   readonly frames: number;
   readonly seconds: number;
   readonly worst: number;
+  /** 看得出卡的帧，每条是「局里第几秒 多少毫秒」。 */
+  readonly hitches: readonly string[];
 }
 
 interface Slice extends Pace {
@@ -35,7 +39,7 @@ export async function playWholeGame(
   let slice: Slice;
   let played = 0;
   do {
-    slice = await page.evaluate(watchPace, LOOK_EVERY);
+    slice = await page.evaluate(watchPace, { seconds: LOOK_EVERY, hitchMs: HITCH_MS });
     played += LOOK_EVERY;
     paces.set(slice.stage, join(paces.get(slice.stage), slice));
     const seen = await lookAt(page, images, `${String(played).padStart(3, '0')}_${slice.stage}`);
@@ -44,8 +48,9 @@ export async function playWholeGame(
 
   if (!paces.has(MUST_REACH) && problems.length === 0) problems.push(`没走到旧王跟前：${slice.state}`);
   const report = [...paces].map(
-    ([stage, { frames, seconds, worst }]) =>
-      `  ${stage}：平均每秒 ${(frames / seconds).toFixed(0)} 帧，最长一帧 ${worst.toFixed(0)} 毫秒`,
+    ([stage, { frames, seconds, worst, hitches }]) =>
+      `  ${stage}：平均每秒 ${(frames / seconds).toFixed(0)} 帧，最长一帧 ${worst.toFixed(0)} 毫秒，` +
+      `超过 ${HITCH_MS} 毫秒的 ${hitches.length} 次：${hitches.join('，') || '无'}`,
   );
   return { problems, report: [...report, `  玩了 ${played} 秒，停在：${slice.state}`] };
 }
@@ -65,27 +70,33 @@ export async function lookAt(page: Page, images: string, name: string): Promise<
   return problems;
 }
 
-function join(before: Pace | undefined, { frames, seconds, worst }: Pace): Pace {
-  if (!before) return { frames, seconds, worst };
+function join(before: Pace | undefined, { frames, seconds, worst, hitches }: Pace): Pace {
+  if (!before) return { frames, seconds, worst, hitches };
   return {
     frames: before.frames + frames,
     seconds: before.seconds + seconds,
     worst: Math.max(before.worst, worst),
+    hitches: [...before.hitches, ...hitches],
   };
 }
 
 /** 在页面里数几秒的帧。截图会卡一下，所以截图的时候不数。 */
-async function watchPace(seconds: number): Promise<Slice> {
+async function watchPace({ seconds, hitchMs }: { seconds: number; hitchMs: number }): Promise<Slice> {
   const nextFrame = (): Promise<number> => new Promise(requestAnimationFrame);
   const started = await nextFrame();
+  const hitches: string[] = [];
   let [previous, worst, frames] = [started, 0, 0];
   while (previous - started < seconds * 1000) {
     const now = await nextFrame();
-    worst = Math.max(worst, now - previous);
+    const took = now - previous;
+    worst = Math.max(worst, took);
+    // 两帧之间隔的是整数个 16.7 毫秒，三个就是 50，放宽一点免得擦边也算
+    if (took > hitchMs + 5)
+      hitches.push(`${window.playSession!.state.elapsed.toFixed(1)} 秒 ${took.toFixed(0)}`);
     previous = now;
     frames++;
   }
   const { mode, stage, objective, deaths, elapsed } = window.playSession!.state;
   const state = `${mode}，在 ${stage}，要做 ${objective}，倒了 ${deaths} 次，局里 ${elapsed.toFixed(0)} 秒`;
-  return { frames, worst, seconds: (previous - started) / 1000, stage, mode, state };
+  return { frames, worst, hitches, seconds: (previous - started) / 1000, stage, mode, state };
 }
