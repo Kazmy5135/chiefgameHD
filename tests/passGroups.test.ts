@@ -1,12 +1,12 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import type { BoundPipeline } from '../src/engine/gpu/pipelineCache.ts';
 import type { Program } from '../src/engine/gpu/shaderLibrary.ts';
 import type { UniformArena } from '../src/engine/gpu/uniformArena.ts';
 import { PassGroups } from '../src/engine/graph/passGroups.ts';
 
-class FakeSampler {}
-globalThis.GPUSampler ??= FakeSampler as never;
-globalThis.GPUBuffer ??= class {} as never;
+// Node 里没有这两个类，认绑定值时要用
+vi.stubGlobal('GPUSampler', function GPUSampler() {});
+vi.stubGlobal('GPUBuffer', function GPUBuffer() {});
 
 function setUp(): { groups: PassGroups; bound: BoundPipeline<GPUComputePipeline>; built: unknown[] } {
   const built: unknown[] = [];
