@@ -61,6 +61,8 @@ export const waterProfileSchema = z.strictObject({
     contactWidth: z.number().positive(),
     /** 暴雨时砸出来的碎沫盖住多少。 */
     rain: fraction,
+    /** 暴雨时几成水面被砸成小坑，映的是四周平均的天光，不是对面的东西。 */
+    pits: fraction,
     /** 暴雨溅起的水雾有多浓：正对着往下看时的不透明度，斜着看更浓。 */
     spray: fraction,
   }),

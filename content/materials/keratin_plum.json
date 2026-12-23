@@ -1,9 +1,9 @@
 {
   "model": "keratin",
   "params": {
-    "baseColor": "#2C1A24",
-    "roughness": 0.24,
-    "youngColor": "#4E3038",
+    "baseColor": "#28171D",
+    "roughness": 0.2,
+    "youngColor": "#462A2C",
     "bandAmount": 0.06,
     "thinTint": 0.35,
     "flakeColor": "#6E5648",
@@ -21,7 +21,7 @@
     "runsTint": "#D0C8C4",
     "runsRoughness": -0.12,
     "runsAmount": 0,
-    "wearColor": "#6E4C40",
+    "wearColor": "#7A5040",
     "wearRoughness": 0.34,
     "wearAmount": 0.35,
     "grimeAmount": 0.3
@@ -32,6 +32,6 @@
     "flowMap": "materials/flow.png"
   },
   "average": {
-    "albedo": "#40282B"
+    "albedo": "#382224"
   }
 }

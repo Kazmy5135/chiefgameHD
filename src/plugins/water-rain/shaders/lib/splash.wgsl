@@ -1,7 +1,7 @@
-// 水花的样子。雨点砸出来的东西多数很小很碎，整圈的皇冠是少数，所以先挑形态再画：
-//   小坑   水面最常见：一道残缺的坑沿，中间弹起一根细水柱，顶上甩出一两颗水珠
-//   碎滴   一蓬低低乱飞的小滴。木板上短而闷；铜皮、铁皮上更细更平，带一层贴着面的细雾
-//   皇冠   水面上偶尔一朵，参差不齐
+// 水花的样子。雨点砸出来的东西多数很小很碎，先挑形态再画：
+//   碎滴   水面上三成，一蓬低低乱飞的小滴。木板上短而闷；铜皮、铁皮上更细更平，带一层贴着面的细雾
+//   皇冠   水面上最常见，几根往外翻的细水舌，参差不齐
+//   小坑   剩下的：一道残缺的坑沿，有的中间弹起一根细水柱，顶上甩出一两颗水珠
 //   薄沫   远处看不出单朵，只剩一层贴着面的白
 #include "engine/shaders/math.wgsl"
 #include "plugins/water-rain/shaders/lib/random.wgsl"
@@ -38,10 +38,10 @@ fn splashForm(kind: u32, chance: f32) -> u32 {
   if (kind == SPLASH_WOOD) {
     return FORM_BURST;
   }
-  if (chance < 0.1) {
+  if (chance < 0.55) {
     return FORM_CROWN;
   }
-  return select(FORM_PIT, FORM_BURST, chance < 0.72);
+  return select(FORM_PIT, FORM_BURST, chance < 0.85);
 }
 
 /** 离线段多远（x），最近处在线段的几成（y）。 */
@@ -51,10 +51,10 @@ fn segmentDistance(point: vec2f, start: vec2f, end: vec2f) -> vec2f {
   return vec2f(distance(point, start + span * along), along);
 }
 
-/** 比一个像素还细的画成一个像素宽，按比例变淡。 */
+/** width 是半宽。比一个像素还细的画成一个像素宽，按比例变淡。 */
 fn strokeCoverage(distance: f32, width: f32, soft: f32) -> f32 {
-  let drawn = max(width, soft);
-  return smoothstep(drawn + soft * 0.5, drawn - soft * 0.5, distance) * width / drawn;
+  let drawn = max(width, soft * 0.5);
+  return smoothstep(drawn + soft * 0.5, max(drawn - soft * 0.5, 0.0), distance) * width / drawn;
 }
 
 struct Spray {
@@ -80,7 +80,7 @@ fn sprayCoverage(point: vec2f, shape: SplashShape, spray: Spray) -> f32 {
     let far = vec2f(cos(angle), sin(angle) * shape.tilt) * spray.reach * (0.2 + 0.8 * chance.y);
     let high = spray.lift * (0.15 + 0.85 * chance.w * chance.w);
     let head = sprayPoint(far, high, flight, shape.lean);
-    let tail = sprayPoint(far, high, max(flight - 0.02 - 0.09 * chance.z, 0.0), shape.lean);
+    let tail = sprayPoint(far, high, max(flight - 0.05 - 0.14 * chance.z, 0.0), shape.lean);
     let nearest = segmentDistance(point, tail, head);
     let width = spray.width * (0.5 + 0.9 * other.y * other.y) * (0.35 + 0.65 * nearest.y);
     coverage = max(coverage, strokeCoverage(nearest.x, width, shape.soft) * (1.0 - flight * flight));
@@ -108,32 +108,32 @@ fn pitCoverage(point: vec2f, shape: SplashShape) -> f32 {
   let life = shape.life;
   let open = brokenRing(point, 0.12 + 0.42 * sqrt(life), 0.035, shape) * (1.0 - life) * 0.8;
 
-  // 坑合上以后水柱才弹起来；三成的雨点太小，弹不起来。
-  let rise = saturate((life - 0.22) / 0.78) * step(0.3, chance.x);
-  let top = (0.15 + 0.5 * chance.y * chance.y) * sin(rise * PI);
+  // 坑合上以后水柱才弹起来；六成的雨点太小，弹不起来。
+  let rise = saturate((life - 0.22) / 0.78) * step(0.6, chance.x);
+  let top = (0.12 + 0.35 * chance.y * chance.y) * sin(rise * PI);
   let tip = vec2f(shape.lean * top, top);
   // 水柱上细下粗，中间扭一下，快落回去时从腰上断开。
   let bend = sin(point.y * 9.0 + chance.w * 6.0) * 0.02;
   let stem = segmentDistance(point - vec2f(bend, 0.0), vec2f(0.0), tip);
   let waist = 1.0 - smoothstep(0.55, 0.9, rise) * smoothstep(0.35, 0.05, abs(stem.y - 0.45));
   let foot = 1.0 - stem.y;
-  let thickness = (0.014 + 0.022 * chance.z) * (0.5 + 2.2 * foot * foot * foot) * waist * (1.0 - 0.4 * rise);
+  let thickness = (0.009 + 0.012 * chance.z) * (0.5 + 2.2 * foot * foot * foot) * waist * (1.0 - 0.4 * rise);
   var coverage = max(open, strokeCoverage(stem.x, thickness, shape.soft) * step(0.02, top) * 0.8);
 
   // 水柱回落时，顶上那颗继续往上走。
   let gone = saturate((rise - 0.3) / 0.7);
   let bead = tip + vec2f(shape.lean, 1.0) * gone * (0.12 + 0.3 * chance.w);
-  let size = (0.028 + 0.034 * chance.w) * step(0.3, rise) * step(rise, 0.95);
+  let size = (0.018 + 0.02 * chance.w) * step(0.3, rise) * step(rise, 0.95);
   coverage = max(coverage, strokeCoverage(distance(point, bead), size, shape.soft));
   return coverage;
 }
 
 /** 参差的水冠：几根水舌高矮差很多，有的缺着，根部连着一圈膜。 */
 fn crownCoverage(point: vec2f, shape: SplashShape) -> f32 {
-  const tongues = 10u;
+  const tongues = 9u;
   let life = shape.life;
   let mouth = 0.08 + 0.3 * sqrt(life);
-  var coverage = brokenRing(point, mouth, 0.05, shape) * (1.0 - life) * 0.6;
+  var coverage = brokenRing(point, mouth, 0.05, shape) * (1.0 - life) * 0.2;
   for (var i = 0u; i < tongues; i++) {
     let chance = random4(shape.seed, i);
     if (chance.w < 0.25) {
@@ -142,14 +142,15 @@ fn crownCoverage(point: vec2f, shape: SplashShape) -> f32 {
     let angle = (f32(i) + chance.x * 1.6) / f32(tongues) * 2.0 * PI;
     let flight = min(life * (0.8 + 0.5 * chance.z), 1.0);
     let across = vec2f(cos(angle), sin(angle) * shape.tilt);
-    let height = (0.15 + 0.6 * chance.y * chance.w) * 4.0 * flight * (1.0 - flight);
-    let tip = across * (mouth + (0.15 + 0.4 * chance.y) * flight) + vec2f(shape.lean * 0.3 * height, height);
+    let height = (0.2 + 0.5 * chance.y * chance.w) * 4.0 * flight * (1.0 - flight);
+    // 越往后越往外翻，不是一排竖着的齿。
+    let tip = across * (mouth + (0.3 + 0.6 * chance.y) * flight) + vec2f(shape.lean * 0.3 * height, height);
     let nearest = segmentDistance(point, across * mouth, tip);
     // 后半程根部先断，只剩头上一颗。
     let attached = smoothstep(0.75, 0.35, life + 0.45 * (1.0 - nearest.y) * step(0.4, life));
-    let width = 0.018 * (0.6 + chance.z) * (1.2 - 0.9 * nearest.y) * (1.0 - 0.6 * life);
-    coverage = max(coverage, strokeCoverage(nearest.x, width, shape.soft) * attached * 0.7);
-    let bead = 0.026 * chance.z * (1.0 - 0.5 * life);
+    let width = 0.013 * (0.5 + chance.z) * (1.3 - 1.1 * nearest.y) * (1.0 - 0.6 * life);
+    coverage = max(coverage, strokeCoverage(nearest.x, width, shape.soft) * attached * mix(0.35, 0.9, chance.x));
+    let bead = 0.019 * chance.z * (1.0 - 0.5 * life);
     coverage = max(coverage, strokeCoverage(distance(point, tip), bead, shape.soft) * (1.0 - life * life));
   }
   return coverage;
@@ -168,12 +169,14 @@ fn mistCoverage(point: vec2f, shape: SplashShape) -> f32 {
 fn splashCoverage(point: vec2f, shape: SplashShape) -> f32 {
   switch (shape.form) {
     case FORM_PIT: { return pitCoverage(point, shape); }
-    case FORM_BURST: { return sprayCoverage(point, shape, Spray(20u, 0.9, 0.65, 0.017)); }
+    case FORM_BURST: {
+      return max(sprayCoverage(point, shape, Spray(12u, 0.9, 0.55, 0.012)), mistCoverage(point, shape) * 0.02);
+    }
     case FORM_SPARK: {
       let drops = sprayCoverage(point, shape, Spray(10u, 0.95, 0.35, 0.013));
-      return max(drops, mistCoverage(point, shape) * 0.22);
+      return max(drops, mistCoverage(point, shape) * 0.05);
     }
-    case FORM_CROWN: { return crownCoverage(point, shape); }
+    case FORM_CROWN: { return max(crownCoverage(point, shape), mistCoverage(point, shape) * 0.02); }
     default: { return mistCoverage(point, shape); }
   }
 }
