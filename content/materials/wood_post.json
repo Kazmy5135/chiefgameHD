@@ -1,5 +1,36 @@
 {
-  "model": "wood",
-  "params": { "lightColor": "#57402f", "darkColor": "#1f150f", "roughness": 0.78 },
-  "average": { "albedo": "#3c2d23" }
+  "model": "timber",
+  "params": {
+    "baseColor": "#4E3828",
+    "roughness": 0.7,
+    "grainColor": "#1E140E",
+    "grainAmount": 0.85,
+    "bleachColor": "#5E554C",
+    "bleachAmount": 0.2,
+    "charColor": "#14100E",
+    "charAmount": 0.3,
+    "pieceRange": 0.9,
+    "toneRange": 0.8,
+    "roughnessRange": 0.4,
+    "reliefTile": 1,
+    "reliefStrength": 0.7,
+    "cavityDepth": 0.6,
+    "grungeTile": 1.4,
+    "flowTile": 1.6,
+    "runsTint": "#7A7068",
+    "runsAmount": 0.2,
+    "wearColor": "#6E5642",
+    "wearRoughness": 0.5,
+    "wearAmount": 0.35,
+    "tarAmount": 0.45,
+    "dustAmount": 0.03
+  },
+  "textures": {
+    "reliefMap": "materials/wood.png",
+    "grungeMap": "materials/grunge.png",
+    "flowMap": "materials/flow.png"
+  },
+  "average": {
+    "albedo": "#403127"
+  }
 }

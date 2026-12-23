@@ -1,9 +1,9 @@
 import type { World } from '../ecs/world.ts';
-import type { GraphTexture, RasterContext, RenderGraph } from '../graph/index.ts';
+import type { GraphBuffer, GraphTexture, RasterContext, RenderGraph } from '../graph/index.ts';
 import type { ShaderRef } from '../gpu/preprocess.ts';
 import type { Weather } from '../weather/weather.ts';
 import type { QualityTier } from './quality.ts';
-import type { CameraState, View } from './view.ts';
+import type { CameraState, View, ViewSize } from './view.ts';
 
 /**
  * 一帧里渲染模块可以插入的位置，按此顺序执行。引擎自己的 pass 也在这些阶段里，且先于插件。
@@ -56,8 +56,13 @@ export interface FrameContext {
   readonly accumulation: number | undefined;
   readonly targets: FrameTargets;
   readonly scene: SceneDrawer;
-  /** 造一个别的视角（平面反射、挡雨深度），它的 frameGroup 交给 pass。 */
-  createView(camera: CameraState): View;
+  /** 造一个别的视角（平面反射、挡雨深度），它的 frameGroup 交给 pass。size 是画到多大的目标上，默认主画面。 */
+  createView(camera: CameraState, size?: ViewSize): View;
+  /**
+   * 按别的视角重新给灯分簇，shadows 阶段之后可用。用那个视角画 forward 时必须把结果绑成 `clusters`，
+   * 否则会按主相机的格子查灯：`bindings: { clusters: frame.clusterLights(graph, view) }`。
+   */
+  clusterLights(graph: RenderGraph, view: View): GraphBuffer;
 }
 
 /** 主流程的几张目标。阶段之间换成新纹理时，直接改这里的引用。 */
@@ -77,6 +82,8 @@ export type ScenePass = 'depth' | 'gbuffer' | 'forward';
 
 /** 把场景里的网格画进一个光栅 pass。 */
 export interface SceneDrawer {
+  /** 不会动的物体有增减、或其中哪个动了，就加一。只画静物的图（挡雨深度、光追结构）靠它判断要不要重画。 */
+  readonly staticVersion: number;
   /** 这类 pass 应该填给 `graph.raster({ shader })` 的着色器。 */
   shaderFor(pass: ScenePass): ShaderRef;
   draw(context: RasterContext, options: SceneDrawOptions): void;

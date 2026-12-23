@@ -1,5 +1,9 @@
 import type { PipelineCache } from '../../gpu/pipelineCache.ts';
+import { isKtx2, parseKtx2 } from '../../assets/ktx2.ts';
+import { uploadCompressed, type NamedImage } from './compressedTexture.ts';
+import type { EngineQuality } from '../quality.ts';
 import type { BuiltinTexture, TextureSlot } from './materialModels.ts';
+import { TextureUsage } from './textureUsage.ts';
 
 const BUILTIN_TEXELS: Readonly<Record<BuiltinTexture, readonly number[]>> = {
   white: [255, 255, 255, 255],
@@ -7,33 +11,57 @@ const BUILTIN_TEXELS: Readonly<Record<BuiltinTexture, readonly number[]>> = {
   flatNormal: [128, 128, 255, 255],
 };
 
-/** 材质贴图：按来源和色彩空间缓存，自动生成 mip。 */
+/**
+ * 全部常驻贴图：按来源和色彩空间缓存，记着各占多少显存。
+ * PNG、WebP、JPG 传成不压缩的并自动生成 mip；KTX2 原样上传，显存是四分之一。
+ */
 export class TextureCache {
+  readonly usage: TextureUsage;
   private readonly device: GPUDevice;
   private readonly pipelines: PipelineCache;
   private readonly baseUrl: string;
+  private readonly maxSize: number;
   private readonly builtins = new Map<BuiltinTexture, GPUTexture>();
   private readonly files = new Map<string, Promise<GPUTexture>>();
   private readonly blobs = new WeakMap<Blob, Promise<GPUTexture>>();
 
-  constructor(device: GPUDevice, pipelines: PipelineCache, baseUrl: string) {
+  constructor(
+    device: GPUDevice,
+    pipelines: PipelineCache,
+    baseUrl: string,
+    { maxTextureSize, textureBudget }: Pick<EngineQuality, 'maxTextureSize' | 'textureBudget'>,
+  ) {
     this.device = device;
     this.pipelines = pipelines;
     this.baseUrl = baseUrl;
+    this.maxSize = maxTextureSize;
+    this.usage = new TextureUsage(textureBudget);
   }
 
-  async load(source: string | Blob | undefined, slot: TextureSlot): Promise<GPUTexture> {
+  /** name 只用于统计里认出模型内嵌的图片。 */
+  async load(source: string | Blob | undefined, slot: TextureSlot, name = '内嵌图片'): Promise<GPUTexture> {
     if (source === undefined) return this.builtin(slot.fallback);
-    const format: GPUTextureFormat = slot.srgb ? 'rgba8unorm-srgb' : 'rgba8unorm';
+    const isSrgb = slot.srgb ?? false;
     if (typeof source !== 'string') {
-      const known = this.blobs.get(source) ?? this.upload(source, format, 'embedded');
+      const known = this.blobs.get(source) ?? this.create(source, isSrgb, name);
       this.blobs.set(source, known);
       return known;
     }
-    const key = `${source}|${format}`;
-    const known = this.files.get(key) ?? this.fetch(source).then((blob) => this.upload(blob, format, source));
+    const key = `${source}|${isSrgb}`;
+    const known = this.files.get(key) ?? this.fetch(source).then((blob) => this.create(blob, isSrgb, source));
     this.files.set(key, known);
     return known;
+  }
+
+  /** 几个尺寸、格式都一样的 KTX2 拼成一个贴图数组，层首尾相接。每次调用都新建。 */
+  async loadArray(paths: readonly string[]): Promise<GPUTexture> {
+    const images = await Promise.all(
+      paths.map(async (path): Promise<NamedImage> => {
+        const blob = await this.fetch(path);
+        return { name: path, image: parseKtx2(await blob.arrayBuffer(), path) };
+      }),
+    );
+    return this.usage.track(uploadCompressed(this.device, images, this.maxSize));
   }
 
   private builtin(name: BuiltinTexture): GPUTexture {
@@ -53,13 +81,25 @@ export class TextureCache {
     return response.blob();
   }
 
-  private async upload(blob: Blob, format: GPUTextureFormat, label: string): Promise<GPUTexture> {
-    const bitmap = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  private async create(blob: Blob, isSrgb: boolean, name: string): Promise<GPUTexture> {
+    const bytes = await blob.arrayBuffer();
+    if (!isKtx2(new Uint8Array(bytes))) return this.usage.track(await this.upload(blob, isSrgb, name));
+    const image = parseKtx2(bytes, name);
+    // BC5 只有两个分量，本来就没有 sRGB 版本
+    if (image.format.endsWith('-srgb') !== isSrgb) {
+      const [actual, needed] = isSrgb ? ['线性数据', '颜色'] : ['颜色', '线性数据'];
+      throw new Error(`${name} 压缩时当成了${actual}，这个贴图槽要的是${needed}；用 pnpm textures 重新压`);
+    }
+    return this.usage.track(uploadCompressed(this.device, [{ name, image }], this.maxSize));
+  }
+
+  private async upload(blob: Blob, isSrgb: boolean, label: string): Promise<GPUTexture> {
+    const bitmap = await this.decode(blob);
     const size: [number, number] = [bitmap.width, bitmap.height];
     const texture = this.device.createTexture({
       label,
       size,
-      format,
+      format: isSrgb ? 'rgba8unorm-srgb' : 'rgba8unorm',
       mipLevelCount: 1 + Math.floor(Math.log2(Math.max(...size))),
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
     });
@@ -67,6 +107,17 @@ export class TextureCache {
     bitmap.close();
     this.generateMips(texture);
     return texture;
+  }
+
+  /** 太大的先缩小，再传上显卡。 */
+  private async decode(blob: Blob): Promise<ImageBitmap> {
+    const options = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' } as const;
+    const bitmap = await createImageBitmap(blob, options);
+    const scale = this.maxSize / Math.max(bitmap.width, bitmap.height);
+    if (scale >= 1) return bitmap;
+    const [resizeWidth, resizeHeight] = [bitmap.width, bitmap.height].map((n) => Math.round(n * scale));
+    bitmap.close();
+    return createImageBitmap(blob, { ...options, resizeWidth, resizeHeight, resizeQuality: 'high' });
   }
 
   private generateMips(texture: GPUTexture): void {
